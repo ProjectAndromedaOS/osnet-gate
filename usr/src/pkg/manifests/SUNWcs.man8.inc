@@ -80,8 +80,6 @@ file path=usr/share/man/man8/growfs.8
 link path=usr/share/man/man8/grpck.8 target=pwck.8
 file path=usr/share/man/man8/halt.8
 file path=usr/share/man/man8/id.8
-file path=usr/share/man/man8/idmap.8
-file path=usr/share/man/man8/idmapd.8
 file path=usr/share/man/man8/in.mpathd.8
 file path=usr/share/man/man8/infocmp.8
 file path=usr/share/man/man8/init.8

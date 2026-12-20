@@ -315,7 +315,6 @@ file path=lib/svc/manifest/system/filesystem/root-fs.xml group=sys mode=0444
 file path=lib/svc/manifest/system/filesystem/usr-fs.xml group=sys mode=0444
 $(i386_ONLY)file path=lib/svc/manifest/system/hostid.xml group=sys mode=0444
 file path=lib/svc/manifest/system/identity.xml group=sys mode=0444
-file path=lib/svc/manifest/system/idmap.xml group=sys mode=0444
 file path=lib/svc/manifest/system/logadm-upgrade.xml group=sys mode=0444
 file path=lib/svc/manifest/system/manifest-import.xml group=sys mode=0444
 file path=lib/svc/manifest/system/name-service-cache.xml group=sys mode=0444
@@ -958,7 +957,6 @@ file path=usr/lib/help/profiles/locale/C/RtZFSFileSysMngmnt.html
 file path=usr/lib/help/profiles/locale/C/RtZFSStorageMngmnt.html
 file path=usr/lib/help/profiles/locale/C/RtZoneMngmnt.html
 file path=usr/lib/help/profiles/locale/C/RtZoneSecurity.html
-file path=usr/lib/idmapd mode=0555
 dir  path=usr/lib/inet
 dir  path=usr/lib/inet/$(ARCH64)
 file path=usr/lib/intrd mode=0555
@@ -1119,7 +1117,6 @@ file path=usr/sbin/groupmod group=sys mode=0555
 file path=usr/sbin/growfs mode=0555
 file path=usr/sbin/grpck mode=0555
 file path=usr/sbin/halt mode=0755
-file path=usr/sbin/idmap mode=0555
 link path=usr/sbin/init target=../../sbin/init
 file path=usr/sbin/install mode=0555
 file path=usr/sbin/installboot group=sys mode=0555
@@ -1147,7 +1144,6 @@ file path=usr/sbin/msgid mode=0555
 file path=usr/sbin/mvdir mode=0555
 link path=usr/sbin/ncheck target=./ff
 file path=usr/sbin/nlsadmin group=adm mode=0755
-file path=usr/sbin/nltest mode=0555
 file path=usr/sbin/nscd mode=0555
 file path=usr/sbin/pbind group=sys mode=0555
 file path=usr/sbin/ping mode=4555
@@ -1261,7 +1257,6 @@ dir  path=var/audit group=sys
 dir  path=var/cores group=sys
 dir  path=var/cron group=sys
 dir  path=var/games
-dir  path=var/idmap owner=daemon group=daemon
 dir  path=var/ld
 dir  path=var/ld/$(ARCH64)
 link path=var/ld/32 target=.
@@ -1413,6 +1408,11 @@ depend type=require fmri=system/file-system/hsfs
 # Preserve PCFS kernel and filesystem support on upgrade.
 #
 depend type=require fmri=system/file-system/pcfs
+
+#
+# Preserve SMB and Active Directory identity mapping on upgrade.
+#
+depend type=require fmri=system/file-system/smb/common
 #
 # Preserve UFS filesystem utilities and snapshot support on upgrade.
 #
