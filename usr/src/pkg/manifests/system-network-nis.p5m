@@ -56,6 +56,7 @@ file path=lib/svc/manifest/network/nis/client.xml group=sys mode=0444
 dir  path=lib/svc/manifest/network/rpc group=sys
 dir  path=lib/svc/method
 file path=lib/svc/method/ldap-client mode=0555
+file path=lib/svc/method/yp mode=0555
 dir  path=usr group=sys
 dir  path=usr/bin
 file path=usr/bin/chkey group=sys mode=4555

@@ -23,6 +23,7 @@
 # Copyright (c) 2010, Oracle and/or its affiliates. All rights reserved.
 # Copyright 2012 Nexenta Systems, Inc. All rights reserved.
 # Copyright 2014 Garrett D'Amore <garrett@damore.org>
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 # man moved to system/man
@@ -43,6 +44,7 @@ file path=usr/bin/diffmk mode=0555
 file path=usr/bin/eqn mode=0555
 file path=usr/bin/indxbib mode=0555
 file path=usr/bin/lookbib mode=0555
+file path=usr/bin/makedev mode=0555
 file path=usr/bin/neqn mode=0555
 file path=usr/bin/nroff mode=0555
 file path=usr/bin/refer mode=0555
@@ -327,6 +329,7 @@ dir  path=usr/share/man/man8
 legacy pkg=SUNWdoc \
     desc="utilities and fonts for development, display, and production of documentation such as manual pages (nroff/troff)" \
     name="Documentation Tools"
+license cr_ATT license=cr_ATT
 license cr_Sun license=cr_Sun
 license usr/src/cmd/checkeq/THIRDPARTYLICENSE \
     license=usr/src/cmd/checkeq/THIRDPARTYLICENSE

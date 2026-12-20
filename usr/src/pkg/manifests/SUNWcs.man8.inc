@@ -49,9 +49,7 @@ file path=usr/share/man/man8/devnm.8
 file path=usr/share/man/man8/devprop.8
 file path=usr/share/man/man8/df.8
 file path=usr/share/man/man8/dfmounts.8
-file path=usr/share/man/man8/dfmounts_nfs.8
 file path=usr/share/man/man8/dfshares.8
-file path=usr/share/man/man8/dfshares_nfs.8
 file path=usr/share/man/man8/diskscan.8
 file path=usr/share/man/man8/dispadmin.8
 file path=usr/share/man/man8/domainname.8
@@ -79,7 +77,6 @@ file path=usr/share/man/man8/growfs.8
 link path=usr/share/man/man8/grpck.8 target=pwck.8
 file path=usr/share/man/man8/halt.8
 file path=usr/share/man/man8/id.8
-file path=usr/share/man/man8/in.mpathd.8
 file path=usr/share/man/man8/infocmp.8
 file path=usr/share/man/man8/init.8
 file path=usr/share/man/man8/install.8
@@ -99,7 +96,6 @@ file path=usr/share/man/man8/locator.8
 file path=usr/share/man/man8/lofiadm.8
 file path=usr/share/man/man8/logadm.8
 file path=usr/share/man/man8/logins.8
-file path=usr/share/man/man8/mail.local.8
 file path=usr/share/man/man8/makedbm.8
 file path=usr/share/man/man8/mkfile.8
 file path=usr/share/man/man8/mkfs.8
@@ -150,7 +146,6 @@ file path=usr/share/man/man8/sac.8
 file path=usr/share/man/man8/sacadm.8
 file path=usr/share/man/man8/saf.8
 file path=usr/share/man/man8/share.8
-file path=usr/share/man/man8/share_nfs.8
 file path=usr/share/man/man8/shareall.8
 file path=usr/share/man/man8/sharectl.8
 file path=usr/share/man/man8/sharemgr.8
@@ -186,7 +181,6 @@ link path=usr/share/man/man8/umount.8 target=mount.8
 link path=usr/share/man/man8/umountall.8 target=mountall.8
 link path=usr/share/man/man8/unlink.8 target=link.8
 file path=usr/share/man/man8/unshare.8
-file path=usr/share/man/man8/unshare_nfs.8
 link path=usr/share/man/man8/unshareall.8 target=shareall.8
 file path=usr/share/man/man8/useradd.8
 file path=usr/share/man/man8/userdel.8

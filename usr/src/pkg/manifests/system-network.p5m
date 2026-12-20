@@ -264,6 +264,7 @@ file path=usr/share/man/man8/hostconfig.8
 file path=usr/share/man/man8/if_mpadm.8
 file path=usr/share/man/man8/ifconfig.8
 file path=usr/share/man/man8/ifparse.8
+file path=usr/share/man/man8/in.mpathd.8
 file path=usr/share/man/man8/inetadm.8
 file path=usr/share/man/man8/inetconv.8
 file path=usr/share/man/man8/inetd.8

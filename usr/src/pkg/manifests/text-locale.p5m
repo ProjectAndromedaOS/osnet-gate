@@ -22,6 +22,7 @@
 #
 # Copyright (c) 2010, Oracle and/or its affiliates. All rights reserved.
 # Copyright 2010 Nexenta Systems, Inc.  All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 set name=pkg.fmri value=pkg:/text/locale@$(PKGVERS)
@@ -59,11 +60,14 @@ file path=usr/lib/iconv/geniconvtbl/srcs/ISO8859-1_to_ISO646.src mode=0444
 file path=usr/lib/iconv/geniconvtbl/srcs/ISO8859-1_to_UTF-8.src mode=0444
 file path=usr/lib/iconv/geniconvtbl/srcs/UTF-8_to_ISO8859-1.src mode=0444
 file path=usr/lib/iconv/geniconvtbl/srcs/eucJP_to_ISO-2022-JP.src mode=0444
+dir  path=usr/share
+dir  path=usr/share/man
 dir  path=usr/share/man/man1
 file path=usr/share/man/man1/gencat.1
 file path=usr/share/man/man1/genmsg.1
 file path=usr/share/man/man1/gettxt.1
 file path=usr/share/man/man1/locale.1
+file path=usr/share/man/man1/localedef.1
 file path=usr/share/man/man1/mkmsgs.1
 file path=usr/share/man/man1/msgfmt.1
 file path=usr/share/man/man1/printf.1

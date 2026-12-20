@@ -22,6 +22,7 @@
 #
 # Copyright (c) 2010, Oracle and/or its affiliates. All rights reserved.
 # Copyright 2011 Nexenta Systems, Inc.  All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 set name=pkg.fmri value=pkg:/audio/audio-utilities@$(PKGVERS)
@@ -29,6 +30,14 @@ set name=pkg.summary value="Audio Applications"
 set name=pkg.description value="SunOS audio applications"
 set name=info.classification value=org.opensolaris.category.2008:System/Media
 set name=variant.arch value=$(ARCH)
+dir  path=lib
+dir  path=lib/svc
+dir  path=lib/svc/manifest group=sys
+dir  path=lib/svc/manifest/system group=sys
+dir  path=lib/svc/manifest/system/device group=sys
+file path=lib/svc/manifest/system/device/devices-audio.xml group=sys mode=0444
+dir  path=lib/svc/method
+file path=lib/svc/method/devices-audio mode=0555
 dir  path=usr group=sys
 dir  path=usr/bin
 file path=usr/bin/audioconvert mode=0555
@@ -45,3 +54,8 @@ file path=usr/share/man/man1/audiotest.1
 legacy pkg=SUNWauda desc="SunOS audio applications" name="Audio Applications"
 license cr_Sun license=cr_Sun
 license lic_CDDL license=lic_CDDL
+
+#
+# Audio initialization uses core SMF and system utilities.
+#
+depend type=require fmri=SUNWcs

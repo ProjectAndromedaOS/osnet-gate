@@ -24,6 +24,7 @@
 # Copyright 2012 Nexenta Systems, Inc. All rights reserved.
 # Copyright 2016 RackTop Systems.
 # Copyright 2020 Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 set name=pkg.fmri value=pkg:/system/extended-system-utilities@$(PKGVERS)
@@ -186,6 +187,7 @@ dir  path=usr/share
 dir  path=usr/share/lib
 dir  path=usr/share/lib/dict
 file path=usr/share/lib/dict/words
+dir  path=usr/share/man
 dir  path=usr/share/man/man1
 file path=usr/share/man/man1/asa.1
 file path=usr/share/man/man1/awk.1
@@ -201,6 +203,7 @@ file path=usr/share/man/man1/diff.1
 file path=usr/share/man/man1/diff3.1
 file path=usr/share/man/man1/dircmp.1
 file path=usr/share/man/man1/dos2unix.1
+file path=usr/share/man/man1/etdump.1
 file path=usr/share/man/man1/expand.1
 file path=usr/share/man/man1/factor.1
 link path=usr/share/man/man1/hashcheck.1 target=spell.1
@@ -220,15 +223,27 @@ file path=usr/share/man/man1/pack.1
 file path=usr/share/man/man1/pargs.1
 link path=usr/share/man/man1/pauxv.1 target=pargs.1
 link path=usr/share/man/man1/pcat.1 target=pack.1
+link path=usr/share/man/man1/pcred.1 target=proc.1
 link path=usr/share/man/man1/penv.1 target=pargs.1
+link path=usr/share/man/man1/pfiles.1 target=proc.1
+link path=usr/share/man/man1/pflags.1 target=proc.1
+link path=usr/share/man/man1/pldd.1 target=proc.1
 file path=usr/share/man/man1/plgrp.1
 file path=usr/share/man/man1/pmadvise.1
 file path=usr/share/man/man1/pmap.1
 file path=usr/share/man/man1/ppgsz.1
 file path=usr/share/man/man1/ppriv.1
 file path=usr/share/man/man1/preap.1
+file path=usr/share/man/man1/proc.1
+link path=usr/share/man/man1/prun.1 target=proc.1
 file path=usr/share/man/man1/psecflags.1
+link path=usr/share/man/man1/psig.1 target=proc.1
+link path=usr/share/man/man1/pstack.1 target=proc.1
+link path=usr/share/man/man1/pstop.1 target=proc.1
+link path=usr/share/man/man1/ptime.1 target=proc.1
 file path=usr/share/man/man1/ptree.1
+link path=usr/share/man/man1/pwait.1 target=proc.1
+link path=usr/share/man/man1/pwdx.1 target=proc.1
 file path=usr/share/man/man1/sdiff.1
 file path=usr/share/man/man1/sort.1
 file path=usr/share/man/man1/spell.1

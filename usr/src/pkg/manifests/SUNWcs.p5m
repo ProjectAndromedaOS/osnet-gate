@@ -302,7 +302,6 @@ file path=lib/svc/manifest/system/coreadm.xml group=sys mode=0444
 file path=lib/svc/manifest/system/cron.xml group=sys mode=0444
 file path=lib/svc/manifest/system/cryptosvc.xml group=sys mode=0444
 dir  path=lib/svc/manifest/system/device group=sys
-file path=lib/svc/manifest/system/device/devices-audio.xml group=sys mode=0444
 file path=lib/svc/manifest/system/early-manifest-import.xml group=sys mode=0444
 file path=lib/svc/manifest/system/extended-accounting.xml group=sys mode=0444
 dir  path=lib/svc/manifest/system/filesystem group=sys
@@ -331,7 +330,6 @@ dir  path=lib/svc/method
 file path=lib/svc/method/boot-archive mode=0555
 file path=lib/svc/method/boot-archive-update mode=0555
 file path=lib/svc/method/console-login mode=0555
-file path=lib/svc/method/devices-audio mode=0555
 file path=lib/svc/method/dns-install mode=0555
 file path=lib/svc/method/fs-local mode=0555
 file path=lib/svc/method/fs-minimal mode=0555
@@ -355,7 +353,6 @@ file path=lib/svc/method/svc-rbac mode=0555
 file path=lib/svc/method/svc-utmpd mode=0555
 file path=lib/svc/method/system-log mode=0555
 file path=lib/svc/method/vtdaemon mode=0555
-file path=lib/svc/method/yp mode=0555
 dir  path=lib/svc/monitor
 dir  path=lib/svc/seed
 # global.db is not needed in non-global zones, and it's pretty large.
@@ -530,7 +527,6 @@ hardlink path=usr/bin/mac target=../bin/digest
 file path=usr/bin/mach mode=0555
 file path=usr/bin/mail group=mail mode=2511
 file path=usr/bin/mailx group=mail mode=2511
-file path=usr/bin/makedev mode=0555
 file path=usr/bin/mesg mode=0555
 file path=usr/bin/mkdir mode=0555
 file path=usr/bin/mkpwdict mode=0555
@@ -1289,6 +1285,11 @@ license usr/src/cmd/xstr/THIRDPARTYLICENSE \
 license usr/src/common/bzip2/LICENSE license=usr/src/common/bzip2/LICENSE
 
 #
+# Preserve components transferred from SUNWcs.
+#
+depend type=require fmri=audio/audio-utilities
+
+#
 # Preserve ping on upgrade from SUNWcs.
 #
 depend type=require fmri=network/ping
@@ -1304,6 +1305,16 @@ depend type=require fmri=runtime/perl$(PERL_PKGVERS)
 # intrd uses sun-solaris Perl modules
 #
 depend type=require fmri=runtime/perl$(PERL_PKGVERS)/module/sun-solaris
+
+#
+# Preserve components transferred from SUNWcs.
+#
+depend type=require fmri=service/file-system/nfs
+
+#
+# Preserve components transferred from SUNWcs.
+#
+depend type=require fmri=service/network/smtp/sendmail
 #
 # shell/ksh93 provides the system /bin/sh
 depend type=require fmri=shell/ksh93
@@ -1334,10 +1345,20 @@ depend type=require fmri=system/device-allocation
 # Preserve dynamic reconfiguration when upgrading from SUNWcs.
 #
 depend type=require fmri=system/dynamic-reconfiguration
+
+#
+# Preserve components transferred from SUNWcs.
+#
+depend type=require fmri=system/extended-system-utilities
 #
 # Preserve HSFS filesystem utilities on upgrade.
 #
 depend type=require fmri=system/file-system/hsfs
+
+#
+# Preserve components transferred from SUNWcs.
+#
+depend type=require fmri=system/file-system/nfs
 #
 # Preserve PCFS kernel and filesystem support on upgrade.
 #
@@ -1394,3 +1415,13 @@ depend type=require fmri=system/network/routing
 # Preserve system event notification when upgrading from SUNWcs.
 #
 depend type=require fmri=system/system-events
+
+#
+# Preserve components transferred from SUNWcs.
+#
+depend type=require fmri=text/doctools
+
+#
+# Preserve components transferred from SUNWcs.
+#
+depend type=require fmri=text/locale

@@ -85,7 +85,6 @@ link path=usr/share/man/man1/errstr.1 target=ckstr.1
 link path=usr/share/man/man1/errtime.1 target=cktime.1
 link path=usr/share/man/man1/erruid.1 target=ckuid.1
 link path=usr/share/man/man1/erryorn.1 target=ckyorn.1
-file path=usr/share/man/man1/etdump.1
 link path=usr/share/man/man1/eval.1 target=exec.1
 file path=usr/share/man/man1/exec.1
 file path=usr/share/man/man1/exit.1
@@ -146,7 +145,6 @@ file path=usr/share/man/man1/limit.1
 file path=usr/share/man/man1/line.1
 file path=usr/share/man/man1/listusers.1
 file path=usr/share/man/man1/ln.1
-file path=usr/share/man/man1/localedef.1
 file path=usr/share/man/man1/logger.1
 file path=usr/share/man/man1/login.1
 file path=usr/share/man/man1/logname.1
@@ -177,35 +175,23 @@ file path=usr/share/man/man1/pagesize.1
 file path=usr/share/man/man1/passwd.1
 file path=usr/share/man/man1/pathchk.1
 file path=usr/share/man/man1/pax.1
-link path=usr/share/man/man1/pcred.1 target=proc.1
 link path=usr/share/man/man1/pfcsh.1 target=pfexec.1
 file path=usr/share/man/man1/pfexec.1
-link path=usr/share/man/man1/pfiles.1 target=proc.1
 link path=usr/share/man/man1/pfksh.1 target=pfexec.1
-link path=usr/share/man/man1/pflags.1 target=proc.1
 link path=usr/share/man/man1/pfsh.1 target=pfexec.1
 file path=usr/share/man/man1/pg.1
 file path=usr/share/man/man1/pgrep.1
 link path=usr/share/man/man1/pkill.1 target=pgrep.1
 file path=usr/share/man/man1/pktool.1
-link path=usr/share/man/man1/pldd.1 target=proc.1
 link path=usr/share/man/man1/popd.1 target=cd.1
 file path=usr/share/man/man1/pr.1
 file path=usr/share/man/man1/prctl.1
 file path=usr/share/man/man1/priocntl.1
-file path=usr/share/man/man1/proc.1
 file path=usr/share/man/man1/profiles.1
 file path=usr/share/man/man1/projects.1
-link path=usr/share/man/man1/prun.1 target=proc.1
 file path=usr/share/man/man1/ps.1
-link path=usr/share/man/man1/psig.1 target=proc.1
-link path=usr/share/man/man1/pstack.1 target=proc.1
-link path=usr/share/man/man1/pstop.1 target=proc.1
-link path=usr/share/man/man1/ptime.1 target=proc.1
 link path=usr/share/man/man1/pushd.1 target=cd.1
-link path=usr/share/man/man1/pwait.1 target=proc.1
 file path=usr/share/man/man1/pwd.1
-link path=usr/share/man/man1/pwdx.1 target=proc.1
 file path=usr/share/man/man1/read.1
 file path=usr/share/man/man1/readonly.1
 link path=usr/share/man/man1/red.1 target=ed.1

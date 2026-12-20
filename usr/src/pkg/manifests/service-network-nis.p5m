@@ -22,6 +22,7 @@
 #
 # Copyright (c) 2010, Oracle and/or its affiliates. All rights reserved.
 # Copyright 2012 Nexenta Systems, Inc. All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 set name=pkg.fmri value=pkg:/service/network/nis@$(PKGVERS)
@@ -96,3 +97,8 @@ legacy pkg=SUNWypu desc="NIS Server for Solaris 2.6 and up" \
 license cr_Sun license=cr_Sun
 license lic_CDDL license=lic_CDDL
 depend type=require fmri=pkg:/developer/build/make
+
+#
+# The NIS server methods use the shared yp method.
+#
+depend type=require fmri=system/network/nis
