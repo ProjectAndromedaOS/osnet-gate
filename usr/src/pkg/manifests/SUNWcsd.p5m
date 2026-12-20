@@ -25,23 +25,9 @@
 # Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
-#
-# The default for payload-bearing actions in this package is to appear in the
-# global zone only.  See the include file for greater detail, as well as
-# information about overriding the defaults.
-#
-<include global_zone_only_component>
 set name=pkg.fmri value=pkg:/SUNWcsd@$(PKGVERS)
-set name=pkg.summary value="Core Solaris Devices"
-set name=pkg.description \
-    value="core entries for /dev and /devices needed for the initial boot of Solaris"
-set name=info.classification value=org.opensolaris.category.2008:System/Core
+set name=pkg.renamed value=true
 set name=variant.arch value=$(ARCH)
-legacy pkg=SUNWcsd \
-    desc="core entries for /dev and /devices needed for the initial boot of Solaris" \
-    name="Core Solaris Devices"
-license cr_Sun license=cr_Sun
-license lic_CDDL license=lic_CDDL
 #
 # Preserve device administration when upgrading from SUNWcsd.
 #
