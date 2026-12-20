@@ -280,7 +280,6 @@ dir  path=lib/svc/manifest/network/dns group=sys
 file path=lib/svc/manifest/network/dns/client.xml group=sys mode=0444
 file path=lib/svc/manifest/network/dns/install.xml group=sys mode=0444
 dir  path=lib/svc/manifest/network/ipsec group=sys
-file path=lib/svc/manifest/network/ipsec/ike.xml group=sys mode=0444
 file path=lib/svc/manifest/network/ipsec/ipsecalgs.xml group=sys mode=0444
 file path=lib/svc/manifest/network/ipsec/manual-key.xml group=sys mode=0444
 file path=lib/svc/manifest/network/ipsec/policy.xml group=sys mode=0444
@@ -962,11 +961,6 @@ file path=usr/lib/help/profiles/locale/C/RtZoneSecurity.html
 file path=usr/lib/idmapd mode=0555
 dir  path=usr/lib/inet
 dir  path=usr/lib/inet/$(ARCH64)
-file path=usr/lib/inet/$(ARCH64)/in.iked mode=0555
-file path=usr/lib/inet/certdb mode=0555
-file path=usr/lib/inet/certlocal mode=0555
-file path=usr/lib/inet/certrldb mode=0555
-hardlink path=usr/lib/inet/in.iked target=../../../usr/lib/isaexec
 file path=usr/lib/intrd mode=0555
 file path=usr/lib/isaexec mode=0555
 link path=usr/lib/ld.so.1 target=../../lib/ld.so.1
@@ -1126,8 +1120,6 @@ file path=usr/sbin/growfs mode=0555
 file path=usr/sbin/grpck mode=0555
 file path=usr/sbin/halt mode=0755
 file path=usr/sbin/idmap mode=0555
-file path=usr/sbin/ikeadm mode=0555
-file path=usr/sbin/ikecert mode=0555
 link path=usr/sbin/init target=../../sbin/init
 file path=usr/sbin/install mode=0555
 file path=usr/sbin/installboot group=sys mode=0555
@@ -1434,6 +1426,11 @@ depend type=require fmri=system/keyboard/keyboard-utilities
 # Preserve networking infrastructure when upgrading from SUNWcs.
 #
 depend type=require fmri=system/network
+
+#
+# Preserve the IKE daemon and administration utilities on upgrade.
+#
+depend type=require fmri=system/network/ike
 #
 # The mailx binary calls /usr/lib/sendmail provided by mailwrapper
 #
