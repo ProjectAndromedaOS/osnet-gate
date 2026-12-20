@@ -30,6 +30,7 @@
 # Copyright (c) 2011, 2015 by Delphix. All rights reserved.
 # Copyright 2026 OmniOS Community Edition (OmniOSce) Association.
 # Copyright 2026 Oxide Computer Company
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 <include SUNWcs.man1.inc>
@@ -269,7 +270,6 @@ link path=etc/swapadd target=../sbin/swapadd
 link path=etc/sysdef target=../usr/sbin/sysdef
 dir  path=etc/sysevent group=sys
 dir  path=etc/sysevent/config group=sys
-file path=etc/sysevent/config/README group=sys mode=0444
 file path=etc/sysevent/config/SUNW,EC_dr,ESC_dr_req,sysevent.conf group=sys
 file path=etc/syslog.conf group=sys preserve=true
 dir  path=etc/system.d group=sys
@@ -1212,10 +1212,6 @@ dir  path=usr/lib/sysevent
 dir  path=usr/lib/sysevent/modules
 file path=usr/lib/sysevent/modules/datalink_mod.so
 file path=usr/lib/sysevent/modules/devfsadmd_mod.so
-file path=usr/lib/sysevent/modules/sysevent_conf_mod.so
-file path=usr/lib/sysevent/modules/sysevent_reg_mod.so
-file path=usr/lib/sysevent/syseventconfd mode=0555
-file path=usr/lib/sysevent/syseventd mode=0555
 file path=usr/lib/utmp_update mode=4555
 file path=usr/lib/utmpd mode=0555
 file path=usr/lib/vtdaemon mode=0555
@@ -1454,7 +1450,6 @@ file path=usr/sbin/syncinit mode=0555
 file path=usr/sbin/syncloop mode=0555
 file path=usr/sbin/syncstat mode=0555
 file path=usr/sbin/sysdef group=sys mode=2555
-file path=usr/sbin/syseventadm group=sys mode=0555
 file path=usr/sbin/syslogd group=sys mode=0555
 hardlink path=usr/sbin/tapes target=./devfsadm
 file path=usr/sbin/tar mode=0555
@@ -1688,3 +1683,7 @@ depend type=require fmri=system/data/zoneinfo
 # The mailx binary calls /usr/lib/sendmail provided by mailwrapper
 #
 depend type=require fmri=system/network/mailwrapper
+#
+# Preserve system event notification when upgrading from SUNWcs.
+#
+depend type=require fmri=system/system-events
