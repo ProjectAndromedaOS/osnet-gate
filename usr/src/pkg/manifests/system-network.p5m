@@ -314,7 +314,7 @@ license usr/src/cmd/cmd-inet/usr.sbin/traceroute/THIRDPARTYLICENSE \
 #
 # Network methods use core SMF infrastructure and RBAC data.
 #
-depend type=require fmri=SUNWcs
+depend type=require fmri=system/core-os
 
 #
 # The networking RCM modules are loaded by rcm_daemon.

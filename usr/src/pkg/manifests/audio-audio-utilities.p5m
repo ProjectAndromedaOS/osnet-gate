@@ -58,4 +58,4 @@ license lic_CDDL license=lic_CDDL
 #
 # Audio initialization uses core SMF and system utilities.
 #
-depend type=require fmri=SUNWcs
+depend type=require fmri=system/core-os

@@ -141,9 +141,9 @@ license usr/src/cmd/fs.d/ufs/THIRDPARTYLICENSE \
     license=usr/src/cmd/fs.d/ufs/THIRDPARTYLICENSE
 #
 # The generic filesystem dispatchers, including the fstyp hardlink target,
-# are delivered by SUNWcs.
+# are delivered by system/core-os.
 #
-depend type=require fmri=SUNWcs
+depend type=require fmri=system/core-os
 #
 # The UFS kernel module and snapshot interface remain in system/kernel.
 #

@@ -67,14 +67,14 @@ license cr_Sun license=cr_Sun
 license lic_CDDL license=lic_CDDL
 
 #
-# Identity mapping requires core RPC and name service infrastructure.
-#
-depend type=require fmri=SUNWcs
-
-#
 # idmapd links against the existing SMB service library.
 #
 depend type=require fmri=service/file-system/smb
+
+#
+# Identity mapping requires core RPC and name service infrastructure.
+#
+depend type=require fmri=system/core-os
 
 #
 # Identity mapping uses libidmap, libads, LDAP and system libraries.

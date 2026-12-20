@@ -118,6 +118,6 @@ file path=usr/share/man/man8/putdgrp.8
 license cr_Sun license=cr_Sun
 license lic_CDDL license=lic_CDDL
 #
-# Allocation authorization and execution profiles are delivered by SUNWcs.
+# Allocation authorization and execution profiles are delivered by system/core-os.
 #
-depend type=require fmri=SUNWcs
+depend type=require fmri=system/core-os

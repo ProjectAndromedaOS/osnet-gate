@@ -51,9 +51,9 @@ license cr_Sun license=cr_Sun
 license lic_CDDL license=lic_CDDL
 #
 # The generic filesystem dispatchers, including the fstyp hardlink target,
-# are delivered by SUNWcs.
+# are delivered by system/core-os.
 #
-depend type=require fmri=SUNWcs
+depend type=require fmri=system/core-os
 #
 # PCFS mount, fsck, mkfs and fstyp backends remain in
 # system/extended-system-utilities.

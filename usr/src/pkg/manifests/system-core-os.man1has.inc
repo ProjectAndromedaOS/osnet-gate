@@ -11,6 +11,7 @@
 
 #
 # Copyright 2023 OmniOS Community Edition (OmniOSce) Association.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 file path=usr/has/man/man1has/csh.1has

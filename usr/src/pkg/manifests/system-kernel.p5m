@@ -355,7 +355,7 @@ file path=kernel/misc/$(ARCH64)/ctf group=sys mode=0755
 link path=kernel/misc/$(ARCH64)/des target=../../../kernel/crypto/$(ARCH64)/des
 file path=kernel/misc/$(ARCH64)/dls group=sys mode=0755
 # Sadly vuid mouse support is in different packages on different platforms
-# While kstat(4D) is in SUNWcs, the structures are general
+# While kstat(4D) is in system/kernel, the structures are general
 hardlink path=kernel/misc/$(ARCH64)/edonr \
     target=../../../kernel/crypto/$(ARCH64)/edonr
 file path=kernel/misc/$(ARCH64)/fssnap_if group=sys mode=0755
@@ -745,11 +745,11 @@ $(i386_ONLY)license usr/src/uts/intel/io/acpica/THIRDPARTYLICENSE \
     license=usr/src/uts/intel/io/acpica/THIRDPARTYLICENSE
 
 #
-# Kernel service methods use core SMF and administration utilities.
-#
-depend type=require fmri=SUNWcs
-
-#
 # The interrupt distribution daemon uses the system Perl interpreter.
 #
 depend type=require fmri=runtime/perl$(PERL_PKGVERS)
+
+#
+# Kernel service methods use core SMF and administration utilities.
+#
+depend type=require fmri=system/core-os
