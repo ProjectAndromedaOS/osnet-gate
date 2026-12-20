@@ -29,6 +29,7 @@
 # Copyright 2019 Peter Tribble.
 # Copyright 2019 RackTop Systems
 # Copyright 2019 Joyent, Inc.
+# Copyright 2011, Richard Lowe
 # Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
@@ -480,22 +481,77 @@ dir  path=lib/svc/method
 file path=lib/svc/method/svc-dumpadm mode=0555
 file path=lib/svc/method/svc-intrd mode=0555
 file path=lib/svc/method/svc-scheduler mode=0555
+dir  path=usr group=sys variant.opensolaris.zone=__NODEFAULT
+dir  path=usr/bin variant.opensolaris.zone=__NODEFAULT
+file path=usr/bin/savecore mode=0555 variant.opensolaris.zone=__NODEFAULT
 dir  path=usr/kernel group=sys
 dir  path=usr/kernel/drv group=sys
 dir  path=usr/kernel/drv/$(ARCH64) group=sys
+file path=usr/kernel/drv/$(ARCH64)/dump group=sys
+file path=usr/kernel/drv/$(ARCH64)/eventfd group=sys
+file path=usr/kernel/drv/$(ARCH64)/kstat group=sys
+file path=usr/kernel/drv/$(ARCH64)/ksyms group=sys
+file path=usr/kernel/drv/$(ARCH64)/logindmux group=sys
+file path=usr/kernel/drv/$(ARCH64)/ptm group=sys
+file path=usr/kernel/drv/$(ARCH64)/pts group=sys
 file path=usr/kernel/drv/$(ARCH64)/signalfd group=sys
+file path=usr/kernel/drv/$(ARCH64)/timerfd group=sys
+file path=usr/kernel/drv/dump.conf group=sys
+file path=usr/kernel/drv/eventfd.conf group=sys
+file path=usr/kernel/drv/kstat.conf group=sys
+file path=usr/kernel/drv/ksyms.conf group=sys
+file path=usr/kernel/drv/logindmux.conf group=sys
+file path=usr/kernel/drv/ptm.conf group=sys
+file path=usr/kernel/drv/pts.conf group=sys
 file path=usr/kernel/drv/signalfd.conf group=sys
+file path=usr/kernel/drv/timerfd.conf group=sys
+dir  path=usr/kernel/exec group=sys
+dir  path=usr/kernel/exec/$(ARCH64) group=sys
+file path=usr/kernel/exec/$(ARCH64)/javaexec group=sys mode=0755
+file path=usr/kernel/exec/$(ARCH64)/shbinexec group=sys mode=0755
+dir  path=usr/kernel/fs group=sys
+dir  path=usr/kernel/fs/$(ARCH64) group=sys
+file path=usr/kernel/fs/$(ARCH64)/fdfs group=sys mode=0755
+dir  path=usr/kernel/sched group=sys
+dir  path=usr/kernel/sched/$(ARCH64) group=sys
+file path=usr/kernel/sched/$(ARCH64)/FX group=sys mode=0755
+file path=usr/kernel/sched/$(ARCH64)/FX_DPTBL group=sys mode=0755
+file path=usr/kernel/sched/$(ARCH64)/IA group=sys mode=0755
+file path=usr/kernel/sched/$(ARCH64)/RT group=sys mode=0755
+file path=usr/kernel/sched/$(ARCH64)/RT_DPTBL group=sys mode=0755
+dir  path=usr/kernel/strmod group=sys
+dir  path=usr/kernel/strmod/$(ARCH64) group=sys
+file path=usr/kernel/strmod/$(ARCH64)/cryptmod group=sys mode=0755
+file path=usr/kernel/strmod/$(ARCH64)/rlmod group=sys mode=0755
+file path=usr/kernel/strmod/$(ARCH64)/telmod group=sys mode=0755
+dir  path=usr/kernel/sys group=sys
+dir  path=usr/kernel/sys/$(ARCH64) group=sys
+file path=usr/kernel/sys/$(ARCH64)/acctctl group=sys mode=0755
+file path=usr/kernel/sys/$(ARCH64)/exacctsys group=sys mode=0755
+file path=usr/kernel/sys/$(ARCH64)/sysacct group=sys mode=0755
+dir  path=usr/lib variant.opensolaris.zone=__NODEFAULT
+file path=usr/lib/intrd mode=0555 variant.opensolaris.zone=__NODEFAULT
+dir  path=usr/sbin variant.opensolaris.zone=__NODEFAULT
+file path=usr/sbin/dumpadm mode=0555 variant.opensolaris.zone=__NODEFAULT
+dir  path=usr/share variant.opensolaris.zone=__NODEFAULT
 dir  path=usr/share/man
 dir  path=usr/share/man/man2
 dir  path=usr/share/man/man3
 dir  path=usr/share/man/man4
 dir  path=usr/share/man/man4d
+file path=usr/share/man/man4d/kstat.4d
+file path=usr/share/man/man4d/ksyms.4d
+file path=usr/share/man/man4d/ptm.4d
+link path=usr/share/man/man4d/pts.4d target=ptm.4d
 $(i386_ONLY)file path=usr/share/man/man4d/smbios.4d
 dir  path=usr/share/man/man4fs
 dir  path=usr/share/man/man4m
 dir  path=usr/share/man/man4p
 dir  path=usr/share/man/man5
 dir  path=usr/share/man/man8
+file path=usr/share/man/man8/dumpadm.8
+file path=usr/share/man/man8/intrd.8
+file path=usr/share/man/man8/savecore.8
 dir  path=usr/share/man/man9
 dir  path=usr/share/man/man9e
 dir  path=usr/share/man/man9f
@@ -519,7 +575,9 @@ driver name=devinfo perms="devinfo 0640 root sys" \
     perms="devinfo,ro 0444 root sys"
 driver name=dld perms="* 0666 root sys"
 driver name=dlpistub perms="* 0666 root sys"
+driver name=dump perms="dump 0660 root sys"
 driver name=eedev
+driver name=eventfd perms="* 0666 root sys"
 $(i386_ONLY)driver name=i8042
 driver name=icmp perms="icmp 0666 root sys" \
     policy="read_priv_set=net_icmpaccess write_priv_set=net_icmpaccess"
@@ -556,9 +614,12 @@ driver name=kb8042 alias=pnpPNP,303
 driver name=keysock perms="keysock 0666 root sys" \
     policy="read_priv_set=sys_ip_config write_priv_set=sys_ip_config"
 driver name=kmdb
+driver name=kstat perms="* 0666 root sys"
+driver name=ksyms perms="* 0666 root sys"
 driver name=llc1 clone_perms="llc1 0666 root sys"
 driver name=lofi perms="* 0600 root sys" perms="ctl 0644 root sys"
 driver name=log perms="conslog 0666 root sys" perms="log 0640 root sys"
+driver name=logindmux
 $(i386_ONLY)driver name=mc-amd \
     alias=pci1022,1100 \
     alias=pci1022,1101 \
@@ -599,6 +660,9 @@ driver name=poll perms="* 0666 root sys"
 $(i386_ONLY)driver name=power
 driver name=pseudo alias=zconsnex
 driver name=ptc perms="* 0666 root sys"
+driver name=ptm clone_perms="ptmx 0666 root sys"
+driver name=pts perms="* 0644 root sys" perms="0 0620 root tty" \
+    perms="1 0620 root tty" perms="2 0620 root tty" perms="3 0620 root tty"
 driver name=ptsl perms="* 0666 root sys"
 driver name=ramdisk perms="* 0600 root sys" perms="ctl 0644 root sys"
 driver name=random perms="* 0644 root sys" policy=write_priv_set=sys_devices
@@ -624,6 +688,7 @@ driver name=sysevent perms="* 0600 root sys"
 driver name=sysmsg perms="msglog 0600 root sys" perms="sysmsg 0600 root sys"
 driver name=tcp perms="tcp 0666 root sys"
 driver name=tcp6 perms="tcp6 0666 root sys"
+driver name=timerfd perms="* 0666 root sys"
 driver name=tl perms="* 0666 root sys" clone_perms="ticlts 0666 root sys" \
     clone_perms="ticots 0666 root sys" clone_perms="ticotsord 0666 root sys"
 $(i386_ONLY)driver name=tzmon
@@ -640,6 +705,7 @@ driver name=wc perms="* 0600 root sys"
 legacy pkg=SUNWckr \
     desc="core kernel software for a specific instruction-set architecture" \
     name="Core Solaris Kernel (Root)"
+license cr_ATT license=cr_ATT
 license cr_Sun license=cr_Sun
 license lic_CDDL license=lic_CDDL
 license usr/src/cmd/mdb/common/libstand/THIRDPARTYLICENSE \
@@ -677,3 +743,13 @@ license usr/src/uts/common/sys/THIRDPARTYLICENSE.unicode \
     license=usr/src/uts/common/sys/THIRDPARTYLICENSE.unicode
 $(i386_ONLY)license usr/src/uts/intel/io/acpica/THIRDPARTYLICENSE \
     license=usr/src/uts/intel/io/acpica/THIRDPARTYLICENSE
+
+#
+# Kernel service methods use core SMF and administration utilities.
+#
+depend type=require fmri=SUNWcs
+
+#
+# The interrupt distribution daemon uses the system Perl interpreter.
+#
+depend type=require fmri=runtime/perl$(PERL_PKGVERS)
