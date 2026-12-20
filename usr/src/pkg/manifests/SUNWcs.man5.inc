@@ -13,6 +13,7 @@
 # Copyright 2011, Richard Lowe
 # Copyright 2012 Nexenta Systems, Inc. All rights reserved.
 # Copyright 2021 OmniOS Community Edition (OmniOSce) Association.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 file path=usr/share/man/man5/Intro.5
@@ -66,9 +67,9 @@ file path=usr/share/man/man5/logadm.conf.5
 file path=usr/share/man/man5/logindevperm.5
 file path=usr/share/man/man5/loginlog.5
 file path=usr/share/man/man5/magic.5
-file path=usr/share/man/man5/menu.lst.5
 link path=usr/share/man/man5/mdi_ib_cache.5 target=devices.5
 link path=usr/share/man/man5/mdi_scsi_vhci_cache.5 target=devices.5
+file path=usr/share/man/man5/menu.lst.5
 file path=usr/share/man/man5/mnttab.5
 file path=usr/share/man/man5/ndpd.conf.5
 file path=usr/share/man/man5/netconfig.5
@@ -92,7 +93,6 @@ file path=usr/share/man/man5/profile.5
 file path=usr/share/man/man5/project.5
 file path=usr/share/man/man5/protocols.5
 file path=usr/share/man/man5/queuedefs.5
-file path=usr/share/man/man5/rcmscript.5
 file path=usr/share/man/man5/remote.5
 file path=usr/share/man/man5/rpc.5
 file path=usr/share/man/man5/rt_dptbl.5

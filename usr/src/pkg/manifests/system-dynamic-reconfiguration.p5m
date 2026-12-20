@@ -1,0 +1,103 @@
+#
+# CDDL HEADER START
+#
+# The contents of this file are subject to the terms of the
+# Common Development and Distribution License (the "License").
+# You may not use this file except in compliance with the License.
+#
+# You can obtain a copy of the license at usr/src/OPENSOLARIS.LICENSE
+# or http://www.opensolaris.org/os/licensing.
+# See the License for the specific language governing permissions
+# and limitations under the License.
+#
+# When distributing Covered Code, include this CDDL HEADER in each
+# file and include the License file at usr/src/OPENSOLARIS.LICENSE.
+# If applicable, add the following below this CDDL HEADER, with the
+# fields enclosed by brackets "[]" replaced with your own identifying
+# information: Portions Copyright [yyyy] [name of copyright owner]
+#
+# CDDL HEADER END
+#
+
+#
+# Copyright (c) 2010, Oracle and/or its affiliates. All rights reserved.
+# Copyright (c) 2013 Gary Mills
+# Copyright 2022 Garrett D'Amore <garrett@damore.org>
+# Copyright 2017 Nexenta Systems, Inc.
+# Copyright 2017 Toomas Soome <tsoome@me.com>
+# Copyright 2019 Peter Tribble.
+# Copyright 2019 Joyent, Inc.
+# Copyright (c) 2011, 2015 by Delphix. All rights reserved.
+# Copyright 2026 OmniOS Community Edition (OmniOSce) Association.
+# Copyright 2026 Oxide Computer Company
+# Copyright 2015 Nexenta Systems, Inc. All rights reserved.
+# Copyright 2011, Richard Lowe
+# Copyright 2012 Nexenta Systems, Inc. All rights reserved.
+# Copyright 2021 OmniOS Community Edition (OmniOSce) Association.
+# Copyright 2016 Toomas Soome <tsoome@me.com>
+# Copyright (c) 2017, Chris Fraire <cfraire@me.com>.
+# Copyright (c) 2016 by Delphix. All rights reserved.
+# Copyright 2020 Joyent, Inc.
+# Copyright 2024 Oxide Computer Company
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
+#
+
+set name=pkg.fmri value=pkg:/system/dynamic-reconfiguration@$(PKGVERS)
+set name=pkg.summary value="Dynamic Reconfiguration"
+set name=pkg.description \
+    value="Dynamic system resource and device reconfiguration"
+set name=info.classification value=org.opensolaris.category.2008:System/Core
+set name=variant.arch value=$(ARCH)
+dir  path=etc group=sys
+link path=etc/cfgadm target=../usr/sbin/cfgadm
+dir  path=etc/rcm group=sys variant.opensolaris.zone=global
+dir  path=etc/rcm/scripts group=sys variant.opensolaris.zone=global
+dir  path=etc/sysevent group=sys
+dir  path=etc/sysevent/config group=sys
+file path=etc/sysevent/config/SUNW,EC_dr,ESC_dr_req,sysevent.conf group=sys
+dir  path=lib
+dir  path=lib/svc
+dir  path=lib/svc/manifest group=sys
+dir  path=lib/svc/manifest/system group=sys
+file path=lib/svc/manifest/system/hotplug.xml group=sys mode=0444
+dir  path=lib/svc/method
+file path=lib/svc/method/svc-hotplug mode=0555
+dir  path=usr group=sys
+dir  path=usr/lib
+file path=usr/lib/hotplugd mode=0555
+dir  path=usr/lib/pci
+file path=usr/lib/pci/pcidr mode=0555
+file path=usr/lib/pci/pcidr_plugin.so
+dir  path=usr/lib/rcm
+dir  path=usr/lib/rcm/modules
+file path=usr/lib/rcm/modules/SUNW_cluster_rcm.so mode=0555
+file path=usr/lib/rcm/modules/SUNW_dump_rcm.so mode=0555
+file path=usr/lib/rcm/modules/SUNW_filesys_rcm.so mode=0555
+file path=usr/lib/rcm/modules/SUNW_mpxio_rcm.so mode=0555
+file path=usr/lib/rcm/modules/SUNW_swap_rcm.so mode=0555
+file path=usr/lib/rcm/rcm_daemon mode=0555
+dir  path=usr/lib/rcm/scripts
+dir  path=usr/sbin
+file path=usr/sbin/cfgadm mode=0555
+file path=usr/sbin/hotplug mode=0555
+dir  path=usr/share
+dir  path=usr/share/man
+dir  path=usr/share/man/man5
+file path=usr/share/man/man5/rcmscript.5
+dir  path=usr/share/man/man8
+file path=usr/share/man/man8/cfgadm.8
+file path=usr/share/man/man8/cfgadm_cardbus.8
+file path=usr/share/man/man8/cfgadm_fp.8
+file path=usr/share/man/man8/cfgadm_ib.8
+file path=usr/share/man/man8/cfgadm_pci.8
+file path=usr/share/man/man8/cfgadm_sata.8
+file path=usr/share/man/man8/cfgadm_sbd.8
+file path=usr/share/man/man8/cfgadm_scsi.8
+file path=usr/share/man/man8/cfgadm_usb.8
+file path=usr/share/man/man8/hotplug.8
+license cr_Sun license=cr_Sun
+license lic_CDDL license=lic_CDDL
+#
+# PCI dynamic reconfiguration requests are dispatched by syseventd.
+#
+depend type=require fmri=system/system-events variant.opensolaris.zone=global

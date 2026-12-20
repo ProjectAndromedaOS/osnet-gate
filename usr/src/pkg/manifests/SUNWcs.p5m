@@ -51,7 +51,6 @@ dir  path=dev group=sys
 dir  path=etc group=sys
 file path=etc/.login group=sys preserve=renamenew
 link path=etc/TIMEZONE target=./default/init
-link path=etc/cfgadm target=../usr/sbin/cfgadm
 link path=etc/clri target=../usr/sbin/clri
 link path=etc/cron target=../usr/sbin/cron
 dir  path=etc/cron.d group=sys
@@ -264,9 +263,6 @@ dir  path=etc/svc/volatile group=sys
 link path=etc/swap target=../usr/sbin/swap
 link path=etc/swapadd target=../sbin/swapadd
 link path=etc/sysdef target=../usr/sbin/sysdef
-dir  path=etc/sysevent group=sys
-dir  path=etc/sysevent/config group=sys
-file path=etc/sysevent/config/SUNW,EC_dr,ESC_dr_req,sysevent.conf group=sys
 file path=etc/syslog.conf group=sys preserve=true
 dir  path=etc/system.d group=sys
 link path=etc/tar target=../usr/sbin/tar
@@ -382,7 +378,6 @@ file path=lib/svc/manifest/system/filesystem/minimal-fs.xml group=sys mode=0444
 file path=lib/svc/manifest/system/filesystem/root-fs.xml group=sys mode=0444
 file path=lib/svc/manifest/system/filesystem/usr-fs.xml group=sys mode=0444
 $(i386_ONLY)file path=lib/svc/manifest/system/hostid.xml group=sys mode=0444
-file path=lib/svc/manifest/system/hotplug.xml group=sys mode=0444
 file path=lib/svc/manifest/system/identity.xml group=sys mode=0444
 file path=lib/svc/manifest/system/idmap.xml group=sys mode=0444
 file path=lib/svc/manifest/system/keymap.xml group=sys mode=0444
@@ -443,7 +438,6 @@ file path=lib/svc/method/svc-cron mode=0555
 file path=lib/svc/method/svc-dlmgmtd mode=0555
 file path=lib/svc/method/svc-forwarding mode=0555
 $(i386_ONLY)file path=lib/svc/method/svc-hostid mode=0555
-file path=lib/svc/method/svc-hotplug mode=0555
 file path=lib/svc/method/svc-legacy-routing mode=0555
 file path=lib/svc/method/svc-nscd mode=0555
 file path=lib/svc/method/svc-rbac mode=0555
@@ -1111,7 +1105,6 @@ file path=usr/lib/help/profiles/locale/C/RtZFSFileSysMngmnt.html
 file path=usr/lib/help/profiles/locale/C/RtZFSStorageMngmnt.html
 file path=usr/lib/help/profiles/locale/C/RtZoneMngmnt.html
 file path=usr/lib/help/profiles/locale/C/RtZoneSecurity.html
-file path=usr/lib/hotplugd mode=0555
 file path=usr/lib/idmapd mode=0555
 dir  path=usr/lib/inet
 dir  path=usr/lib/inet/$(ARCH64)
@@ -1147,27 +1140,17 @@ file path=usr/lib/more.help
 dir  path=usr/lib/netsvc group=sys
 file path=usr/lib/newsyslog group=sys mode=0555
 file path=usr/lib/passmgmt group=sys mode=0555
-dir  path=usr/lib/pci
-file path=usr/lib/pci/pcidr mode=0555
-file path=usr/lib/pci/pcidr_plugin.so
 file path=usr/lib/pfexecd mode=0555
 file path=usr/lib/platexec mode=0555
 dir  path=usr/lib/rcm
 dir  path=usr/lib/rcm/modules
 file path=usr/lib/rcm/modules/SUNW_aggr_rcm.so mode=0555
-file path=usr/lib/rcm/modules/SUNW_cluster_rcm.so mode=0555
-file path=usr/lib/rcm/modules/SUNW_dump_rcm.so mode=0555
-file path=usr/lib/rcm/modules/SUNW_filesys_rcm.so mode=0555
 file path=usr/lib/rcm/modules/SUNW_ibpart_rcm.so mode=0555
 file path=usr/lib/rcm/modules/SUNW_ip_anon_rcm.so mode=0555
 file path=usr/lib/rcm/modules/SUNW_ip_rcm.so mode=0555
-file path=usr/lib/rcm/modules/SUNW_mpxio_rcm.so mode=0555
 file path=usr/lib/rcm/modules/SUNW_network_rcm.so mode=0555
-file path=usr/lib/rcm/modules/SUNW_swap_rcm.so mode=0555
 file path=usr/lib/rcm/modules/SUNW_vlan_rcm.so mode=0555
 file path=usr/lib/rcm/modules/SUNW_vnic_rcm.so mode=0555
-file path=usr/lib/rcm/rcm_daemon mode=0555
-dir  path=usr/lib/rcm/scripts
 dir  path=usr/lib/reparse
 file path=usr/lib/reparse/reparsed group=sys mode=0555
 dir  path=usr/lib/saf
@@ -1265,7 +1248,6 @@ file path=usr/sbin/auditrecord mode=0555
 file path=usr/sbin/auditreduce mode=0555
 file path=usr/sbin/auditstat mode=0555
 link path=usr/sbin/bootadm target=../../sbin/bootadm
-file path=usr/sbin/cfgadm mode=0555
 file path=usr/sbin/chroot mode=0555
 file path=usr/sbin/clear_locks mode=0555
 file path=usr/sbin/clinfo mode=0555
@@ -1310,7 +1292,6 @@ file path=usr/sbin/growfs mode=0555
 file path=usr/sbin/grpck mode=0555
 file path=usr/sbin/halt mode=0755
 link path=usr/sbin/hostconfig target=../../sbin/hostconfig
-file path=usr/sbin/hotplug mode=0555
 file path=usr/sbin/idmap mode=0555
 file path=usr/sbin/if_mpadm mode=0555
 link path=usr/sbin/ifconfig target=../../sbin/ifconfig
@@ -1643,6 +1624,10 @@ depend type=require fmri=system/data/zoneinfo
 # Preserve device administration when upgrading from SUNWcs.
 #
 depend type=require fmri=system/device-administration
+#
+# Preserve dynamic reconfiguration when upgrading from SUNWcs.
+#
+depend type=require fmri=system/dynamic-reconfiguration
 #
 # The mailx binary calls /usr/lib/sendmail provided by mailwrapper
 #
