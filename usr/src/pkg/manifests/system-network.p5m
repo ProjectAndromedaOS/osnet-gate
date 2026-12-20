@@ -55,6 +55,8 @@ file path=etc/default/dhcpagent group=sys \
     original_name=SUNWcnetr:etc/default/dhcpagent preserve=true
 file path=etc/default/inetinit group=sys \
     original_name=SUNWcnetr:etc/default/inetinit preserve=true
+file path=etc/default/ipsec group=sys \
+    original_name=SUNWcnetr:etc/default/ipsec preserve=abandon
 file path=etc/default/mpathd group=sys \
     original_name=SUNWcnetr:etc/default/mpathd preserve=true
 dir  path=etc/dhcp group=sys
@@ -91,6 +93,8 @@ file path=etc/inet/networks group=sys original_name=SUNWcs:etc/inet/networks \
 file path=etc/inet/protocols group=sys original_name=SUNWcs:etc/inet/protocols \
     preserve=true
 dir  path=etc/inet/secret group=sys mode=0700
+file path=etc/inet/secret/ike.preshared group=sys mode=0600 \
+    original_name=SUNWcnetr:etc/inet/secret/ike.preshared preserve=abandon
 file path=etc/inet/secret/ipseckeys.sample group=sys mode=0600
 file path=etc/inet/secret/tcpkeys.sample group=sys mode=0600
 file path=etc/inet/services group=sys original_name=SUNWcs:etc/inet/services \
@@ -326,11 +330,6 @@ depend type=require fmri=system/kernel variant.opensolaris.zone=global
 # Network administration and RCM modules use system libraries.
 #
 depend type=require fmri=system/library
-
-#
-# Preserve IKE configuration and credential directories on upgrade.
-#
-depend type=require fmri=system/network/ike
 
 #
 # The datalink event module is loaded by syseventd.

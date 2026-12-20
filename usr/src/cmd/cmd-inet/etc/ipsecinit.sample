@@ -1,5 +1,6 @@
 #
 # Copyright 2005 Sun Microsystems, Inc.  All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 # Use is subject to license terms.
 #
 # CDDL HEADER START
@@ -61,7 +62,7 @@
 # will disallow any remote system from telnetting in.
 #
 # If you are using IPv6, it may be useful to bypass neighbor discovery
-# to allow in.iked to work properly with on-link neighbors. To do that,
+# for communication with on-link neighbors. To do that,
 # add the following lines:
 #
 #	 {ulp ipv6-icmp type 133-137 dir both } pass { }

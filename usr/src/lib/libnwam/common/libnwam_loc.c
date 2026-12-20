@@ -21,6 +21,7 @@
 
 /*
  * Copyright (c) 2010, Oracle and/or its affiliates. All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <assert.h>
@@ -151,8 +152,7 @@ struct nwam_prop_table_entry loc_prop_table_entries[] = {
 	    NWAM_TYPE_ANY, NWAM_CLASS_ANY},
 	{NWAM_LOC_PROP_IKE_CONFIG_FILE, NWAM_VALUE_TYPE_STRING, B_FALSE, 0, 1,
 	    nwam_valid_file,
-	    "specifies an absolute path to an ike config file "
-	    "(see ike.config(5))",
+	    "legacy IKE configuration path (retained for existing profiles)",
 	    NWAM_TYPE_ANY, NWAM_CLASS_ANY},
 	{NWAM_LOC_PROP_IPSECPOLICY_CONFIG_FILE, NWAM_VALUE_TYPE_STRING,
 	    B_FALSE, 0, 1, nwam_valid_file,

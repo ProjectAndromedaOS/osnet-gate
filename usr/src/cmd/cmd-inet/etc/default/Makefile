@@ -21,12 +21,14 @@
 #
 #
 # Copyright 2005 Sun Microsystems, Inc.  All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 # Use is subject to license terms.
 #
 #ident	"%Z%%M%	%I%	%E% SMI"
 #
 # cmd/cmd-inet/etc/default/Makefile
 
+# ipsec.dfl is staged only for the IPS preserve=abandon migration action.
 DEFAULTFILES=	inetinit.dfl ipsec.dfl
 
 include ../../../Makefile.cmd

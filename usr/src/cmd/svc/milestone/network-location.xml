@@ -2,6 +2,7 @@
 <!DOCTYPE service_bundle SYSTEM "/usr/share/lib/xml/dtd/service_bundle.dtd.1">
 <!--
  Copyright 2010 Sun Microsystems, Inc.  All rights reserved.
+ Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  Use is subject to license terms.
 
  CDDL HEADER START
@@ -52,7 +53,6 @@
   thus, have a "restart_on none" dependency:
 
 	svc:/network/ipfilter:default
-	svc:/network/ipsec/ike:default
 	svc:/network/ipsec/policy:default
 
   The name of the location to be activated is set in the location/selected
@@ -157,7 +157,7 @@
 	</dependent>
 
 	<!--
-		The following three dependents will be refreshed by
+		The following two dependents will be refreshed by
 		/lib/svc/method/net-loc, rather than restarted,
 		when network/location is refreshed.
 	-->
@@ -167,13 +167,6 @@
 		grouping='optional_all'
 		restart_on='none'>
 		<service_fmri value='svc:/network/ipfilter' />
-	</dependent>
-
-	<dependent
-		name='location_ipsec-ike'
-		grouping='optional_all'
-		restart_on='none'>
-		<service_fmri value='svc:/network/ipsec/ike' />
 	</dependent>
 
 	<dependent

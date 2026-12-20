@@ -1432,10 +1432,6 @@ depend type=require fmri=system/keyboard/keyboard-utilities
 depend type=require fmri=system/network
 
 #
-# Preserve the IKE daemon and administration utilities on upgrade.
-#
-depend type=require fmri=system/network/ike
-#
 # The mailx binary calls /usr/lib/sendmail provided by mailwrapper
 #
 depend type=require fmri=system/network/mailwrapper

@@ -20,6 +20,7 @@
 #
 # Copyright (c) 1990, 2010, Oracle and/or its affiliates. All rights reserved.
 # Copyright 2022 Garrett D'Amore
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
 SYMPROG= hosts inetd.conf networks protocols services netmasks
 
@@ -28,7 +29,7 @@ EDITPROG= ipaddrsel.conf ipsecalgs
 PROG= datemsk.ndpd ipsecinit.sample ipqosconf.1.sample ipqosconf.2.sample \
     ipqosconf.3.sample
 ETCPROG= $(SYMPROG) $(EDITPROG) $(PROG)
-SUBDIRS= default dhcp init.d ike ppp secret sock2path.d
+SUBDIRS= default dhcp init.d ppp secret sock2path.d
 
 include ../../Makefile.cmd
 

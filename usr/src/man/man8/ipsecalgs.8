@@ -1,3 +1,4 @@
+.\" Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 '\" te
 .\" Copyright (C) 2006, Sun Microsystems, Inc. All Rights Reserved
 .\" The contents of this file are subject to the terms of the Common Development and Distribution License (the "License").  You may not use this file except in compliance with the License.
@@ -485,7 +486,6 @@ Interface Stability	Evolving
 .BR getipsecprotobyname (3NSL),
 .BR ipsecah (4P),
 .BR ipsecesp (4P),
-.BR ike.config (5),
 .BR attributes (7),
 .BR smf (7),
 .BR cryptoadm (8),
@@ -524,7 +524,6 @@ The IPsec services are delivered as follows:
 svc:/network/ipsec/policy:default (enabled)
 svc:/network/ipsec/ipsecalgs:default (enabled)
 svc:/network/ipsec/manual-key:default (disabled)
-svc:/network/ipsec/ike:default (disabled)
 .fi
 .in -2
 .sp
@@ -533,7 +532,7 @@ svc:/network/ipsec/ike:default (disabled)
 .LP
 Services that are delivered disabled are delivered that way because the system
 administrator must create configuration files for those services before
-enabling them. See \fBipseckey\fR(8) and \fBike.config\fR(5). The default
+enabling them. See \fBipseckey\fR(8). The default
 policy for the \fBpolicy\fR service is to allow all traffic to pass without
 IPsec protection. See \fBipsecconf\fR(8).
 .sp

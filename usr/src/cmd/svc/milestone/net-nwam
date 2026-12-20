@@ -23,13 +23,13 @@
 # Copyright (c) 2007, 2010, Oracle and/or its affiliates. All rights reserved.
 # Copyright 2012 Milan Jurik. All rights reserved.
 # Copyright 2020 OmniOS Community Edition (OmniOSce) Association.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 . /lib/svc/share/smf_include.sh
 . /lib/svc/share/net_include.sh
 
 # FMRI constants
-IPSEC_IKE_FMRI="svc:/network/ipsec/ike"
 IPSEC_POLICY_FMRI="svc:/network/ipsec/policy"
 IPFILTER_FMRI="svc:/network/ipfilter:default"
 NIS_CLIENT_FMRI="svc:/network/nis/client:default"
@@ -46,7 +46,6 @@ NFS_MAPID_FMRI="svc:/network/nfs/mapid:default"
 IPF6_DEFAULT_CONFIG_FILE=/etc/ipf/ipf6.conf
 IPNAT_DEFAULT_CONFIG_FILE=/etc/ipf/ipnat.conf
 IPPOOL_DEFAULT_CONFIG_FILE=/etc/ipf/ippool.conf
-IPSEC_IKE_DEFAULT_CONFIG_FILE=/etc/inet/ike/config
 IPSEC_POLICY_DEFAULT_CONFIG_FILE=/etc/inet/ipsecinit.conf
 
 # commands
@@ -93,16 +92,16 @@ copy_to_legacy_loc() {
 # (in /etc/nwam/loc/Legacy) to the given destination file
 #
 copy_from_legacy_loc () {
-	DEST_DIR=`/usr/bin/dirname $1`
-	SRC_FILE="$PERM_LEGACY_PATH/`$BASENAME $1`"
+	DEST_DIR=`/usr/bin/dirname "$1"`
+	SRC_FILE="$PERM_LEGACY_PATH/`$BASENAME "$1"`"
 
 	# Make destination directory if needed
 	if [ ! -d "$DEST_DIR" ]; then
-		$MKDIR -p $DEST_DIR
+		$MKDIR -p "$DEST_DIR"
 	fi
 
 	if [ -f "$SRC_FILE" ]; then
-		$CP -p $SRC_FILE $DEST_DIR
+		$CP -p "$SRC_FILE" "$DEST_DIR"
 	fi
 }
 
@@ -248,7 +247,6 @@ create_legacy_loc () {
 	IPF6_CONFIG_FILE=""
 	IPNAT_CONFIG_FILE=""
 	IPPOOL_CONFIG_FILE=""
-	IKE_CONFIG_FILE=""
 	IPSEC_POLICY_CONFIG_FILE=""
 
 	#
@@ -288,12 +286,6 @@ create_legacy_loc () {
 		copy_to_legacy_loc $IPPOOL_CONFIG_FILE
 	fi
 
-	# IKE
-	if service_is_enabled $IPSEC_IKE_FMRI:default; then
-		IKE_CONFIG_FILE=`get_smf_prop $IPSEC_IKE_FMRI config/config_file`
-		copy_to_legacy_loc $IKE_CONFIG_FILE
-	fi
-
 	# IPsec
 	if service_is_enabled $IPSEC_POLICY_FMRI:default; then
 		IPSEC_POLICY_CONFIG_FILE=`get_smf_prop $IPSEC_POLICY_FMRI \
@@ -317,10 +309,6 @@ create_legacy_loc () {
 	fi
 	if [ -n "$IPPOOL_CONFIG_FILE" -a -f "$IPPOOL_CONFIG_FILE" ]; then
 		write_loc_prop "ippool-config-file" $IPPOOL_CONFIG_FILE \
-		    $CREATE_LOC_LEGACY_FILE
-	fi
-	if [ -n "$IKE_CONFIG_FILE" -a -f "$IKE_CONFIG_FILE" ]; then
-		write_loc_prop "ike-config-file" $IKE_CONFIG_FILE \
 		    $CREATE_LOC_LEGACY_FILE
 	fi
 	if [ -n "$IPSEC_POLICY_CONFIG_FILE" -a -f "$IPSEC_POLICY_CONFIG_FILE" ]
@@ -388,24 +376,13 @@ revert_to_legacy_loc () {
 		$SVCADM enable $NFS_MAPID_FMRI
 	fi
 
-	# IPFilter, IPsec, and IKE
+	# IPFilter and IPsec
 	ipf_file=`nwam_get_loc_prop Legacy ipfilter-config-file`
 	ipf6_file=`nwam_get_loc_prop Legacy ipfilter-v6-config-file`
 	ipnat_file=`nwam_get_loc_prop Legacy ipnat-config-file`
 	ippool_file=`nwam_get_loc_prop Legacy ippool-config-file`
-	ike_file=`nwam_get_loc_prop Legacy ike-config-file`
 	pol_file=`nwam_get_loc_prop Legacy ipsecpolicy-config-file`
 
-	if [ -n "$ike_file" ]; then
-		copy_from_legacy_loc $ike_file
-		set_smf_prop $IPSEC_IKE_FMRI config/config_file $ike_file
-		$SVCADM refresh $IPSEC_IKE_FMRI
-		$SVCADM enable $IPSEC_IKE_FMRI
-	else
-		set_smf_prop $IPSEC_IKE_FMRI config/config_file \
-		    $IPSEC_IKE_DEFAULT_CONFIG_FILE
-		$SVCADM disable $IPSEC_IKE_FMRI
-	fi
 	if [ -n "$pol_file" ]; then
 		copy_from_legacy_loc $pol_file
 		set_smf_prop $IPSEC_POLICY_FMRI config/config_file $pol_file
@@ -466,6 +443,18 @@ revert_to_legacy_loc () {
 		$SVCADM enable $IPFILTER_FMRI
 	else
 		$SVCADM disable $IPFILTER_FMRI
+	fi
+
+	# Older Legacy profiles may still contain an IKE configuration copy.
+	# Recover it as data before deleting the profile; no IKE service is
+	# started or configured.  Keep the Legacy copy if recovery fails.
+	ike_file=`nwam_get_loc_prop Legacy ike-config-file`
+	if [ -n "$ike_file" ]; then
+		copy_from_legacy_loc "$ike_file" || {
+			echo "Unable to recover legacy IKE configuration;" \
+			    "retaining Legacy location" >&2
+			exit $SMF_EXIT_ERR_CONFIG
+		}
 	fi
 
 	# Remove the Legacy directories, script and location

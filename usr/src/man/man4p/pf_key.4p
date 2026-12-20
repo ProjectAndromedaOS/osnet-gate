@@ -1,3 +1,4 @@
+.\" Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 .\" te
 .\" Copyright (C) 2008, Sun Microsystems, Inc. All Rights Reserved
 .\" Copyright 2018, Joyent, Inc.
@@ -31,7 +32,7 @@ analogous to the method described in \fBroute\fR(4P). Only a superuser may
 access an \fBSADB\fR.
 .sp
 .LP
-Applications that use PF_KEY include \fBipseckey\fR(8), \fBin.iked\fR(8) and
+Applications that use PF_KEY include \fBipseckey\fR(8) and
 \fBtcpkey\fR(8).
 .sp
 .LP
@@ -952,7 +953,6 @@ Interface Stability	Evolving
 .BR ipsecesp (4P),
 .BR route (4P),
 .BR udp (4P),
-.BR in.iked (8),
 .BR ipseckey (8),
 .BR tcpkey (8)
 .sp

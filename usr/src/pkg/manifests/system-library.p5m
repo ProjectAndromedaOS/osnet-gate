@@ -27,6 +27,7 @@
 # Copyright 2017 RackTop Systems.
 # Copyright 2018, Joyent, Inc.
 # Copyright 2021 OmniOS Community Edition (OmniOSce) Association.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 <include system-library.man3.inc>
@@ -537,7 +538,6 @@ file path=usr/lib/$(ARCH64)/libhotplug.so.1
 link path=usr/lib/$(ARCH64)/libidmap.so target=./libidmap.so.1
 file path=usr/lib/$(ARCH64)/libidmap.so.1
 file path=usr/lib/$(ARCH64)/libidspace.so.1
-file path=usr/lib/$(ARCH64)/libike.so.1
 link path=usr/lib/$(ARCH64)/libinetutil.so.1 \
     target=../../../lib/$(ARCH64)/libinetutil.so.1
 link path=usr/lib/$(ARCH64)/libintl.so \
@@ -856,7 +856,6 @@ file path=usr/lib/libhotplug.so.1
 link path=usr/lib/libidmap.so target=./libidmap.so.1
 file path=usr/lib/libidmap.so.1
 file path=usr/lib/libidspace.so.1
-file path=usr/lib/libike.so.1
 file path=usr/lib/libinetsvc.so.1
 link path=usr/lib/libinetutil.so.1 target=../../lib/libinetutil.so.1
 link path=usr/lib/libintl.so target=../../lib/libintl.so.1

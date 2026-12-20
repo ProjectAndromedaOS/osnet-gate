@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 ./etc/certs
 ./etc/init.d/llc2
 ./etc/rc1.d
@@ -178,3 +179,12 @@
 ./var/snmp
 ./var/snmp/mib
 ./var/snmp/mib/sun.mib
+./lib/svc/manifest/network/ipsec/ike.xml
+./var/svc/manifest/network/ipsec/ike.xml
+./usr/lib/amd64/libike.so.1
+./usr/lib/libike.so.1
+./usr/lib/inet/amd64/in.iked
+./usr/lib/inet/in.iked
+./usr/lib/inet/certdb
+./usr/lib/inet/certlocal
+./usr/lib/inet/certrldb

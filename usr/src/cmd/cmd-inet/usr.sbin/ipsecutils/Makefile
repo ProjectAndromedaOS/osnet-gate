@@ -24,11 +24,12 @@
 #
 # Copyright (c) 2018, Joyent, Inc.
 # Copyright 2024 Oxide Computer Company
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
-PROG=		ikeadm ipsecalgs ipsecconf ipseckey ikecert
+PROG=		ipsecalgs ipsecconf ipseckey
 SOCKETPROG=	ipsecalgs ipsecconf ipseckey
 TSOLPROG=	ipseckey
-SRCS=		ikeadm.c ipsecalgs.c ipsecconf.c ipseckey.c
+SRCS=		ipsecalgs.c ipsecconf.c ipseckey.c
 SBINLINKS=	tcpkey
 
 include ../../../Makefile.cmd
@@ -49,7 +50,7 @@ SRCS+=		$(COMMONSRCS)
 #
 # Message catalog
 #
-POFILES=	ikeadm.po ipsecalgs.po ipsecconf.po ipseckey.po
+POFILES=	ipsecalgs.po ipsecconf.po ipseckey.po
 POFILE=		ipsecutils.po
 
 all:=		TARGET= all

@@ -16,6 +16,7 @@
 # Copyright 2018 Gary Mills
 # Copyright 2021 OmniOS Community Edition (OmniOSce) Association.
 # Copyright 2022 Garrett D'Amore <garrett@dmaore.org>
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 include		$(SRC)/Makefile.master
@@ -81,8 +82,6 @@ _MANFILES=	Intro.5				\
 		hosts_access.5			\
 		hosts_options.5			\
 		ib.5				\
-		ike.config.5			\
-		ike.preshared.5			\
 		ipf.5				\
 		ipmon.5				\
 		ipnat.5				\

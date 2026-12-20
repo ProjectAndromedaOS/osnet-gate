@@ -21,6 +21,7 @@
 #
 #
 # Copyright (c) 2010, Oracle and/or its affiliates. All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 . /lib/svc/share/smf_include.sh
@@ -29,7 +30,6 @@
 # FMRI consts
 AUTOFS_FMRI="svc:/system/filesystem/autofs"
 DNS_CLIENT_FMRI="svc:/network/dns/client"
-IPSEC_IKE_FMRI="svc:/network/ipsec/ike"
 IPSEC_POLICY_FMRI="svc:/network/ipsec/policy"
 IPFILTER_FMRI="svc:/network/ipfilter:default"
 LDAP_CLIENT_FMRI="svc:/network/ldap/client"
@@ -432,21 +432,11 @@ do_ns () {
 do_sec () {
 	loc=$1
 
-	ike_file=`nwam_get_loc_prop $loc ike-config-file`
 	pol_file=`nwam_get_loc_prop $loc ipsecpolicy-config-file`
 	ipf_file=`nwam_get_loc_prop $loc ipfilter-config-file`
 	ipf6_file=`nwam_get_loc_prop $loc ipfilter-v6-config-file`
 	ipnat_file=`nwam_get_loc_prop $loc ipnat-config-file`
 	ippool_file=`nwam_get_loc_prop $loc ippool-config-file`
-
-	# IKE
-	if [ -n "$ike_file" ]; then
-		set_smf_prop $IPSEC_IKE_FMRI config/config_file $ike_file
-		refresh_svc $IPSEC_IKE_FMRI
-		start_svc $IPSEC_IKE_FMRI
-	else
-		stop_svc $IPSEC_IKE_FMRI
-	fi
 
 	# IPsec
 	if [ -n "$pol_file" ]; then

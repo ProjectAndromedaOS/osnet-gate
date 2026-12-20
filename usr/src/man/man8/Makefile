@@ -21,6 +21,7 @@
 # Copyright 2022 Garrett D'Amore
 # Copyright 2025 Oxide Computer Company
 # Copyright 2025 Peter Tribble
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 include		$(SRC)/Makefile.master
@@ -181,15 +182,12 @@ _MANFILES=	6to4relay.8		\
 		if_mpadm.8		\
 		ifconfig.8		\
 		ifparse.8		\
-		ikeadm.8		\
-		ikecert.8		\
 		in.chargend.8		\
 		in.comsat.8		\
 		in.daytimed.8		\
 		in.discardd.8		\
 		in.echod.8		\
 		in.fingerd.8		\
-		in.iked.8		\
 		in.lpd.8		\
 		in.mpathd.8		\
 		in.ndpd.8		\

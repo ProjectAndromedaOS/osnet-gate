@@ -1,3 +1,4 @@
+.\" Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 '\" te
 .\" Copyright (C) 2009, Sun Microsystems, Inc. All Rights Reserved
 .\" The contents of this file are subject to the terms of the Common Development and Distribution License (the "License").  You may not use this file except in compliance with the License. You can obtain a copy of the license at usr/src/OPENSOLARIS.LICENSE or http://www.opensolaris.org/os/licensing.
@@ -40,9 +41,7 @@ a key. Encryption algorithms operate on data in units of a "block size".
 .SS "NAT Traversal"
 .sp
 .LP
-IPsec's ESP can also encapsulate itself in UDP if IKE (see \fBin.iked\fR(8))
-discovers a Network Address Translator (NAT) between two communicating
-endpoints.
+IPsec's ESP can also encapsulate itself in UDP for NAT traversal.
 .sp
 .LP
 A UDP socket can be specified as a NAT-Traversal endpoint. See \fBudp\fR(4P)
@@ -54,10 +53,9 @@ for details.
 that specify security properties from one host to another. Two communicating
 machines require two \fBSA\fRs (at a minimum) to communicate securely. However,
 communicating machines that use multicast can share the same multicast
-\fBSA\fR. \fBSA\fRs are managed through the \fBpf_key\fR(4P) interface. For
-IPv4, automatic \fBSA\fR management is available through the Internet Key
-Exchange (IKE), as implemented by \fBin.iked\fR(8). A command-line front-end
-is available by means of \fBipseckey\fR(8). An IPsec \fBSA\fR is identified by
+\fBSA\fR. \fBSA\fRs are managed through the \fBpf_key\fR(4P) interface. A command-line
+front-end for manual key management is available by means of \fBipseckey\fR(8).
+An IPsec \fBSA\fR is identified by
 a tuple of <\fBAH\fR or \fBESP\fR, destination \fBIP\fR address, and
 \fBSPI\fR>. The Security Parameters Index (\fBSPI\fR) is an arbitrary 32-bit
 value that is transmitted on the wire with an \fBAH\fR or \fBESP\fR packet. See
@@ -333,7 +331,6 @@ Interface Stability	Committed
 .BR pf_key (4P),
 .BR udp (4P),
 .BR attributes (7),
-.BR in.iked (8),
 .BR ipsecconf (8),
 .BR ipseckey (8),
 .BR ndd (8)

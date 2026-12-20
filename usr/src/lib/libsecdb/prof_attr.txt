@@ -22,6 +22,7 @@
 # Copyright (c) 1999, 2010, Oracle and/or its affiliates. All rights reserved.
 # Copyright 2024 Oxide Computer Company
 # Copyright 2026 OmniOS Community Edition (OmniOSce) Association.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
 #
 # /etc/security/prof_attr
@@ -196,7 +197,7 @@ Network Link Security:::Manage network link security:\
 	auths=solaris.network.link.security;\
 	help=RtNetLinkSecure.html
 
-Network IPsec Management:::Manage IPsec and IKE:\
+Network IPsec Management:::Manage IPsec:\
 	auths=solaris.smf.manage.ipsec,solaris.smf.value.ipsec;\
 	help=RtNetIPsec.html
 

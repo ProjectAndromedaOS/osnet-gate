@@ -29,6 +29,7 @@
 # Copyright 2022 Garrett D'Amore <garrett@damore.org>
 # Copyright 2022 Tintri by DDN, Inc. All rights reserved.
 # Copyright 2024 RackTop Systems, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 # This file provides exceptions to the usual rules applied to ELF objects by
@@ -279,14 +280,8 @@ NODIRECT	^opt/SUNWonld
 # illumos.  These comments are not generated as part of the build, and
 # it seems wrong to rewrite them; ignore them instead.
 #
-NO_COMMENT	^usr/lib/amd64/libike\.so\.1
 NO_COMMENT	^usr/lib/fwflash/verify/ses-SUN\.so
-NO_COMMENT	^usr/lib/inet/amd64/in\.iked
-NO_COMMENT	^usr/lib/inet/certdb
-NO_COMMENT	^usr/lib/inet/certlocal
-NO_COMMENT	^usr/lib/inet/certrldb
 NO_COMMENT	^usr/lib/labeld
-NO_COMMENT	^usr/lib/libike\.so\.1
 NO_COMMENT	^usr/lib/mdb/kvm/amd64/mpt\.so
 NO_COMMENT	^usr/lib/mdb/kvm/amd64/nfs\.so
 NO_COMMENT	^usr/lib/raidcfg/amd64/mpt\.so\.1

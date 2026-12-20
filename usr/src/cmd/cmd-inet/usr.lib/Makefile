@@ -22,6 +22,7 @@
 #
 # Copyright (c) 1996, 2010, Oracle and/or its affiliates. All rights reserved.
 # Copyright 2022 Garrett D'Amore
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 SUBDIRS=	bridged ilbd in.chargend in.daytimed \
@@ -49,9 +50,6 @@ _msg:=		TARGET= _msg
 all clean clobber lint: $(SUBDIRS)
 
 install: $(SUBDIRS)
-	-$(RM) $(ROOTLIBINET)/in.iked
-	-$(LN) $(ISAEXEC) $(ROOTLIBINET)/in.iked
-
 
 _msg: $(MSGSUBDIRS)
 

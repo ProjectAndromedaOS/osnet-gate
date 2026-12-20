@@ -19,24 +19,23 @@
 # CDDL HEADER END
 #
 # Copyright 2009 Sun Microsystems, Inc.  All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 # Use is subject to license terms.
 #
 # cmd/cmd-inet/etc/secret/Makefile
 #
 
 SECRETDIR=	secret
-PRIVATEKEYDIR=	ike.privatekeys
+# ike.preshared is staged only for the IPS preserve=abandon action.
 ETCPROG=	ike.preshared ipseckeys.sample tcpkeys.sample
 
 include ../../../Makefile.cmd
 
 ETCINETSECRETDIR=	$(ROOTETC)/inet/$(SECRETDIR)
-ETCINETPRIVATEKEYDIR=	$(ROOTETC)/inet/$(SECRETDIR)/$(PRIVATEKEYDIR)
 ETCINETSECRETPROG=	$(ETCPROG:%=$(ETCINETSECRETDIR)/%)
 
 # Be extra paranoid about /etc/inet/secret
 $(ETCINETSECRETDIR):=	DIRMODE=	700
-$(ETCINETPRIVATEKEYDIR):=	DIRMODE=	700
 
 DIRMODE=	700
 FILEMODE=	600
@@ -45,15 +44,12 @@ FILEMODE=	600
 
 all:		$(ETCPROG)
 
-install:	all $(ETCINETSECRETDIR) $(ETCINETPRIVATEKEYDIR) $(ETCINETSECRETPROG)
+install:	all $(ETCINETSECRETDIR) $(ETCINETSECRETPROG)
 
 $(ETCINETSECRETDIR)/% : %
 		$(INS.file)
 
 $(ETCINETSECRETDIR):
-		$(INS.dir)
-
-$(ETCINETPRIVATEKEYDIR):
 		$(INS.dir)
 
 FRC:

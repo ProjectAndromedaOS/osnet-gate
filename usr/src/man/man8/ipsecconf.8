@@ -1,3 +1,4 @@
+.\" Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 '\" te
 .\" Copyright (C) 2008, Sun Microsystems, Inc. All Rights Reserved
 .\" The contents of this file are subject to the terms of the Common Development and Distribution License (the "License").  You may not use this file except in compliance with the License. You can obtain a copy of the license at usr/src/OPENSOLARIS.LICENSE or http://www.opensolaris.org/os/licensing.
@@ -324,7 +325,7 @@ corresponding entry in the datagram.
 .sp
 .LP
 One thing to remember is that UDP port 500 is always bypassed regardless of any
-policy entries. This is a requirement for \fBin.iked\fR(8) to work.
+policy entries, reserving the port for key management.
 .sp
 .LP
 File can be commented by using a \fB#\fR as the first character. Comments may
@@ -1634,7 +1635,6 @@ Interface Stability	Committed
 .BR ipsecah (4P),
 .BR ipsecesp (4P),
 .BR pf_key (4P),
-.BR ike.config (5),
 .BR nsswitch.conf (5),
 .BR prof_attr (5),
 .BR user_attr (5),
@@ -1642,7 +1642,6 @@ Interface Stability	Committed
 .BR rbac (7),
 .BR smf (7),
 .BR ifconfig (8),
-.BR in.iked (8),
 .BR init (8),
 .BR ipsecalgs (8),
 .BR ipseckey (8),
@@ -1748,7 +1747,6 @@ delivered as follows:
 svc:/network/ipsec/policy:default (enabled)
 svc:/network/ipsec/ipsecalgs:default (enabled)
 svc:/network/ipsec/manual-key:default (disabled)
-svc:/network/ipsec/ike:default (disabled)
 .fi
 .in -2
 .sp
@@ -1770,7 +1768,7 @@ this file, the service enters maintenance mode.
 .LP
 Services that are delivered disabled are delivered that way because the system
 administrator must create configuration files for those services before
-enabling them. See \fBike.config\fR(5) for the \fBike\fR service.
+enabling them.
 .sp
 .LP
 See \fBipsecalgs\fR(8) for the \fBipsecalgs\fR service.
