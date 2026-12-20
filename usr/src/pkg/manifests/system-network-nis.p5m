@@ -23,6 +23,16 @@
 # Copyright (c) 2010, Oracle and/or its affiliates. All rights reserved.
 # Copyright 2012 Nexenta Systems, Inc. All rights reserved.
 # Copyright 2014 Garrett D'Amore <garrett@damore.org>
+# Copyright (c) 2013 Gary Mills
+# Copyright 2022 Garrett D'Amore <garrett@damore.org>
+# Copyright 2017 Nexenta Systems, Inc.
+# Copyright 2017 Toomas Soome <tsoome@me.com>
+# Copyright 2019 Peter Tribble.
+# Copyright 2019 Joyent, Inc.
+# Copyright (c) 2011, 2015 by Delphix. All rights reserved.
+# Copyright 2026 OmniOS Community Edition (OmniOSce) Association.
+# Copyright 2026 Oxide Computer Company
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 set name=pkg.fmri value=pkg:/system/network/nis@$(PKGVERS)
@@ -39,9 +49,13 @@ dir  path=lib
 dir  path=lib/svc
 dir  path=lib/svc/manifest group=sys
 dir  path=lib/svc/manifest/network group=sys
+dir  path=lib/svc/manifest/network/ldap group=sys
+file path=lib/svc/manifest/network/ldap/client.xml group=sys mode=0444
 dir  path=lib/svc/manifest/network/nis group=sys
 file path=lib/svc/manifest/network/nis/client.xml group=sys mode=0444
 dir  path=lib/svc/manifest/network/rpc group=sys
+dir  path=lib/svc/method
+file path=lib/svc/method/ldap-client mode=0555
 dir  path=usr group=sys
 dir  path=usr/bin
 file path=usr/bin/chkey group=sys mode=4555
@@ -112,4 +126,19 @@ legacy pkg=SUNWnisu desc="utilities for the Network Information System (NIS)" \
     name="Network Information System, (Usr)"
 license cr_Sun license=cr_Sun
 license lic_CDDL license=lic_CDDL
+
+#
+# LDAP client methods use core SMF and naming configuration.
+#
+depend type=require fmri=SUNWcs
 depend type=require fmri=pkg:/developer/build/make
+
+#
+# The LDAP naming client uses libsldap and libldap.
+#
+depend type=require fmri=system/library
+
+#
+# The LDAP naming client requires network initialization.
+#
+depend type=require fmri=system/network
