@@ -106,6 +106,83 @@ copy_from_legacy_loc () {
 }
 
 #
+# Recover the configuration saved by older Legacy locations.  Publish the
+# preserved copy only if the destination does not exist.  A conflicting
+# configuration or failed recovery must leave the Legacy location intact.
+#
+recover_legacy_ike_config () (
+	# Distinguish an unset property from a failed nwamcfg query.
+	ike_file=$(LC_ALL=C $NWAMCFG \
+	    "select loc Legacy; get -V ike-config-file" 2>&1)
+	if [ $? -ne 0 ]; then
+		[ "$ike_file" = \
+		    "Get error: property 'ike-config-file' has not been set" ]
+		return $?
+	fi
+	case "$ike_file" in
+	/*) ;;
+	*) return 1 ;;
+	esac
+
+	# Only regard a missing source as harmless in an accessible directory.
+	[ -d "$PERM_LEGACY_PATH" -a -r "$PERM_LEGACY_PATH" -a \
+	    -x "$PERM_LEGACY_PATH" ] || return 1
+	src_name=$($BASENAME "$ike_file") || return 1
+	src="$PERM_LEGACY_PATH/$src_name"
+	[ ! -h "$src" ] || return 1
+	if [ ! -e "$src" ]; then
+		# Confirm absence by reading the directory.  A failed stat
+		# alone can also mean an I/O error.
+		listing=$(LC_ALL=C /usr/bin/ls -1a \
+		    "$PERM_LEGACY_PATH" 2>&1) || return 1
+		# Native ls can diagnose a readdir error with status zero.
+		case "$listing" in
+		*"ls: error reading directory "*) return 1 ;;
+		esac
+		printf '%s\n' "$listing" | \
+		    LC_ALL=C $GREP -F -x -q -e "$src_name"
+		[ $? -eq 1 ]
+		return $?
+	fi
+	[ -f "$src" -a -r "$src" ] || return 1
+
+	dest_dir=$(/usr/bin/dirname "$ike_file")
+	$MKDIR -p "$dest_dir" || return 1
+	# The recovered data must survive deletion of the Legacy directories.
+	dest_dir=$(cd -P "$dest_dir" && pwd -P) || return 1
+	legacy_dir=$(cd -P "$PERM_LEGACY_PATH" && pwd -P) || return 1
+	case "$dest_dir/" in
+	"$legacy_dir/"*|"$VOL_LEGACY_PATH/"*) return 1 ;;
+	esac
+
+	[ ! -h "$ike_file" ] || return 1
+	if [ -e "$ike_file" ]; then
+		[ -f "$ike_file" ] && /usr/bin/cmp -s "$src" "$ike_file"
+		return $?
+	fi
+
+	tmp=$(/usr/bin/mktemp -d "$dest_dir/.nwam-ike.XXXXXX") || return 1
+	trap '$RM -f "$tmp/config"; /usr/bin/rmdir "$tmp"; exit 1' \
+	    HUP INT TERM
+	# The native cp -p can report success when chmod or chown fails.
+	# Check the copied bytes, mode, owner and group before publishing.
+	result=1
+	if $CP -p "$src" "$tmp/config" &&
+	    /usr/bin/cmp -s "$src" "$tmp/config" &&
+	    attrs=$(LC_ALL=C /usr/bin/ls -ldnn "$src" "$tmp/config") &&
+	    printf '%s\n' "$attrs" | $NAWK 'NR == 1 { mode=$1; uid=$3; gid=$4 }
+	        NR == 2 { if ($1 != mode || $3 != uid || $4 != gid) exit 1 }
+	        END { if (NR != 2) exit 1 }'; then
+		# ln without -f fails if another writer creates the file.
+		/usr/bin/ln -T "$tmp/config" "$ike_file"
+		result=$?
+	fi
+	$RM -f "$tmp/config" || return 1
+	/usr/bin/rmdir "$tmp" || return 1
+	return $result
+)
+
+#
 # write_loc_prop <property> <value> <file>
 #
 # Appends to <file> a nwamcfg command to set <property> to <value> if non-empty
@@ -448,14 +525,11 @@ revert_to_legacy_loc () {
 	# Older Legacy profiles may still contain an IKE configuration copy.
 	# Recover it as data before deleting the profile; no IKE service is
 	# started or configured.  Keep the Legacy copy if recovery fails.
-	ike_file=`nwam_get_loc_prop Legacy ike-config-file`
-	if [ -n "$ike_file" ]; then
-		copy_from_legacy_loc "$ike_file" || {
-			echo "Unable to recover legacy IKE configuration;" \
-			    "retaining Legacy location" >&2
-			exit $SMF_EXIT_ERR_CONFIG
-		}
-	fi
+	recover_legacy_ike_config || {
+		echo "Unable to recover legacy IKE configuration;" \
+		    "retaining Legacy location" >&2
+		exit $SMF_EXIT_ERR_CONFIG
+	}
 
 	# Remove the Legacy directories, script and location
 	$RM -rf $VOL_LEGACY_PATH
