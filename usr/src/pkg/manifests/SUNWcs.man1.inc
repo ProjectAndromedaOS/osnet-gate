@@ -13,11 +13,11 @@
 # Copyright 2011, Richard Lowe
 # Copyright 2018 Nexenta Systems, Inc.
 # Copyright 2026 OmniOS Community Edition (OmniOSce) Association.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 file path=usr/share/man/man1/Intro.1
 file path=usr/share/man/man1/alias.1
-file path=usr/share/man/man1/allocate.1
 file path=usr/share/man/man1/amt.1
 file path=usr/share/man/man1/arch.1
 file path=usr/share/man/man1/at.1
@@ -60,7 +60,6 @@ file path=usr/share/man/man1/ctrun.1
 file path=usr/share/man/man1/ctstat.1
 file path=usr/share/man/man1/ctwatch.1
 file path=usr/share/man/man1/date.1
-file path=usr/share/man/man1/deallocate.1
 link path=usr/share/man/man1/decrypt.1 target=encrypt.1
 file path=usr/share/man/man1/dhcpinfo.1
 file path=usr/share/man/man1/digest.1
@@ -150,7 +149,6 @@ file path=usr/share/man/man1/ld.so.1.1
 file path=usr/share/man/man1/let.1
 file path=usr/share/man/man1/limit.1
 file path=usr/share/man/man1/line.1
-file path=usr/share/man/man1/list_devices.1
 file path=usr/share/man/man1/listusers.1
 file path=usr/share/man/man1/ln.1
 file path=usr/share/man/man1/loadkeys.1

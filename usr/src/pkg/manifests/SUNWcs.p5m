@@ -78,13 +78,11 @@ file path=etc/default/syslogd group=sys preserve=true
 file path=etc/default/tar group=sys preserve=true
 file path=etc/default/useradd group=sys preserve=true
 file path=etc/default/utmpd group=sys preserve=true
-file path=etc/device.tab group=root mode=0444 preserve=true
 dir  path=etc/devices group=sys
 dir  path=etc/dfs group=sys
 file path=etc/dfs/dfstab group=sys preserve=true
 file path=etc/dfs/fstypes group=root preserve=true
 file path=etc/dfs/sharetab group=root mode=0444 preserve=true
-file path=etc/dgroup.tab group=sys mode=0444 preserve=true
 dir  path=etc/dhcp group=sys
 file path=etc/dhcp/inittab group=sys preserve=true
 file path=etc/dhcp/inittab6 group=sys preserve=true
@@ -217,22 +215,11 @@ file path=etc/security/auth_attr group=sys preserve=true \
 dir  path=etc/security/auth_attr.d group=sys
 file path=etc/security/auth_attr.d/SUNWcs group=sys
 file path=etc/security/crypt.conf group=sys preserve=renamenew
-dir  path=etc/security/dev group=sys
-file path=etc/security/dev/audio mode=0400
-file path=etc/security/dev/fd0 mode=0400
-file path=etc/security/dev/sr0 mode=0400
-file path=etc/security/dev/st0 mode=0400
-file path=etc/security/dev/st1 mode=0400
 file path=etc/security/exec_attr group=sys preserve=true \
     timestamp=19700101T000000Z
 dir  path=etc/security/exec_attr.d group=sys
 file path=etc/security/exec_attr.d/SUNWcs group=sys
 file path=etc/security/kmfpolicy.xml
-dir  path=etc/security/lib group=sys
-file path=etc/security/lib/audio_clean group=sys mode=0555
-file path=etc/security/lib/fd_clean group=sys mode=0555
-file path=etc/security/lib/sr_clean group=sys mode=0555
-file path=etc/security/lib/st_clean group=sys mode=0555
 file path=etc/security/policy.conf group=sys preserve=true
 file path=etc/security/priv_names group=sys preserve=renameold
 file path=etc/security/prof_attr group=sys preserve=true \
@@ -368,7 +355,6 @@ file path=lib/svc/manifest/system/coreadm.xml group=sys mode=0444
 file path=lib/svc/manifest/system/cron.xml group=sys mode=0444
 file path=lib/svc/manifest/system/cryptosvc.xml group=sys mode=0444
 dir  path=lib/svc/manifest/system/device group=sys
-file path=lib/svc/manifest/system/device/allocate.xml group=sys mode=0444
 file path=lib/svc/manifest/system/device/devices-audio.xml group=sys mode=0444
 file path=lib/svc/manifest/system/early-manifest-import.xml group=sys mode=0444
 file path=lib/svc/manifest/system/extended-accounting.xml group=sys mode=0444
@@ -429,7 +415,6 @@ file path=lib/svc/method/net-svc mode=0555
 file path=lib/svc/method/net-tcpkey mode=0555
 file path=lib/svc/method/rmtmpfiles mode=0555
 file path=lib/svc/method/rpc-bind mode=0555
-file path=lib/svc/method/svc-allocate mode=0555
 file path=lib/svc/method/svc-auditd mode=0555
 file path=lib/svc/method/svc-auditset mode=0555
 file path=lib/svc/method/svc-boot-config mode=0555
@@ -573,9 +558,6 @@ file path=usr/bin/ctwatch mode=0555
 file path=usr/bin/date mode=0555
 file path=usr/bin/dd mode=0555
 file path=usr/bin/decrypt mode=0555
-file path=usr/bin/devattr mode=0555
-file path=usr/bin/devfree mode=0555
-file path=usr/bin/devreserv mode=0555
 link path=usr/bin/df target=../sbin/df
 file path=usr/bin/digest mode=0555
 file path=usr/bin/dirname mode=0555
@@ -607,13 +589,10 @@ file path=usr/bin/fold mode=0555
 file path=usr/bin/fsstat mode=0555
 file path=usr/bin/geniconvtbl mode=0555
 file path=usr/bin/getconf mode=0555
-file path=usr/bin/getdev mode=0555
-file path=usr/bin/getdgrp mode=0555
 file path=usr/bin/getent mode=0555
 file path=usr/bin/getfacl mode=0555
 file path=usr/bin/getopt mode=0555
 file path=usr/bin/gettext mode=0555
-file path=usr/bin/getvol mode=0555
 file path=usr/bin/grep mode=0555
 file path=usr/bin/groups mode=0555
 file path=usr/bin/head mode=0555
@@ -631,7 +610,6 @@ file path=usr/bin/keylogout mode=0555
 file path=usr/bin/kmfcfg mode=0555
 file path=usr/bin/kvmstat mode=0555
 file path=usr/bin/line mode=0555
-file path=usr/bin/listdgrp mode=0555
 file path=usr/bin/listusers mode=0555
 hardlink path=usr/bin/ln target=../../usr/bin/cp
 file path=usr/bin/loadkeys mode=0555
@@ -683,8 +661,6 @@ file path=usr/bin/profiles mode=0555
 file path=usr/bin/projects mode=0555
 file path=usr/bin/prstat mode=0555
 file path=usr/bin/ps mode=0555
-file path=usr/bin/putdev mode=0555
-file path=usr/bin/putdgrp mode=0555
 link path=usr/bin/pwconv target=../sbin/pwconv
 file path=usr/bin/pwd mode=0555
 hardlink path=usr/bin/red target=../../usr/bin/ed
@@ -1239,7 +1215,6 @@ $(i386_ONLY)dir path=usr/sbin/$(ARCH32)
 dir  path=usr/sbin/$(ARCH64)
 file path=usr/sbin/6to4relay mode=0555
 file path=usr/sbin/acctadm mode=0555
-file path=usr/sbin/allocate mode=4555
 file path=usr/sbin/arp mode=0555
 file path=usr/sbin/audit mode=0555
 file path=usr/sbin/auditconfig mode=0555
@@ -1257,7 +1232,6 @@ hardlink path=usr/sbin/consadmd target=../../usr/sbin/consadm
 file path=usr/sbin/cron group=sys mode=0555
 link path=usr/sbin/cryptoadm target=../../sbin/cryptoadm
 link path=usr/sbin/dcopy target=./clri
-hardlink path=usr/sbin/deallocate target=../../usr/sbin/allocate
 file path=usr/sbin/devinfo mode=0555
 link path=usr/sbin/devnm target=./df
 file path=usr/sbin/df mode=0555
@@ -1266,7 +1240,6 @@ hardlink path=usr/sbin/dfshares target=../../usr/sbin/dfmounts
 file path=usr/sbin/dispadmin mode=0555
 link path=usr/sbin/dladm target=../../sbin/dladm
 link path=usr/sbin/dlstat target=../../sbin/dlstat
-file path=usr/sbin/dminfo mode=0555
 file path=usr/sbin/dumpadm mode=0555
 link path=usr/sbin/edquota target=../lib/fs/ufs/edquota
 file path=usr/sbin/eeprom group=sys mode=2555
@@ -1314,14 +1287,11 @@ file path=usr/sbin/keyserv group=sys mode=0555
 file path=usr/sbin/killall mode=0555
 link path=usr/sbin/labelit target=./clri
 file path=usr/sbin/link mode=0555
-hardlink path=usr/sbin/list_devices target=../../usr/sbin/allocate
 file path=usr/sbin/locator mode=0555
 link path=usr/sbin/lockfs target=../lib/fs/ufs/lockfs
 file path=usr/sbin/lofiadm mode=0555
 file path=usr/sbin/logadm mode=0555
 file path=usr/sbin/makedbm mode=0555
-file path=usr/sbin/mkdevalloc mode=0555
-hardlink path=usr/sbin/mkdevmaps target=../../usr/sbin/mkdevalloc
 file path=usr/sbin/mkfile mode=0555
 link path=usr/sbin/mkfs target=./clri
 file path=usr/sbin/mknod mode=0555
@@ -1624,6 +1594,10 @@ depend type=require fmri=system/data/zoneinfo
 # Preserve device administration when upgrading from SUNWcs.
 #
 depend type=require fmri=system/device-administration
+#
+# Preserve device allocation and reservation utilities on upgrade.
+#
+depend type=require fmri=system/device-allocation
 #
 # Preserve dynamic reconfiguration when upgrading from SUNWcs.
 #

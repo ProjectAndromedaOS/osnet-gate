@@ -31,9 +31,7 @@ file path=usr/share/man/man5/d_passwd.5
 file path=usr/share/man/man5/dacf.conf.5
 file path=usr/share/man/man5/default_fs.5
 file path=usr/share/man/man5/defaultrouter.5
-file path=usr/share/man/man5/device_allocate.5
 file path=usr/share/man/man5/device_contract.5
-file path=usr/share/man/man5/device_maps.5
 file path=usr/share/man/man5/devices.5
 link path=usr/share/man/man5/devid_cache.5 target=devices.5
 link path=usr/share/man/man5/devname_cache.5 target=devices.5
