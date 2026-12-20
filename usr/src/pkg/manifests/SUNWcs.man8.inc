@@ -121,7 +121,6 @@ file path=usr/share/man/man8/nlsadmin.8
 file path=usr/share/man/man8/nscd.8
 file path=usr/share/man/man8/passmgmt.8
 file path=usr/share/man/man8/pbind.8
-file path=usr/share/man/man8/ping.8
 file path=usr/share/man/man8/pmadm.8
 link path=usr/share/man/man8/poweroff.8 target=halt.8
 file path=usr/share/man/man8/praudit.8

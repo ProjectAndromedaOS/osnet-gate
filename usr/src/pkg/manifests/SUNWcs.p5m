@@ -1146,7 +1146,6 @@ link path=usr/sbin/ncheck target=./ff
 file path=usr/sbin/nlsadmin group=adm mode=0755
 file path=usr/sbin/nscd mode=0555
 file path=usr/sbin/pbind group=sys mode=0555
-file path=usr/sbin/ping mode=4555
 file path=usr/sbin/pmadm group=sys mode=0555
 hardlink path=usr/sbin/poweroff target=./halt
 file path=usr/sbin/praudit mode=0555
@@ -1358,6 +1357,11 @@ license usr/src/cmd/which/THIRDPARTYLICENSE \
 license usr/src/cmd/xstr/THIRDPARTYLICENSE \
     license=usr/src/cmd/xstr/THIRDPARTYLICENSE
 license usr/src/common/bzip2/LICENSE license=usr/src/common/bzip2/LICENSE
+
+#
+# Preserve ping on upgrade from SUNWcs.
+#
+depend type=require fmri=network/ping
 #
 # The bootadm binary needs the etc/release file.
 #
