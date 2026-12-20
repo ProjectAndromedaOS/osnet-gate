@@ -70,7 +70,6 @@ file path=usr/share/man/man1/dispgid.1
 file path=usr/share/man/man1/dispuid.1
 file path=usr/share/man/man1/du.1
 file path=usr/share/man/man1/dumpcs.1
-link path=usr/share/man/man1/dumpkeys.1 target=loadkeys.1
 file path=usr/share/man/man1/echo.1
 file path=usr/share/man/man1/ed.1
 link path=usr/share/man/man1/edit.1 target=../../../has/man/man1has/edit.1has
@@ -140,7 +139,6 @@ link path=usr/share/man/man1/intro.1 target=Intro.1
 file path=usr/share/man/man1/isainfo.1
 file path=usr/share/man/man1/isalist.1
 file path=usr/share/man/man1/jobs.1
-file path=usr/share/man/man1/kbd.1
 file path=usr/share/man/man1/keylogin.1
 file path=usr/share/man/man1/keylogout.1
 file path=usr/share/man/man1/kmfcfg.1
@@ -151,7 +149,6 @@ file path=usr/share/man/man1/limit.1
 file path=usr/share/man/man1/line.1
 file path=usr/share/man/man1/listusers.1
 file path=usr/share/man/man1/ln.1
-file path=usr/share/man/man1/loadkeys.1
 file path=usr/share/man/man1/localedef.1
 file path=usr/share/man/man1/logger.1
 file path=usr/share/man/man1/login.1

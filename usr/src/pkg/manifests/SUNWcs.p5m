@@ -366,7 +366,6 @@ file path=lib/svc/manifest/system/filesystem/usr-fs.xml group=sys mode=0444
 $(i386_ONLY)file path=lib/svc/manifest/system/hostid.xml group=sys mode=0444
 file path=lib/svc/manifest/system/identity.xml group=sys mode=0444
 file path=lib/svc/manifest/system/idmap.xml group=sys mode=0444
-file path=lib/svc/manifest/system/keymap.xml group=sys mode=0444
 file path=lib/svc/manifest/system/logadm-upgrade.xml group=sys mode=0444
 file path=lib/svc/manifest/system/manifest-import.xml group=sys mode=0444
 file path=lib/svc/manifest/system/name-service-cache.xml group=sys mode=0444
@@ -395,7 +394,6 @@ file path=lib/svc/method/fs-usr mode=0555
 file path=lib/svc/method/identity-domain mode=0555
 file path=lib/svc/method/identity-node mode=0555
 file path=lib/svc/method/inetd-upgrade mode=0555
-file path=lib/svc/method/keymap mode=0555
 file path=lib/svc/method/ldap-client mode=0555
 file path=lib/svc/method/logadm-upgrade mode=0555
 file path=lib/svc/method/manifest-import mode=0555
@@ -567,7 +565,6 @@ hardlink path=usr/bin/dispuid target=../../usr/bin/ckuid
 file path=usr/bin/domainname mode=0555
 file path=usr/bin/du mode=0555
 file path=usr/bin/dumpcs mode=0555
-file path=usr/bin/dumpkeys mode=0555
 file path=usr/bin/echo mode=0555
 file path=usr/bin/ed mode=0555
 hardlink path=usr/bin/edit target=../has/bin/edit
@@ -604,7 +601,6 @@ file path=usr/bin/infocmp mode=0555
 file path=usr/bin/iostat mode=0555
 file path=usr/bin/isainfo mode=0555
 file path=usr/bin/isalist mode=0555
-file path=usr/bin/kbd mode=0555
 file path=usr/bin/keylogin mode=0555
 file path=usr/bin/keylogout mode=0555
 file path=usr/bin/kmfcfg mode=0555
@@ -612,7 +608,6 @@ file path=usr/bin/kvmstat mode=0555
 file path=usr/bin/line mode=0555
 file path=usr/bin/listusers mode=0555
 hardlink path=usr/bin/ln target=../../usr/bin/cp
-file path=usr/bin/loadkeys mode=0555
 file path=usr/bin/logger mode=0555
 file path=usr/bin/login mode=4555
 file path=usr/bin/logins mode=0750
@@ -1579,10 +1574,6 @@ depend type=require fmri=system/boot/loader
 # The System Console fonts
 depend type=require fmri=system/data/console/fonts
 #
-# The loadkeys binary needs the keytables.
-#
-depend type=require fmri=system/data/keyboard/keytables
-#
 # Depend on terminfo data.
 #
 depend type=require fmri=system/data/terminfo
@@ -1602,6 +1593,10 @@ depend type=require fmri=system/device-allocation
 # Preserve dynamic reconfiguration when upgrading from SUNWcs.
 #
 depend type=require fmri=system/dynamic-reconfiguration
+#
+# Preserve keyboard utilities on upgrade.
+#
+depend type=require fmri=system/keyboard/keyboard-utilities
 #
 # The mailx binary calls /usr/lib/sendmail provided by mailwrapper
 #
