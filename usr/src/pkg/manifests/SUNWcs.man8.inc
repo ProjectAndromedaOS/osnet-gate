@@ -23,7 +23,6 @@
 file path=usr/share/man/man8/6to4relay.8
 file path=usr/share/man/man8/Intro.8
 file path=usr/share/man/man8/acctadm.8
-file path=usr/share/man/man8/add_drv.8
 file path=usr/share/man/man8/addbadsec.8
 file path=usr/share/man/man8/arp.8
 file path=usr/share/man/man8/audit.8
@@ -33,8 +32,6 @@ file path=usr/share/man/man8/auditd.8
 file path=usr/share/man/man8/auditrecord.8
 file path=usr/share/man/man8/auditreduce.8
 file path=usr/share/man/man8/auditstat.8
-link path=usr/share/man/man8/audlinks.8 target=devfsadm.8
-file path=usr/share/man/man8/autopush.8
 file path=usr/share/man/man8/bootadm.8
 file path=usr/share/man/man8/busstat.8
 file path=usr/share/man/man8/captoinfo.8
@@ -60,10 +57,7 @@ link path=usr/share/man/man8/dcopy.8 target=clri.8
 file path=usr/share/man/man8/dd.8
 file path=usr/share/man/man8/devattr.8
 file path=usr/share/man/man8/devfree.8
-file path=usr/share/man/man8/devfsadm.8
-link path=usr/share/man/man8/devfsadmd.8 target=devfsadm.8
 file path=usr/share/man/man8/devinfo.8
-file path=usr/share/man/man8/devlinks.8
 file path=usr/share/man/man8/devnm.8
 file path=usr/share/man/man8/devprop.8
 file path=usr/share/man/man8/devreserv.8
@@ -74,13 +68,11 @@ file path=usr/share/man/man8/dfmounts_nfs.8
 file path=usr/share/man/man8/dfshares.8
 file path=usr/share/man/man8/dfshares_nfs.8
 file path=usr/share/man/man8/dhcpagent.8
-file path=usr/share/man/man8/disks.8
 file path=usr/share/man/man8/diskscan.8
 file path=usr/share/man/man8/dispadmin.8
 file path=usr/share/man/man8/dlmgmtd.8
 file path=usr/share/man/man8/dminfo.8
 file path=usr/share/man/man8/domainname.8
-file path=usr/share/man/man8/drvconfig.8
 file path=usr/share/man/man8/dumpadm.8
 file path=usr/share/man/man8/edquota.8
 file path=usr/share/man/man8/eeprom.8
@@ -104,7 +96,6 @@ file path=usr/share/man/man8/fsstat.8
 file path=usr/share/man/man8/fstyp.8
 file path=usr/share/man/man8/fuser.8
 file path=usr/share/man/man8/getdev.8
-file path=usr/share/man/man8/getdevpolicy.8
 file path=usr/share/man/man8/getdgrp.8
 file path=usr/share/man/man8/getent.8
 file path=usr/share/man/man8/getty.8
@@ -190,7 +181,6 @@ file path=usr/share/man/man8/passmgmt.8
 file path=usr/share/man/man8/pbind.8
 file path=usr/share/man/man8/ping.8
 file path=usr/share/man/man8/pmadm.8
-file path=usr/share/man/man8/ports.8
 link path=usr/share/man/man8/poweroff.8 target=halt.8
 file path=usr/share/man/man8/praudit.8
 file path=usr/share/man/man8/prstat.8
@@ -214,7 +204,6 @@ file path=usr/share/man/man8/ramdiskadm.8
 file path=usr/share/man/man8/rctladm.8
 $(i386_ONLY)file path=usr/share/man/man8/rdmsr.8 variant.opensolaris.zone=global
 file path=usr/share/man/man8/reboot.8
-file path=usr/share/man/man8/rem_drv.8
 file path=usr/share/man/man8/repquota.8
 link path=usr/share/man/man8/restricted_shell.8 target=rsh.8
 file path=usr/share/man/man8/roleadd.8
@@ -239,7 +228,6 @@ file path=usr/share/man/man8/sharemgr.8
 file path=usr/share/man/man8/shutdown.8
 file path=usr/share/man/man8/smbios.8
 file path=usr/share/man/man8/soconfig.8
-file path=usr/share/man/man8/stmsboot.8
 file path=usr/share/man/man8/strace.8
 file path=usr/share/man/man8/strclean.8
 file path=usr/share/man/man8/strerr.8
@@ -258,7 +246,6 @@ file path=usr/share/man/man8/syncloop.8
 file path=usr/share/man/man8/syncstat.8
 file path=usr/share/man/man8/sysdef.8
 file path=usr/share/man/man8/syslogd.8
-file path=usr/share/man/man8/tapes.8
 file path=usr/share/man/man8/tcpkey.8
 link path=usr/share/man/man8/telinit.8 target=init.8
 file path=usr/share/man/man8/tic.8
@@ -280,7 +267,6 @@ link path=usr/share/man/man8/unlink.8 target=link.8
 file path=usr/share/man/man8/unshare.8
 file path=usr/share/man/man8/unshare_nfs.8
 link path=usr/share/man/man8/unshareall.8 target=shareall.8
-file path=usr/share/man/man8/update_drv.8
 file path=usr/share/man/man8/useradd.8
 file path=usr/share/man/man8/userdel.8
 file path=usr/share/man/man8/usermod.8

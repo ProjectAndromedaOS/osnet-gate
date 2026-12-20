@@ -51,7 +51,6 @@ dir  path=dev group=sys
 dir  path=etc group=sys
 file path=etc/.login group=sys preserve=renamenew
 link path=etc/TIMEZONE target=./default/init
-link path=etc/autopush target=../sbin/autopush
 link path=etc/cfgadm target=../usr/sbin/cfgadm
 link path=etc/clri target=../usr/sbin/clri
 link path=etc/cron target=../usr/sbin/cron
@@ -69,7 +68,6 @@ file path=etc/datemsk group=sys mode=0444
 link path=etc/dcopy target=../usr/sbin/dcopy
 dir  path=etc/default group=sys
 file path=etc/default/cron group=sys preserve=true
-file path=etc/default/devfsadm group=sys preserve=true
 file path=etc/default/fs group=sys preserve=true
 file path=etc/default/init group=sys preserve=true
 file path=etc/default/keyserv group=sys preserve=true
@@ -81,8 +79,6 @@ file path=etc/default/syslogd group=sys preserve=true
 file path=etc/default/tar group=sys preserve=true
 file path=etc/default/useradd group=sys preserve=true
 file path=etc/default/utmpd group=sys preserve=true
-dir  path=etc/dev group=sys
-file path=etc/dev/reserved_devnames group=sys preserve=true
 file path=etc/device.tab group=root mode=0444 preserve=true
 dir  path=etc/devices group=sys
 dir  path=etc/dfs group=sys
@@ -378,8 +374,6 @@ file path=lib/svc/manifest/system/cryptosvc.xml group=sys mode=0444
 dir  path=lib/svc/manifest/system/device group=sys
 file path=lib/svc/manifest/system/device/allocate.xml group=sys mode=0444
 file path=lib/svc/manifest/system/device/devices-audio.xml group=sys mode=0444
-file path=lib/svc/manifest/system/device/devices-local.xml group=sys mode=0444
-file path=lib/svc/manifest/system/device/mpxio-upgrade.xml group=sys mode=0444
 file path=lib/svc/manifest/system/early-manifest-import.xml group=sys mode=0444
 file path=lib/svc/manifest/system/extended-accounting.xml group=sys mode=0444
 dir  path=lib/svc/manifest/system/filesystem group=sys
@@ -412,7 +406,6 @@ file path=lib/svc/method/boot-archive mode=0555
 file path=lib/svc/method/boot-archive-update mode=0555
 file path=lib/svc/method/console-login mode=0555
 file path=lib/svc/method/devices-audio mode=0555
-file path=lib/svc/method/devices-local mode=0555
 file path=lib/svc/method/dns-install mode=0555
 file path=lib/svc/method/fs-local mode=0555
 file path=lib/svc/method/fs-minimal mode=0555
@@ -425,7 +418,6 @@ file path=lib/svc/method/keymap mode=0555
 file path=lib/svc/method/ldap-client mode=0555
 file path=lib/svc/method/logadm-upgrade mode=0555
 file path=lib/svc/method/manifest-import mode=0555
-file path=lib/svc/method/mpxio-upgrade mode=0555
 file path=lib/svc/method/net-init mode=0555
 file path=lib/svc/method/net-install mode=0555
 file path=lib/svc/method/net-ipmgmt mode=0555
@@ -483,7 +475,6 @@ dir  path=root group=root mode=0700
 file path=root/.bashrc group=root preserve=true
 file path=root/.profile group=root preserve=true
 dir  path=sbin group=sys
-file path=sbin/autopush mode=0555
 $(i386_ONLY)file path=sbin/biosdev mode=0555
 file path=sbin/bootadm mode=0555
 file path=sbin/cryptoadm mode=0555
@@ -853,23 +844,6 @@ file path=usr/lib/class/TS/TSdispadmin mode=0555
 file path=usr/lib/class/TS/TSpriocntl mode=0555
 link path=usr/lib/cron target=../../etc/cron.d
 dir  path=usr/lib/crypto
-dir  path=usr/lib/devfsadm group=sys
-link path=usr/lib/devfsadm/devfsadmd target=../../sbin/devfsadm
-dir  path=usr/lib/devfsadm/linkmod group=sys
-file path=usr/lib/devfsadm/linkmod/SUNW_audio_link.so group=sys
-file path=usr/lib/devfsadm/linkmod/SUNW_cfg_link.so group=sys
-file path=usr/lib/devfsadm/linkmod/SUNW_disk_link.so group=sys
-file path=usr/lib/devfsadm/linkmod/SUNW_fssnap_link.so group=sys
-file path=usr/lib/devfsadm/linkmod/SUNW_ieee1394_link.so group=sys
-file path=usr/lib/devfsadm/linkmod/SUNW_lofi_link.so group=sys
-file path=usr/lib/devfsadm/linkmod/SUNW_misc_link.so group=sys
-file path=usr/lib/devfsadm/linkmod/SUNW_misc_link_$(ARCH).so group=sys
-file path=usr/lib/devfsadm/linkmod/SUNW_port_link.so group=sys
-file path=usr/lib/devfsadm/linkmod/SUNW_ramdisk_link.so group=sys
-file path=usr/lib/devfsadm/linkmod/SUNW_sgen_link.so group=sys
-file path=usr/lib/devfsadm/linkmod/SUNW_smp_link.so group=sys
-file path=usr/lib/devfsadm/linkmod/SUNW_tape_link.so group=sys
-file path=usr/lib/devfsadm/linkmod/SUNW_usb_link.so group=sys
 file path=usr/lib/diffh mode=0555
 link path=usr/lib/embedded_su target=../bin/su
 file path=usr/lib/expreserve mode=0555
@@ -1211,7 +1185,6 @@ file path=usr/lib/spd/spd mode=0555
 dir  path=usr/lib/sysevent
 dir  path=usr/lib/sysevent/modules
 file path=usr/lib/sysevent/modules/datalink_mod.so
-file path=usr/lib/sysevent/modules/devfsadmd_mod.so
 file path=usr/lib/utmp_update mode=4555
 file path=usr/lib/utmpd mode=0555
 file path=usr/lib/vtdaemon mode=0555
@@ -1283,7 +1256,6 @@ $(i386_ONLY)dir path=usr/sbin/$(ARCH32)
 dir  path=usr/sbin/$(ARCH64)
 file path=usr/sbin/6to4relay mode=0555
 file path=usr/sbin/acctadm mode=0555
-file path=usr/sbin/add_drv group=sys mode=0555
 file path=usr/sbin/allocate mode=4555
 file path=usr/sbin/arp mode=0555
 file path=usr/sbin/audit mode=0555
@@ -1292,8 +1264,6 @@ file path=usr/sbin/auditd mode=0555
 file path=usr/sbin/auditrecord mode=0555
 file path=usr/sbin/auditreduce mode=0555
 file path=usr/sbin/auditstat mode=0555
-hardlink path=usr/sbin/audlinks target=./devfsadm
-link path=usr/sbin/autopush target=../../sbin/autopush
 link path=usr/sbin/bootadm target=../../sbin/bootadm
 file path=usr/sbin/cfgadm mode=0555
 file path=usr/sbin/chroot mode=0555
@@ -1306,19 +1276,15 @@ file path=usr/sbin/cron group=sys mode=0555
 link path=usr/sbin/cryptoadm target=../../sbin/cryptoadm
 link path=usr/sbin/dcopy target=./clri
 hardlink path=usr/sbin/deallocate target=../../usr/sbin/allocate
-file path=usr/sbin/devfsadm group=sys mode=0755
 file path=usr/sbin/devinfo mode=0555
-hardlink path=usr/sbin/devlinks target=./devfsadm
 link path=usr/sbin/devnm target=./df
 file path=usr/sbin/df mode=0555
 file path=usr/sbin/dfmounts mode=0555
 hardlink path=usr/sbin/dfshares target=../../usr/sbin/dfmounts
-hardlink path=usr/sbin/disks target=./devfsadm
 file path=usr/sbin/dispadmin mode=0555
 link path=usr/sbin/dladm target=../../sbin/dladm
 link path=usr/sbin/dlstat target=../../sbin/dlstat
 file path=usr/sbin/dminfo mode=0555
-hardlink path=usr/sbin/drvconfig target=./devfsadm
 file path=usr/sbin/dumpadm mode=0555
 link path=usr/sbin/edquota target=../lib/fs/ufs/edquota
 file path=usr/sbin/eeprom group=sys mode=2555
@@ -1336,7 +1302,6 @@ link path=usr/sbin/fsirand target=../lib/fs/ufs/fsirand
 link path=usr/sbin/fssnap target=./clri
 file path=usr/sbin/fstyp group=sys mode=0555
 file path=usr/sbin/fuser mode=0555
-file path=usr/sbin/getdevpolicy group=sys mode=0555
 file path=usr/sbin/getmajor group=sys mode=0755
 file path=usr/sbin/groupadd group=sys mode=0555
 file path=usr/sbin/groupdel group=sys mode=0555
@@ -1398,7 +1363,6 @@ file path=usr/sbin/nwamcfg mode=0555
 file path=usr/sbin/pbind group=sys mode=0555
 file path=usr/sbin/ping mode=4555
 file path=usr/sbin/pmadm group=sys mode=0555
-hardlink path=usr/sbin/ports target=./devfsadm
 hardlink path=usr/sbin/poweroff target=./halt
 file path=usr/sbin/praudit mode=0555
 file path=usr/sbin/prtconf group=sys mode=2555
@@ -1419,7 +1383,6 @@ file path=usr/sbin/ramdiskadm mode=0555
 file path=usr/sbin/rctladm mode=0555
 $(i386_ONLY)file path=usr/sbin/rdmsr mode=0555 variant.opensolaris.zone=global
 hardlink path=usr/sbin/reboot target=./halt
-file path=usr/sbin/rem_drv group=sys mode=0555
 link path=usr/sbin/repquota target=../lib/fs/ufs/repquota
 hardlink path=usr/sbin/roleadd target=../../usr/sbin/useradd
 hardlink path=usr/sbin/roledel target=../../usr/sbin/userdel
@@ -1437,7 +1400,6 @@ file path=usr/sbin/sharectl mode=0555
 file path=usr/sbin/sharemgr mode=0555
 file path=usr/sbin/shutdown group=sys mode=0755
 file path=usr/sbin/smbios mode=0555
-file path=usr/sbin/stmsboot mode=0555
 file path=usr/sbin/strace group=sys mode=0555
 file path=usr/sbin/strclean group=sys mode=0555
 file path=usr/sbin/strerr group=sys mode=0555
@@ -1451,7 +1413,6 @@ file path=usr/sbin/syncloop mode=0555
 file path=usr/sbin/syncstat mode=0555
 file path=usr/sbin/sysdef group=sys mode=2555
 file path=usr/sbin/syslogd group=sys mode=0555
-hardlink path=usr/sbin/tapes target=./devfsadm
 file path=usr/sbin/tar mode=0555
 hardlink path=usr/sbin/tcpkey target=../../usr/sbin/ipseckey
 file path=usr/sbin/traceroute mode=4555
@@ -1468,7 +1429,6 @@ file path=usr/sbin/umountall group=sys mode=0555
 file path=usr/sbin/unlink mode=0555
 hardlink path=usr/sbin/unshare target=../../usr/sbin/sharemgr
 file path=usr/sbin/unshareall mode=0555
-file path=usr/sbin/update_drv group=sys mode=0555
 file path=usr/sbin/useradd group=sys mode=0555
 file path=usr/sbin/userdel group=sys mode=0555
 file path=usr/sbin/usermod group=sys mode=0555
@@ -1679,6 +1639,10 @@ depend type=require fmri=system/data/terminfo
 # Depend on zoneinfo data.
 #
 depend type=require fmri=system/data/zoneinfo
+#
+# Preserve device administration when upgrading from SUNWcs.
+#
+depend type=require fmri=system/device-administration
 #
 # The mailx binary calls /usr/lib/sendmail provided by mailwrapper
 #

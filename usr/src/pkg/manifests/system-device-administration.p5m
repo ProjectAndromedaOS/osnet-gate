@@ -1,0 +1,133 @@
+#
+# CDDL HEADER START
+#
+# The contents of this file are subject to the terms of the
+# Common Development and Distribution License (the "License").
+# You may not use this file except in compliance with the License.
+#
+# You can obtain a copy of the license at usr/src/OPENSOLARIS.LICENSE
+# or http://www.opensolaris.org/os/licensing.
+# See the License for the specific language governing permissions
+# and limitations under the License.
+#
+# When distributing Covered Code, include this CDDL HEADER in each
+# file and include the License file at usr/src/OPENSOLARIS.LICENSE.
+# If applicable, add the following below this CDDL HEADER, with the
+# fields enclosed by brackets "[]" replaced with your own identifying
+# information: Portions Copyright [yyyy] [name of copyright owner]
+#
+# CDDL HEADER END
+#
+
+#
+# Copyright (c) 2010, Oracle and/or its affiliates. All rights reserved.
+# Copyright (c) 2013 Gary Mills
+# Copyright 2022 Garrett D'Amore <garrett@damore.org>
+# Copyright 2017 Nexenta Systems, Inc.
+# Copyright 2017 Toomas Soome <tsoome@me.com>
+# Copyright 2019 Peter Tribble.
+# Copyright 2019 Joyent, Inc.
+# Copyright (c) 2011, 2015 by Delphix. All rights reserved.
+# Copyright 2026 OmniOS Community Edition (OmniOSce) Association.
+# Copyright 2026 Oxide Computer Company
+# Copyright 2015 Nexenta Systems, Inc. All rights reserved.
+# Copyright 2011, Richard Lowe
+# Copyright 2016 Toomas Soome <tsoome@me.com>
+# Copyright (c) 2017, Chris Fraire <cfraire@me.com>.
+# Copyright (c) 2016 by Delphix. All rights reserved.
+# Copyright 2020 Joyent, Inc.
+# Copyright 2024 Oxide Computer Company
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
+#
+
+set name=pkg.fmri value=pkg:/system/device-administration@$(PKGVERS)
+set name=pkg.summary value="Device Administration"
+set name=pkg.description value="Device configuration and driver administration"
+set name=info.classification value=org.opensolaris.category.2008:System/Core
+set name=variant.arch value=$(ARCH)
+dir  path=etc group=sys
+link path=etc/autopush target=../sbin/autopush
+dir  path=etc/default group=sys
+file path=etc/default/devfsadm group=sys \
+    original_name=SUNWcs:etc/default/devfsadm preserve=true
+dir  path=etc/dev group=sys
+file path=etc/dev/reserved_devnames group=sys \
+    original_name=SUNWcs:etc/dev/reserved_devnames preserve=true
+file path=etc/devlink.tab group=sys original_name=SUNWcsd:etc/devlink.tab \
+    preserve=true variant.opensolaris.zone=global
+file path=etc/iu.ap group=sys original_name=SUNWcsd:etc/iu.ap preserve=true \
+    variant.opensolaris.zone=global
+dir  path=etc/security group=sys variant.opensolaris.zone=global
+file path=etc/security/device_policy group=sys \
+    original_name=SUNWcsd:etc/security/device_policy preserve=true \
+    variant.opensolaris.zone=global
+file path=etc/security/extra_privs group=sys \
+    original_name=SUNWcsd:etc/security/extra_privs preserve=true \
+    variant.opensolaris.zone=global
+dir  path=lib
+dir  path=lib/svc
+dir  path=lib/svc/manifest group=sys
+dir  path=lib/svc/manifest/system group=sys
+dir  path=lib/svc/manifest/system/device group=sys
+file path=lib/svc/manifest/system/device/devices-local.xml group=sys mode=0444
+file path=lib/svc/manifest/system/device/mpxio-upgrade.xml group=sys mode=0444
+dir  path=lib/svc/method
+file path=lib/svc/method/devices-local mode=0555
+file path=lib/svc/method/mpxio-upgrade mode=0555
+dir  path=sbin group=sys
+file path=sbin/autopush mode=0555
+dir  path=usr group=sys
+dir  path=usr/lib
+dir  path=usr/lib/devfsadm group=sys
+link path=usr/lib/devfsadm/devfsadmd target=../../sbin/devfsadm
+dir  path=usr/lib/devfsadm/linkmod group=sys
+file path=usr/lib/devfsadm/linkmod/SUNW_audio_link.so group=sys
+file path=usr/lib/devfsadm/linkmod/SUNW_cfg_link.so group=sys
+file path=usr/lib/devfsadm/linkmod/SUNW_disk_link.so group=sys
+file path=usr/lib/devfsadm/linkmod/SUNW_fssnap_link.so group=sys
+file path=usr/lib/devfsadm/linkmod/SUNW_ieee1394_link.so group=sys
+file path=usr/lib/devfsadm/linkmod/SUNW_lofi_link.so group=sys
+file path=usr/lib/devfsadm/linkmod/SUNW_misc_link.so group=sys
+file path=usr/lib/devfsadm/linkmod/SUNW_misc_link_$(ARCH).so group=sys
+file path=usr/lib/devfsadm/linkmod/SUNW_port_link.so group=sys
+file path=usr/lib/devfsadm/linkmod/SUNW_ramdisk_link.so group=sys
+file path=usr/lib/devfsadm/linkmod/SUNW_sgen_link.so group=sys
+file path=usr/lib/devfsadm/linkmod/SUNW_smp_link.so group=sys
+file path=usr/lib/devfsadm/linkmod/SUNW_tape_link.so group=sys
+file path=usr/lib/devfsadm/linkmod/SUNW_usb_link.so group=sys
+dir  path=usr/lib/sysevent
+dir  path=usr/lib/sysevent/modules
+file path=usr/lib/sysevent/modules/devfsadmd_mod.so
+dir  path=usr/sbin
+file path=usr/sbin/add_drv group=sys mode=0555
+hardlink path=usr/sbin/audlinks target=./devfsadm
+link path=usr/sbin/autopush target=../../sbin/autopush
+file path=usr/sbin/devfsadm group=sys mode=0755
+hardlink path=usr/sbin/devlinks target=./devfsadm
+hardlink path=usr/sbin/disks target=./devfsadm
+hardlink path=usr/sbin/drvconfig target=./devfsadm
+file path=usr/sbin/getdevpolicy group=sys mode=0555
+hardlink path=usr/sbin/ports target=./devfsadm
+file path=usr/sbin/rem_drv group=sys mode=0555
+file path=usr/sbin/stmsboot mode=0555
+hardlink path=usr/sbin/tapes target=./devfsadm
+file path=usr/sbin/update_drv group=sys mode=0555
+dir  path=usr/share
+dir  path=usr/share/man
+dir  path=usr/share/man/man8
+file path=usr/share/man/man8/add_drv.8
+link path=usr/share/man/man8/audlinks.8 target=devfsadm.8
+file path=usr/share/man/man8/autopush.8
+file path=usr/share/man/man8/devfsadm.8
+link path=usr/share/man/man8/devfsadmd.8 target=devfsadm.8
+file path=usr/share/man/man8/devlinks.8
+file path=usr/share/man/man8/disks.8
+file path=usr/share/man/man8/drvconfig.8
+file path=usr/share/man/man8/getdevpolicy.8
+file path=usr/share/man/man8/ports.8
+file path=usr/share/man/man8/rem_drv.8
+file path=usr/share/man/man8/stmsboot.8
+file path=usr/share/man/man8/tapes.8
+file path=usr/share/man/man8/update_drv.8
+license cr_Sun license=cr_Sun
+license lic_CDDL license=lic_CDDL
