@@ -1,0 +1,150 @@
+#
+# CDDL HEADER START
+#
+# The contents of this file are subject to the terms of the
+# Common Development and Distribution License (the "License").
+# You may not use this file except in compliance with the License.
+#
+# You can obtain a copy of the license at usr/src/OPENSOLARIS.LICENSE
+# or http://www.opensolaris.org/os/licensing.
+# See the License for the specific language governing permissions
+# and limitations under the License.
+#
+# When distributing Covered Code, include this CDDL HEADER in each
+# file and include the License file at usr/src/OPENSOLARIS.LICENSE.
+# If applicable, add the following below this CDDL HEADER, with the
+# fields enclosed by brackets "[]" replaced with your own identifying
+# information: Portions Copyright [yyyy] [name of copyright owner]
+#
+# CDDL HEADER END
+
+#
+# Copyright (c) 2010, Oracle and/or its affiliates. All rights reserved.
+# Copyright (c) 2013 Gary Mills
+# Copyright 2022 Garrett D'Amore <garrett@damore.org>
+# Copyright 2017 Nexenta Systems, Inc.
+# Copyright 2017 Toomas Soome <tsoome@me.com>
+# Copyright 2019 Peter Tribble.
+# Copyright 2019 Joyent, Inc.
+# Copyright (c) 2011, 2015 by Delphix. All rights reserved.
+# Copyright 2026 OmniOS Community Edition (OmniOSce) Association.
+# Copyright 2026 Oxide Computer Company
+# Copyright 2011, Richard Lowe
+# Copyright 2012 Nexenta Systems, Inc. All rights reserved.
+# Copyright 2021 OmniOS Community Edition (OmniOSce) Association.
+# Copyright 2015 Nexenta Systems, Inc. All rights reserved.
+# Copyright 2016 Toomas Soome <tsoome@me.com>
+# Copyright (c) 2017, Chris Fraire <cfraire@me.com>.
+# Copyright (c) 2016 by Delphix. All rights reserved.
+# Copyright 2020 Joyent, Inc.
+# Copyright 2024 Oxide Computer Company
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
+#
+
+set name=pkg.fmri value=pkg:/system/file-system/ufs@$(PKGVERS)
+set name=pkg.summary value="UFS File System Utilities"
+set name=pkg.description \
+    value="UFS file system administration and snapshot support"
+set name=info.classification value=org.opensolaris.category.2008:System/Core
+set name=variant.arch value=$(ARCH)
+dir  path=etc group=sys
+file path=etc/dumpdates group=sys mode=0664 original_name=SUNWcs:etc/dumpdates \
+    preserve=true
+dir  path=etc/fs group=sys
+dir  path=etc/fs/ufs group=sys
+file path=etc/fs/ufs/mount mode=0555
+dir  path=usr group=sys
+dir  path=usr/kernel group=sys
+dir  path=usr/kernel/drv group=sys
+dir  path=usr/kernel/drv/$(ARCH64) group=sys
+file path=usr/kernel/drv/$(ARCH64)/fssnap group=sys
+file path=usr/kernel/drv/fssnap.conf group=sys
+dir  path=usr/lib
+dir  path=usr/lib/fs group=sys
+dir  path=usr/lib/fs/ufs group=sys
+file path=usr/lib/fs/ufs/clri mode=0555
+hardlink path=usr/lib/fs/ufs/dcopy target=../../../../usr/lib/fs/ufs/clri
+file path=usr/lib/fs/ufs/df mode=0555
+file path=usr/lib/fs/ufs/edquota mode=0555
+file path=usr/lib/fs/ufs/ff mode=0555
+file path=usr/lib/fs/ufs/fsck mode=0555
+file path=usr/lib/fs/ufs/fsckall mode=0555
+file path=usr/lib/fs/ufs/fsdb mode=0555
+file path=usr/lib/fs/ufs/fsirand mode=0555
+file path=usr/lib/fs/ufs/fssnap mode=0555
+hardlink path=usr/lib/fs/ufs/fstyp target=../../../sbin/fstyp
+file path=usr/lib/fs/ufs/fstyp.so.1 mode=0555
+file path=usr/lib/fs/ufs/labelit mode=0555
+file path=usr/lib/fs/ufs/lockfs mode=0555
+file path=usr/lib/fs/ufs/mkfs mode=0555
+link path=usr/lib/fs/ufs/mount target=../../../../etc/fs/ufs/mount
+file path=usr/lib/fs/ufs/ncheck mode=0555
+file path=usr/lib/fs/ufs/newfs mode=0555
+file path=usr/lib/fs/ufs/quot mode=0555
+file path=usr/lib/fs/ufs/quotacheck mode=0555
+file path=usr/lib/fs/ufs/quotaoff mode=0555
+hardlink path=usr/lib/fs/ufs/quotaon target=../../../../usr/lib/fs/ufs/quotaoff
+file path=usr/lib/fs/ufs/repquota mode=0555
+file path=usr/lib/fs/ufs/tunefs mode=0555
+file path=usr/lib/fs/ufs/ufsdump mode=4555
+file path=usr/lib/fs/ufs/ufsrestore mode=4555
+file path=usr/lib/fs/ufs/volcopy mode=0555
+dir  path=usr/sbin
+link path=usr/sbin/edquota target=../lib/fs/ufs/edquota
+link path=usr/sbin/fsirand target=../lib/fs/ufs/fsirand
+link path=usr/sbin/lockfs target=../lib/fs/ufs/lockfs
+link path=usr/sbin/newfs target=../lib/fs/ufs/newfs
+link path=usr/sbin/quot target=../lib/fs/ufs/quot
+link path=usr/sbin/quotacheck target=../lib/fs/ufs/quotacheck
+link path=usr/sbin/quotaoff target=../lib/fs/ufs/quotaoff
+link path=usr/sbin/quotaon target=../lib/fs/ufs/quotaon
+link path=usr/sbin/repquota target=../lib/fs/ufs/repquota
+link path=usr/sbin/tunefs target=../lib/fs/ufs/tunefs
+link path=usr/sbin/ufsdump target=../lib/fs/ufs/ufsdump
+link path=usr/sbin/ufsrestore target=../lib/fs/ufs/ufsrestore
+dir  path=usr/share
+dir  path=usr/share/man
+dir  path=usr/share/man/man5
+link path=usr/share/man/man5/dumpdates.5 target=ufsdump.5
+file path=usr/share/man/man5/ufsdump.5
+dir  path=usr/share/man/man8
+file path=usr/share/man/man8/df_ufs.8
+file path=usr/share/man/man8/edquota.8
+file path=usr/share/man/man8/ff_ufs.8
+file path=usr/share/man/man8/fsck_ufs.8
+file path=usr/share/man/man8/fsdb_ufs.8
+file path=usr/share/man/man8/fsirand.8
+file path=usr/share/man/man8/fssnap_ufs.8
+file path=usr/share/man/man8/labelit_ufs.8
+file path=usr/share/man/man8/lockfs.8
+file path=usr/share/man/man8/mkfs_ufs.8
+file path=usr/share/man/man8/mount_ufs.8
+file path=usr/share/man/man8/ncheck_ufs.8
+file path=usr/share/man/man8/newfs.8
+file path=usr/share/man/man8/quot.8
+file path=usr/share/man/man8/quotacheck.8
+link path=usr/share/man/man8/quotaoff.8 target=quotaon.8
+file path=usr/share/man/man8/quotaon.8
+file path=usr/share/man/man8/repquota.8
+file path=usr/share/man/man8/tunefs.8
+file path=usr/share/man/man8/ufsdump.8
+file path=usr/share/man/man8/ufsrestore.8
+file path=usr/share/man/man8/volcopy_ufs.8
+driver name=fssnap \
+    policy="ctl read_priv_set=sys_config write_priv_set=sys_config" \
+    perms="* 0640 root sys" perms="ctl 0666 root sys"
+license cr_Sun license=cr_Sun
+license lic_CDDL license=lic_CDDL
+license usr/src/cmd/backup/dump/THIRDPARTYLICENSE \
+    license=usr/src/cmd/backup/dump/THIRDPARTYLICENSE
+license usr/src/cmd/fs.d/ufs/THIRDPARTYLICENSE \
+    license=usr/src/cmd/fs.d/ufs/THIRDPARTYLICENSE
+#
+# The generic filesystem dispatchers, including the fstyp hardlink target,
+# are delivered by SUNWcs.
+#
+depend type=require fmri=SUNWcs
+#
+# The UFS kernel module and snapshot interface remain in system/kernel.
+#
+depend type=require fmri=system/kernel variant.opensolaris.zone=global

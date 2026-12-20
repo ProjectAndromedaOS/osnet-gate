@@ -38,7 +38,6 @@ link path=usr/share/man/man5/devname_cache.5 target=devices.5
 file path=usr/share/man/man5/dfstab.5
 file path=usr/share/man/man5/dhcp_inittab.5
 file path=usr/share/man/man5/dialups.5
-link path=usr/share/man/man5/dumpdates.5 target=ufsdump.5
 file path=usr/share/man/man5/ethers.5
 file path=usr/share/man/man5/exec_attr.5
 link path=usr/share/man/man5/fbtab.5 target=logindevperm.5
@@ -109,7 +108,6 @@ file path=usr/share/man/man5/timezone.5
 file path=usr/share/man/man5/ttydefs.5
 file path=usr/share/man/man5/ttysrch.5
 file path=usr/share/man/man5/tzfile.5
-file path=usr/share/man/man5/ufsdump.5
 file path=usr/share/man/man5/user_attr.5
 file path=usr/share/man/man5/utmp.5
 file path=usr/share/man/man5/utmpx.5

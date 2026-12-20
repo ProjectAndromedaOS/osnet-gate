@@ -86,7 +86,6 @@ file path=etc/dfs/sharetab group=root mode=0444 preserve=true
 dir  path=etc/dhcp group=sys
 file path=etc/dhcp/inittab group=sys preserve=true
 file path=etc/dhcp/inittab6 group=sys preserve=true
-file path=etc/dumpdates group=sys mode=0664 preserve=true
 link path=etc/ff target=../usr/sbin/ff
 link path=etc/fmthard target=../usr/sbin/fmthard
 link path=etc/format target=../usr/sbin/format
@@ -96,8 +95,6 @@ dir  path=etc/fs/dev group=sys
 file path=etc/fs/dev/mount mode=0555
 dir  path=etc/fs/hsfs group=sys
 file path=etc/fs/hsfs/mount mode=0555
-dir  path=etc/fs/ufs group=sys
-file path=etc/fs/ufs/mount mode=0555
 link path=etc/fsck target=../usr/sbin/fsck
 link path=etc/fsdb target=../usr/sbin/fsdb
 link path=etc/fstyp target=../usr/sbin/fstyp
@@ -740,7 +737,6 @@ dir  path=usr/kernel/drv group=sys
 dir  path=usr/kernel/drv/$(ARCH64) group=sys
 file path=usr/kernel/drv/$(ARCH64)/dump group=sys
 file path=usr/kernel/drv/$(ARCH64)/eventfd group=sys
-file path=usr/kernel/drv/$(ARCH64)/fssnap group=sys
 file path=usr/kernel/drv/$(ARCH64)/kstat group=sys
 file path=usr/kernel/drv/$(ARCH64)/ksyms group=sys
 file path=usr/kernel/drv/$(ARCH64)/logindmux group=sys
@@ -749,7 +745,6 @@ file path=usr/kernel/drv/$(ARCH64)/pts group=sys
 file path=usr/kernel/drv/$(ARCH64)/timerfd group=sys
 file path=usr/kernel/drv/dump.conf group=sys
 file path=usr/kernel/drv/eventfd.conf group=sys
-file path=usr/kernel/drv/fssnap.conf group=sys
 file path=usr/kernel/drv/kstat.conf group=sys
 file path=usr/kernel/drv/ksyms.conf group=sys
 file path=usr/kernel/drv/logindmux.conf group=sys
@@ -844,34 +839,7 @@ file path=usr/lib/fs/sharefs/mount mode=0555
 dir  path=usr/lib/fs/tmpfs group=sys
 file path=usr/lib/fs/tmpfs/mount mode=0555
 dir  path=usr/lib/fs/ufs group=sys
-file path=usr/lib/fs/ufs/clri mode=0555
-hardlink path=usr/lib/fs/ufs/dcopy target=../../../../usr/lib/fs/ufs/clri
-file path=usr/lib/fs/ufs/df mode=0555
-file path=usr/lib/fs/ufs/edquota mode=0555
-file path=usr/lib/fs/ufs/ff mode=0555
-file path=usr/lib/fs/ufs/fsck mode=0555
-file path=usr/lib/fs/ufs/fsckall mode=0555
-file path=usr/lib/fs/ufs/fsdb mode=0555
-file path=usr/lib/fs/ufs/fsirand mode=0555
-file path=usr/lib/fs/ufs/fssnap mode=0555
-hardlink path=usr/lib/fs/ufs/fstyp target=../../../sbin/fstyp
-file path=usr/lib/fs/ufs/fstyp.so.1 mode=0555
-file path=usr/lib/fs/ufs/labelit mode=0555
-file path=usr/lib/fs/ufs/lockfs mode=0555
-file path=usr/lib/fs/ufs/mkfs mode=0555
-link path=usr/lib/fs/ufs/mount target=../../../../etc/fs/ufs/mount
-file path=usr/lib/fs/ufs/ncheck mode=0555
-file path=usr/lib/fs/ufs/newfs mode=0555
-file path=usr/lib/fs/ufs/quot mode=0555
 file path=usr/lib/fs/ufs/quota mode=4555
-file path=usr/lib/fs/ufs/quotacheck mode=0555
-file path=usr/lib/fs/ufs/quotaoff mode=0555
-hardlink path=usr/lib/fs/ufs/quotaon target=../../../../usr/lib/fs/ufs/quotaoff
-file path=usr/lib/fs/ufs/repquota mode=0555
-file path=usr/lib/fs/ufs/tunefs mode=0555
-file path=usr/lib/fs/ufs/ufsdump mode=4555
-file path=usr/lib/fs/ufs/ufsrestore mode=4555
-file path=usr/lib/fs/ufs/volcopy mode=0555
 file path=usr/lib/getoptcvt mode=0555
 dir  path=usr/lib/help
 dir  path=usr/lib/help/auths
@@ -1236,7 +1204,6 @@ file path=usr/sbin/dispadmin mode=0555
 link path=usr/sbin/dladm target=../../sbin/dladm
 link path=usr/sbin/dlstat target=../../sbin/dlstat
 file path=usr/sbin/dumpadm mode=0555
-link path=usr/sbin/edquota target=../lib/fs/ufs/edquota
 file path=usr/sbin/eeprom group=sys mode=2555
 $(i386_ONLY)file path=usr/sbin/efibootmgr mode=0555
 link path=usr/sbin/fdisk target=../../sbin/fdisk
@@ -1248,7 +1215,6 @@ file path=usr/sbin/fmthard group=sys mode=0555
 file path=usr/sbin/format mode=0555
 file path=usr/sbin/fsck mode=0555
 link path=usr/sbin/fsdb target=./clri
-link path=usr/sbin/fsirand target=../lib/fs/ufs/fsirand
 link path=usr/sbin/fssnap target=./clri
 file path=usr/sbin/fstyp group=sys mode=0555
 file path=usr/sbin/fuser mode=0555
@@ -1283,7 +1249,6 @@ file path=usr/sbin/killall mode=0555
 link path=usr/sbin/labelit target=./clri
 file path=usr/sbin/link mode=0555
 file path=usr/sbin/locator mode=0555
-link path=usr/sbin/lockfs target=../lib/fs/ufs/lockfs
 file path=usr/sbin/lofiadm mode=0555
 file path=usr/sbin/logadm mode=0555
 file path=usr/sbin/makedbm mode=0555
@@ -1300,7 +1265,6 @@ file path=usr/sbin/mvdir mode=0555
 link path=usr/sbin/ncheck target=./ff
 file path=usr/sbin/ndd mode=0555
 file path=usr/sbin/ndp mode=0555
-link path=usr/sbin/newfs target=../lib/fs/ufs/newfs
 file path=usr/sbin/nlsadmin group=adm mode=0755
 file path=usr/sbin/nltest mode=0555
 file path=usr/sbin/nscd mode=0555
@@ -1319,17 +1283,12 @@ file path=usr/sbin/psrinfo group=sys mode=0555
 file path=usr/sbin/psrset group=sys mode=0555
 file path=usr/sbin/pwck mode=0555
 file path=usr/sbin/pwconv group=sys mode=0555
-link path=usr/sbin/quot target=../lib/fs/ufs/quot
 link path=usr/sbin/quota target=../lib/fs/ufs/quota
-link path=usr/sbin/quotacheck target=../lib/fs/ufs/quotacheck
-link path=usr/sbin/quotaoff target=../lib/fs/ufs/quotaoff
-link path=usr/sbin/quotaon target=../lib/fs/ufs/quotaon
 file path=usr/sbin/raidctl mode=0555
 file path=usr/sbin/ramdiskadm mode=0555
 file path=usr/sbin/rctladm mode=0555
 $(i386_ONLY)file path=usr/sbin/rdmsr mode=0555 variant.opensolaris.zone=global
 hardlink path=usr/sbin/reboot target=./halt
-link path=usr/sbin/repquota target=../lib/fs/ufs/repquota
 hardlink path=usr/sbin/roleadd target=../../usr/sbin/useradd
 hardlink path=usr/sbin/roledel target=../../usr/sbin/userdel
 hardlink path=usr/sbin/rolemod target=../../usr/sbin/usermod
@@ -1364,12 +1323,9 @@ hardlink path=usr/sbin/tcpkey target=../../usr/sbin/ipseckey
 file path=usr/sbin/traceroute mode=4555
 file path=usr/sbin/trapstat mode=0555
 file path=usr/sbin/ttyadm group=sys mode=0755
-link path=usr/sbin/tunefs target=../lib/fs/ufs/tunefs
 link path=usr/sbin/tzreload target=../../sbin/tzreload
 link path=usr/sbin/uadmin target=../../sbin/uadmin
 $(i386_ONLY)file path=usr/sbin/ucodeadm mode=0555
-link path=usr/sbin/ufsdump target=../lib/fs/ufs/ufsdump
-link path=usr/sbin/ufsrestore target=../lib/fs/ufs/ufsrestore
 link path=usr/sbin/umount target=../../sbin/umount
 file path=usr/sbin/umountall group=sys mode=0555
 file path=usr/sbin/unlink mode=0555
@@ -1489,9 +1445,6 @@ dir  path=var/svc/profile group=sys
 dir  path=var/tmp group=sys mode=1777
 driver name=dump perms="dump 0660 root sys"
 driver name=eventfd perms="* 0666 root sys"
-driver name=fssnap \
-    policy="ctl read_priv_set=sys_config write_priv_set=sys_config" \
-    perms="* 0640 root sys" perms="ctl 0666 root sys"
 driver name=kstat perms="* 0666 root sys"
 driver name=ksyms perms="* 0666 root sys"
 driver name=logindmux
@@ -1593,6 +1546,10 @@ depend type=require fmri=system/device-allocation
 # Preserve dynamic reconfiguration when upgrading from SUNWcs.
 #
 depend type=require fmri=system/dynamic-reconfiguration
+#
+# Preserve UFS filesystem utilities and snapshot support on upgrade.
+#
+depend type=require fmri=system/file-system/ufs
 #
 # Preserve keyboard utilities on upgrade.
 #
