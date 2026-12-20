@@ -12,12 +12,14 @@
 #
 # Copyright 2011, Richard Lowe
 # Copyright 2012 Nexenta Systems, Inc. All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 file path=usr/share/man/man5/cardbus.5
 link path=usr/share/man/man5/dir.5 target=dir_ufs.5
 file path=usr/share/man/man5/dir_ufs.5
 file path=usr/share/man/man5/driver.conf.5
+file path=usr/share/man/man5/path_to_inst.5
 file path=usr/share/man/man5/pci.5
 link path=usr/share/man/man5/pcie.5 target=pci.5
 file path=usr/share/man/man5/priv_names.5

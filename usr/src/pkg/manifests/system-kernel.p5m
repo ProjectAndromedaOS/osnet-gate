@@ -29,6 +29,7 @@
 # Copyright 2019 Peter Tribble.
 # Copyright 2019 RackTop Systems
 # Copyright 2019 Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 #
@@ -71,15 +72,44 @@ $(i386_ONLY)file path=boot/solaris/bin/symdef group=sys mode=0555
 $(i386_ONLY)file path=boot/solaris/bin/update_grub group=sys mode=0555
 file path=boot/solaris/filelist.ramdisk group=sys
 file path=boot/solaris/filelist.safe group=sys
+dir  path=dev group=sys
 link path=dev/dld target=../devices/pseudo/dld@0:ctl
+dir  path=dev/dsk group=sys
+dir  path=dev/fd group=root mode=0555
+dir  path=dev/ipnet group=sys
+dir  path=dev/net group=sys
+dir  path=dev/pts group=sys
+dir  path=dev/rdsk group=sys
+dir  path=dev/rmt group=sys
+dir  path=dev/sad group=sys
+link path=dev/stderr target=./fd/2
+link path=dev/stdin target=./fd/0
+link path=dev/stdout target=./fd/1
+dir  path=dev/swap group=sys
+dir  path=dev/term group=root
+dir  path=dev/vt group=sys
+dir  path=dev/zcons group=sys
+dir  path=devices group=sys
+dir  path=devices/pseudo group=sys
 dir  path=etc group=sys
 dir  path=etc/crypto group=sys
 file path=etc/crypto/kcf.conf group=sys \
     original_name=SUNWckr:etc/crypto/kcf.conf preserve=true
+file path=etc/dacf.conf group=sys
+file path=etc/driver_aliases group=sys \
+    original_name=SUNWcsd:etc/driver_aliases preserve=true
+file path=etc/driver_classes group=sys \
+    original_name=SUNWcsd:etc/driver_classes preserve=true
 $(i386_ONLY)file path=etc/mach group=sys original_name=SUNWos86r:etc/mach \
+    preserve=true
+file path=etc/minor_perm group=sys original_name=SUNWcsd:etc/minor_perm \
+    preserve=true
+file path=etc/name_to_major group=sys original_name=SUNWcsd:etc/name_to_major \
     preserve=true
 file path=etc/name_to_sysnum group=sys \
     original_name=SUNWckr:etc/name_to_sysnum preserve=renameold
+file path=etc/path_to_inst group=root mode=0444 \
+    original_name=SUNWcsd:etc/path_to_inst preserve=true
 dir  path=etc/sock2path.d group=sys
 file path=etc/sock2path.d/system%2Fkernel group=sys
 file path=etc/system group=sys original_name=SUNWckr:etc/system preserve=true
