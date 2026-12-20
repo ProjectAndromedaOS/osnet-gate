@@ -22,6 +22,25 @@
 #
 # Copyright (c) 2010, Oracle and/or its affiliates. All rights reserved.
 # Copyright 2024 Oxide Computer Company
+# Copyright (c) 2013 Gary Mills
+# Copyright 2022 Garrett D'Amore <garrett@damore.org>
+# Copyright 2017 Nexenta Systems, Inc.
+# Copyright 2017 Toomas Soome <tsoome@me.com>
+# Copyright 2019 Peter Tribble.
+# Copyright 2019 Joyent, Inc.
+# Copyright (c) 2011, 2015 by Delphix. All rights reserved.
+# Copyright 2026 OmniOS Community Edition (OmniOSce) Association.
+# Copyright 2026 Oxide Computer Company
+# Copyright 2011, Richard Lowe
+# Copyright 2018 Nexenta Systems, Inc.
+# Copyright 2012 Nexenta Systems, Inc. All rights reserved.
+# Copyright 2021 OmniOS Community Edition (OmniOSce) Association.
+# Copyright 2015 Nexenta Systems, Inc. All rights reserved.
+# Copyright 2016 Toomas Soome <tsoome@me.com>
+# Copyright (c) 2017, Chris Fraire <cfraire@me.com>.
+# Copyright (c) 2016 by Delphix. All rights reserved.
+# Copyright 2020 Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 set name=pkg.fmri value=pkg:/system/network@$(PKGVERS)
@@ -40,6 +59,11 @@ file path=etc/default/ipsec group=sys \
     original_name=SUNWcnetr:etc/default/ipsec preserve=true
 file path=etc/default/mpathd group=sys \
     original_name=SUNWcnetr:etc/default/mpathd preserve=true
+dir  path=etc/dhcp group=sys
+file path=etc/dhcp/inittab group=sys original_name=SUNWcs:etc/dhcp/inittab \
+    preserve=true
+file path=etc/dhcp/inittab6 group=sys original_name=SUNWcs:etc/dhcp/inittab6 \
+    preserve=true
 dir  path=etc/dladm owner=dladm group=netadm
 file path=etc/dladm/datalink.conf owner=dladm group=netadm \
     original_name=SUNWcnetr:etc/dladm/datalink.conf preserve=true
@@ -49,23 +73,42 @@ file path=etc/dladm/flowprop.conf owner=dladm group=netadm \
     original_name=SUNWcnetr:etc/dladm/flowprop.conf preserve=true
 file path=etc/dladm/secobj.conf owner=dladm group=netadm mode=0660 \
     original_name=SUNWcnetr:etc/dladm/secobj.conf preserve=true
+link path=etc/hosts target=./inet/hosts
 dir  path=etc/inet group=sys
 file path=etc/inet/datemsk.ndpd group=sys mode=0444
+file path=etc/inet/hosts group=sys original_name=SUNWcs:etc/inet/hosts \
+    preserve=true
 dir  path=etc/inet/ike group=sys
 file path=etc/inet/ike/config.sample group=sys mode=0444
 dir  path=etc/inet/ike/crls group=sys
 dir  path=etc/inet/ike/publickeys group=sys
+file path=etc/inet/inetd.conf group=sys \
+    original_name=SUNWcs:etc/inet/inetd.conf preserve=true
+file path=etc/inet/ipaddrsel.conf group=sys \
+    original_name=SUNWcs:etc/inet/ipaddrsel.conf preserve=true
+link path=etc/inet/ipnodes target=./hosts
 file path=etc/inet/ipsecalgs group=sys \
     original_name=SUNWcnetr:etc/inet/ipsecalgs preserve=true
 file path=etc/inet/ipsecinit.sample group=sys mode=0444
+file path=etc/inet/netmasks group=sys original_name=SUNWcs:etc/inet/netmasks \
+    preserve=true
+file path=etc/inet/networks group=sys original_name=SUNWcs:etc/inet/networks \
+    preserve=true
+file path=etc/inet/protocols group=sys original_name=SUNWcs:etc/inet/protocols \
+    preserve=true
 dir  path=etc/inet/secret group=sys mode=0700
 file path=etc/inet/secret/ike.preshared group=sys mode=0600 \
     original_name=SUNWcnetr:etc/inet/secret/ike.preshared preserve=true
 dir  path=etc/inet/secret/ike.privatekeys group=sys mode=0700
 file path=etc/inet/secret/ipseckeys.sample group=sys mode=0600
 file path=etc/inet/secret/tcpkeys.sample group=sys mode=0600
+file path=etc/inet/services group=sys original_name=SUNWcs:etc/inet/services \
+    preserve=true
+link path=etc/inetd.conf target=./inet/inetd.conf
 dir  path=etc/ipadm owner=netadm group=netadm
 file path=etc/ipadm/ipadm.conf owner=netadm group=netadm preserve=true
+link path=etc/netmasks target=./inet/netmasks
+link path=etc/networks target=./inet/networks
 dir  path=etc/nwam owner=netadm group=netadm
 dir  path=etc/nwam/loc owner=netadm group=netadm
 dir  path=etc/nwam/loc/NoNet owner=netadm group=netadm
@@ -75,22 +118,177 @@ file path=etc/nwam/loc/NoNet/ipf6.conf.dfl owner=netadm group=netadm \
     preserve=true
 file path=etc/nwam/loc/create_loc_auto owner=netadm group=netadm preserve=true
 file path=etc/nwam/loc/create_loc_nonet owner=netadm group=netadm preserve=true
+link path=etc/protocols target=./inet/protocols
+link path=etc/services target=./inet/services
+dir  path=lib
+dir  path=lib/inet
+file path=lib/inet/in.mpathd mode=0555
+file path=lib/inet/ipmgmtd mode=0555
+file path=lib/inet/netcfgd mode=0555
+file path=lib/inet/nwamd mode=0555
+dir  path=lib/svc
+dir  path=lib/svc/manifest group=sys
+dir  path=lib/svc/manifest/milestone group=sys
+file path=lib/svc/manifest/milestone/network.xml group=sys mode=0444
+dir  path=lib/svc/manifest/network group=sys
+file path=lib/svc/manifest/network/dlmgmt.xml group=sys mode=0444
+file path=lib/svc/manifest/network/forwarding.xml group=sys mode=0444
+file path=lib/svc/manifest/network/inetd-upgrade.xml group=sys mode=0444
+file path=lib/svc/manifest/network/inetd.xml group=sys mode=0444
+file path=lib/svc/manifest/network/network-initial.xml group=sys mode=0444
+file path=lib/svc/manifest/network/network-install.xml group=sys mode=0444
+file path=lib/svc/manifest/network/network-ipmgmt.xml group=sys mode=0444
+file path=lib/svc/manifest/network/network-ipmp.xml group=sys mode=0444
+file path=lib/svc/manifest/network/network-ipqos.xml group=sys mode=0444
+file path=lib/svc/manifest/network/network-iptun.xml group=sys mode=0444
+file path=lib/svc/manifest/network/network-location.xml group=sys mode=0444
+file path=lib/svc/manifest/network/network-loopback.xml group=sys mode=0444
+file path=lib/svc/manifest/network/network-netcfg.xml group=sys mode=0444
+file path=lib/svc/manifest/network/network-netmask.xml group=sys mode=0444
+file path=lib/svc/manifest/network/network-physical.xml group=sys mode=0444
+file path=lib/svc/manifest/network/network-routing-setup.xml group=sys mode=0444
+file path=lib/svc/manifest/network/network-service.xml group=sys mode=0444
+dir  path=lib/svc/manifest/network/routing group=sys
+file path=lib/svc/manifest/network/routing/legacy-routing.xml group=sys \
+    mode=0444
+dir  path=lib/svc/method
+file path=lib/svc/method/inetd-upgrade mode=0555
+file path=lib/svc/method/net-init mode=0555
+file path=lib/svc/method/net-install mode=0555
+file path=lib/svc/method/net-ipmgmt mode=0555
+file path=lib/svc/method/net-ipmp mode=0555
+file path=lib/svc/method/net-ipqos mode=0555
+file path=lib/svc/method/net-iptun mode=0555
+file path=lib/svc/method/net-loc mode=0555
+file path=lib/svc/method/net-loopback mode=0555
+file path=lib/svc/method/net-netmask mode=0555
+file path=lib/svc/method/net-nwam mode=0555
+file path=lib/svc/method/net-physical mode=0555
+file path=lib/svc/method/net-routing-setup mode=0555
+file path=lib/svc/method/net-svc mode=0555
+file path=lib/svc/method/svc-dlmgmtd mode=0555
+file path=lib/svc/method/svc-forwarding mode=0555
+file path=lib/svc/method/svc-legacy-routing mode=0555
+file path=lib/svc/method/svc-sockfilter mode=0555
+dir  path=lib/svc/share
+file path=lib/svc/share/net_include.sh mode=0444
+file path=lib/svc/share/routing_include.sh mode=0444
 dir  path=sbin group=sys
+file path=sbin/dhcpagent mode=0555
+file path=sbin/dhcpinfo mode=0555
 file path=sbin/dladm mode=0555
+file path=sbin/dlmgmtd mode=0555
 file path=sbin/dlstat mode=0555
 file path=sbin/flowadm mode=0555
 file path=sbin/flowstat mode=0555
+file path=sbin/hostconfig mode=0555
+file path=sbin/ifconfig mode=0555
+file path=sbin/ifparse mode=0555
 file path=sbin/ipadm mode=0555
+file path=sbin/ipmpstat mode=0555
+file path=sbin/netstrategy mode=0555
+file path=sbin/route mode=0555
+file path=sbin/routeadm mode=0555
+file path=sbin/soconfig mode=0555
+dir  path=usr group=sys
+dir  path=usr/bin
+file path=usr/bin/netstat mode=0555
+dir  path=usr/lib
 dir  path=usr/lib/dl
 file path=usr/lib/dl/dlled mode=0555
 file path=usr/lib/dl/dlrecv mode=0555
 file path=usr/lib/dl/dlsend mode=0555
 file path=usr/lib/dl/dltraninfo mode=0555
+dir  path=usr/lib/inet
+file path=usr/lib/inet/inetd mode=0555
+dir  path=usr/lib/rcm
+dir  path=usr/lib/rcm/modules
+file path=usr/lib/rcm/modules/SUNW_aggr_rcm.so mode=0555
+file path=usr/lib/rcm/modules/SUNW_ibpart_rcm.so mode=0555
+file path=usr/lib/rcm/modules/SUNW_ip_anon_rcm.so mode=0555
+file path=usr/lib/rcm/modules/SUNW_ip_rcm.so mode=0555
+file path=usr/lib/rcm/modules/SUNW_network_rcm.so mode=0555
+file path=usr/lib/rcm/modules/SUNW_vlan_rcm.so mode=0555
+file path=usr/lib/rcm/modules/SUNW_vnic_rcm.so mode=0555
+dir  path=usr/lib/sysevent
+dir  path=usr/lib/sysevent/modules
+file path=usr/lib/sysevent/modules/datalink_mod.so
+dir  path=usr/sbin
+file path=usr/sbin/6to4relay mode=0555
+file path=usr/sbin/arp mode=0555
+link path=usr/sbin/dladm target=../../sbin/dladm
+link path=usr/sbin/dlstat target=../../sbin/dlstat
+link path=usr/sbin/flowadm target=../../sbin/flowadm
+link path=usr/sbin/flowstat target=../../sbin/flowstat
+link path=usr/sbin/hostconfig target=../../sbin/hostconfig
+file path=usr/sbin/if_mpadm mode=0555
+link path=usr/sbin/ifconfig target=../../sbin/ifconfig
+file path=usr/sbin/inetadm mode=0555
+file path=usr/sbin/inetconv mode=0555
+link path=usr/sbin/inetd target=../lib/inet/inetd
+file path=usr/sbin/ipaddrsel mode=0555
+link path=usr/sbin/ipadm target=../../sbin/ipadm
+link path=usr/sbin/ipmpstat target=../../sbin/ipmpstat
+file path=usr/sbin/ndd mode=0555
+file path=usr/sbin/ndp mode=0555
+file path=usr/sbin/nwamadm mode=0555
+file path=usr/sbin/nwamcfg mode=0555
+link path=usr/sbin/route target=../../sbin/route
+link path=usr/sbin/routeadm target=../../sbin/routeadm
+file path=usr/sbin/syncinit mode=0555
+file path=usr/sbin/syncloop mode=0555
+file path=usr/sbin/syncstat mode=0555
+file path=usr/sbin/traceroute mode=4555
+dir  path=usr/share
 dir  path=usr/share/man
+dir  path=usr/share/man/man1
+file path=usr/share/man/man1/dhcpinfo.1
+dir  path=usr/share/man/man5
+file path=usr/share/man/man5/defaultrouter.5
+file path=usr/share/man/man5/dhcp_inittab.5
+file path=usr/share/man/man5/hosts.5
+file path=usr/share/man/man5/inet_type.5
+file path=usr/share/man/man5/inetd.conf.5
+file path=usr/share/man/man5/ipaddrsel.conf.5
+file path=usr/share/man/man5/ipnodes.5
+file path=usr/share/man/man5/netmasks.5
+file path=usr/share/man/man5/networks.5
+file path=usr/share/man/man5/notrouter.5
+file path=usr/share/man/man5/protocols.5
+file path=usr/share/man/man5/services.5
+dir  path=usr/share/man/man7
+file path=usr/share/man/man7/dhcp.7
 dir  path=usr/share/man/man8
+file path=usr/share/man/man8/6to4relay.8
+file path=usr/share/man/man8/arp.8
+file path=usr/share/man/man8/dhcpagent.8
 file path=usr/share/man/man8/dladm.8
+file path=usr/share/man/man8/dlmgmtd.8
 file path=usr/share/man/man8/flowadm.8
+file path=usr/share/man/man8/hostconfig.8
+file path=usr/share/man/man8/if_mpadm.8
+file path=usr/share/man/man8/ifconfig.8
+file path=usr/share/man/man8/ifparse.8
+file path=usr/share/man/man8/inetadm.8
+file path=usr/share/man/man8/inetconv.8
+file path=usr/share/man/man8/inetd.8
+file path=usr/share/man/man8/ipaddrsel.8
 file path=usr/share/man/man8/ipadm.8
+file path=usr/share/man/man8/ipmpstat.8
+file path=usr/share/man/man8/ndd.8
+file path=usr/share/man/man8/ndp.8
+file path=usr/share/man/man8/netstat.8
+file path=usr/share/man/man8/netstrategy.8
+file path=usr/share/man/man8/nwamd.8
+file path=usr/share/man/man8/route.8
+file path=usr/share/man/man8/routeadm.8
+file path=usr/share/man/man8/soconfig.8
+file path=usr/share/man/man8/syncinit.8
+file path=usr/share/man/man8/syncloop.8
+file path=usr/share/man/man8/syncstat.8
+file path=usr/share/man/man8/traceroute.8
+dir  path=var group=sys
+dir  path=var/inet group=sys
 group groupname=netadm gid=65
 user username=dladm ftpuser=false gcos-field="Datalink Admin" group=netadm \
     uid=15
@@ -101,5 +299,44 @@ user username=netcfg ftpuser=false gcos-field="Network Configuration Admin" \
 legacy pkg=SUNWcnetr \
     desc="core software for network infrastructure configuration" \
     name="Core Solaris Network Infrastructure (Root)"
+license cr_ATT license=cr_ATT
 license cr_Sun license=cr_Sun
 license lic_CDDL license=lic_CDDL
+license usr/src/cmd/cmd-inet/sbin/ifparse/THIRDPARTYLICENSE \
+    license=usr/src/cmd/cmd-inet/sbin/ifparse/THIRDPARTYLICENSE
+license usr/src/cmd/cmd-inet/usr.lib/in.mpathd/THIRDPARTYLICENSE \
+    license=usr/src/cmd/cmd-inet/usr.lib/in.mpathd/THIRDPARTYLICENSE
+license usr/src/cmd/cmd-inet/usr.sbin/THIRDPARTYLICENSE.arp \
+    license=usr/src/cmd/cmd-inet/usr.sbin/THIRDPARTYLICENSE.arp
+license usr/src/cmd/cmd-inet/usr.sbin/THIRDPARTYLICENSE.route \
+    license=usr/src/cmd/cmd-inet/usr.sbin/THIRDPARTYLICENSE.route
+license usr/src/cmd/cmd-inet/usr.sbin/ifconfig/THIRDPARTYLICENSE \
+    license=usr/src/cmd/cmd-inet/usr.sbin/ifconfig/THIRDPARTYLICENSE
+license usr/src/cmd/cmd-inet/usr.sbin/traceroute/THIRDPARTYLICENSE \
+    license=usr/src/cmd/cmd-inet/usr.sbin/traceroute/THIRDPARTYLICENSE
+
+#
+# Network methods use core SMF infrastructure and RBAC data.
+#
+depend type=require fmri=SUNWcs
+
+#
+# The networking RCM modules are loaded by rcm_daemon.
+#
+depend type=require fmri=system/dynamic-reconfiguration \
+    variant.opensolaris.zone=global
+
+#
+# Network configuration requires the kernel networking stack.
+#
+depend type=require fmri=system/kernel variant.opensolaris.zone=global
+
+#
+# Network administration and RCM modules use system libraries.
+#
+depend type=require fmri=system/library
+
+#
+# The datalink event module is loaded by syseventd.
+#
+depend type=require fmri=system/system-events variant.opensolaris.zone=global

@@ -82,9 +82,6 @@ dir  path=etc/dfs group=sys
 file path=etc/dfs/dfstab group=sys preserve=true
 file path=etc/dfs/fstypes group=root preserve=true
 file path=etc/dfs/sharetab group=root mode=0444 preserve=true
-dir  path=etc/dhcp group=sys
-file path=etc/dhcp/inittab group=sys preserve=true
-file path=etc/dhcp/inittab6 group=sys preserve=true
 link path=etc/ff target=../usr/sbin/ff
 link path=etc/fmthard target=../usr/sbin/fmthard
 link path=etc/format target=../usr/sbin/format
@@ -102,17 +99,7 @@ link path=etc/getty target=../usr/lib/saf/ttymon
 file path=etc/group group=sys preserve=true
 link path=etc/grpck target=../usr/sbin/grpck
 link path=etc/halt target=../usr/sbin/halt
-link path=etc/hosts target=./inet/hosts
 dir  path=etc/inet group=sys
-file path=etc/inet/hosts group=sys preserve=true
-file path=etc/inet/inetd.conf group=sys preserve=true
-file path=etc/inet/ipaddrsel.conf group=sys preserve=true
-link path=etc/inet/ipnodes target=./hosts
-file path=etc/inet/netmasks group=sys preserve=true
-file path=etc/inet/networks group=sys preserve=true
-file path=etc/inet/protocols group=sys preserve=true
-file path=etc/inet/services group=sys preserve=true
-link path=etc/inetd.conf target=./inet/inetd.conf
 link path=etc/init target=../sbin/init
 dir  path=etc/init.d group=sys
 file path=etc/init.d/PRESERVE group=sys mode=0744 preserve=true
@@ -154,8 +141,6 @@ dir  path=etc/net/ticotsord group=sys
 file path=etc/net/ticotsord/hosts group=sys
 file path=etc/net/ticotsord/services group=sys preserve=true
 file path=etc/netconfig group=sys preserve=true
-link path=etc/netmasks target=./inet/netmasks
-link path=etc/networks target=./inet/networks
 file path=etc/nscd.conf group=sys preserve=true
 file path=etc/nsswitch.ad group=sys
 file path=etc/nsswitch.conf group=sys preserve=true
@@ -167,7 +152,6 @@ file path=etc/pam.conf group=sys preserve=true
 file path=etc/passwd group=sys preserve=true
 file path=etc/profile group=sys preserve=renamenew
 file path=etc/project group=sys preserve=true
-link path=etc/protocols target=./inet/protocols
 link path=etc/prtconf target=../usr/sbin/prtconf
 link path=etc/prtvtoc target=../usr/sbin/prtvtoc
 link path=etc/rc0 target=../sbin/rc0
@@ -220,7 +204,6 @@ file path=etc/security/prof_attr group=sys preserve=true \
     timestamp=19700101T000000Z
 dir  path=etc/security/prof_attr.d group=sys
 file path=etc/security/prof_attr.d/SUNWcs group=sys
-link path=etc/services target=./inet/services
 link path=etc/setmnt target=../usr/sbin/setmnt
 file path=etc/shadow group=sys mode=0400 preserve=true
 link path=etc/shutdown target=../usr/sbin/shutdown
@@ -270,10 +253,6 @@ dir  path=home group=root mode=0555
 dir  path=lib
 dir  path=lib/crypto
 dir  path=lib/inet
-file path=lib/inet/in.mpathd mode=0555
-file path=lib/inet/ipmgmtd mode=0555
-file path=lib/inet/netcfgd mode=0555
-file path=lib/inet/nwamd mode=0555
 dir  path=lib/svc
 dir  path=lib/svc/bin
 file path=lib/svc/bin/lsvcrun group=sys mode=0555
@@ -294,17 +273,12 @@ dir  path=lib/svc/manifest/milestone group=sys
 file path=lib/svc/manifest/milestone/multi-user-server.xml group=sys mode=0444
 file path=lib/svc/manifest/milestone/multi-user.xml group=sys mode=0444
 file path=lib/svc/manifest/milestone/name-services.xml group=sys mode=0444
-file path=lib/svc/manifest/milestone/network.xml group=sys mode=0444
 file path=lib/svc/manifest/milestone/single-user.xml group=sys mode=0444
 file path=lib/svc/manifest/milestone/sysconfig.xml group=sys mode=0444
 dir  path=lib/svc/manifest/network group=sys
-file path=lib/svc/manifest/network/dlmgmt.xml group=sys mode=0444
 dir  path=lib/svc/manifest/network/dns group=sys
 file path=lib/svc/manifest/network/dns/client.xml group=sys mode=0444
 file path=lib/svc/manifest/network/dns/install.xml group=sys mode=0444
-file path=lib/svc/manifest/network/forwarding.xml group=sys mode=0444
-file path=lib/svc/manifest/network/inetd-upgrade.xml group=sys mode=0444
-file path=lib/svc/manifest/network/inetd.xml group=sys mode=0444
 dir  path=lib/svc/manifest/network/ipsec group=sys
 file path=lib/svc/manifest/network/ipsec/ike.xml group=sys mode=0444
 file path=lib/svc/manifest/network/ipsec/ipsecalgs.xml group=sys mode=0444
@@ -313,22 +287,7 @@ file path=lib/svc/manifest/network/ipsec/policy.xml group=sys mode=0444
 file path=lib/svc/manifest/network/ipsec/tcpkey.xml group=sys mode=0444
 dir  path=lib/svc/manifest/network/ldap group=sys
 file path=lib/svc/manifest/network/ldap/client.xml group=sys mode=0444
-file path=lib/svc/manifest/network/network-initial.xml group=sys mode=0444
-file path=lib/svc/manifest/network/network-install.xml group=sys mode=0444
-file path=lib/svc/manifest/network/network-ipmgmt.xml group=sys mode=0444
-file path=lib/svc/manifest/network/network-ipmp.xml group=sys mode=0444
-file path=lib/svc/manifest/network/network-ipqos.xml group=sys mode=0444
-file path=lib/svc/manifest/network/network-iptun.xml group=sys mode=0444
-file path=lib/svc/manifest/network/network-location.xml group=sys mode=0444
-file path=lib/svc/manifest/network/network-loopback.xml group=sys mode=0444
-file path=lib/svc/manifest/network/network-netcfg.xml group=sys mode=0444
-file path=lib/svc/manifest/network/network-netmask.xml group=sys mode=0444
-file path=lib/svc/manifest/network/network-physical.xml group=sys mode=0444
-file path=lib/svc/manifest/network/network-routing-setup.xml group=sys mode=0444
-file path=lib/svc/manifest/network/network-service.xml group=sys mode=0444
 dir  path=lib/svc/manifest/network/routing group=sys
-file path=lib/svc/manifest/network/routing/legacy-routing.xml group=sys \
-    mode=0444
 dir  path=lib/svc/manifest/network/rpc group=sys
 file path=lib/svc/manifest/network/rpc/bind.xml group=sys mode=0444
 file path=lib/svc/manifest/network/rpc/keyserv.xml group=sys mode=0444
@@ -387,23 +346,9 @@ file path=lib/svc/method/fs-root mode=0555
 file path=lib/svc/method/fs-usr mode=0555
 file path=lib/svc/method/identity-domain mode=0555
 file path=lib/svc/method/identity-node mode=0555
-file path=lib/svc/method/inetd-upgrade mode=0555
 file path=lib/svc/method/ldap-client mode=0555
 file path=lib/svc/method/logadm-upgrade mode=0555
 file path=lib/svc/method/manifest-import mode=0555
-file path=lib/svc/method/net-init mode=0555
-file path=lib/svc/method/net-install mode=0555
-file path=lib/svc/method/net-ipmgmt mode=0555
-file path=lib/svc/method/net-ipmp mode=0555
-file path=lib/svc/method/net-ipqos mode=0555
-file path=lib/svc/method/net-iptun mode=0555
-file path=lib/svc/method/net-loc mode=0555
-file path=lib/svc/method/net-loopback mode=0555
-file path=lib/svc/method/net-netmask mode=0555
-file path=lib/svc/method/net-nwam mode=0555
-file path=lib/svc/method/net-physical mode=0555
-file path=lib/svc/method/net-routing-setup mode=0555
-file path=lib/svc/method/net-svc mode=0555
 file path=lib/svc/method/net-tcpkey mode=0555
 file path=lib/svc/method/rmtmpfiles mode=0555
 file path=lib/svc/method/rpc-bind mode=0555
@@ -412,13 +357,9 @@ file path=lib/svc/method/svc-auditset mode=0555
 file path=lib/svc/method/svc-boot-config mode=0555
 file path=lib/svc/method/svc-consadm mode=0555
 file path=lib/svc/method/svc-cron mode=0555
-file path=lib/svc/method/svc-dlmgmtd mode=0555
-file path=lib/svc/method/svc-forwarding mode=0555
 $(i386_ONLY)file path=lib/svc/method/svc-hostid mode=0555
-file path=lib/svc/method/svc-legacy-routing mode=0555
 file path=lib/svc/method/svc-nscd mode=0555
 file path=lib/svc/method/svc-rbac mode=0555
-file path=lib/svc/method/svc-sockfilter mode=0555
 file path=lib/svc/method/svc-utmpd mode=0555
 file path=lib/svc/method/system-log mode=0555
 file path=lib/svc/method/vtdaemon mode=0555
@@ -436,8 +377,6 @@ file path=lib/svc/share/README mode=0444
 file path=lib/svc/share/fs_include.sh mode=0444
 file path=lib/svc/share/ipf_include.sh mode=0444
 file path=lib/svc/share/mfsthistory mode=0444
-file path=lib/svc/share/net_include.sh mode=0444
-file path=lib/svc/share/routing_include.sh mode=0444
 file path=lib/svc/share/smf_include.sh mode=0444
 dir  path=mnt group=sys
 dir  path=opt group=sys
@@ -450,20 +389,12 @@ $(i386_ONLY)file path=sbin/biosdev mode=0555
 file path=sbin/bootadm mode=0555
 file path=sbin/cryptoadm mode=0555
 file path=sbin/devprop mode=0555
-file path=sbin/dhcpagent mode=0555
-file path=sbin/dhcpinfo mode=0555
-file path=sbin/dlmgmtd mode=0555
 file path=sbin/fdisk mode=0555
 file path=sbin/fiocompress mode=0555
-file path=sbin/hostconfig mode=0555
-file path=sbin/ifconfig mode=0555
-file path=sbin/ifparse mode=0555
 file path=sbin/init group=sys mode=0555
 $(i386_ONLY)file path=sbin/installgrub group=sys mode=0555
-file path=sbin/ipmpstat mode=0555
 file path=sbin/mount mode=0555
 file path=sbin/mountall group=sys mode=0555
-file path=sbin/netstrategy mode=0555
 link path=sbin/pfsh target=../usr/bin/pfexec
 file path=sbin/rc0 group=sys mode=0744
 file path=sbin/rc1 group=sys mode=0744
@@ -472,9 +403,6 @@ file path=sbin/rc3 group=sys mode=0744
 hardlink path=sbin/rc5 target=../sbin/rc0
 hardlink path=sbin/rc6 target=../sbin/rc0
 file path=sbin/rcS group=sys mode=0744
-file path=sbin/route mode=0555
-file path=sbin/routeadm mode=0555
-file path=sbin/soconfig mode=0555
 link path=sbin/su target=../usr/bin/su
 file path=sbin/su.static group=sys mode=0555
 file path=sbin/sulogin mode=0555
@@ -622,7 +550,6 @@ file path=usr/bin/more mode=0555
 file path=usr/bin/mpstat mode=0555
 file path=usr/bin/mt mode=0555
 hardlink path=usr/bin/mv target=../../usr/bin/cp
-file path=usr/bin/netstat mode=0555
 file path=usr/bin/newgrp group=sys mode=4755
 file path=usr/bin/newtask group=sys mode=4555
 file path=usr/bin/nice mode=0555
@@ -1043,7 +970,6 @@ file path=usr/lib/inet/certdb mode=0555
 file path=usr/lib/inet/certlocal mode=0555
 file path=usr/lib/inet/certrldb mode=0555
 hardlink path=usr/lib/inet/in.iked target=../../../usr/lib/isaexec
-file path=usr/lib/inet/inetd mode=0555
 file path=usr/lib/intrd mode=0555
 file path=usr/lib/isaexec mode=0555
 link path=usr/lib/ld.so.1 target=../../lib/ld.so.1
@@ -1074,13 +1000,6 @@ file path=usr/lib/pfexecd mode=0555
 file path=usr/lib/platexec mode=0555
 dir  path=usr/lib/rcm
 dir  path=usr/lib/rcm/modules
-file path=usr/lib/rcm/modules/SUNW_aggr_rcm.so mode=0555
-file path=usr/lib/rcm/modules/SUNW_ibpart_rcm.so mode=0555
-file path=usr/lib/rcm/modules/SUNW_ip_anon_rcm.so mode=0555
-file path=usr/lib/rcm/modules/SUNW_ip_rcm.so mode=0555
-file path=usr/lib/rcm/modules/SUNW_network_rcm.so mode=0555
-file path=usr/lib/rcm/modules/SUNW_vlan_rcm.so mode=0555
-file path=usr/lib/rcm/modules/SUNW_vnic_rcm.so mode=0555
 dir  path=usr/lib/reparse
 file path=usr/lib/reparse/reparsed group=sys mode=0555
 dir  path=usr/lib/saf
@@ -1097,7 +1016,6 @@ dir  path=usr/lib/spd
 file path=usr/lib/spd/spd mode=0555
 dir  path=usr/lib/sysevent
 dir  path=usr/lib/sysevent/modules
-file path=usr/lib/sysevent/modules/datalink_mod.so
 file path=usr/lib/utmp_update mode=4555
 file path=usr/lib/utmpd mode=0555
 file path=usr/lib/vtdaemon mode=0555
@@ -1167,9 +1085,7 @@ file path=usr/sadm/ugdates mode=0444
 dir  path=usr/sbin
 $(i386_ONLY)dir path=usr/sbin/$(ARCH32)
 dir  path=usr/sbin/$(ARCH64)
-file path=usr/sbin/6to4relay mode=0555
 file path=usr/sbin/acctadm mode=0555
-file path=usr/sbin/arp mode=0555
 file path=usr/sbin/audit mode=0555
 file path=usr/sbin/auditconfig mode=0555
 file path=usr/sbin/auditd mode=0555
@@ -1192,16 +1108,12 @@ file path=usr/sbin/df mode=0555
 file path=usr/sbin/dfmounts mode=0555
 hardlink path=usr/sbin/dfshares target=../../usr/sbin/dfmounts
 file path=usr/sbin/dispadmin mode=0555
-link path=usr/sbin/dladm target=../../sbin/dladm
-link path=usr/sbin/dlstat target=../../sbin/dlstat
 file path=usr/sbin/dumpadm mode=0555
 file path=usr/sbin/eeprom group=sys mode=2555
 $(i386_ONLY)file path=usr/sbin/efibootmgr mode=0555
 link path=usr/sbin/fdisk target=../../sbin/fdisk
 file path=usr/sbin/ff mode=0555
 link path=usr/sbin/fiocompress target=../../sbin/fiocompress
-link path=usr/sbin/flowadm target=../../sbin/flowadm
-link path=usr/sbin/flowstat target=../../sbin/flowstat
 file path=usr/sbin/fmthard group=sys mode=0555
 file path=usr/sbin/format mode=0555
 file path=usr/sbin/fsck mode=0555
@@ -1216,22 +1128,13 @@ file path=usr/sbin/groupmod group=sys mode=0555
 file path=usr/sbin/growfs mode=0555
 file path=usr/sbin/grpck mode=0555
 file path=usr/sbin/halt mode=0755
-link path=usr/sbin/hostconfig target=../../sbin/hostconfig
 file path=usr/sbin/idmap mode=0555
-file path=usr/sbin/if_mpadm mode=0555
-link path=usr/sbin/ifconfig target=../../sbin/ifconfig
 file path=usr/sbin/ikeadm mode=0555
 file path=usr/sbin/ikecert mode=0555
-file path=usr/sbin/inetadm mode=0555
-file path=usr/sbin/inetconv mode=0555
-link path=usr/sbin/inetd target=../lib/inet/inetd
 link path=usr/sbin/init target=../../sbin/init
 file path=usr/sbin/install mode=0555
 file path=usr/sbin/installboot group=sys mode=0555
 $(i386_ONLY)link path=usr/sbin/installgrub target=../../sbin/installgrub
-file path=usr/sbin/ipaddrsel mode=0555
-link path=usr/sbin/ipadm target=../../sbin/ipadm
-link path=usr/sbin/ipmpstat target=../../sbin/ipmpstat
 file path=usr/sbin/ipsecalgs mode=0555
 file path=usr/sbin/ipsecconf mode=0555
 file path=usr/sbin/ipseckey mode=0555
@@ -1254,13 +1157,9 @@ file path=usr/sbin/mountall group=sys mode=0555
 file path=usr/sbin/msgid mode=0555
 file path=usr/sbin/mvdir mode=0555
 link path=usr/sbin/ncheck target=./ff
-file path=usr/sbin/ndd mode=0555
-file path=usr/sbin/ndp mode=0555
 file path=usr/sbin/nlsadmin group=adm mode=0755
 file path=usr/sbin/nltest mode=0555
 file path=usr/sbin/nscd mode=0555
-file path=usr/sbin/nwamadm mode=0555
-file path=usr/sbin/nwamcfg mode=0555
 file path=usr/sbin/pbind group=sys mode=0555
 file path=usr/sbin/ping mode=4555
 file path=usr/sbin/pmadm group=sys mode=0555
@@ -1284,8 +1183,6 @@ hardlink path=usr/sbin/roleadd target=../../usr/sbin/useradd
 hardlink path=usr/sbin/roledel target=../../usr/sbin/userdel
 hardlink path=usr/sbin/rolemod target=../../usr/sbin/usermod
 file path=usr/sbin/root_archive group=sys mode=0555
-link path=usr/sbin/route target=../../sbin/route
-link path=usr/sbin/routeadm target=../../sbin/routeadm
 file path=usr/sbin/rpcbind mode=0555
 $(i386_ONLY)file path=usr/sbin/rtc mode=0555
 file path=usr/sbin/sacadm group=sys mode=4755
@@ -1304,14 +1201,10 @@ file path=usr/sbin/svcadm mode=0555
 file path=usr/sbin/svccfg mode=0555
 file path=usr/sbin/swap group=sys mode=2555
 link path=usr/sbin/sync target=../../sbin/sync
-file path=usr/sbin/syncinit mode=0555
-file path=usr/sbin/syncloop mode=0555
-file path=usr/sbin/syncstat mode=0555
 file path=usr/sbin/sysdef group=sys mode=2555
 file path=usr/sbin/syslogd group=sys mode=0555
 file path=usr/sbin/tar mode=0555
 hardlink path=usr/sbin/tcpkey target=../../usr/sbin/ipseckey
-file path=usr/sbin/traceroute mode=4555
 file path=usr/sbin/trapstat mode=0555
 file path=usr/sbin/ttyadm group=sys mode=0755
 link path=usr/sbin/tzreload target=../../sbin/tzreload
@@ -1380,7 +1273,6 @@ dir  path=var/cores group=sys
 dir  path=var/cron group=sys
 dir  path=var/games
 dir  path=var/idmap owner=daemon group=daemon
-dir  path=var/inet group=sys
 dir  path=var/ld
 dir  path=var/ld/$(ARCH64)
 link path=var/ld/32 target=.
@@ -1453,18 +1345,6 @@ legacy pkg=SUNWftpr desc="FTP Server Configuration Files" \
 license cr_ATT license=cr_ATT
 license cr_Sun license=cr_Sun
 license lic_CDDL license=lic_CDDL
-license usr/src/cmd/cmd-inet/sbin/ifparse/THIRDPARTYLICENSE \
-    license=usr/src/cmd/cmd-inet/sbin/ifparse/THIRDPARTYLICENSE
-license usr/src/cmd/cmd-inet/usr.lib/in.mpathd/THIRDPARTYLICENSE \
-    license=usr/src/cmd/cmd-inet/usr.lib/in.mpathd/THIRDPARTYLICENSE
-license usr/src/cmd/cmd-inet/usr.sbin/THIRDPARTYLICENSE.arp \
-    license=usr/src/cmd/cmd-inet/usr.sbin/THIRDPARTYLICENSE.arp
-license usr/src/cmd/cmd-inet/usr.sbin/THIRDPARTYLICENSE.route \
-    license=usr/src/cmd/cmd-inet/usr.sbin/THIRDPARTYLICENSE.route
-license usr/src/cmd/cmd-inet/usr.sbin/ifconfig/THIRDPARTYLICENSE \
-    license=usr/src/cmd/cmd-inet/usr.sbin/ifconfig/THIRDPARTYLICENSE
-license usr/src/cmd/cmd-inet/usr.sbin/traceroute/THIRDPARTYLICENSE \
-    license=usr/src/cmd/cmd-inet/usr.sbin/traceroute/THIRDPARTYLICENSE
 license usr/src/cmd/cron/THIRDPARTYLICENSE \
     license=usr/src/cmd/cron/THIRDPARTYLICENSE
 license usr/src/cmd/csh/THIRDPARTYLICENSE \
@@ -1552,10 +1432,20 @@ depend type=require fmri=system/file-system/ufs
 # Preserve keyboard utilities on upgrade.
 #
 depend type=require fmri=system/keyboard/keyboard-utilities
+
+#
+# Preserve networking infrastructure when upgrading from SUNWcs.
+#
+depend type=require fmri=system/network
 #
 # The mailx binary calls /usr/lib/sendmail provided by mailwrapper
 #
 depend type=require fmri=system/network/mailwrapper
+
+#
+# Preserve routing documentation on upgrade.
+#
+depend type=require fmri=system/network/routing
 #
 # Preserve system event notification when upgrading from SUNWcs.
 #

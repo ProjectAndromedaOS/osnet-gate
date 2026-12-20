@@ -22,6 +22,9 @@
 #
 # Copyright (c) 2010, Oracle and/or its affiliates. All rights reserved.
 # Copyright 2012 Nexenta Systems, Inc. All rights reserved.
+# Copyright 2011, Richard Lowe
+# Copyright 2021 OmniOS Community Edition (OmniOSce) Association.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 set name=pkg.fmri value=pkg:/system/network/routing@$(PKGVERS)
@@ -52,9 +55,11 @@ dir  path=usr/sbin
 file path=usr/sbin/in.rdisc mode=0555
 file path=usr/sbin/in.routed mode=0555
 file path=usr/sbin/rtquery mode=0555
+dir  path=usr/share
 dir  path=usr/share/man
 dir  path=usr/share/man/man5
 file path=usr/share/man/man5/gateways.5
+file path=usr/share/man/man5/ndpd.conf.5
 dir  path=usr/share/man/man8
 file path=usr/share/man/man8/in.ndpd.8
 file path=usr/share/man/man8/in.rdisc.8
@@ -75,3 +80,8 @@ license usr/src/cmd/cmd-inet/usr.sbin/in.routed/THIRDPARTYLICENSE.bsd \
     license=usr/src/cmd/cmd-inet/usr.sbin/in.routed/THIRDPARTYLICENSE.bsd
 license usr/src/cmd/cmd-inet/usr.sbin/in.routed/THIRDPARTYLICENSE.freebsd \
     license=usr/src/cmd/cmd-inet/usr.sbin/in.routed/THIRDPARTYLICENSE.freebsd
+
+#
+# Routing service methods source routing_include.sh.
+#
+depend type=require fmri=system/network

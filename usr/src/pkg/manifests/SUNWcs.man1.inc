@@ -61,7 +61,6 @@ file path=usr/share/man/man1/ctstat.1
 file path=usr/share/man/man1/ctwatch.1
 file path=usr/share/man/man1/date.1
 link path=usr/share/man/man1/decrypt.1 target=encrypt.1
-file path=usr/share/man/man1/dhcpinfo.1
 file path=usr/share/man/man1/digest.1
 link path=usr/share/man/man1/dirname.1 target=basename.1
 link path=usr/share/man/man1/dirs.1 target=cd.1

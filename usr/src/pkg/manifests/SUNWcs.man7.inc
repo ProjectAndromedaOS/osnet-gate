@@ -44,7 +44,6 @@ link path=usr/share/man/man7/architecture.7 target=attributes.7
 file path=usr/share/man/man7/ascii.7
 file path=usr/share/man/man7/attributes.7
 link path=usr/share/man/man7/availability.7 target=attributes.7
-file path=usr/share/man/man7/dhcp.7
 file path=usr/share/man/man7/filesystem.7
 file path=usr/share/man/man7/formats.7
 file path=usr/share/man/man7/iconv.7
