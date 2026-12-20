@@ -51,7 +51,6 @@ file path=usr/share/man/man1/clear.1
 link path=usr/share/man/man1/continue.1 target=break.1
 file path=usr/share/man/man1/cp.1
 file path=usr/share/man/man1/cpio.1
-file path=usr/share/man/man1/crle.1
 file path=usr/share/man/man1/crontab.1
 file path=usr/share/man/man1/crypt.1
 link path=usr/share/man/man1/csh.1 target=../../../has/man/man1has/csh.1has \
@@ -142,7 +141,6 @@ file path=usr/share/man/man1/keylogin.1
 file path=usr/share/man/man1/keylogout.1
 file path=usr/share/man/man1/kmfcfg.1
 file path=usr/share/man/man1/kvmstat.1
-file path=usr/share/man/man1/ld.so.1.1
 file path=usr/share/man/man1/let.1
 file path=usr/share/man/man1/limit.1
 file path=usr/share/man/man1/line.1

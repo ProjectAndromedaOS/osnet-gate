@@ -30,6 +30,7 @@
 # Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
+<include system-library.man1.inc>
 <include system-library.man3.inc>
 <include system-library.man3avl.inc>
 <include system-library.man3bsm.inc>
@@ -90,6 +91,9 @@ $(i386_ONLY)dir path=etc/flash/postcreation group=sys mode=0700
 $(i386_ONLY)dir path=etc/flash/precreation group=sys mode=0700
 $(i386_ONLY)file path=etc/flash/precreation/caplib group=sys mode=0500
 $(i386_ONLY)dir path=etc/flash/preexit group=sys mode=0700
+dir  path=etc/lib group=sys
+link path=etc/lib/ld.so.1 target=../../lib/ld.so.1
+link path=etc/lib/libdl.so.1 target=../../lib/libdl.so.1
 dir  path=lib
 dir  path=lib/$(ARCH64)
 file path=lib/$(ARCH64)/c_synonyms.so.1
@@ -395,6 +399,9 @@ link path=lib/secure/32 target=.
 link path=lib/secure/64 target=$(ARCH64)
 dir  path=usr group=sys
 dir  path=usr/bin
+dir  path=usr/bin/$(ARCH64)
+file path=usr/bin/$(ARCH64)/crle mode=0555
+file path=usr/bin/crle mode=0555
 dir  path=usr/ccs
 dir  path=usr/ccs/lib
 dir  path=usr/ccs/lib/$(ARCH64)
@@ -430,6 +437,7 @@ dir  path=usr/lib
 dir  path=usr/lib/$(ARCH64)
 file path=usr/lib/$(ARCH64)/0@0.so.1
 file path=usr/lib/$(ARCH64)/getloginx.so.1
+link path=usr/lib/$(ARCH64)/ld.so.1 target=../../../lib/$(ARCH64)/ld.so.1
 link path=usr/lib/$(ARCH64)/libadm.so target=../../../lib/$(ARCH64)/libadm.so.1
 link path=usr/lib/$(ARCH64)/libadm.so.1 \
     target=../../../lib/$(ARCH64)/libadm.so.1
@@ -778,6 +786,7 @@ file path=usr/lib/cfgadm/usb.so.1
 file path=usr/lib/extendedFILE.so.1
 file path=usr/lib/getloginx.so.1
 dir  path=usr/lib/iconv/$(ARCH64)
+link path=usr/lib/ld.so.1 target=../../lib/ld.so.1
 file path=usr/lib/lib.b mode=0444
 link path=usr/lib/libadm.so target=../../lib/libadm.so.1
 link path=usr/lib/libadm.so.1 target=../../lib/libadm.so.1
@@ -1049,6 +1058,10 @@ dir  path=usr/lib/scsi/plugins/smp/framework
 dir  path=usr/lib/scsi/plugins/smp/framework/$(ARCH64)
 file path=usr/lib/scsi/plugins/smp/framework/$(ARCH64)/sas2.so
 file path=usr/lib/scsi/plugins/smp/framework/sas2.so
+dir  path=usr/lib/secure
+dir  path=usr/lib/secure/$(ARCH64)
+link path=usr/lib/secure/32 target=.
+link path=usr/lib/secure/64 target=$(ARCH64)
 dir  path=usr/lib/security
 dir  path=usr/lib/security/$(ARCH64)
 link path=usr/lib/security/$(ARCH64)/crypt_bsdbf.so target=./crypt_bsdbf.so.1
@@ -1183,7 +1196,9 @@ file path=usr/lib/security/pkcs11_tpm.so.1
 link path=usr/lib/straddr.so target=./straddr.so.2
 file path=usr/lib/straddr.so.2
 file path=usr/lib/watchmalloc.so.1
+dir  path=usr/share
 dir  path=usr/share/man
+dir  path=usr/share/man/man1
 dir  path=usr/share/man/man3
 dir  path=usr/share/man/man3avl
 dir  path=usr/share/man/man3bsm
@@ -1243,6 +1258,11 @@ link path=usr/xpg4/lib/64 target=$(ARCH64)
 link path=usr/xpg4/lib/libcurses.so target=./libcurses.so.2
 file path=usr/xpg4/lib/libcurses.so.1
 file path=usr/xpg4/lib/libcurses.so.2
+dir  path=var group=sys
+dir  path=var/ld
+dir  path=var/ld/$(ARCH64)
+link path=var/ld/32 target=.
+link path=var/ld/64 target=$(ARCH64)
 legacy pkg=SUNWcsl \
     desc="core shared libraries for a specific instruction-set architecture" \
     name="Core Solaris, (Shared Libs)"

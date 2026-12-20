@@ -111,8 +111,6 @@ file path=etc/ioctl.syscon group=sys preserve=true
 link path=etc/killall target=../usr/sbin/killall
 link path=etc/labelit target=../usr/sbin/labelit
 dir  path=etc/lib group=sys
-link path=etc/lib/ld.so.1 target=../../lib/ld.so.1
-link path=etc/lib/libdl.so.1 target=../../lib/libdl.so.1
 link path=etc/lib/nss_files.so.1 target=../../lib/nss_files.so.1
 link path=etc/log target=../var/adm/log
 file path=etc/logadm.conf group=sys preserve=true timestamp=19700101T000000Z
@@ -421,7 +419,6 @@ dir  path=usr/bin/$(ARCH32)
 $(i386_ONLY)file path=usr/bin/$(ARCH32)/amt mode=0555
 dir  path=usr/bin/$(ARCH64)
 file path=usr/bin/$(ARCH64)/amt mode=0555
-file path=usr/bin/$(ARCH64)/crle mode=0555
 link path=usr/bin/$(ARCH64)/decrypt target=../../bin/decrypt
 link path=usr/bin/$(ARCH64)/digest target=../../bin/digest
 link path=usr/bin/$(ARCH64)/encrypt target=../../bin/encrypt
@@ -462,7 +459,6 @@ file path=usr/bin/connstat mode=0555
 file path=usr/bin/coreadm mode=0555
 file path=usr/bin/cp mode=0555
 file path=usr/bin/cpio mode=0555
-file path=usr/bin/crle mode=0555
 file path=usr/bin/crontab mode=4555
 file path=usr/bin/crypt mode=0555
 link path=usr/bin/csh target=../has/bin/csh mediator=csh \
@@ -700,7 +696,6 @@ dir  path=usr/kvm
 file path=usr/kvm/README group=sys
 dir  path=usr/lib
 dir  path=usr/lib/$(ARCH64)
-link path=usr/lib/$(ARCH64)/ld.so.1 target=../../../lib/$(ARCH64)/ld.so.1
 file path=usr/lib/$(ARCH64)/libshare.so.1
 dir  path=usr/lib/audit
 file path=usr/lib/audit/audit_record_attr mode=0444
@@ -961,7 +956,6 @@ dir  path=usr/lib/inet
 dir  path=usr/lib/inet/$(ARCH64)
 file path=usr/lib/intrd mode=0555
 file path=usr/lib/isaexec mode=0555
-link path=usr/lib/ld.so.1 target=../../lib/ld.so.1
 file path=usr/lib/libshare.so.1
 dir  path=usr/lib/locale
 dir  path=usr/lib/locale/C
@@ -996,10 +990,6 @@ file path=usr/lib/saf/listen group=sys mode=0755
 file path=usr/lib/saf/nlps_server group=sys mode=0755
 file path=usr/lib/saf/sac group=sys mode=0555
 file path=usr/lib/saf/ttymon group=sys mode=0555
-dir  path=usr/lib/secure
-dir  path=usr/lib/secure/$(ARCH64)
-link path=usr/lib/secure/32 target=.
-link path=usr/lib/secure/64 target=$(ARCH64)
 dir  path=usr/lib/security
 dir  path=usr/lib/spd
 file path=usr/lib/spd/spd mode=0555
@@ -1256,10 +1246,6 @@ dir  path=var/audit group=sys
 dir  path=var/cores group=sys
 dir  path=var/cron group=sys
 dir  path=var/games
-dir  path=var/ld
-dir  path=var/ld/$(ARCH64)
-link path=var/ld/32 target=.
-link path=var/ld/64 target=$(ARCH64)
 dir  path=var/log group=sys
 file path=var/log/authlog group=sys mode=0600 preserve=true
 file path=var/log/syslog group=sys preserve=true
@@ -1425,6 +1411,11 @@ depend type=require fmri=system/file-system/ufs
 # Preserve keyboard utilities on upgrade.
 #
 depend type=require fmri=system/keyboard/keyboard-utilities
+
+#
+# Runtime linker compatibility paths and configuration utility.
+#
+depend type=require fmri=system/library
 
 #
 # Preserve networking infrastructure when upgrading from SUNWcs.
