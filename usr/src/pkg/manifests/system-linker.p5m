@@ -1,0 +1,114 @@
+#
+# CDDL HEADER START
+#
+# The contents of this file are subject to the terms of the
+# Common Development and Distribution License (the "License").
+# You may not use this file except in compliance with the License.
+#
+# You can obtain a copy of the license at usr/src/OPENSOLARIS.LICENSE
+# or http://www.opensolaris.org/os/licensing.
+# See the License for the specific language governing permissions
+# and limitations under the License.
+#
+# When distributing Covered Code, include this CDDL HEADER in each
+# file and include the License file at usr/src/OPENSOLARIS.LICENSE.
+# If applicable, add the following below this CDDL HEADER, with the
+# fields enclosed by brackets "[]" replaced with your own identifying
+# information: Portions Copyright [yyyy] [name of copyright owner]
+#
+# CDDL HEADER END
+#
+
+#
+# Copyright (c) 2010, Oracle and/or its affiliates. All rights reserved.
+# Copyright 2012 OmniTI Computer Consulting, Inc.  All rights reserved.
+# Copyright (c) 2013 Gary Mills
+# Copyright 2017 Nexenta Systems, Inc.
+# Copyright 2018 Nexenta Systems, Inc.
+# Copyright 2017 RackTop Systems.
+# Copyright 2018, Joyent, Inc.
+# Copyright 2021 OmniOS Community Edition (OmniOSce) Association.
+# Copyright 2026 OmniOS Community Edition (OmniOSce) Association.
+# Copyright 2011, Richard Lowe
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
+#
+
+set name=pkg.fmri value=pkg:/system/linker@$(PKGVERS)
+set name=pkg.summary value="Runtime linker"
+set name=pkg.description \
+    value="Runtime linking, configuration and auditing support"
+set name=info.classification value=org.opensolaris.category.2008:System/Core
+set name=variant.arch value=$(ARCH)
+$(i386_ONLY)dir path=etc group=sys
+dir  path=etc/lib group=sys
+link path=etc/lib/ld.so.1 target=../../lib/ld.so.1
+link path=etc/lib/libdl.so.1 target=../../lib/libdl.so.1
+dir  path=lib
+dir  path=lib/$(ARCH64)
+file path=lib/$(ARCH64)/ld.so.1
+link path=lib/$(ARCH64)/libdl.so target=libdl.so.1
+file path=lib/$(ARCH64)/libdl.so.1
+file path=lib/$(ARCH64)/libld.so.4
+file path=lib/$(ARCH64)/liblddbg.so.4
+file path=lib/$(ARCH64)/librtld.so.1
+file path=lib/ld.so.1
+link path=lib/libdl.so target=libdl.so.1
+file path=lib/libdl.so.1
+file path=lib/libld.so.4
+file path=lib/liblddbg.so.4
+file path=lib/librtld.so.1
+dir  path=lib/secure
+dir  path=lib/secure/$(ARCH64)
+link path=lib/secure/32 target=.
+link path=lib/secure/64 target=$(ARCH64)
+dir  path=usr group=sys
+dir  path=usr/bin
+dir  path=usr/bin/$(ARCH64)
+file path=usr/bin/$(ARCH64)/crle mode=0555
+file path=usr/bin/crle mode=0555
+dir  path=usr/lib
+dir  path=usr/lib/$(ARCH64)
+link path=usr/lib/$(ARCH64)/ld.so.1 target=../../../lib/$(ARCH64)/ld.so.1
+file path=usr/lib/$(ARCH64)/libcrle.so.1
+link path=usr/lib/$(ARCH64)/libdl.so target=../../../lib/$(ARCH64)/libdl.so.1
+link path=usr/lib/$(ARCH64)/libdl.so.1 target=../../../lib/$(ARCH64)/libdl.so.1
+link path=usr/lib/$(ARCH64)/liblddbg.so.4 \
+    target=../../../lib/$(ARCH64)/liblddbg.so.4
+link path=usr/lib/$(ARCH64)/librtld.so.1 \
+    target=../../../lib/$(ARCH64)/librtld.so.1
+link path=usr/lib/ld.so.1 target=../../lib/ld.so.1
+file path=usr/lib/libcrle.so.1
+link path=usr/lib/libdl.so target=../../lib/libdl.so.1
+link path=usr/lib/libdl.so.1 target=../../lib/libdl.so.1
+link path=usr/lib/liblddbg.so.4 target=../../lib/liblddbg.so.4
+link path=usr/lib/librtld.so.1 target=../../lib/librtld.so.1
+dir  path=usr/lib/link_audit
+dir  path=usr/lib/link_audit/$(ARCH64)
+file path=usr/lib/link_audit/$(ARCH64)/ldprof.so.1
+link path=usr/lib/link_audit/32 target=.
+link path=usr/lib/link_audit/64 target=$(ARCH64)
+file path=usr/lib/link_audit/ldprof.so.1
+dir  path=usr/lib/secure
+dir  path=usr/lib/secure/$(ARCH64)
+link path=usr/lib/secure/32 target=.
+link path=usr/lib/secure/64 target=$(ARCH64)
+dir  path=usr/share
+dir  path=usr/share/man
+dir  path=usr/share/man/man1
+file path=usr/share/man/man1/crle.1
+file path=usr/share/man/man1/ld.so.1.1
+dir  path=var group=sys
+dir  path=var/ld
+dir  path=var/ld/$(ARCH64)
+link path=var/ld/32 target=.
+link path=var/ld/64 target=$(ARCH64)
+license cr_ATT license=cr_ATT
+license cr_Sun license=cr_Sun
+license lic_CDDL license=lic_CDDL
+license lic_OSBL license=lic_OSBL
+license lic_OSBL_preamble license=lic_OSBL_preamble
+
+#
+# Runtime linker and auditing support use the core shared libraries.
+#
+depend type=require fmri=system/library

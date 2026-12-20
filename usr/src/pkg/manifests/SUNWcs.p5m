@@ -1418,6 +1418,11 @@ depend type=require fmri=system/keyboard/keyboard-utilities
 depend type=require fmri=system/library
 
 #
+# Preserve runtime linker components transferred from SUNWcs.
+#
+depend type=require fmri=system/linker
+
+#
 # Preserve networking infrastructure when upgrading from SUNWcs.
 #
 depend type=require fmri=system/network
