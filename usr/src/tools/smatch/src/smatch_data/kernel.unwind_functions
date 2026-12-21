@@ -50,7 +50,6 @@ altera_uart_shutdown
 amd8111e_close
 amd8111e_open
 apds990x_remove
-arcmsr_remove
 arcrimi_found
 arizona_free_irq
 arizona_irq_exit

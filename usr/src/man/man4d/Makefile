@@ -167,7 +167,6 @@ i386_MANFILES=	ahci.4d		\
 		amd8111s.4d	\
 		amdnbtemp.4d	\
 		amdzen.4d	\
-		arcmsr.4d	\
 		arn.4d		\
 		asy.4d		\
 		ata.4d		\
