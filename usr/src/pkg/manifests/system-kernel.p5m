@@ -181,7 +181,6 @@ file path=kernel/drv/$(ARCH64)/log group=sys
 $(i386_ONLY)file path=kernel/drv/$(ARCH64)/mc-amd group=sys
 file path=kernel/drv/$(ARCH64)/mm group=sys
 file path=kernel/drv/$(ARCH64)/mouse8042 group=sys
-$(i386_ONLY)file path=kernel/drv/$(ARCH64)/mpt group=sys
 file path=kernel/drv/$(ARCH64)/nulldriver group=sys
 file path=kernel/drv/$(ARCH64)/openeepr group=sys
 file path=kernel/drv/$(ARCH64)/options group=sys
@@ -255,8 +254,6 @@ file path=kernel/drv/log.conf group=sys \
     original_name=SUNWckr:kernel/drv/log.conf preserve=true
 $(i386_ONLY)file path=kernel/drv/mc-amd.conf group=sys
 file path=kernel/drv/mm.conf group=sys
-$(i386_ONLY)file path=kernel/drv/mpt.conf group=sys \
-    original_name=SUNWckr:kernel/drv/mpt.conf preserve=true
 file path=kernel/drv/openeepr.conf group=sys
 file path=kernel/drv/options.conf group=sys
 file path=kernel/drv/pcieb.conf group=sys
@@ -627,16 +624,6 @@ driver name=mm perms="allkmem 0600 root sys" perms="full 0666 root sys" \
     policy="kmem read_priv_set=none write_priv_set=all" \
     policy="mem read_priv_set=none write_priv_set=all"
 driver name=mouse8042 alias=pnpPNP,f03
-$(i386_ONLY)driver name=mpt class=scsi \
-    alias=pci1000,30 \
-    alias=pci1000,50 \
-    alias=pci1000,54 \
-    alias=pci1000,56 \
-    alias=pci1000,58 \
-    alias=pci1000,62 \
-    alias=pciex1000,56 \
-    alias=pciex1000,58 \
-    alias=pciex1000,62
 driver name=nulldriver \
     alias=scsa,nodev \
     alias=scsa,probe

@@ -262,7 +262,6 @@ SUBDIRS +=				\
 	pylibbe		\
 	pysolaris	\
 	pyzfs		\
-	raidcfg_plugins	\
 	rpcsec_gss	\
 	sasl_plugins	\
 	scsi		\
@@ -716,7 +715,6 @@ print:		libldap5 libmd5 libsendfile
 pylibbe:	libbe libzfs
 pysolaris:	libsec libidmap
 pyzfs:		libzfs
-raidcfg_plugins: libraidcfg librcm libcfgadm libpicl libpicltree
 rpcsec_gss:	libgss
 sasl_plugins:	pkcs11 libgss libsasl
 scsi:		libfru libumem libdevid libdevinfo

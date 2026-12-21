@@ -94,8 +94,8 @@ smp_probe(struct smp_device *smp_sd)
 	}
 
 	/*
-	 * NOTE: Deal with old drivers (mpt, mpt_sas) that allocate
-	 * 'struct smp_device' on the stack.  When these drivers convert to
+	 * NOTE: Deal with mpt_sas, which allocates
+	 * 'struct smp_device' on the stack.  When this driver converts to
 	 * SCSAv3, the check for a NULL smp_sd_dev can be removed.
 	 */
 	if (smp_sd->smp_sd_dev == NULL)

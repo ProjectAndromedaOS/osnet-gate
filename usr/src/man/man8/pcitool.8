@@ -132,19 +132,16 @@ The command for showing all INOs on /pci@0,0 is:
 # pcitool /pci@0,0 -i all
 .Ed
 .Pp
-The command for showing ino <0x0,0x21> on the same root nexus, along with sample
-output, is:
+The command for showing ino <0x0,0x21> on the same root nexus is:
 .Pp
 On x86 platform:
 .Bd -literal
 # pcitool /pci@0,0 -i 0,21
-0x0,0x21: mpt       0    /pci@7b,0/pci1022,7458@11/pci1000,3060@2
 .Ed
 .Pp
 On SPARC platform:
 .Bd -literal
 # pcitool /pci@0,0 -i 21
-0x0,0x21: mpt       0    /pci@7b,0/pci1022,7458@11/pci1000,3060@2
 .Ed
 .Pp
 The command for showing MSI 0x1 on the same root nexus, along with sample

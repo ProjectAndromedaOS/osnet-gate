@@ -282,14 +282,9 @@ NODIRECT	^opt/SUNWonld
 #
 NO_COMMENT	^usr/lib/fwflash/verify/ses-SUN\.so
 NO_COMMENT	^usr/lib/labeld
-NO_COMMENT	^usr/lib/mdb/kvm/amd64/mpt\.so
 NO_COMMENT	^usr/lib/mdb/kvm/amd64/nfs\.so
-NO_COMMENT	^usr/lib/raidcfg/amd64/mpt\.so\.1
-NO_COMMENT	^usr/lib/raidcfg/mpt\.so\.1
 NO_COMMENT	^usr/sbin/chk_encodings
 NO_COMMENT	^usr/xpg4/bin/more
-NO_COMMENT	^kernel/drv/amd64/mpt
-NO_COMMENT	^kernel/kmdb/amd64/mpt
 NO_COMMENT	^kernel/kmdb/amd64/nfs
 NO_COMMENT	^kernel/misc/scsi_vhci/amd64/scsi_vhci_f_asym_emc
 NO_COMMENT	^kernel/misc/scsi_vhci/amd64/scsi_vhci_f_asym_lsi
@@ -309,8 +304,6 @@ NO_COMMENT	^usr/lib/amd64/libstanddisasm\.so
 NO_COMMENT	^usr/lib/libstanddisasm\.so
 
 # closed binaries predate -ztype=kmod
-NOT_KMOD	^kernel/drv/amd64/mpt
-NOT_KMOD	^kernel/kmdb/amd64/mpt
 NOT_KMOD	^kernel/kmdb/amd64/nfs
 NOT_KMOD	^kernel/misc/scsi_vhci/amd64/scsi_vhci_f_asym_emc
 NOT_KMOD	^kernel/misc/scsi_vhci/amd64/scsi_vhci_f_asym_lsi

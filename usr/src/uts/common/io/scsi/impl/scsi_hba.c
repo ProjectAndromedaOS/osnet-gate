@@ -1502,8 +1502,7 @@ smp_busctl_ua(dev_info_t *child, char *addr, int maxlen)
 	}
 
 	/*
-	 * NOTE: the following code should be deleted when mpt is changed to
-	 * use SCSI_ADDR_PROP_TARGET_PORT instead of SMP_WWN.
+	 * Retained mpt_sas SMP children publish the SMP_WWN property.
 	 */
 	if (ddi_prop_lookup_string(DDI_DEV_T_ANY, child,
 	    DDI_PROP_DONTPASS | DDI_PROP_NOTPROM,
@@ -1533,8 +1532,7 @@ smp_busctl_reportdev(dev_info_t *child)
 	}
 
 	/*
-	 * NOTE: the following code should be deleted when mpt is changed to
-	 * use SCSI_ADDR_PROP_TARGET_PORT instead of SMP_WWN.
+	 * Retained mpt_sas SMP children publish the SMP_WWN property.
 	 */
 	if (ddi_prop_lookup_string(DDI_DEV_T_ANY, child,
 	    DDI_PROP_DONTPASS | DDI_PROP_NOTPROM,
@@ -3805,17 +3803,6 @@ scsi_hba_ident_nodename_compatible_get(struct scsi_inquiry *inq,
 		{"array_ctlr",		"scsa,0c.busb"},
 		{"esi",			"scsa,0d.busb"},
 
-	/*
-	 * mapping nodenames for mpt based on scsi dtype
-	 * for being compatible with the original node names
-	 * under mpt controller
-	 */
-		{"sd",			"scsa,00.bmpt"},
-		{"sd",			"scsa,05.bmpt"},
-		{"sd",			"scsa,07.bmpt"},
-		{"st",			"scsa,01.bmpt"},
-		{"ses",			"scsa,0d.bmpt"},
-		{"sgen",		"scsa,08.bmpt"},
 		{NULL,		NULL}
 	};
 	struct nodename_aliases *nap;

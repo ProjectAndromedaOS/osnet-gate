@@ -145,8 +145,6 @@ main(int argc, char **argv)
 		} else {
 			print_mpx_capable(di_drv_first_node("fp",
 			    devinfo_root));
-			print_mpx_capable(di_drv_first_node("mpt",
-			    devinfo_root));
 			print_mpx_capable(di_drv_first_node("mpt_sas",
 			    devinfo_root));
 			print_mpx_capable(di_drv_first_node("pmcs",
@@ -418,7 +416,6 @@ parse_args(int argc, char *argv[])
 			}
 			/* update this if adding support for a new driver */
 			if (strcmp(drvlimit, "fp") != 0 &&
-			    strcmp(drvlimit, "mpt") != 0 &&
 			    strcmp(drvlimit, "mpt_sas") != 0 &&
 			    strcmp(drvlimit, "pmcs") != 0) {
 				logmsg(MSG_ERROR,
@@ -1293,26 +1290,6 @@ print_bootpath()
 	}
 }
 
-static void
-get_phci_driver_name(char *phci_path, char **driver_name)
-{
-	di_node_t phci_node = DI_NODE_NIL;
-	char *tmp = NULL;
-
-	phci_node = di_init(phci_path, DINFOCPYONE);
-	if (phci_node == DI_NODE_NIL) {
-		logmsg(MSG_ERROR,
-		    gettext("Unable to take phci snapshot "
-		    "(%s: %d)\n"), strerror(errno), errno);
-		return;
-	}
-	tmp = di_driver_name(phci_node);
-	if (tmp != NULL) {
-		(void) strncpy(*driver_name, tmp, 10);
-	}
-	di_fini(phci_node);
-}
-
 /*
  * We only call this routine if we have a scsi_vhci node and must
  * determine the actual physical path of its first online client
@@ -1327,7 +1304,6 @@ vhci_to_phci(char *devpath, char *slice, int d_flag)
 	int		rv;
 	uint_t		npaths = 0;
 	char nodename[MAXPATHLEN];
-	char *phci_driver = NULL;
 
 	vhci_fd = open(VHCI_CTL_NODE, O_RDWR);
 	if (vhci_fd < 0)
@@ -1363,34 +1339,15 @@ vhci_to_phci(char *devpath, char *slice, int d_flag)
 	if (ioc.buf_elem < npaths)
 		npaths = ioc.buf_elem;
 
-	phci_driver = malloc(10);
-	if (phci_driver == NULL) {
-		logmsg(MSG_INFO,
-		    "vhci_to_phci: Memory allocation failed\n");
-		free(ioc.ret_buf);
-		goto failure;
-	}
-
 	pi = (sv_path_info_t *)ioc.ret_buf;
 	while (npaths--) {
 		bzero(nodename, MAXPATHLEN);
-		bzero(phci_driver, 10);
-
-		get_phci_driver_name(pi->device.ret_phci,
-		    &phci_driver);
-		logmsg(MSG_INFO, "phci driver name: %s\n", phci_driver);
 		/*
-		 * A hack, but nicer than a platform-specific ifdef
-		 * fp on SPARC using "ssd" as nodename
-		 * mpt use "sd" when mpxio disabled, use "disk" when
-		 * mpxio is enabled
-		 * for alll other cases, "disk" should be used as the
-		 * nodename
+		 * fp on SPARC uses "ssd" as nodename; other retained
+		 * controllers use "disk".
 		 */
 		if (strstr(devpath, "ssd") != NULL) {
 			(void) snprintf(nodename, 5, "ssd");
-		} else if (strncmp(phci_driver, "mpt", 10) == 0) {
-			(void) snprintf(nodename, 5, "sd");
 		} else {
 			(void) snprintf(nodename, 5, "disk");
 		}
@@ -1416,7 +1373,6 @@ vhci_to_phci(char *devpath, char *slice, int d_flag)
 		pi++;
 	}
 	free(ioc.ret_buf);
-	free(phci_driver);
 	return;
 
 failure:

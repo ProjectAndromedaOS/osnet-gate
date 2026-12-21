@@ -75,7 +75,6 @@
  */
 #define	DO_HW_RAID_NOP		-1
 #define	DO_HW_RAID_HELP		0
-#define	DO_HW_RAID_CREATEO	1
 #define	DO_HW_RAID_CREATEN	2
 #define	DO_HW_RAID_DELETE	3
 #define	DO_HW_RAID_LIST		4
@@ -85,7 +84,6 @@
 #define	DO_HW_RAID_SNAPSHOT	8
 
 #define	LOWER_H	(1 << 0)
-#define	LOWER_C	(1 << 1)
 #define	LOWER_D	(1 << 2)
 #define	LOWER_L	(1 << 3)
 #define	LOWER_R	(1 << 4)
@@ -153,8 +151,6 @@ static char	*prog_namep;
 static void helpinfo(char *prog_namep);
 static int do_create_cidl(char *raid_levelp, char *capacityp, char *disk_argp,
     char *stripe_sizep, uint32_t f_flag, char **argv, uint32_t optind);
-static int do_create_ctd(char *raid_levelp, char **disks_argpp,
-    uint32_t disks_num, uint32_t argindex, uint32_t f_flag);
 static int do_list(char *disk_argp, char **argv, uint32_t optind,
     uint8_t is_snapshot);
 static int do_delete(uint32_t f_flag, char **argv, uint32_t optind);
@@ -185,13 +181,9 @@ static int print_disk_attr(raid_obj_handle_t ctl_handle,
 static void print_indent(uint8_t indent);
 static int get_disk_handle_cidl(uint32_t ctl_tag, char *disks_argp,
     int *comps_nump, raid_obj_handle_t **handlespp);
-static int get_disk_handle_ctd(int disks_num, char **disks_argpp,
-    uint32_t *ctl_tagp, raid_obj_handle_t *disks_handlep);
 static int get_ctl_tag(char *argp, uint32_t *ctl_tagp);
 static int get_array_tag(char *argp, uint32_t *ctl_tagp,
     array_tag_t *array_tagp);
-static int get_disk_tag_ctd(char *argp, disk_tag_t *disk_tagp,
-    uint32_t *controller_id);
 static int get_disk_tag_cidl(char *argp, disk_tag_t *disk_tagp);
 static int calc_size(char *sizep, uint64_t *valp);
 static int is_fully_numeric(char *strp);
@@ -221,7 +213,6 @@ main(int argc, char **argv)
 	/*
 	 * operation flags.
 	 */
-	uint8_t r_flag = FALSE;
 	uint8_t f_flag = FALSE;
 	uint8_t action = FALSE;
 	uint64_t options = 0;
@@ -276,10 +267,13 @@ main(int argc, char **argv)
 	}
 
 	while ((c = getopt(argc, argv,
-	    "?hC:cdlF:r:z:g:a:s:p:fS")) != EOF) {
+	    "?hC:dlF:r:z:g:a:s:p:fS")) != EOF) {
 		switch (c) {
-		case 'h':
 		case '?':
+			if (optopt != '?')
+				goto invalid_arg;
+			/* FALLTHROUGH */
+		case 'h':
 			if (action == FALSE) {
 				findex = DO_HW_RAID_HELP;
 				action = TRUE;
@@ -294,15 +288,6 @@ main(int argc, char **argv)
 				C_argp = optarg;
 				action = TRUE;
 				options |= UPPER_C;
-			} else {
-				findex = DO_HW_RAID_NOP;
-			}
-			break;
-		case 'c':
-			if (action == FALSE) {
-				findex = DO_HW_RAID_CREATEO;
-				action = TRUE;
-				options |= LOWER_C;
 			} else {
 				findex = DO_HW_RAID_NOP;
 			}
@@ -357,7 +342,6 @@ main(int argc, char **argv)
 			break;
 		case 'r':
 			r_argp = optarg;
-			r_flag = TRUE;
 			options |= LOWER_R;
 			break;
 		case 'z':
@@ -386,6 +370,7 @@ main(int argc, char **argv)
 			}
 			break;
 		default:
+invalid_arg:
 			(void) fprintf(stderr,
 			    gettext("Invalid argument(s).\n"));
 			exit_raidctl_lock(fd);
@@ -403,25 +388,6 @@ main(int argc, char **argv)
 		} else {
 			helpinfo(prog_namep);
 			ret = SUCCESS;
-		}
-		break;
-	case DO_HW_RAID_CREATEO:
-		if ((options & ~(LOWER_F | LOWER_C | LOWER_R)) != 0) {
-			ret = INVALID_ARG;
-		} else {
-			if (r_flag != FALSE && f_flag == FALSE) {
-				ret = do_create_ctd(r_argp, argv, argc - 4,
-				    optind, f_flag);
-			} else if (r_flag == FALSE && f_flag == FALSE) {
-				ret = do_create_ctd(NULL, argv, argc - 2,
-				    optind, f_flag);
-			} else if (r_flag != FALSE && f_flag != FALSE) {
-				ret = do_create_ctd(r_argp, argv, argc - 5,
-				    optind, f_flag);
-			} else {
-				ret = do_create_ctd(NULL, argv, argc - 3,
-				    optind, f_flag);
-			}
 		}
 		break;
 	case DO_HW_RAID_CREATEN:
@@ -524,9 +490,6 @@ helpinfo(char *prog_namep)
 
 	(void) printf(gettext("%s [-f] -p %c<param>=<value>%c <volume>\n"),
 	    prog_namep, quote, quote);
-
-	(void) printf(gettext("%s [-f] -c [-r <raid_level>] <disk1> <disk2> "
-	    "[<disk3> ...]\n"), prog_namep);
 
 	(void) printf(gettext("%s [-l]\n"), prog_namep);
 
@@ -711,166 +674,6 @@ do_create_cidl(char *raid_levelp, char *capacityp, char *disks_argp,
 	/* Close controller */
 	(void) raidcfg_close_controller(ctl_handle, NULL);
 
-	free(disk_handlesp);
-	return (SUCCESS);
-}
-
-/*
- * do_create_ctd(raid_levelp, disks_argpp, disks_num, argindex, f_flag)
- * This function creates array with specified arguments, and return result
- * as SUCCESS, FAILURE, or INVALID_ARG. It only supports LSI MPT controller
- * to be compatible with old raidctl. The capacity and stripe size can't
- * be specified for LSI MPT controller, and they use zero and default value.
- * The "ctd" is the canonical expression of physical disks which are
- * accessible by OS.
- */
-static int
-do_create_ctd(char *raid_levelp, char **disks_argpp, uint32_t disks_num,
-    uint32_t argindex, uint32_t f_flag)
-{
-	uint32_t ctl_tag = MAX32BIT;
-	raid_obj_handle_t ctl_handle = INIT_HANDLE_VALUE;
-	uint32_t raid_level = RAID_LEVEL_1;
-	uint64_t capacity = 0;
-	uint32_t stripe_size = (uint32_t)OBJ_ATTR_NONE;
-	raid_obj_handle_t *disk_handlesp = NULL;
-	raid_obj_handle_t array_handle = INIT_HANDLE_VALUE;
-	raidcfg_controller_t ctl_attr;
-	int ret;
-
-	raidcfg_array_t array_attr;
-	int i, j;
-
-	/* Check disks parameter */
-	if (disks_argpp == NULL || disks_num < 2) {
-		return (INVALID_ARG);
-	}
-
-	for (i = 0, j = argindex; i < disks_num; i++, j++) {
-		if (disks_argpp[j] == NULL) {
-			return (INVALID_ARG);
-		}
-	}
-
-	/*
-	 * We need check if the raid_level string is fully numeric. If user
-	 * input string with unsupported letters, such as "s10", atoi() will
-	 * return zero because it is an illegal string, but it doesn't mean
-	 * RAID_LEVEL_0.
-	 */
-	if (raid_levelp != NULL) {
-		if (*raid_levelp == '1' &&
-		    (*(raid_levelp + 1) == 'E' || *(raid_levelp + 1) == 'e')) {
-			raid_level = RAID_LEVEL_1E;
-		} else {
-			if (is_fully_numeric(raid_levelp) == FALSE) {
-				return (INVALID_ARG);
-			}
-
-			switch (atoi(raid_levelp)) {
-			case 0:
-				raid_level = RAID_LEVEL_0;
-				break;
-			case 1:
-				raid_level = RAID_LEVEL_1;
-				break;
-			case 5:
-				raid_level = RAID_LEVEL_5;
-				break;
-			default:
-				return (INVALID_ARG);
-			}
-		}
-	}
-
-	/* Get disks tag and controller tag */
-	disk_handlesp = (raid_obj_handle_t *)calloc(disks_num + 2,
-	    sizeof (raid_obj_handle_t));
-	if (disk_handlesp == NULL) {
-		return (FAILURE);
-	}
-
-	disk_handlesp[0] = OBJ_SEPARATOR_BEGIN;
-	disk_handlesp[disks_num + 1] = OBJ_SEPARATOR_END;
-
-	if ((ret = get_disk_handle_ctd(disks_num, &disks_argpp[argindex],
-	    &ctl_tag, &disk_handlesp[1])) != SUCCESS) {
-		free(disk_handlesp);
-		return (ret);
-	}
-
-	/* LIB API should check whether all disks here belong to one ctl. */
-	/* get_disk_handle_ctd has opened controller. */
-	ctl_handle = raidcfg_get_controller(ctl_tag);
-
-	if (ctl_handle <= 0) {
-		(void) fprintf(stderr, "%s\n", raidcfg_errstr(ctl_handle));
-		(void) raidcfg_close_controller(ctl_handle, NULL);
-		free(disk_handlesp);
-		return (FAILURE);
-	}
-
-	/* Check if the controller is host raid type */
-	if ((ret = raidcfg_get_attr(ctl_handle, &ctl_attr)) < 0) {
-		(void) fprintf(stderr, "%s\n", raidcfg_errstr(ret));
-		(void) raidcfg_close_controller(ctl_handle, NULL);
-		free(disk_handlesp);
-		return (FAILURE);
-	}
-
-	if ((ctl_attr.capability & RAID_CAP_DISK_TRANS) == 0) {
-		/* -c only support host raid controller, return failure here */
-		(void) fprintf(stderr,
-		    gettext("Option -c only supports host raid controller.\n"));
-		(void) raidcfg_close_controller(ctl_handle, NULL);
-		free(disk_handlesp);
-		return (FAILURE);
-	}
-
-	if (f_flag == FALSE) {
-		(void) fprintf(stdout, gettext("Creating RAID volume "
-		    "will destroy all data on spare space of member disks, "
-		    "proceed (%s/%s)? "), yesstr, nostr);
-		if (!yes()) {
-			(void) fprintf(stdout, gettext("RAID volume "
-			    "not created.\n\n"));
-			free(disk_handlesp);
-			(void) raidcfg_close_controller(ctl_handle, NULL);
-			return (SUCCESS);
-		}
-	}
-
-	/*
-	 * For old raidctl, capacity is 0, which means to creates
-	 * max possible capacity of array.
-	 */
-
-	array_handle = raidcfg_create_array(disks_num + 2,
-	    disk_handlesp, raid_level, capacity, stripe_size, NULL);
-
-	if (array_handle <= 0) {
-		(void) fprintf(stderr, "%s\n", raidcfg_errstr(array_handle));
-		free(disk_handlesp);
-		(void) raidcfg_close_controller(ctl_handle, NULL);
-		return (FAILURE);
-	}
-
-	/* Get attribute of array */
-	if ((ret = raidcfg_get_attr(array_handle, &array_attr)) < 0) {
-		(void) fprintf(stderr, "%s\n", raidcfg_errstr(ret));
-		free(disk_handlesp);
-		(void) raidcfg_close_controller(ctl_handle, NULL);
-		return (FAILURE);
-	}
-
-	/* Close controller */
-	(void) raidcfg_close_controller(ctl_handle, NULL);
-
-	/* Print feedback for user */
-	(void) fprintf(stdout,
-	    gettext("Volume c%ut%llud%llu is created successfully!\n"),
-	    ctl_tag, array_attr.tag.idl.target_id,
-	    array_attr.tag.idl.lun);
 	free(disk_handlesp);
 	return (SUCCESS);
 }
@@ -2449,63 +2252,6 @@ get_disk_handle_cidl(uint32_t ctl_tag, char *disks_argp, int *comps_nump,
 }
 
 /*
- * get_disk_handle_ctd(disks_num, disks_argpp, ctl_tagp, disks_handlep)
- * This function parses string of single disk with "ctd" format, for example,
- * c0t0d0, and translates it to controller tag and disk tag.
- * Then it calls lib api and get disk handle. The controller tag and disk
- * handle are both returned by out parameters.
- * The return value is SUCCESS or FAILURE.
- */
-static int
-get_disk_handle_ctd(int disks_num, char **disks_argpp, uint32_t *ctl_tagp,
-    raid_obj_handle_t *disks_handlep)
-{
-	raid_obj_handle_t ctl_handle;
-	disk_tag_t disk_tag;
-	uint32_t ctl_id;
-	int i;
-	int ret;
-
-	if (disks_handlep == NULL) {
-		return (FAILURE);
-	}
-
-	for (i = 0; i < disks_num; i++) {
-		if (get_disk_tag_ctd(disks_argpp[i], &disk_tag, &ctl_id) !=
-		    SUCCESS) {
-			return (INVALID_ARG);
-		}
-
-		*ctl_tagp = ctl_id;
-
-		if (i == 0) {
-			ctl_handle = raidcfg_get_controller(*ctl_tagp);
-			if (ctl_handle <= 0) {
-				(void) fprintf(stderr, "%s\n",
-				    raidcfg_errstr(ctl_handle));
-				return (FAILURE);
-			}
-			ret = raidcfg_open_controller(ctl_handle, NULL);
-			if (ret < 0) {
-				(void) fprintf(stderr, "%s\n",
-				    raidcfg_errstr(ret));
-				return (FAILURE);
-			}
-		}
-
-		if ((disks_handlep[i] =
-		    raidcfg_get_disk(ctl_handle, disk_tag)) < 0) {
-			(void) fprintf(stderr, "%s\n",
-			    raidcfg_errstr(disks_handlep[i]));
-			(void) raidcfg_close_controller(ctl_handle, NULL);
-			return (FAILURE);
-		}
-	}
-
-	return (SUCCESS);
-}
-
-/*
  * get_ctl_tag(argp)
  * This function translates controller string to tag. The return value is
  * SUCCESS if the string has legal format and is parsed successfully,
@@ -2586,74 +2332,6 @@ get_array_tag(char *argp, uint32_t *ctl_tagp, array_tag_t *array_tagp)
 	if (ctl_tagp != NULL) {
 		*ctl_tagp = value_c;
 	}
-
-	free(t);
-	return (SUCCESS);
-}
-
-/*
- * get_disk_tag_ctd(argp, disk_tagp)
- * This function parses disk string of ctd format, and translates it to
- * disk tag and controller tag. The tags is returned by out parameters.
- * The return value is SUCCESS if the string has legal format, or FAILURE
- * if it fails.
- */
-static int
-get_disk_tag_ctd(char *argp, disk_tag_t *disk_tagp, uint32_t *ctl_tag)
-{
-	char *t = NULL;
-	char *cp = NULL;
-	char *tp = NULL;
-	char *dp = NULL;
-
-	uint32_t value_c = MAX32BIT;
-	uint32_t value_t = MAX32BIT;
-	uint32_t value_d = MAX32BIT;
-
-	int len = 0;
-
-	if (argp == NULL || (len = strlen(argp)) == 0 ||
-	    disk_tagp == NULL) {
-		return (FAILURE);
-	}
-
-	t = (char *)malloc(len + 1);
-	if (t == NULL) {
-		return (FAILURE);
-	}
-
-	(void) memcpy(t, argp, len + 1);
-
-	/* Now remmber to release t memory if exception occurs */
-	if (((dp = strchr(t, 'd')) == NULL) ||
-	    ((tp = strchr(t, 't')) == NULL) ||
-	    ((cp = strchr(t, 'c')) == NULL)) {
-		free(t);
-		return (FAILURE);
-	}
-	cp = t;
-
-	*dp = '\0';
-	dp++;
-	*tp = '\0';
-	tp++;
-	cp++;
-
-	if (is_fully_numeric(dp) == FALSE ||
-	    is_fully_numeric(tp) == FALSE ||
-	    is_fully_numeric(cp) == FALSE) {
-		free(t);
-		return (FAILURE);
-	}
-
-	value_c = atoi(cp);
-	value_t = atoi(tp);
-	value_d = atoi(dp);
-
-	disk_tagp->cidl.bus = 0;
-	disk_tagp->cidl.target_id = value_t;
-	disk_tagp->cidl.lun = value_d;
-	*ctl_tag = value_c;
 
 	free(t);
 	return (SUCCESS);

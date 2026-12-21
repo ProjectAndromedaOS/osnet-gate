@@ -31,7 +31,7 @@ KDRVCONF=
 DRVCONF=
 TMPDRVCONF=
 TMPDRVCONF_MPXIO_ENTRY=
-TMPDRVCONF_SATA_ENTRY=
+DRV=
 DRVLIST=
 GUID=
 VFSTAB=/etc/vfstab
@@ -39,7 +39,7 @@ SAVEDIR=/etc/mpxio
 BOOTDEVICES=$SAVEDIR/boot-devices
 RECOVERFILE=$SAVEDIR/recover_instructions
 SVCCFG_RECOVERY=$SAVEDIR/svccfg_recover
-SUPPORTED_DRIVERS="fp|mpt|mpt_sas|pmcs"
+SUPPORTED_DRIVERS="fp|mpt_sas|pmcs"
 USAGE=`gettext "Usage: stmsboot [-D $SUPPORTED_DRIVERS] -e | -d | -u | -L | -l controller_number"`
 TEXTDOMAIN=SUNW_OST_OSCMD
 export TEXTDOMAIN
@@ -100,9 +100,6 @@ delete_mpxio_disable_entries()
 		      d
 		    }
 		/mpxio-disable[ 	]*=.*;$/{ w '$3'
-						  d
-						}
-		/disable-sata-mpxio[ 	]*=.*;$/{ w '$4'
 						  d
 						}
 		/;$/{ p
@@ -305,7 +302,7 @@ update_sysfiles()
 # Returns 0 on success, 1 on failure.
 #
 # Args: $cmd = {enable | disable}
-#	$d = {fp | mpt | mpt_sas | pmcs}
+#	$d = {fp | mpt_sas | pmcs}
 #
 # the global variable $DRVLIST is used
 #
@@ -315,17 +312,13 @@ configure_mpxio()
 	# in sed's pattern space.
 	mpxiodisableno='mpxio-disable[ 	]*=[ 	]*"no"[ 	]*;'
 	mpxiodisableyes='mpxio-disable[ 	]*=[ 	]*"yes"[ 	]*;'
-	satadisableno='disable-sata-mpxio[ 	]*=[ 	]*"no"[ 	]*;'
-	satadisableyes='disable-sata-mpxio[ 	]*=[ 	]*"yes"[ 	]*;'
 
 	if [ "$cmd" = "enable" ]; then
 		mpxiodisable_cur_entry=$mpxiodisableyes
-		satadisable_cur_entry=$satadisableyes
 		propval=no
 		msg=`gettext "STMS already enabled"`
 	else
 		mpxiodisable_cur_entry=$mpxiodisableno
-		satadisable_cur_entry=$satadisableno
 		propval=yes
 		msg=`gettext "STMS already disabled"`
 	fi
@@ -334,9 +327,8 @@ configure_mpxio()
 	KDRVCONF=/kernel/drv/$d.conf
 	TMPDRVCONF=/var/run/tmp.$d.conf.$$
 	TMPDRVCONF_MPXIO_ENTRY=/var/run/tmp.$d.conf.mpxioentry.$$;
-	TMPDRVCONF_SATA_ENTRY=/var/run/tmp.$d.conf.sataentry.$$;
 
-	if delete_mpxio_disable_entries $KDRVCONF $TMPDRVCONF $TMPDRVCONF_MPXIO_ENTRY $TMPDRVCONF_SATA_ENTRY; then
+	if delete_mpxio_disable_entries $KDRVCONF $TMPDRVCONF $TMPDRVCONF_MPXIO_ENTRY; then
 
 		if [ -s $TMPDRVCONF_MPXIO_ENTRY ]; then
 			# $DRVCONF does have mpxiodisable entries
@@ -346,30 +338,22 @@ configure_mpxio()
 			else
 				# if all mpxiodisable entries are no/yes for
 				# enable/disable mpxio, notify the user
-				$EGREP -s "$satadisable_cur_entry" $TMPDRVCONF_SATA_ENTRY
-				if [ $? -eq 0 -a "$d" = "mpt" ]; then
-					reboot_needed=`$EXPR $reboot_needed + 1`
-				else
-					$RM -f $TMPDRVCONF $TMPDRVCONF_MPXIO_ENTRY $TMPDRVCONF_SATA_ENTRY > /dev/null 2>&1
-					return 0;
-				fi
+				$RM -f $TMPDRVCONF $TMPDRVCONF_MPXIO_ENTRY > /dev/null 2>&1
+				return 0;
 			fi
 
 			# If mpxiodisable entries do not exist, always continue update
 		fi
 	else
-		$RM -f $TMPDRVCONF $TMPDRVCONF_MPXIO_ENTRY $TMPDRVCONF_SATA_ENTRY > /dev/null 2>&1
+		$RM -f $TMPDRVCONF $TMPDRVCONF_MPXIO_ENTRY > /dev/null 2>&1
 		gettext "failed to update " 1>&2
 		echo "$KDRVCONF." 1>&2 
 		gettext "No changes were made to your STMS configuration.\n" 1>&2
 		return 1
 	fi
 
-	rm $TMPDRVCONF_MPXIO_ENTRY $TMPDRVCONF_SATA_ENTRY > /dev/null 2>&1
+	rm $TMPDRVCONF_MPXIO_ENTRY > /dev/null 2>&1
 	echo "mpxio-disable=\"${propval}\";" >> $TMPDRVCONF
-	if [ "$d" = "mpt" ]; then
-		echo "disable-sata-mpxio=\"${propval}\";" >> $TMPDRVCONF
-	fi
 
 }
 
@@ -432,7 +416,7 @@ get_newbootpath_for_stmsdev() {
 # Emit a warning message to the user that by default we
 # operate on all multipath-capable controllers that are
 # attached to the system, and that if they want to operate
-# on only a specific controller type (fp|mpt|mpt_sas|pmcs|....) then 
+# on only a specific controller type (fp|mpt_sas|pmcs) then
 # they need to re-invoke stmsboot with "-D $driver" in
 # their argument list
 #
@@ -452,7 +436,7 @@ emit_driver_warning_msg() {
 	
 	echo ""
 	gettext "If you do NOT wish to operate on these controllers, please quit stmsboot\n"
-	gettext "and re-invoke with -D { fp | mpt | mpt_sas | pmcs} to specify which controllers you wish\n"
+	gettext "and re-invoke with -D { fp | mpt_sas | pmcs} to specify which controllers you wish\n"
 	gettext "to modify your multipathing configuration for.\n"
 
 	echo ""
@@ -494,11 +478,14 @@ if [ "$cmd" = "none" ]; then
 	exit 2
 fi
 
-if [ -z "$DRV" ]; then
-	DRVLIST="fp mpt mpt_sas pmcs"
-else
-	DRVLIST=$DRV
-fi
+case "$DRV" in
+"")	DRVLIST="fp mpt_sas pmcs" ;;
+fp|mpt_sas|pmcs)
+	DRVLIST=$DRV ;;
+*)
+	echo "$USAGE" 1>&2
+	exit 2 ;;
+esac
 
 USERID=`id | $EGREP "uid=0"`
 if [ -z "$USERID" ]; then

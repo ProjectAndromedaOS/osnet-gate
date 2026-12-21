@@ -15841,7 +15841,7 @@ mptsas_create_phys_lun(dev_info_t *pdip, struct scsi_inquiry *inq,
 	mutex_exit(&mpt->m_mutex);
 
 	/*
-	 * generate compatible property with binding-set "mpt"
+	 * Generate the compatible property without a binding set.
 	 */
 	scsi_hba_nodename_compatible_get(inq, NULL, inq->inq_dtype, NULL,
 	    &nodename, &compatible, &ncompatible);

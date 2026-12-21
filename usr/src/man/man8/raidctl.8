@@ -35,11 +35,6 @@ raidctl \- RAID hardware utility
 
 .LP
 .nf
-\fBraidctl\fR \fB-c\fR [\fB-f\fR] [\fB-r\fR \fIraid_level\fR] \fIdisk1\fR \fIdisk2\fR [\fIdisk3\fR...]
-.fi
-
-.LP
-.nf
 \fBraidctl\fR \fB-l\fR -g \fIdisk controller\fR
 .fi
 
@@ -108,10 +103,9 @@ the firmware level of the RAID device
 .LP
 The dependency on a software driver is due to the design of \fBraidctl\fR. The
 utility is built on a common library that enables the insertion of plug-in
-modules for different drivers. Currently, the Solaris operating system is
-shipped with a plug-in for the \fBmpt\fR driver. This plug-in does not support
-all of the \fBraidctl\fR options. On a given storage device, options might be
-further limited by the device's firmware level.
+modules for different drivers. The current package set delivers no RAID
+controller plug-in. Operations requiring a controller plug-in are unavailable
+without one.
 .sp
 .LP
 The level of support for the various \fBraidctl\fR options cannot be determined
@@ -119,36 +113,6 @@ by \fBraidctl\fR. The user must rely on the documentation for his RAID
 controller or hardware platform.
 .sp
 .LP
-Currently, \fBraidctl\fR Currently, \fBraidctl\fR provides some level of
-support for the following RAID controllers:
-.RS +4
-.TP
-.ie t \(bu
-.el o
-LSI1020 SCSI HBA
-.RE
-.RS +4
-.TP
-.ie t \(bu
-.el o
-LSI1030 SCSI HBA
-.RE
-.RS +4
-.TP
-.ie t \(bu
-.el o
-LSI1064 SAS HBA
-.RE
-.RS +4
-.TP
-.ie t \(bu
-.el o
-LSI1068 SAS HBA
-.RE
-.sp
-.LP
-All of the above HBAs are maintained by the \fBmpt\fR driver, on X86-32/64 and
-SPARC platforms.
 .SH OPTIONS
 .sp
 .LP
@@ -256,7 +220,7 @@ If this option is omitted, \fBraidctl\fR chooses an appropriate value for the
 volume (for example, 64k).
 .sp
 In some cases, the creation of a RAID volume may cause data on specified disks
-to be lost (for instance, on LSI1020, LSI1030, SAS1064, or SAS1068 HBAs), and
+to be lost, and
 \fBraidctl\fR prompts the user for confirmation about the creation. Use the
 \fB-f\fR option to force the volume creation without prompting the user for
 confirmation.
@@ -280,11 +244,6 @@ When a volume is deleted, all data is lost. Therefore, unless the \fB-f\fR
 option is specified, \fBraidctl\fR prompts the user for confirmation before
 deleting the volume.
 .sp
-When a RAID 1 volume is deleted from a LSI1020, LSI1030, SAS1064, or SAS1068
-HBA, the primary and secondary disks are "split". If the volume was in
-\fBSYNCING\fR state, the primary will contain the data, and the secondary will
-not. If the volume state was \fBOPTIMAL\fR, both disks will contain a complete
-image of the data.
 .RE
 
 .sp
@@ -330,37 +289,6 @@ volume, \fIparam\fR should be \fBstate\fR and \fIvalue\fR should be
 Changing a RAID volume's property may affect the internal behavior of the RAID
 controller, so \fBraidctl\fR prompts the user for a confirmation before
 applying the change, unless the \fB-f\fR option is specified.
-.RE
-
-.sp
-.ne 2
-.na
-\fB\fB-c\fR [\fB-f\fR] [\fB-r\fR \fIraid_level\fR] \fIdisk1\fR \fIdisk2\fR
-[\fIdisk3\fR...]\fR
-.ad
-.sp .6
-.RS 4n
-Create a volume using the specified disks. This is an alternative to the
-\fB-C\fR option with similar functionality. This option is preserved for
-compatibility reasons, but only works with LSI1020, LSI1030, SAS1064, and
-SAS1068 HBAs to create RAID 0, RAID 1, or RAID 1E volumes. For other HBAs, the
-user can only use the \fB-C\fR option.
-.sp
-The \fB-r\fR option can be used to specify the RAID level of the target volume.
-If the \fB-r\fR option is omitted, \fBraidctl\fR will create a RAID 1 volume.
-.sp
-Disks must be specified in Solaris canonical format (for example, c0t0d0).
-.sp
-Creating a RAID 1 volume with this option replaces the contents of disk2 with
-the contents of disk1.
-.sp
-When the user creates a RAID volume with this option, the RAID volume assumes
-the identity of disk1. Other disks become invisible and the RAID volume appears
-as one disk.
-.sp
-Creating a volume with this option is by default interactive. The user must
-answer a prompt affirmatively to create the volume. Use the \fB-f\fR option to
-force the volume creation without prompting the user for confirmation.
 .RE
 
 .sp
@@ -697,6 +625,10 @@ Print out the usage string.
 
 .SH EXAMPLES
 .LP
+The examples illustrate the generic plug-in interface. A controller plug-in
+is required to execute the management operations.
+.sp
+.LP
 \fBExample 1 \fRCreating the RAID Configuration
 .sp
 .LP
@@ -930,33 +862,7 @@ The following command sets the write policy of the volume to "\fBoff\fR":
 .sp
 
 .LP
-\fBExample 7 \fRCreating Volumes with the \fB-c\fR Option
-.sp
-.LP
-The following command creates a RAID 1 volume:
-
-.sp
-.in +2
-.nf
-# \fBraidctl -c c0t0d0 c0t1d0\fR
-.fi
-.in -2
-.sp
-
-.sp
-.LP
-The following command creates a RAID 0 volume:
-
-.sp
-.in +2
-.nf
-# \fBraidctl -c -r 0 c0t1d0 c0t2d0 c0t3d0\fR
-.fi
-.in -2
-.sp
-
-.LP
-\fBExample 8 \fRTaking a Snapshot of the RAID Configuration
+\fBExample 7 \fRTaking a Snapshot of the RAID Configuration
 .sp
 .LP
 The following command takes a snapshot of all RAID devices:
@@ -1055,7 +961,6 @@ Interface Stability 	Committed
 .SH SEE ALSO
 .sp
 .LP
-.BR mpt (4D),
 .BR attributes (7)
 .sp
 .LP
@@ -1068,8 +973,3 @@ the Solaris Multipathing I/O feature (also known as MPxIO). Creating a new raid
 volume under Solaris Multipathing will give your root device a new \fBGUID\fR
 which does not match the \fBGUID\fR for the existing devices. This will cause a
 boot failure since your root device entry in \fB/etc/vfstab\fR will not match.
-.SH NOTES
-.sp
-.LP
-The \fB-z\fR option is not supported on systems that use the \fBmpt\fR driver
-and LSI RAID controllers.
