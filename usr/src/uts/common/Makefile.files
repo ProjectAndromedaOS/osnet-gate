@@ -2164,19 +2164,6 @@ HXGE_OBJS =	hxge_main.o hxge_vmac.o hxge_send.o		\
 #
 
 #
-#	HP Smart Array driver module (smrt)
-#
-SMRT_OBJS =	smrt.o \
-		smrt_device.o \
-		smrt_interrupts.o \
-		smrt_commands.o \
-		smrt_hba.o \
-		smrt_ciss_simple.o \
-		smrt_ciss.o \
-		smrt_physical.o \
-		smrt_sata.o
-
-#
 #	ISCSI_INITIATOR module
 #
 ISCSI_INITIATOR_OBJS =	chap.o iscsi_io.o iscsi_thread.o	\
