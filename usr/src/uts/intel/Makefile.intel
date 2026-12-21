@@ -182,7 +182,6 @@ CC_KMODS	+= cc_newreno cc_cubic cc_sunreno
 DRV_KMODS	+= aac
 DRV_KMODS	+= aggr
 DRV_KMODS	+= ahci
-DRV_KMODS	+= amr
 DRV_KMODS	+= srn
 DRV_KMODS       += arn
 DRV_KMODS	+= arp

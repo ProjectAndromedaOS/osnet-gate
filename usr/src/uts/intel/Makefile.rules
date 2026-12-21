@@ -150,10 +150,6 @@ $(OBJS_DIR)/%.o:		$(SRC)/common/amdzen/%.c
 	$(COMPILE.c) -o $@ $<
 	$(CTFCONVERT_O)
 
-$(OBJS_DIR)/%.o:		$(UTSBASE)/intel/io/amr/%.c
-	$(COMPILE.c) -o $@ $<
-	$(CTFCONVERT_O)
-
 $(OBJS_DIR)/%.o:		$(UTSBASE)/intel/io/coretemp/%.c
 	$(COMPILE.c) -o $@ $<
 	$(CTFCONVERT_O)
