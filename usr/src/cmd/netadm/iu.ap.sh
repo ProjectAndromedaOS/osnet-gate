@@ -39,7 +39,6 @@ case "$MACH" in
 	xencons	0	0	ldterm ttcompat
 	ptsl	0	47	ldterm ttcompat
 	usbsacm -1	0	ldterm ttcompat
-	usbser_edge	-1	0	ldterm ttcompat
 	usbsprl	-1	0	ldterm ttcompat
 	usbsksp	-1	0	ldterm ttcompat
 	usbftdi	-1	0	ldterm ttcompat
@@ -68,7 +67,6 @@ case "$MACH" in
 	su	0	255	ldterm ttcompat
 	su	16385	0	ldterm ttcompat
 	su	131072	131073	ldterm ttcompat
-	usbser_edge -1	0	ldterm ttcompat
 	usbsacm -1	0	ldterm ttcompat
 	usbsprl -1	0	ldterm ttcompat
 	usbsksp -1	0	ldterm ttcompat

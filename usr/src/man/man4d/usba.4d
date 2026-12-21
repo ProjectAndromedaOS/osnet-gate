@@ -39,7 +39,7 @@ Devices without a driver may be able to leverage libusb.
 .Sh FILES
 Listed below are drivers and modules which either utilize or are utilized by
 USBA.
-.Bl -column -offset indent ".Pa /kernel/drv/[sparcv9|amd64]/usbser_edge" "Edgeport USB to serial port"
+.Bl -column -offset indent ".Pa /kernel/drv/[sparcv9|amd64]/usbsksp" "Keyspan USB to serial port"
 .It Em Client Driver Ta Em Function/Device
 .It Ta
 .It Pa /kernel/drv/[sparcv9|amd64]/hid Ta HID class
@@ -51,7 +51,6 @@ USBA.
 .It Pa /kernel/drv/[sparcv9|amd64]/usbvc Ta video class
 .It Pa /kernel/drv/[sparcv9|amd64]/usb_mid Ta multi-interface device
 .It Pa /kernel/drv/[sparcv9|amd64]/usb_ia Ta interface-association driver
-.It Pa /kernel/drv/[sparcv9|amd64]/usbser_edge Ta Edgeport USB to serial port
 .It Pa /kernel/drv/[sparcv9|amd64]/usbsksp Ta Keyspan USB to serial port
 .It Pa /kernel/drv/[sparcv9|amd64]/usbsprl Ta pl2303 USB to serial port
 .It Pa /kernel/drv/[sparcv9|amd64]/usbsacm Ta CDC ACM class to serial port
@@ -116,7 +115,6 @@ Driver is incompatible with USBA framework.
 .Xr usb_mid 4D ,
 .Xr usbprn 4D ,
 .Xr usbsacm 4D ,
-.Xr usbser_edge 4D ,
 .Xr usbsksp 4D ,
 .Xr usbsprl 4D ,
 .Xr usbvc 4D ,

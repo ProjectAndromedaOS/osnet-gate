@@ -204,3 +204,5 @@
 ./kernel/drv/amd64/sdpib
 ./kernel/drv/sdpib.conf
 ./kernel/strmod/amd64/sdpib
+./kernel/drv/amd64/usbser_edge
+./kernel/drv/usbser_edge.conf
