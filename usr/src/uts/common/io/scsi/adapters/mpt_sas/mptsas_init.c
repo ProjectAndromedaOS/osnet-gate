@@ -261,6 +261,19 @@ mptsas_ioc_do_get_facts_reply(mptsas_t *mpt, caddr_t memp, int var,
 	}
 
 	/*
+	 * Only native (IT) firmware is supported.  IR-capable firmware
+	 * may expose volumes, members and spares using the same handles.
+	 */
+	capabilities = ddi_get32(accessp, &factsreply->IOCCapabilities);
+	mpt->m_unsupported_fw =
+	    (capabilities & MPI2_IOCFACTS_CAPABILITY_INTEGRATED_RAID) != 0;
+	if (mpt->m_unsupported_fw) {
+		mptsas_log(mpt, CE_WARN,
+		    "Integrated RAID firmware unsupported");
+		return (DDI_FAILURE);
+	}
+
+	/*
 	 * store key values from reply to mpt structure
 	 */
 	mpt->m_fwversion = ddi_get32(accessp, &factsreply->FWVersion.Word);
@@ -387,13 +400,6 @@ mptsas_ioc_do_get_facts_reply(mptsas_t *mpt, caddr_t memp, int var,
 	 */
 	if (capabilities & MPI2_IOCFACTS_CAPABILITY_EVENT_REPLAY) {
 		mpt->m_event_replay = TRUE;
-	}
-
-	/*
-	 * Check if controller supports IR.
-	 */
-	if (capabilities & MPI2_IOCFACTS_CAPABILITY_INTEGRATED_RAID) {
-		mpt->m_ir_capable = TRUE;
 	}
 
 	return (DDI_SUCCESS);

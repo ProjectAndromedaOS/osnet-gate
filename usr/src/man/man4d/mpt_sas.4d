@@ -22,6 +22,10 @@ Broadcom (formerly LSI and Avago) SAS chipsets including the SAS200x/2x08/2x16
 and SAS300x/3x08/3x16/3x24 series of chips. These chips support SAS/SATA
 interfaces, including tagged and untagged queuing, SATA 3G/SAS 3G/SAS 6G/SAS
 12G.
+.LP
+The driver requires native IT firmware. Firmware advertising Integrated RAID
+capability is rejected. Configure supported firmware outside the operating
+system. RAID volumes and raw firmware management interfaces are unavailable.
 .SS "Configuration"
 .LP
 The \fBmpt_sas\fR driver is configured by defining properties in

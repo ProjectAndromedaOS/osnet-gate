@@ -69,13 +69,11 @@ extern "C" {
 #define	MPTIOCTL_GET_ADAPTER_DATA	(MPTIOCTL | 1)
 #define	MPTIOCTL_UPDATE_FLASH		(MPTIOCTL | 2)
 #define	MPTIOCTL_RESET_ADAPTER		(MPTIOCTL | 3)
-#define	MPTIOCTL_PASS_THRU		(MPTIOCTL | 4)
 #define	MPTIOCTL_EVENT_QUERY		(MPTIOCTL | 5)
 #define	MPTIOCTL_EVENT_ENABLE		(MPTIOCTL | 6)
 #define	MPTIOCTL_EVENT_REPORT		(MPTIOCTL | 7)
 #define	MPTIOCTL_GET_PCI_INFO		(MPTIOCTL | 8)
 #define	MPTIOCTL_DIAG_ACTION		(MPTIOCTL | 9)
-#define	MPTIOCTL_REG_ACCESS		(MPTIOCTL | 10)
 #define	MPTIOCTL_GET_DISK_INFO		(MPTIOCTL | 11)
 #define	MPTIOCTL_LED_CONTROL		(MPTIOCTL | 12)
 
@@ -149,20 +147,6 @@ typedef struct mptsas_update_flash
 #define	MPTSAS_PASS_THRU_DIRECTION_READ		1
 #define	MPTSAS_PASS_THRU_DIRECTION_WRITE	2
 #define	MPTSAS_PASS_THRU_DIRECTION_BOTH		3
-
-typedef struct mptsas_pass_thru
-{
-	uint64_t	PtrRequest;
-	uint64_t	PtrReply;
-	uint64_t	PtrData;
-	uint32_t	RequestSize;
-	uint32_t	ReplySize;
-	uint32_t	DataSize;
-	uint32_t	DataDirection;
-	uint64_t	PtrDataOut;
-	uint32_t	DataOutSize;
-	uint32_t	Timeout;
-} mptsas_pass_thru_t;
 
 
 /*
@@ -290,21 +274,6 @@ typedef struct mptsas_diag_read_buffer
 	uint32_t	UniqueId;
 	uint32_t	DataBuffer[1];
 } mptsas_diag_read_buffer_t;
-
-/*
- * Register Access
- */
-#define	REG_IO_READ	1
-#define	REG_IO_WRITE	2
-#define	REG_MEM_READ	3
-#define	REG_MEM_WRITE	4
-
-typedef struct mptsas_reg_access
-{
-	uint32_t	Command;
-	uint32_t	RegOffset;
-	uint32_t	RegData;
-} mptsas_reg_access_t;
 
 /*
  * Disk Toplogy Information

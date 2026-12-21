@@ -92,7 +92,6 @@
 #include <sys/scsi/adapters/mpi/mpi2_ioc.h>
 #include <sys/scsi/adapters/mpi/mpi2_sas.h>
 #include <sys/scsi/adapters/mpi/mpi2_tool.h>
-#include <sys/scsi/adapters/mpi/mpi2_raid.h>
 #pragma pack()
 
 /*
@@ -103,7 +102,6 @@
 #include <sys/scsi/adapters/mpt_sas/mptsas_var.h>
 #include <sys/scsi/adapters/mpt_sas/mptsas_ioctl.h>
 #include <sys/scsi/adapters/mpt_sas/mptsas_smhba.h>
-#include <sys/raidioctl.h>
 
 #include <sys/fs/dv_node.h>	/* devfs_clean */
 
@@ -388,8 +386,6 @@ static int mptsas_config_one_phy(dev_info_t *pdip, uint8_t phy, int lun,
 static int mptsas_config_target(dev_info_t *pdip, mptsas_target_t *ptgt);
 static int mptsas_offline_target(dev_info_t *pdip, char *name);
 
-static int mptsas_config_raid(dev_info_t *pdip, uint16_t target,
-    dev_info_t **dip);
 
 static int mptsas_config_luns(dev_info_t *pdip, mptsas_target_t *ptgt);
 static int mptsas_probe_lun(dev_info_t *pdip, int lun,
@@ -421,8 +417,6 @@ static int mptsas_event_enable(mptsas_t *mpt, mptsas_event_enable_t *data,
 static int mptsas_event_report(mptsas_t *mpt, mptsas_event_report_t *data,
     int mode, int *rval);
 static void mptsas_record_event(void *args);
-static int mptsas_reg_access(mptsas_t *mpt, mptsas_reg_access_t *data,
-    int mode);
 
 mptsas_target_t *mptsas_tgt_alloc(refhash_t *, uint16_t, uint64_t,
     uint32_t, mptsas_phymask_t, uint8_t);
@@ -906,18 +900,8 @@ mptsas_iport_attach(dev_info_t *dip, ddi_attach_cmd_t cmd)
 	 * Get SAS address for initiator port according dev_handle
 	 */
 	iport = ddi_get_name_addr(dip);
-	if (iport && strncmp(iport, "v0", 2) == 0) {
-		if (ddi_prop_update_int(DDI_DEV_T_NONE, dip,
-		    MPTSAS_VIRTUAL_PORT, 1) !=
-		    DDI_PROP_SUCCESS) {
-			(void) ddi_prop_remove(DDI_DEV_T_NONE, dip,
-			    MPTSAS_VIRTUAL_PORT);
-			mptsas_log(mpt, CE_WARN, "mptsas virtual port "
-			    "prop update failed");
-			return (DDI_FAILURE);
-		}
-		return (DDI_SUCCESS);
-	}
+	if (iport == NULL || strcmp(iport, "v0") == 0)
+		return (DDI_FAILURE);
 
 	mutex_enter(&mpt->m_mutex);
 	for (i = 0; i < MPTSAS_MAX_PHYS; i++) {
@@ -1348,7 +1332,6 @@ mptsas_attach(dev_info_t *dip, ddi_attach_cmd_t cmd)
 	/* Initialize mutex used in interrupt handler */
 	mutex_init(&mpt->m_mutex, NULL, MUTEX_DRIVER,
 	    DDI_INTR_PRI(mpt->m_intr_pri));
-	mutex_init(&mpt->m_passthru_mutex, NULL, MUTEX_DRIVER, NULL);
 	mutex_init(&mpt->m_tx_waitq_mutex, NULL, MUTEX_DRIVER,
 	    DDI_INTR_PRI(mpt->m_intr_pri));
 	for (i = 0; i < MPTSAS_MAX_PHYS; i++) {
@@ -1647,7 +1630,6 @@ fail:
 		}
 		if (mutex_init_done) {
 			mutex_destroy(&mpt->m_tx_waitq_mutex);
-			mutex_destroy(&mpt->m_passthru_mutex);
 			mutex_destroy(&mpt->m_mutex);
 			for (i = 0; i < MPTSAS_MAX_PHYS; i++) {
 				mutex_destroy(
@@ -1770,10 +1752,6 @@ mptsas_suspend(dev_info_t *devi)
 
 	/* Disable HBA interrupts in hardware */
 	MPTSAS_DISABLE_INTR(mpt);
-	/*
-	 * Send RAID action system shutdown to sync IR
-	 */
-	mptsas_raid_action_system_shutdown(mpt);
 
 	mutex_exit(&mpt->m_mutex);
 
@@ -1814,8 +1792,6 @@ mptsas_quiesce(dev_info_t *devi)
 
 	/* Disable HBA interrupts in hardware */
 	MPTSAS_DISABLE_INTR(mpt);
-	/* Send RAID action system shutdonw to sync IR */
-	mptsas_raid_action_system_shutdown(mpt);
 
 	return (DDI_SUCCESS);
 }
@@ -1913,13 +1889,11 @@ mptsas_do_detach(dev_info_t *dip)
 	}
 
 	/*
-	 * Send RAID action system shutdown to sync IR.  After action, send a
-	 * Message Unit Reset. Since after that DMA resource will be freed,
+	 * Send a Message Unit Reset. Since DMA resources will be freed,
 	 * set ioc to READY state will avoid HBA initiated DMA operation.
 	 */
 	mutex_enter(&mpt->m_mutex);
 	MPTSAS_DISABLE_INTR(mpt);
-	mptsas_raid_action_system_shutdown(mpt);
 	mpt->m_softstate |= MPTSAS_SS_MSG_UNIT_RESET;
 	(void) mptsas_ioc_reset(mpt, FALSE);
 	mutex_exit(&mpt->m_mutex);
@@ -2037,7 +2011,6 @@ mptsas_do_detach(dev_info_t *dip)
 	}
 
 	mutex_destroy(&mpt->m_tx_waitq_mutex);
-	mutex_destroy(&mpt->m_passthru_mutex);
 	mutex_destroy(&mpt->m_mutex);
 	for (i = 0; i < MPTSAS_MAX_PHYS; i++) {
 		mutex_destroy(&mpt->m_phy_info[i].smhba_info.phy_mutex);
@@ -2256,11 +2229,6 @@ mptsas_iport_register(mptsas_t *mpt)
 		mutex_enter(&mpt->m_mutex);
 	}
 	mutex_exit(&mpt->m_mutex);
-	/*
-	 * register a virtual port for RAID volume always
-	 */
-	(void) scsi_hba_iport_register(mpt->m_dip, "v0");
-
 }
 
 static int
@@ -3141,10 +3109,12 @@ mptsas_scsi_tgt_init(dev_info_t *hba_dip, dev_info_t *tgt_dip,
 		return (DDI_FAILURE);
 	}
 	/*
-	 * phymask is 0 means the virtual port for RAID
+	 * Only physical iports have a nonzero phymask.
 	 */
 	phymask = (mptsas_phymask_t)ddi_prop_get_int(DDI_DEV_T_ANY, hba_dip, 0,
 	    "phymask", 0);
+	if (phymask == 0)
+		return (DDI_FAILURE);
 	if (mdi_component_is_client(tgt_dip, NULL) == MDI_SUCCESS) {
 		if ((pip = (void *)(sd->sd_private)) == NULL) {
 			/*
@@ -3540,7 +3510,8 @@ mptsas_accept_pkt(mptsas_t *mpt, mptsas_cmd_t *cmd)
 	 * devhdl since devhdl is set after path offline, target
 	 * driver is not suppose to select a offlined path.
 	 */
-	if (ptgt->m_devhdl == MPTSAS_INVALID_DEVHDL) {
+	if (mpt->m_unsupported_fw ||
+	    ptgt->m_devhdl == MPTSAS_INVALID_DEVHDL) {
 		NDBG3(("rejecting command, it might because invalid devhdl "
 		    "request."));
 		mptsas_set_pkt_reason(mpt, cmd, CMD_DEV_GONE, STAT_TERMINATED);
@@ -6348,9 +6319,6 @@ mptsas_update_phymask(mptsas_t *mpt)
  * 2. Expander Device Added/Removed.
  * 3. Indirectly Attached Device Added/Expander.
  * 4. LUNs of a existing device status change.
- * 5. RAID volume created/deleted.
- * 6. Member of RAID volume is released because of RAID deletion.
- * 7. Physical disks are removed because of RAID creation.
  */
 static void
 mptsas_handle_dr(void *args)
@@ -6378,8 +6346,7 @@ mptsas_handle_dr(void *args)
 	switch (event) {
 	case MPTSAS_DR_EVENT_RECONFIG_TARGET:
 		if ((flags == MPTSAS_TOPO_FLAG_DIRECT_ATTACHED_DEVICE) ||
-		    (flags == MPTSAS_TOPO_FLAG_EXPANDER_ATTACHED_DEVICE) ||
-		    (flags == MPTSAS_TOPO_FLAG_RAID_PHYSDRV_ASSOCIATED)) {
+		    (flags == MPTSAS_TOPO_FLAG_EXPANDER_ATTACHED_DEVICE)) {
 			/*
 			 * Direct attached or expander attached device added
 			 * into system or a Phys Disk that is being unhidden.
@@ -6437,17 +6404,6 @@ mptsas_handle_dr(void *args)
 				goto find_parent;
 			}
 
-			if ((flags ==
-			    MPTSAS_TOPO_FLAG_RAID_PHYSDRV_ASSOCIATED) &&
-			    (event == MPTSAS_DR_EVENT_RECONFIG_TARGET)) {
-				/*
-				 * There is no any field in IR_CONFIG_CHANGE
-				 * event indicate physport/phynum, let's get
-				 * parent after SAS Device Page0 request.
-				 */
-				goto handle_topo_change;
-			}
-
 			mutex_enter(&mpt->m_mutex);
 			if (flags == MPTSAS_TOPO_FLAG_DIRECT_ATTACHED_DEVICE) {
 				/*
@@ -6470,32 +6426,24 @@ mptsas_handle_dr(void *args)
 find_parent:
 			bzero(phy_mask_name, MPTSAS_MAX_PHYS);
 			/*
-			 * For RAID topology change node, write the iport name
-			 * as v0.
+			 * phymask can bo 0 if the drive has been
+			 * pulled by the time an add event is
+			 * processed.  If phymask is 0, just skip this
+			 * event and continue.
 			 */
-			if (flags & MPTSAS_TOPO_FLAG_RAID_ASSOCIATED) {
-				(void) sprintf(phy_mask_name, "v0");
-			} else {
-				/*
-				 * phymask can bo 0 if the drive has been
-				 * pulled by the time an add event is
-				 * processed.  If phymask is 0, just skip this
-				 * event and continue.
-				 */
-				if (phymask == 0) {
-					mutex_enter(&mpt->m_mutex);
-					save_node = topo_node;
-					topo_node = topo_node->next;
-					ASSERT(save_node);
-					kmem_free(save_node,
-					    sizeof (mptsas_topo_change_list_t));
-					mutex_exit(&mpt->m_mutex);
+			if (phymask == 0) {
+				mutex_enter(&mpt->m_mutex);
+				save_node = topo_node;
+				topo_node = topo_node->next;
+				ASSERT(save_node);
+				kmem_free(save_node,
+				    sizeof (mptsas_topo_change_list_t));
+				mutex_exit(&mpt->m_mutex);
 
-					parent = NULL;
-					continue;
-				}
-				(void) sprintf(phy_mask_name, "%x", phymask);
+				parent = NULL;
+				continue;
 			}
+			(void) sprintf(phy_mask_name, "%x", phymask);
 			parent = scsi_hba_iport_find(mpt->m_dip,
 			    phy_mask_name);
 			if (parent == NULL) {
@@ -6524,14 +6472,12 @@ handle_topo_change:
 		kmem_free(save_node, sizeof (mptsas_topo_change_list_t));
 		mutex_exit(&mpt->m_mutex);
 
-		if ((flags == MPTSAS_TOPO_FLAG_DIRECT_ATTACHED_DEVICE) ||
-		    (flags == MPTSAS_TOPO_FLAG_RAID_PHYSDRV_ASSOCIATED) ||
-		    (flags == MPTSAS_TOPO_FLAG_RAID_ASSOCIATED)) {
+		if (flags == MPTSAS_TOPO_FLAG_DIRECT_ATTACHED_DEVICE) {
 			/*
 			 * If direct attached device associated, make sure
 			 * reset the parent before start the next one. But
 			 * all devices associated with expander shares the
-			 * parent.  Also, reset parent if this is for RAID.
+			 * parent.
 			 */
 			parent = NULL;
 		}
@@ -6554,7 +6500,6 @@ mptsas_handle_topo_change(mptsas_topo_change_list_t *topo_node,
 	uint32_t	page_address;
 	uint8_t		phy, flags;
 	char		*addr = NULL;
-	dev_info_t	*lundip;
 	char		attached_wwnstr[MPTSAS_WWN_STRLEN];
 
 	NDBG20(("mptsas%d handle_topo_change enter, devhdl 0x%x,"
@@ -6566,29 +6511,9 @@ mptsas_handle_topo_change(mptsas_topo_change_list_t *topo_node,
 	switch (topo_node->event) {
 	case MPTSAS_DR_EVENT_RECONFIG_TARGET:
 	{
-		char *phy_mask_name;
-		mptsas_phymask_t phymask = 0;
-
-		if (topo_node->flags == MPTSAS_TOPO_FLAG_RAID_ASSOCIATED) {
-			/*
-			 * Get latest RAID info.
-			 */
-			(void) mptsas_get_raid_info(mpt);
-			ptgt = refhash_linear_search(mpt->m_targets,
-			    mptsas_target_eval_devhdl, &topo_node->devhdl);
-			if (ptgt == NULL)
-				break;
-		} else {
-			ptgt = (void *)topo_node->object;
-		}
+		ptgt = (void *)topo_node->object;
 
 		if (ptgt == NULL) {
-			/*
-			 * If a Phys Disk was deleted, RAID info needs to be
-			 * updated to reflect the new topology.
-			 */
-			(void) mptsas_get_raid_info(mpt);
-
 			/*
 			 * Get sas device page 0 by DevHandle to make sure if
 			 * SSP/SATA end device exist.
@@ -6615,7 +6540,7 @@ mptsas_handle_topo_change(mptsas_topo_change_list_t *topo_node,
 				    topo_node->devhdl);
 			}
 			/*
-			 * If rval is DEV_INFO_PHYS_DISK or indicates failure
+			 * If rval indicates failure
 			 * then there is nothing else to do, just leave.
 			 */
 			if (rval != DEV_INFO_SUCCESS) {
@@ -6628,115 +6553,93 @@ mptsas_handle_topo_change(mptsas_topo_change_list_t *topo_node,
 		mutex_exit(&mpt->m_mutex);
 		flags = topo_node->flags;
 
-		if (flags == MPTSAS_TOPO_FLAG_RAID_PHYSDRV_ASSOCIATED) {
-			phymask = ptgt->m_addr.mta_phymask;
-			phy_mask_name = kmem_zalloc(MPTSAS_MAX_PHYS, KM_SLEEP);
-			(void) sprintf(phy_mask_name, "%x", phymask);
-			parent = scsi_hba_iport_find(mpt->m_dip,
-			    phy_mask_name);
-			kmem_free(phy_mask_name, MPTSAS_MAX_PHYS);
-			if (parent == NULL) {
-				mptsas_log(mpt, CE_WARN, "Failed to find a "
-				    "iport for PD, should not happen!");
+		/*
+		 * hold nexus for bus configure
+		 */
+		ndi_devi_enter(scsi_vhci_dip);
+		ndi_devi_enter(parent);
+		rval = mptsas_config_target(parent, ptgt);
+		/*
+		 * release nexus for bus configure
+		 */
+		ndi_devi_exit(parent);
+		ndi_devi_exit(scsi_vhci_dip);
+
+		/*
+		 * If this is a SATA device, make sure that the
+		 * bridge-port (the SAS WWN that the SATA device is
+		 * plugged into) is updated. This may change if a SATA
+		 * device changes which bay, and therefore phy, it is
+		 * plugged into.
+		 */
+		if (IS_SATA_DEVICE(ptgt->m_deviceinfo)) {
+			if (!mptsas_update_sata_bridge(mpt, parent,
+			    ptgt)) {
 				mutex_enter(&mpt->m_mutex);
-				break;
+				return;
 			}
 		}
 
-		if (flags == MPTSAS_TOPO_FLAG_RAID_ASSOCIATED) {
-			ndi_devi_enter(parent);
-			(void) mptsas_config_raid(parent, topo_node->devhdl,
-			    &lundip);
-			ndi_devi_exit(parent);
-		} else {
-			/*
-			 * hold nexus for bus configure
-			 */
-			ndi_devi_enter(scsi_vhci_dip);
-			ndi_devi_enter(parent);
-			rval = mptsas_config_target(parent, ptgt);
-			/*
-			 * release nexus for bus configure
-			 */
-			ndi_devi_exit(parent);
-			ndi_devi_exit(scsi_vhci_dip);
-
-			/*
-			 * If this is a SATA device, make sure that the
-			 * bridge-port (the SAS WWN that the SATA device is
-			 * plugged into) is updated. This may change if a SATA
-			 * device changes which bay, and therefore phy, it is
-			 * plugged into.
-			 */
-			if (IS_SATA_DEVICE(ptgt->m_deviceinfo)) {
-				if (!mptsas_update_sata_bridge(mpt, parent,
-				    ptgt)) {
-					mutex_enter(&mpt->m_mutex);
-					return;
-				}
+		/*
+		 * Add parent's props for SMHBA support
+		 */
+		if (flags == MPTSAS_TOPO_FLAG_DIRECT_ATTACHED_DEVICE) {
+			bzero(attached_wwnstr,
+			    sizeof (attached_wwnstr));
+			(void) sprintf(attached_wwnstr, "w%016"PRIx64,
+			    ptgt->m_addr.mta_wwn);
+			if (ddi_prop_update_string(DDI_DEV_T_NONE,
+			    parent,
+			    SCSI_ADDR_PROP_ATTACHED_PORT,
+			    attached_wwnstr)
+			    != DDI_PROP_SUCCESS) {
+				(void) ddi_prop_remove(DDI_DEV_T_NONE,
+				    parent,
+				    SCSI_ADDR_PROP_ATTACHED_PORT);
+				mptsas_log(mpt, CE_WARN, "Failed to"
+				    "attached-port props");
+				mutex_enter(&mpt->m_mutex);
+				return;
+			}
+			if (ddi_prop_update_int(DDI_DEV_T_NONE, parent,
+			    MPTSAS_NUM_PHYS, 1) !=
+			    DDI_PROP_SUCCESS) {
+				(void) ddi_prop_remove(DDI_DEV_T_NONE,
+				    parent, MPTSAS_NUM_PHYS);
+				mptsas_log(mpt, CE_WARN, "Failed to"
+				    " create num-phys props");
+				mutex_enter(&mpt->m_mutex);
+				return;
 			}
 
 			/*
-			 * Add parent's props for SMHBA support
+			 * Update PHY info for smhba
 			 */
-			if (flags == MPTSAS_TOPO_FLAG_DIRECT_ATTACHED_DEVICE) {
-				bzero(attached_wwnstr,
-				    sizeof (attached_wwnstr));
-				(void) sprintf(attached_wwnstr, "w%016"PRIx64,
-				    ptgt->m_addr.mta_wwn);
-				if (ddi_prop_update_string(DDI_DEV_T_NONE,
-				    parent,
-				    SCSI_ADDR_PROP_ATTACHED_PORT,
-				    attached_wwnstr)
-				    != DDI_PROP_SUCCESS) {
-					(void) ddi_prop_remove(DDI_DEV_T_NONE,
-					    parent,
-					    SCSI_ADDR_PROP_ATTACHED_PORT);
-					mptsas_log(mpt, CE_WARN, "Failed to"
-					    "attached-port props");
-					mutex_enter(&mpt->m_mutex);
-					return;
-				}
-				if (ddi_prop_update_int(DDI_DEV_T_NONE, parent,
-				    MPTSAS_NUM_PHYS, 1) !=
-				    DDI_PROP_SUCCESS) {
-					(void) ddi_prop_remove(DDI_DEV_T_NONE,
-					    parent, MPTSAS_NUM_PHYS);
-					mptsas_log(mpt, CE_WARN, "Failed to"
-					    " create num-phys props");
-					mutex_enter(&mpt->m_mutex);
-					return;
-				}
+			mutex_enter(&mpt->m_mutex);
+			if (mptsas_smhba_phy_init(mpt)) {
+				mptsas_log(mpt, CE_WARN, "mptsas phy"
+				    " update failed");
+				return;
+			}
+			mutex_exit(&mpt->m_mutex);
 
-				/*
-				 * Update PHY info for smhba
-				 */
+			/*
+			 * topo_node->un.physport is really the PHY#
+			 * for direct attached devices
+			 */
+			mptsas_smhba_set_one_phy_props(mpt, parent,
+			    topo_node->un.physport, &attached_devhdl);
+
+			if (ddi_prop_update_int(DDI_DEV_T_NONE, parent,
+			    MPTSAS_VIRTUAL_PORT, 0) !=
+			    DDI_PROP_SUCCESS) {
+				(void) ddi_prop_remove(DDI_DEV_T_NONE,
+				    parent, MPTSAS_VIRTUAL_PORT);
+				mptsas_log(mpt, CE_WARN,
+				    "mptsas virtual-port"
+				    "port prop update failed");
 				mutex_enter(&mpt->m_mutex);
-				if (mptsas_smhba_phy_init(mpt)) {
-					mptsas_log(mpt, CE_WARN, "mptsas phy"
-					    " update failed");
-					return;
-				}
-				mutex_exit(&mpt->m_mutex);
-
-				/*
-				 * topo_node->un.physport is really the PHY#
-				 * for direct attached devices
-				 */
-				mptsas_smhba_set_one_phy_props(mpt, parent,
-				    topo_node->un.physport, &attached_devhdl);
-
-				if (ddi_prop_update_int(DDI_DEV_T_NONE, parent,
-				    MPTSAS_VIRTUAL_PORT, 0) !=
-				    DDI_PROP_SUCCESS) {
-					(void) ddi_prop_remove(DDI_DEV_T_NONE,
-					    parent, MPTSAS_VIRTUAL_PORT);
-					mptsas_log(mpt, CE_WARN,
-					    "mptsas virtual-port"
-					    "port prop update failed");
-					mutex_enter(&mpt->m_mutex);
-					return;
-				}
+				return;
 			}
 		}
 		mutex_enter(&mpt->m_mutex);
@@ -6766,15 +6669,6 @@ mptsas_handle_topo_change(mptsas_topo_change_list_t *topo_node,
 		}
 		ASSERT(ptgt->m_devhdl == devhdl);
 
-		if ((topo_node->flags == MPTSAS_TOPO_FLAG_RAID_ASSOCIATED) ||
-		    (topo_node->flags ==
-		    MPTSAS_TOPO_FLAG_RAID_PHYSDRV_ASSOCIATED)) {
-			/*
-			 * Get latest RAID info if RAID volume status changes
-			 * or Phys Disk status changes
-			 */
-			(void) mptsas_get_raid_info(mpt);
-		}
 		/*
 		 * Abort all outstanding command on the device
 		 */
@@ -7593,190 +7487,6 @@ mptsas_handle_event_sync(void *args)
 		}
 		break;
 	}
-	case MPI2_EVENT_IR_CONFIGURATION_CHANGE_LIST:
-	{
-		Mpi2EventDataIrConfigChangeList_t	*irChangeList;
-		mptsas_topo_change_list_t		*topo_head = NULL;
-		mptsas_topo_change_list_t		*topo_tail = NULL;
-		mptsas_topo_change_list_t		*topo_node = NULL;
-		mptsas_target_t				*ptgt;
-		uint8_t					num_entries, i, reason;
-		uint16_t				volhandle, diskhandle;
-
-		irChangeList = (pMpi2EventDataIrConfigChangeList_t)
-		    eventreply->EventData;
-		num_entries = ddi_get8(mpt->m_acc_reply_frame_hdl,
-		    &irChangeList->NumElements);
-
-		NDBG20(("mptsas%d IR_CONFIGURATION_CHANGE_LIST event received",
-		    mpt->m_instance));
-
-		for (i = 0; i < num_entries; i++) {
-			reason = ddi_get8(mpt->m_acc_reply_frame_hdl,
-			    &irChangeList->ConfigElement[i].ReasonCode);
-			volhandle = ddi_get16(mpt->m_acc_reply_frame_hdl,
-			    &irChangeList->ConfigElement[i].VolDevHandle);
-			diskhandle = ddi_get16(mpt->m_acc_reply_frame_hdl,
-			    &irChangeList->ConfigElement[i].PhysDiskDevHandle);
-
-			switch (reason) {
-			case MPI2_EVENT_IR_CHANGE_RC_ADDED:
-			case MPI2_EVENT_IR_CHANGE_RC_VOLUME_CREATED:
-			{
-				NDBG20(("mptsas %d volume added\n",
-				    mpt->m_instance));
-
-				topo_node = kmem_zalloc(
-				    sizeof (mptsas_topo_change_list_t),
-				    KM_SLEEP);
-
-				topo_node->mpt = mpt;
-				topo_node->event =
-				    MPTSAS_DR_EVENT_RECONFIG_TARGET;
-				topo_node->un.physport = 0xff;
-				topo_node->devhdl = volhandle;
-				topo_node->flags =
-				    MPTSAS_TOPO_FLAG_RAID_ASSOCIATED;
-				topo_node->object = NULL;
-				if (topo_head == NULL) {
-					topo_head = topo_tail = topo_node;
-				} else {
-					topo_tail->next = topo_node;
-					topo_tail = topo_node;
-				}
-				break;
-			}
-			case MPI2_EVENT_IR_CHANGE_RC_REMOVED:
-			case MPI2_EVENT_IR_CHANGE_RC_VOLUME_DELETED:
-			{
-				NDBG20(("mptsas %d volume deleted\n",
-				    mpt->m_instance));
-				ptgt = refhash_linear_search(mpt->m_targets,
-				    mptsas_target_eval_devhdl, &volhandle);
-				if (ptgt == NULL)
-					break;
-
-				/*
-				 * Clear any flags related to volume
-				 */
-				(void) mptsas_delete_volume(mpt, volhandle);
-
-				/*
-				 * Update DR flag immediately avoid I/O failure
-				 */
-				mutex_enter(&mpt->m_tx_waitq_mutex);
-				ptgt->m_dr_flag = MPTSAS_DR_INTRANSITION;
-				mutex_exit(&mpt->m_tx_waitq_mutex);
-
-				topo_node = kmem_zalloc(
-				    sizeof (mptsas_topo_change_list_t),
-				    KM_SLEEP);
-				topo_node->mpt = mpt;
-				topo_node->un.phymask =
-				    ptgt->m_addr.mta_phymask;
-				topo_node->event =
-				    MPTSAS_DR_EVENT_OFFLINE_TARGET;
-				topo_node->devhdl = volhandle;
-				topo_node->flags =
-				    MPTSAS_TOPO_FLAG_RAID_ASSOCIATED;
-				topo_node->object = (void *)ptgt;
-				if (topo_head == NULL) {
-					topo_head = topo_tail = topo_node;
-				} else {
-					topo_tail->next = topo_node;
-					topo_tail = topo_node;
-				}
-				break;
-			}
-			case MPI2_EVENT_IR_CHANGE_RC_PD_CREATED:
-			case MPI2_EVENT_IR_CHANGE_RC_HIDE:
-			{
-				ptgt = refhash_linear_search(mpt->m_targets,
-				    mptsas_target_eval_devhdl, &diskhandle);
-				if (ptgt == NULL)
-					break;
-
-				/*
-				 * Update DR flag immediately avoid I/O failure
-				 */
-				mutex_enter(&mpt->m_tx_waitq_mutex);
-				ptgt->m_dr_flag = MPTSAS_DR_INTRANSITION;
-				mutex_exit(&mpt->m_tx_waitq_mutex);
-
-				topo_node = kmem_zalloc(
-				    sizeof (mptsas_topo_change_list_t),
-				    KM_SLEEP);
-				topo_node->mpt = mpt;
-				topo_node->un.phymask =
-				    ptgt->m_addr.mta_phymask;
-				topo_node->event =
-				    MPTSAS_DR_EVENT_OFFLINE_TARGET;
-				topo_node->devhdl = diskhandle;
-				topo_node->flags =
-				    MPTSAS_TOPO_FLAG_RAID_PHYSDRV_ASSOCIATED;
-				topo_node->object = (void *)ptgt;
-				if (topo_head == NULL) {
-					topo_head = topo_tail = topo_node;
-				} else {
-					topo_tail->next = topo_node;
-					topo_tail = topo_node;
-				}
-				break;
-			}
-			case MPI2_EVENT_IR_CHANGE_RC_UNHIDE:
-			case MPI2_EVENT_IR_CHANGE_RC_PD_DELETED:
-			{
-				/*
-				 * The physical drive is released by a IR
-				 * volume. But we cannot get the the physport
-				 * or phynum from the event data, so we only
-				 * can get the physport/phynum after SAS
-				 * Device Page0 request for the devhdl.
-				 */
-				topo_node = kmem_zalloc(
-				    sizeof (mptsas_topo_change_list_t),
-				    KM_SLEEP);
-				topo_node->mpt = mpt;
-				topo_node->un.phymask = 0;
-				topo_node->event =
-				    MPTSAS_DR_EVENT_RECONFIG_TARGET;
-				topo_node->devhdl = diskhandle;
-				topo_node->flags =
-				    MPTSAS_TOPO_FLAG_RAID_PHYSDRV_ASSOCIATED;
-				topo_node->object = NULL;
-				mpt->m_port_chng = 1;
-				if (topo_head == NULL) {
-					topo_head = topo_tail = topo_node;
-				} else {
-					topo_tail->next = topo_node;
-					topo_tail = topo_node;
-				}
-				break;
-			}
-			default:
-				break;
-			}
-		}
-
-		if (topo_head != NULL) {
-			/*
-			 * Launch DR taskq to handle topology change
-			 */
-			if ((ddi_taskq_dispatch(mpt->m_dr_taskq,
-			    mptsas_handle_dr, (void *)topo_head,
-			    DDI_NOSLEEP)) != DDI_SUCCESS) {
-				while (topo_head != NULL) {
-					topo_node = topo_head;
-					topo_head = topo_head->next;
-					kmem_free(topo_node,
-					    sizeof (mptsas_topo_change_list_t));
-				}
-				mptsas_log(mpt, CE_NOTE, "mptsas start taskq "
-				    "for handle SAS DR event failed. \n");
-			}
-		}
-		break;
-	}
 	default:
 		return (DDI_FAILURE);
 	}
@@ -8034,51 +7744,6 @@ mptsas_handle_event(void *args)
 		}
 		break;
 	}
-	case MPI2_EVENT_IR_CONFIGURATION_CHANGE_LIST:
-	{
-		/*
-		 * IR TOPOLOGY CHANGE LIST Event has already been handled
-		 * in mpt_handle_event_sync() of interrupt context
-		 */
-		break;
-	}
-	case MPI2_EVENT_IR_OPERATION_STATUS:
-	{
-		Mpi2EventDataIrOperationStatus_t	*irOpStatus;
-		char					reason_str[80];
-		uint8_t					rc, percent;
-		uint16_t				handle;
-
-		irOpStatus = (pMpi2EventDataIrOperationStatus_t)
-		    eventreply->EventData;
-		rc = ddi_get8(mpt->m_acc_reply_frame_hdl,
-		    &irOpStatus->RAIDOperation);
-		percent = ddi_get8(mpt->m_acc_reply_frame_hdl,
-		    &irOpStatus->PercentComplete);
-		handle = ddi_get16(mpt->m_acc_reply_frame_hdl,
-		    &irOpStatus->VolDevHandle);
-
-		switch (rc) {
-			case MPI2_EVENT_IR_RAIDOP_RESYNC:
-				(void) sprintf(reason_str, "resync");
-				break;
-			case MPI2_EVENT_IR_RAIDOP_ONLINE_CAP_EXPANSION:
-				(void) sprintf(reason_str, "online capacity "
-				    "expansion");
-				break;
-			case MPI2_EVENT_IR_RAIDOP_CONSISTENCY_CHECK:
-				(void) sprintf(reason_str, "consistency check");
-				break;
-			default:
-				(void) sprintf(reason_str, "unknown reason %x",
-				    rc);
-		}
-
-		NDBG20(("mptsas%d raid operational status: (%s)"
-		    "\thandle(0x%04x), percent complete(%d)\n",
-		    mpt->m_instance, reason_str, handle, percent));
-		break;
-	}
 	case MPI2_EVENT_SAS_BROADCAST_PRIMITIVE:
 	{
 		pMpi2EventDataSasBroadcastPrimitive_t	sas_broadcast;
@@ -8151,206 +7816,6 @@ mptsas_handle_event(void *args)
 		NDBG16(("mptsas%d sas broadcast primitive: "
 		    "\tprimitive(0x%04x), phy(%d) complete\n",
 		    mpt->m_instance, primitive, phy_num));
-		break;
-	}
-	case MPI2_EVENT_IR_VOLUME:
-	{
-		Mpi2EventDataIrVolume_t		*irVolume;
-		uint16_t			devhandle;
-		uint32_t			state;
-		int				config, vol;
-		uint8_t				found = FALSE;
-
-		irVolume = (pMpi2EventDataIrVolume_t)eventreply->EventData;
-		state = ddi_get32(mpt->m_acc_reply_frame_hdl,
-		    &irVolume->NewValue);
-		devhandle = ddi_get16(mpt->m_acc_reply_frame_hdl,
-		    &irVolume->VolDevHandle);
-
-		NDBG20(("EVENT_IR_VOLUME event is received"));
-
-		/*
-		 * Get latest RAID info and then find the DevHandle for this
-		 * event in the configuration.  If the DevHandle is not found
-		 * just exit the event.
-		 */
-		(void) mptsas_get_raid_info(mpt);
-		for (config = 0; (config < mpt->m_num_raid_configs) &&
-		    (!found); config++) {
-			for (vol = 0; vol < MPTSAS_MAX_RAIDVOLS; vol++) {
-				if (mpt->m_raidconfig[config].m_raidvol[vol].
-				    m_raidhandle == devhandle) {
-					found = TRUE;
-					break;
-				}
-			}
-		}
-		if (!found) {
-			break;
-		}
-
-		switch (irVolume->ReasonCode) {
-		case MPI2_EVENT_IR_VOLUME_RC_SETTINGS_CHANGED:
-		{
-			uint32_t i;
-			mpt->m_raidconfig[config].m_raidvol[vol].m_settings =
-			    state;
-
-			i = state & MPI2_RAIDVOL0_SETTING_MASK_WRITE_CACHING;
-			mptsas_log(mpt, CE_NOTE, " Volume %d settings changed"
-			    ", auto-config of hot-swap drives is %s"
-			    ", write caching is %s"
-			    ", hot-spare pool mask is %02x\n",
-			    vol, state &
-			    MPI2_RAIDVOL0_SETTING_AUTO_CONFIG_HSWAP_DISABLE
-			    ? "disabled" : "enabled",
-			    i == MPI2_RAIDVOL0_SETTING_UNCHANGED
-			    ? "controlled by member disks" :
-			    i == MPI2_RAIDVOL0_SETTING_DISABLE_WRITE_CACHING
-			    ? "disabled" :
-			    i == MPI2_RAIDVOL0_SETTING_ENABLE_WRITE_CACHING
-			    ? "enabled" :
-			    "incorrectly set",
-			    (state >> 16) & 0xff);
-				break;
-		}
-		case MPI2_EVENT_IR_VOLUME_RC_STATE_CHANGED:
-		{
-			mpt->m_raidconfig[config].m_raidvol[vol].m_state =
-			    (uint8_t)state;
-
-			mptsas_log(mpt, CE_NOTE,
-			    "Volume %d is now %s\n", vol,
-			    state == MPI2_RAID_VOL_STATE_OPTIMAL
-			    ? "optimal" :
-			    state == MPI2_RAID_VOL_STATE_DEGRADED
-			    ? "degraded" :
-			    state == MPI2_RAID_VOL_STATE_ONLINE
-			    ? "online" :
-			    state == MPI2_RAID_VOL_STATE_INITIALIZING
-			    ? "initializing" :
-			    state == MPI2_RAID_VOL_STATE_FAILED
-			    ? "failed" :
-			    state == MPI2_RAID_VOL_STATE_MISSING
-			    ? "missing" :
-			    "state unknown");
-			break;
-		}
-		case MPI2_EVENT_IR_VOLUME_RC_STATUS_FLAGS_CHANGED:
-		{
-			mpt->m_raidconfig[config].m_raidvol[vol].
-			    m_statusflags = state;
-
-			mptsas_log(mpt, CE_NOTE,
-			    " Volume %d is now %s%s%s%s%s%s%s%s%s\n",
-			    vol,
-			    state & MPI2_RAIDVOL0_STATUS_FLAG_ENABLED
-			    ? ", enabled" : ", disabled",
-			    state & MPI2_RAIDVOL0_STATUS_FLAG_QUIESCED
-			    ? ", quiesced" : "",
-			    state & MPI2_RAIDVOL0_STATUS_FLAG_VOLUME_INACTIVE
-			    ? ", inactive" : ", active",
-			    state &
-			    MPI2_RAIDVOL0_STATUS_FLAG_BAD_BLOCK_TABLE_FULL
-			    ? ", bad block table is full" : "",
-			    state &
-			    MPI2_RAIDVOL0_STATUS_FLAG_RESYNC_IN_PROGRESS
-			    ? ", resync in progress" : "",
-			    state & MPI2_RAIDVOL0_STATUS_FLAG_BACKGROUND_INIT
-			    ? ", background initialization in progress" : "",
-			    state &
-			    MPI2_RAIDVOL0_STATUS_FLAG_CAPACITY_EXPANSION
-			    ? ", capacity expansion in progress" : "",
-			    state &
-			    MPI2_RAIDVOL0_STATUS_FLAG_CONSISTENCY_CHECK
-			    ? ", consistency check in progress" : "",
-			    state & MPI2_RAIDVOL0_STATUS_FLAG_DATA_SCRUB
-			    ? ", data scrub in progress" : "");
-			break;
-		}
-		default:
-			break;
-		}
-		break;
-	}
-	case MPI2_EVENT_IR_PHYSICAL_DISK:
-	{
-		Mpi2EventDataIrPhysicalDisk_t	*irPhysDisk;
-		uint16_t			devhandle, enchandle, slot;
-		uint32_t			status, state;
-		uint8_t				physdisknum, reason;
-
-		irPhysDisk = (Mpi2EventDataIrPhysicalDisk_t *)
-		    eventreply->EventData;
-		physdisknum = ddi_get8(mpt->m_acc_reply_frame_hdl,
-		    &irPhysDisk->PhysDiskNum);
-		devhandle = ddi_get16(mpt->m_acc_reply_frame_hdl,
-		    &irPhysDisk->PhysDiskDevHandle);
-		enchandle = ddi_get16(mpt->m_acc_reply_frame_hdl,
-		    &irPhysDisk->EnclosureHandle);
-		slot = ddi_get16(mpt->m_acc_reply_frame_hdl,
-		    &irPhysDisk->Slot);
-		state = ddi_get32(mpt->m_acc_reply_frame_hdl,
-		    &irPhysDisk->NewValue);
-		reason = ddi_get8(mpt->m_acc_reply_frame_hdl,
-		    &irPhysDisk->ReasonCode);
-
-		NDBG20(("EVENT_IR_PHYSICAL_DISK event is received"));
-
-		switch (reason) {
-		case MPI2_EVENT_IR_PHYSDISK_RC_SETTINGS_CHANGED:
-			mptsas_log(mpt, CE_NOTE,
-			    " PhysDiskNum %d with DevHandle 0x%x in slot %d "
-			    "for enclosure with handle 0x%x is now in hot "
-			    "spare pool %d",
-			    physdisknum, devhandle, slot, enchandle,
-			    (state >> 16) & 0xff);
-			break;
-
-		case MPI2_EVENT_IR_PHYSDISK_RC_STATUS_FLAGS_CHANGED:
-			status = state;
-			mptsas_log(mpt, CE_NOTE,
-			    " PhysDiskNum %d with DevHandle 0x%x in slot %d "
-			    "for enclosure with handle 0x%x is now "
-			    "%s%s%s%s%s\n", physdisknum, devhandle, slot,
-			    enchandle,
-			    status & MPI2_PHYSDISK0_STATUS_FLAG_INACTIVE_VOLUME
-			    ? ", inactive" : ", active",
-			    status & MPI2_PHYSDISK0_STATUS_FLAG_OUT_OF_SYNC
-			    ? ", out of sync" : "",
-			    status & MPI2_PHYSDISK0_STATUS_FLAG_QUIESCED
-			    ? ", quiesced" : "",
-			    status &
-			    MPI2_PHYSDISK0_STATUS_FLAG_WRITE_CACHE_ENABLED
-			    ? ", write cache enabled" : "",
-			    status & MPI2_PHYSDISK0_STATUS_FLAG_OCE_TARGET
-			    ? ", capacity expansion target" : "");
-			break;
-
-		case MPI2_EVENT_IR_PHYSDISK_RC_STATE_CHANGED:
-			mptsas_log(mpt, CE_NOTE,
-			    " PhysDiskNum %d with DevHandle 0x%x in slot %d "
-			    "for enclosure with handle 0x%x is now %s\n",
-			    physdisknum, devhandle, slot, enchandle,
-			    state == MPI2_RAID_PD_STATE_OPTIMAL
-			    ? "optimal" :
-			    state == MPI2_RAID_PD_STATE_REBUILDING
-			    ? "rebuilding" :
-			    state == MPI2_RAID_PD_STATE_DEGRADED
-			    ? "degraded" :
-			    state == MPI2_RAID_PD_STATE_HOT_SPARE
-			    ? "a hot spare" :
-			    state == MPI2_RAID_PD_STATE_ONLINE
-			    ? "online" :
-			    state == MPI2_RAID_PD_STATE_OFFLINE
-			    ? "offline" :
-			    state == MPI2_RAID_PD_STATE_NOT_COMPATIBLE
-			    ? "not compatible" :
-			    state == MPI2_RAID_PD_STATE_NOT_CONFIGURED
-			    ? "not configured" :
-			    "state unknown");
-			break;
-		}
 		break;
 	}
 	case MPI2_EVENT_ACTIVE_CABLE_EXCEPTION:
@@ -9271,28 +8736,12 @@ static int
 mptsas_do_scsi_reset(mptsas_t *mpt, uint16_t devhdl)
 {
 	int		rval = FALSE;
-	uint8_t		config, disk;
 
 	ASSERT(mutex_owned(&mpt->m_mutex));
 
 	if (mptsas_debug_resets) {
 		mptsas_log(mpt, CE_WARN, "mptsas_do_scsi_reset: target=%d",
 		    devhdl);
-	}
-
-	/*
-	 * Issue a Target Reset message to the target specified but not to a
-	 * disk making up a raid volume.  Just look through the RAID config
-	 * Phys Disk list of DevHandles.  If the target's DevHandle is in this
-	 * list, then don't reset this target.
-	 */
-	for (config = 0; config < mpt->m_num_raid_configs; config++) {
-		for (disk = 0; disk < MPTSAS_MAX_DISKS_IN_CONFIG; disk++) {
-			if (devhdl == mpt->m_raidconfig[config].
-			    m_physdisk_devhdl[disk]) {
-				return (TRUE);
-			}
-		}
 	}
 
 	rval = mptsas_ioc_task_management(mpt,
@@ -10657,8 +10106,7 @@ mptsas_start_passthru(mptsas_t *mpt, mptsas_cmd_t *cmd)
 	}
 
 	function = request_hdrp->Function;
-	if ((function == MPI2_FUNCTION_SCSI_IO_REQUEST) ||
-	    (function == MPI2_FUNCTION_RAID_SCSI_IO_PASSTHROUGH)) {
+	if (function == MPI2_FUNCTION_SCSI_IO_REQUEST) {
 		pMpi2SCSIIORequest_t	scsi_io_req;
 		caddr_t			arsbuf;
 		uint8_t			ars_size;
@@ -10702,9 +10150,7 @@ mptsas_start_passthru(mptsas_t *mpt, mptsas_cmd_t *cmd)
 		    offsetof(MPI2_SCSI_IO_REQUEST, SGL) / 4);
 
 		/*
-		 * Setup descriptor info.  RAID passthrough must use the
-		 * default request descriptor which is already set, so if this
-		 * is a SCSI IO request, change the descriptor to SCSI IO.
+		 * Use the SCSI I/O request descriptor.
 		 */
 		if (function == MPI2_FUNCTION_SCSI_IO_REQUEST) {
 			desc_type = MPI2_REQ_DESCRIPT_FLAGS_SCSI_IO;
@@ -11135,6 +10581,8 @@ mptsas_do_passthru(mptsas_t *mpt, uint8_t *request, uint8_t *reply,
 	uint8_t				function;
 
 	ASSERT(mutex_owned(&mpt->m_mutex));
+	if (mpt->m_unsupported_fw)
+		return (EIO);
 
 	reply_msg = (pMPI2DefaultReply_t)(&rep_msg);
 	bzero(reply_msg, sizeof (MPI2_DEFAULT_REPLY));
@@ -11257,8 +10705,7 @@ mptsas_do_passthru(mptsas_t *mpt, uint8_t *request, uint8_t *reply,
 	cmd->cmd_pkt		= pkt;
 	cmd->cmd_flags		= CFLAG_CMDIOC | CFLAG_PASSTHRU;
 
-	if ((function == MPI2_FUNCTION_SCSI_IO_REQUEST) ||
-	    (function == MPI2_FUNCTION_RAID_SCSI_IO_PASSTHROUGH)) {
+	if (function == MPI2_FUNCTION_SCSI_IO_REQUEST) {
 		uint8_t			com, cdb_group_id;
 		boolean_t		ret;
 
@@ -11363,8 +10810,7 @@ mptsas_do_passthru(mptsas_t *mpt, uint8_t *request, uint8_t *reply,
 	mutex_exit(&mpt->m_mutex);
 	if (cmd->cmd_flags & CFLAG_PREPARED) {
 		function = request_hdrp->Function;
-		if ((function == MPI2_FUNCTION_SCSI_IO_REQUEST) ||
-		    (function == MPI2_FUNCTION_RAID_SCSI_IO_PASSTHROUGH)) {
+		if (function == MPI2_FUNCTION_SCSI_IO_REQUEST) {
 			reply_len = sizeof (MPI2_SCSI_IO_REPLY);
 			sense_len = cmd->cmd_extrqslen ?
 			    min(sense_len, cmd->cmd_extrqslen) :
@@ -11472,44 +10918,6 @@ out:
 	NDBG27(("mptsas_do_passthru: Done status 0x%x", status));
 
 	return (status);
-}
-
-static int
-mptsas_pass_thru(mptsas_t *mpt, mptsas_pass_thru_t *data, int mode)
-{
-	/*
-	 * If timeout is 0, set timeout to default of 60 seconds.
-	 */
-	if (data->Timeout == 0) {
-		data->Timeout = MPTSAS_PASS_THRU_TIME_DEFAULT;
-	}
-
-	if (((data->DataSize == 0) &&
-	    (data->DataDirection == MPTSAS_PASS_THRU_DIRECTION_NONE)) ||
-	    ((data->DataSize != 0) &&
-	    ((data->DataDirection == MPTSAS_PASS_THRU_DIRECTION_READ) ||
-	    (data->DataDirection == MPTSAS_PASS_THRU_DIRECTION_WRITE) ||
-	    ((data->DataDirection == MPTSAS_PASS_THRU_DIRECTION_BOTH) &&
-	    (data->DataOutSize != 0))))) {
-		if (data->DataDirection == MPTSAS_PASS_THRU_DIRECTION_BOTH) {
-			data->DataDirection = MPTSAS_PASS_THRU_DIRECTION_READ;
-		} else {
-			data->DataOutSize = 0;
-		}
-		/*
-		 * Send passthru request messages
-		 */
-		return (mptsas_do_passthru(mpt,
-		    (uint8_t *)((uintptr_t)data->PtrRequest),
-		    (uint8_t *)((uintptr_t)data->PtrReply),
-		    (uint8_t *)((uintptr_t)data->PtrData),
-		    data->RequestSize, data->ReplySize,
-		    data->DataSize, data->DataDirection,
-		    (uint8_t *)((uintptr_t)data->PtrDataOut),
-		    data->DataOutSize, data->Timeout, mode));
-	} else {
-		return (EINVAL);
-	}
 }
 
 static uint8_t
@@ -12651,57 +12059,6 @@ mptsas_read_pci_info(mptsas_t *mpt, mptsas_pci_info_t *pci_info)
 }
 
 static int
-mptsas_reg_access(mptsas_t *mpt, mptsas_reg_access_t *data, int mode)
-{
-	int			status = 0;
-	mptsas_reg_access_t	driverdata;
-
-	mutex_enter(&mpt->m_mutex);
-	if (ddi_copyin(data, &driverdata, sizeof (driverdata), mode) == 0) {
-		switch (driverdata.Command) {
-			/*
-			 * IO access is not supported.
-			 */
-			case REG_IO_READ:
-			case REG_IO_WRITE:
-				mptsas_log(mpt, CE_WARN, "IO access is not "
-				    "supported.  Use memory access.");
-				status = EINVAL;
-				break;
-
-			case REG_MEM_READ:
-				driverdata.RegData = mptsas_hirrd(mpt,
-				    (uint32_t *)(void *)mpt->m_reg +
-				    driverdata.RegOffset);
-				if (ddi_copyout(&driverdata.RegData,
-				    &data->RegData,
-				    sizeof (driverdata.RegData), mode) != 0) {
-					mptsas_log(mpt, CE_WARN, "Register "
-					    "Read Failed");
-					status = EFAULT;
-				}
-				break;
-
-			case REG_MEM_WRITE:
-				ddi_put32(mpt->m_datap,
-				    (uint32_t *)(void *)mpt->m_reg +
-				    driverdata.RegOffset,
-				    driverdata.RegData);
-				break;
-
-			default:
-				status = EINVAL;
-				break;
-		}
-	} else {
-		status = EFAULT;
-	}
-
-	mutex_exit(&mpt->m_mutex);
-	return (status);
-}
-
-static int
 led_control(mptsas_t *mpt, intptr_t data, int mode)
 {
 	int ret = 0;
@@ -12865,7 +12222,6 @@ mptsas_ioctl(dev_t dev, int cmd, intptr_t data, int mode, cred_t *credp,
 	int			status = 0;
 	mptsas_t		*mpt;
 	mptsas_update_flash_t	flashdata;
-	mptsas_pass_thru_t	passthru_data;
 	mptsas_adapter_data_t   adapter_data;
 	mptsas_pci_info_t	pci_info;
 	int			copylen;
@@ -12973,26 +12329,6 @@ mptsas_ioctl(dev_t dev, int cmd, intptr_t data, int mode, cred_t *credp,
 			}
 			mutex_exit(&mpt->m_mutex);
 			break;
-		case MPTIOCTL_PASS_THRU:
-			/*
-			 * The user has requested to pass through a command to
-			 * be executed by the MPT firmware.  Call our routine
-			 * which does this.  Only allow one passthru IOCTL at
-			 * one time. Other threads will block on
-			 * m_passthru_mutex, which is of adaptive variant.
-			 */
-			if (ddi_copyin((void *)data, &passthru_data,
-			    sizeof (mptsas_pass_thru_t), mode)) {
-				status = EFAULT;
-				break;
-			}
-			mutex_enter(&mpt->m_passthru_mutex);
-			mutex_enter(&mpt->m_mutex);
-			status = mptsas_pass_thru(mpt, &passthru_data, mode);
-			mutex_exit(&mpt->m_mutex);
-			mutex_exit(&mpt->m_passthru_mutex);
-
-			break;
 		case MPTIOCTL_GET_ADAPTER_DATA:
 			/*
 			 * The user has requested to read adapter data.  Call
@@ -13088,14 +12424,6 @@ mptsas_ioctl(dev_t dev, int cmd, intptr_t data, int mode, cred_t *credp,
 			status = mptsas_event_report(mpt,
 			    (mptsas_event_report_t *)data, mode, rval);
 			break;
-		case MPTIOCTL_REG_ACCESS:
-			/*
-			 * The user has requested register access.  Call our
-			 * routine which does this.
-			 */
-			status = mptsas_reg_access(mpt,
-			    (mptsas_reg_access_t *)data, mode);
-			break;
 		default:
 			status = scsi_hba_ioctl(dev, cmd, data, mode, credp,
 			    rval);
@@ -13153,6 +12481,25 @@ mptsas_restart_ioc(mptsas_t *mpt)
 	 */
 	if (mptsas_init_chip(mpt, FALSE) == DDI_FAILURE) {
 		rval = DDI_FAILURE;
+		if (mpt->m_unsupported_fw) {
+			mptsas_smp_t *psmp;
+
+			for (ptgt = refhash_first(mpt->m_targets);
+			    ptgt != NULL;
+			    ptgt = refhash_next(mpt->m_targets, ptgt)) {
+				ptgt->m_devhdl = MPTSAS_INVALID_DEVHDL;
+			}
+			for (psmp = refhash_first(mpt->m_smp_targets);
+			    psmp != NULL;
+			    psmp = refhash_next(mpt->m_smp_targets, psmp)) {
+				psmp->m_devhdl = MPTSAS_INVALID_DEVHDL;
+			}
+			mptsas_doneq_empty(mpt);
+			mptsas_fm_ereport(mpt, DDI_FM_DEVICE_NO_RESPONSE);
+			ddi_fm_service_impact(mpt->m_dip, DDI_SERVICE_LOST);
+			mpt->m_in_reset = FALSE;
+			return (DDI_FAILURE);
+		}
 	}
 
 	/*
@@ -13226,6 +12573,8 @@ mptsas_init_chip(mptsas_t *mpt, int first_time)
 	}
 
 	if ((rval == MPTSAS_SUCCESS_MUR) && (!first_time)) {
+		if (mpt->m_unsupported_fw)
+			goto fail;
 		goto mur;
 	}
 	/*
@@ -13885,13 +13234,15 @@ mptsas_get_target_device_info(mptsas_t *mpt, uint32_t page_address,
 	uint32_t	dev_info;
 	uint64_t	sas_wwn;
 	mptsas_phymask_t phymask;
-	uint8_t		physport, phynum, config, disk;
+	uint8_t		physport, phynum;
 	uint64_t	devicename;
 	uint16_t	pdev_hdl;
 	mptsas_target_t	*tmp_tgt = NULL;
 	uint16_t	bay_num, enclosure, io_flags;
 
 	ASSERT(*pptgt == NULL);
+	if (mpt->m_unsupported_fw)
+		return (DEV_INFO_FAIL_PAGE0);
 
 	rval = mptsas_get_sas_device_page0(mpt, page_address, dev_handle,
 	    &sas_wwn, &dev_info, &physport, &phynum, &pdev_hdl,
@@ -13901,25 +13252,14 @@ mptsas_get_target_device_info(mptsas_t *mpt, uint32_t page_address,
 		return (rval);
 	}
 
+	if (physport == 0xff)
+		return (DEV_INFO_WRONG_DEVICE_TYPE);
+
 	if ((dev_info & (MPI2_SAS_DEVICE_INFO_SSP_TARGET |
 	    MPI2_SAS_DEVICE_INFO_SATA_DEVICE |
 	    MPI2_SAS_DEVICE_INFO_ATAPI_DEVICE)) == 0) {
 		rval = DEV_INFO_WRONG_DEVICE_TYPE;
 		return (rval);
-	}
-
-	/*
-	 * Check if the dev handle is for a Phys Disk. If so, set return value
-	 * and exit.  Don't add Phys Disks to hash.
-	 */
-	for (config = 0; config < mpt->m_num_raid_configs; config++) {
-		for (disk = 0; disk < MPTSAS_MAX_DISKS_IN_CONFIG; disk++) {
-			if (*dev_handle == mpt->m_raidconfig[config].
-			    m_physdisk_devhdl[disk]) {
-				rval = DEV_INFO_PHYS_DISK;
-				return (rval);
-			}
-		}
 	}
 
 	/*
@@ -13955,6 +13295,8 @@ mptsas_get_target_device_info(mptsas_t *mpt, uint32_t page_address,
 	}
 
 	phymask = mptsas_physport_to_phymask(mpt, physport);
+	if (phymask == 0)
+		return (DEV_INFO_WRONG_DEVICE_TYPE);
 	*pptgt = mptsas_tgt_alloc(mpt->m_targets, *dev_handle, sas_wwn,
 	    dev_info, phymask, phynum);
 	if (*pptgt == NULL) {
@@ -14399,13 +13741,9 @@ mptsas_config_one_addr(dev_info_t *pdip, uint64_t sasaddr, int lun,
 		return (DDI_SUCCESS);
 	}
 
-	if (phymask == 0) {
-		/*
-		 * Configure IR volume
-		 */
-		rval =  mptsas_config_raid(pdip, ptgt->m_devhdl, lundip);
-		return (rval);
-	}
+	if (phymask == 0)
+		return (DDI_FAILURE);
+
 	rval = mptsas_probe_lun(pdip, lun, lundip, ptgt);
 
 	return (rval);
@@ -14445,6 +13783,9 @@ mptsas_config_one_phy(dev_info_t *pdip, uint8_t phy, int lun,
 	if (*lundip != NULL) {
 		return (DDI_SUCCESS);
 	}
+
+	if (phymask == 0)
+		return (DDI_FAILURE);
 
 	rval = mptsas_probe_lun(pdip, lun, lundip, ptgt);
 
@@ -14616,71 +13957,6 @@ mptsas_config_luns(dev_info_t *pdip, mptsas_target_t *ptgt)
 	kmem_free(saved_repluns, sizeof (uint16_t) * lun_total);
 	scsi_free_consistent_buf(repluns_bp);
 	return (DDI_SUCCESS);
-}
-
-static int
-mptsas_config_raid(dev_info_t *pdip, uint16_t target, dev_info_t **dip)
-{
-	int			rval = DDI_FAILURE;
-	struct scsi_inquiry	*sd_inq = NULL;
-	mptsas_t		*mpt = DIP2MPT(pdip);
-	mptsas_target_t		*ptgt = NULL;
-
-	mutex_enter(&mpt->m_mutex);
-	ptgt = refhash_linear_search(mpt->m_targets,
-	    mptsas_target_eval_devhdl, &target);
-	mutex_exit(&mpt->m_mutex);
-	if (ptgt == NULL) {
-		mptsas_log(mpt, CE_WARN, "Volume with VolDevHandle of 0x%x "
-		    "not found.", target);
-		return (rval);
-	}
-
-	sd_inq = (struct scsi_inquiry *)kmem_alloc(SUN_INQSIZE, KM_SLEEP);
-	rval = mptsas_inquiry(mpt, ptgt, 0, 0, (uchar_t *)sd_inq,
-	    SUN_INQSIZE, 0, (uchar_t)0);
-
-	if ((rval == DDI_SUCCESS) && MPTSAS_VALID_LUN(sd_inq)) {
-		rval = mptsas_create_phys_lun(pdip, sd_inq, NULL, dip, ptgt,
-		    0);
-	} else {
-		rval = DDI_FAILURE;
-	}
-
-	kmem_free(sd_inq, SUN_INQSIZE);
-	return (rval);
-}
-
-/*
- * configure all RAID volumes for virtual iport
- */
-static void
-mptsas_config_all_viport(dev_info_t *pdip)
-{
-	mptsas_t	*mpt = DIP2MPT(pdip);
-	int		config, vol;
-	int		target;
-	dev_info_t	*lundip = NULL;
-
-	/*
-	 * Get latest RAID info and search for any Volume DevHandles.  If any
-	 * are found, configure the volume.
-	 */
-	mutex_enter(&mpt->m_mutex);
-	for (config = 0; config < mpt->m_num_raid_configs; config++) {
-		for (vol = 0; vol < MPTSAS_MAX_RAIDVOLS; vol++) {
-			if (mpt->m_raidconfig[config].m_raidvol[vol].m_israid
-			    == 1) {
-				target = mpt->m_raidconfig[config].
-				    m_raidvol[vol].m_raidhandle;
-				mutex_exit(&mpt->m_mutex);
-				(void) mptsas_config_raid(pdip, target,
-				    &lundip);
-				mutex_enter(&mpt->m_mutex);
-			}
-		}
-	}
-	mutex_exit(&mpt->m_mutex);
 }
 
 static void
@@ -14856,11 +14132,6 @@ mptsas_update_hashtab(struct mptsas *mpt)
 	mptsas_target_t	*ptgt = NULL;
 	mptsas_smp_t	smp_node;
 
-	/*
-	 * Get latest RAID info.
-	 */
-	(void) mptsas_get_raid_info(mpt);
-
 	dev_handle = mpt->m_smp_devhdl;
 	while (mpt->m_done_traverse_smp == 0) {
 		page_address = (MPI2_SAS_EXPAND_PGAD_FORM_GET_NEXT_HNDL &
@@ -14981,13 +14252,6 @@ mptsas_config_all(dev_info_t *pdip)
 	phymask = ddi_prop_get_int(DDI_DEV_T_ANY, pdip, 0,
 	    "phymask", 0);
 
-	/*
-	 * Enumerate RAID volumes here (phymask == 0).
-	 */
-	if (phymask == 0) {
-		mptsas_config_all_viport(pdip);
-		return;
-	}
 
 	mutex_enter(&mpt->m_mutex);
 
@@ -15951,11 +15215,12 @@ mptsas_create_phys_lun(dev_info_t *pdip, struct scsi_inquiry *inq,
 		}
 
 		/*
-		 * The following code is to set properties for SM-HBA support,
-		 * it doesn't apply to RAID volumes
+		 * Set properties for SM-HBA support.
 		 */
-		if (ptgt->m_addr.mta_phymask == 0)
-			goto phys_raid_lun;
+		if (ptgt->m_addr.mta_phymask == 0) {
+			ndi_rtn = NDI_FAILURE;
+			goto phys_create_done;
+		}
 
 		mutex_enter(&mpt->m_mutex);
 
@@ -16076,7 +15341,6 @@ mptsas_create_phys_lun(dev_info_t *pdip, struct scsi_inquiry *inq,
 			}
 		}
 
-phys_raid_lun:
 		/*
 		 * if this is a SAS controller, and the target is a SATA
 		 * drive, set the 'pm-capable' property for sd and if on
@@ -16125,7 +15389,7 @@ phys_raid_lun:
 			}
 		}
 		/*
-		 * Create the phy-num property for non-raid disk
+		 * Create the phy-num property for physical devices.
 		 */
 		if (ptgt->m_addr.mta_phymask != 0) {
 			if (ndi_prop_update_int(DDI_DEV_T_NONE,
@@ -16619,7 +15883,6 @@ mptsas_phy_to_tgt(mptsas_t *mpt, mptsas_phymask_t phymask, uint8_t phy)
 			break;
 		}
 		if ((rval == DEV_INFO_WRONG_DEVICE_TYPE) ||
-		    (rval == DEV_INFO_PHYS_DISK) ||
 		    (rval == DEV_INFO_FAIL_GUID)) {
 			continue;
 		}
@@ -16636,7 +15899,6 @@ mptsas_phy_to_tgt(mptsas_t *mpt, mptsas_phymask_t phymask, uint8_t phy)
 
 /*
  * The ptgt->m_addr.mta_wwn contains the wwid for each disk.
- * For Raid volumes, we need to check m_raidvol[x].m_raidwwid
  * If we didn't get a match, we need to get sas page0 for each device, and
  * untill we get a match
  * If failed, return NULL
@@ -16659,17 +15921,6 @@ mptsas_wwid_to_ptgt(mptsas_t *mpt, mptsas_phymask_t phymask, uint64_t wwid)
 		return (tmp_tgt);
 	}
 
-	if (phymask == 0) {
-		/*
-		 * It's IR volume
-		 */
-		rval = mptsas_get_raid_info(mpt);
-		if (rval) {
-			tmp_tgt = refhash_lookup(mpt->m_targets, &addr);
-		}
-		mutex_exit(&mpt->m_mutex);
-		return (tmp_tgt);
-	}
 
 	if (mpt->m_done_traverse_dev) {
 		mutex_exit(&mpt->m_mutex);
@@ -16690,7 +15941,6 @@ mptsas_wwid_to_ptgt(mptsas_t *mpt, mptsas_phymask_t phymask, uint64_t wwid)
 			break;
 		}
 		if ((rval == DEV_INFO_WRONG_DEVICE_TYPE) ||
-		    (rval == DEV_INFO_PHYS_DISK) ||
 		    (rval == DEV_INFO_FAIL_GUID)) {
 			continue;
 		}
