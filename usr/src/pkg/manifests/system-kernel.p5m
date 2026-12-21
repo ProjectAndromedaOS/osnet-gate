@@ -164,7 +164,6 @@ file path=kernel/drv/$(ARCH64)/icmp group=sys
 file path=kernel/drv/$(ARCH64)/icmp6 group=sys
 $(i386_ONLY)file path=kernel/drv/$(ARCH64)/intel_nb5000 group=sys
 $(i386_ONLY)file path=kernel/drv/$(ARCH64)/intel_nhm group=sys
-$(i386_ONLY)file path=kernel/drv/$(ARCH64)/intel_nhmex group=sys
 file path=kernel/drv/$(ARCH64)/ip group=sys
 file path=kernel/drv/$(ARCH64)/ip6 group=sys
 file path=kernel/drv/$(ARCH64)/ipnet group=sys
@@ -240,7 +239,6 @@ file path=kernel/drv/icmp.conf group=sys
 file path=kernel/drv/icmp6.conf group=sys
 $(i386_ONLY)file path=kernel/drv/intel_nb5000.conf group=sys
 $(i386_ONLY)file path=kernel/drv/intel_nhm.conf group=sys
-$(i386_ONLY)file path=kernel/drv/intel_nhmex.conf group=sys
 file path=kernel/drv/ip.conf group=sys
 file path=kernel/drv/ip6.conf group=sys
 file path=kernel/drv/ipnet.conf group=sys
@@ -595,7 +593,6 @@ $(i386_ONLY)driver name=intel_nb5000 \
 $(i386_ONLY)driver name=intel_nhm \
     alias=pci8086,3423 \
     alias=pci8086,372a
-$(i386_ONLY)driver name=intel_nhmex alias=pci8086,3438
 driver name=ip perms="ip 0666 root sys" \
     policy="read_priv_set=net_rawaccess write_priv_set=net_rawaccess"
 driver name=ip6 perms="ip6 0666 root sys" \

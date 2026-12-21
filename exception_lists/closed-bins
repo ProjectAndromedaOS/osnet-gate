@@ -195,3 +195,5 @@
 ./kernel/drv/amd64/bcm_sata
 ./kernel/drv/amd64/glm
 ./kernel/drv/glm.conf
+./kernel/drv/amd64/intel_nhmex
+./kernel/drv/intel_nhmex.conf
