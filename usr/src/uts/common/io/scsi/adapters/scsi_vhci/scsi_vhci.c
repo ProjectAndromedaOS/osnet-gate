@@ -472,9 +472,7 @@ vhci_failover_modopen(struct scsi_vhci *vhci)
 		if (sf->sf_mod == NULL) {
 			/*
 			 * A module returns EEXIST if other software is
-			 * supporting the intended function: for example
-			 * the scsi_vhci_f_sum_emc module returns EEXIST
-			 * from _init if EMC powerpath software is installed.
+			 * supporting the intended function.
 			 */
 			if (e != EEXIST)
 				cmn_err(CE_WARN, "scsi_vhci: unable to open "

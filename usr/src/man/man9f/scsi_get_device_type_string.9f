@@ -84,9 +84,8 @@ For example:
 .sp
 .in +2
 .nf
-scsi_vhci_failover_override =
-	    "STK     FLEXLINE 400",	"f_asym_lsi",
-	    "SUN     T4",		"f_tpgs";;
+scsi-vhci-failover-override =
+	    "SUN     T4",		"f_tpgs";
 .fi
 .in -2
 .sp

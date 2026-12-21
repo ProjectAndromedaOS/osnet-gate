@@ -212,3 +212,6 @@
 ./usr/lib/mdb/kvm/amd64/mpt.so
 ./usr/lib/raidcfg/amd64/mpt.so.1
 ./usr/lib/raidcfg/mpt.so.1
+./kernel/misc/scsi_vhci/amd64/scsi_vhci_f_asym_emc
+./kernel/misc/scsi_vhci/amd64/scsi_vhci_f_asym_lsi
+./kernel/misc/scsi_vhci/amd64/scsi_vhci_f_sym_emc
