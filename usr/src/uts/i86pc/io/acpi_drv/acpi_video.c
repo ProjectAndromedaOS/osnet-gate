@@ -31,17 +31,6 @@
 #include <sys/hotkey_drv.h>
 #include <sys/smbios.h>
 
-/*
- * Vendor specific hotkey support list
- * 	1. Toshiba: acpi_toshiba
- */
-struct vendor_hotkey_drv vendor_hotkey_drv_list[] = {
-/* vendor,	module name,		enable? */
-{"Toshiba",	"acpi_toshiba",		B_TRUE},
-/* Terminator */
-{NULL,		NULL,			B_FALSE}
-};
-
 enum vga_output_type {
 	OUTPUT_OTHER,
 	OUTPUT_CRT,
@@ -572,45 +561,6 @@ acpi_video_find_and_alloc(ACPI_HANDLE hdl, UINT32 nest, void *ctx,
 	return (AE_OK);
 }
 
-int
-hotkey_brightness_inc(hotkey_drv_t *htkp)
-{
-	struct acpi_video *vidp;
-	struct acpi_video_brightness *vidbp;
-
-	vidp = (struct acpi_video *)htkp->acpi_video;
-
-	for (vidbp = vidp->vid_brightness; vidbp != NULL; vidbp = vidbp->next) {
-		if (vidbp->cur_level_index < vidbp->nlevel - 1) {
-			if (acpi_video_brightness_set(vidbp,
-			    vidbp->cur_level_index + 1) != ACPI_DRV_OK) {
-				return (ACPI_DRV_ERR);
-			}
-		}
-	}
-	return (ACPI_DRV_OK);
-}
-
-int
-hotkey_brightness_dec(hotkey_drv_t *htkp)
-{
-	struct acpi_video *vidp;
-	struct acpi_video_brightness *vidbp;
-
-	vidp = (struct acpi_video *)htkp->acpi_video;
-
-	for (vidbp = vidp->vid_brightness; vidbp != NULL; vidbp = vidbp->next) {
-		if (vidbp->cur_level_index > 0) {
-			if (acpi_video_brightness_set(vidbp,
-			    vidbp->cur_level_index - 1) != ACPI_DRV_OK) {
-				return (ACPI_DRV_ERR);
-			}
-		}
-	}
-
-	return (ACPI_DRV_OK);
-}
-
 /*ARGSUSED*/
 int
 acpi_video_ioctl(void *p, int cmd, intptr_t arg, int mode, cred_t *cr,
@@ -720,9 +670,6 @@ acpi_drv_hotkey_ioctl(int cmd, intptr_t arg, int mode, cred_t *cr,
 	case HOTKEY_METHOD_ACPI_VIDEO:
 		return (acpi_video_ioctl(htkp->acpi_video, cmd, arg, mode,
 		    cr, rval));
-	case HOTKEY_METHOD_MISC:
-	case HOTKEY_METHOD_VENDOR:
-		return (htkp->vendor_ioctl(htkp, cmd, arg, mode, cr, rval));
 	case HOTKEY_METHOD_NONE:
 	default:
 		return (ENXIO);
@@ -777,14 +724,12 @@ hotkey_acpi_video_check(hotkey_drv_t *htkp)
 	}
 
 	htkp->acpi_video = vidp;
-	if (htkp->hotkey_method == HOTKEY_METHOD_NONE) {
-		if (acpi_video_notify_intall(vidp) != ACPI_DRV_OK) {
-			(void) acpi_video_fini(vidp);
-			htkp->acpi_video = NULL;
-			return (ACPI_DRV_ERR);
-		}
+	if (acpi_video_notify_intall(vidp) != ACPI_DRV_OK) {
+		(void) acpi_video_fini(vidp);
+		htkp->acpi_video = NULL;
+		return (ACPI_DRV_ERR);
 	}
-	htkp->hotkey_method |= HOTKEY_METHOD_ACPI_VIDEO;
+	htkp->hotkey_method = HOTKEY_METHOD_ACPI_VIDEO;
 
 	acpi_video_set_dos(vidp, VIDEO_POLICY_BRIGHTNESS_OS |
 	    VIDEO_POLICY_SWITCH_OS);
@@ -795,85 +740,29 @@ hotkey_acpi_video_check(hotkey_drv_t *htkp)
 int
 hotkey_init(hotkey_drv_t *htkp)
 {
-	int i;
-	int modid;
-	modctl_t *modp;
-
-	htkp->modid = -1;
-	/* Try to find vendor specific method */
-	for (i = 0; vendor_hotkey_drv_list[i].module != NULL; i++) {
-		if (!vendor_hotkey_drv_list[i].enable)
-			continue;
-
-		if ((modid = modload("drv", vendor_hotkey_drv_list[i].module))
-		    == -1) {
-			continue;
-		}
-
-		htkp->modid = modid;
-		if (hotkey_drv_debug & HOTKEY_DBG_NOTICE) {
-			cmn_err(CE_NOTE, "!loaded %s specific method.\n",
-			    vendor_hotkey_drv_list[i].vid);
-		}
-	}
-
 	/* Check availability of ACPI Video Extension method */
-	if (htkp->hotkey_method == HOTKEY_METHOD_NONE ||
-	    htkp->check_acpi_video) {
-		if (hotkey_acpi_video_check(htkp) == ACPI_DRV_OK) {
-			if (hotkey_drv_debug & HOTKEY_DBG_NOTICE)
-				cmn_err(CE_NOTE, "!find ACPI video method.\n");
-		} else
-			goto fail;
-	}
+	if (hotkey_acpi_video_check(htkp) != ACPI_DRV_OK)
+		return (ACPI_DRV_ERR);
 
-	if (htkp->modid != -1) {
-		modp = mod_hold_by_id(htkp->modid);
-		mutex_enter(&mod_lock);
-		modp->mod_ref = 1;
-		modp->mod_loadflags |= MOD_NOAUTOUNLOAD;
-		mutex_exit(&mod_lock);
-		mod_release_mod(modp);
-	}
+	if (hotkey_drv_debug & HOTKEY_DBG_NOTICE)
+		cmn_err(CE_NOTE, "!find ACPI video method.\n");
 
 	/* Create minor node for hotkey device. */
 	if (ddi_create_minor_node(htkp->dip, "hotkey", S_IFCHR,
 	    MINOR_HOTKEY(0), DDI_PSEUDO, 0) == DDI_FAILURE) {
 		if (hotkey_drv_debug & HOTKEY_DBG_WARN)
 			cmn_err(CE_WARN, "hotkey: minor node create failed");
-		goto fail;
+		return (ACPI_DRV_ERR);
 	}
 
 	return (ACPI_DRV_OK);
-
-fail:
-	if (htkp->vendor_fini != NULL)
-		htkp->vendor_fini(htkp);
-	if (htkp->modid != -1)
-		(void) modunload(htkp->modid);
-
-	return (ACPI_DRV_ERR);
 }
-
 
 int
 hotkey_fini(hotkey_drv_t *htkp)
 {
-	modctl_t *modp;
-
-	if (htkp->vendor_fini != NULL)
-		htkp->vendor_fini(htkp);
 	if (htkp->acpi_video != NULL)
 		(void) acpi_video_fini(htkp->acpi_video);
-	if (htkp->modid != -1) {
-		modp = mod_hold_by_id(htkp->modid);
-		mutex_enter(&mod_lock);
-		modp->mod_ref = 0;
-		modp->mod_loadflags &= ~MOD_NOAUTOUNLOAD;
-		mutex_exit(&mod_lock);
-		mod_release_mod(modp);
-		(void) modunload(htkp->modid);
-	}
 
 	return (ACPI_DRV_OK);
 }

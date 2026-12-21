@@ -188,3 +188,4 @@
 ./usr/lib/inet/certdb
 ./usr/lib/inet/certlocal
 ./usr/lib/inet/certrldb
+./kernel/drv/amd64/acpi_toshiba

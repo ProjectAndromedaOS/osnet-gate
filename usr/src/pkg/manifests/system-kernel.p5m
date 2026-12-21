@@ -143,7 +143,6 @@ file path=kernel/dacf/$(ARCH64)/net_dacf group=sys mode=0755
 dir  path=kernel/drv group=sys
 dir  path=kernel/drv/$(ARCH64) group=sys
 $(i386_ONLY)file path=kernel/drv/$(ARCH64)/acpi_drv group=sys
-$(i386_ONLY)file path=kernel/drv/$(ARCH64)/acpi_toshiba group=sys
 file path=kernel/drv/$(ARCH64)/aggr group=sys
 file path=kernel/drv/$(ARCH64)/arp group=sys
 file path=kernel/drv/$(ARCH64)/bl group=sys

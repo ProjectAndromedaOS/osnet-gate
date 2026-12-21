@@ -75,26 +75,10 @@ struct acpi_drv_dev {
 typedef struct hotkey_drv {
 	struct acpi_drv_dev	dev;
 	dev_info_t		*dip;
-	void			*private;	/* Vendor specific structure */
 	kmutex_t		*hotkey_lock;
 	int			hotkey_method;
-	int			modid;
-	int			(*vendor_ioctl)(struct hotkey_drv *,
-				    int cmd, intptr_t arg, int mode,
-				    cred_t *cr, int *rval);
-	int			(*vendor_fini)(struct hotkey_drv *);
-	boolean_t		check_acpi_video;
 	void			*acpi_video;
 } hotkey_drv_t;
-
-/*
- * Collection of vendor specific hotkey support
- */
-struct vendor_hotkey_drv {
-	const char		*vid;
-	const char		*module;
-	boolean_t		enable;
-};
 
 #define	HOTKEY_DRV_OK			0
 #define	HOTKEY_DRV_ERR			-1
@@ -102,10 +86,7 @@ struct vendor_hotkey_drv {
 #define	HOTKEY_DBG_WARN			0x0001
 
 #define	HOTKEY_METHOD_NONE		0x0
-#define	HOTKEY_METHOD_VENDOR		0x1
 #define	HOTKEY_METHOD_ACPI_VIDEO	0x2
-#define	HOTKEY_METHOD_MISC		(HOTKEY_METHOD_VENDOR | \
-					HOTKEY_METHOD_ACPI_VIDEO)
 /*
  * Inter-source-file linkage ...
  */
@@ -121,8 +102,6 @@ int acpi_drv_hotkey_ioctl(int cmd, intptr_t arg, int mode, cred_t *cr,
     int *rval);
 int acpi_video_ioctl(void *vidp, int cmd, intptr_t arg, int mode, cred_t *cr,
     int *rval);
-int hotkey_brightness_inc(hotkey_drv_t *htkp);
-int hotkey_brightness_dec(hotkey_drv_t *htkp);
 void hotkey_drv_gen_sysevent(dev_info_t *, char *);
 
 #ifdef	__cplusplus
