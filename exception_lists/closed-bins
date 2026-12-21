@@ -200,3 +200,4 @@
 ./kernel/drv/amd64/ixgb
 ./kernel/drv/amd64/lsimega
 ./kernel/drv/lsimega.conf
+./kernel/drv/amd64/marvell88sx
