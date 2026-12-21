@@ -55,7 +55,6 @@ file path=usr/share/man/man7/pam_rhosts_auth.7
 file path=usr/share/man/man7/pam_roles.7
 file path=usr/share/man/man7/pam_sample.7
 file path=usr/share/man/man7/pam_timestamp.7
-file path=usr/share/man/man7/pam_tsol_account.7
 file path=usr/share/man/man7/pam_unix_account.7
 file path=usr/share/man/man7/pam_unix_auth.7
 file path=usr/share/man/man7/pam_unix_cred.7

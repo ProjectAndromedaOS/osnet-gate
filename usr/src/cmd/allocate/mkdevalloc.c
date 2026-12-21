@@ -179,35 +179,6 @@ main(int argc, char **argv)
 
 	system_labeled = is_system_labeled();
 
-	if (!system_labeled) {
-		/*
-		 * is_system_labeled() will return false in case we are
-		 * starting before the first reboot after Trusted Extensions
-		 * is enabled.  Check the setting in /etc/system to see if
-		 * TX is enabled (even if not yet booted).
-		 */
-		if (defopen("/etc/system") == 0) {
-			if (defread("set sys_labeling=1") != NULL)
-				system_labeled = 1;
-
-			/* close defaults file */
-			(void) defopen(NULL);
-		}
-	}
-
-#ifdef DEBUG
-	/* test hook: see also devfsadm.c and allocate.c */
-	if (!system_labeled) {
-		struct stat	tx_stat;
-
-		system_labeled = is_system_labeled_debug(&tx_stat);
-		if (system_labeled) {
-			fprintf(stderr, "/ALLOCATE_FORCE_LABEL is set,\n"
-			    "forcing system label on for testing...\n");
-		}
-	}
-#endif
-
 	if (system_labeled && do_devalloc && (argc == 2) &&
 	    (strcmp(argv[1], DA_IS_LABELED) == 0)) {
 		/*

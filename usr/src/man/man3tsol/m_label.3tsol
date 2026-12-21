@@ -130,5 +130,5 @@ Environment\fR in \fISolaris Trusted Extensions Developer\&'s Guide\fR
 .SH NOTES
 .sp
 .LP
-The functionality described on this manual page is available only if the system
-is configured with Trusted Extensions.
+Allocation, copying and release of binary label representations remain
+available.

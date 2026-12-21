@@ -103,7 +103,6 @@ _MANFILES=	Intro.7			\
 		pam_smb_passwd.7	\
 		pam_smbfs_login.7	\
 		pam_timestamp.7		\
-		pam_tsol_account.7	\
 		pam_unix_account.7	\
 		pam_unix_auth.7		\
 		pam_unix_cred.7		\
@@ -132,7 +131,6 @@ _MANFILES=	Intro.7			\
 		term.7			\
 		threads.7		\
 		timerfd.7		\
-		trusted_extensions.7	\
 		vgrindefs.7		\
 		zones.7			\
 		zpool-features.7

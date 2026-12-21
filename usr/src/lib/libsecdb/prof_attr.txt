@@ -57,7 +57,7 @@ Device Management:::Control Access to Removable Media:\
 	help=RtDeviceMngmnt.html
 
 Printer Management:::Manage printers, daemons, spooling:\
-	auths=solaris.print.*,solaris.label.print,solaris.smf.manage.discovery.printers.*,solaris.smf.value.discovery.printers.*;\
+	auths=solaris.print.*,solaris.smf.manage.discovery.printers.*,solaris.smf.value.discovery.printers.*;\
 	help=RtPrntAdmin.html
 
 Cron Management:::Manage at and cron jobs:\
@@ -135,7 +135,7 @@ Mail Management:::Manage sendmail & queues:\
 	help=RtMailMngmnt.html
 
 Maintenance and Repair:::Maintain and repair a system:\
-	auths=solaris.smf.manage.system-log,solaris.label.range,solaris.smf.manage.coreadm,solaris.smf.value.coreadm;\
+	auths=solaris.smf.manage.system-log,solaris.smf.manage.coreadm,solaris.smf.value.coreadm;\
 	profiles=Hotplug Management;\
 	help=RtMaintAndRepair.html
 
@@ -169,7 +169,7 @@ Network VRRP:::Manage VRRP instances:\
 	help=RtNetVRRP.html
 
 Network Management:::Manage the host and network configuration:\
-	auths=solaris.smf.manage.name-service-cache,solaris.smf.manage.bind,solaris.smf.value.routing,solaris.smf.manage.routing,solaris.smf.value.nwam,solaris.smf.manage.nwam,solaris.smf.manage.tnd,solaris.smf.manage.tnctl,solaris.smf.manage.wpa,solaris.smf.value.mdns,solaris.smf.manage.mdns,solaris.smf.manage.ilb,solaris.network.interface.config;\
+	auths=solaris.smf.manage.name-service-cache,solaris.smf.manage.bind,solaris.smf.value.routing,solaris.smf.manage.routing,solaris.smf.value.nwam,solaris.smf.manage.nwam,solaris.smf.manage.wpa,solaris.smf.value.mdns,solaris.smf.manage.mdns,solaris.smf.manage.ilb,solaris.network.interface.config;\
 	profiles=Network Wifi Management,Inetd Management,Network VRRP,Network Observability;\
 	help=RtNetMngmnt.html
 
@@ -181,7 +181,7 @@ Network Observability:::Allow access to observability devices:privs=net_observab
 	help=RtNetObservability.html
 
 Network Security:::Manage network and host security:\
-	auths=solaris.smf.manage.ssh,solaris.smf.value.tnd,solaris.network.*;\
+	auths=solaris.smf.manage.ssh,solaris.network.*;\
 	profiles=Network Wifi Security,Network Link Security,Network IPsec Management,Network TCP Key Management;\
 	help=RtNetSecure.html
 
@@ -257,7 +257,7 @@ User Management:::Manage users, groups, home directory:\
 	help=RtUserMngmnt.html
 
 User Security:::Manage passwords, clearances:\
-	auths=solaris.role.*,solaris.profmgr.*,solaris.label.range;\
+	auths=solaris.role.*,solaris.profmgr.*;\
 	help=RtUserSecurity.html
 
 FTP Management:::Manage the FTP server:\
@@ -318,21 +318,6 @@ WUSB Management:::Manage Wireless USB:\
 
 Event Notification Agent Management:::Manage Event Notification Agents:\
 	auths=solaris.smf.manage.smtp-notify,solaris.smf.manage.snmp-notify,solaris.smf.value.smtp-notify,solaris.smf.value.snmp-notify
-
-#
-# Trusted Extensions profiles:
-#
-
-Information Security:::Maintains MAC and DAC security policies:profiles=Device Security,File System Security,Name Service Security,Network Security,Object Access Management,Object Label Management;\
-	help=RtInfoSec.html
-
-Object Label Management:::Change labels on files.:\
-	auths=solaris.device.allocate,solaris.label.file.downgrade,solaris.label.file.upgrade,solaris.label.range,solaris.smf.manage.labels;\
-	help=RtObjectLabelMngmnt.html
-
-Outside Accred:::Allow a user to operate outside the user accreditation range.:\
-	auths=solaris.label.range;\
-	help=RtOutsideAccred.html
 
 #
 # Power Management profiles:

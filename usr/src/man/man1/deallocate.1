@@ -9,13 +9,13 @@ deallocate \- device deallocation
 .SH SYNOPSIS
 .LP
 .nf
-\fBdeallocate\fR [\fB-s\fR] [\fB-w\fR] [\fB-F\fR] [\fB-z\fR \fIzonename\fR]
+\fBdeallocate\fR [\fB-s\fR] [\fB-F\fR] [\fB-z\fR \fIzonename\fR]
      [\fB-c\fR \fIdev-class\fR | \fB-g\fR \fIdev-type\fR | \fIdevice\fR]
 .fi
 
 .LP
 .nf
-\fBdeallocate\fR [\fB-s\fR] [\fB-w\fR] [\fB-F\fR] [\fB-z\fR \fIzonename\fR] \fB-I\fR
+\fBdeallocate\fR [\fB-s\fR] [\fB-F\fR] [\fB-z\fR \fIzonename\fR] \fB-I\fR
 .fi
 
 .SH DESCRIPTION
@@ -84,16 +84,6 @@ Extensions:
 Deallocates a device of device type matching \fIdev-type\fR.
 .RE
 
-.sp
-.ne 2
-.na
-\fB\fB-w\fR\fR
-.ad
-.RS 15n
-Runs the device cleaning program in a windowing environment. If a windowing
-version of the program exists, it is used. Otherwise, the standard version is
-run in a terminal window.
-.RE
 
 .sp
 .ne 2

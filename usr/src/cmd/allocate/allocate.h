@@ -40,7 +40,6 @@ extern "C" {
 #define	LISTFREE	0x00000020	/* -n */
 #define	SILENT		0x00000040	/* -s */
 #define	LISTALLOC 	0x00000080	/* -u */
-#define	WINDOWING	0x00000100	/* -w */
 #define	ZONENAME	0x00000200	/* -z */
 #define	BOOT		0x00000400	/* -B */
 #define	FORCE		0x00000800	/* -F */

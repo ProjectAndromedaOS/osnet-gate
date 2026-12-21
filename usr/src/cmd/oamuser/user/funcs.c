@@ -39,7 +39,6 @@
 #include <ctype.h>
 #include <nss.h>
 #include <bsm/libbsm.h>
-#include <tsol/label.h>
 #include "funcs.h"
 #include "messages.h"
 #undef	GROUP
@@ -60,7 +59,6 @@ static const char auth[] = "authorization";
 static const char type[] = "user type";
 static const char lock[] = "lock_after_retries value";
 static const char roleauth[] = "roleauth";
-static const char label[] = "label";
 static const char auditflags[] = "audit mask";
 static char	  auditerr[256];
 
@@ -73,7 +71,6 @@ static const char *check_privset(const char *);
 static const char *check_type(const char *);
 static const char *check_lock_after_retries(const char *);
 static const char *check_roleauth(const char *);
-static const char *check_label(const char *);
 static const char *check_auditflags(const char *);
 
 int nkeys;
@@ -89,8 +86,6 @@ static ua_key_t keys[] = {
 	{ USERATTR_DFLTPRIV_KW,	check_privset,	priv },
 	{ USERATTR_LOCK_AFTER_RETRIES_KW, check_lock_after_retries, lock },
 	{ USERATTR_ROLEAUTH_KW,	check_roleauth, roleauth },
-	{ USERATTR_CLEARANCE,	check_label,	label },
-	{ USERATTR_MINLABEL,	check_label,	label },
 	{ USERATTR_AUDIT_FLAGS_KW, check_auditflags, auditflags },
 };
 
@@ -437,24 +432,6 @@ check_roleauth(const char *keyval)
 			return (keyval);
 		}
 	}
-	return (NULL);
-}
-
-static const char *
-check_label(const char *labelstr)
-{
-	int	err;
-	m_label_t *lbl = NULL;
-
-	if (!is_system_labeled())
-		return (NULL);
-
-	err = str_to_label(labelstr, &lbl, MAC_LABEL, L_NO_CORRECTION, NULL);
-	m_label_free(lbl);
-
-	if (err == -1)
-		return (labelstr);
-
 	return (NULL);
 }
 

@@ -88,16 +88,6 @@ solaris.jobs.grant:::Delegate Cron & At Administration::\
 solaris.jobs.user:::Manage Owned Jobs::\
 	help=AuthJobsUser.html
 
-solaris.label.:::Label Management::\
-	help=LabelHeader.html
-solaris.label.file.downgrade:::Downgrade File Label::\
-	help=LabelFileDowngrade.html
-solaris.label.file.upgrade:::Upgrade File Label::\
-	help=LabelFileUpgrade.html
-solaris.label.print:::View Printer Queue at All Labels::\
-	help=LabelPrint.html
-solaris.label.range:::Set Label Outside User Accred Range::\
-	help=LabelRange.html
 
 solaris.login.:::Login Control::\
 	help=LoginHeader.html
@@ -145,12 +135,6 @@ solaris.print.cancel:::Cancel Print Job::\
 	help=PrintCancel.html
 solaris.print.list:::List Jobs in Printer Queue::\
 	help=PrintList.html
-solaris.print.nobanner:::Print without Banner::\
-	help=PrintNoBanner.html
-solaris.print.ps:::Print Postscript::\
-	help=PrintPs.html
-solaris.print.unlabeled:::Print without Label::\
-	help=PrintUnlabeled.html
 
 solaris.profmgr.:::Rights::\
 	help=ProfmgrHeader.html
@@ -224,8 +208,6 @@ solaris.smf.manage.inetd:::Manage inetd and inetd managed services States::\
 	help=SmfIntedStates.html
 solaris.smf.manage.ipsec:::Manage IPsec Service States::\
 	help=SmfIPsecStates.html
-solaris.smf.manage.labels:::Manage label server::\
-	help=LabelServer.html
 solaris.smf.manage.location:::Manage Network Location Service States::\
 	help=SmfLocationStates.html
 solaris.smf.manage.mdns:::Manage Multicast DNS Service States::\
@@ -259,10 +241,6 @@ solaris.smf.manage.stmf:::Manage STMF Service States::\
 	help=SmfSTMFStates.html
 solaris.smf.manage.system-log:::Manage Syslog Service States::\
 	help=SmfSyslogStates.html
-solaris.smf.manage.tnctl:::Manage Refresh of Trusted Network Parameters::\
-	help=TNctl.html
-solaris.smf.manage.tnd:::Manage Trusted Network Daemon::\
-	help=TNDaemon.html
 solaris.smf.manage.vrrp:::Manage VRRP Service States::\
 	help=SmfVRRPStates.html
 solaris.smf.manage.vscan:::Manage VSCAN Service States::\
@@ -320,8 +298,6 @@ solaris.smf.read.stmf:::Read STMF Provider Private Data::\
 	help=SmfSTMFRead.html
 solaris.smf.value.routing:::Change Values of SMF Routing Properties::\
 	help=SmfValueRouting.html
-solaris.smf.value.tnd:::Change Trusted Network Daemon Service Property Values::\
-	help=ValueTND.html
 solaris.smf.value.vscan:::Change Values of VSCAN Properties::\
 	help=SmfValueVscan.html
 solaris.smf.value.vt:::Change Values of Virtual Console Service Properties::\

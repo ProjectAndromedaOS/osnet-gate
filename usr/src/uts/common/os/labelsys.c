@@ -498,6 +498,9 @@ tnrh(int cmd, void *buf)
 	    (retv = secpolicy_net_config(CRED(), B_FALSE)) != 0)
 		return (set_errno(retv));
 
+	if (!is_system_labeled())
+		return (set_errno(ENOTSUP));
+
 	/*
 	 * Get arguments
 	 */
@@ -650,6 +653,9 @@ tnrhtp(int cmd, void *buf)
 	if (cmd != TNDB_GET &&
 	    (retv = secpolicy_net_config(CRED(), B_FALSE)) != 0)
 		return (set_errno(retv));
+
+	if (!is_system_labeled())
+		return (set_errno(ENOTSUP));
 
 	/*
 	 * Get argument.  Note that tsol_tpent_t is the same on LP64 and ILP32,
@@ -924,6 +930,9 @@ tnmlp(int cmd, void *buf)
 	if (cmd != TNDB_GET &&
 	    (retv = secpolicy_net_config(CRED(), B_FALSE)) != 0)
 		return (set_errno(retv));
+
+	if (!is_system_labeled())
+		return (set_errno(ENOTSUP));
 
 	/*
 	 * Get argument.  Note that tsol_mlpent_t is the same on LP64 and

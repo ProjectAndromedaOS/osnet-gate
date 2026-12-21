@@ -9,7 +9,7 @@ list_devices \- list allocatable devices
 .SH SYNOPSIS
 .LP
 .nf
-\fBlist_devices\fR [\fB-s\fR] [\fB-U\fR \fIuid\fR] [\fB-z\fR \fIzonename\fR] [\fB-a\fR [\fB-w\fR]]
+\fBlist_devices\fR [\fB-s\fR] [\fB-U\fR \fIuid\fR] [\fB-z\fR \fIzonename\fR] [\fB-a\fR]
      \fB-l\fR | \fB-n\fR | \fB-u\fR [\fIdevice\fR] | [\fB-l\fR | \fB-n\fR | \fB-u\fR] \fB-c\fR \fIdev-class\fR
 .fi
 
@@ -195,18 +195,6 @@ device allocation. If \fIdev-type\fR is specified, it lists the default
 attributes for only that device type.
 .RE
 
-.sp
-.ne 2
-.na
-\fB\fB-w\fR\fR
-.ad
-.RS 15n
-This option can be used with \fB-a\fR to list the current owner of the device
-as the key value pair \fIowner\fR\fB=\fR\fIvalue\fR. \fIvalue\fR is the
-\fBuid\fR of the current owner of the device. If the device is unallocated,
-value is \fB/FREE\fR. If the device is in error state, value is \fB/ERROR\fR.
-This option also suppresses any diagnostic output.
-.RE
 
 .sp
 .ne 2
@@ -343,7 +331,7 @@ Interface Stability	See below.
 .sp
 .LP
 The invocation is Uncommitted. The options are Uncommitted. The output from the
-\fB-a\fR and \fB-w\fR options is Uncommitted. All other output is
+\fB-a\fR option is Uncommitted. All other output is
 Not-an-Interface.
 .SH SEE ALSO
 .LP

@@ -41,9 +41,6 @@ extern "C" {
 
 #define	BUFSIZE	4096
 
-#define	DOOR_PATH	"/var/tsol/doors/"
-#define	DOOR_NAME	"labeld"
-#define	COOKIE		0x6c616264ull	/* "labd" */
 
 /*	Op codes */
 
@@ -410,7 +407,7 @@ __call_labeld(labeld_data_t **dptr, size_t *ndata, size_t *adata);
 #define	SUCCESS		1	/* Call OK */
 #define	NOTFOUND	-1	/* Function not found */
 #define	SERVERFAULT	-2	/* Internal labeld error */
-#define	NOSERVER	-3	/* No server thread available, try later */
+#define	NOSERVER	-3	/* No policy service available */
 
 /* Flag Translation Values */
 

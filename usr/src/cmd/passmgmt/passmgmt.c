@@ -549,6 +549,12 @@ main(int argc, char **argv)
 
 			*char_p++ = '\0';
 
+			if (strcmp(optarg, USERATTR_LABELVIEW) == 0 ||
+			    strcmp(optarg, USERATTR_CLEARANCE) == 0 ||
+			    strcmp(optarg, USERATTR_MINLABEL) == 0)
+				bad_usage("Label policy attributes "
+				    "are unsupported");
+
 			for (i = 0; i < UA_KEYS; i++) {
 				if (strcmp(optarg, ua_opts[i].key) == 0) {
 					ua_opts[i].newvalue =

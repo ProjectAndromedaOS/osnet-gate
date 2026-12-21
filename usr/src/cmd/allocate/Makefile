@@ -53,21 +53,16 @@ CLEANst =	st_clean
 CLEANaudio =	audio_clean
 CLEANdisk =	disk_clean
 CLEAN_SCRIPTS =	$(CLEANfd) $(CLEANsr) $(CLEANst) $(CLEANaudio) $(CLEANdisk)
-WDW_SCRIPTS =	wdwmsg wdwwrapper
-WDW_LINKS =	$(CLEANaudio) $(CLEANdisk) $(CLEANst)
-SCRIPTS =	$(CLEAN_SCRIPTS) $(WDW_SCRIPTS)
+SCRIPTS =	$(CLEAN_SCRIPTS)
 ALLSCRIPTS =	allscripts.sh
 
 PROGalloc =	allocate
 PROGmkdevalloc =	mkdevalloc
 PROGdminfo =	dminfo
-PROGaddalloc =	add_allocatable
-PROG =		$(PROGalloc) $(PROGmkdevalloc) $(PROGdminfo) \
-	$(PROGaddalloc)
+PROG =		$(PROGalloc) $(PROGmkdevalloc) $(PROGdminfo)
 
 LINKPROGalloc =	deallocate list_devices
 LINKPROGmkdevalloc = mkdevmaps
-LINKPROGaddalloc = remove_allocatable
 
 POFILE =	allocate_all.po
 POFILES =	$(OBJS:%.o=%.po) $(ALLSCRIPTS:%.sh=%.po)
@@ -77,26 +72,21 @@ CPPFLAGS +=	$(DFLAGS)
 
 ROOTLOCKS =	$(RTLCKS:%=$(ROOTSECDEV)/%)
 ROOTSCRIPTS =	$(SCRIPTS:%=$(ROOTSECLIB)/%)
-ROOTWDWLINKS =	$(WDW_LINKS:%=$(ROOTSECLIB)/%.windowing)
 
-ROOTPROG =	$(PROGallocate:%=$(ROOTUSRSBIN)/%) \
+ROOTPROG =	$(PROGalloc:%=$(ROOTUSRSBIN)/%) \
 		$(PROGmkdevalloc:%=$(ROOTUSRSBIN)/%) \
-		$(PROGdminfo:%=$(ROOTUSRSBIN)/%) \
-		$(PROGaddaloc:%=$(ROOTUSRSBIN)/%)
+		$(PROGdminfo:%=$(ROOTUSRSBIN)/%)
 ROOTLINKalloc =	$(LINKPROGalloc:%=$(ROOTUSRSBIN)/%)
 ROOTLINKmkdevalloc = $(LINKPROGmkdevalloc:%=$(ROOTUSRSBIN)/%)
-ROOTLINKaddalloc = $(LINKPROGaddalloc:%=$(ROOTUSRSBIN)/%)
-ROOTLINKS =	$(ROOTLINKalloc) $(ROOTLINKmkdevalloc) $(ROOTLINKaddalloc)
+ROOTLINKS =	$(ROOTLINKalloc) $(ROOTLINKmkdevalloc)
 
 PROGallocOBJS =		allocate.o allocate3.o
 PROGmkdevallocOBJS =	mkdevalloc.o
 PROGdminfoOBJS =	dminfo.o
-PROGaddallocOBJS =	add_allocatable.o
 
 OBJS =		$(PROGallocOBJS) \
 		$(PROGmkdevallocOBJS) \
-		$(PROGdminfoOBJS) \
-		$(PROGaddallocOBJS)
+		$(PROGdminfoOBJS)
 
 SRCS =		$(OBJS:%.o=%.c)
 
@@ -110,7 +100,6 @@ lint :=			LDLIBS += -lbsm -lsec -lsecdb -ldevinfo -ltsol
 $(PROGalloc) :=		LDLIBS += -lbsm -lsec -lsecdb -ldevinfo -ltsol
 $(PROGmkdevalloc) :=	LDLIBS += -lbsm
 $(PROGdminfo) :=	LDLIBS += -lbsm
-$(PROGaddalloc) :=	LDLIBS += -lbsm -lsecdb -ltsol
 
 CLOBBERFILES +=	$(SCRIPTS)
 
@@ -119,7 +108,7 @@ CLOBBERFILES +=	$(SCRIPTS)
 all :		$(PROG) $(RTLCKS) $(SCRIPTS)
 
 install :	$(PROG) $(ROOTDIRS) $(ROOTPROG) $(ROOTLOCKS) \
-		$(ROOTSCRIPTS) $(ROOTLINKS) $(ROOTWDWLINKS) \
+		$(ROOTSCRIPTS) $(ROOTLINKS) \
 		$(ROOTETCTSOLFILES) $(ROOTMANIFEST) $(ROOTSVCMETHOD)
 $(RTLCKS):
 		$(TOUCH) $@
@@ -129,10 +118,6 @@ $(ROOTSECLIB)/%: %.sh
 
 $(PROGalloc) :	$(PROGallocOBJS)
 		$(LINK.c) $(PROGallocOBJS) -o $@ $(LDLIBS)
-		$(POST_PROCESS)
-
-$(PROGaddalloc) :	$(PROGaddallocOBJS)
-		$(LINK.c) $(PROGaddallocOBJS) -o $@ $(LDLIBS)
 		$(POST_PROCESS)
 
 $(PROGmkdevalloc) :	$(PROGmkdevallocOBJS)
@@ -157,18 +142,10 @@ $(ROOTLINKalloc) :	$(PROGalloc:%=$(ROOTUSRSBIN)/%)
 			$(RM) $@
 			$(LN) $(PROGalloc:%=$(ROOTUSRSBIN)/%) $@
 
-$(ROOTLINKaddalloc) :	$(PROGaddalloc:%=$(ROOTUSRSBIN)/%)
-			$(RM) $@
-			$(LN) $(PROGaddalloc:%=$(ROOTUSRSBIN)/%) $@
-
 $(ROOTLINKmkdevalloc) :	$(PROGmkdevalloc:%=$(ROOTUSRSBIN)/%)
 			$(RM) $@
 			$(LN) $(PROGmkdevalloc:%=$(ROOTUSRSBIN)/%) $@
 
-
-$(ROOTETCSECLIB)/%.windowing: %
-	$(RM) $@
-	$(SYMLINK) $< $@
 
 $(POFILE):      $(POFILES)
 		$(RM) $@

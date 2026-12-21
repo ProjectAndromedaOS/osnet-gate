@@ -261,7 +261,6 @@ DIRS= \
 	/usr/lib/abi \
 	/usr/lib/brand \
 	/usr/lib/brand/ipkg \
-	/usr/lib/brand/labeled \
 	/usr/lib/brand/shared \
 	/usr/lib/brand/sn1 \
 	/usr/lib/brand/solaris10 \
@@ -429,9 +428,7 @@ DIRS= \
 	/var/svc/manifest/site \
 	/var/svc/profile \
 	/var/uucp \
-	/var/tmp \
-	/var/tsol \
-	/var/tsol/doors
+	/var/tmp
 
 sparcv9_DIRS64= \
 	/platform/sun4u \

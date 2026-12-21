@@ -49,7 +49,7 @@ LDAPLISTOBJS=	$(LDAPLISTSRCS:%.c=%.o)
 
 # ldapaddent command
 LDAPADDENTPROG=	ldapaddent
-LDAPADDENTSRCS=	ldapaddent.c ldapaddrbac.c ldapaddtsol.c standalone.c
+LDAPADDENTSRCS=	ldapaddent.c ldapaddrbac.c standalone.c
 LDAPADDENTOBJS=	$(LDAPADDENTSRCS:%.c=%.o)
 
 # ldapclient command

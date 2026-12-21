@@ -130,10 +130,6 @@ MANIFEST_SUBDIRS=			\
 	smbsrv/smbd			\
 	ssh/etc				\
 	svc/milestone			\
-	tsol/labeld			\
-	tsol/tnctl			\
-	tsol/tnd			\
-	tsol/tsol-zones			\
 	vscan/vscand			\
 	ypcmd/yppasswd			\
 	ypcmd/ypupdated			\

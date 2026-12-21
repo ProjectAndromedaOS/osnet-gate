@@ -176,5 +176,5 @@ string with the newly translated string.
 .SH NOTES
 .sp
 .LP
-The functionality described on this manual page is available only if the system
-is configured with Trusted Extensions.
+Policy-dependent label rendering is unsupported. Administrative label names
+remain available through the existing fallback.

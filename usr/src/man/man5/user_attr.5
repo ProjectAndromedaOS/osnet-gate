@@ -166,36 +166,13 @@ The default is
 Account locking is applicable only to local accounts.
 .El
 .Pp
-The following keys are available only if the system is configured with the
-Trusted Extensions feature:
-.Bl -tag -width Ds
-.It Sy clearance
-Contains the maximum label at which the user can operate.
-If unspecified, in the Defense Intelligence Agency
-.Pq DIA
-encodings scheme, the default is specified in
-.Xr label_encodings 5
-.Po
-see
-.Xr label_encodings 5
+Label policy attributes, including
+.Sy clearance ,
+.Sy min_label ,
 and
-.Xr labels 7
-in the
-.%T Solaris Trusted Extensions Reference Manual
-.Pc .
-.It Sy min_label
-Contains the minimum label at which the user can log in.
-If unspecified, in the DIA encodings scheme, the default is specified in
-.Xr label_encodings 5
-.Po
-see
-.Xr label_encodings 5
-and
-.Xr labels 7
-in the
-.%T Solaris Trusted Extensions Reference Manual
-.Pc .
-.El
+.Sy labelview ,
+are unsupported for new assignments.
+Existing metadata is preserved by ordinary account administration.
 .El
 .Pp
 Except for the

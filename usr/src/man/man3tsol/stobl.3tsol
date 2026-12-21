@@ -222,8 +222,8 @@ The \fBstobsl()\fR and \fBstobclear()\fR functions are obsolete. Use the
 .SH NOTES
 .sp
 .LP
-The functionality described on this manual page is available only if the system
-is configured with Trusted Extensions.
+Internal hexadecimal and administrative label parsing are retained. Policy-
+dependent parsing is unsupported.
 .sp
 .LP
 In addition to the \fBADMIN_LOW\fR name and \fBADMIN_HIGH\fR name strings

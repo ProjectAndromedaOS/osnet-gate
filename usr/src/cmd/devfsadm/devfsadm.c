@@ -307,34 +307,10 @@ main(int argc, char *argv[])
 	(void) umask(0);
 
 	system_labeled = is_system_labeled();
-	if (system_labeled == FALSE) {
-		/*
-		 * is_system_labeled() will return false in case we are
-		 * starting before the first reboot after Trusted Extensions
-		 * is enabled.  Check the setting in /etc/system to see if
-		 * TX is enabled (even if not yet booted).
-		 */
-		if (defopen("/etc/system") == 0) {
-			if (defread("set sys_labeling=1") != NULL)
-				system_labeled = TRUE;
-
-			/* close defaults file */
-			(void) defopen(NULL);
-		}
-	}
 	/*
 	 * Check if device allocation is enabled.
 	 */
 	devalloc_is_on = (da_is_on() == 1) ? 1 : 0;
-
-#ifdef DEBUG
-	if (system_labeled == FALSE) {
-		struct stat tx_stat;
-
-		/* test hook: see also mkdevalloc.c and allocate.c */
-		system_labeled = is_system_labeled_debug(&tx_stat);
-	}
-#endif
 
 	parse_args(argc, argv);
 

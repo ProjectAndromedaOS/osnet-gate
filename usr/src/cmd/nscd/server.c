@@ -128,20 +128,10 @@ main(int argc, char ** argv)
 	if (ret_textdomain == NULL)
 		(void) fprintf(stderr, gettext("Unable to set textdomain\n"));
 
-	/*
-	 * The admin model for TX is that labeled zones are managed
-	 * in global zone where most trusted configuration database
-	 * resides. However, nscd will run in any labeled zone if
-	 * file /var/tsol/doors/nscd_per_label exists.
-	 */
-	if (is_system_labeled() && (getzoneid() != GLOBAL_ZONEID)) {
-		struct stat sbuf;
-		if (stat(TSOL_NSCD_PER_LABEL_FILE, &sbuf) < 0) {
-			(void) fprintf(stderr,
-			gettext("With Trusted Extensions nscd runs only in the "
-			    "global zone (if nscd_per_label flag not set)\n"));
-			exit(1);
-		}
+	if (is_system_labeled()) {
+		(void) fprintf(stderr,
+		    gettext("Labeled name service is unsupported\n"));
+		exit(1);
 	}
 
 	/*

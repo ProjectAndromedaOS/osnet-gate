@@ -4435,6 +4435,9 @@ zone_create(const char *zone_name, const char *zone_root,
 	if (secpolicy_zone_config(CRED()) != 0)
 		return (set_errno(EPERM));
 
+	if (!is_system_labeled() && (label != NULL || match != 0 || doi != 0))
+		return (set_errno(ENOTSUP));
+
 	/* can't boot zone from within chroot environment */
 	if (PTOU(pp)->u_rdir != NULL && PTOU(pp)->u_rdir != rootdir)
 		return (zone_create_error(ENOTSUP, ZE_CHROOTED,

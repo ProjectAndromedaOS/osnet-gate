@@ -23,8 +23,10 @@ label_to_str \- convert labels to human readable strings
 .SH DESCRIPTION
 .sp
 .LP
-\fBlabel_to_str()\fR is a simple function to convert various mandatory label
-types to human readable strings.
+\fBlabel_to_str()\fR converts mandatory label representations to internal
+hexadecimal strings. Administrative low and high labels can also be
+converted to their standard names. Policy-dependent label names, colors,
+and printer conversions are unsupported and fail with \fBENOTSUP\fR.
 .sp
 .LP
 \fIlabel\fR is the mandatory label to convert. \fIstring\fR points to memory
@@ -229,5 +231,5 @@ might not be valid for other label schemata.
 .SH NOTES
 .sp
 .LP
-The functionality described on this manual page is available only if the system
-is configured with Trusted Extensions.
+Internal hexadecimal and administrative names remain available. No label
+policy service is delivered.

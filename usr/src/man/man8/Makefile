@@ -40,12 +40,10 @@ _MANFILES=	6to4relay.8		\
 		acctprc.8		\
 		acctsh.8		\
 		adbgen.8		\
-		add_allocatable.8	\
 		add_drv.8		\
 		addbadsec.8		\
 		arcstat.8		\
 		arp.8			\
-		atohexlabel.8		\
 		audit.8			\
 		audit_warn.8		\
 		auditconfig.8		\
@@ -171,7 +169,6 @@ _MANFILES=	6to4relay.8		\
 		hal-get-property.8	\
 		hald.8			\
 		halt.8			\
-		hextoalabel.8		\
 		hostconfig.8		\
 		hotplug.8		\
 		i2cadm.8		\
@@ -389,7 +386,6 @@ _MANFILES=	6to4relay.8		\
 		rdate.8			\
 		reboot.8		\
 		rem_drv.8		\
-		remove_allocatable.8	\
 		removef.8		\
 		repquota.8		\
 		rmt.8			\
@@ -474,17 +470,12 @@ _MANFILES=	6to4relay.8		\
 		th_define.8		\
 		th_manage.8		\
 		tic.8			\
-		tnchkdb.8		\
-		tnctl.8			\
-		tnd.8			\
-		tninfo.8		\
 		tpmadm.8		\
 		traceroute.8		\
 		trapstat.8		\
 		ttyadm.8		\
 		ttymon.8		\
 		tunefs.8		\
-		txzonemgr.8		\
 		tzreload.8		\
 		tzselect.8		\
 		uadmin.8		\
@@ -494,7 +485,6 @@ _MANFILES=	6to4relay.8		\
 		unshare.8		\
 		unshare_nfs.8		\
 		update_drv.8		\
-		updatehome.8		\
 		useradd.8		\
 		userdel.8		\
 		usermod.8		\

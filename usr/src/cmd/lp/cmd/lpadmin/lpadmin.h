@@ -124,7 +124,6 @@ extern void		do_fault(),
 			usage();
 
 /* Routines/variables needed for labeled systems */
-extern void		update_dev_dbs(char *, char *, char *);
 extern int		system_labeled;
 
 

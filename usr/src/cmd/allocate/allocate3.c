@@ -245,8 +245,7 @@ print_da_defs(da_defs_t *da_defs)
 }
 
 void
-print_dev_attrs(int optflag, devalloc_t *da, devmap_t *dm,
-    struct file_info *fip)
+print_dev_attrs(devalloc_t *da, devmap_t *dm)
 {
 	char	*p = NULL;
 	char	optbuf[BUFSIZ];
@@ -266,18 +265,6 @@ print_dev_attrs(int optflag, devalloc_t *da, devmap_t *dm,
 		}
 	}
 	(void) printf("%s", KV_DELIMITER);
-	if (optflag & WINDOWING) {
-		if ((fip->fi_message != NULL) &&
-		    (strcmp(fip->fi_message, DAOPT_CLASS) == 0))
-			(void) printf("owner=/FREE%s", KV_DELIMITER);
-		else if (DEV_ERRORED(fip->fi_stat))
-			(void) printf("owner=/ERROR%s", KV_DELIMITER);
-		else if (!DEV_ALLOCATED(fip->fi_stat))
-			(void) printf("owner=/FREE%s", KV_DELIMITER);
-		else
-			(void) printf("owner=%u%s", fip->fi_stat.st_uid,
-			    KV_DELIMITER);
-	}
 	(void) printf("files=%s", dm->dmap_devlist);
 	(void) printf("\n");
 }
@@ -325,7 +312,7 @@ _list_device(int optflag, uid_t uid, devalloc_t *da, char *zonename)
 	    (!(optflag & (LISTALL | LISTFREE | LISTALLOC)))) {
 		fi.fi_message = DAOPT_CLASS;
 		if (optflag & LISTATTRS)
-			print_dev_attrs(optflag, da, dm, &fi);
+			print_dev_attrs(da, dm);
 		else
 			print_dev(dm);
 		goto out;
@@ -417,21 +404,12 @@ _list_device(int optflag, uid_t uid, devalloc_t *da, char *zonename)
 		 * list all devices - free and allocated - available
 		 */
 		if (DEV_ALLOCATED(fi.fi_stat)) {
-			if (optflag & WINDOWING &&
-			    (is_authorized == ALLOC_BY_NONE)) {
-				/*
-				 * don't complain if we're here for the GUI.
-				 */
-				error = 0;
-			} else if (fi.fi_stat.st_uid != uid) {
-				if (!(optflag & WINDOWING)) {
-					error = ALLOCUERR;
-					goto out;
-				}
+			if (fi.fi_stat.st_uid != uid) {
+				error = ALLOCUERR;
+				goto out;
 			}
-			if (system_labeled && !(optflag & WINDOWING)) {
+			if (system_labeled) {
 				/*
-				 * if we're not displaying in the GUI,
 				 * check if the zone label equals the label
 				 * at which the device is allocated.
 				 */
@@ -441,9 +419,8 @@ _list_device(int optflag, uid_t uid, devalloc_t *da, char *zonename)
 					goto out;
 				}
 			}
-		} else if (system_labeled && !(optflag & WINDOWING)) {
+		} else if (system_labeled) {
 			/*
-			 * if we're not displaying in the GUI,
 			 * for this free device, check if -
 			 * 1. user has authorization to allocate
 			 * 2. the zone label is within the label range of the
@@ -472,7 +449,7 @@ _list_device(int optflag, uid_t uid, devalloc_t *da, char *zonename)
 		goto out;
 	}
 	if (optflag & LISTATTRS)
-		print_dev_attrs(optflag, da, dm, &fi);
+		print_dev_attrs(da, dm);
 	else
 		print_dev(dm);
 
@@ -492,13 +469,6 @@ list_devices(int optflag, uid_t uid, char *device, char *zonename)
 	da_defs_t	*da_defs;
 	devalloc_t	*da;
 
-	if (system_labeled && optflag & WINDOWING && !(optflag & LISTATTRS)) {
-		/*
-		 * Private interface for GUI.
-		 */
-		(void) puts(DA_DB_LOCK);
-		return (0);
-	}
 	if (optflag & USERID) {
 		/*
 		 * we need device.revoke to list someone else's devices
@@ -892,11 +862,9 @@ exec_clean(int optflag, char *devname, char *path, uid_t uid, char *zonename,
 {
 	int		c;
 	int		status = 0, exit_status;
-	char		*mode, *cmd, *wdwcmd, *zoneroot;
+	char		*mode, *cmd, *zoneroot;
 	char		*devzone = zonename;
-	char		wdwpath[PATH_MAX];
 	char		zonepath[MAXPATHLEN];
-	char		title[100];
 	char		pw_buf[NSS_BUFLEN_PASSWD];
 	struct passwd	pw_ent;
 
@@ -938,29 +906,6 @@ exec_clean(int optflag, char *devname, char *path, uid_t uid, char *zonename,
 		return (-1);
 	case 0:
 		(void) setuid(0);
-		if (system_labeled && (optflag & WINDOWING)) {
-			/* First try .windowing version of script */
-			(void) strncpy(wdwpath, path, PATH_MAX);
-			(void) strncat(wdwpath, ".windowing", PATH_MAX);
-			if ((wdwcmd = strrchr(wdwpath, '/')) == NULL)
-				wdwcmd = wdwpath;
-			(void) execl(wdwpath, wdwcmd, mode, devname, clean_arg,
-			    pw_ent.pw_name, devzone, zonepath, NULL);
-			/* If that failed, run regular version via dtterm */
-			(void) snprintf(title, sizeof (title),
-			    "Device %s for %s",
-			    strcmp(clean_arg, ALLOC_CLEAN) == 0 ?
-			    "allocation" : "deallocation", devname);
-			(void) execl("/usr/dt/bin/dtterm", "dtterm",
-			    "-title", title, "-geometry", "x10+100+400",
-			    "-e", "/etc/security/lib/wdwwrapper",
-			    path, mode, devname, clean_arg, pw_ent.pw_name,
-			    devzone, zonepath, NULL);
-			/*
-			 * And if that failed, continue on to try
-			 * running regular version directly.
-			 */
-		}
 		dprintf("clean script: %s, ", path);
 		dprintf("cmd=%s, ", cmd);
 		dprintf("mode=%s, ", mode);

@@ -65,6 +65,12 @@ file path=etc/security/lib/audio_clean group=sys mode=0555
 file path=etc/security/lib/fd_clean group=sys mode=0555
 file path=etc/security/lib/sr_clean group=sys mode=0555
 file path=etc/security/lib/st_clean group=sys mode=0555
+dir  path=etc/security/audio group=sys variant.opensolaris.zone=global
+dir  path=etc/security/tsol group=sys variant.opensolaris.zone=global
+file path=etc/security/lib/disk_clean group=sys mode=0555 \
+    variant.opensolaris.zone=global
+file path=etc/security/tsol/devalloc_defaults group=sys preserve=true \
+    variant.opensolaris.zone=global
 dir  path=lib
 dir  path=lib/svc
 dir  path=lib/svc/manifest group=sys

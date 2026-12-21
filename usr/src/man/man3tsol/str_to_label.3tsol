@@ -23,8 +23,9 @@ str_to_label \- parse human readable strings to label
 .SH DESCRIPTION
 .sp
 .LP
-The \fBstr_to_label()\fR function is a simple function to parse human readable
-strings into labels of the requested type.
+The \fBstr_to_label()\fR function parses internal hexadecimal labels and
+the special administrative label names. Policy-dependent text conversion
+and accreditation-range checks are unsupported and fail with \fBENOTSUP\fR.
 .sp
 .LP
 The \fIstring\fR argument is the string to parse. If \fIstring\fR is the result
@@ -183,5 +184,5 @@ might not be valid for other label schemata.
 .SH NOTES
 .sp
 .LP
-The functionality described on this manual page is available only if the system
-is configured with Trusted Extensions.
+Internal hexadecimal and administrative names remain available. No label
+policy service is delivered.

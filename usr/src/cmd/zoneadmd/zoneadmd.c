@@ -120,7 +120,6 @@ char default_brand[MAXNAMELEN];
 char brand_name[MAXNAMELEN];
 boolean_t zone_isnative;
 boolean_t zone_iscluster;
-boolean_t zone_islabeled;
 boolean_t shutdown_in_progress;
 static zoneid_t zone_id;
 dladm_handle_t dld_handle = NULL;
@@ -1459,8 +1458,7 @@ server(void *cookie, char *args, size_t alen, door_desc_t *dp,
 		case Z_FORCEMOUNT:
 			if (kernelcall)	/* Invalid; can't happen */
 				abort();
-			if (!zone_isnative && !zone_iscluster &&
-			    !zone_islabeled) {
+			if (!zone_isnative && !zone_iscluster) {
 				/*
 				 * -U mounts the zone without lofs mounting
 				 * zone file systems back into the scratch
@@ -2025,7 +2023,11 @@ main(int argc, char *argv[])
 		return (1);
 	}
 	zone_isnative = (strcmp(brand_name, NATIVE_BRAND_NAME) == 0);
-	zone_islabeled = (strcmp(brand_name, LABELED_BRAND_NAME) == 0);
+	if (is_system_labeled() ||
+	    strcmp(brand_name, LABELED_BRAND_NAME) == 0) {
+		zerror(zlogp, B_FALSE, "labeled zones are unsupported");
+		return (1);
+	}
 
 	/*
 	 * In the alternate root environment, the only supported

@@ -478,14 +478,6 @@ svc:/application/stosreg:default var/svc/manifest/application/stosreg.xml
 svc:/application/stosreg var/svc/manifest/application/stosreg.xml
 svc:/network/ssl/stunnel:default var/svc/manifest/network/ssl/stunnel.xml
 svc:/network/ssl/stunnel var/svc/manifest/network/ssl/stunnel.xml
-svc:/network/tnctl:default var/svc/manifest/network/tnctl.xml
-svc:/network/tnctl var/svc/manifest/network/tnctl.xml
-svc:/network/tnd:default var/svc/manifest/network/tnd.xml
-svc:/network/tnd var/svc/manifest/network/tnd.xml
-svc:/system/labeld:default var/svc/manifest/system/labeld.xml
-svc:/system/labeld var/svc/manifest/system/labeld.xml
-svc:/system/tsol-zones:default var/svc/manifest/system/tsol-zones.xml
-svc:/system/tsol-zones var/svc/manifest/system/tsol-zones.xml
 svc:/system/filesystem/vscan:icap var/svc/manifest/system/filesystem/vscan.xml
 svc:/system/filesystem/vscan var/svc/manifest/system/filesystem/vscan.xml
 svc:/application/management/wbem:default var/svc/manifest/application/management/wbem.xml

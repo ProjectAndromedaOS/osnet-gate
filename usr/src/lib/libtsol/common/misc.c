@@ -454,27 +454,34 @@ getuserrange(const char *username)
 	if ((userp = getusernam(username)) != NULL) {
 		if ((kv_str = kva_match(userp->attr, USERATTR_MINLABEL))
 		    != NULL) {
-			(void) str_to_label(kv_str, &range->lower_bound,
-			    MAC_LABEL, L_NO_CORRECTION, NULL);
+			if (str_to_label(kv_str, &range->lower_bound,
+			    MAC_LABEL, L_NO_CORRECTION, NULL) == -1)
+				goto fail;
 			def_min = NULL;		/* don't get default later */
 		}
 		if ((kv_str = kva_match(userp->attr, USERATTR_CLEARANCE))
 		    != NULL) {
-			(void) str_to_label(kv_str, &range->upper_bound,
-			    USER_CLEAR, L_NO_CORRECTION, NULL);
+			if (str_to_label(kv_str, &range->upper_bound,
+			    USER_CLEAR, L_NO_CORRECTION, NULL) == -1)
+				goto fail;
 			def_clr = NULL;		/* don't get default later */
 		}
 		free_userattr(userp);
+		userp = NULL;
 	}
 	if (def_min || def_clr) {
 		/* Need to use system default clearance and/or min_label */
-		if ((userdefs(def_min, def_clr)) == -1) {
-			m_label_free(range->lower_bound);
-			m_label_free(range->upper_bound);
-			free(range);
-			return (NULL);
-		}
+		if (userdefs(def_min, def_clr) == -1)
+			goto fail;
 	}
 
 	return (range);
+
+fail:
+	if (userp != NULL)
+		free_userattr(userp);
+	m_label_free(range->lower_bound);
+	m_label_free(range->upper_bound);
+	free(range);
+	return (NULL);
 }

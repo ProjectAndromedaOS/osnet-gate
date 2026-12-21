@@ -241,8 +241,8 @@ The \fBbsltos()\fR and \fBbcleartos()\fR functions are Obsolete. Use the
 .SH NOTES
 .sp
 .LP
-The functionality described on this manual page is available only if the system
-is configured with Trusted Extensions.
+Administrative low and high labels can be rendered by the existing fallback.
+Policy-dependent rendering is unsupported.
 .sp
 .LP
 If memory is allocated by these functions, the caller must free the memory with

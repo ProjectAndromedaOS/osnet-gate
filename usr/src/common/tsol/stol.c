@@ -40,8 +40,7 @@
 #include <sys/tsol/label.h>
 
 #if !defined(_KERNEL)
-#include "clnt.h"
-#include "labeld.h"
+#include <tsol/label.h>
 #else /* !defined(_KERNEL) */
 #include <util/strtolctype.h>
 
@@ -223,10 +222,6 @@ str_to_label(const char *str, m_label_t **l, const m_label_type_t t, uint_t f,
 	char		*s = strdup(str);
 	char		*st = s;
 	char		*p;
-	labeld_data_t	call;
-	labeld_data_t	*callp = &call;
-	size_t		bufsize = sizeof (labeld_data_t);
-	size_t		datasize;
 	int		err = M_BAD_LABEL;
 	int		id = convert_id(t);
 	boolean_t	new = B_FALSE;
@@ -284,6 +279,8 @@ str_to_label(const char *str, m_label_t **l, const m_label_type_t t, uint_t f,
 
 	/* translate hex, admin_low and admin_high */
 	id = _MGETTYPE(*l);
+	if ((f & L_CHECK_AR) != 0 && id == SUN_MAC_ID && !IS_HEX(lf, s))
+		goto unsupported;
 	if (IS_LOW(s)) {
 		_LOW_LABEL(*l, id);
 		goto goodlabel;
@@ -298,58 +295,9 @@ str_to_label(const char *str, m_label_t **l, const m_label_type_t t, uint_t f,
 		}
 		goto goodlabel;
 	}
-#define	slcall callp->param.acall.cargs.sl_arg
-#define	slret callp->param.aret.rvals.sl_ret
-	/* now try label server */
-
-	datasize = CALL_SIZE_STR(sl_call_t, strlen(st) + 1);
-	if (datasize > bufsize) {
-		if ((callp = malloc(datasize)) == NULL) {
-			free(st);
-			return (-1);
-		}
-		bufsize = datasize;
-	}
-	callp->callop = STOL;
-	slcall.label = **l;
-	slcall.flags = f;
-	if (new)
-		slcall.flags |= L_NEW_LABEL;
-	(void) strcpy(slcall.string, st);
-	/*
-	 * callp->reterr = L_GOOD_LABEL (-1) == OK;
-	 *		   L_BAD_CLASSIFICATION (-2) == bad input
-	 *			classification: class
-	 *		   L_BAD_LABEL (-3) == either string or input label bad
-	 *		   M_OUTSIDE_AR (-4) == resultant MAC_LABEL is out
-	 *			l_e accreditation range
-	 *		   O'E == offset in string 0 == entire string.
-	 */
-	if (__call_labeld(&callp, &bufsize, &datasize) == SUCCESS) {
-
-		err = callp->reterr;
-		if (callp != &call) {
-			/* free allocated buffer */
-			free(callp);
-		}
-		switch (err) {
-		case _M_GOOD_LABEL:	/* L_GOOD_LABEL */
-			**l = slret.label;
-			goto goodlabel;
-		case M_BAD_LABEL:	/* L_BAD_CLASSIFICATION */
-		case M_BAD_STRING:	/* L_BAD_LABEL */
-		default:
-			goto badlabel;
-		}
-	}
-	switch (callp->reterr) {
-	case NOSERVER:
-		errno = ENOTSUP;
-		break;
-	default:
-		errno = EINVAL;
-		break;
-	}
+unsupported:
+	/* Policy-dependent text conversion is unsupported. */
+	errno = ENOTSUP;
 	free(st);
 	return (-1);
 
@@ -364,8 +312,6 @@ goodlabel:
 	free(st);
 	return (0);
 }
-#undef	slcall
-#undef	slret
 
 /*
  * m_label_alloc -- allocate a label structure

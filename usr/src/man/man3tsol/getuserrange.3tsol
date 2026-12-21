@@ -100,5 +100,5 @@ obsolete or supplement \fBlabel_encodings\fR.
 .SH NOTES
 .sp
 .LP
-The functionality described on this manual page is available only if the system
-is configured with Trusted Extensions.
+Explicit valid binary or administrative range bounds remain usable. Missing
+policy defaults or an unconvertible explicit bound cause failure.

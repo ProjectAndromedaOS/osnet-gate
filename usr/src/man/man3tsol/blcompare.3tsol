@@ -91,5 +91,4 @@ Extensions Developer\&'s Guide\fR
 .SH NOTES
 .sp
 .LP
-The functionality described on this manual page is available only if the system
-is configured with Trusted Extensions.
+Binary label comparison is available without a label policy service.

@@ -99,8 +99,7 @@ should be used in multithreaded applications.
 .SH NOTES
 .sp
 .LP
-The functionality described on this manual page is available only if the system
-is configured with Trusted Extensions.
+Policy-dependent color conversion is unsupported and fails.
 .sp
 .LP
 If \fIlabel\fR includes a specified word or words, the character-coded color

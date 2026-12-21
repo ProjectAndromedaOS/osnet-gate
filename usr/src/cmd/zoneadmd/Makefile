@@ -44,7 +44,7 @@ POFILES= $(OBJS:%.o=%.po)
 CFLAGS += $(CCVERBOSE)
 
 LDLIBS += -lsocket -lzonecfg -lnsl -ldevinfo -ldevice -lnvpair \
-	-lgen -lbsm -lcontract -lzfs -luuid -lbrand -ldladm -ltsnet -ltsol \
+	-lgen -lbsm -lcontract -lzfs -luuid -lbrand -ldladm \
 	-linetutil -lscf -lsysevent
 XGETFLAGS += -a -x zoneadmd.xcl
 

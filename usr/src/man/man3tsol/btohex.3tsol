@@ -143,11 +143,9 @@ multithreaded applications.
 .BR libtsol (3LIB),
 .BR label_to_str (3TSOL),
 .BR attributes (7),
-.BR labels (7),
-.BR atohexlabel (8),
-.BR hextoalabel (8)
+.BR labels (7)
 .SH NOTES
 .sp
 .LP
-The functionality described on this manual page is available only if the system
-is configured with Trusted Extensions.
+Binary and internal hexadecimal conversions remain available without a
+label policy service.

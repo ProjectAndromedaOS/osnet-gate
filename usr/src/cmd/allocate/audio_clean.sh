@@ -44,49 +44,20 @@
 #
 # $6:	zonepath - root path of zonename
 #
-# Unless the clean script is being called for boot-time
-# initialization, it may communicate with the user via stdin and
-# stdout.  To communicate with the user via CDE dialogs, create a
-# script or link with the same name, but with ".windowing" appended.
-# For example, if the clean script specified in device_allocate is
-# /etc/security/xyz_clean, that script must use stdin/stdout.  If a
-# script named /etc/security/xyz_clean.windowing exists, it must use
-# dialogs.  To present dialogs to the user, the dtksh script
-# /etc/security/lib/wdwmsg may be used.
-#
-# This particular script, audio_clean, will work using stdin/stdout, or
-# using dialogs.  A symbolic link audio_clean.windowing points to
-# audio_clean.
-
+# Cleanup messages are written to standard output.
 
 trap "" INT TERM QUIT TSTP ABRT
 
 USAGE="usage: $0 [-s|-f|-i|-I] devicename [-A|-D][username][zonename][zonepath]"
 PATH="/usr/bin:/usr/sbin"
-WDWMSG="/etc/security/lib/wdwmsg"
 MODE="allocate"
-
-if [ `basename $0` != `basename $0 .windowing` ]; then
-  WINDOWING="yes"
-else
-  WINDOWING="no"
-fi
 
 #
 # 		*** Shell Function Declarations ***
 #
 
 msg() {
-  	if [ "$WINDOWING" = "yes" ]; then
-	  if [ $MODE = "allocate" ]; then
-	    TITLE="Audio Device Allocation"
-	    else
-	    TITLE="Audio Device Dellocation"
-	  fi
-	  $WDWMSG "$*" "$TITLE" OK 
-	else  
-	  echo "$*"
-	fi
+	echo "$*"
 }
 
 fail_msg() {

@@ -105,7 +105,6 @@ addbadsec/addbadsec
 
 ahciem/ahciem
 
-allocate/add_allocatable
 allocate/allocate
 allocate/allscripts.sh
 allocate/audio
@@ -1199,7 +1198,6 @@ lp/model/drain.output
 lp/model/lp.cat
 lp/model/lp.set
 lp/model/lp.tell
-lp/model/lp.tsol_separator
 lp/model/netpr/netpr
 
 ls/amd64/ls
@@ -2203,22 +2201,6 @@ true/true
 
 truss/truss
 
-tsol/atohexlabel/atohexlabel
-tsol/getlabel/getlabel
-tsol/getzonepath/getzonepath
-tsol/hextoalabel/hextoalabel
-tsol/lslabels/lslabels
-tsol/misc/relabel
-tsol/misc/txzonemgr
-tsol/plabel/plabel
-tsol/setlabel/setlabel
-tsol/tnchkdb/tnchkdb
-tsol/tnctl/tnctl
-tsol/tnd/tnd
-tsol/tninfo/tninfo
-tsol/updatehome/updatehome
-tsol/zones/zoneshare
-tsol/zones/zoneunshare
 
 tty/tty
 

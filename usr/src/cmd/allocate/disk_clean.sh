@@ -48,86 +48,36 @@
 # insert correctly labeled media at allocation time, and ensure that the
 # media is ejected at deallocation time.
 #
-# Unless the clean script is being called for boot-time
-# initialization, it may communicate with the user via stdin and
-# stdout.  To communicate with the user via CDE dialogs, create a
-# script or link with the same name, but with ".windowing" appended.
-# For example, if the clean script specified in device_allocate is
-# /etc/security/xyz_clean, that script must use stdin/stdout.  If a
-# script named /etc/security/xyz_clean.windowing exists, it must use
-# dialogs.  To present dialogs to the user, the dtksh script
-# /etc/security/lib/wdwmsg may be used.
-#
-# This particular script, disk_clean, will work using stdin/stdout, or
-# using dialogs.  A symbolic link disk_clean.windowing points to
-# disk_clean.
-#
- 
+# Cleanup messages and prompts use standard input and output.
+
 # ####################################################
 # ################  Local Functions  #################
 # ####################################################
  
 #
-# Set up for windowing and non-windowing messages
-#
-msg_init()
-{
-    if [ `basename $0` != `basename $0 .windowing` ]; then
-	WINDOWING="yes"
-	case $VOLUME_MEDIATYPE in
-	  cdrom)   TITLE="CD-ROM";;
-	  rmdisk)  TITLE="Removable Disk";;
-	  floppy)  TITLE="Floppy";;
-	  *)       TITLE="Disk";;
-	esac
-	
-	if [ "$MODE" = "allocate" ]; then
-	    TITLE="$TITLE Allocation"
-	else
-	    TITLE="$TITLE Deallocation"
-	fi
-    else
-	WINDOWING="no"
-    fi
-}
-
-#
-# Display a message for the user.  For windowing, user must press OK button 
-# to continue. For non-windowing, no response is required.
+# Display a message for the user.
 #
 msg() {
-    if [ "$WINDOWING" = "yes" ]; then
-	$WDWMSG "$*" "$TITLE" OK
-    elif [ "$silent" != "y" ]; then
+    if [ "$silent" != "y" ]; then
 	echo "$*" > /dev/${MSGDEV}
     fi
 }
 
 ok_msg() {
-	if [ "$WINDOWING" = "yes" ]; then
-		$WDWMSG "$*" "$TITLE" READY
-	else
-		form=`gettext "Media in %s is ready. Please store safely."`
-		printf "${form}\n" $PROG $DEVICE > /dev/{MSGDEV}
-	fi
+	form=`gettext "Media in %s is ready. Please store safely."`
+	printf "${form}\n" $PROG $DEVICE > /dev/{MSGDEV}
 }
 
 error_msg() {
-	if [ "$WINDOWING" = "yes" ]; then
-		$WDWMSG "$*" "$TITLE" ERROR
-	else
-		form=`gettext "%s: Error cleaning up device %s."`
-		printf "${form}\n" $PROG $DEVICE > /dev/${MSGDEV}
-	fi
+	form=`gettext "%s: Error cleaning up device %s."`
+	printf "${form}\n" $PROG $DEVICE > /dev/${MSGDEV}
 }
 
 #
 # Ask the user an OK/Cancel question.  Return 0 for OK, 1 for Cancel.
 #
 okcancel() {
-    if [ "$WINDOWING" = "yes" ]; then
-	$WDWMSG "$*" "$TITLE" OK Cancel
-    elif [ "$silent" != "y" ]; then
+    if [ "$silent" != "y" ]; then
 	get_reply "$* (y to continue, n to cancel) \c" y n
     fi
 }
@@ -136,9 +86,7 @@ okcancel() {
 # Ask the user an Yes/No question.  Return 0 for Yes, 1 for No
 #
 yesno() {
-    if [ "$WINDOWING" = "yes" ]; then
-	$WDWMSG "$*" "$TITLE" Yes No
-    elif [ "$silent" != "y" ]; then
+    if [ "$silent" != "y" ]; then
 	get_reply "$* (y/n) \c" y n
     fi
 }
@@ -431,7 +379,6 @@ trap "" INT TERM QUIT TSTP ABRT
 PATH="/usr/bin:/usr/sbin"
 MODE="allocate"
 SILENT=n
-WDWMSG="/etc/security/lib/wdwmsg"
 VOLUME_ZONE_PATH="/"
 USAGE="Usage: disk_clean [-s|-f|-i|-I] devicename -[A|D] [username] [zonename] [zonepath]"
 EXIT_STATUS=0
@@ -544,7 +491,6 @@ export VOLUME_PATH VOLUME_SYMDEV VOLUME_USER VOLUME_ZONE_NAME VOLUME_ZONE_PATH
 
 USERDIR=${VOLUME_USER}-${DEVICE}	# e.g., "joeusr-cdrom0"
 
-msg_init
 
 if [ "$MODE" = "allocate" ]; then
 	MSGDEV=tty

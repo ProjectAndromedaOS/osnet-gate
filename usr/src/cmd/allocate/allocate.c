@@ -54,8 +54,6 @@ extern void audit_allocate_argv(int, int, char *[]);
 extern int audit_allocate_record(int);
 
 int system_labeled = 0;
-static int windowing = 0;
-static int wdwmsg(char *name, char *msg);
 
 static void
 usage(int func)
@@ -63,15 +61,15 @@ usage(int func)
 	if (system_labeled) {
 		char *use[6];
 
-		use[0] = gettext("allocate [-s] [-w] [-U uname] [-z zonename] "
+		use[0] = gettext("allocate [-s] [-U uname] [-z zonename] "
 		    "[-F] device|-g dev-type");
-		use[1] = gettext("deallocate [-s] [-w] [-z zonename] "
+		use[1] = gettext("deallocate [-s] [-z zonename] "
 		    "[-F] device|-c dev-class|-g dev-type");
-		use[2] = gettext("deallocate [-s] [-w] [-z zonename] -I");
+		use[2] = gettext("deallocate [-s] [-z zonename] -I");
 		use[3] = gettext("list_devices [-s] [-U uid] [-z zonename] "
-		    "[-a [-w]] -l|-n|-u [device]");
+		    "[-a] -l|-n|-u [device]");
 		use[4] = gettext("list_devices [-s] [-U uid] [-z zonename] "
-		    "[-a [-w]] [-l|-n|-u] -c dev-class");
+		    "[-a] [-l|-n|-u] -c dev-class");
 		use[5] = gettext("list_devices [-s] -d [dev-type]");
 
 		switch (func) {
@@ -128,7 +126,6 @@ void
 print_error(int error, char *name)
 {
 	char	*msg;
-	char	msgbuf[200];
 
 	switch (error) {
 	case ALLOCUERR:
@@ -218,13 +215,8 @@ print_error(int error, char *name)
 		break;
 	}
 
-	if (windowing) {
-		(void) snprintf(msgbuf, sizeof (msgbuf), "%s: %s\n", name, msg);
-		(void) wdwmsg(name, msgbuf);
-	} else {
-		(void) fprintf(stderr, "%s: %s\n", name, msg);
-		(void) fflush(stderr);
-	}
+	(void) fprintf(stderr, "%s: %s\n", name, msg);
+	(void) fflush(stderr);
 }
 
 char *newenv[] = {"PATH=/usr/bin:/usr/sbin",
@@ -260,23 +252,11 @@ main(int argc, char *argv[], char *envp[])
 	char		pw_buf[NSS_BUFLEN_PASSWD];
 	struct passwd	pw_ent;
 	int 		env_num = 1;	/* PATH= is 0 entry */
-#ifdef DEBUG
-	struct stat	statbuf;
-#endif
 
 	(void) setlocale(LC_ALL, "");
 	(void) textdomain(TEXT_DOMAIN);
 
 	system_labeled = is_system_labeled();
-
-	/* test hook: see also mkdevalloc.c and devfsadm.c */
-	if (!system_labeled) {
-		system_labeled = is_system_labeled_debug(&statbuf);
-		if (system_labeled) {
-			fprintf(stderr, "/ALLOCATE_FORCE_LABEL is set,\n"
-			    "forcing system label on for testing...\n");
-		}
-	}
 
 	/*
 	 * get all enviroment variables
@@ -341,7 +321,7 @@ main(int argc, char *argv[], char *envp[])
 	}
 
 	if (func == 0) {	/* allocate */
-		while ((c = getopt(argc, argv, "g:swz:FU:")) != -1) {
+		while ((c = getopt(argc, argv, "g:sz:FU:")) != -1) {
 			switch (c) {
 			case 'g':
 				optflg |= TYPE;
@@ -349,14 +329,6 @@ main(int argc, char *argv[], char *envp[])
 				break;
 			case 's':
 				optflg |= SILENT;
-				break;
-			case 'w':
-				if (system_labeled) {
-					optflg |= WINDOWING;
-					windowing = 1;
-				} else {
-					usage(func);
-				}
 				break;
 			case 'z':
 				if (system_labeled) {
@@ -392,7 +364,7 @@ main(int argc, char *argv[], char *envp[])
 	}
 
 	else if (func == 1) {	/* deallocate */
-		while ((c = getopt(argc, argv, "c:g:swz:FI")) != -1) {
+		while ((c = getopt(argc, argv, "c:g:sz:FI")) != -1) {
 			switch (c) {
 			case 'c':
 				if (optflg & (TYPE | FORCE_ALL))
@@ -412,14 +384,6 @@ main(int argc, char *argv[], char *envp[])
 				break;
 			case 's':
 				optflg |= SILENT;
-				break;
-			case 'w':
-				if (system_labeled) {
-					optflg |= WINDOWING;
-					windowing = 1;
-				} else {
-					usage(func);
-				}
 				break;
 			case 'z':
 				if (system_labeled) {
@@ -460,7 +424,7 @@ main(int argc, char *argv[], char *envp[])
 	}
 
 	else if (func == 2) {	/* list_devices */
-		while ((c = getopt(argc, argv, "ac:dlnsuwz:U:")) != -1) {
+		while ((c = getopt(argc, argv, "ac:dlnsuz:U:")) != -1) {
 			switch (c) {
 			case 'a':
 				if (system_labeled) {
@@ -488,7 +452,7 @@ main(int argc, char *argv[], char *envp[])
 					 */
 					if (optflg & (LISTATTRS | CLASS |
 					    LISTALL | LISTFREE | LISTALLOC |
-					    WINDOWING | ZONENAME | USERID))
+					    ZONENAME | USERID))
 						usage(func);
 					optflg |= LISTDEFS;
 				} else {
@@ -512,15 +476,6 @@ main(int argc, char *argv[], char *envp[])
 				if (optflg & (LISTALL | LISTFREE | LISTDEFS))
 					usage(func);
 				optflg |= LISTALLOC;
-				break;
-			case 'w':
-				if (system_labeled) {
-					if (optflg & LISTDEFS)
-						usage(func);
-					optflg |= WINDOWING;
-				} else {
-					usage(func);
-				}
 				break;
 			case 'z':
 				if (system_labeled) {
@@ -546,7 +501,7 @@ main(int argc, char *argv[], char *envp[])
 
 		if (system_labeled) {
 			if (!(optflg & (LISTALL | LISTFREE | LISTALLOC |
-			    LISTDEFS | WINDOWING))) {
+			    LISTDEFS))) {
 				if (!(optflg & CLASS))
 					usage(func);
 			}
@@ -619,42 +574,4 @@ main(int argc, char *argv[], char *envp[])
 	}
 
 	return (0);
-}
-
-/*
- * Display error message via /etc/security/lib/wdwmsg script
- */
-static int
-wdwmsg(char *name, char *msg)
-{
-	pid_t child_pid;
-	pid_t wait_pid;
-	int child_status;
-
-	/* Fork a child */
-	switch (child_pid = fork()) {
-	case -1:	/* FAILURE */
-		return (-1);
-		break;
-
-	case 0:		/* CHILD */
-		(void) execl("/etc/security/lib/wdwmsg", "wdwmsg", msg,
-		    name, "OK", NULL);
-		/* If exec failed, send message to stderr */
-		(void) fprintf(stderr, "%s", msg);
-		return (-1);
-
-	default:	/* PARENT */
-		/* Wait for child to exit */
-		wait_pid = waitpid(child_pid, &child_status, 0);
-		if ((wait_pid < 0) && (errno == ECHILD))
-			return (0);
-		if ((wait_pid < 0) || (wait_pid != child_pid))
-			return (-1);
-		if (WIFEXITED(child_status))
-			return (WEXITSTATUS(child_status));
-		if (WIFSIGNALED(child_status))
-			return (WTERMSIG(child_status));
-		return (0);
-	}
 }

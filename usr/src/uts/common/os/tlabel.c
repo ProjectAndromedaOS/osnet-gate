@@ -67,9 +67,11 @@ label_init(void)
 	bslabel_t label;
 
 	/*
-	 * sys_labeling will default to "off" unless it is overridden
-	 * in /etc/system.
+	 * A labeled boot requires policy infrastructure that is no longer
+	 * delivered.  Reject that configuration before initializing labels.
 	 */
+	if (sys_labeling != 0)
+		halt("Trusted Extensions labeling is unsupported");
 
 	tslabel_cache = kmem_cache_create("tslabel_cache", sizeof (ts_label_t),
 	    0, NULL, NULL, NULL, NULL, NULL, 0);

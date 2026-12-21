@@ -221,3 +221,11 @@
 ./usr/lib/fwflash/verify/ses-SUN.so
 ./usr/lib/fwflash/verify/sgen-LSILOGIC.so
 ./usr/lib/fwflash/verify/sgen-SUN.so
+./etc/security/tsol/label_encodings
+./etc/security/tsol/label_encodings.example
+./etc/security/tsol/label_encodings.gfi.multi
+./etc/security/tsol/label_encodings.gfi.single
+./etc/security/tsol/label_encodings.multi
+./etc/security/tsol/label_encodings.single
+./usr/lib/labeld
+./usr/sbin/chk_encodings
