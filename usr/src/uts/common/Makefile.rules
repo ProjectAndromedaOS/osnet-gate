@@ -581,10 +581,6 @@ $(OBJS_DIR)/%.o:		$(UTSBASE)/common/io/sbp2/%.c
 	$(COMPILE.c) -o $@ $<
 	$(CTFCONVERT_O)
 
-$(OBJS_DIR)/%.o:		$(UTSBASE)/common/io/aac/%.c
-	$(COMPILE.c) -o $@ $<
-	$(CTFCONVERT_O)
-
 $(OBJS_DIR)/%.o:		$(UTSBASE)/common/io/afe/%.c
 	$(COMPILE.c) -o $@ $<
 	$(CTFCONVERT_O)

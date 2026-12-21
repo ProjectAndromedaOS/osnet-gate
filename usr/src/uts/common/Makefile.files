@@ -2148,11 +2148,6 @@ KICONV_SC_OBJS += kiconv_cck_common.o kiconv_sc.o
 KICONV_TC_OBJS += kiconv_cck_common.o kiconv_tc.o
 
 #
-#	AAC module
-#
-AAC_OBJS = aac.o aac_ioctl.o
-
-#
 #	sdcard modules
 #
 SDA_OBJS =	sda_cmd.o sda_host.o sda_init.o sda_mem.o sda_mod.o sda_slot.o

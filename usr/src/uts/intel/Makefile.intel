@@ -179,7 +179,6 @@ CC_KMODS	+= cc_newreno cc_cubic cc_sunreno
 #	DRV_KMODS_32 are built only 32-bit
 #	DRV_KMODS_64 are built only 64-bit
 #
-DRV_KMODS	+= aac
 DRV_KMODS	+= aggr
 DRV_KMODS	+= ahci
 DRV_KMODS	+= srn

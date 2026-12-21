@@ -24,8 +24,7 @@ include		$(SRC)/Makefile.master
 
 MANSECT=	4d
 
-_MANFILES=	aac.4d		\
-		afe.4d		\
+_MANFILES=	afe.4d		\
 		at24c.4d	\
 		audio.4d	\
 		audio1575.4d	\
