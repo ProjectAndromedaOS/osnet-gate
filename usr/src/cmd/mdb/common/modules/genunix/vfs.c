@@ -887,13 +887,6 @@ sctp_sock_print(struct sonode *socknode)
 	return (0);
 }
 
-/* ARGSUSED */
-static int
-sdp_sock_print(struct sonode *socknode)
-{
-	return (0);
-}
-
 struct sock_print {
 	int	family;
 	int	type;
@@ -915,8 +908,6 @@ struct sock_print {
 	{ 2,	6,	132,	sctp_sock_print },	/* /dev/sctp	*/
 	{ 26,	6,	132,	sctp_sock_print },	/* /dev/sctp6	*/
 	{ 24,	4,	0,	tcpip_sock_print },	/* /dev/rts	*/
-	{ 2,	2,	257,	sdp_sock_print },	/* /dev/sdp	*/
-	{ 26,	2,	257,	sdp_sock_print },	/* /dev/sdp	*/
 };
 
 #define	NUM_SOCK_PRINTS                                         \

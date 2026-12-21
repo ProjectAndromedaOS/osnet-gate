@@ -95,9 +95,8 @@ attachment points and have no physical ap_id. The logical ap_id of an IOC
 contains its GUID, \fBib::\fR\fIIOC-GUID\fR. An example of an IOC ap_id is
 \fBib::80020123456789a\fR. The logical ap_id of a Pseudo device, see ib(5) for
 details, is of the format \fBib::\fR\fIdriver_name\fR\fB,\fR\fIunit-address\fR.
-An example of a pseudo ap_id would be \fBib::sdp,0\fR where "\fBsdp\fR" is the
-driver name and "\fB0\fR" is its \fIunit-address\fR property. The logical ap_id
-of Port, VPPA and HCA_SVC device contains  its Partition Key (\fIP_Key\fR),
+The logical ap_id of Port, VPPA and HCA_SVC device contains its
+Partition Key (\fIP_Key\fR),
 \fIPort GUID\fR / \fINode GUID\fR and a communication service-name. The format
 of ap_id is as below:
 .sp
@@ -163,7 +162,6 @@ ib::802abc9876543        IB-IOC     connected    unconfigured  unknown
 ib::80245678,ffff,ipib   IB-VPPA    connected    configured    ok
 ib::12245678,0,nfs       IB-PORT    connected    configured    ok
 ib::21346543,0,hnfs      IB-HCA_SVC connected    configured    ok
-ib::sdp,0                IB-PSEUDO  connected    configured    ok
 .fi
 .in -2
 .sp
@@ -562,7 +560,6 @@ ib::80020123456789a          IB-IOC      connected    unconfigured ok
 ib::80245678,ffff,ipib       IB-VPPA     connected    configured   ok
 ib::21346543,0,hnfs          IB-HCA_SVC  connected    configured   ok
 ib::12245678,0,nfs           IB-PORT     connected    configured   ok
-ib::sdp,0                    IB-PSEUDO   connected    configured   ok
 .fi
 .in -2
 .sp
@@ -600,23 +597,6 @@ ib::80020123456789a     connected    configured   ok         VID: 0xeaea
 DEVID: 0xeaea VER: 0x5 SUBSYS_VID: 0x0 SUBSYS_ID: 0x0 CLASS: 0xffff
 SUBCLASS: 0xff PROTO: 0xff PROTOVER: 0x1 ID_STRING: Sample Host Adapter
 unavailable IB-IOC   n     /devices/ib:fabric::80020123456789a
-.fi
-.in -2
-.sp
-
-.sp
-.LP
-A verbose listing of a Pseudo device shows:
-
-.sp
-.in +2
-.nf
-example# cfgadm -alv ib::sdp,0
-Ap_Id                 Receptacle  Occupant   Condition Information
-When       Type   Busy  Phys_Id
-ib::sdp,0         connected   configured   ok       Driver = "sd
-p" Unit-address = "0"
-unavailable  IB-PSEUDO   n  /devices/ib:fabric::sdp,0
 .fi
 .in -2
 .sp

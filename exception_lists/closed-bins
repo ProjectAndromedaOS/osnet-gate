@@ -201,3 +201,6 @@
 ./kernel/drv/amd64/lsimega
 ./kernel/drv/lsimega.conf
 ./kernel/drv/amd64/marvell88sx
+./kernel/drv/amd64/sdpib
+./kernel/drv/sdpib.conf
+./kernel/strmod/amd64/sdpib

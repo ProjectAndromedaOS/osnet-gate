@@ -289,14 +289,12 @@ NO_COMMENT	^usr/lib/raidcfg/mpt\.so\.1
 NO_COMMENT	^usr/sbin/chk_encodings
 NO_COMMENT	^usr/xpg4/bin/more
 NO_COMMENT	^kernel/drv/amd64/mpt
-NO_COMMENT	^kernel/drv/amd64/sdpib
 NO_COMMENT	^kernel/drv/amd64/usbser_edge
 NO_COMMENT	^kernel/kmdb/amd64/mpt
 NO_COMMENT	^kernel/kmdb/amd64/nfs
 NO_COMMENT	^kernel/misc/scsi_vhci/amd64/scsi_vhci_f_asym_emc
 NO_COMMENT	^kernel/misc/scsi_vhci/amd64/scsi_vhci_f_asym_lsi
 NO_COMMENT	^kernel/misc/scsi_vhci/amd64/scsi_vhci_f_sym_emc
-NO_COMMENT	^kernel/strmod/amd64/sdpib
 NO_COMMENT	^platform/i86pc/kernel/cpu/amd64/cpu_ms\.GenuineIntel\.6\.46
 NO_COMMENT	^platform/i86pc/kernel/cpu/amd64/cpu_ms\.GenuineIntel\.6\.47
 
@@ -313,13 +311,11 @@ NO_COMMENT	^usr/lib/libstanddisasm\.so
 
 # closed binaries predate -ztype=kmod
 NOT_KMOD	^kernel/drv/amd64/mpt
-NOT_KMOD	^kernel/drv/amd64/sdpib
 NOT_KMOD	^kernel/drv/amd64/usbser_edge
 NOT_KMOD	^kernel/kmdb/amd64/mpt
 NOT_KMOD	^kernel/kmdb/amd64/nfs
 NOT_KMOD	^kernel/misc/scsi_vhci/amd64/scsi_vhci_f_asym_emc
 NOT_KMOD	^kernel/misc/scsi_vhci/amd64/scsi_vhci_f_asym_lsi
 NOT_KMOD	^kernel/misc/scsi_vhci/amd64/scsi_vhci_f_sym_emc
-NOT_KMOD	^kernel/strmod/amd64/sdpib
 NOT_KMOD	^platform/i86pc/kernel/cpu/amd64/cpu_ms\.GenuineIntel\.6\.46
 NOT_KMOD	^platform/i86pc/kernel/cpu/amd64/cpu_ms\.GenuineIntel\.6\.47

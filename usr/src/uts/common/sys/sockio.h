@@ -301,7 +301,7 @@ extern "C" {
  * 182 can be reused (was consolidation-private SIOCSIPMPFAILBACK).
  */
 
-#define	SIOCSENABLESDP	_IOWR('i', 183, int)    /*  Enable SDP */
+/* Command number 183 is reserved. */
 
 #define	SIOCSQPTR	_IOWR('i', 184, int)    /* set q_ptr of stream */
 

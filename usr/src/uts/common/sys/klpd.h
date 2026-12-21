@@ -49,7 +49,7 @@ extern "C" {
 #define	KLPDARG_TCPPORT		4		/* int, tcp port number */
 #define	KLPDARG_UDPPORT		5		/* int, udp port number */
 #define	KLPDARG_SCTPPORT	6		/* int, sctp port number */
-#define	KLPDARG_SDPPORT		7		/* int, sdp port number */
+/* Argument type 7 is reserved. */
 
 #ifdef _KERNEL
 

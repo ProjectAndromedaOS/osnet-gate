@@ -28,7 +28,6 @@ SOCK2PATHFILES= \
     driver%2Fnetwork%2Fbpf \
     driver%2Fnetwork%2Frds \
     driver%2Fnetwork%2Frdsv3 \
-    driver%2Fnetwork%2Fsdp \
     system%2Fkernel
 
 include ../../../Makefile.cmd

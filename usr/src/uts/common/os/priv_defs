@@ -206,7 +206,7 @@ privilege PRIV_IPC_OWNER
 
 basic privilege PRIV_NET_ACCESS
 
-	Allows a process to open a TCP, UDP, SDP or SCTP network endpoint.
+	Allows a process to open a TCP, UDP or SCTP network endpoint.
 
 privilege PRIV_NET_BINDMLP
 

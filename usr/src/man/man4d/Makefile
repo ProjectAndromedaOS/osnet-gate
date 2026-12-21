@@ -126,7 +126,6 @@ _MANFILES=	aac.4d		\
 		scsa1394.4d	\
 		scsa2usb.4d	\
 		sd.4d		\
-		sdp.4d		\
 		sdt.4d		\
 		ses.4d		\
 		sfe.4d		\

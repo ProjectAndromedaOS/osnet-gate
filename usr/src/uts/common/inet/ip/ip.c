@@ -1104,8 +1104,7 @@ ip_ioctl_cmd_t ip_ndx_ioctl_table[] = {
 	/* 181 */ { SIOCSIPMSFILTER, sizeof (struct ip_msfilter), 0,
 			MSFILT_CMD, ip_sioctl_msfilter, NULL },
 	/* 182 */ { IPI_DONTCARE, 0, 0, 0, NULL, NULL },
-	/* SIOCSENABLESDP is handled by SDP */
-	/* 183 */ { IPI_DONTCARE /* SIOCSENABLESDP */, 0, 0, 0, NULL, NULL },
+	/* 183 */ { IPI_DONTCARE, 0, 0, 0, NULL, NULL },
 	/* 184 */ { IPI_DONTCARE /* SIOCSQPTR */, 0, 0, 0, NULL, NULL },
 	/* 185 */ { SIOCGIFHWADDR, sizeof (struct ifreq), IPI_GET_CMD,
 			IF_CMD, ip_sioctl_get_ifhwaddr, NULL },

@@ -375,7 +375,6 @@ COMMON_SUBDIRS=		\
 	script		\
 	scsi		\
 	sdiff		\
-	sdpadm		\
 	sed		\
 	sendmail	\
 	setfacl		\
@@ -697,7 +696,6 @@ MSGSUBDIRS=		\
 	script		\
 	scsi		\
 	sdiff		\
-	sdpadm		\
 	sgs		\
 	sh		\
 	smbsrv		\

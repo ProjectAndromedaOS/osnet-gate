@@ -207,9 +207,6 @@ klpd_getport(void *context, int *proto)
 	case KLPDARG_SCTPPORT:
 		*proto = IPPROTO_SCTP;
 		break;
-	case KLPDARG_SDPPORT:
-		*proto = PROTO_SDP;
-		break;
 	default:
 		errno = EINVAL;
 		return (-1);

@@ -623,8 +623,6 @@ TCP_OBJS +=	tcpddi.o
 
 TCP6_OBJS +=	tcp6ddi.o
 
-SDP_SOCK_MOD_OBJS += sockmod_sdp.o socksdp.o socksdpsubr.o
-
 SCTP_SOCK_MOD_OBJS += sockmod_sctp.o socksctp.o socksctpsubr.o
 
 PFP_SOCK_MOD_OBJS += sockmod_pfp.o
@@ -1839,8 +1837,6 @@ EOIB_OBJS +=	eib_adm.o eib_chan.o eib_cmn.o eib_ctl.o eib_data.o \
 		eib_rsrc.o eib_svc.o eib_vnic.o
 
 DLPISTUB_OBJS += dlpistub.o
-
-SDP_OBJS +=	sdpddi.o
 
 TRILL_OBJS +=   trill.o
 

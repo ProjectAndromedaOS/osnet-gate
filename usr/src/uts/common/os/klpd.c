@@ -255,15 +255,12 @@ klpd_marshall(klpd_reg_t *p, const priv_set_t *rq, va_list ap)
 					break;
 		case IPPROTO_SCTP:	type = KLPDARG_SCTPPORT;
 					break;
-		case PROTO_SDP:		type = KLPDARG_SDPPORT;
-					break;
 		}
 		/* FALLTHROUGH */
 	case KLPDARG_INT:
 	case KLPDARG_TCPPORT:
 	case KLPDARG_UDPPORT:
 	case KLPDARG_SCTPPORT:
-	case KLPDARG_SDPPORT:
 		len += sizeof (*kap);
 		khp = kmem_zalloc(len, KM_SLEEP);
 		khp->klh_argoff = sizeof (klpd_head_t) + sizeof (priv_set_t);

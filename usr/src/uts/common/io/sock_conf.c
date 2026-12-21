@@ -97,8 +97,7 @@ smod_register(const smod_reg_t *reg)
 	smodp = smod_create(reg->smod_name);
 	smodp->smod_version = reg->smod_version;
 	if (strcmp(smodp->smod_name, SOTPI_SMOD_NAME) == 0 ||
-	    strcmp(smodp->smod_name, "socksctp") == 0 ||
-	    strcmp(smodp->smod_name, "socksdp") == 0) {
+	    strcmp(smodp->smod_name, "socksctp") == 0) {
 		ASSERT(smodp->smod_proto_create_func == NULL);
 		ASSERT(reg->__smod_priv != NULL);
 		smodp->smod_sock_create_func =
