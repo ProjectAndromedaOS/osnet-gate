@@ -286,8 +286,6 @@ NO_COMMENT	^usr/lib/mdb/kvm/amd64/nfs\.so
 NO_COMMENT	^usr/sbin/chk_encodings
 NO_COMMENT	^usr/xpg4/bin/more
 NO_COMMENT	^kernel/kmdb/amd64/nfs
-NO_COMMENT	^platform/i86pc/kernel/cpu/amd64/cpu_ms\.GenuineIntel\.6\.46
-NO_COMMENT	^platform/i86pc/kernel/cpu/amd64/cpu_ms\.GenuineIntel\.6\.47
 
 # ath contains a binary HAL component which contains an incorrect .comment
 # section and has a license which forbids modification.
@@ -302,5 +300,3 @@ NO_COMMENT	^usr/lib/libstanddisasm\.so
 
 # closed binaries predate -ztype=kmod
 NOT_KMOD	^kernel/kmdb/amd64/nfs
-NOT_KMOD	^platform/i86pc/kernel/cpu/amd64/cpu_ms\.GenuineIntel\.6\.46
-NOT_KMOD	^platform/i86pc/kernel/cpu/amd64/cpu_ms\.GenuineIntel\.6\.47

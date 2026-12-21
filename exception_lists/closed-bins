@@ -215,3 +215,5 @@
 ./kernel/misc/scsi_vhci/amd64/scsi_vhci_f_asym_emc
 ./kernel/misc/scsi_vhci/amd64/scsi_vhci_f_asym_lsi
 ./kernel/misc/scsi_vhci/amd64/scsi_vhci_f_sym_emc
+./platform/i86pc/kernel/cpu/amd64/cpu_ms.GenuineIntel.6.46
+./platform/i86pc/kernel/cpu/amd64/cpu_ms.GenuineIntel.6.47
