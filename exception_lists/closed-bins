@@ -189,3 +189,5 @@
 ./usr/lib/inet/certlocal
 ./usr/lib/inet/certrldb
 ./kernel/drv/amd64/acpi_toshiba
+./kernel/drv/adpu320.conf
+./kernel/drv/amd64/adpu320

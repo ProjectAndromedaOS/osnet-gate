@@ -288,7 +288,6 @@ NO_COMMENT	^usr/lib/raidcfg/amd64/mpt\.so\.1
 NO_COMMENT	^usr/lib/raidcfg/mpt\.so\.1
 NO_COMMENT	^usr/sbin/chk_encodings
 NO_COMMENT	^usr/xpg4/bin/more
-NO_COMMENT	^kernel/drv/amd64/adpu320
 NO_COMMENT	^kernel/drv/amd64/atiatom
 NO_COMMENT	^kernel/drv/amd64/bcm_sata
 NO_COMMENT	^kernel/drv/amd64/glm
@@ -320,7 +319,6 @@ NO_COMMENT	^usr/lib/amd64/libstanddisasm\.so
 NO_COMMENT	^usr/lib/libstanddisasm\.so
 
 # closed binaries predate -ztype=kmod
-NOT_KMOD	^kernel/drv/amd64/adpu320
 NOT_KMOD	^kernel/drv/amd64/atiatom
 NOT_KMOD	^kernel/drv/amd64/bcm_sata
 NOT_KMOD	^kernel/drv/amd64/glm
