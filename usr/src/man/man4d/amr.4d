@@ -67,7 +67,6 @@ Driver configuration file (contains no user-configurable options).
 .SH SEE ALSO
 .sp
 .LP
-.BR lsimega (4D),
 .BR attributes (7),
 .BR prtconf (8),
 .BR scsi_hba_attach_setup (9F),

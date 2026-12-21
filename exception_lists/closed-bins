@@ -198,3 +198,5 @@
 ./kernel/drv/amd64/intel_nhmex
 ./kernel/drv/intel_nhmex.conf
 ./kernel/drv/amd64/ixgb
+./kernel/drv/amd64/lsimega
+./kernel/drv/lsimega.conf
