@@ -2168,11 +2168,6 @@ HXGE_OBJS =	hxge_main.o hxge_vmac.o hxge_send.o		\
 #
 
 #
-#	LMRC module
-#
-LMRC_OBJS += lmrc_ddi.o lmrc_ioctl.o lmrc_phys.o lmrc_raid.o lmrc_scsa.o lmrc.o
-
-#
 #	HP Smart Array driver module (smrt)
 #
 SMRT_OBJS =	smrt.o \

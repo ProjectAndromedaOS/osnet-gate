@@ -88,7 +88,6 @@ _MANFILES=	afe.4d		\
 		ksensor.4d	\
 		ksyms.4d	\
 		llc1.4d		\
-		lmrc.4d		\
 		lockstat.4d	\
 		lofi.4d		\
 		log.4d		\
