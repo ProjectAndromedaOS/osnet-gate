@@ -292,33 +292,12 @@ smrt_read_phys_ext(smrt_t *smrt, smrt_report_physical_lun_t *smrpl,
 			    bcmp(smpt->smpt_info->sipd_serial,
 			    info->sipd_serial, sizeof (info->sipd_serial)) !=
 			    0 || smpt->smpt_dtype != opdi->srpo_dtype) {
-				dev_err(smrt->smrt_dip, CE_PANIC, "physical "
+				dev_err(smrt->smrt_dip, CE_WARN, "physical "
 				    "target with wwn 0x%" PRIx64 " changed "
-				    "model, serial, or type unexpectedly: "
-				    "smrt_physical_t %p, phys info: %p", wwn,
-				    smpt, info);
-			}
-
-			/*
-			 * When panicking, we don't allow a device's visibility
-			 * to change to being invisible and be able to actually
-			 * panic.  We only worry about devices which are used
-			 * for I/O.  We purposefully ignore SES devices.
-			 */
-			if (ddi_in_panic() &&
-			    (opdi->srpo_dtype == SMRT_DTYPE_SATA ||
-			    opdi->srpo_dtype == SMRT_DTYPE_SAS)) {
-				boolean_t visible;
-
-				visible = smrt_physical_visible(
-				    &smpt->smpt_addr.PhysDev, smpt->smpt_info);
-
-				if (visible != smpt->smpt_visible) {
-					dev_err(smrt->smrt_dip, CE_PANIC,
-					    "physical target with wwn 0x%"
-					    PRIx64 " changed visibility status "
-					    "unexpectedly", wwn);
-				}
+				    "model, serial, or type unexpectedly", wwn);
+				smpt->smpt_visible = B_FALSE;
+				kmem_free(info, sizeof (*info));
+				return (EIO);
 			}
 
 			kmem_free(smpt->smpt_info, sizeof (*smpt->smpt_info));
@@ -519,7 +498,10 @@ smrt_phys_discover(smrt_t *smrt, uint16_t timeout, uint64_t gen)
 		for (smpt = list_head(&smrt->smrt_physicals), next = NULL;
 		    smpt != NULL; smpt = next) {
 			next = list_next(&smrt->smrt_physicals, smpt);
-			if (smpt->smpt_visible || smpt->smpt_gen == gen)
+			if (smpt->smpt_gen == gen)
+				continue;
+			smpt->smpt_visible = B_FALSE;
+			if (!list_is_empty(&smpt->smpt_targets))
 				continue;
 			list_remove(&smrt->smrt_physicals, smpt);
 			smrt_physical_free(smpt);
@@ -560,17 +542,10 @@ void
 smrt_phys_tgtmap_activate(void *arg, char *addr, scsi_tgtmap_tgt_type_t type,
     void **privpp)
 {
-	smrt_t *smrt = arg;
-	smrt_physical_t *smpt;
+	_NOTE(ARGUNUSED(arg, addr))
 
 	VERIFY3S(type, ==, SCSI_TGT_SCSI_DEVICE);
-	mutex_enter(&smrt->smrt_mutex);
-	smpt = smrt_phys_lookup_by_ua(smrt, addr);
-	VERIFY(smpt != NULL);
-	VERIFY(smpt->smpt_supported);
-	VERIFY(smpt->smpt_visible);
 	*privpp = NULL;
-	mutex_exit(&smrt->smrt_mutex);
 }
 
 boolean_t
@@ -590,7 +565,8 @@ smrt_phys_tgtmap_deactivate(void *arg, char *addr, scsi_tgtmap_tgt_type_t type,
 	 * If the device disappeared or became invisible, then it may have
 	 * already been removed.
 	 */
-	if (smpt == NULL || !smpt->smpt_visible) {
+	if (smpt == NULL || smpt->smpt_gen == smrt->smrt_discover_gen ||
+	    !list_is_empty(&smpt->smpt_targets)) {
 		mutex_exit(&smrt->smrt_mutex);
 		return (B_FALSE);
 	}

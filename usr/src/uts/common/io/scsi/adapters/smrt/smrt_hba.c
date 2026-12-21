@@ -96,7 +96,8 @@ smrt_phys_tran_tgt_init(dev_info_t *hba_dip, dev_info_t *tgt_dip,
 	 * (which will encode its WWN and LUN).
 	 */
 	smpt = smrt_phys_lookup_by_ua(smrt, ua);
-	if (smpt == NULL || !smpt->smpt_visible) {
+	if (smpt == NULL || !smpt->smpt_visible ||
+	    smpt->smpt_gen != smrt->smrt_discover_gen) {
 		mutex_exit(&smrt->smrt_mutex);
 		kmem_free(smtg, sizeof (*smtg));
 		return (DDI_FAILURE);
@@ -353,7 +354,13 @@ smrt_tran_start(struct scsi_address *sa, struct scsi_pkt *pkt)
 	 * Discovery may have changed the physical device address or visibility.
 	 * Check both while holding the controller mutex before submitting I/O.
 	 */
-	if (!smtg->smtg_phys->smpt_visible) {
+	if (smrt->smrt_status & (SMRT_CTLR_DISCOVERY_MASK |
+	    SMRT_CTLR_DISCOVERY_REQUIRED)) {
+		mutex_exit(&smrt->smrt_mutex);
+		return (TRAN_BUSY);
+	}
+	if (!smtg->smtg_phys->smpt_visible ||
+	    smtg->smtg_phys->smpt_gen != smrt->smrt_discover_gen) {
 		mutex_exit(&smrt->smrt_mutex);
 		return (TRAN_FATAL_ERROR);
 	}
@@ -581,6 +588,12 @@ smrt_tran_abort(struct scsi_address *sa, struct scsi_pkt *pkt)
 		 * The framework wants us to abort every in flight command
 		 * for the target with this address.
 		 */
+		if ((smrt->smrt_status & (SMRT_CTLR_DISCOVERY_MASK |
+		    SMRT_CTLR_DISCOVERY_REQUIRED)) ||
+		    !smtg->smtg_phys->smpt_visible ||
+		    smtg->smtg_phys->smpt_gen != smrt->smrt_discover_gen)
+			goto fail;
+
 		smrt_write_message_abort_all(abort_smcm, smtg->smtg_addr);
 	}
 

@@ -1673,6 +1673,7 @@ smrt_event_complete(smrt_command_t *smcm)
 		intervene = B_TRUE;
 
 		smrt->smrt_stats.smrts_events_errors++;
+		smrt_discover_request(smrt);
 		dev_err(smrt->smrt_dip, CE_WARN, "!event notification request "
 		    "error: status 0x%x", ei->CommandStatus);
 		goto clean;
