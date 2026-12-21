@@ -409,67 +409,8 @@ struct dk_minfo_ext32 {
 
 #define	DKIOCPARTITION	(DKIOC|9)		/* Get partition info */
 
-/*
- * Ioctls to get/set volume capabilities related to Logical Volume Managers.
- * They include the ability to get/set capabilities and to issue a read to a
- * specific underlying device of a replicated device.
- */
-
-#define	DKIOCGETVOLCAP	(DKIOC | 25)	/* Get volume capabilities */
-#define	DKIOCSETVOLCAP	(DKIOC | 26)	/* Set volume capabilities */
-#define	DKIOCDMR	(DKIOC | 27)	/* Issue a directed read */
-
 #define	DKIOCDUMPINIT	(DKIOC | 28)	/* Dumpify a zvol */
 #define	DKIOCDUMPFINI	(DKIOC | 29)	/* Un-Dumpify a zvol */
-
-typedef uint_t volcapinfo_t;
-
-typedef uint_t volcapset_t;
-
-#define	DKV_ABR_CAP 0x00000001		/* Support Appl.Based Recovery */
-#define	DKV_DMR_CAP 0x00000002		/* Support Directed  Mirror Read */
-
-typedef struct volcap {
-	volcapinfo_t vc_info;	/* Capabilities available */
-	volcapset_t vc_set;	/* Capabilities set */
-} volcap_t;
-
-#define	VOL_SIDENAME 256
-
-typedef struct vol_directed_rd {
-	int		vdr_flags;
-	offset_t	vdr_offset;
-	size_t		vdr_nbytes;
-	size_t		vdr_bytesread;
-	void		*vdr_data;
-	int		vdr_side;
-	char		vdr_side_name[VOL_SIDENAME];
-} vol_directed_rd_t;
-
-#define	DKV_SIDE_INIT		(-1)
-#define	DKV_DMR_NEXT_SIDE	0x00000001
-#define	DKV_DMR_DONE		0x00000002
-#define	DKV_DMR_ERROR		0x00000004
-#define	DKV_DMR_SUCCESS		0x00000008
-#define	DKV_DMR_SHORT		0x00000010
-
-#ifdef _MULTI_DATAMODEL
-#if _LONG_LONG_ALIGNMENT == 8 && _LONG_LONG_ALIGNMENT_32 == 4
-#pragma pack(4)
-#endif
-typedef struct vol_directed_rd32 {
-	int32_t		vdr_flags;
-	offset_t	vdr_offset;	/* 64-bit element on 32-bit alignment */
-	size32_t	vdr_nbytes;
-	size32_t	vdr_bytesread;
-	caddr32_t	vdr_data;
-	int32_t		vdr_side;
-	char		vdr_side_name[VOL_SIDENAME];
-} vol_directed_rd32_t;
-#if _LONG_LONG_ALIGNMENT == 8 && _LONG_LONG_ALIGNMENT_32 == 4
-#pragma pack()
-#endif
-#endif	/* _MULTI_DATAMODEL */
 
 /*
  * The ioctl is used to fetch disk's device type, vendor ID,

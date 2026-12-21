@@ -192,7 +192,6 @@ vd_driver_type_t vds_driver_types[] = {
 	{ "dlmfdrv",	VD_DRIVER_DISK },	/* Hitachi HDLM */
 	{ "emcp",	VD_DRIVER_DISK },	/* EMC Powerpath */
 	{ "lofi",	VD_DRIVER_VOLUME },	/* Solaris */
-	{ "md",		VD_DRIVER_VOLUME },	/* Solaris - SVM */
 	{ "sd",		VD_DRIVER_DISK },	/* Solaris */
 	{ "ssd",	VD_DRIVER_DISK },	/* Solaris */
 	{ "vdc",	VD_DRIVER_DISK },	/* Solaris */

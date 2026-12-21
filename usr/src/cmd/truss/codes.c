@@ -1482,12 +1482,6 @@ const struct ioc dkio_ioc[] = { /* 0x4 << 8 */
 		"extvtoc"}, /* 23 */
 	{ (uint_t)DKIOCSEXTVTOC,	"DKIOCSEXTVTOC",
 		"extvtoc"}, /* 24 */
-	{ (uint_t)DKIOCGETVOLCAP,	"DKIOCGETVOLCAP",
-		"volcap_t"}, /* 25 */
-	{ (uint_t)DKIOCSETVOLCAP,	"DKIOCSETVOLCAP",
-		"volcap_t"}, /* 26 */
-	{ (uint_t)DKIOCDMR,		"DKIOCDMR",
-		"vol_directed_rd"}, /* 27 */
 	{ (uint_t)DKIOCDUMPINIT,	"DKIOCDUMPINIT",
 		NULL}, /* 28 */
 	{ (uint_t)DKIOCDUMPFINI,	"DKIOCDUMPFINI",

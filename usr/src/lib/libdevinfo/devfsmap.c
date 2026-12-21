@@ -66,17 +66,7 @@
 #define	SLASH_DEVICES_SLASH	"/devices/"
 #define	SLASH_FP_AT		"/fp@"
 #define	SLASH_SCSI_VHCI		"/scsi_vhci"
-#define	META_DEV		"/dev/md/dsk/"
 #define	SLASH_DEV_SLASH		"/dev/"
-
-/*
- * Macros to produce a quoted string containing the value of a
- * preprocessor macro. For example, if SIZE is defined to be 256,
- * VAL2STR(SIZE) is "256". This is used to construct format
- * strings for scanf-family functions below.
- */
-#define	QUOTE(x)	#x
-#define	VAL2STR(x)	QUOTE(x)
 
 typedef enum {
 	CLIENT_TYPE_UNKNOWN,
@@ -1048,11 +1038,8 @@ static int
 is_root_controller(char *rootdir, char *path)
 {
 	FILE *fp;
-	char *tmpfile;
-	int rv = -1;
 	struct vfstab vfsent;
 	char buf[MAXPATHLEN];
-	char ctd[MAXNAMELEN + 1];
 
 	logdmsg(("is_root_controller: rootdir = %s, path = %s\n", rootdir,
 	    path));
@@ -1074,48 +1061,7 @@ is_root_controller(char *rootdir, char *path)
 	}
 	(void) fclose(fp);
 
-	/* check if the root is an svm metadisk */
-	if (strncmp(vfsent.vfs_special, META_DEV, sizeof (META_DEV) - 1) != 0) {
-		if (compare_controller(rootdir, vfsent.vfs_special, path) == 0)
-			return (1);
-		else
-			return (0);
-	}
-
-	/* Don't use /var/run as it is not mounted in miniroot */
-	if ((tmpfile = tempnam("/tmp", "diirc")) == NULL) {
-		logdmsg(("is_root_controller: tempnam: failed: %s\n",
-		    strerror(errno)));
-		return (-1);
-	}
-
-	/* get metadisk components using metastat command */
-	(void) snprintf(buf, MAXPATHLEN,
-	    "/usr/sbin/metastat -p %s 2>/dev/null | "
-	    "/usr/bin/grep ' 1 1 ' | "
-	    "/usr/bin/sed -e 's/^.* 1 1 //' | "
-	    "/usr/bin/cut -f1 -d ' ' > %s",
-	    vfsent.vfs_special + sizeof (META_DEV) - 1, tmpfile);
-
-	logdmsg(("is_root_controller: command = %s\n", buf));
-	fp = NULL;
-	if (system(buf) == 0 && (fp = fopen(tmpfile, "r")) != NULL) {
-		while (fscanf(fp, "%" VAL2STR(MAXNAMELEN) "s", ctd) == 1) {
-			(void) snprintf(buf, MAXPATHLEN, "/dev/dsk/%s", ctd);
-			if (compare_controller(rootdir, buf, path) == 0) {
-				rv = 1;
-				goto out;
-			}
-		}
-		rv = 0;
-	}
-
-out:
-	if (fp)
-		(void) fclose(fp);
-	(void) unlink(tmpfile);
-	free(tmpfile);
-	return (rv);
+	return (compare_controller(rootdir, vfsent.vfs_special, path) == 0);
 }
 
 static int

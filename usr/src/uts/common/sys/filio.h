@@ -78,8 +78,6 @@ extern "C" {
 #define	_FIOGDIO	_IO('f', 70)		/* get delayed io */
 #define	_FIOIO		_IO('f', 71)		/* inode open */
 #define	_FIOISLOG	_IO('f', 72)		/* disksuite/ufs protocol */
-#define	_FIOISLOGOK	_IO('f', 73)		/* disksuite/ufs protocol */
-#define	_FIOLOGRESET	_IO('f', 74)		/* disksuite/ufs protocol */
 
 /*
  * Contract-private ioctl()

@@ -299,11 +299,8 @@ reportlogerror(int ret, char *mp, char *special, char *cmd, fiolog_t *flp)
 		}
 		return;
 	case FIOLOG_ETRANS :
-		(void) fprintf(stderr, gettext("Solaris Volume Manager logging"
-		" is already enabled.\n"));
-		(void) fprintf(stderr, gettext("Please see the"
-		" commands metadetach(8)"
-		" or metaclear(8).\n"));
+		(void) fprintf(stderr, gettext("File system logging is"
+		" already enabled.\n"));
 		break;
 	case FIOLOG_EROFS :
 		(void) fprintf(stderr, gettext("File system is mounted read "
