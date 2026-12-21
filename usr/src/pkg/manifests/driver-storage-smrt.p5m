@@ -20,25 +20,11 @@ set name=pkg.summary value="HP SmartArray SAS HBA Driver"
 set name=pkg.description value="HP SmartArray SAS HBA Driver"
 set name=info.classification value=org.opensolaris.category.2008:Drivers/Storage
 set name=variant.arch value=i386
-set name=variant.smrt.aliases value=false value=true
 dir  path=kernel group=sys
 dir  path=kernel/drv group=sys
 dir  path=kernel/drv/$(ARCH64) group=sys
 file path=kernel/drv/$(ARCH64)/smrt group=sys
 file path=kernel/drv/smrt.conf group=sys
-#
-# The cpqary3 driver overlaps with smrt and supports several of the same
-# devices. To ensure that folks can still boot existing systems we have
-# placed all the devices supported by smrt behind a boolean variant which
-# defaults to false. The variant may be changed to true to switch the
-# supported and tested devices over to smrt in a new boot environment.
-# Device paths will change as a result of the driver switch, so if a device
-# is used by the root ZFS pool, the move should be detected during first
-# boot into the new boot environment.
-#
-# When the smrt.aliases variant is set to true, the following aliases are
-# assigned to smrt:
-#
 driver name=smrt class=scsi-self-identifying \
     alias=pci103c,1920 \
     alias=pci103c,1921 \
@@ -76,9 +62,5 @@ driver name=smrt class=scsi-self-identifying \
     alias=pci103c,3353 \
     alias=pci103c,3354 \
     alias=pci103c,3355 \
-    alias=pci103c,3356 variant.smrt.aliases=true
-#
-# When the variant is set to false, no aliases are assigned.
-#
-driver name=smrt class=scsi-self-identifying variant.smrt.aliases=false
+    alias=pci103c,3356
 license lic_CDDL license=lic_CDDL

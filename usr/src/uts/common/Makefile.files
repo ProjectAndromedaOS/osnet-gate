@@ -2178,14 +2178,6 @@ MR_SAS_OBJS = ld_pd_map.o mr_sas.o mr_sas_tbolt.o mr_sas_list.o
 LMRC_OBJS += lmrc_ddi.o lmrc_ioctl.o lmrc_phys.o lmrc_raid.o lmrc_scsa.o lmrc.o
 
 #
-#	CPQARY3 module
-#
-CPQARY3_OBJS =	cpqary3.o cpqary3_noe.o cpqary3_talk2ctlr.o	\
-		cpqary3_isr.o cpqary3_transport.o cpqary3_mem.o	\
-		cpqary3_scsi.o cpqary3_util.o cpqary3_ioctl.o	\
-		cpqary3_bd.o
-
-#
 #	HP Smart Array driver module (smrt)
 #
 SMRT_OBJS =	smrt.o \

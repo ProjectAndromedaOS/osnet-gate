@@ -51,7 +51,7 @@
  * To deal with the ambiguity here while trying to avoid the challenges of the
  * figuring out what IDs were meant to be subsystem IDs and which were primary
  * IDs (a non-obvious task given that some device drivers are almost exclusively
- * identified by standalone subsystem IDs -- see smrt(4D) and cpqary3(4D)), we
+ * identified by standalone subsystem IDs -- see smrt(4D)), we
  * added two additional aliases for PCI (but not PCI Express) that allow drivers
  * to express what we call disambiguated IDs. These take the form:
  *
