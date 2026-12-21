@@ -95,7 +95,6 @@ _MANFILES=	afe.4d		\
 		lm7x.4d		\
 		mem.4d		\
 		mpt_sas.4d	\
-		mr_sas.4d	\
 		msglog.4d	\
 		mt.4d		\
 		mxfe.4d		\

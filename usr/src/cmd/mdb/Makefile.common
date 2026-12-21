@@ -90,7 +90,6 @@ COMMON_MODULES_KVM = \
 	mac \
 	mm \
 	mpt_sas \
-	mr_sas \
 	nfs \
 	nsmb \
 	pmcs \

@@ -2168,11 +2168,6 @@ HXGE_OBJS =	hxge_main.o hxge_vmac.o hxge_send.o		\
 #
 
 #
-#	MR_SAS module
-#
-MR_SAS_OBJS = ld_pd_map.o mr_sas.o mr_sas_tbolt.o mr_sas_list.o
-
-#
 #	LMRC module
 #
 LMRC_OBJS += lmrc_ddi.o lmrc_ioctl.o lmrc_phys.o lmrc_raid.o lmrc_scsa.o lmrc.o

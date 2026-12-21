@@ -56,7 +56,6 @@ file path=kernel/kmdb/$(ARCH64)/mac group=sys mode=0555
 file path=kernel/kmdb/$(ARCH64)/mdb_ds group=sys mode=0555
 file path=kernel/kmdb/$(ARCH64)/mm group=sys mode=0555
 file path=kernel/kmdb/$(ARCH64)/mpt_sas group=sys mode=0555
-file path=kernel/kmdb/$(ARCH64)/mr_sas group=sys mode=0555
 file path=kernel/kmdb/$(ARCH64)/neti group=sys mode=0555
 file path=kernel/kmdb/$(ARCH64)/nfs group=sys mode=0555
 file path=kernel/kmdb/$(ARCH64)/ptm group=sys mode=0555
@@ -125,7 +124,6 @@ file path=usr/lib/mdb/kvm/$(ARCH64)/mac.so group=sys mode=0555
 file path=usr/lib/mdb/kvm/$(ARCH64)/mdb_ks.so group=sys mode=0555
 file path=usr/lib/mdb/kvm/$(ARCH64)/mm.so group=sys mode=0555
 file path=usr/lib/mdb/kvm/$(ARCH64)/mpt_sas.so group=sys mode=0555
-file path=usr/lib/mdb/kvm/$(ARCH64)/mr_sas.so group=sys mode=0555
 file path=usr/lib/mdb/kvm/$(ARCH64)/neti.so group=sys mode=0555
 file path=usr/lib/mdb/kvm/$(ARCH64)/nfs.so group=sys mode=0555
 file path=usr/lib/mdb/kvm/$(ARCH64)/ptm.so group=sys mode=0555
@@ -207,5 +205,3 @@ license lic_CDDL license=lic_CDDL
 license usr/src/common/bzip2/LICENSE license=usr/src/common/bzip2/LICENSE
 license usr/src/contrib/zlib/THIRDPARTYLICENSE \
     license=usr/src/contrib/zlib/THIRDPARTYLICENSE
-license usr/src/uts/common/io/mr_sas/THIRDPARTYLICENSE \
-    license=usr/src/uts/common/io/mr_sas/THIRDPARTYLICENSE
