@@ -19,10 +19,10 @@
  * Discovery, Resets, Periodics, and Events
  * ----------------------------------------
  *
- * Discovery is the act of figuring out what logical and physical volumes exist
+ * Discovery is the act of figuring out what physical devices exist
  * under the controller.  Discovery happens in response to the following events:
  *
- *   o iports for virtual and physical devices being attached
+ *   o the physical iport being attached
  *   o Controller event notifications indicating potential topology changes
  *   o After a reset of the controller, before we can perform I/O again
  *
@@ -256,16 +256,14 @@ void
 smrt_write_message_abort_all(smrt_command_t *smcm, LUNAddr_t *addr)
 {
 	/*
-	 * When aborting all tasks for a particular Logical Volume,
-	 * the command is addressed not to the controller but to
-	 * the Volume itself.
+	 * Address a task-set abort to the physical target.
 	 */
 	smcm->smcm_va_cmd->Header.LUN = *addr;
 
 	smrt_write_message_common(smcm, CISS_MSG_ABORT, 0);
 
 	/*
-	 * Abort all commands for a particular Logical Volume.
+	 * Abort all commands for this physical target.
 	 */
 	smcm->smcm_va_cmd->Request.CDB[1] = CISS_ABORT_TASKSET;
 }
@@ -1719,6 +1717,7 @@ smrt_event_complete(smrt_command_t *smcm)
 		}
 		break;
 	case SMRT_EVENT_CLASS_LOGVOL:
+		/* Array membership changes can affect physical visibility. */
 		rescan = B_TRUE;
 		log = B_TRUE;
 		break;
@@ -1927,22 +1926,10 @@ smrt_discover_panic_check(smrt_t *smrt)
 	ASSERT(MUTEX_HELD(&smrt->smrt_mutex));
 	for (smtg = list_head(&smrt->smrt_targets); smtg != NULL;
 	    smtg = list_next(&smrt->smrt_targets, smtg)) {
-		uint64_t gen;
+		smrt_physical_t *smpt = smtg->smtg_phys;
 
-		if (smtg->smtg_physical) {
-			smrt_physical_t *smpt = smtg->smtg_lun.smtg_phys;
-			/*
-			 * Don't worry about drives that aren't visible.
-			 */
-			if (!smpt->smpt_visible)
-				continue;
-			gen = smpt->smpt_gen;
-		} else {
-			smrt_volume_t *smlv = smtg->smtg_lun.smtg_vol;
-			gen = smlv->smlv_gen;
-		}
-
-		if (gen != smrt->smrt_discover_gen) {
+		if (!smpt->smpt_visible ||
+		    smpt->smpt_gen != smrt->smrt_discover_gen) {
 			dev_err(smrt->smrt_dip, CE_WARN, "target %s "
 			    "disappeared during post-panic discovery",
 			    scsi_device_unit_address(smtg->smtg_scsi_dev));
@@ -1954,10 +1941,10 @@ smrt_discover_panic_check(smrt_t *smrt)
 static void
 smrt_discover(void *arg)
 {
-	int log = 0, phys = 0;
+	int phys = 0;
 	smrt_t *smrt = arg;
 	uint64_t gen;
-	boolean_t runphys, runvirt;
+	boolean_t runphys;
 
 	mutex_enter(&smrt->smrt_mutex);
 	smrt->smrt_status |= SMRT_CTLR_DISCOVERY_RUNNING;
@@ -1966,21 +1953,18 @@ smrt_discover(void *arg)
 	smrt->smrt_discover_gen++;
 	gen = smrt->smrt_discover_gen;
 	runphys = smrt->smrt_phys_tgtmap != NULL;
-	runvirt = smrt->smrt_virt_tgtmap != NULL;
 	mutex_exit(&smrt->smrt_mutex);
 	if (runphys)
 		phys = smrt_phys_discover(smrt, SMRT_DISCOVER_TIMEOUT, gen);
-	if (runvirt)
-		log = smrt_logvol_discover(smrt, SMRT_DISCOVER_TIMEOUT, gen);
 	mutex_enter(&smrt->smrt_mutex);
 
-	if (phys != 0 || log != 0) {
+	if (phys != 0) {
 		if (!ddi_in_panic()) {
 			smrt->smrt_status |= SMRT_CTLR_DISCOVERY_PERIODIC;
 		} else {
 			panic("smrt_t %p failed to perform discovery after "
 			    "a reset in panic context, unable to continue. "
-			    "logvol: %d, phys: %d", smrt, log, phys);
+			    "phys: %d", smrt, phys);
 		}
 	} else {
 		if (!ddi_in_panic() &&

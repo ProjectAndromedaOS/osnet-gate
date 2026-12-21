@@ -27,7 +27,6 @@ extern "C" {
 
 /* CISS LUN Addressing MODEs */
 #define	PERIPHERIAL_DEV_ADDR			0x0
-#define	LOGICAL_VOL_ADDR			0x1
 #define	MASK_PERIPHERIAL_DEV_ADDR		0x3
 #define	CISS_PHYS_MODE				0x0
 
@@ -40,7 +39,6 @@ extern "C" {
  */
 #define	CISS_SCMD_READ				0xC0
 #define	CISS_SCMD_WRITE				0xC1
-#define	CISS_SCMD_REPORT_LOGICAL_LUNS		0xC2
 #define	CISS_SCMD_REPORT_PHYSICAL_LUNS		0xC3
 
 /*
@@ -107,34 +105,6 @@ extern "C" {
  * controller.
  */
 #pragma pack(1)
-
-typedef struct smrt_report_logical_lun_ent {
-	LogDevAddr_t smrle_addr;
-} smrt_report_logical_lun_ent_t;
-
-typedef struct smrt_report_logical_lun_extent {
-	LogDevAddr_t smrle_addr;
-	uint8_t smrle_wwn[16];
-} smrt_report_logical_lun_extent_t;
-
-typedef struct smrt_report_logical_lun {
-	uint32_t smrll_datasize; /* Big Endian */
-	uint8_t smrll_extflag;
-	uint8_t smrll_reserved1[3];
-	union {
-		smrt_report_logical_lun_ent_t ents[SMRT_MAX_LOGDRV];
-		smrt_report_logical_lun_extent_t extents[SMRT_MAX_LOGDRV];
-	} smrll_data;
-} smrt_report_logical_lun_t;
-
-typedef struct smrt_report_logical_lun_req {
-	uint8_t smrllr_opcode;
-	uint8_t smrllr_extflag;
-	uint8_t smrllr_reserved1[4];
-	uint32_t smrllr_datasize; /* Big Endian */
-	uint8_t smrllr_reserved2;
-	uint8_t smrllr_control;
-} smrt_report_logical_lun_req_t;
 
 typedef struct smrt_report_physical_lun_ent {
 	PhysDevAddr_t srple_addr;

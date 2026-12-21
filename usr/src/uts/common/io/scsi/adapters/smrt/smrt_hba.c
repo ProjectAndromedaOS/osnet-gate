@@ -34,136 +34,6 @@ smrt_ctrl_tran_start(struct scsi_address *sa, struct scsi_pkt *pkt)
 	return (TRAN_BADPKT);
 }
 
-static boolean_t
-smrt_logvol_parse(const char *ua, uint_t *targp)
-{
-	long targ, lun;
-	const char *comma;
-	char *eptr;
-
-	comma = strchr(ua, ',');
-	if (comma == NULL) {
-		return (B_FALSE);
-	}
-
-	/*
-	 * We expect the target number for a logical unit number to be zero for
-	 * a logical volume.
-	 */
-	if (ddi_strtol(comma + 1, &eptr, 16, &lun) != 0 || *eptr != '\0' ||
-	    lun != 0) {
-		return (B_FALSE);
-	}
-
-	if (ddi_strtol(ua, &eptr, 16, &targ) != 0 || eptr != comma ||
-	    targ < 0 || targ >= SMRT_MAX_LOGDRV) {
-		return (B_FALSE);
-	}
-
-	*targp = (uint_t)targ;
-
-	return (B_TRUE);
-}
-
-static int
-smrt_logvol_tran_tgt_init(dev_info_t *hba_dip, dev_info_t *tgt_dip,
-    scsi_hba_tran_t *hba_tran, struct scsi_device *sd)
-{
-	_NOTE(ARGUNUSED(hba_dip))
-
-	smrt_volume_t *smlv;
-	smrt_target_t *smtg;
-	const char *ua;
-	uint_t targ;
-
-	smrt_t *smrt = (smrt_t *)hba_tran->tran_hba_private;
-	dev_info_t *dip = smrt->smrt_dip;
-
-	/*
-	 * The unit address comes in the form of 'target,lun'.  We expect the
-	 * lun to be zero.  The target is what we set when we added it to the
-	 * target map earlier.
-	 */
-	ua = scsi_device_unit_address(sd);
-	if (ua == NULL) {
-		return (DDI_FAILURE);
-	}
-
-	if (!smrt_logvol_parse(ua, &targ)) {
-		return (DDI_FAILURE);
-	}
-
-	if ((smtg = kmem_zalloc(sizeof (*smtg), KM_NOSLEEP)) == NULL) {
-		dev_err(dip, CE_WARN, "could not allocate target object "
-		    "due to memory exhaustion");
-		return (DDI_FAILURE);
-	}
-
-	mutex_enter(&smrt->smrt_mutex);
-
-	if (smrt->smrt_status & SMRT_CTLR_STATUS_DETACHING) {
-		/*
-		 * We are detaching.  Do not accept any more requests to
-		 * attach targets from the framework.
-		 */
-		mutex_exit(&smrt->smrt_mutex);
-		kmem_free(smtg, sizeof (*smtg));
-		return (DDI_FAILURE);
-	}
-
-	/*
-	 * Look for a logical volume for the SCSI unit address of this target.
-	 */
-	if ((smlv = smrt_logvol_lookup_by_id(smrt, targ)) == NULL) {
-		mutex_exit(&smrt->smrt_mutex);
-		kmem_free(smtg, sizeof (*smtg));
-		return (DDI_FAILURE);
-	}
-
-	smtg->smtg_lun.smtg_vol = smlv;
-	smtg->smtg_addr = &smlv->smlv_addr;
-	smtg->smtg_physical = B_FALSE;
-	list_insert_tail(&smlv->smlv_targets, smtg);
-
-	/*
-	 * Link this target object to the controller:
-	 */
-	smtg->smtg_ctlr = smrt;
-	list_insert_tail(&smrt->smrt_targets, smtg);
-
-	smtg->smtg_scsi_dev = sd;
-	VERIFY(sd->sd_dev == tgt_dip);
-
-	scsi_device_hba_private_set(sd, smtg);
-
-	mutex_exit(&smrt->smrt_mutex);
-	return (DDI_SUCCESS);
-}
-
-static void
-smrt_logvol_tran_tgt_free(dev_info_t *hba_dip, dev_info_t *tgt_dip,
-    scsi_hba_tran_t *hba_tran, struct scsi_device *sd)
-{
-	_NOTE(ARGUNUSED(hba_dip, tgt_dip))
-
-	smrt_t *smrt = (smrt_t *)hba_tran->tran_hba_private;
-	smrt_target_t *smtg = scsi_device_hba_private_get(sd);
-	smrt_volume_t *smlv = smtg->smtg_lun.smtg_vol;
-
-	VERIFY(smtg->smtg_scsi_dev == sd);
-	VERIFY(smtg->smtg_physical == B_FALSE);
-
-	mutex_enter(&smrt->smrt_mutex);
-	list_remove(&smlv->smlv_targets, smtg);
-	list_remove(&smrt->smrt_targets, smtg);
-
-	scsi_device_hba_private_set(sd, NULL);
-
-	mutex_exit(&smrt->smrt_mutex);
-
-	kmem_free(smtg, sizeof (*smtg));
-}
-
 static int
 smrt_phys_tran_tgt_init(dev_info_t *hba_dip, dev_info_t *tgt_dip,
     scsi_hba_tran_t *hba_tran, struct scsi_device *sd)
@@ -226,15 +96,14 @@ smrt_phys_tran_tgt_init(dev_info_t *hba_dip, dev_info_t *tgt_dip,
 	 * (which will encode its WWN and LUN).
 	 */
 	smpt = smrt_phys_lookup_by_ua(smrt, ua);
-	if (smpt == NULL) {
+	if (smpt == NULL || !smpt->smpt_visible) {
 		mutex_exit(&smrt->smrt_mutex);
 		kmem_free(smtg, sizeof (*smtg));
 		return (DDI_FAILURE);
 	}
 
 	smtg->smtg_scsi_dev = sd;
-	smtg->smtg_physical = B_TRUE;
-	smtg->smtg_lun.smtg_phys = smpt;
+	smtg->smtg_phys = smpt;
 	list_insert_tail(&smpt->smpt_targets, smtg);
 	smtg->smtg_addr = &smpt->smpt_addr;
 
@@ -261,10 +130,9 @@ smrt_phys_tran_tgt_free(dev_info_t *hba_dip, dev_info_t *tgt_dip,
 
 	smrt_t *smrt = (smrt_t *)hba_tran->tran_hba_private;
 	smrt_target_t *smtg = scsi_device_hba_private_get(sd);
-	smrt_physical_t *smpt = smtg->smtg_lun.smtg_phys;
+	smrt_physical_t *smpt = smtg->smtg_phys;
 
 	VERIFY(smtg->smtg_scsi_dev == sd);
-	VERIFY(smtg->smtg_physical == B_TRUE);
 
 	mutex_enter(&smrt->smrt_mutex);
 	list_remove(&smpt->smpt_targets, smtg);
@@ -352,92 +220,6 @@ smrt_tran_teardown_pkt(struct scsi_pkt *pkt)
 	pkt->pkt_cdbp = NULL;
 }
 
-static void
-smrt_set_arq_data(struct scsi_pkt *pkt, uchar_t key)
-{
-	struct scsi_arq_status *sts;
-
-	VERIFY3U(pkt->pkt_scblen, >=, sizeof (struct scsi_arq_status));
-
-	/* LINTED: E_BAD_PTR_CAST_ALIGN */
-	sts = (struct scsi_arq_status *)(pkt->pkt_scbp);
-	bzero(sts, sizeof (*sts));
-
-	/*
-	 * Mock up a CHECK CONDITION SCSI status for the original command:
-	 */
-	sts->sts_status.sts_chk = 1;
-
-	/*
-	 * Pretend that we successfully performed REQUEST SENSE:
-	 */
-	sts->sts_rqpkt_reason = CMD_CMPLT;
-	sts->sts_rqpkt_resid = 0;
-	sts->sts_rqpkt_state = STATE_GOT_BUS | STATE_GOT_TARGET |
-	    STATE_SENT_CMD | STATE_XFERRED_DATA;
-	sts->sts_rqpkt_statistics = 0;
-
-	/*
-	 * Return the key value we were provided in the fake sense data:
-	 */
-	sts->sts_sensedata.es_valid = 1;
-	sts->sts_sensedata.es_class = CLASS_EXTENDED_SENSE;
-	sts->sts_sensedata.es_key = key;
-
-	pkt->pkt_state |= STATE_ARQ_DONE;
-}
-
-/*
- * When faking up a REPORT LUNS data structure, we simply report one LUN, LUN 0.
- * We need 16 bytes for this, 4 for the size, 4 reserved bytes, and the 8 for
- * the actual LUN.
- */
-static void
-smrt_fake_report_lun(smrt_command_t *smcm, struct scsi_pkt *pkt)
-{
-	size_t sz;
-	char resp[16];
-	struct buf *bp;
-
-	pkt->pkt_reason = CMD_CMPLT;
-	pkt->pkt_state |= STATE_GOT_BUS | STATE_GOT_TARGET | STATE_SENT_CMD |
-	    STATE_GOT_STATUS;
-
-	/*
-	 * Check to make sure this is valid.  If reserved bits are set or if the
-	 * mode is one other than 0x00, 0x01, 0x02, then it's an illegal
-	 * request.
-	 */
-	if (pkt->pkt_cdbp[1] != 0 || pkt->pkt_cdbp[3] != 0 ||
-	    pkt->pkt_cdbp[4] != 0 || pkt->pkt_cdbp[5] != 0 ||
-	    pkt->pkt_cdbp[10] != 0 || pkt->pkt_cdbp[11] != 0 ||
-	    pkt->pkt_cdbp[2] > 0x2) {
-		smrt_set_arq_data(pkt, KEY_ILLEGAL_REQUEST);
-		return;
-	}
-
-	/*
-	 * Construct the actual REPORT LUNS reply.  We need to indicate a single
-	 * LUN of all zeros.  This means that the length needs to be 8 bytes,
-	 * the size of the lun.  Otherwise, the rest of this structure can be
-	 * zeros.
-	 */
-	bzero(resp, sizeof (resp));
-	resp[3] = sizeof (scsi_lun_t);
-
-	bp = scsi_pkt2bp(pkt);
-	sz = MIN(sizeof (resp), bp->b_bcount);
-
-	bp_mapin(bp);
-	bcopy(resp, bp->b_un.b_addr, sz);
-	bp_mapout(bp);
-	pkt->pkt_state |= STATE_XFERRED_DATA;
-	pkt->pkt_resid = bp->b_bcount - sz;
-	if (pkt->pkt_scblen >= 1) {
-		pkt->pkt_scbp[0] = STATUS_GOOD;
-	}
-}
-
 static int
 smrt_tran_start(struct scsi_address *sa, struct scsi_pkt *pkt)
 {
@@ -470,57 +252,6 @@ smrt_tran_start(struct scsi_address *sa, struct scsi_pkt *pkt)
 	}
 	smcm->smcm_status |= SMRT_CMD_STATUS_TRAN_START;
 
-	/*
-	 * The sophisticated firmware in this controller cannot possibly bear
-	 * the following SCSI commands.  It appears to return a response with
-	 * the status STATUS_ACA_ACTIVE (0x30), which is not something we
-	 * expect.  Instead, fake up a failure response.
-	 */
-	switch (pkt->pkt_cdbp[0]) {
-	case SCMD_FORMAT:
-	case SCMD_LOG_SENSE_G1:
-	case SCMD_MODE_SELECT:
-	case SCMD_PERSISTENT_RESERVE_IN:
-		if (smtg->smtg_physical) {
-			break;
-		}
-
-		smrt->smrt_stats.smrts_ignored_scsi_cmds++;
-		smcm->smcm_status |= SMRT_CMD_STATUS_TRAN_IGNORED;
-
-		/*
-		 * Mark the command as completed to the point where we
-		 * received a SCSI status code:
-		 */
-		pkt->pkt_reason = CMD_CMPLT;
-		pkt->pkt_state |= STATE_GOT_BUS | STATE_GOT_TARGET |
-		    STATE_SENT_CMD | STATE_GOT_STATUS;
-
-		/*
-		 * Mock up sense data for an illegal request:
-		 */
-		smrt_set_arq_data(pkt, KEY_ILLEGAL_REQUEST);
-
-		scsi_hba_pkt_comp(pkt);
-		return (TRAN_ACCEPT);
-	case SCMD_REPORT_LUNS:
-		/*
-		 * The SMRT controller does not accept a REPORT LUNS command for
-		 * logical volumes.  As such, we need to fake up a REPORT LUNS
-		 * response that has a single LUN, LUN 0.
-		 */
-		if (smtg->smtg_physical) {
-			break;
-		}
-
-		smrt_fake_report_lun(smcm, pkt);
-
-		scsi_hba_pkt_comp(pkt);
-		return (TRAN_ACCEPT);
-	default:
-		break;
-	}
-
 	if (pkt->pkt_flags & FLAG_NOINTR) {
 		/*
 		 * We must sleep and wait for the completion of this command.
@@ -549,11 +280,6 @@ smrt_tran_start(struct scsi_address *sa, struct scsi_pkt *pkt)
 		smcm->smcm_va_cmd->SG[i].Len =
 		    LE_32(pkt->pkt_cookies[i].dmac_size);
 	}
-
-	/*
-	 * Copy logical volume address from the target object:
-	 */
-	smcm->smcm_va_cmd->Header.LUN = *smcm->smcm_target->smtg_addr;
 
 	/*
 	 * Initialise the command block.
@@ -622,6 +348,16 @@ smrt_tran_start(struct scsi_address *sa, struct scsi_pkt *pkt)
 
 		return (TRAN_FATAL_ERROR);
 	}
+
+	/*
+	 * Discovery may have changed the physical device address or visibility.
+	 * Check both while holding the controller mutex before submitting I/O.
+	 */
+	if (!smtg->smtg_phys->smpt_visible) {
+		mutex_exit(&smrt->smrt_mutex);
+		return (TRAN_FATAL_ERROR);
+	}
+	smcm->smcm_va_cmd->Header.LUN = *smtg->smtg_addr;
 
 	smrt->smrt_stats.smrts_tran_starts++;
 	if ((r = smrt_submit(smrt, smcm)) != 0) {
@@ -1192,21 +928,8 @@ smrt_getcap(struct scsi_address *sa, char *cap, int whom)
 		}
 		return ((int)smrt->smrt_dma_attr.dma_attr_granular);
 
-	/*
-	 * If this target corresponds to a physical device, then we always
-	 * indicate that we're on a SAS interconnect.  Otherwise, we default to
-	 * saying that we're on a parallel bus.  We can't use SAS for
-	 * everything, unfortunately.  When you declare yourself to be a SAS
-	 * interconnect, it's expected that you have a full 16-byte WWN as the
-	 * target.  If not, devfsadm will not be able to enumerate the device
-	 * and create /dev/[r]dsk entries.
-	 */
 	case SCSI_CAP_INTERCONNECT_TYPE:
-		if (smtg->smtg_physical) {
-			return (INTERCONNECT_SAS);
-		} else {
-			return (INTERCONNECT_PARALLEL);
-		}
+		return (INTERCONNECT_SAS);
 
 	case SCSI_CAP_DISCONNECT:
 	case SCSI_CAP_SYNCHRONOUS:
@@ -1332,67 +1055,6 @@ smrt_ctrl_hba_teardown(smrt_t *smrt)
 		scsi_hba_tran_free(smrt->smrt_hba_tran);
 		smrt->smrt_init_level &= ~SMRT_INITLEVEL_SCSA;
 	}
-}
-
-int
-smrt_logvol_hba_setup(smrt_t *smrt, dev_info_t *iport)
-{
-	scsi_hba_tran_t *tran;
-
-	tran = ddi_get_driver_private(iport);
-	if (tran == NULL)
-		return (DDI_FAILURE);
-
-	tran->tran_tgt_init = smrt_logvol_tran_tgt_init;
-	tran->tran_tgt_free = smrt_logvol_tran_tgt_free;
-
-	tran->tran_start = smrt_tran_start;
-	tran->tran_reset = smrt_tran_reset;
-	tran->tran_abort = smrt_tran_abort;
-
-	tran->tran_hba_private = smrt;
-
-	mutex_enter(&smrt->smrt_mutex);
-	if (scsi_hba_tgtmap_create(iport, SCSI_TM_FULLSET, MICROSEC,
-	    2 * MICROSEC, smrt, smrt_logvol_tgtmap_activate,
-	    smrt_logvol_tgtmap_deactivate, &smrt->smrt_virt_tgtmap) !=
-	    DDI_SUCCESS) {
-		return (DDI_FAILURE);
-	}
-
-	smrt_discover_request(smrt);
-	mutex_exit(&smrt->smrt_mutex);
-
-	return (DDI_SUCCESS);
-}
-
-void
-smrt_logvol_hba_teardown(smrt_t *smrt, dev_info_t *iport)
-{
-	ASSERT(smrt->smrt_virt_iport == iport);
-
-	mutex_enter(&smrt->smrt_mutex);
-
-	if (smrt->smrt_virt_tgtmap != NULL) {
-		scsi_hba_tgtmap_t *t;
-
-		/*
-		 * Ensure that we can't be racing with discovery.
-		 */
-		while (smrt->smrt_status & SMRT_CTLR_DISCOVERY_RUNNING) {
-			mutex_exit(&smrt->smrt_mutex);
-			ddi_taskq_wait(smrt->smrt_discover_taskq);
-			mutex_enter(&smrt->smrt_mutex);
-		}
-
-		t = smrt->smrt_virt_tgtmap;
-		smrt->smrt_virt_tgtmap = NULL;
-		mutex_exit(&smrt->smrt_mutex);
-		scsi_hba_tgtmap_destroy(t);
-		mutex_enter(&smrt->smrt_mutex);
-	}
-
-	mutex_exit(&smrt->smrt_mutex);
 }
 
 int

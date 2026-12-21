@@ -48,12 +48,11 @@ extern "C" {
 #endif
 
 /*
- * Some structures are statically sized based on the expected number of logical
- * drives and controllers in the system.  These definitions are used throughout
+ * Some structures are statically sized based on the expected number of physical
+ * devices and controllers in the system.  These definitions are used throughout
  * other driver-specific header files, and must appear prior to their
  * inclusion.
  */
-#define	SMRT_MAX_LOGDRV		64	/* Maximum number of logical drives */
 #define	SMRT_MAX_PHYSDEV	128	/* Maximum number of physical devices */
 
 #include <sys/scsi/adapters/smrt/smrt_ciss.h>
@@ -93,11 +92,9 @@ typedef enum smrt_init_level {
 #define	SMRT_MAX_TAG_NUMBER			0x0fffffff
 
 /*
- * Character strings that represent the names of the iports used for both
- * physical and virtual volumes.
+ * Unit address of the physical-device iport.
  */
 #define	SMRT_IPORT_PHYS				"p0"
-#define	SMRT_IPORT_VIRT				"v0"
 
 /*
  * Definitions to support waiting for the controller to converge on a
@@ -114,12 +111,6 @@ typedef enum smrt_ctlr_mode {
 	SMRT_CTLR_MODE_UNKNOWN = 0,
 	SMRT_CTLR_MODE_SIMPLE
 } smrt_ctlr_mode_t;
-
-/*
- * In addition to Logical Volumes, we also expose the controller at a
- * pseudo target address on the SCSI bus we are essentially pretending to be.
- */
-#define	SMRT_CONTROLLER_TARGET			128
 
 /*
  * When waiting for volume discovery to complete, we wait for a maximum
@@ -205,7 +196,6 @@ typedef struct smrt_stats {
 	unsigned smrts_max_inflight;
 	uint64_t smrts_unclaimed_interrupts;
 	uint64_t smrts_claimed_interrupts;
-	uint64_t smrts_ignored_scsi_cmds;
 	uint64_t smrts_events_received;
 	uint64_t smrts_events_errors;
 	uint64_t smrts_events_intervened;
@@ -254,9 +244,7 @@ struct smrt {
 	/*
 	 * iport specific data
 	 */
-	dev_info_t *smrt_virt_iport;
 	dev_info_t *smrt_phys_iport;
-	scsi_hba_tgtmap_t *smrt_virt_tgtmap;
 	scsi_hba_tgtmap_t *smrt_phys_tgtmap;
 
 	/*
@@ -278,11 +266,6 @@ struct smrt {
 	 */
 	kmutex_t smrt_mutex;
 	kcondvar_t smrt_cv_finishq;
-
-	/*
-	 * List of enumerated logical volumes (smrt_volume_t).
-	 */
-	list_t smrt_volumes;
 
 	/*
 	 * List of enumerated physical devices (smrt_physical_t).
@@ -320,7 +303,6 @@ struct smrt {
 	 */
 	ddi_taskq_t *smrt_discover_taskq;
 	hrtime_t smrt_last_phys_discovery;
-	hrtime_t smrt_last_log_discovery;
 	uint64_t smrt_discover_gen;
 
 	/*
@@ -362,29 +344,6 @@ struct smrt {
 	kcondvar_t smrt_event_queue;
 };
 
-/*
- * Logical Volume Structure
- */
-typedef enum smrt_volume_flags {
-	SMRT_VOL_FLAG_WWN =			(0x1 << 0),
-} smrt_volume_flags_t;
-
-typedef struct smrt_volume {
-	LUNAddr_t smlv_addr;
-	smrt_volume_flags_t smlv_flags;
-
-	uint8_t smlv_wwn[16];
-	uint64_t smlv_gen;
-
-	smrt_t *smlv_ctlr;
-	list_node_t smlv_link;
-
-	/*
-	 * List of SCSA targets currently attached to this Logical Volume:
-	 */
-	list_t smlv_targets;
-} smrt_volume_t;
-
 typedef struct smrt_physical {
 	LUNAddr_t smpt_addr;
 	uint64_t smpt_wwn;
@@ -406,8 +365,6 @@ typedef struct smrt_physical {
 typedef struct smrt_target {
 	struct scsi_device *smtg_scsi_dev;
 
-	boolean_t smtg_physical;
-
 	/*
 	 * This is only used when performing discovery during panic, as we need
 	 * a mechanism to determine if the set of drives has shifted.
@@ -415,14 +372,9 @@ typedef struct smrt_target {
 	boolean_t smtg_gone;
 
 	/*
-	 * Linkage back to the device that this target represents. This may be
-	 * either a smrt_volume_t or a smrt_physical_t. We keep a pointer to the
-	 * address, as that's the one thing we generally care about.
+	 * Linkage back to the physical device that this target represents.
 	 */
-	union {
-		smrt_physical_t *smtg_phys;
-		smrt_volume_t *smtg_vol;
-	} smtg_lun;
+	smrt_physical_t *smtg_phys;
 	list_node_t smtg_link_lun;
 	LUNAddr_t *smtg_addr;
 
@@ -515,12 +467,6 @@ typedef enum smrt_command_status {
 	 * This command has been passed to our tran_start(9E) handler.
 	 */
 	SMRT_CMD_STATUS_TRAN_START =		(0x1 << 9),
-
-	/*
-	 * This command was for a SCSI command that we are explicitly avoiding
-	 * sending to the controller.
-	 */
-	SMRT_CMD_STATUS_TRAN_IGNORED =		(0x1 << 10),
 
 	/*
 	 * This command has been submitted once, and subsequently passed to
@@ -668,14 +614,6 @@ uint32_t smrt_ctlr_get_maxsgelements(smrt_t *);
  */
 void smrt_discover_request(smrt_t *);
 
-int smrt_logvol_discover(smrt_t *, uint16_t, uint64_t);
-void smrt_logvol_teardown(smrt_t *);
-smrt_volume_t *smrt_logvol_lookup_by_id(smrt_t *, unsigned long);
-void smrt_logvol_tgtmap_activate(void *, char *, scsi_tgtmap_tgt_type_t,
-    void **);
-boolean_t smrt_logvol_tgtmap_deactivate(void *, char *, scsi_tgtmap_tgt_type_t,
-    void *, scsi_tgtmap_deact_rsn_t);
-
 int smrt_phys_discover(smrt_t *, uint16_t, uint64_t);
 smrt_physical_t *smrt_phys_lookup_by_ua(smrt_t *, const char *);
 void smrt_phys_teardown(smrt_t *);
@@ -690,8 +628,6 @@ boolean_t smrt_phys_tgtmap_deactivate(void *, char *, scsi_tgtmap_tgt_type_t,
 int smrt_ctrl_hba_setup(smrt_t *);
 void smrt_ctrl_hba_teardown(smrt_t *);
 
-int smrt_logvol_hba_setup(smrt_t *, dev_info_t *);
-void smrt_logvol_hba_teardown(smrt_t *, dev_info_t *);
 int smrt_phys_hba_setup(smrt_t *, dev_info_t *);
 void smrt_phys_hba_teardown(smrt_t *, dev_info_t *);
 

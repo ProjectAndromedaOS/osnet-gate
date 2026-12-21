@@ -188,11 +188,7 @@ smrt_iport_attach(dev_info_t *dip, ddi_attach_cmd_t cmd)
 	smrt = ddi_get_soft_state(smrt_state, instance);
 	VERIFY(smrt != NULL);
 
-	if (strcmp(addr, SMRT_IPORT_VIRT) == 0) {
-		if (smrt_logvol_hba_setup(smrt, dip) != DDI_SUCCESS)
-			return (DDI_FAILURE);
-		smrt->smrt_virt_iport = dip;
-	} else if (strcmp(addr, SMRT_IPORT_PHYS) == 0) {
+	if (strcmp(addr, SMRT_IPORT_PHYS) == 0) {
 		if (smrt_phys_hba_setup(smrt, dip) != DDI_SUCCESS)
 			return (DDI_FAILURE);
 		smrt->smrt_phys_iport = dip;
@@ -221,10 +217,7 @@ smrt_iport_detach(dev_info_t *dip, ddi_detach_cmd_t cmd)
 	addr = scsi_hba_iport_unit_address(dip);
 	VERIFY(addr != NULL);
 
-	if (strcmp(addr, SMRT_IPORT_VIRT) == 0) {
-		smrt_logvol_hba_teardown(smrt, dip);
-		smrt->smrt_virt_iport = NULL;
-	} else if (strcmp(addr, SMRT_IPORT_PHYS) == 0) {
+	if (strcmp(addr, SMRT_IPORT_PHYS) == 0) {
 		smrt_phys_hba_teardown(smrt, dip);
 		smrt->smrt_phys_iport = NULL;
 	} else {
@@ -277,8 +270,6 @@ smrt_attach(dev_info_t *dip, ddi_attach_cmd_t cmd)
 	    offsetof(smrt_command_t, smcm_link_finish));
 	list_create(&smrt->smrt_abortq, sizeof (smrt_command_t),
 	    offsetof(smrt_command_t, smcm_link_abort));
-	list_create(&smrt->smrt_volumes, sizeof (smrt_volume_t),
-	    offsetof(smrt_volume_t, smlv_link));
 	list_create(&smrt->smrt_physicals, sizeof (smrt_physical_t),
 	    offsetof(smrt_physical_t, smpt_link));
 	list_create(&smrt->smrt_targets, sizeof (smrt_target_t),
@@ -384,15 +375,14 @@ smrt_attach(dev_info_t *dip, ddi_attach_cmd_t cmd)
 	}
 	smrt->smrt_init_level |= SMRT_INITLEVEL_ASYNC_EVENT;
 
-	if (scsi_hba_iport_register(dip, SMRT_IPORT_VIRT) != DDI_SUCCESS)
-		goto fail;
-
 	if (scsi_hba_iport_register(dip, SMRT_IPORT_PHYS) != DDI_SUCCESS)
 		goto fail;
 
 	/*
 	 * Announce the attachment of this controller.
 	 */
+	dev_err(dip, CE_NOTE, "exposing physical devices only; hardware "
+	    "RAID volumes are unsupported");
 	ddi_report_dev(dip);
 
 	return (DDI_SUCCESS);
@@ -433,7 +423,7 @@ smrt_detach(dev_info_t *dip, ddi_detach_cmd_t cmd)
 		return (DDI_FAILURE);
 	}
 
-	if (smrt->smrt_virt_iport != NULL || smrt->smrt_phys_iport != NULL) {
+	if (smrt->smrt_phys_iport != NULL) {
 		mutex_exit(&smrt->smrt_mutex);
 		dev_err(smrt->smrt_dip, CE_WARN, "cannot detach: iports still "
 		    "attached");
@@ -509,7 +499,6 @@ smrt_cleanup(smrt_t *smrt)
 	smrt_device_teardown(smrt);
 
 	if (smrt->smrt_init_level & SMRT_INITLEVEL_BASIC) {
-		smrt_logvol_teardown(smrt);
 		smrt_phys_teardown(smrt);
 
 		cv_destroy(&smrt->smrt_cv_finishq);
@@ -518,9 +507,6 @@ smrt_cleanup(smrt_t *smrt)
 		list_destroy(&smrt->smrt_commands);
 		list_destroy(&smrt->smrt_finishq);
 		list_destroy(&smrt->smrt_abortq);
-
-		VERIFY(list_is_empty(&smrt->smrt_volumes));
-		list_destroy(&smrt->smrt_volumes);
 
 		VERIFY(list_is_empty(&smrt->smrt_physicals));
 		list_destroy(&smrt->smrt_physicals);

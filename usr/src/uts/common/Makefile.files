@@ -2198,7 +2198,6 @@ SMRT_OBJS =	smrt.o \
 		smrt_device.o \
 		smrt_interrupts.o \
 		smrt_commands.o \
-		smrt_logvol.o \
 		smrt_hba.o \
 		smrt_ciss_simple.o \
 		smrt_ciss.o \
