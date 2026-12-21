@@ -191,3 +191,4 @@
 ./kernel/drv/amd64/acpi_toshiba
 ./kernel/drv/adpu320.conf
 ./kernel/drv/amd64/adpu320
+./kernel/drv/amd64/atiatom
