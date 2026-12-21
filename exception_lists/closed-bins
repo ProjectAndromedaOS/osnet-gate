@@ -229,3 +229,4 @@
 ./etc/security/tsol/label_encodings.single
 ./usr/lib/labeld
 ./usr/sbin/chk_encodings
+./usr/xpg4/bin/more

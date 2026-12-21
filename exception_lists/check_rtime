@@ -281,7 +281,6 @@ NODIRECT	^opt/SUNWonld
 # it seems wrong to rewrite them; ignore them instead.
 #
 NO_COMMENT	^usr/lib/mdb/kvm/amd64/nfs\.so
-NO_COMMENT	^usr/xpg4/bin/more
 NO_COMMENT	^kernel/kmdb/amd64/nfs
 
 # ath contains a binary HAL component which contains an incorrect .comment
