@@ -128,7 +128,6 @@ file path=usr/share/man/man8/psrset.8
 file path=usr/share/man/man8/pwck.8
 file path=usr/share/man/man8/pwconv.8
 file path=usr/share/man/man8/quota.8
-file path=usr/share/man/man8/raidctl.8
 file path=usr/share/man/man8/ramdiskadm.8
 file path=usr/share/man/man8/rctladm.8
 $(i386_ONLY)file path=usr/share/man/man8/rdmsr.8 variant.opensolaris.zone=global

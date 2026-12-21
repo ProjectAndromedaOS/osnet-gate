@@ -190,7 +190,6 @@ SUBDIRS +=				\
 	libproc		\
 	libproject	\
 	libpthread	\
-	libraidcfg	\
 	librcm		\
 	librename	\
 	libreparse	\
@@ -441,7 +440,6 @@ HDRSUBDIRS=				\
 	libpicltree	\
 	libpool		\
 	libproc		\
-	libraidcfg	\
 	librcm		\
 	librename	\
 	libreparse	\
@@ -662,7 +660,6 @@ $(INTEL_BLD)libproc: libsaveargs
 libproject:	libpool libproc libsecdb
 libprtdiag:	libkstat libdevinfo
 libprtdiag_psr:	libprtdiag
-libraidcfg:	libdevinfo
 librcm:		libnvpair
 librestart:	libuutil libscf libpool libproject libsecdb libsysevent
 libsasl:	libgss pkcs11

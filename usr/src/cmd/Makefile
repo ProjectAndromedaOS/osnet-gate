@@ -346,7 +346,6 @@ COMMON_SUBDIRS=		\
 	pwck		\
 	pwconv		\
 	pwd		\
-	raidctl		\
 	raidz_test	\
 	ramdiskadm	\
 	rcap		\
@@ -677,7 +676,6 @@ MSGSUBDIRS=		\
 	ptools		\
 	pwconv		\
 	pwd		\
-	raidctl		\
 	ramdiskadm	\
 	rcap		\
 	rcm_daemon	\

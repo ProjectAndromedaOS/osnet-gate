@@ -595,7 +595,6 @@ link path=usr/lib/$(ARCH64)/libpthread.so \
     target=../../../lib/$(ARCH64)/libpthread.so.1
 link path=usr/lib/$(ARCH64)/libpthread.so.1 \
     target=../../../lib/$(ARCH64)/libpthread.so.1
-file path=usr/lib/$(ARCH64)/libraidcfg.so.1
 link path=usr/lib/$(ARCH64)/librcm.so target=../../../lib/$(ARCH64)/librcm.so.1
 link path=usr/lib/$(ARCH64)/librcm.so.1 \
     target=../../../lib/$(ARCH64)/librcm.so.1
@@ -892,7 +891,6 @@ link path=usr/lib/libproject.so target=./libproject.so.1
 file path=usr/lib/libproject.so.1
 link path=usr/lib/libpthread.so target=../../lib/libpthread.so.1
 link path=usr/lib/libpthread.so.1 target=../../lib/libpthread.so.1
-file path=usr/lib/libraidcfg.so.1
 link path=usr/lib/librcm.so target=../../lib/librcm.so.1
 link path=usr/lib/librcm.so.1 target=../../lib/librcm.so.1
 file path=usr/lib/librename.so.1
@@ -983,8 +981,6 @@ link path=usr/lib/nss_user.so.1 target=../../lib/nss_user.so.1
 file path=usr/lib/passwdutil.so.1
 dir  path=usr/lib/pkgconfig group=other
 file path=usr/lib/pkgconfig/uuid.pc mode=0444
-dir  path=usr/lib/raidcfg
-dir  path=usr/lib/raidcfg/$(ARCH64)
 dir  path=usr/lib/scsi
 dir  path=usr/lib/scsi/$(ARCH64)
 link path=usr/lib/scsi/$(ARCH64)/libscsi.so target=./libscsi.so.1

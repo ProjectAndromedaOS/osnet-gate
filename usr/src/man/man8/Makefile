@@ -382,7 +382,6 @@ _MANFILES=	6to4relay.8		\
 		quota.8			\
 		quotacheck.8		\
 		quotaon.8		\
-		raidctl.8		\
 		ramdiskadm.8		\
 		rcapadm.8		\
 		rcapd.8			\
