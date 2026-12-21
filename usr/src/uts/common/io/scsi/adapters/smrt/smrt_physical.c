@@ -30,9 +30,8 @@ smrt_physical_free(smrt_physical_t *smpt)
  * Determine if a physical device enumerated should be shown to the world. There
  * are three conditions to satisfy for this to be true.
  *
- * 1. The device (SAS, SATA, SES, etc.) must not have a masked CISS address.  A
- * masked CISS address indicates a device that we should not be performing I/O
- * to.
+ * 1. The device must have a physical CISS address. Masked, logical and
+ * unrecognized address modes are ineligible.
  * 2. The drive (SAS or SATA device) must not be marked as a member of a logical
  * volume.
  * 3. The drive (SAS or SATA device) must not be marked as a spare.
@@ -40,7 +39,7 @@ smrt_physical_free(smrt_physical_t *smpt)
 static boolean_t
 smrt_physical_visible(PhysDevAddr_t *addr, smrt_identify_physical_drive_t *info)
 {
-	if (addr->Mode == SMRT_CISS_MODE_MASKED) {
+	if (addr->Mode != CISS_PHYS_MODE) {
 		return (B_FALSE);
 	}
 
@@ -280,6 +279,10 @@ smrt_read_phys_ext(smrt_t *smrt, smrt_report_physical_lun_t *smrpl,
 		}
 
 		mutex_enter(&smrt->smrt_mutex);
+		if (wwn == 0 || wwn == UINT64_MAX) {
+			kmem_free(info, sizeof (*info));
+			continue;
+		}
 		smpt = smrt_phys_lookup_by_wwn(smrt, wwn);
 		if (smpt != NULL) {
 			/*
