@@ -217,3 +217,7 @@
 ./kernel/misc/scsi_vhci/amd64/scsi_vhci_f_sym_emc
 ./platform/i86pc/kernel/cpu/amd64/cpu_ms.GenuineIntel.6.46
 ./platform/i86pc/kernel/cpu/amd64/cpu_ms.GenuineIntel.6.47
+./usr/lib/fwflash/verify/ses-LSILOGIC.so
+./usr/lib/fwflash/verify/ses-SUN.so
+./usr/lib/fwflash/verify/sgen-LSILOGIC.so
+./usr/lib/fwflash/verify/sgen-SUN.so

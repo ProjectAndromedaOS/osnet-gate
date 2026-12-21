@@ -259,9 +259,9 @@ struct vrfyplugin {
 	 * fully-qualified filename in /usr/lib/fwflash/verify,
 	 * made up of [drivername]-[vendorname].so
 	 *
-	 * eg  /usr/lib/fwflash/verify/ses-SUN.so
-	 * is the verification plugin for ses-attached devices which
-	 * have a vendorname of "SUN".
+	 * eg  /usr/lib/fwflash/verify/hermon-MELLANOX.so
+	 * is the verification plugin for hermon-attached devices which
+	 * have a vendorname of "MELLANOX".
 	 */
 	char *filename;
 

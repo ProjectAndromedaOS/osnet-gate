@@ -280,7 +280,6 @@ NODIRECT	^opt/SUNWonld
 # illumos.  These comments are not generated as part of the build, and
 # it seems wrong to rewrite them; ignore them instead.
 #
-NO_COMMENT	^usr/lib/fwflash/verify/ses-SUN\.so
 NO_COMMENT	^usr/lib/labeld
 NO_COMMENT	^usr/lib/mdb/kvm/amd64/nfs\.so
 NO_COMMENT	^usr/sbin/chk_encodings
