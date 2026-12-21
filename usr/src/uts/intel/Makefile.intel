@@ -268,7 +268,6 @@ DRV_KMODS	+= llc1
 DRV_KMODS	+= lofi
 DRV_KMODS	+= log
 DRV_KMODS	+= logindmux
-DRV_KMODS	+= mega_sas
 DRV_KMODS	+= mc-amd
 DRV_KMODS	+= mlxcx
 DRV_KMODS	+= mm

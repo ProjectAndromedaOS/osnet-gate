@@ -1019,10 +1019,6 @@ $(OBJS_DIR)/%.o:		$(UTSBASE)/common/io/mac/plugins/%.c
 	$(COMPILE.c) -o $@ $<
 	$(CTFCONVERT_O)
 
-$(OBJS_DIR)/%.o:		$(UTSBASE)/common/io/mega_sas/%.c
-	$(COMPILE.c) -o $@ $<
-	$(CTFCONVERT_O)
-
 $(OBJS_DIR)/%.o:		$(UTSBASE)/common/io/mii/%.c
 	$(COMPILE.c) -o $@ $<
 	$(CTFCONVERT_O)

@@ -2171,7 +2171,6 @@ HXGE_OBJS =	hxge_main.o hxge_vmac.o hxge_send.o		\
 #
 #	MEGARAID_SAS module
 #
-MEGA_SAS_OBJS = megaraid_sas.o
 
 #
 #	MR_SAS module
