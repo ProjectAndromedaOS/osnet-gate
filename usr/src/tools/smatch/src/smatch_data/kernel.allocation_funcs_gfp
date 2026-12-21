@@ -411,7 +411,6 @@ mlx4_en_add X
 mmc_alloc_host X
 mppe_alloc X
 mpt2sas_transport_port_add X
-mptsas_expander_add X
 mptscsih_info X
 mthca_alloc_icm X
 mthca_alloc_icm_table X

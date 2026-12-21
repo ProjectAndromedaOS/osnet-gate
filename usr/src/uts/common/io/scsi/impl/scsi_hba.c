@@ -1502,7 +1502,7 @@ smp_busctl_ua(dev_info_t *child, char *addr, int maxlen)
 	}
 
 	/*
-	 * Retained mpt_sas SMP children publish the SMP_WWN property.
+	 * SMP children may publish the SMP_WWN property.
 	 */
 	if (ddi_prop_lookup_string(DDI_DEV_T_ANY, child,
 	    DDI_PROP_DONTPASS | DDI_PROP_NOTPROM,
@@ -1532,7 +1532,7 @@ smp_busctl_reportdev(dev_info_t *child)
 	}
 
 	/*
-	 * Retained mpt_sas SMP children publish the SMP_WWN property.
+	 * SMP children may publish the SMP_WWN property.
 	 */
 	if (ddi_prop_lookup_string(DDI_DEV_T_ANY, child,
 	    DDI_PROP_DONTPASS | DDI_PROP_NOTPROM,

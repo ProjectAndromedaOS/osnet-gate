@@ -88,7 +88,7 @@
        <range name='fan' min='0' max='7'>
           <enum-method name='ipmi' version='1' />
        </range>
-       <range name='bay' min='0' max='25'>
+       <range name='bay' min='24' max='25'>
           <propmap name='SSG-2029P-ACR24L-disk' />
        </range>
       <range name='usb-chassis' min='0' max='256'>

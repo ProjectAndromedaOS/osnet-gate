@@ -45,7 +45,6 @@ ROOTJOYENTUSB = $(JOYENT_USBMAPS:%=$(arch_ROOTTOPOROOT)/%)
 TOPOFILE = \
 	SSG-2028R-ACR24L-hc-topology.xml \
 	SSG-2028R-ACR24L-chassis-hc-topology.xml \
-	SSG-2028R-ACR24L-disk-hc-topology.xml \
 	SSG-2028R-ACR24L-slot-hc-topology.xml \
 	SSG-2028R-ACR24L-usb.usbtopo
 
@@ -53,7 +52,7 @@ SRCDIR = ../SMCI,SSG-2028R-ACR24L
 
 PLATFORM = SSG-2028R-ACR24L
 
-CLOBBERFILES +=	$(ROOTJOYENTMAPS) SSG-2028R-ACR24L-disk-hc-topology.xml
+CLOBBERFILES +=	$(ROOTJOYENTMAPS)
 
 include ../Makefile.map
 

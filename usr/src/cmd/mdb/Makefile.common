@@ -89,7 +89,6 @@ COMMON_MODULES_KVM = \
 	logindmux \
 	mac \
 	mm \
-	mpt_sas \
 	nfs \
 	nsmb \
 	pmcs \

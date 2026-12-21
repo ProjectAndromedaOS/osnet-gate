@@ -430,7 +430,6 @@ file path=usr/lib/fm/topo/plugins/$(ARCH64)/disk.so mode=0555
 file path=usr/lib/fm/topo/plugins/$(ARCH64)/fac_prov_ahci.so mode=0555
 file path=usr/lib/fm/topo/plugins/$(ARCH64)/fac_prov_ipmi.so mode=0555
 file path=usr/lib/fm/topo/plugins/$(ARCH64)/fac_prov_libhp.so mode=0555
-file path=usr/lib/fm/topo/plugins/$(ARCH64)/fac_prov_mptsas.so mode=0555
 file path=usr/lib/fm/topo/plugins/$(ARCH64)/ipmi.so mode=0555
 file path=usr/lib/fm/topo/plugins/$(ARCH64)/nic.so mode=0555
 file path=usr/lib/fm/topo/plugins/$(ARCH64)/ses.so mode=0555
@@ -445,7 +444,6 @@ file path=usr/lib/fm/topo/plugins/disk.so mode=0555
 file path=usr/lib/fm/topo/plugins/fac_prov_ahci.so mode=0555
 file path=usr/lib/fm/topo/plugins/fac_prov_ipmi.so mode=0555
 file path=usr/lib/fm/topo/plugins/fac_prov_libhp.so mode=0555
-file path=usr/lib/fm/topo/plugins/fac_prov_mptsas.so mode=0555
 file path=usr/lib/fm/topo/plugins/ipmi.so mode=0555
 file path=usr/lib/fm/topo/plugins/nic.so mode=0555
 file path=usr/lib/fm/topo/plugins/ses.so mode=0555
@@ -510,9 +508,6 @@ $(i386_ONLY)file path=usr/platform/i86pc/lib/fm/eft/gcpu_amd.eft mode=0444
 $(i386_ONLY)file path=usr/platform/i86pc/lib/fm/eft/intel.eft mode=0444
 $(i386_ONLY)dir path=usr/platform/i86pc/lib/fm/topo
 $(i386_ONLY)dir path=usr/platform/i86pc/lib/fm/topo/maps
-$(i386_ONLY)file \
-    path=usr/platform/i86pc/lib/fm/topo/maps/Joyent-Compute-Platform-1101-disk-hc-topology.xml \
-    mode=0444
 $(i386_ONLY)link \
     path=usr/platform/i86pc/lib/fm/topo/maps/Joyent-Compute-Platform-3101-hc-topology.xml \
     target=SSG-2028R-ACR24L-hc-topology.xml
@@ -567,9 +562,6 @@ $(i386_ONLY)file \
     mode=0444
 $(i386_ONLY)file \
     path=usr/platform/i86pc/lib/fm/topo/maps/SSG-2028R-ACR24L-chassis-hc-topology.xml \
-    mode=0444
-$(i386_ONLY)file \
-    path=usr/platform/i86pc/lib/fm/topo/maps/SSG-2028R-ACR24L-disk-hc-topology.xml \
     mode=0444
 $(i386_ONLY)file \
     path=usr/platform/i86pc/lib/fm/topo/maps/SSG-2028R-ACR24L-hc-topology.xml \

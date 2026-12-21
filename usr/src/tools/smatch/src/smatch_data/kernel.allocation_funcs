@@ -741,7 +741,6 @@ mpi_get_buffer
 mppe_alloc
 mpt2sas_transport_port_add
 mpt3sas_transport_port_add
-mptsas_expander_add
 mptscsih_info
 mthca_alloc_icm
 mthca_alloc_icm_table

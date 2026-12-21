@@ -28,7 +28,7 @@
 MODULE = disk
 CLASS = common
 
-MODULESRCS = disk.c disk_common.c disk_mptsas.c disk_nvme.c
+MODULESRCS = disk.c disk_common.c disk_nvme.c
 
 include ../../../Makefile.plugin
 

@@ -9,7 +9,7 @@ stmsboot \- administration program for the Solaris I/O multipathing feature
 .SH SYNOPSIS
 .LP
 .nf
-\fB/usr/sbin/stmsboot\fR [[\fB-d\fR | \fB-e\fR [\fB-D\fR (fp | mpt_sas | pmcs) ]]
+\fB/usr/sbin/stmsboot\fR [[\fB-d\fR | \fB-e\fR [\fB-D\fR (fp | pmcs) ]]
       | \fB-u\fR | \fB-L\fR | \fB-l\fR \fIcontroller_number\fR]
 .fi
 
@@ -43,13 +43,13 @@ The following options are supported:
 .sp
 .ne 2
 .na
-\fB\fB-e\fR [ \fB-D\fR \fBfp | mpt_sas | pmcs\fR ]\fR
+\fB\fB-e\fR [ \fB-D\fR \fBfp | pmcs\fR ]\fR
 .ad
 .sp .6
 .RS 4n
 Enables Solaris I/O multipathing on all supported multipath-capable controller
 ports. Multipath-capable ports include fibre channel (\fBfp\fR(4D)) controller
-ports and SAS (\fBmpt_sas\fR(4D), \fBpmcs\fR(4D)) controller ports. Following this enabling, you
+ports and SAS (\fBpmcs\fR(4D)) controller ports. Following this enabling, you
 are prompted to reboot. During the reboot, \fBvfstab\fR and the dump
 configuration will be updated to reflect the device name changes. Specifying
 \fB-D\fR with a supported driver limits the enabling operation to
@@ -59,13 +59,13 @@ ports attached using the specified driver.
 .sp
 .ne 2
 .na
-\fB\fB-d\fR [ \fB-D\fR \fBfp | mpt_sas | pmcs\fR ]\fR
+\fB\fB-d\fR [ \fB-D\fR \fBfp | pmcs\fR ]\fR
 .ad
 .sp .6
 .RS 4n
 Disables Solaris I/O multipathing on all supported multipath-capable controller
 ports. Multipath-capable ports include fibre channel (\fBfp\fR(4D)) controller
-ports and SAS (\fBmpt_sas\fR(4D), \fBpmcs\fR(4D)) controller ports. Following this disabling, you
+ports and SAS (\fBpmcs\fR(4D)) controller ports. Following this disabling, you
 are prompted to reboot. During the reboot, \fBvfstab\fR and the dump
 configuration will be updated to reflect the device name changes. Specifying
 \fB-D\fR with a supported driver limits the disabling operation
@@ -147,19 +147,6 @@ To enable Solaris I/O multipathing for all multipath-capable controllers, run:
 
 .sp
 .LP
-To enable Solaris I/O multipathing on multipath-capable \fBmpt_sas\fR(4D)
-controller ports, enter:
-
-.sp
-.in +2
-.nf
-# \fBstmsboot -D mpt_sas -e\fR
-.fi
-.in -2
-.sp
-
-.sp
-.LP
 To enable Solaris I/O Multipathing on multipath-capable fibre channel
 controller ports, enter:
 
@@ -182,19 +169,6 @@ enter:
 .in +2
 .nf
 # \fBstmsboot -d\fR
-.fi
-.in -2
-.sp
-
-.sp
-.LP
-To disable Solaris I/O multipathing on multipath-capable \fBmpt_sas\fR(4D)
-controller ports, enter:
-
-.sp
-.in +2
-.nf
-# \fBstmsboot -D mpt_sas -d\fR
 .fi
 .in -2
 .sp
@@ -229,11 +203,6 @@ file. (See \fBfp\fR(4D).) The following command will update \fBvfstab\fR(5) and
 .in -2
 .sp
 
-.sp
-.LP
-A similar procedure involving the \fB/kernel/drv/mpt_sas.conf\fR file should be
-followed for devices attached by means of the \fBmpt_sas\fR(4D) driver.
-
 .SH ATTRIBUTES
 .sp
 .LP
@@ -256,7 +225,6 @@ Interface Stability	Obsolete
 .BR emlxs (4D),
 .BR fcp (4D),
 .BR fp (4D),
-.BR mpt_sas (4D),
 .BR pmcs (4D),
 .BR qlc (4D),
 .BR scsi_vhci (4D),

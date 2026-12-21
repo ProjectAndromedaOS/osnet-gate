@@ -315,7 +315,6 @@ mmc_test_free_mem 0
 move_node 2
 mpi_free_limb_space 0
 mpt_adapter_dispose 0
-mptsas_port_delete 1
 mrp_attr_destroy 1
 mthca_free_mailbox 1
 mv88e1xxx_destroy 0

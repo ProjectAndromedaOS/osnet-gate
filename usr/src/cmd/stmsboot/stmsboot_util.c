@@ -145,8 +145,6 @@ main(int argc, char **argv)
 		} else {
 			print_mpx_capable(di_drv_first_node("fp",
 			    devinfo_root));
-			print_mpx_capable(di_drv_first_node("mpt_sas",
-			    devinfo_root));
 			print_mpx_capable(di_drv_first_node("pmcs",
 			    devinfo_root));
 		}
@@ -416,7 +414,6 @@ parse_args(int argc, char *argv[])
 			}
 			/* update this if adding support for a new driver */
 			if (strcmp(drvlimit, "fp") != 0 &&
-			    strcmp(drvlimit, "mpt_sas") != 0 &&
 			    strcmp(drvlimit, "pmcs") != 0) {
 				logmsg(MSG_ERROR,
 				    gettext("invalid parent driver (%s) "

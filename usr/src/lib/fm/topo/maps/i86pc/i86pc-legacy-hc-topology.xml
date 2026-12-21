@@ -168,9 +168,6 @@ Copyright 2019 Joyent, Inc.
        <range name='fan' min='0' max='100'>
           <enum-method name='ipmi' version='1' />
        </range>
-       <range name='bay' min='0' max='15'>
-          <propmap name='Joyent-Compute-Platform-1101-disk' />
-       </range>
     </set>
 
     <set type='product' setlist='default'>

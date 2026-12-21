@@ -94,9 +94,7 @@ smp_probe(struct smp_device *smp_sd)
 	}
 
 	/*
-	 * NOTE: Deal with mpt_sas, which allocates
-	 * 'struct smp_device' on the stack.  When this driver converts to
-	 * SCSAv3, the check for a NULL smp_sd_dev can be removed.
+	 * A probe without an associated device node cannot publish properties.
 	 */
 	if (smp_sd->smp_sd_dev == NULL)
 		return (DDI_PROBE_SUCCESS);

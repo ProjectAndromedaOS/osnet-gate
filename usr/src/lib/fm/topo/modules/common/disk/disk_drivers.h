@@ -31,10 +31,8 @@ typedef struct {
 	nvme_t *td_nvme;
 } topo_disk_t;
 
-#define	MPTSAS_DRV	"mpt_sas"
 #define	NVME_DRV	"nvme"
 
-int disk_mptsas_find_disk(topo_mod_t *, tnode_t *, char **);
 int disk_nvme_enum_disk(topo_mod_t *, tnode_t *);
 
 #ifdef __cplusplus

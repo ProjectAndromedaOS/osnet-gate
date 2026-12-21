@@ -49,25 +49,9 @@ static const topo_modinfo_t disk_info =
 	{DISK, FM_FMRI_SCHEME_HC, DISK_VERSION, &disk_ops};
 
 static int
-disk_declare_driver(topo_mod_t *mod, tnode_t *baynode, topo_list_t *dlistp,
-    char *driver)
+disk_declare_driver(topo_mod_t *mod, tnode_t *baynode, char *driver)
 {
-	int err;
-
-	if (strcmp(MPTSAS_DRV, driver) == 0) {
-		char *sas_address = NULL;
-		tnode_t *child = NULL;
-
-		if ((err = disk_mptsas_find_disk(mod, baynode,
-		    &sas_address)) != 0)
-			return (err);
-
-		err = disk_declare_addr(mod, baynode, dlistp,
-		    sas_address, &child);
-		topo_mod_strfree(mod, sas_address);
-
-		return (err);
-	} else if (strcmp(NVME_DRV, driver) == 0) {
+	if (strcmp(NVME_DRV, driver) == 0) {
 		if (disk_nvme_enum_disk(mod, baynode) != 0)
 			return (-1);
 
@@ -131,7 +115,7 @@ disk_enum(topo_mod_t *mod, tnode_t *baynode,
 	 */
 	if (topo_prop_get_string(baynode, TOPO_PGROUP_BINDING,
 	    TOPO_BINDING_DRIVER, &driver, &err) == 0) {
-		err = disk_declare_driver(mod, baynode, dlistp, driver);
+		err = disk_declare_driver(mod, baynode, driver);
 
 		topo_mod_strfree(mod, driver);
 		return (err);
