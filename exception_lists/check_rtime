@@ -283,10 +283,6 @@ NODIRECT	^opt/SUNWonld
 NO_COMMENT	^usr/lib/mdb/kvm/amd64/nfs\.so
 NO_COMMENT	^kernel/kmdb/amd64/nfs
 
-# ath contains a binary HAL component which contains an incorrect .comment
-# section and has a license which forbids modification.
-NO_COMMENT	^kernel/drv/amd64/ath
-
 # mdb standalone library versions which are neither delivered nor are real
 # shared objects
 NO_COMMENT	^usr/lib/amd64/libstanddisasm\.so

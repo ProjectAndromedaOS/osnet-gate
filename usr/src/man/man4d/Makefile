@@ -167,7 +167,6 @@ i386_MANFILES=	ahci.4d		\
 		asy.4d		\
 		ata.4d		\
 		atge.4d		\
-		ath.4d		\
 		atu.4d		\
 		audio810.4d	\
 		audiocmi.4d	\

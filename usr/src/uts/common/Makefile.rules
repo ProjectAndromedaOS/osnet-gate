@@ -593,10 +593,6 @@ $(OBJS_DIR)/%.o:                $(UTSBASE)/common/io/arn/%.c
 	$(COMPILE.c) -o $@ $<
 	$(CTFCONVERT_O)
 
-$(OBJS_DIR)/%.o:               $(UTSBASE)/common/io/ath/%.c
-	$(COMPILE.c) -o $@ $<
-	$(CTFCONVERT_O)
-
 $(OBJS_DIR)/%.o:               $(UTSBASE)/common/io/atu/%.c
 	$(COMPILE.c) -o $@ $<
 	$(CTFCONVERT_O)

@@ -1193,11 +1193,9 @@ nwamd_wlan_connected(nwamd_object_t ncu_obj)
 	int retries = 0;
 
 	/*
-	 * This is awful, but some wireless drivers
-	 * (particularly 'ath') will erroneously report
-	 * "disconnected" if queried right after a scan.  If we
-	 * see 'down' reported here, we retry a few times to
-	 * make sure it's really down.
+	 * Some wireless drivers may report "disconnected" if queried
+	 * right after a scan.  Retry a few times to confirm the link
+	 * is really down.
 	 */
 	while (retries++ < 4) {
 		if (dladm_wlan_get_linkattr(dld_handle, link->nwamd_link_id,
