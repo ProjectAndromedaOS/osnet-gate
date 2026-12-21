@@ -192,3 +192,4 @@
 ./kernel/drv/adpu320.conf
 ./kernel/drv/amd64/adpu320
 ./kernel/drv/amd64/atiatom
+./kernel/drv/amd64/bcm_sata

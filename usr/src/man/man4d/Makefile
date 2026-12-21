@@ -185,7 +185,6 @@ i386_MANFILES=	ahci.4d		\
 		audioixp.4d	\
 		audiosolo.4d	\
 		audiovia823x.4d \
-		bcm_sata.4d	\
 		bfe.4d		\
 		cmdk.4d		\
 		coretemp.4d	\
