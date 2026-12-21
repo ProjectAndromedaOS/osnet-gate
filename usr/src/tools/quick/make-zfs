@@ -17,9 +17,6 @@
 # Use distributed make (dmake) by default.
 make=${MAKE:-dmake}
 
-CLOSED_IS_PRESENT=no
-export CLOSED_IS_PRESENT
-
 [ -n "$SRC" ] || {
   echo "SRC not set.  Run 'ws' or 'bldenv' first."
   exit 1

@@ -275,20 +275,9 @@ EXEC_STACK	^opt/SUNWonld
 EXEC_DATA	^opt/SUNWonld
 NODIRECT	^opt/SUNWonld
 
-#
-# Closed binaries have an old mcs comment mentioning SunOS rather than
-# illumos.  These comments are not generated as part of the build, and
-# it seems wrong to rewrite them; ignore them instead.
-#
-NO_COMMENT	^usr/lib/mdb/kvm/amd64/nfs\.so
-NO_COMMENT	^kernel/kmdb/amd64/nfs
-
 # mdb standalone library versions which are neither delivered nor are real
 # shared objects
 NO_COMMENT	^usr/lib/amd64/libstanddisasm\.so
 NO_COMMENT	^usr/lib/amd64/libstandsaveargs\.so
 NO_COMMENT	^usr/lib/amd64/libstanddisasm\.so
 NO_COMMENT	^usr/lib/libstanddisasm\.so
-
-# closed binaries predate -ztype=kmod
-NOT_KMOD	^kernel/kmdb/amd64/nfs

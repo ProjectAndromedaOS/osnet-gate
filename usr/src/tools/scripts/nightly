@@ -431,17 +431,6 @@ function staffer {
 }
 
 #
-# Verify that the closed bins are present
-#
-function check_closed_bins {
-	if [[ -n "$ON_CLOSED_BINS" && ! -d "$ON_CLOSED_BINS" ]]; then
-		echo "ON_CLOSED_BINS must point to the closed binaries tree."
-		build_ok=n
-		exit 1
-	fi
-}
-
-#
 # wrapper over wsdiff.
 # usage: do_wsdiff LABEL OLDPROTO NEWPROTO
 #
@@ -730,8 +719,6 @@ fi
 if [ "$BRINGOVER_SCM" = "" ]; then
 	BRINGOVER_SCM=git
 fi
-
-check_closed_bins
 
 #
 # Note: changes to the option letters here should also be applied to the
@@ -1624,8 +1611,6 @@ if [ "$n_FLAG" = "n" ]; then
 	[[ $SCM_TYPE == none ]] && SCM_TYPE=$PARENT_SCM_TYPE
 
 	run_hook POST_BRINGOVER
-
-	check_closed_bins
 
 else
 	echo "\n==== No bringover to $CODEMGR_WS ====\n" >> $LOGFILE

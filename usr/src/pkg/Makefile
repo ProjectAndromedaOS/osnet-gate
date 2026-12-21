@@ -106,13 +106,7 @@ EXCEPTIONS= packaging
 PKGMOGRIFY= pkgmogrify
 
 #
-# Always build the redistributable repository, but only build the
-# nonredistributable bits if we have access to closed source.
-#
-# Some objects that result from the closed build are still
-# redistributable, and should be packaged as part of an open-only
-# build.  Access to those objects is provided via the closed-bins
-# tarball.  See usr/src/tools/scripts/bindrop.sh for details.
+# Build the redistributable repository.
 #
 REPOS= redist
 

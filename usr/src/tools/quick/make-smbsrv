@@ -17,9 +17,6 @@
 # Use normal make (not dmake) by default.
 make=${MAKE:-make}
 
-CLOSED_IS_PRESENT=no
-export CLOSED_IS_PRESENT
-
 # Do this if you want to use dbx or gdb
 # export SOURCEDEBUG=yes
 

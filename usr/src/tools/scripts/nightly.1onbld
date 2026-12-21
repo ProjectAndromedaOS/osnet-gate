@@ -35,6 +35,8 @@ the mother of all build scripts,
 can bringover, build, archive, package, error check, and
 generally do everything it takes to
 turn OS/Net consolidation source code into useful stuff.
+The Andromeda OS/NET build no longer requires the historical closedbins
+distribution.
 It is customizable to permit you to run anything from a
 simple build to all of the cross-checking a gatekeeper
 needs.  The advantage to using
@@ -466,16 +468,6 @@ The location for the java compilers for the build, generally /usr/java.
 .RS 5
 The gate-defined default location of things formerly in /opt; e.g.,
 /ws/onnv-tools.  This is used by nightly, but not the makefiles.
-.RE
-.LP
-.B ON_CLOSED_BINS
-.RS 5
-OpenSolaris builds do not contain the closed source tree.  Instead,
-the developer downloads a closed binaries tree and unpacks it.
-.B ON_CLOSED_BINS
-tells nightly
-where to find these closed binaries, so that it can add them into the
-build.
 .RE
 .LP
 .B CHECK_PATHS

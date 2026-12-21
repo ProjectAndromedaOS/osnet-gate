@@ -49,7 +49,6 @@ input files as follows:
 		exception_list.teamware
 		exception_list.mercurial
 
-	Specific files to ignore, divided by location in the source tree:
+	Specific files to ignore in the source tree:
 
 		exception_list.open
-		exception_list.closed
