@@ -127,7 +127,6 @@ _MANFILES=	afe.4d		\
 		ses.4d		\
 		sfe.4d		\
 		sgen.4d		\
-		smartpqi.4d	\
 		spd511x.4d	\
 		srpt.4d		\
 		st.4d		\
