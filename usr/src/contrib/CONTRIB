@@ -1,0 +1,50 @@
+#
+# CDDL HEADER START
+#
+# The contents of this file are subject to the terms of the
+# Common Development and Distribution License (the "License").
+# You may not use this file except in compliance with the License.
+#
+# You can obtain a copy of the license at usr/src/OPENSOLARIS.LICENSE
+# or http://www.opensolaris.org/os/licensing.
+# See the License for the specific language governing permissions
+# and limitations under the License.
+#
+# When distributing Covered Code, include this CDDL HEADER in each
+# file and include the License file at usr/src/OPENSOLARIS.LICENSE.
+# If applicable, add the following below this CDDL HEADER, with the
+# fields enclosed by brackets "[]" replaced with your own identifying
+# information: Portions Copyright [yyyy] [name of copyright owner]
+#
+# CDDL HEADER END
+#
+
+#
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
+#
+
+#
+# usr/src/contrib/CONTRIB
+# This file is a TOML-written registry for third-party softwares
+# that are going to be compiled as part of the OS/NET consolidation.
+#
+# HOW TO POPULATE IT:
+# This file is written in TOML syntax.
+# The header section contains the name of the directory
+# in usr/src/contrib. So, if the path is usr/src/contrib/foobar,
+# then the header will be [foobar].
+# If the source is not fetched via git, please add the Source=<URL>
+# key, populated with the URL you used to download it, and the key
+# Hash=<SHA256>, populated with the hash of the archive.
+#
+
+# NetBSD make(1), the BSD make used to build the Andromeda host tools.
+# Only usr.bin/make of the NetBSD source tree is imported, without its
+# unit-tests, PSD.doc and filemon directories, test-variants.mk and
+# .cvsignore; the files were fetched one by one from the commit below
+# (no archive): their SHA-256 sums are recorded in usr/src/tools/bmake/IMPORT.
+[bmake]
+Path=usr/src/contrib/bmake
+Version=NetBSD-current (main.c 1.670)
+Commit=ba54f6457aedb7e634223bfdbfeaf9bc2466bb01
+Source=https://github.com/NetBSD/src (usr.bin/make)

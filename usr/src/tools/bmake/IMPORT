@@ -1,0 +1,87 @@
+#
+# CDDL HEADER START
+#
+# The contents of this file are subject to the terms of the
+# Common Development and Distribution License (the "License").
+# You may not use this file except in compliance with the License.
+#
+# You can obtain a copy of the license at usr/src/OPENSOLARIS.LICENSE
+# or http://www.opensolaris.org/os/licensing.
+# See the License for the specific language governing permissions
+# and limitations under the License.
+#
+# When distributing Covered Code, include this CDDL HEADER in each
+# file and include the License file at usr/src/OPENSOLARIS.LICENSE.
+# If applicable, add the following below this CDDL HEADER, with the
+# fields enclosed by brackets "[]" replaced with your own identifying
+# information: Portions Copyright [yyyy] [name of copyright owner]
+#
+# CDDL HEADER END
+#
+
+#
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
+#
+
+# Import record for usr/src/contrib/bmake
+#
+# usr/src/contrib/bmake holds files of usr.bin/make of the NetBSD source
+# tree, byte-identical to the commit below.  They were fetched one by one
+# from https://raw.githubusercontent.com/NetBSD/src/<commit>/usr.bin/make
+# (there is no archive) and checked against the Git blob identifiers of
+# the commit's tree.  To verify the import:
+#   grep '^[0-9a-f]\{64\}  ' IMPORT |
+#       (cd ../../contrib/bmake && shasum -a 256 -c)
+project=NetBSD src usr.bin/make
+repository=https://github.com/NetBSD/src
+commit=ba54f6457aedb7e634223bfdbfeaf9bc2466bb01
+commit_date=2026-12-19T17:06:59Z
+upstream_dir=usr.bin/make
+#
+# Not imported (no input of the host bmake build):
+#   .cvsignore: CVS metadata
+#   test-variants.mk: upstream test driver
+#   filemon/filemon.h: meta mode (USE_META), not built
+#   filemon/filemon_dev.c: meta mode (USE_META), not built
+#   filemon/filemon_ktrace.c: meta mode (USE_META), not built
+#   PSD.doc/ (2 files): tutorial paper (troff)
+#   unit-tests/ (822 files): upstream regression suite (not imported by policy)
+#
+# Imported files (SHA-256, path relative to usr.bin/make):
+a57d1a9b32034ba017122c842801d91f1faca4e86588c6b9e6d653ce760f4871  Makefile
+d67aca1868990548c450226c5d60d79349d99d51bd52774836f39f245efc8481  Makefile.boot
+4e4fda6ae25137d6eeb51e3fa7aa3fd92f0e4517307da6f77f587a66032c500e  arch.c
+24a9e33cab29a0207626c65ccf65852425ba1ac244ebf4d42a78cf063fdb293d  buf.c
+a11986a81d4ab7ba7609811c7e8b5362dfcecaa67cdf50157ac65bbe0e1b2f62  buf.h
+6c86bee09e4b3b4770b297b1e53d654c48c99a65a654a3f87167246a16ad8322  compat.c
+ff82725de73fee586655768e3c696af6a1528c91b8a18050a42881ecbd12abb2  cond.c
+b3f081ddb4f62275f0efcd0b80391bd8bf176f071a600388b2c7b3d06cdc8d56  config.h
+05cee361fdc309c09d749bec785c93eb90617565724128f82c2c7085e6fe61b1  dir.c
+efdde2cad7c1e27e6502f8a9dcf366fb7b7bd737840b532d61098dca26619745  dir.h
+9a78c0b52fd22684be0789b70cfa83cc30d9b8dc4d1da2a307fe6a7631769cdb  for.c
+f6207347909dc3e4314e5542cc76fc22729f16ae845bd682ba1321b8053e2f49  hash.c
+706e631632a58a335cadad9cbc36f8a86730233473e55b683d5df0d8c985509a  hash.h
+d1f12c0e989f702d2385b66f6b5e14ba294d6a4dcfcb036e3c1930268b0c8b30  job.c
+2f45d3af4dc0b4f3e4581f7f30701a8930acbe6f657f18b7bc528f0f88203ac2  job.h
+c797075a61441b52c89e36192635b563e29ce9ca2b0beac82f23e9e532d48be7  lst.c
+285aa0e4a12d5123d965bead6dd986fc32575ac41a094ccbfe40ccb636e780ea  lst.h
+e2b1984682beea2e2d60ca32880950a86d50236ef98db640bfa594dae54ab069  main.c
+49e1be1d69dafefe7cd0f63275e53ac257189ca6e0df3bfc2a80b894251a69d3  make.1
+0a5e61b327a0c7528e64189ead7520dadb0ae3b0da70f7b39c8e8b959c48d4fd  make.c
+4afc17471f22f3b118ee10b82a1db3bc864098767723e55a6c5e0a9d6f745924  make.h
+308fd320a61f28fc68ed4421a9c56596e965f982e2c5a886d35360804ad9a346  make_malloc.c
+643f198f45cbd978e30668ee7a6333679db3b25377d9dde3b1a45506bdd7300d  make_malloc.h
+b4e0693ae5013e74b5d0cc1d05e72a446c8c50e21a69207d285d69b4b915a388  meta.c
+09850af99894333d56310a4f2faff7785bc8d9abc17ab6c1bec61551a938e09e  meta.h
+73e40917b81a9f3f62bd552daf4ad8870c8e586d96d51080d36618d99a85e645  metachar.c
+c7a10361cb42be6df9c918b116a2ad0aeaf2ca200d77398dfdfbf5db5d8b6187  metachar.h
+9e4d6811ff9de59fc8cc739953b1ea974733261b3eb51b166f14f670b853bc1a  parse.c
+63b04ce8dbb0ed139073df66b27946e2026bafa797b308faf32178331704244a  pathnames.h
+f81eafb9efc5cf989c2e2af99b0e93178bdad26e63f67327ac465f5fa9db38a6  str.c
+1dc64a0806c25aafc42e1943d0c7a53f122c662179e1c6285e01425811d27197  str.h
+0e57ca6b0e59ee16691894993ed083537f04ad0d0f1948dd0754ef1782b8e17c  suff.c
+e90bac987001ae083ff446d41fbaf4f96c40141f51014473df20b675b38c8429  targ.c
+d9c8e3d90fef79e39ab4bdc96107a32a39fbd2d6753c36e145c6df75de8a8b68  trace.c
+b6a19618561c13a7cf5ab70179bd8204bdb2168170b445102a39e584d4af6280  trace.h
+c8ecfa732351f1492d6e7f2e02149006cacdba76fb58cdd274f9e7a4cf0db089  util.c
+b2280502454361ddf4df73d42793c9dac5ba75588cd0aa664f35a384c34e13f1  var.c
