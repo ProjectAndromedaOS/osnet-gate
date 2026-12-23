@@ -54,6 +54,35 @@
 - Do not hand-edit generated files unless the repository explicitly requires it; update their source and regenerate using the established procedure.
 - Prefer existing dependencies. Review license, portability and maintenance costs before introducing new ones.
 
+### BSD Make build architecture
+
+These rules govern the BSD Make infrastructure (`usr/src/tools/bmake`, `usr/src/tools/llvm`, `usr/src/tools/mk`, `usr/src/share/mk`) and every component built through it. The dmake OS/NET build is unaffected.
+
+- POSIX Make is used only to bootstrap NetBSD bmake from `usr/src/contrib/bmake`. Every subsequent build step of the migrated native build infrastructure runs under the installed BSD Make.
+- The maintained Makefiles and shared Make macros are the authoritative build definitions.
+- The build is governed by `build.sh` as orchestrator, the shared macros in `usr/src/share/mk`, the maintained Makefiles and the user configuration file named by `MAKECONF` (`mk.conf`). Components consume the parent configuration; they do not define independent configuration mechanisms.
+- `build.sh` and `mk.conf` are maintained files in the root of the gate and mandatory components of the definitive native build infrastructure. `mk.conf` exposes and documents every officially supported user-configurable build option. The required configuration shall not be bypassed through `/dev/null`, an absent configuration file or a silent fallback to `/etc/mk.conf`. Until they exist, a transitional configuration file outside the source tree may be named by `MAKECONF`; it is not a substitute for the root `mk.conf` and does not become a permanent configuration authority.
+- The classification of existing OS/NET build parameters (user option in `mk.conf`, orchestration parameter, internal macro, source metadata, fixed definition, derived value or removal candidate) is based on a gate-wide audit and explicit owner approval; agents do not classify, add or remove settings on their own.
+- LLVM is built exclusively through native BSD Make Makefiles.
+- CMake, Autotools, configure scripts, external Makefile generators, generated Makefiles and independent configuration frameworks shall not participate in the build. Shell recipes executed by Make, compiler-generated dependency files, generated sources and configuration headers, and TableGen invoked by Make rules are permitted.
+- Upstream build metadata retained in imported trees (for example `CMakeLists.txt` or `configure`) does not authorize its execution.
+- Python and Perl may be used for source maintenance, third-party integration, upstream metadata analysis, source tree transformations and development-time automation. Neither shall be required to configure, bootstrap, build or install OS/NET from an already integrated source tree.
+- Maintenance tools may generate or update maintained build definitions only during explicitly initiated source integration activities. The results are retained in the source tree, independently reviewable and directly consumable by the native Make infrastructure; the normal build never invokes the maintenance tools. POSIX shell recipes governed by Make and top-level orchestration through `build.sh` remain permitted.
+- Build-time Python and Perl dependencies inherited from illumos-gate are identified and eliminated during the approved build infrastructure migration; do not add new ones.
+- Source, object and tool directories follow the NetBSD conventions (`MAKEOBJDIRPREFIX`, `MAKEOBJDIR`, `TOOLDIR`, `MAKECONF`). Generated artifacts stay outside the source tree.
+- Build artifacts, object directories, tool directories, compiler caches, reference builds and test fixtures are preserved across units, sessions and milestones until the owner explicitly authorizes their removal; do not run cleanup targets against retained directories, and do not install automatic cleanup.
+- Agents shall not introduce alternative build architectures, configuration mechanisms or orchestration without prior explicit owner approval. When a requirement cannot be met within this architecture, document the obstacle and request an owner decision before implementing anything else.
+
+### Make infrastructure organization
+
+- Native Make infrastructure is organized by functional area.
+- Global Make macros and shared build rules reside in `usr/src/share/mk/`.
+- Functional-area-specific Make macros and build rules reside in the `mk/` directory of the corresponding functional area (for example `usr/src/tools/mk/` for the host tools).
+- Individual component directories contain their maintained Makefiles, component declarations and component-specific integration metadata. Components do not establish independent Make macro directory hierarchies.
+- Specialized macros may retain component-specific names while residing in the appropriate functional-area macro directory.
+- Global Make infrastructure does not depend on functional-area-specific or component-specific infrastructure. Functional-area Make infrastructure may consume global Make infrastructure. Component Makefiles may consume the appropriate global and functional-area infrastructure.
+- New functional-area macro directories are introduced only when actual maintained macros require them. Do not create empty or speculative macro directory structures.
+
 ## 7. Testing and verification
 
 - Add or update regression tests using the existing suites under `usr/src/test` or the subsystem's own test infrastructure. Follow local test registration and runner conventions.
@@ -87,6 +116,22 @@
 - Record significant assumptions, compatibility implications, locking changes and residual risks.
 - Summarize changed files, the rationale, verification performed and its results. Clearly separate confirmed findings from hypotheses and untested behavior.
 - If a native build or test system is unavailable, deliver a focused patch and state precisely what still needs to be verified.
+
+## 11. Copyright and licensing
+
+- Every new or modified source file must carry a copyright notice in the form `Copyright (c) YEAR NAME <EMAIL>`, written in the comment syntax of the file type.
+- Take NAME from the repository-local Git configuration value `user.name` and EMAIL from `user.email`, read with Git commands (`git config --local --get user.name`, `git config --local --get user.email`). Use the current calendar year as YEAR.
+- If either value is missing or empty, ask the owner before adding a copyright notice. Do not invent an identity and do not modify the Git configuration.
+- Preserve existing copyright notices, author attributions and licence terms. Add the notice alongside them; do not remove, alter or relicense them.
+- Original Andromeda OS source code uses CDDL-1.0, with the standard CDDL header of the consolidation.
+- Modifications to existing source code respect the licence that applies to it. Third-party source code keeps its upstream licence and copyright notices.
+- These requirements apply to source files, headers, scripts, Makefiles, build descriptions and infrastructure, source templates, maintenance tools and tests.
+- Unmodified third-party source files remain byte-identical to their verified upstream sources; do not add copyright notices to them.
+- For generated source files, apply these requirements to the authoritative generator or template. Generated outputs that are never checked in are not annotated individually.
+- A downstream patch to imported code must reproduce the complete modification, including the added notice, so that applying it to the verified upstream source yields the maintained file exactly.
+- Do not invent copyright ownership. Report a file whose provenance or licence cannot be established instead of annotating it.
+- Do not perform repository-wide copyright rewrites; apply the requirements to the files a change actually creates or modifies.
+- Copyright and licensing compliance is a mandatory acceptance criterion for source changes.
 
 ## Definition of done
 

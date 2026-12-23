@@ -1,0 +1,137 @@
+#
+# CDDL HEADER START
+#
+# The contents of this file are subject to the terms of the
+# Common Development and Distribution License (the "License").
+# You may not use this file except in compliance with the License.
+#
+# You can obtain a copy of the license at usr/src/OPENSOLARIS.LICENSE
+# or http://www.opensolaris.org/os/licensing.
+# See the License for the specific language governing permissions
+# and limitations under the License.
+#
+# When distributing Covered Code, include this CDDL HEADER in each
+# file and include the License file at usr/src/OPENSOLARIS.LICENSE.
+# If applicable, add the following below this CDDL HEADER, with the
+# fields enclosed by brackets "[]" replaced with your own identifying
+# information: Portions Copyright [yyyy] [name of copyright owner]
+#
+# CDDL HEADER END
+#
+
+#
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
+#
+
+#
+# mk.conf.example: the user configuration of the Andromeda BSD make
+# builds, with every variable it may set.
+#
+# Lookup.  bsd.own.mk reads the file named by MAKECONF before it defines
+# anything else (NetBSD semantics): MAKECONF comes from the environment or
+# the make command line; build.sh sets it to ${TOP}/mk.conf when that file
+# exists and MAKECONF is not set; otherwise it is /etc/mk.conf, read only
+# if it exists.  A MAKECONF given explicitly must name an existing file.
+# The file is the owner's: no build step writes or generates it.
+#
+# Override.  A variable set here replaces the default of the makefiles
+# (they assign with ?=).  A variable given on the make command line
+# replaces both; one in the environment replaces the default but not this
+# file (make(1) precedence).  The POSIX bootstrap of usr/src/tools/bmake
+# does not read this file (a POSIX make cannot parse it): it takes
+# HOST_CC, HOST_CFLAGS, HOST_LDFLAGS and HOST_SH from its command line or
+# environment, as NetBSD build.sh passes them to its make bootstrap.
+#
+# Use.  Copy this file, keep the lines to change and point MAKECONF at the
+# copy.  Every assignment below is active and repeats the default, except
+# where the default is empty: those lines are comments that show a value.
+# Directories (the object directories and TOOLDIR) are parameters of a
+# build (build.sh -O/-M/-T, MAKEOBJDIR/MAKEOBJDIRPREFIX, TOOLDIR), not
+# settings of this file.
+#
+
+# --- host toolchain (bsd.host.mk; NetBSD names) ---------------------------
+#
+# HOST_CC: the host C compiler, for programs that run on the build host.
+# Default cc.  Any C11 compiler with -MD -MP -MF -MT dependency output;
+# LLVM needs GCC 7.4, Clang 5.0 or Apple Clang 10.0 or later.  Changing it
+# rebuilds every host object.
+HOST_CC=	cc
+#
+# HOST_CXX: the host C++ compiler (C++17).  Default c++.  Same minimums as
+# HOST_CC; changing it rebuilds every host C++ object.
+HOST_CXX=	c++
+#
+# HOST_CPPFLAGS: preprocessor flags of every host compilation and host
+# check.  Default empty.  Changing it reruns the host checks and rebuilds
+# the objects.
+#HOST_CPPFLAGS=	-I/opt/local/include
+#
+# HOST_CFLAGS: flags of every host C compilation.  Default empty (NetBSD:
+# -O); the components add their own optimisation flags.  Changing it
+# reruns the host checks and rebuilds the C objects.
+#HOST_CFLAGS=	-fno-omit-frame-pointer
+#
+# HOST_CXXFLAGS: flags of every host C++ compilation.  Default empty.  On
+# macOS with the Command Line Tools, the C++ library headers are found
+# only with the flags shown (xcrun --show-sdk-path prints the SDK path).
+# Changing it reruns the host checks and rebuilds the C++ objects.
+#HOST_CXXFLAGS=	-nostdinc++ -isystem \
+#	/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1
+#
+# HOST_LDFLAGS: flags of every host link and host check.  Default empty.
+#HOST_LDFLAGS=	-L/opt/local/lib
+#
+# HOST_LIBS: libraries added to every host program link, after the
+# libraries the host checks find.  Default empty.  (Not in NetBSD.)
+#HOST_LIBS=	-lexecinfo
+#
+# HOST_AR, HOST_RANLIB: the host archiver and its indexer.  Defaults ar
+# and ranlib.  Their options for deterministic archives are found by a
+# host check, not set here.
+HOST_AR=	ar
+HOST_RANLIB=	ranlib
+#
+# HOST_SH: absolute path of the host POSIX shell.  Default /bin/sh.
+HOST_SH=	/bin/sh
+#
+# HOST_LAUNCHER: absolute path of a compiler launcher that runs every
+# host C and C++ compilation (not links or archives), for instance ccache.
+# Default: none.  It is not part of the build record: setting, changing or
+# removing it never rebuilds anything.  (Not in NetBSD.)
+#HOST_LAUNCHER=	/opt/homebrew/bin/ccache
+#
+# CCACHE_DIR: the cache directory of a ccache HOST_LAUNCHER, exported to
+# the compilations; absolute.  Default: unset (ccache's own default).
+#CCACHE_DIR=	/var/cache/andromeda/ccache
+
+# --- LLVM host toolchain (usr/src/tools/llvm, tools/mk/llvm.defs.mk) ------
+#
+# LLVM_BUILD_TYPE: release (-O2 -DNDEBUG, TableGen -omit-comments) or
+# debug (-O0 -g -D_DEBUG, LLVM assertions and ABI-breaking checks).
+# Default release.  Changing it rebuilds everything.
+LLVM_BUILD_TYPE=	release
+#
+# LLVM_TARGETS: the code-generation backends, names of
+# llvm/lib/Target directories.  Default "X86 AArch64 AMDGPU", the
+# retained selection: the component descriptions are derived for it, so
+# another value changes the generated configuration but not the
+# components built.
+LLVM_TARGETS=	X86 AArch64 AMDGPU
+#
+# LLVM_DEFAULT_TARGET_TRIPLE: the target clang and lld use when none is
+# given.  Default x86_64-pc-solaris2.11.  A target property: never
+# derived from the build host.
+LLVM_DEFAULT_TARGET_TRIPLE=	x86_64-pc-solaris2.11
+#
+# LLVM_HOST_TRIPLE: the build host's triple, recorded in LLVM's
+# configuration.  Default empty: derived from uname(1) for Darwin,
+# illumos/Solaris, FreeBSD and Linux (x86_64, aarch64) hosts, as
+# llvm/cmake/config.guess prints it.  Set it on any other host.
+#LLVM_HOST_TRIPLE=	x86_64-unknown-netbsd10.1
+#
+# LLVM_ZLIB, LLVM_ZSTD: compression support (zlib, zstd) in LLVM.  yes or
+# no; default no (no retained component needs it).  yes requires the
+# library on the host and links it into every LLVM program.
+LLVM_ZLIB=	no
+LLVM_ZSTD=	no
