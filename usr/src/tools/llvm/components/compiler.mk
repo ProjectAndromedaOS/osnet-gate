@@ -1,0 +1,9756 @@
+#
+# CDDL HEADER START
+#
+# The contents of this file are subject to the terms of the
+# Common Development and Distribution License (the "License").
+# You may not use this file except in compliance with the License.
+#
+# You can obtain a copy of the license at usr/src/OPENSOLARIS.LICENSE
+# or http://www.opensolaris.org/os/licensing.
+# See the License for the specific language governing permissions
+# and limitations under the License.
+#
+# When distributing Covered Code, include this CDDL HEADER in each
+# file and include the License file at usr/src/OPENSOLARIS.LICENSE.
+# If applicable, add the following below this CDDL HEADER, with the
+# fields enclosed by brackets "[]" replaced with your own identifying
+# information: Portions Copyright [yyyy] [name of copyright owner]
+#
+# CDDL HEADER END
+#
+
+#
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
+#
+
+# Components of the host clang compiler: the link closure of the roots
+# clang for the code-generation targets X86 AArch64 AMDGPU,
+# derived from the CMake declarations of usr/src/contrib/llvm by
+# usr/src/contrib/llvm/andromeda/scripts/components.py.  Regenerate and
+# review on every LLVM upgrade.  Components that have a hand-written
+# description (components/NAME.mk, used by the TableGen bootstrap) are not
+# repeated here; the generator checks that their sources match the CMake
+# declaration.  The variables are documented in the rules files of
+# usr/src/tools/mk: llvm.compile.mk, llvm.prog.mk and llvm.headers.mk.
+# Paths: ${LLVM_SRC} is the LLVM source tree, ${GENDIR} the generated
+# directory.
+
+# LLVMTargetParser: add_llvm_component_library,
+# llvm/lib/TargetParser/CMakeLists.txt line 16.
+COMPONENTS.compiler+=	LLVMTargetParser
+KIND.LLVMTargetParser=	library
+DIR.LLVMTargetParser=	llvm/lib/TargetParser
+INCLUDES.LLVMTargetParser= \
+	${GENDIR}/lib/TargetParser \
+	${LLVM_SRC}/llvm/lib/TargetParser \
+	${GENDIR}/include \
+	${LLVM_SRC}/llvm/include
+NEEDS.LLVMTargetParser=	target_parser_gen
+SRCS.LLVMTargetParser= \
+	AArch64TargetParser.cpp \
+	AMDGPUTargetParser.cpp \
+	ARMTargetParserCommon.cpp \
+	ARMTargetParser.cpp \
+	AVRTargetParser.cpp \
+	CSKYTargetParser.cpp \
+	Host.cpp \
+	LoongArchTargetParser.cpp \
+	PPCTargetParser.cpp \
+	RISCVISAInfo.cpp \
+	RISCVTargetParser.cpp \
+	SubtargetFeature.cpp \
+	TargetParser.cpp \
+	Triple.cpp \
+	TargetDataLayout.cpp \
+	X86TargetParser.cpp \
+	XtensaTargetParser.cpp
+
+# LLVMBinaryFormat: add_llvm_component_library,
+# llvm/lib/BinaryFormat/CMakeLists.txt line 1.
+COMPONENTS.compiler+=	LLVMBinaryFormat
+KIND.LLVMBinaryFormat=	library
+DIR.LLVMBinaryFormat=	llvm/lib/BinaryFormat
+INCLUDES.LLVMBinaryFormat= \
+	${GENDIR}/lib/BinaryFormat \
+	${LLVM_SRC}/llvm/lib/BinaryFormat \
+	${GENDIR}/include \
+	${LLVM_SRC}/llvm/include
+NEEDS.LLVMBinaryFormat=	target_parser_gen
+SRCS.LLVMBinaryFormat= \
+	AMDGPUMetadataVerifier.cpp \
+	COFF.cpp \
+	Dwarf.cpp \
+	DXContainer.cpp \
+	ELF.cpp \
+	MachO.cpp \
+	Magic.cpp \
+	MsgPackDocument.cpp \
+	MsgPackDocumentYAML.cpp \
+	MsgPackReader.cpp \
+	MsgPackWriter.cpp \
+	SFrame.cpp \
+	Wasm.cpp \
+	XCOFF.cpp
+
+# LLVMBitstreamReader: add_llvm_component_library,
+# llvm/lib/Bitstream/Reader/CMakeLists.txt line 1.
+COMPONENTS.compiler+=	LLVMBitstreamReader
+KIND.LLVMBitstreamReader=	library
+DIR.LLVMBitstreamReader=	llvm/lib/Bitstream/Reader
+INCLUDES.LLVMBitstreamReader= \
+	${GENDIR}/lib/Bitstream/Reader \
+	${LLVM_SRC}/llvm/lib/Bitstream/Reader \
+	${GENDIR}/include \
+	${LLVM_SRC}/llvm/include
+SRCS.LLVMBitstreamReader=	BitstreamReader.cpp
+
+# LLVMRemarks: add_llvm_component_library,
+# llvm/lib/Remarks/CMakeLists.txt line 1.
+COMPONENTS.compiler+=	LLVMRemarks
+KIND.LLVMRemarks=	library
+DIR.LLVMRemarks=	llvm/lib/Remarks
+INCLUDES.LLVMRemarks= \
+	${GENDIR}/lib/Remarks \
+	${LLVM_SRC}/llvm/lib/Remarks \
+	${GENDIR}/include \
+	${LLVM_SRC}/llvm/include
+NEEDS.LLVMRemarks=	intrinsics_gen
+SRCS.LLVMRemarks= \
+	BitstreamRemarkParser.cpp \
+	BitstreamRemarkSerializer.cpp \
+	Remark.cpp \
+	RemarkFormat.cpp \
+	RemarkLinker.cpp \
+	RemarkParser.cpp \
+	RemarkSerializer.cpp \
+	RemarkStreamer.cpp \
+	RemarkStringTable.cpp \
+	YAMLRemarkParser.cpp \
+	YAMLRemarkSerializer.cpp
+
+# LLVMCore: add_llvm_component_library,
+# llvm/lib/IR/CMakeLists.txt line 1.
+COMPONENTS.compiler+=	LLVMCore
+KIND.LLVMCore=	library
+DIR.LLVMCore=	llvm/lib/IR
+INCLUDES.LLVMCore= \
+	${GENDIR}/lib/IR \
+	${LLVM_SRC}/llvm/lib/IR \
+	${GENDIR}/include \
+	${LLVM_SRC}/llvm/include
+NEEDS.LLVMCore= \
+	analysis_gen \
+	intrinsics_gen \
+	target_parser_gen
+SRCS.LLVMCore= \
+	AbstractCallSite.cpp \
+	AsmWriter.cpp \
+	Assumptions.cpp \
+	Attributes.cpp \
+	AutoUpgrade.cpp \
+	BasicBlock.cpp \
+	BuiltinGCs.cpp \
+	BundleAttributes.cpp \
+	Comdat.cpp \
+	ConstantFold.cpp \
+	ConstantFPRange.cpp \
+	ConstantRange.cpp \
+	ConstantRangeList.cpp \
+	Constants.cpp \
+	ConvergenceVerifier.cpp \
+	Core.cpp \
+	CycleInfo.cpp \
+	DIBuilder.cpp \
+	DataLayout.cpp \
+	DebugInfo.cpp \
+	DebugInfoMetadata.cpp \
+	DIExpressionOptimizer.cpp \
+	DebugProgramInstruction.cpp \
+	DebugLoc.cpp \
+	DiagnosticHandler.cpp \
+	DiagnosticInfo.cpp \
+	DiagnosticPrinter.cpp \
+	Dominators.cpp \
+	DroppedVariableStats.cpp \
+	DroppedVariableStatsIR.cpp \
+	EHPersonalities.cpp \
+	FPEnv.cpp \
+	Function.cpp \
+	GCStrategy.cpp \
+	GVMaterializer.cpp \
+	Globals.cpp \
+	Intrinsics.cpp \
+	NVVMIntrinsicUtils.cpp \
+	IRBuilder.cpp \
+	IRPrintingPasses.cpp \
+	SSAContext.cpp \
+	InlineAsm.cpp \
+	Instruction.cpp \
+	Instructions.cpp \
+	IntrinsicInst.cpp \
+	LLVMContext.cpp \
+	LLVMContextImpl.cpp \
+	LLVMRemarkStreamer.cpp \
+	LegacyPassManager.cpp \
+	MDBuilder.cpp \
+	MemoryModelRelaxationAnnotations.cpp \
+	Mangler.cpp \
+	Metadata.cpp \
+	Module.cpp \
+	ModuleSummaryIndex.cpp \
+	Operator.cpp \
+	OptBisect.cpp \
+	PatternMatch.cpp \
+	Pass.cpp \
+	PassInstrumentation.cpp \
+	PassManager.cpp \
+	PassRegistry.cpp \
+	PassTimingInfo.cpp \
+	PrintPasses.cpp \
+	ProfDataUtils.cpp \
+	SafepointIRVerifier.cpp \
+	ProfileSummary.cpp \
+	PseudoProbe.cpp \
+	ReplaceConstant.cpp \
+	Statepoint.cpp \
+	StructuralHash.cpp \
+	Type.cpp \
+	TypedPointerType.cpp \
+	TypeFinder.cpp \
+	Use.cpp \
+	User.cpp \
+	Value.cpp \
+	ValueSymbolTable.cpp \
+	VectorTypeUtils.cpp \
+	Verifier.cpp \
+	VerifierAMDGPU.cpp \
+	VFABIDemangler.cpp \
+	RuntimeLibcalls.cpp
+
+# LLVMFrontendHLSL: add_llvm_component_library,
+# llvm/lib/Frontend/HLSL/CMakeLists.txt line 1.
+COMPONENTS.compiler+=	LLVMFrontendHLSL
+KIND.LLVMFrontendHLSL=	library
+DIR.LLVMFrontendHLSL=	llvm/lib/Frontend/HLSL
+INCLUDES.LLVMFrontendHLSL= \
+	${GENDIR}/lib/Frontend/HLSL \
+	${LLVM_SRC}/llvm/lib/Frontend/HLSL \
+	${GENDIR}/include \
+	${LLVM_SRC}/llvm/include
+NEEDS.LLVMFrontendHLSL= \
+	analysis_gen \
+	intrinsics_gen \
+	target_parser_gen
+SRCS.LLVMFrontendHLSL= \
+	CBuffer.cpp \
+	HLSLBinding.cpp \
+	HLSLResource.cpp \
+	HLSLRootSignature.cpp \
+	RootSignatureMetadata.cpp \
+	RootSignatureValidations.cpp
+
+# LLVMBitReader: add_llvm_component_library,
+# llvm/lib/Bitcode/Reader/CMakeLists.txt line 1.
+COMPONENTS.compiler+=	LLVMBitReader
+KIND.LLVMBitReader=	library
+DIR.LLVMBitReader=	llvm/lib/Bitcode/Reader
+INCLUDES.LLVMBitReader= \
+	${GENDIR}/lib/Bitcode/Reader \
+	${LLVM_SRC}/llvm/lib/Bitcode/Reader \
+	${GENDIR}/include \
+	${LLVM_SRC}/llvm/include
+NEEDS.LLVMBitReader= \
+	analysis_gen \
+	intrinsics_gen \
+	target_parser_gen
+SRCS.LLVMBitReader= \
+	BitcodeAnalyzer.cpp \
+	BitReader.cpp \
+	BitcodeReader.cpp \
+	MetadataLoader.cpp \
+	ValueList.cpp
+
+# LLVMDebugInfoDWARFLowLevel: add_llvm_component_library,
+# llvm/lib/DebugInfo/DWARF/LowLevel/CMakeLists.txt line 1.
+COMPONENTS.compiler+=	LLVMDebugInfoDWARFLowLevel
+KIND.LLVMDebugInfoDWARFLowLevel=	library
+DIR.LLVMDebugInfoDWARFLowLevel=	llvm/lib/DebugInfo/DWARF/LowLevel
+INCLUDES.LLVMDebugInfoDWARFLowLevel= \
+	${GENDIR}/lib/DebugInfo/DWARF/LowLevel \
+	${LLVM_SRC}/llvm/lib/DebugInfo/DWARF/LowLevel \
+	${GENDIR}/include \
+	${LLVM_SRC}/llvm/include
+NEEDS.LLVMDebugInfoDWARFLowLevel=	target_parser_gen
+SRCS.LLVMDebugInfoDWARFLowLevel= \
+	DWARFCFIProgram.cpp \
+	DWARFExpression.cpp \
+	DWARFUnwindTable.cpp
+
+# LLVMMC: add_llvm_component_library,
+# llvm/lib/MC/CMakeLists.txt line 1.
+COMPONENTS.compiler+=	LLVMMC
+KIND.LLVMMC=	library
+DIR.LLVMMC=	llvm/lib/MC
+INCLUDES.LLVMMC= \
+	${GENDIR}/lib/MC \
+	${LLVM_SRC}/llvm/lib/MC \
+	${GENDIR}/include \
+	${LLVM_SRC}/llvm/include
+NEEDS.LLVMMC= \
+	intrinsics_gen \
+	target_parser_gen
+SRCS.LLVMMC= \
+	ConstantPools.cpp \
+	DXContainerInfo.cpp \
+	DXContainerPSVInfo.cpp \
+	DXContainerRootSignature.cpp \
+	ELFObjectWriter.cpp \
+	GOFFObjectWriter.cpp \
+	MCAsmBackend.cpp \
+	MCAsmInfo.cpp \
+	MCAsmInfoCOFF.cpp \
+	MCAsmInfoDarwin.cpp \
+	MCAsmInfoELF.cpp \
+	MCAsmInfoGOFF.cpp \
+	MCAsmInfoWasm.cpp \
+	MCAsmInfoXCOFF.cpp \
+	MCAsmMacro.cpp \
+	MCAsmStreamer.cpp \
+	MCAssembler.cpp \
+	MCCodeEmitter.cpp \
+	MCCodeView.cpp \
+	MCContext.cpp \
+	MCDwarf.cpp \
+	MCDXContainerStreamer.cpp \
+	MCDXContainerWriter.cpp \
+	MCELFObjectTargetWriter.cpp \
+	MCELFStreamer.cpp \
+	MCExpr.cpp \
+	MCFragment.cpp \
+	MCGOFFStreamer.cpp \
+	MCInst.cpp \
+	MCInstPrinter.cpp \
+	MCInstrAnalysis.cpp \
+	MCInstrDesc.cpp \
+	MCInstrInfo.cpp \
+	MCLFI.cpp \
+	MCLFIRewriter.cpp \
+	MCLabel.cpp \
+	MCLinkerOptimizationHint.cpp \
+	MCMachOStreamer.cpp \
+	MCMachObjectTargetWriter.cpp \
+	MCNullStreamer.cpp \
+	MCObjectFileInfo.cpp \
+	MCObjectStreamer.cpp \
+	MCObjectWriter.cpp \
+	MCPseudoProbe.cpp \
+	MCRegisterInfo.cpp \
+	MCSchedule.cpp \
+	MCSection.cpp \
+	MCSectionMachO.cpp \
+	MCStreamer.cpp \
+	MCSFrame.cpp \
+	MCSPIRVStreamer.cpp \
+	MCSubtargetInfo.cpp \
+	MCSymbol.cpp \
+	MCSymbolELF.cpp \
+	MCSymbolGOFF.cpp \
+	MCSymbolXCOFF.cpp \
+	MCTargetOptions.cpp \
+	MCTargetOptionsCommandFlags.cpp \
+	MCValue.cpp \
+	MCWasmObjectTargetWriter.cpp \
+	MCWasmStreamer.cpp \
+	MCWin64EH.cpp \
+	MCWinCOFFStreamer.cpp \
+	MCWinEH.cpp \
+	MCXCOFFObjectTargetWriter.cpp \
+	MCXCOFFStreamer.cpp \
+	MachObjectWriter.cpp \
+	SPIRVObjectWriter.cpp \
+	StringTableBuilder.cpp \
+	TargetRegistry.cpp \
+	WasmObjectWriter.cpp \
+	WinCOFFObjectWriter.cpp \
+	XCOFFObjectWriter.cpp
+
+# LLVMAsmParser: add_llvm_component_library,
+# llvm/lib/AsmParser/CMakeLists.txt line 2.
+COMPONENTS.compiler+=	LLVMAsmParser
+KIND.LLVMAsmParser=	library
+DIR.LLVMAsmParser=	llvm/lib/AsmParser
+INCLUDES.LLVMAsmParser= \
+	${GENDIR}/lib/AsmParser \
+	${LLVM_SRC}/llvm/lib/AsmParser \
+	${GENDIR}/include \
+	${LLVM_SRC}/llvm/include
+NEEDS.LLVMAsmParser= \
+	analysis_gen \
+	intrinsics_gen \
+	target_parser_gen
+SRCS.LLVMAsmParser= \
+	AsmParserContext.cpp \
+	LLLexer.cpp \
+	LLParser.cpp \
+	Parser.cpp
+
+# LLVMIRReader: add_llvm_component_library,
+# llvm/lib/IRReader/CMakeLists.txt line 1.
+COMPONENTS.compiler+=	LLVMIRReader
+KIND.LLVMIRReader=	library
+DIR.LLVMIRReader=	llvm/lib/IRReader
+INCLUDES.LLVMIRReader= \
+	${GENDIR}/lib/IRReader \
+	${LLVM_SRC}/llvm/lib/IRReader \
+	${GENDIR}/include \
+	${LLVM_SRC}/llvm/include
+NEEDS.LLVMIRReader= \
+	analysis_gen \
+	intrinsics_gen \
+	target_parser_gen
+SRCS.LLVMIRReader=	IRReader.cpp
+
+# LLVMMCParser: add_llvm_component_library,
+# llvm/lib/MC/MCParser/CMakeLists.txt line 1.
+COMPONENTS.compiler+=	LLVMMCParser
+KIND.LLVMMCParser=	library
+DIR.LLVMMCParser=	llvm/lib/MC/MCParser
+INCLUDES.LLVMMCParser= \
+	${GENDIR}/lib/MC/MCParser \
+	${LLVM_SRC}/llvm/lib/MC/MCParser \
+	${GENDIR}/include \
+	${LLVM_SRC}/llvm/include
+NEEDS.LLVMMCParser= \
+	intrinsics_gen \
+	target_parser_gen
+SRCS.LLVMMCParser= \
+	AsmLexer.cpp \
+	AsmParser.cpp \
+	COFFAsmParser.cpp \
+	COFFMasmParser.cpp \
+	GOFFAsmParser.cpp \
+	DarwinAsmParser.cpp \
+	ELFAsmParser.cpp \
+	LFIAsmParser.cpp \
+	MCAsmParser.cpp \
+	MCAsmParserExtension.cpp \
+	MCTargetAsmParser.cpp \
+	MasmParser.cpp \
+	WasmAsmParser.cpp \
+	XCOFFAsmParser.cpp
+
+# LLVMTextAPI: add_llvm_component_library,
+# llvm/lib/TextAPI/CMakeLists.txt line 1.
+COMPONENTS.compiler+=	LLVMTextAPI
+KIND.LLVMTextAPI=	library
+DIR.LLVMTextAPI=	llvm/lib/TextAPI
+INCLUDES.LLVMTextAPI= \
+	${GENDIR}/lib/TextAPI \
+	${LLVM_SRC}/llvm/lib/TextAPI \
+	${GENDIR}/include \
+	${LLVM_SRC}/llvm/include
+NEEDS.LLVMTextAPI=	target_parser_gen
+SRCS.LLVMTextAPI= \
+	Architecture.cpp \
+	ArchitectureSet.cpp \
+	InterfaceFile.cpp \
+	TextStubV5.cpp \
+	PackedVersion.cpp \
+	Platform.cpp \
+	RecordsSlice.cpp \
+	RecordVisitor.cpp \
+	Symbol.cpp \
+	SymbolSet.cpp \
+	Target.cpp \
+	TextAPIError.cpp \
+	TextStub.cpp \
+	TextStubCommon.cpp \
+	Utils.cpp
+
+# LLVMObject: add_llvm_component_library,
+# llvm/lib/Object/CMakeLists.txt line 1.
+COMPONENTS.compiler+=	LLVMObject
+KIND.LLVMObject=	library
+DIR.LLVMObject=	llvm/lib/Object
+INCLUDES.LLVMObject= \
+	${GENDIR}/lib/Object \
+	${LLVM_SRC}/llvm/lib/Object \
+	${GENDIR}/include \
+	${LLVM_SRC}/llvm/include
+NEEDS.LLVMObject= \
+	analysis_gen \
+	intrinsics_gen \
+	target_parser_gen
+SRCS.LLVMObject= \
+	Archive.cpp \
+	ArchiveWriter.cpp \
+	BBAddrMap.cpp \
+	Binary.cpp \
+	BuildID.cpp \
+	COFFImportFile.cpp \
+	COFFModuleDefinition.cpp \
+	COFFObjectFile.cpp \
+	Decompressor.cpp \
+	DXContainer.cpp \
+	ELF.cpp \
+	ELFObjectFile.cpp \
+	Error.cpp \
+	GOFFObjectFile.cpp \
+	FaultMapParser.cpp \
+	IRObjectFile.cpp \
+	IRSymtab.cpp \
+	MachOObjectFile.cpp \
+	MachOUniversal.cpp \
+	Minidump.cpp \
+	ModuleSymbolTable.cpp \
+	Object.cpp \
+	ObjectFile.cpp \
+	OffloadBinary.cpp \
+	OffloadBundle.cpp \
+	RecordStreamer.cpp \
+	RelocationResolver.cpp \
+	SFrameParser.cpp \
+	SymbolicFile.cpp \
+	SymbolSize.cpp \
+	TapiFile.cpp \
+	TapiUniversal.cpp \
+	MachOUniversalWriter.cpp \
+	WasmObjectFile.cpp \
+	WindowsMachineFlag.cpp \
+	WindowsResource.cpp \
+	XCOFFObjectFile.cpp
+
+# LLVMDebugInfoDWARF: add_llvm_component_library,
+# llvm/lib/DebugInfo/DWARF/CMakeLists.txt line 3.
+COMPONENTS.compiler+=	LLVMDebugInfoDWARF
+KIND.LLVMDebugInfoDWARF=	library
+DIR.LLVMDebugInfoDWARF=	llvm/lib/DebugInfo/DWARF
+INCLUDES.LLVMDebugInfoDWARF= \
+	${GENDIR}/lib/DebugInfo/DWARF \
+	${LLVM_SRC}/llvm/lib/DebugInfo/DWARF \
+	${GENDIR}/include \
+	${LLVM_SRC}/llvm/include
+NEEDS.LLVMDebugInfoDWARF= \
+	analysis_gen \
+	intrinsics_gen \
+	target_parser_gen
+SRCS.LLVMDebugInfoDWARF= \
+	DWARFAbbreviationDeclaration.cpp \
+	DWARFAddressRange.cpp \
+	DWARFAcceleratorTable.cpp \
+	DWARFCFIPrinter.cpp \
+	DWARFCompileUnit.cpp \
+	DWARFContext.cpp \
+	DWARFDebugAbbrev.cpp \
+	DWARFDebugAddr.cpp \
+	DWARFDebugArangeSet.cpp \
+	DWARFDebugAranges.cpp \
+	DWARFDebugFrame.cpp \
+	DWARFDebugInfoEntry.cpp \
+	DWARFDebugLine.cpp \
+	DWARFDebugLoc.cpp \
+	DWARFDebugMacro.cpp \
+	DWARFDebugPubTable.cpp \
+	DWARFDebugRangeList.cpp \
+	DWARFDebugRnglists.cpp \
+	DWARFDie.cpp \
+	DWARFExpressionPrinter.cpp \
+	DWARFFormValue.cpp \
+	DWARFGdbIndex.cpp \
+	DWARFListTable.cpp \
+	DWARFLocationExpression.cpp \
+	DWARFTypeUnit.cpp \
+	DWARFUnitIndex.cpp \
+	DWARFUnit.cpp \
+	DWARFUnwindTablePrinter.cpp \
+	DWARFVerifier.cpp
+
+# LLVMDebugInfoGSYM: add_llvm_component_library,
+# llvm/lib/DebugInfo/GSYM/CMakeLists.txt line 1.
+COMPONENTS.compiler+=	LLVMDebugInfoGSYM
+KIND.LLVMDebugInfoGSYM=	library
+DIR.LLVMDebugInfoGSYM=	llvm/lib/DebugInfo/GSYM
+INCLUDES.LLVMDebugInfoGSYM= \
+	${GENDIR}/lib/DebugInfo/GSYM \
+	${LLVM_SRC}/llvm/lib/DebugInfo/GSYM \
+	${GENDIR}/include \
+	${LLVM_SRC}/llvm/include
+NEEDS.LLVMDebugInfoGSYM= \
+	analysis_gen \
+	intrinsics_gen \
+	target_parser_gen
+SRCS.LLVMDebugInfoGSYM= \
+	DwarfTransformer.cpp \
+	Header.cpp \
+	HeaderV2.cpp \
+	FileWriter.cpp \
+	FunctionInfo.cpp \
+	GlobalData.cpp \
+	GsymCreator.cpp \
+	GsymCreatorV1.cpp \
+	GsymCreatorV2.cpp \
+	GsymContext.cpp \
+	GsymReader.cpp \
+	GsymReaderV1.cpp \
+	GsymReaderV2.cpp \
+	InlineInfo.cpp \
+	LineTable.cpp \
+	LookupResult.cpp \
+	CallSiteInfo.cpp \
+	MergedFunctionsInfo.cpp \
+	ObjectFileTransformer.cpp \
+	ExtractRanges.cpp
+
+# LLVMDebugInfoCodeView: add_llvm_component_library,
+# llvm/lib/DebugInfo/CodeView/CMakeLists.txt line 1.
+COMPONENTS.compiler+=	LLVMDebugInfoCodeView
+KIND.LLVMDebugInfoCodeView=	library
+DIR.LLVMDebugInfoCodeView=	llvm/lib/DebugInfo/CodeView
+INCLUDES.LLVMDebugInfoCodeView= \
+	${GENDIR}/lib/DebugInfo/CodeView \
+	${LLVM_SRC}/llvm/lib/DebugInfo/CodeView \
+	${GENDIR}/include \
+	${LLVM_SRC}/llvm/include
+SRCS.LLVMDebugInfoCodeView= \
+	AppendingTypeTableBuilder.cpp \
+	CodeViewError.cpp \
+	CodeViewRecordIO.cpp \
+	ContinuationRecordBuilder.cpp \
+	CVSymbolVisitor.cpp \
+	CVTypeVisitor.cpp \
+	DebugChecksumsSubsection.cpp \
+	DebugCrossExSubsection.cpp \
+	DebugCrossImpSubsection.cpp \
+	DebugFrameDataSubsection.cpp \
+	DebugInlineeLinesSubsection.cpp \
+	DebugLinesSubsection.cpp \
+	DebugStringTableSubsection.cpp \
+	DebugSubsection.cpp \
+	DebugSubsectionRecord.cpp \
+	DebugSubsectionVisitor.cpp \
+	DebugSymbolRVASubsection.cpp \
+	DebugSymbolsSubsection.cpp \
+	EnumTables.cpp \
+	Formatters.cpp \
+	GlobalTypeTableBuilder.cpp \
+	LazyRandomTypeCollection.cpp \
+	Line.cpp \
+	MergingTypeTableBuilder.cpp \
+	RecordName.cpp \
+	RecordSerialization.cpp \
+	SimpleTypeSerializer.cpp \
+	StringsAndChecksums.cpp \
+	SymbolDumper.cpp \
+	SymbolRecordHelpers.cpp \
+	SymbolRecordMapping.cpp \
+	SymbolSerializer.cpp \
+	TypeDumpVisitor.cpp \
+	TypeIndex.cpp \
+	TypeIndexDiscovery.cpp \
+	TypeHashing.cpp \
+	TypeRecordHelpers.cpp \
+	TypeRecordMapping.cpp \
+	TypeStreamMerger.cpp \
+	TypeTableCollection.cpp
+
+# LLVMDebugInfoMSF: add_llvm_component_library,
+# llvm/lib/DebugInfo/MSF/CMakeLists.txt line 1.
+COMPONENTS.compiler+=	LLVMDebugInfoMSF
+KIND.LLVMDebugInfoMSF=	library
+DIR.LLVMDebugInfoMSF=	llvm/lib/DebugInfo/MSF
+INCLUDES.LLVMDebugInfoMSF= \
+	${GENDIR}/lib/DebugInfo/MSF \
+	${LLVM_SRC}/llvm/lib/DebugInfo/MSF \
+	${GENDIR}/include \
+	${LLVM_SRC}/llvm/include
+SRCS.LLVMDebugInfoMSF= \
+	MappedBlockStream.cpp \
+	MSFBuilder.cpp \
+	MSFCommon.cpp \
+	MSFError.cpp
+
+# LLVMDebugInfoPDB: add_llvm_component_library,
+# llvm/lib/DebugInfo/PDB/CMakeLists.txt line 94.
+COMPONENTS.compiler+=	LLVMDebugInfoPDB
+KIND.LLVMDebugInfoPDB=	library
+DIR.LLVMDebugInfoPDB=	llvm/lib/DebugInfo/PDB
+INCLUDES.LLVMDebugInfoPDB= \
+	${GENDIR}/lib/DebugInfo/PDB \
+	${LLVM_SRC}/llvm/lib/DebugInfo/PDB \
+	${GENDIR}/include \
+	${LLVM_SRC}/llvm/include
+NEEDS.LLVMDebugInfoPDB= \
+	analysis_gen \
+	intrinsics_gen \
+	target_parser_gen
+SRCS.LLVMDebugInfoPDB= \
+	GenericError.cpp \
+	IPDBSourceFile.cpp \
+	PDB.cpp \
+	PDBContext.cpp \
+	PDBExtras.cpp \
+	PDBInterfaceAnchors.cpp \
+	PDBSymbol.cpp \
+	PDBSymbolAnnotation.cpp \
+	PDBSymbolBlock.cpp \
+	PDBSymbolCompiland.cpp \
+	PDBSymbolCompilandDetails.cpp \
+	PDBSymbolCompilandEnv.cpp \
+	PDBSymbolCustom.cpp \
+	PDBSymbolData.cpp \
+	PDBSymbolExe.cpp \
+	PDBSymbolFunc.cpp \
+	PDBSymbolFuncDebugEnd.cpp \
+	PDBSymbolFuncDebugStart.cpp \
+	PDBSymbolLabel.cpp \
+	PDBSymbolPublicSymbol.cpp \
+	PDBSymbolThunk.cpp \
+	PDBSymbolTypeArray.cpp \
+	PDBSymbolTypeBaseClass.cpp \
+	PDBSymbolTypeBuiltin.cpp \
+	PDBSymbolTypeCustom.cpp \
+	PDBSymbolTypeDimension.cpp \
+	PDBSymbolTypeEnum.cpp \
+	PDBSymbolTypeFriend.cpp \
+	PDBSymbolTypeFunctionArg.cpp \
+	PDBSymbolTypeFunctionSig.cpp \
+	PDBSymbolTypeManaged.cpp \
+	PDBSymbolTypePointer.cpp \
+	PDBSymbolTypeTypedef.cpp \
+	PDBSymbolTypeUDT.cpp \
+	PDBSymbolTypeVTable.cpp \
+	PDBSymbolTypeVTableShape.cpp \
+	PDBSymbolUnknown.cpp \
+	PDBSymbolUsingNamespace.cpp \
+	PDBSymDumper.cpp \
+	UDTLayout.cpp \
+	Native/DbiModuleDescriptor.cpp \
+	Native/DbiModuleDescriptorBuilder.cpp \
+	Native/DbiModuleList.cpp \
+	Native/DbiStream.cpp \
+	Native/DbiStreamBuilder.cpp \
+	Native/EnumTables.cpp \
+	Native/FormatUtil.cpp \
+	Native/GlobalsStream.cpp \
+	Native/Hash.cpp \
+	Native/HashTable.cpp \
+	Native/InfoStream.cpp \
+	Native/InfoStreamBuilder.cpp \
+	Native/InjectedSourceStream.cpp \
+	Native/InputFile.cpp \
+	Native/LinePrinter.cpp \
+	Native/ModuleDebugStream.cpp \
+	Native/NativeCompilandSymbol.cpp \
+	Native/NativeEnumGlobals.cpp \
+	Native/NativeEnumInjectedSources.cpp \
+	Native/NativeEnumLineNumbers.cpp \
+	Native/NativeEnumModules.cpp \
+	Native/NativeEnumTypes.cpp \
+	Native/NativeEnumSymbols.cpp \
+	Native/NativeExeSymbol.cpp \
+	Native/NativeFunctionSymbol.cpp \
+	Native/NativeInlineSiteSymbol.cpp \
+	Native/NativeLineNumber.cpp \
+	Native/NativePublicSymbol.cpp \
+	Native/NativeRawSymbol.cpp \
+	Native/NativeSourceFile.cpp \
+	Native/NativeSymbolEnumerator.cpp \
+	Native/NativeTypeArray.cpp \
+	Native/NativeTypeBuiltin.cpp \
+	Native/NativeTypeEnum.cpp \
+	Native/NativeTypeFunctionSig.cpp \
+	Native/NativeTypePointer.cpp \
+	Native/NativeTypeTypedef.cpp \
+	Native/NativeTypeUDT.cpp \
+	Native/NativeTypeVTShape.cpp \
+	Native/NamedStreamMap.cpp \
+	Native/NativeSession.cpp \
+	Native/PDBFile.cpp \
+	Native/PDBFileBuilder.cpp \
+	Native/PDBStringTable.cpp \
+	Native/PDBStringTableBuilder.cpp \
+	Native/PublicsStream.cpp \
+	Native/GSIStreamBuilder.cpp \
+	Native/RawError.cpp \
+	Native/SymbolCache.cpp \
+	Native/SymbolStream.cpp \
+	Native/TpiHashing.cpp \
+	Native/TpiStream.cpp \
+	Native/TpiStreamBuilder.cpp
+
+# LLVMDebugInfoBTF: add_llvm_component_library,
+# llvm/lib/DebugInfo/BTF/CMakeLists.txt line 1.
+COMPONENTS.compiler+=	LLVMDebugInfoBTF
+KIND.LLVMDebugInfoBTF=	library
+DIR.LLVMDebugInfoBTF=	llvm/lib/DebugInfo/BTF
+INCLUDES.LLVMDebugInfoBTF= \
+	${GENDIR}/lib/DebugInfo/BTF \
+	${LLVM_SRC}/llvm/lib/DebugInfo/BTF \
+	${GENDIR}/include \
+	${LLVM_SRC}/llvm/include
+NEEDS.LLVMDebugInfoBTF=	intrinsics_gen
+SRCS.LLVMDebugInfoBTF= \
+	BTFParser.cpp \
+	BTFContext.cpp
+
+# LLVMSymbolize: add_llvm_component_library,
+# llvm/lib/DebugInfo/Symbolize/CMakeLists.txt line 1.
+COMPONENTS.compiler+=	LLVMSymbolize
+KIND.LLVMSymbolize=	library
+DIR.LLVMSymbolize=	llvm/lib/DebugInfo/Symbolize
+INCLUDES.LLVMSymbolize= \
+	${GENDIR}/lib/DebugInfo/Symbolize \
+	${LLVM_SRC}/llvm/lib/DebugInfo/Symbolize \
+	${GENDIR}/include \
+	${LLVM_SRC}/llvm/include
+NEEDS.LLVMSymbolize= \
+	analysis_gen \
+	intrinsics_gen \
+	target_parser_gen
+SRCS.LLVMSymbolize= \
+	DIPrinter.cpp \
+	Markup.cpp \
+	MarkupFilter.cpp \
+	SymbolizableObjectFile.cpp \
+	Symbolize.cpp
+
+# LLVMProfileData: add_llvm_component_library,
+# llvm/lib/ProfileData/CMakeLists.txt line 1.
+COMPONENTS.compiler+=	LLVMProfileData
+KIND.LLVMProfileData=	library
+DIR.LLVMProfileData=	llvm/lib/ProfileData
+INCLUDES.LLVMProfileData= \
+	${GENDIR}/lib/ProfileData \
+	${LLVM_SRC}/llvm/lib/ProfileData \
+	${GENDIR}/include \
+	${LLVM_SRC}/llvm/include
+NEEDS.LLVMProfileData= \
+	analysis_gen \
+	intrinsics_gen \
+	target_parser_gen
+SRCS.LLVMProfileData= \
+	DataAccessProf.cpp \
+	ETMTraceDecoder.cpp \
+	GCOV.cpp \
+	IndexedMemProfData.cpp \
+	InstrProf.cpp \
+	InstrProfCorrelator.cpp \
+	InstrProfReader.cpp \
+	InstrProfWriter.cpp \
+	ItaniumManglingCanonicalizer.cpp \
+	MemProf.cpp \
+	MemProfCommon.cpp \
+	MemProfReader.cpp \
+	MemProfRadixTree.cpp \
+	MemProfSummary.cpp \
+	MemProfSummaryBuilder.cpp \
+	PGOCtxProfReader.cpp \
+	PGOCtxProfWriter.cpp \
+	ProfileSummaryBuilder.cpp \
+	SampleProf.cpp \
+	SampleProfReader.cpp \
+	SampleProfWriter.cpp \
+	SymbolRemappingReader.cpp
+
+# LLVMAnalysis: add_llvm_component_library,
+# llvm/lib/Analysis/CMakeLists.txt line 41.
+COMPONENTS.compiler+=	LLVMAnalysis
+KIND.LLVMAnalysis=	library
+DIR.LLVMAnalysis=	llvm/lib/Analysis
+INCLUDES.LLVMAnalysis= \
+	${GENDIR}/lib/Analysis \
+	${LLVM_SRC}/llvm/lib/Analysis \
+	${GENDIR}/include \
+	${LLVM_SRC}/llvm/include
+NEEDS.LLVMAnalysis= \
+	analysis_gen \
+	intrinsics_gen \
+	target_parser_gen
+SRCS.LLVMAnalysis= \
+	AliasAnalysis.cpp \
+	AliasAnalysisEvaluator.cpp \
+	AliasSetTracker.cpp \
+	Analysis.cpp \
+	AssumeBundleQueries.cpp \
+	AssumptionCache.cpp \
+	BasicAliasAnalysis.cpp \
+	BlockFrequencyInfo.cpp \
+	BlockFrequencyInfoImpl.cpp \
+	BranchProbabilityInfo.cpp \
+	CFG.cpp \
+	CFGPrinter.cpp \
+	CFGSCCPrinter.cpp \
+	CGSCCPassManager.cpp \
+	CallGraph.cpp \
+	CallGraphSCCPass.cpp \
+	CallPrinter.cpp \
+	CaptureTracking.cpp \
+	CmpInstAnalysis.cpp \
+	CostModel.cpp \
+	CodeMetrics.cpp \
+	ConstantFolding.cpp \
+	CtxProfAnalysis.cpp \
+	CycleAnalysis.cpp \
+	DDG.cpp \
+	DDGPrinter.cpp \
+	ConstraintSystem.cpp \
+	Delinearization.cpp \
+	DemandedBits.cpp \
+	DependenceAnalysis.cpp \
+	DependenceGraphBuilder.cpp \
+	DevelopmentModeInlineAdvisor.cpp \
+	DomConditionCache.cpp \
+	DomPrinter.cpp \
+	DomTreeUpdater.cpp \
+	DominanceFrontier.cpp \
+	DXILResource.cpp \
+	DXILMetadataAnalysis.cpp \
+	EphemeralValuesCache.cpp \
+	FloatingPointPredicateUtils.cpp \
+	FunctionPropertiesAnalysis.cpp \
+	GlobalsModRef.cpp \
+	GuardUtils.cpp \
+	HashRecognize.cpp \
+	HeatUtils.cpp \
+	IR2Vec.cpp \
+	IRSimilarityIdentifier.cpp \
+	IVDescriptors.cpp \
+	IVUsers.cpp \
+	ImportedFunctionsInliningStatistics.cpp \
+	IndirectCallPromotionAnalysis.cpp \
+	InlineCost.cpp \
+	InlineAdvisor.cpp \
+	InlineOrder.cpp \
+	InstCount.cpp \
+	InstructionPrecedenceTracking.cpp \
+	InstructionSimplify.cpp \
+	InteractiveModelRunner.cpp \
+	KernelInfo.cpp \
+	LastRunTrackingAnalysis.cpp \
+	LazyBranchProbabilityInfo.cpp \
+	LazyBlockFrequencyInfo.cpp \
+	LazyCallGraph.cpp \
+	LazyValueInfo.cpp \
+	Lint.cpp \
+	Loads.cpp \
+	Local.cpp \
+	LoopAccessAnalysis.cpp \
+	LoopAnalysisManager.cpp \
+	LoopCacheAnalysis.cpp \
+	LoopNestAnalysis.cpp \
+	LoopUnrollAnalyzer.cpp \
+	LoopInfo.cpp \
+	LoopPass.cpp \
+	MLInlineAdvisor.cpp \
+	MemDerefPrinter.cpp \
+	MemoryBuiltins.cpp \
+	MemoryDependenceAnalysis.cpp \
+	MemoryLocation.cpp \
+	MemoryProfileInfo.cpp \
+	MemorySSA.cpp \
+	MemorySSAUpdater.cpp \
+	ModelUnderTrainingRunner.cpp \
+	ModuleDebugInfoPrinter.cpp \
+	ModuleSummaryAnalysis.cpp \
+	MustExecute.cpp \
+	NoInferenceModelRunner.cpp \
+	ObjCARCAliasAnalysis.cpp \
+	ObjCARCAnalysisUtils.cpp \
+	ObjCARCInstKind.cpp \
+	OptimizationRemarkEmitter.cpp \
+	OverflowInstAnalysis.cpp \
+	PHITransAddr.cpp \
+	PhiValues.cpp \
+	PostDominators.cpp \
+	ProfileSummaryInfo.cpp \
+	PtrUseVisitor.cpp \
+	RegionInfo.cpp \
+	RegionPass.cpp \
+	RegionPrinter.cpp \
+	ReplayInlineAdvisor.cpp \
+	RuntimeLibcallInfo.cpp \
+	ScalarEvolution.cpp \
+	ScalarEvolutionAliasAnalysis.cpp \
+	ScalarEvolutionDivision.cpp \
+	ScalarEvolutionNormalization.cpp \
+	StaticDataProfileInfo.cpp \
+	StackLifetime.cpp \
+	StackSafetyAnalysis.cpp \
+	StructuralHash.cpp \
+	SyntheticCountsUtils.cpp \
+	TFLiteUtils.cpp \
+	TargetLibraryInfo.cpp \
+	TargetTransformInfo.cpp \
+	TensorSpec.cpp \
+	Trace.cpp \
+	TrainingLogger.cpp \
+	TypeBasedAliasAnalysis.cpp \
+	TypeMetadataUtils.cpp \
+	UniformityAnalysis.cpp \
+	ScopedNoAliasAA.cpp \
+	ValueLattice.cpp \
+	ValueLatticeUtils.cpp \
+	ValueTracking.cpp \
+	VectorUtils.cpp
+SRCFLAGS.LLVMAnalysis.ConstantFolding.cpp=	-ftrapping-math
+
+# LLVMBitWriter: add_llvm_component_library,
+# llvm/lib/Bitcode/Writer/CMakeLists.txt line 1.
+COMPONENTS.compiler+=	LLVMBitWriter
+KIND.LLVMBitWriter=	library
+DIR.LLVMBitWriter=	llvm/lib/Bitcode/Writer
+INCLUDES.LLVMBitWriter= \
+	${GENDIR}/lib/Bitcode/Writer \
+	${LLVM_SRC}/llvm/lib/Bitcode/Writer \
+	${GENDIR}/include \
+	${LLVM_SRC}/llvm/include
+NEEDS.LLVMBitWriter= \
+	analysis_gen \
+	intrinsics_gen \
+	target_parser_gen
+SRCS.LLVMBitWriter= \
+	BitWriter.cpp \
+	BitcodeWriter.cpp \
+	BitcodeWriterPass.cpp \
+	ValueEnumerator.cpp
+
+# LLVMCGData: add_llvm_component_library,
+# llvm/lib/CGData/CMakeLists.txt line 1.
+COMPONENTS.compiler+=	LLVMCGData
+KIND.LLVMCGData=	library
+DIR.LLVMCGData=	llvm/lib/CGData
+INCLUDES.LLVMCGData= \
+	${GENDIR}/lib/CGData \
+	${LLVM_SRC}/llvm/lib/CGData \
+	${GENDIR}/include \
+	${LLVM_SRC}/llvm/include
+NEEDS.LLVMCGData= \
+	analysis_gen \
+	intrinsics_gen \
+	target_parser_gen
+SRCS.LLVMCGData= \
+	CodeGenData.cpp \
+	CodeGenDataReader.cpp \
+	CodeGenDataWriter.cpp \
+	OutlinedHashTree.cpp \
+	OutlinedHashTreeRecord.cpp \
+	StableFunctionMap.cpp \
+	StableFunctionMapRecord.cpp
+
+# LLVMTransformUtils: add_llvm_component_library,
+# llvm/lib/Transforms/Utils/CMakeLists.txt line 1.
+COMPONENTS.compiler+=	LLVMTransformUtils
+KIND.LLVMTransformUtils=	library
+DIR.LLVMTransformUtils=	llvm/lib/Transforms/Utils
+INCLUDES.LLVMTransformUtils= \
+	${GENDIR}/lib/Transforms/Utils \
+	${LLVM_SRC}/llvm/lib/Transforms/Utils \
+	${GENDIR}/include \
+	${LLVM_SRC}/llvm/include
+NEEDS.LLVMTransformUtils= \
+	analysis_gen \
+	intrinsics_gen \
+	target_parser_gen
+SRCS.LLVMTransformUtils= \
+	AddDiscriminators.cpp \
+	AMDGPUEmitPrintf.cpp \
+	ASanStackFrameLayout.cpp \
+	AssignGUID.cpp \
+	AssumeBundleBuilder.cpp \
+	BasicBlockUtils.cpp \
+	BreakCriticalEdges.cpp \
+	BuildLibCalls.cpp \
+	BypassSlowDivision.cpp \
+	CallPromotionUtils.cpp \
+	CallGraphUpdater.cpp \
+	CanonicalizeAliases.cpp \
+	CanonicalizeFreezeInLoops.cpp \
+	CloneFunction.cpp \
+	CloneModule.cpp \
+	CodeExtractor.cpp \
+	CodeLayout.cpp \
+	CodeMoverUtils.cpp \
+	ControlFlowUtils.cpp \
+	CtorUtils.cpp \
+	CountVisits.cpp \
+	Debugify.cpp \
+	DebugSSAUpdater.cpp \
+	DeclareRuntimeLibcalls.cpp \
+	DemoteRegToStack.cpp \
+	DXILUpgrade.cpp \
+	EntryExitInstrumenter.cpp \
+	EscapeEnumerator.cpp \
+	Evaluator.cpp \
+	FixIrreducible.cpp \
+	FlattenCFG.cpp \
+	FunctionComparator.cpp \
+	FunctionImportUtils.cpp \
+	GlobalStatus.cpp \
+	GuardUtils.cpp \
+	HelloWorld.cpp \
+	InlineFunction.cpp \
+	InjectTLIMappings.cpp \
+	InstructionNamer.cpp \
+	Instrumentation.cpp \
+	IntegerDivision.cpp \
+	IRNormalizer.cpp \
+	KCFIHash.cpp \
+	LCSSA.cpp \
+	LibCallsShrinkWrap.cpp \
+	Local.cpp \
+	LoopConstrainer.cpp \
+	LoopPeel.cpp \
+	LoopRotationUtils.cpp \
+	LoopSimplify.cpp \
+	LoopUnroll.cpp \
+	LoopUnrollAndJam.cpp \
+	LoopUnrollRuntime.cpp \
+	LoopUtils.cpp \
+	LoopVersioning.cpp \
+	LowerAtomic.cpp \
+	LowerCommentStringPass.cpp \
+	LowerGlobalDtors.cpp \
+	LowerIFunc.cpp \
+	LowerInvoke.cpp \
+	LowerMemIntrinsics.cpp \
+	LowerSwitch.cpp \
+	LowerVectorIntrinsics.cpp \
+	MatrixUtils.cpp \
+	MemoryOpRemark.cpp \
+	MemoryTaggingSupport.cpp \
+	Mem2Reg.cpp \
+	MetaRenamer.cpp \
+	MisExpect.cpp \
+	ModuleUtils.cpp \
+	MoveAutoInit.cpp \
+	NameAnonGlobals.cpp \
+	PredicateInfo.cpp \
+	ProfileVerify.cpp \
+	PromoteMemoryToRegister.cpp \
+	RelLookupTableConverter.cpp \
+	ScalarEvolutionExpander.cpp \
+	SCCPSolver.cpp \
+	StripConvergenceIntrinsics.cpp \
+	StripGCRelocates.cpp \
+	SSAUpdater.cpp \
+	SSAUpdaterBulk.cpp \
+	SampleProfileInference.cpp \
+	SampleProfileLoaderBaseUtil.cpp \
+	SanitizerStats.cpp \
+	SimplifyCFG.cpp \
+	SimplifyIndVar.cpp \
+	SimplifyLibCalls.cpp \
+	SizeOpts.cpp \
+	SplitModule.cpp \
+	SplitModuleByCategory.cpp \
+	StripNonLineTableDebugInfo.cpp \
+	SymbolRewriter.cpp \
+	TriggerCrashPass.cpp \
+	UnifyLoopExits.cpp \
+	Utils.cpp \
+	ValueMapper.cpp \
+	VNCoercion.cpp
+
+# LLVMObjCARCOpts: add_llvm_component_library,
+# llvm/lib/Transforms/ObjCARC/CMakeLists.txt line 1.
+COMPONENTS.compiler+=	LLVMObjCARCOpts
+KIND.LLVMObjCARCOpts=	library
+DIR.LLVMObjCARCOpts=	llvm/lib/Transforms/ObjCARC
+INCLUDES.LLVMObjCARCOpts= \
+	${GENDIR}/lib/Transforms/ObjCARC \
+	${LLVM_SRC}/llvm/lib/Transforms/ObjCARC \
+	${GENDIR}/include \
+	${LLVM_SRC}/llvm/include
+NEEDS.LLVMObjCARCOpts= \
+	analysis_gen \
+	intrinsics_gen \
+	target_parser_gen
+SRCS.LLVMObjCARCOpts= \
+	ObjCARC.cpp \
+	ObjCARCOpts.cpp \
+	ObjCARCExpand.cpp \
+	ObjCARCContract.cpp \
+	DependencyAnalysis.cpp \
+	ProvenanceAnalysis.cpp \
+	ProvenanceAnalysisEvaluator.cpp \
+	PtrState.cpp
+
+# LLVMAggressiveInstCombine: add_llvm_component_library,
+# llvm/lib/Transforms/AggressiveInstCombine/CMakeLists.txt line 1.
+COMPONENTS.compiler+=	LLVMAggressiveInstCombine
+KIND.LLVMAggressiveInstCombine=	library
+DIR.LLVMAggressiveInstCombine=	llvm/lib/Transforms/AggressiveInstCombine
+INCLUDES.LLVMAggressiveInstCombine= \
+	${GENDIR}/lib/Transforms/AggressiveInstCombine \
+	${LLVM_SRC}/llvm/lib/Transforms/AggressiveInstCombine \
+	${GENDIR}/include \
+	${LLVM_SRC}/llvm/include
+NEEDS.LLVMAggressiveInstCombine= \
+	analysis_gen \
+	intrinsics_gen \
+	target_parser_gen
+SRCS.LLVMAggressiveInstCombine= \
+	AggressiveInstCombine.cpp \
+	TruncInstCombine.cpp
+
+# LLVMInstCombine: add_llvm_component_library,
+# llvm/lib/Transforms/InstCombine/CMakeLists.txt line 1.
+COMPONENTS.compiler+=	LLVMInstCombine
+KIND.LLVMInstCombine=	library
+DIR.LLVMInstCombine=	llvm/lib/Transforms/InstCombine
+INCLUDES.LLVMInstCombine= \
+	${GENDIR}/lib/Transforms/InstCombine \
+	${LLVM_SRC}/llvm/lib/Transforms/InstCombine \
+	${GENDIR}/include \
+	${LLVM_SRC}/llvm/include
+NEEDS.LLVMInstCombine= \
+	analysis_gen \
+	intrinsics_gen \
+	target_parser_gen
+SRCS.LLVMInstCombine= \
+	InstructionCombining.cpp \
+	InstCombineAddSub.cpp \
+	InstCombineAtomicRMW.cpp \
+	InstCombineAndOrXor.cpp \
+	InstCombineCalls.cpp \
+	InstCombineCasts.cpp \
+	InstCombineCompares.cpp \
+	InstCombineLoadStoreAlloca.cpp \
+	InstCombineMulDivRem.cpp \
+	InstCombineNegator.cpp \
+	InstCombinePHI.cpp \
+	InstCombineSelect.cpp \
+	InstCombineShifts.cpp \
+	InstCombineSimplifyDemanded.cpp \
+	InstCombineVectorOps.cpp
+
+# LLVMScalarOpts: add_llvm_component_library,
+# llvm/lib/Transforms/Scalar/CMakeLists.txt line 1.
+COMPONENTS.compiler+=	LLVMScalarOpts
+KIND.LLVMScalarOpts=	library
+DIR.LLVMScalarOpts=	llvm/lib/Transforms/Scalar
+INCLUDES.LLVMScalarOpts= \
+	${GENDIR}/lib/Transforms/Scalar \
+	${LLVM_SRC}/llvm/lib/Transforms/Scalar \
+	${GENDIR}/include \
+	${LLVM_SRC}/llvm/include
+NEEDS.LLVMScalarOpts= \
+	analysis_gen \
+	intrinsics_gen \
+	target_parser_gen
+SRCS.LLVMScalarOpts= \
+	ADCE.cpp \
+	AlignmentFromAssumptions.cpp \
+	AnnotationRemarks.cpp \
+	BDCE.cpp \
+	CallSiteSplitting.cpp \
+	ConstantHoisting.cpp \
+	ConstraintElimination.cpp \
+	CorrelatedValuePropagation.cpp \
+	DCE.cpp \
+	DeadStoreElimination.cpp \
+	DFAJumpThreading.cpp \
+	DivRemPairs.cpp \
+	DropUnnecessaryAssumes.cpp \
+	EarlyCSE.cpp \
+	ExpandMemCmp.cpp \
+	FlattenCFGPass.cpp \
+	Float2Int.cpp \
+	GuardWidening.cpp \
+	GVN.cpp \
+	GVNHoist.cpp \
+	GVNSink.cpp \
+	IVUsersPrinter.cpp \
+	InductiveRangeCheckElimination.cpp \
+	IndVarSimplify.cpp \
+	InferAddressSpaces.cpp \
+	InferAlignment.cpp \
+	InstSimplifyPass.cpp \
+	JumpThreading.cpp \
+	JumpTableToSwitch.cpp \
+	LICM.cpp \
+	LoopAccessAnalysisPrinter.cpp \
+	LoopBoundSplit.cpp \
+	LoopSink.cpp \
+	LoopDeletion.cpp \
+	LoopDataPrefetch.cpp \
+	LoopDistribute.cpp \
+	LoopFuse.cpp \
+	LoopIdiomRecognize.cpp \
+	LoopInstSimplify.cpp \
+	LoopInterchange.cpp \
+	LoopFlatten.cpp \
+	LoopLoadElimination.cpp \
+	LoopPassManager.cpp \
+	LoopPredication.cpp \
+	LoopRotation.cpp \
+	LoopSimplifyCFG.cpp \
+	LoopStrengthReduce.cpp \
+	LoopTermFold.cpp \
+	LoopUnrollPass.cpp \
+	LoopUnrollAndJamPass.cpp \
+	LoopVersioningLICM.cpp \
+	LowerAtomicPass.cpp \
+	LowerConstantIntrinsics.cpp \
+	LowerExpectIntrinsic.cpp \
+	LowerGuardIntrinsic.cpp \
+	LowerMatrixIntrinsics.cpp \
+	LowerWidenableCondition.cpp \
+	MakeGuardsExplicit.cpp \
+	MemCpyOptimizer.cpp \
+	MergeICmps.cpp \
+	MergedLoadStoreMotion.cpp \
+	NaryReassociate.cpp \
+	NewGVN.cpp \
+	PartiallyInlineLibCalls.cpp \
+	PlaceSafepoints.cpp \
+	Reassociate.cpp \
+	Reg2Mem.cpp \
+	RewriteStatepointsForGC.cpp \
+	SCCP.cpp \
+	SROA.cpp \
+	Scalar.cpp \
+	Scalarizer.cpp \
+	ScalarizeMaskedMemIntrin.cpp \
+	SeparateConstOffsetFromGEP.cpp \
+	SimpleLoopUnswitch.cpp \
+	SimplifyCFGPass.cpp \
+	Sink.cpp \
+	SpeculativeExecution.cpp \
+	StraightLineStrengthReduce.cpp \
+	StructurizeCFG.cpp \
+	TailRecursionElimination.cpp \
+	WarnMissedTransforms.cpp
+
+# LLVMTarget: add_llvm_component_library,
+# llvm/lib/Target/CMakeLists.txt line 5.
+COMPONENTS.compiler+=	LLVMTarget
+KIND.LLVMTarget=	library
+DIR.LLVMTarget=	llvm/lib/Target
+INCLUDES.LLVMTarget= \
+	${GENDIR}/lib/Target \
+	${LLVM_SRC}/llvm/lib/Target \
+	${GENDIR}/include \
+	${LLVM_SRC}/llvm/include
+NEEDS.LLVMTarget= \
+	analysis_gen \
+	intrinsics_gen \
+	target_parser_gen
+SRCS.LLVMTarget= \
+	RegisterTargetPassConfigCallback.cpp \
+	Target.cpp \
+	TargetLoweringObjectFile.cpp \
+	TargetMachine.cpp \
+	TargetMachineC.cpp
+
+# LLVMCodeGen: add_llvm_component_library,
+# llvm/lib/CodeGen/CMakeLists.txt line 25.
+COMPONENTS.compiler+=	LLVMCodeGen
+KIND.LLVMCodeGen=	library
+DIR.LLVMCodeGen=	llvm/lib/CodeGen
+INCLUDES.LLVMCodeGen= \
+	${GENDIR}/lib/CodeGen \
+	${LLVM_SRC}/llvm/lib/CodeGen \
+	${GENDIR}/include \
+	${LLVM_SRC}/llvm/include
+NEEDS.LLVMCodeGen= \
+	analysis_gen \
+	intrinsics_gen \
+	target_parser_gen \
+	vt_gen
+SRCS.LLVMCodeGen= \
+	AggressiveAntiDepBreaker.cpp \
+	AllocationOrder.cpp \
+	Analysis.cpp \
+	AssignmentTrackingAnalysis.cpp \
+	AtomicExpandPass.cpp \
+	BasicTargetTransformInfo.cpp \
+	BranchFolding.cpp \
+	BranchRelaxation.cpp \
+	BreakFalseDeps.cpp \
+	BasicBlockSections.cpp \
+	BasicBlockPathCloning.cpp \
+	BasicBlockSectionsProfileReader.cpp \
+	BasicBlockMatchingAndInference.cpp \
+	CalcSpillWeights.cpp \
+	CallingConvLower.cpp \
+	CFGuardLongjmp.cpp \
+	CFIFixup.cpp \
+	CFIInstrInserter.cpp \
+	CodeGen.cpp \
+	CodeGenCommonISel.cpp \
+	CodeGenPrepare.cpp \
+	CommandFlags.cpp \
+	ComplexDeinterleavingPass.cpp \
+	CriticalAntiDepBreaker.cpp \
+	DeadMachineInstructionElim.cpp \
+	DetectDeadLanes.cpp \
+	DFAPacketizer.cpp \
+	DroppedVariableStatsMIR.cpp \
+	DwarfEHPrepare.cpp \
+	EarlyIfConversion.cpp \
+	EdgeBundles.cpp \
+	EHContGuardTargets.cpp \
+	ExecutionDomainFix.cpp \
+	ExpandIRInsts.cpp \
+	ExpandPostRAPseudos.cpp \
+	ExpandReductions.cpp \
+	ExpandVectorPredication.cpp \
+	FaultMaps.cpp \
+	FEntryInserter.cpp \
+	FinalizeISel.cpp \
+	FixupStatepointCallerSaved.cpp \
+	FuncletLayout.cpp \
+	MachineFunctionAnalysis.cpp \
+	GCMetadata.cpp \
+	GCMetadataPrinter.cpp \
+	GCRootLowering.cpp \
+	GlobalMerge.cpp \
+	GlobalMergeFunctions.cpp \
+	HardwareLoops.cpp \
+	IfConversion.cpp \
+	ImplicitNullChecks.cpp \
+	IndirectBrExpandPass.cpp \
+	InitUndef.cpp \
+	InlineAsmPrepare.cpp \
+	InlineSpiller.cpp \
+	InsertCodePrefetch.cpp \
+	InterferenceCache.cpp \
+	InterleavedAccessPass.cpp \
+	InterleavedLoadCombinePass.cpp \
+	IntrinsicLowering.cpp \
+	JMCInstrumenter.cpp \
+	KCFI.cpp \
+	LatencyPriorityQueue.cpp \
+	LazyMachineBlockFrequencyInfo.cpp \
+	LexicalScopes.cpp \
+	LibcallLoweringInfo.cpp \
+	LiveDebugVariables.cpp \
+	LiveIntervals.cpp \
+	LiveInterval.cpp \
+	LiveIntervalUnion.cpp \
+	LivePhysRegs.cpp \
+	LiveRangeCalc.cpp \
+	LiveIntervalCalc.cpp \
+	LiveRangeEdit.cpp \
+	LiveRangeShrink.cpp \
+	LiveRegMatrix.cpp \
+	LiveRegUnits.cpp \
+	LiveStacks.cpp \
+	LiveVariables.cpp \
+	CodeGenTargetMachineImpl.cpp \
+	LocalStackSlotAllocation.cpp \
+	LoopTraversal.cpp \
+	LowLevelTypeUtils.cpp \
+	LowerEmuTLS.cpp \
+	MachineBasicBlock.cpp \
+	MachineBlockFrequencyInfo.cpp \
+	MachineBlockHashInfo.cpp \
+	MachineBlockPlacement.cpp \
+	MachineBranchProbabilityInfo.cpp \
+	MachineCFGPrinter.cpp \
+	MachineCombiner.cpp \
+	MachineConvergenceVerifier.cpp \
+	MachineCopyPropagation.cpp \
+	MachineCSE.cpp \
+	MachineCheckDebugify.cpp \
+	MachineCycleAnalysis.cpp \
+	MachineDebugify.cpp \
+	MachineDomTreeUpdater.cpp \
+	MachineDominanceFrontier.cpp \
+	MachineDominators.cpp \
+	MachineFrameInfo.cpp \
+	MachineFunction.cpp \
+	MachineFunctionPass.cpp \
+	MachineFunctionPrinterPass.cpp \
+	MachineFunctionSplitter.cpp \
+	MachineIDFSSAUpdater.cpp \
+	MachineInstrBundle.cpp \
+	MachineInstr.cpp \
+	MachineLateInstrsCleanup.cpp \
+	MachineLICM.cpp \
+	MachineLoopInfo.cpp \
+	MachineLoopUtils.cpp \
+	MachineModuleInfo.cpp \
+	MachineModuleInfoImpls.cpp \
+	MachineModuleSlotTracker.cpp \
+	MachineOperand.cpp \
+	MachineOptimizationRemarkEmitter.cpp \
+	MachineOutliner.cpp \
+	MachinePassManager.cpp \
+	MachinePipeliner.cpp \
+	MachinePostDominators.cpp \
+	MachineRegionInfo.cpp \
+	MachineRegisterInfo.cpp \
+	MachineScheduler.cpp \
+	MachineSink.cpp \
+	MachineSizeOpts.cpp \
+	MachineSSAContext.cpp \
+	MachineSSAUpdater.cpp \
+	MachineStripDebug.cpp \
+	MachineTraceMetrics.cpp \
+	MachineUniformityAnalysis.cpp \
+	MachineVerifier.cpp \
+	MIRFSDiscriminator.cpp \
+	MIRSampleProfile.cpp \
+	MIRYamlMapping.cpp \
+	MIR2Vec.cpp \
+	MLRegAllocEvictAdvisor.cpp \
+	MLRegAllocPriorityAdvisor.cpp \
+	ModuloSchedule.cpp \
+	MultiHazardRecognizer.cpp \
+	PatchableFunction.cpp \
+	MBFIWrapper.cpp \
+	MIRPrinter.cpp \
+	MIRPrintingPass.cpp \
+	MacroFusion.cpp \
+	NonRelocatableStringpool.cpp \
+	OptimizePHIs.cpp \
+	PeepholeOptimizer.cpp \
+	PHIElimination.cpp \
+	PHIEliminationUtils.cpp \
+	PostRAHazardRecognizer.cpp \
+	PostRASchedulerList.cpp \
+	PreISelIntrinsicLowering.cpp \
+	ProcessImplicitDefs.cpp \
+	PrologEpilogInserter.cpp \
+	PseudoProbeInserter.cpp \
+	PseudoSourceValue.cpp \
+	RDFGraph.cpp \
+	RDFLiveness.cpp \
+	RDFRegisters.cpp \
+	ReachingDefAnalysis.cpp \
+	RegAllocBase.cpp \
+	RegAllocBasic.cpp \
+	RegAllocEvictionAdvisor.cpp \
+	RegAllocFast.cpp \
+	RegAllocGreedy.cpp \
+	RegAllocPBQP.cpp \
+	RegAllocPriorityAdvisor.cpp \
+	RegAllocScore.cpp \
+	RegisterClassInfo.cpp \
+	RegisterCoalescer.cpp \
+	RegisterPressure.cpp \
+	RegisterScavenging.cpp \
+	GCEmptyBasicBlocks.cpp \
+	Rematerializer.cpp \
+	RemoveRedundantDebugValues.cpp \
+	RenameIndependentSubregs.cpp \
+	MachineStableHash.cpp \
+	MIRVRegNamerUtils.cpp \
+	MIRNamerPass.cpp \
+	MIRCanonicalizerPass.cpp \
+	RegisterUsageInfo.cpp \
+	RegUsageInfoCollector.cpp \
+	RegUsageInfoPropagate.cpp \
+	RemoveLoadsIntoFakeUses.cpp \
+	ReplaceWithVeclib.cpp \
+	ResetMachineFunctionPass.cpp \
+	RegisterBank.cpp \
+	RegisterBankInfo.cpp \
+	SafeStack.cpp \
+	SafeStackLayout.cpp \
+	SanitizerBinaryMetadata.cpp \
+	ScheduleDAG.cpp \
+	ScheduleDAGInstrs.cpp \
+	ScheduleDAGPrinter.cpp \
+	ScoreboardHazardRecognizer.cpp \
+	SelectOptimize.cpp \
+	ShadowStackGCLowering.cpp \
+	ShrinkWrap.cpp \
+	SjLjEHPrepare.cpp \
+	SlotIndexes.cpp \
+	SpillPlacement.cpp \
+	SplitKit.cpp \
+	StackColoring.cpp \
+	StackFrameLayoutAnalysisPass.cpp \
+	StackMapLivenessAnalysis.cpp \
+	StackMaps.cpp \
+	StackProtector.cpp \
+	StackSlotColoring.cpp \
+	StaticDataSplitter.cpp \
+	StaticDataAnnotator.cpp \
+	SwiftErrorValueTracking.cpp \
+	SwitchLoweringUtils.cpp \
+	TailDuplication.cpp \
+	TailDuplicator.cpp \
+	TargetFrameLoweringImpl.cpp \
+	TargetInstrInfo.cpp \
+	TargetLoweringBase.cpp \
+	TargetLoweringObjectFileImpl.cpp \
+	TargetOptionsImpl.cpp \
+	TargetPassConfig.cpp \
+	TargetRegisterInfo.cpp \
+	TargetSchedule.cpp \
+	TargetSubtargetInfo.cpp \
+	TwoAddressInstructionPass.cpp \
+	TypePromotion.cpp \
+	UnreachableBlockElim.cpp \
+	ValueTypes.cpp \
+	VLIWMachineScheduler.cpp \
+	VirtRegMap.cpp \
+	WasmEHPrepare.cpp \
+	WindowScheduler.cpp \
+	WindowsSecureHotPatching.cpp \
+	WinEHPrepare.cpp \
+	XRayInstrumentation.cpp \
+	LiveDebugValues/LiveDebugValues.cpp \
+	LiveDebugValues/VarLocBasedImpl.cpp \
+	LiveDebugValues/InstrRefBasedImpl.cpp
+
+# LLVMAsmPrinter: add_llvm_component_library,
+# llvm/lib/CodeGen/AsmPrinter/CMakeLists.txt line 1.
+COMPONENTS.compiler+=	LLVMAsmPrinter
+KIND.LLVMAsmPrinter=	library
+DIR.LLVMAsmPrinter=	llvm/lib/CodeGen/AsmPrinter
+INCLUDES.LLVMAsmPrinter= \
+	${GENDIR}/lib/CodeGen/AsmPrinter \
+	${LLVM_SRC}/llvm/lib/CodeGen/AsmPrinter \
+	${GENDIR}/include \
+	${LLVM_SRC}/llvm/include
+NEEDS.LLVMAsmPrinter= \
+	analysis_gen \
+	intrinsics_gen \
+	target_parser_gen \
+	vt_gen
+SRCS.LLVMAsmPrinter= \
+	AccelTable.cpp \
+	AddressPool.cpp \
+	AIXException.cpp \
+	ARMException.cpp \
+	AsmPrinter.cpp \
+	AsmPrinterDwarf.cpp \
+	AsmPrinterInlineAsm.cpp \
+	DbgEntityHistoryCalculator.cpp \
+	DebugHandlerBase.cpp \
+	DebugLocStream.cpp \
+	DIE.cpp \
+	DIEHash.cpp \
+	DwarfCFIException.cpp \
+	DwarfCompileUnit.cpp \
+	DwarfDebug.cpp \
+	DwarfExpression.cpp \
+	DwarfFile.cpp \
+	DwarfStringPool.cpp \
+	DwarfUnit.cpp \
+	EHStreamer.cpp \
+	ErlangGCPrinter.cpp \
+	OcamlGCPrinter.cpp \
+	PseudoProbePrinter.cpp \
+	WinCFGuard.cpp \
+	WinException.cpp \
+	CodeViewDebug.cpp \
+	WasmException.cpp
+
+# LLVMCFGuard: add_llvm_component_library,
+# llvm/lib/Transforms/CFGuard/CMakeLists.txt line 1.
+COMPONENTS.compiler+=	LLVMCFGuard
+KIND.LLVMCFGuard=	library
+DIR.LLVMCFGuard=	llvm/lib/Transforms/CFGuard
+INCLUDES.LLVMCFGuard= \
+	${GENDIR}/lib/Transforms/CFGuard \
+	${LLVM_SRC}/llvm/lib/Transforms/CFGuard \
+	${GENDIR}/include \
+	${LLVM_SRC}/llvm/include
+NEEDS.LLVMCFGuard= \
+	analysis_gen \
+	intrinsics_gen \
+	target_parser_gen
+SRCS.LLVMCFGuard=	CFGuard.cpp
+
+# LLVMSelectionDAG: add_llvm_component_library,
+# llvm/lib/CodeGen/SelectionDAG/CMakeLists.txt line 1.
+COMPONENTS.compiler+=	LLVMSelectionDAG
+KIND.LLVMSelectionDAG=	library
+DIR.LLVMSelectionDAG=	llvm/lib/CodeGen/SelectionDAG
+INCLUDES.LLVMSelectionDAG= \
+	${GENDIR}/lib/CodeGen/SelectionDAG \
+	${LLVM_SRC}/llvm/lib/CodeGen/SelectionDAG \
+	${GENDIR}/include \
+	${LLVM_SRC}/llvm/include
+NEEDS.LLVMSelectionDAG= \
+	analysis_gen \
+	intrinsics_gen \
+	target_parser_gen \
+	vt_gen
+SRCS.LLVMSelectionDAG= \
+	DAGCombiner.cpp \
+	FastISel.cpp \
+	FunctionLoweringInfo.cpp \
+	InstrEmitter.cpp \
+	LegalizeDAG.cpp \
+	LegalizeFloatTypes.cpp \
+	LegalizeIntegerTypes.cpp \
+	LegalizeTypes.cpp \
+	LegalizeTypesGeneric.cpp \
+	LegalizeVectorOps.cpp \
+	LegalizeVectorTypes.cpp \
+	ResourcePriorityQueue.cpp \
+	SDNodeInfo.cpp \
+	ScheduleDAGFast.cpp \
+	ScheduleDAGRRList.cpp \
+	ScheduleDAGSDNodes.cpp \
+	ScheduleDAGVLIW.cpp \
+	SelectionDAGBuilder.cpp \
+	SelectionDAG.cpp \
+	SelectionDAGAddressAnalysis.cpp \
+	SelectionDAGDumper.cpp \
+	SelectionDAGISel.cpp \
+	SelectionDAGPrinter.cpp \
+	SelectionDAGTargetInfo.cpp \
+	StatepointLowering.cpp \
+	TargetLowering.cpp
+
+# LLVMGlobalISel: add_llvm_component_library,
+# llvm/lib/CodeGen/GlobalISel/CMakeLists.txt line 1.
+COMPONENTS.compiler+=	LLVMGlobalISel
+KIND.LLVMGlobalISel=	library
+DIR.LLVMGlobalISel=	llvm/lib/CodeGen/GlobalISel
+INCLUDES.LLVMGlobalISel= \
+	${GENDIR}/lib/CodeGen/GlobalISel \
+	${LLVM_SRC}/llvm/lib/CodeGen/GlobalISel \
+	${GENDIR}/include \
+	${LLVM_SRC}/llvm/include
+NEEDS.LLVMGlobalISel= \
+	analysis_gen \
+	intrinsics_gen \
+	target_parser_gen \
+	vt_gen
+SRCS.LLVMGlobalISel= \
+	CSEInfo.cpp \
+	GISelValueTracking.cpp \
+	CSEMIRBuilder.cpp \
+	CallLowering.cpp \
+	GlobalISel.cpp \
+	Combiner.cpp \
+	CombinerHelper.cpp \
+	CombinerHelperArtifacts.cpp \
+	CombinerHelperCasts.cpp \
+	CombinerHelperCompares.cpp \
+	CombinerHelperVectorOps.cpp \
+	GIMatchTableExecutor.cpp \
+	GISelChangeObserver.cpp \
+	IRTranslator.cpp \
+	InlineAsmLowering.cpp \
+	InstructionSelect.cpp \
+	InstructionSelector.cpp \
+	LegalityPredicates.cpp \
+	LegalizeMutations.cpp \
+	Legalizer.cpp \
+	LegalizerHelper.cpp \
+	LegalizerInfo.cpp \
+	LoadStoreOpt.cpp \
+	Localizer.cpp \
+	LostDebugLocObserver.cpp \
+	MachineFloatingPointPredicateUtils.cpp \
+	MachineIRBuilder.cpp \
+	RegBankSelect.cpp \
+	Utils.cpp
+
+# LLVMIRPrinter: add_llvm_component_library,
+# llvm/lib/IRPrinter/CMakeLists.txt line 1.
+COMPONENTS.compiler+=	LLVMIRPrinter
+KIND.LLVMIRPrinter=	library
+DIR.LLVMIRPrinter=	llvm/lib/IRPrinter
+INCLUDES.LLVMIRPrinter= \
+	${GENDIR}/lib/IRPrinter \
+	${LLVM_SRC}/llvm/lib/IRPrinter \
+	${GENDIR}/include \
+	${LLVM_SRC}/llvm/include
+NEEDS.LLVMIRPrinter= \
+	analysis_gen \
+	intrinsics_gen \
+	target_parser_gen
+SRCS.LLVMIRPrinter=	IRPrintingPasses.cpp
+
+# LLVMInstrumentation: add_llvm_component_library,
+# llvm/lib/Transforms/Instrumentation/CMakeLists.txt line 1.
+COMPONENTS.compiler+=	LLVMInstrumentation
+KIND.LLVMInstrumentation=	library
+DIR.LLVMInstrumentation=	llvm/lib/Transforms/Instrumentation
+INCLUDES.LLVMInstrumentation= \
+	${GENDIR}/lib/Transforms/Instrumentation \
+	${LLVM_SRC}/llvm/lib/Transforms/Instrumentation \
+	${GENDIR}/include \
+	${LLVM_SRC}/llvm/include
+NEEDS.LLVMInstrumentation= \
+	analysis_gen \
+	intrinsics_gen \
+	target_parser_gen
+SRCS.LLVMInstrumentation= \
+	AddressSanitizer.cpp \
+	AllocToken.cpp \
+	BoundsChecking.cpp \
+	CGProfile.cpp \
+	ControlHeightReduction.cpp \
+	DataFlowSanitizer.cpp \
+	GCOVProfiling.cpp \
+	BlockCoverageInference.cpp \
+	MemProfInstrumentation.cpp \
+	MemProfUse.cpp \
+	MemorySanitizer.cpp \
+	NumericalStabilitySanitizer.cpp \
+	IndirectCallPromotion.cpp \
+	InstrProfiling.cpp \
+	KCFI.cpp \
+	LowerAllowCheckPass.cpp \
+	PGOCtxProfFlattening.cpp \
+	PGOCtxProfLowering.cpp \
+	PGOForceFunctionAttrs.cpp \
+	PGOInstrumentation.cpp \
+	PGOMemOPSizeOpt.cpp \
+	SanitizerCoverage.cpp \
+	SanitizerBinaryMetadata.cpp \
+	ValueProfileCollector.cpp \
+	ThreadSanitizer.cpp \
+	TypeSanitizer.cpp \
+	HWAddressSanitizer.cpp \
+	RealtimeSanitizer.cpp
+
+# LLVMMCDisassembler: add_llvm_component_library,
+# llvm/lib/MC/MCDisassembler/CMakeLists.txt line 1.
+COMPONENTS.compiler+=	LLVMMCDisassembler
+KIND.LLVMMCDisassembler=	library
+DIR.LLVMMCDisassembler=	llvm/lib/MC/MCDisassembler
+INCLUDES.LLVMMCDisassembler= \
+	${GENDIR}/lib/MC/MCDisassembler \
+	${LLVM_SRC}/llvm/lib/MC/MCDisassembler \
+	${GENDIR}/include \
+	${LLVM_SRC}/llvm/include
+NEEDS.LLVMMCDisassembler= \
+	intrinsics_gen \
+	target_parser_gen
+SRCS.LLVMMCDisassembler= \
+	Disassembler.cpp \
+	MCDisassembler.cpp \
+	MCExternalSymbolizer.cpp \
+	MCRelocationInfo.cpp \
+	MCSymbolizer.cpp
+
+# LLVMX86Info: add_llvm_component_library,
+# llvm/lib/Target/X86/TargetInfo/CMakeLists.txt line 1.
+COMPONENTS.compiler+=	LLVMX86Info
+KIND.LLVMX86Info=	library
+DIR.LLVMX86Info=	llvm/lib/Target/X86/TargetInfo
+INCLUDES.LLVMX86Info= \
+	${GENDIR}/lib/Target/X86/TargetInfo \
+	${LLVM_SRC}/llvm/lib/Target/X86/TargetInfo \
+	${LLVM_SRC}/llvm/lib/Target/X86 \
+	${GENDIR}/lib/Target/X86 \
+	${GENDIR}/include \
+	${LLVM_SRC}/llvm/include
+NEEDS.LLVMX86Info= \
+	X86CommonTableGen \
+	intrinsics_gen \
+	target_parser_gen
+SRCS.LLVMX86Info=	X86TargetInfo.cpp
+
+# LLVMX86Desc: add_llvm_component_library,
+# llvm/lib/Target/X86/MCTargetDesc/CMakeLists.txt line 1.
+COMPONENTS.compiler+=	LLVMX86Desc
+KIND.LLVMX86Desc=	library
+DIR.LLVMX86Desc=	llvm/lib/Target/X86/MCTargetDesc
+INCLUDES.LLVMX86Desc= \
+	${GENDIR}/lib/Target/X86/MCTargetDesc \
+	${LLVM_SRC}/llvm/lib/Target/X86/MCTargetDesc \
+	${LLVM_SRC}/llvm/lib/Target/X86 \
+	${GENDIR}/lib/Target/X86 \
+	${GENDIR}/include \
+	${LLVM_SRC}/llvm/include
+NEEDS.LLVMX86Desc= \
+	X86CommonTableGen \
+	intrinsics_gen \
+	target_parser_gen \
+	vt_gen
+SRCS.LLVMX86Desc= \
+	X86ATTInstPrinter.cpp \
+	X86IntelInstPrinter.cpp \
+	X86InstComments.cpp \
+	X86InstPrinterCommon.cpp \
+	X86EncodingOptimization.cpp \
+	X86ShuffleDecode.cpp \
+	X86AsmBackend.cpp \
+	X86MCTargetDesc.cpp \
+	X86MCAsmInfo.cpp \
+	X86MCCodeEmitter.cpp \
+	X86MCLFIRewriter.cpp \
+	X86MachObjectWriter.cpp \
+	X86MnemonicTables.cpp \
+	X86ELFObjectWriter.cpp \
+	X86WinCOFFObjectWriter.cpp \
+	X86WinCOFFStreamer.cpp \
+	X86WinCOFFTargetStreamer.cpp
+
+# LLVMX86CodeGen: add_llvm_target,
+# llvm/lib/Target/X86/CMakeLists.txt line 102.
+COMPONENTS.compiler+=	LLVMX86CodeGen
+KIND.LLVMX86CodeGen=	library
+DIR.LLVMX86CodeGen=	llvm/lib/Target/X86
+INCLUDES.LLVMX86CodeGen= \
+	${GENDIR}/lib/Target/X86 \
+	${LLVM_SRC}/llvm/lib/Target/X86 \
+	${GENDIR}/include \
+	${LLVM_SRC}/llvm/include
+NEEDS.LLVMX86CodeGen= \
+	X86CommonTableGen \
+	analysis_gen \
+	intrinsics_gen \
+	target_parser_gen \
+	vt_gen
+SRCS.LLVMX86CodeGen= \
+	X86ArgumentStackSlotRebase.cpp \
+	X86AsmPrinter.cpp \
+	X86AvoidTrailingCall.cpp \
+	X86CallFrameOptimization.cpp \
+	X86CallingConv.cpp \
+	X86CleanupLocalDynamicTLS.cpp \
+	X86CmovConversion.cpp \
+	X86CodeGenPassBuilder.cpp \
+	X86DomainReassignment.cpp \
+	X86GlobalBaseReg.cpp \
+	X86LowerTileCopy.cpp \
+	X86LowerAMXType.cpp \
+	X86LowerAMXIntrinsics.cpp \
+	X86TileConfig.cpp \
+	X86FastPreTileConfig.cpp \
+	X86FastTileConfig.cpp \
+	X86PreTileConfig.cpp \
+	X86ExpandPseudo.cpp \
+	X86FastISel.cpp \
+	X86FixupBWInsts.cpp \
+	X86FixupLEAs.cpp \
+	X86FixupInstTuning.cpp \
+	X86FixupVectorConstants.cpp \
+	X86AvoidStoreForwardingBlocks.cpp \
+	X86DynAllocaExpander.cpp \
+	X86FixupSetCC.cpp \
+	X86FlagsCopyLowering.cpp \
+	X86FloatingPoint.cpp \
+	X86FrameLowering.cpp \
+	X86ISelDAGToDAG.cpp \
+	X86ISelLowering.cpp \
+	X86ISelLoweringCall.cpp \
+	X86IndirectBranchTracking.cpp \
+	X86IndirectThunks.cpp \
+	X86InsertVZeroUpper.cpp \
+	X86InsertX87Wait.cpp \
+	X86InterleavedAccess.cpp \
+	X86InstCombineIntrinsic.cpp \
+	X86InstrFMA3Info.cpp \
+	X86InstrFoldTables.cpp \
+	X86InstrInfo.cpp \
+	X86CompressEVEX.cpp \
+	X86LoadValueInjectionLoadHardening.cpp \
+	X86LoadValueInjectionRetHardening.cpp \
+	X86MCInstLower.cpp \
+	X86MachineFunctionInfo.cpp \
+	X86MacroFusion.cpp \
+	X86OptimizeLEAs.cpp \
+	X86PadShortFunction.cpp \
+	X86PartialReduction.cpp \
+	X86RegisterInfo.cpp \
+	X86ReturnThunks.cpp \
+	X86SelectionDAGInfo.cpp \
+	X86ShuffleDecodeConstantPool.cpp \
+	X86SpeculativeLoadHardening.cpp \
+	X86SpeculativeExecutionSideEffectSuppression.cpp \
+	X86Subtarget.cpp \
+	X86SuppressAPXForReloc.cpp \
+	X86TargetMachine.cpp \
+	X86TargetObjectFile.cpp \
+	X86TargetTransformInfo.cpp \
+	X86WinEHState.cpp \
+	X86WinEHUnwindV2.cpp \
+	X86WinEHUnwindV3.cpp \
+	GISel/X86CallLowering.cpp \
+	GISel/X86InstructionSelector.cpp \
+	GISel/X86LegalizerInfo.cpp \
+	GISel/X86PostLegalizerCombiner.cpp \
+	GISel/X86PreLegalizerCombiner.cpp \
+	GISel/X86RegisterBankInfo.cpp
+
+# LLVMX86AsmParser: add_llvm_component_library,
+# llvm/lib/Target/X86/AsmParser/CMakeLists.txt line 1.
+COMPONENTS.compiler+=	LLVMX86AsmParser
+KIND.LLVMX86AsmParser=	library
+DIR.LLVMX86AsmParser=	llvm/lib/Target/X86/AsmParser
+INCLUDES.LLVMX86AsmParser= \
+	${GENDIR}/lib/Target/X86/AsmParser \
+	${LLVM_SRC}/llvm/lib/Target/X86/AsmParser \
+	${LLVM_SRC}/llvm/lib/Target/X86 \
+	${GENDIR}/lib/Target/X86 \
+	${GENDIR}/include \
+	${LLVM_SRC}/llvm/include
+NEEDS.LLVMX86AsmParser= \
+	X86CommonTableGen \
+	intrinsics_gen \
+	target_parser_gen \
+	vt_gen
+SRCS.LLVMX86AsmParser=	X86AsmParser.cpp
+
+# LLVMX86Disassembler: add_llvm_component_library,
+# llvm/lib/Target/X86/Disassembler/CMakeLists.txt line 1.
+COMPONENTS.compiler+=	LLVMX86Disassembler
+KIND.LLVMX86Disassembler=	library
+DIR.LLVMX86Disassembler=	llvm/lib/Target/X86/Disassembler
+INCLUDES.LLVMX86Disassembler= \
+	${GENDIR}/lib/Target/X86/Disassembler \
+	${LLVM_SRC}/llvm/lib/Target/X86/Disassembler \
+	${LLVM_SRC}/llvm/lib/Target/X86 \
+	${GENDIR}/lib/Target/X86 \
+	${GENDIR}/include \
+	${LLVM_SRC}/llvm/include
+NEEDS.LLVMX86Disassembler= \
+	X86CommonTableGen \
+	intrinsics_gen \
+	target_parser_gen
+SRCS.LLVMX86Disassembler=	X86Disassembler.cpp
+
+# LLVMAArch64Info: add_llvm_component_library,
+# llvm/lib/Target/AArch64/TargetInfo/CMakeLists.txt line 3.
+COMPONENTS.compiler+=	LLVMAArch64Info
+KIND.LLVMAArch64Info=	library
+DIR.LLVMAArch64Info=	llvm/lib/Target/AArch64/TargetInfo
+INCLUDES.LLVMAArch64Info= \
+	${GENDIR}/lib/Target/AArch64/TargetInfo \
+	${LLVM_SRC}/llvm/lib/Target/AArch64/TargetInfo \
+	${LLVM_SRC}/llvm/lib/Target/AArch64 \
+	${GENDIR}/lib/Target/AArch64 \
+	${GENDIR}/include \
+	${LLVM_SRC}/llvm/include
+NEEDS.LLVMAArch64Info= \
+	AArch64CommonTableGen \
+	intrinsics_gen \
+	target_parser_gen
+SRCS.LLVMAArch64Info=	AArch64TargetInfo.cpp
+
+# LLVMAArch64Utils: add_llvm_component_library,
+# llvm/lib/Target/AArch64/Utils/CMakeLists.txt line 1.
+COMPONENTS.compiler+=	LLVMAArch64Utils
+KIND.LLVMAArch64Utils=	library
+DIR.LLVMAArch64Utils=	llvm/lib/Target/AArch64/Utils
+INCLUDES.LLVMAArch64Utils= \
+	${GENDIR}/lib/Target/AArch64/Utils \
+	${LLVM_SRC}/llvm/lib/Target/AArch64/Utils \
+	${LLVM_SRC}/llvm/lib/Target/AArch64 \
+	${GENDIR}/lib/Target/AArch64 \
+	${GENDIR}/include \
+	${LLVM_SRC}/llvm/include
+NEEDS.LLVMAArch64Utils= \
+	AArch64CommonTableGen \
+	intrinsics_gen
+SRCS.LLVMAArch64Utils=	AArch64BaseInfo.cpp
+
+# LLVMAArch64Desc: add_llvm_component_library,
+# llvm/lib/Target/AArch64/MCTargetDesc/CMakeLists.txt line 1.
+COMPONENTS.compiler+=	LLVMAArch64Desc
+KIND.LLVMAArch64Desc=	library
+DIR.LLVMAArch64Desc=	llvm/lib/Target/AArch64/MCTargetDesc
+INCLUDES.LLVMAArch64Desc= \
+	${GENDIR}/lib/Target/AArch64/MCTargetDesc \
+	${LLVM_SRC}/llvm/lib/Target/AArch64/MCTargetDesc \
+	${LLVM_SRC}/llvm/lib/Target/AArch64 \
+	${GENDIR}/lib/Target/AArch64 \
+	${GENDIR}/include \
+	${LLVM_SRC}/llvm/include
+NEEDS.LLVMAArch64Desc= \
+	AArch64CommonTableGen \
+	intrinsics_gen \
+	target_parser_gen \
+	vt_gen
+SRCS.LLVMAArch64Desc= \
+	AArch64AsmBackend.cpp \
+	AArch64ELFObjectWriter.cpp \
+	AArch64ELFStreamer.cpp \
+	AArch64InstPrinter.cpp \
+	AArch64MCAsmInfo.cpp \
+	AArch64MCCodeEmitter.cpp \
+	AArch64MCExpr.cpp \
+	AArch64MCLFIRewriter.cpp \
+	AArch64MCTargetDesc.cpp \
+	AArch64MachObjectWriter.cpp \
+	AArch64TargetStreamer.cpp \
+	AArch64WinCOFFObjectWriter.cpp \
+	AArch64WinCOFFStreamer.cpp
+
+# LLVMObjectYAML: add_llvm_component_library,
+# llvm/lib/ObjectYAML/CMakeLists.txt line 1.
+COMPONENTS.compiler+=	LLVMObjectYAML
+KIND.LLVMObjectYAML=	library
+DIR.LLVMObjectYAML=	llvm/lib/ObjectYAML
+INCLUDES.LLVMObjectYAML= \
+	${GENDIR}/lib/ObjectYAML \
+	${LLVM_SRC}/llvm/lib/ObjectYAML \
+	${GENDIR}/include \
+	${LLVM_SRC}/llvm/include
+NEEDS.LLVMObjectYAML= \
+	analysis_gen \
+	intrinsics_gen \
+	target_parser_gen
+SRCS.LLVMObjectYAML= \
+	ArchiveEmitter.cpp \
+	ArchiveYAML.cpp \
+	BBAddrMapYAML.cpp \
+	CodeViewYAMLDebugSections.cpp \
+	CodeViewYAMLSymbols.cpp \
+	CodeViewYAMLTypeHashing.cpp \
+	CodeViewYAMLTypes.cpp \
+	COFFEmitter.cpp \
+	COFFYAML.cpp \
+	ContiguousBlobAccumulator.cpp \
+	DWARFEmitter.cpp \
+	DWARFYAML.cpp \
+	DXContainerEmitter.cpp \
+	DXContainerYAML.cpp \
+	ELFEmitter.cpp \
+	ELFYAML.cpp \
+	GOFFEmitter.cpp \
+	GOFFYAML.cpp \
+	MachOEmitter.cpp \
+	MachOYAML.cpp \
+	ObjectYAML.cpp \
+	MinidumpEmitter.cpp \
+	MinidumpYAML.cpp \
+	OffloadEmitter.cpp \
+	OffloadYAML.cpp \
+	WasmEmitter.cpp \
+	WasmYAML.cpp \
+	XCOFFEmitter.cpp \
+	XCOFFYAML.cpp \
+	YAML.cpp \
+	yaml2obj.cpp
+
+# LLVMFrontendOffloading: add_llvm_component_library,
+# llvm/lib/Frontend/Offloading/CMakeLists.txt line 1.
+COMPONENTS.compiler+=	LLVMFrontendOffloading
+KIND.LLVMFrontendOffloading=	library
+DIR.LLVMFrontendOffloading=	llvm/lib/Frontend/Offloading
+INCLUDES.LLVMFrontendOffloading= \
+	${GENDIR}/lib/Frontend/Offloading \
+	${LLVM_SRC}/llvm/lib/Frontend/Offloading \
+	${GENDIR}/include \
+	${LLVM_SRC}/llvm/include
+NEEDS.LLVMFrontendOffloading= \
+	analysis_gen \
+	intrinsics_gen \
+	target_parser_gen
+SRCS.LLVMFrontendOffloading= \
+	Utility.cpp \
+	OffloadWrapper.cpp \
+	PropertySet.cpp
+
+# LLVMFrontendAtomic: add_llvm_component_library,
+# llvm/lib/Frontend/Atomic/CMakeLists.txt line 1.
+COMPONENTS.compiler+=	LLVMFrontendAtomic
+KIND.LLVMFrontendAtomic=	library
+DIR.LLVMFrontendAtomic=	llvm/lib/Frontend/Atomic
+INCLUDES.LLVMFrontendAtomic= \
+	${GENDIR}/lib/Frontend/Atomic \
+	${LLVM_SRC}/llvm/lib/Frontend/Atomic \
+	${GENDIR}/include \
+	${LLVM_SRC}/llvm/include
+NEEDS.LLVMFrontendAtomic= \
+	analysis_gen \
+	intrinsics_gen \
+	target_parser_gen
+SRCS.LLVMFrontendAtomic=	Atomic.cpp
+
+# LLVMFrontendDirective: add_llvm_component_library,
+# llvm/lib/Frontend/Directive/CMakeLists.txt line 1.
+COMPONENTS.compiler+=	LLVMFrontendDirective
+KIND.LLVMFrontendDirective=	library
+DIR.LLVMFrontendDirective=	llvm/lib/Frontend/Directive
+INCLUDES.LLVMFrontendDirective= \
+	${GENDIR}/lib/Frontend/Directive \
+	${LLVM_SRC}/llvm/lib/Frontend/Directive \
+	${GENDIR}/include \
+	${LLVM_SRC}/llvm/include
+SRCS.LLVMFrontendDirective=	Spelling.cpp
+
+# LLVMFrontendOpenMP: add_llvm_component_library,
+# llvm/lib/Frontend/OpenMP/CMakeLists.txt line 1.
+COMPONENTS.compiler+=	LLVMFrontendOpenMP
+KIND.LLVMFrontendOpenMP=	library
+DIR.LLVMFrontendOpenMP=	llvm/lib/Frontend/OpenMP
+INCLUDES.LLVMFrontendOpenMP= \
+	${GENDIR}/lib/Frontend/OpenMP \
+	${LLVM_SRC}/llvm/lib/Frontend/OpenMP \
+	${GENDIR}/include \
+	${LLVM_SRC}/llvm/include
+NEEDS.LLVMFrontendOpenMP= \
+	analysis_gen \
+	intrinsics_gen \
+	omp_gen \
+	target_parser_gen
+SRCS.LLVMFrontendOpenMP= \
+	OMP.cpp \
+	OMPContext.cpp \
+	OMPIRBuilder.cpp \
+	DirectiveNameParser.cpp
+
+# LLVMLinker: add_llvm_component_library,
+# llvm/lib/Linker/CMakeLists.txt line 1.
+COMPONENTS.compiler+=	LLVMLinker
+KIND.LLVMLinker=	library
+DIR.LLVMLinker=	llvm/lib/Linker
+INCLUDES.LLVMLinker= \
+	${GENDIR}/lib/Linker \
+	${LLVM_SRC}/llvm/lib/Linker \
+	${GENDIR}/include \
+	${LLVM_SRC}/llvm/include
+NEEDS.LLVMLinker= \
+	analysis_gen \
+	intrinsics_gen \
+	target_parser_gen
+SRCS.LLVMLinker= \
+	IRMover.cpp \
+	LinkModules.cpp
+
+# LLVMSandboxIR: add_llvm_component_library,
+# llvm/lib/SandboxIR/CMakeLists.txt line 1.
+COMPONENTS.compiler+=	LLVMSandboxIR
+KIND.LLVMSandboxIR=	library
+DIR.LLVMSandboxIR=	llvm/lib/SandboxIR
+INCLUDES.LLVMSandboxIR= \
+	${GENDIR}/lib/SandboxIR \
+	${LLVM_SRC}/llvm/lib/SandboxIR \
+	${GENDIR}/include \
+	${LLVM_SRC}/llvm/include
+NEEDS.LLVMSandboxIR= \
+	analysis_gen \
+	intrinsics_gen \
+	target_parser_gen
+SRCS.LLVMSandboxIR= \
+	Argument.cpp \
+	BasicBlock.cpp \
+	Constant.cpp \
+	Context.cpp \
+	Function.cpp \
+	Instruction.cpp \
+	Module.cpp \
+	Pass.cpp \
+	PassManager.cpp \
+	Region.cpp \
+	Tracker.cpp \
+	Type.cpp \
+	User.cpp \
+	Use.cpp \
+	Value.cpp
+
+# LLVMVectorize: add_llvm_component_library,
+# llvm/lib/Transforms/Vectorize/CMakeLists.txt line 1.
+COMPONENTS.compiler+=	LLVMVectorize
+KIND.LLVMVectorize=	library
+DIR.LLVMVectorize=	llvm/lib/Transforms/Vectorize
+INCLUDES.LLVMVectorize= \
+	${GENDIR}/lib/Transforms/Vectorize \
+	${LLVM_SRC}/llvm/lib/Transforms/Vectorize \
+	${GENDIR}/include \
+	${LLVM_SRC}/llvm/include
+NEEDS.LLVMVectorize= \
+	analysis_gen \
+	intrinsics_gen \
+	target_parser_gen
+SRCS.LLVMVectorize= \
+	LoadStoreVectorizer.cpp \
+	LoopIdiomVectorize.cpp \
+	LoopVectorizationLegality.cpp \
+	LoopVectorizationPlanner.cpp \
+	LoopVectorize.cpp \
+	SandboxVectorizer/DependencyGraph.cpp \
+	SandboxVectorizer/InstrMaps.cpp \
+	SandboxVectorizer/Interval.cpp \
+	SandboxVectorizer/Legality.cpp \
+	SandboxVectorizer/Passes/BottomUpVec.cpp \
+	SandboxVectorizer/Passes/LoadStoreVec.cpp \
+	SandboxVectorizer/Passes/PackReuse.cpp \
+	SandboxVectorizer/Passes/RegionsFromBBs.cpp \
+	SandboxVectorizer/Passes/RegionsFromMetadata.cpp \
+	SandboxVectorizer/Passes/SeedCollection.cpp \
+	SandboxVectorizer/Passes/TransactionAcceptOrRevert.cpp \
+	SandboxVectorizer/Passes/TransactionSave.cpp \
+	SandboxVectorizer/RegionWithScore.cpp \
+	SandboxVectorizer/SandboxVectorizer.cpp \
+	SandboxVectorizer/SandboxVectorizerIR.cpp \
+	SandboxVectorizer/SandboxVectorizerPassBuilder.cpp \
+	SandboxVectorizer/Scheduler.cpp \
+	SandboxVectorizer/SeedCollector.cpp \
+	SandboxVectorizer/VecUtils.cpp \
+	SLPVectorizer/SLPUtils.cpp \
+	SLPVectorizer.cpp \
+	Vectorize.cpp \
+	VectorCombine.cpp \
+	VPlan.cpp \
+	VPlanAnalysis.cpp \
+	VPlanConstruction.cpp \
+	VPlanPredicator.cpp \
+	VPlanRecipes.cpp \
+	VPlanTransforms.cpp \
+	VPlanUnroll.cpp \
+	VPlanVerifier.cpp \
+	VPlanUtils.cpp
+
+# LLVMipo: add_llvm_component_library,
+# llvm/lib/Transforms/IPO/CMakeLists.txt line 1.
+COMPONENTS.compiler+=	LLVMipo
+KIND.LLVMipo=	library
+DIR.LLVMipo=	llvm/lib/Transforms/IPO
+INCLUDES.LLVMipo= \
+	${GENDIR}/lib/Transforms/IPO \
+	${LLVM_SRC}/llvm/lib/Transforms/IPO \
+	${GENDIR}/include \
+	${LLVM_SRC}/llvm/include
+NEEDS.LLVMipo= \
+	analysis_gen \
+	intrinsics_gen \
+	omp_gen \
+	target_parser_gen
+SRCS.LLVMipo= \
+	AlwaysInliner.cpp \
+	Annotation2Metadata.cpp \
+	ArgumentPromotion.cpp \
+	Attributor.cpp \
+	AttributorAttributes.cpp \
+	BarrierNoopPass.cpp \
+	BlockExtractor.cpp \
+	CalledValuePropagation.cpp \
+	ConstantMerge.cpp \
+	CrossDSOCFI.cpp \
+	DeadArgumentElimination.cpp \
+	ElimAvailExtern.cpp \
+	EmbedBitcodePass.cpp \
+	ExpandVariadics.cpp \
+	ExtractGV.cpp \
+	FatLTOCleanup.cpp \
+	ForceFunctionAttrs.cpp \
+	FunctionAttrs.cpp \
+	FunctionImport.cpp \
+	FunctionSpecialization.cpp \
+	GlobalDCE.cpp \
+	GlobalOpt.cpp \
+	GlobalSplit.cpp \
+	HotColdSplitting.cpp \
+	IPO.cpp \
+	IROutliner.cpp \
+	InferFunctionAttrs.cpp \
+	Inliner.cpp \
+	Instrumentor.cpp \
+	InstrumentorUtils.cpp \
+	InstrumentorConfigFile.cpp \
+	InstrumentorStubPrinter.cpp \
+	Internalize.cpp \
+	LoopExtractor.cpp \
+	LowerTypeTests.cpp \
+	MemProfContextDisambiguation.cpp \
+	MergeFunctions.cpp \
+	ModuleInliner.cpp \
+	OpenMPOpt.cpp \
+	PartialInlining.cpp \
+	SampleContextTracker.cpp \
+	SampleProfile.cpp \
+	SampleProfileMatcher.cpp \
+	SampleProfileProbe.cpp \
+	SCCP.cpp \
+	StripDeadPrototypes.cpp \
+	StripSymbols.cpp \
+	ThinLTOBitcodeWriter.cpp \
+	WholeProgramDevirt.cpp
+
+# LLVMCoroutines: add_llvm_component_library,
+# llvm/lib/Transforms/Coroutines/CMakeLists.txt line 1.
+COMPONENTS.compiler+=	LLVMCoroutines
+KIND.LLVMCoroutines=	library
+DIR.LLVMCoroutines=	llvm/lib/Transforms/Coroutines
+INCLUDES.LLVMCoroutines= \
+	${GENDIR}/lib/Transforms/Coroutines \
+	${LLVM_SRC}/llvm/lib/Transforms/Coroutines \
+	${GENDIR}/include \
+	${LLVM_SRC}/llvm/include
+NEEDS.LLVMCoroutines= \
+	analysis_gen \
+	intrinsics_gen \
+	omp_gen \
+	target_parser_gen
+SRCS.LLVMCoroutines= \
+	Coroutines.cpp \
+	CoroAnnotationElide.cpp \
+	CoroCleanup.cpp \
+	CoroConditionalWrapper.cpp \
+	CoroEarly.cpp \
+	CoroElide.cpp \
+	CoroFrame.cpp \
+	CoroSplit.cpp \
+	SuspendCrossingInfo.cpp \
+	SpillUtils.cpp \
+	MaterializationUtils.cpp
+
+# LLVMHipStdPar: add_llvm_component_library,
+# llvm/lib/Transforms/HipStdPar/CMakeLists.txt line 1.
+COMPONENTS.compiler+=	LLVMHipStdPar
+KIND.LLVMHipStdPar=	library
+DIR.LLVMHipStdPar=	llvm/lib/Transforms/HipStdPar
+INCLUDES.LLVMHipStdPar= \
+	${GENDIR}/lib/Transforms/HipStdPar \
+	${LLVM_SRC}/llvm/lib/Transforms/HipStdPar \
+	${GENDIR}/include \
+	${LLVM_SRC}/llvm/include
+NEEDS.LLVMHipStdPar= \
+	analysis_gen \
+	intrinsics_gen \
+	target_parser_gen
+SRCS.LLVMHipStdPar=	HipStdPar.cpp
+
+# LLVMPasses: add_llvm_component_library,
+# llvm/lib/Passes/CMakeLists.txt line 1.
+COMPONENTS.compiler+=	LLVMPasses
+KIND.LLVMPasses=	library
+DIR.LLVMPasses=	llvm/lib/Passes
+INCLUDES.LLVMPasses= \
+	${GENDIR}/lib/Passes \
+	${LLVM_SRC}/llvm/lib/Passes \
+	${GENDIR}/include \
+	${LLVM_SRC}/llvm/include
+NEEDS.LLVMPasses= \
+	analysis_gen \
+	intrinsics_gen \
+	omp_gen \
+	target_parser_gen \
+	vt_gen
+SRCS.LLVMPasses= \
+	CodeGenPassBuilder.cpp \
+	PassBuilder.cpp \
+	PassBuilderBindings.cpp \
+	PassBuilderPipelines.cpp \
+	StandardInstrumentations.cpp
+
+# LLVMAArch64CodeGen: add_llvm_target,
+# llvm/lib/Target/AArch64/CMakeLists.txt line 33.
+COMPONENTS.compiler+=	LLVMAArch64CodeGen
+KIND.LLVMAArch64CodeGen=	library
+DIR.LLVMAArch64CodeGen=	llvm/lib/Target/AArch64
+INCLUDES.LLVMAArch64CodeGen= \
+	${GENDIR}/lib/Target/AArch64 \
+	${LLVM_SRC}/llvm/lib/Target/AArch64 \
+	${GENDIR}/include \
+	${LLVM_SRC}/llvm/include
+NEEDS.LLVMAArch64CodeGen= \
+	AArch64CommonTableGen \
+	analysis_gen \
+	intrinsics_gen \
+	omp_gen \
+	target_parser_gen \
+	vt_gen
+SRCS.LLVMAArch64CodeGen= \
+	GISel/AArch64CallLowering.cpp \
+	GISel/AArch64GlobalISelUtils.cpp \
+	GISel/AArch64InstructionSelector.cpp \
+	GISel/AArch64LegalizerInfo.cpp \
+	GISel/AArch64O0PreLegalizerCombiner.cpp \
+	GISel/AArch64PreLegalizerCombiner.cpp \
+	GISel/AArch64PostLegalizerCombiner.cpp \
+	GISel/AArch64PostLegalizerLowering.cpp \
+	GISel/AArch64PostSelectOptimize.cpp \
+	GISel/AArch64RegisterBankInfo.cpp \
+	AArch64A57FPLoadBalancing.cpp \
+	AArch64CodeLayoutOpt.cpp \
+	AArch64AdvSIMDScalarPass.cpp \
+	AArch64Arm64ECCallLowering.cpp \
+	AArch64AsmPrinter.cpp \
+	AArch64BranchTargets.cpp \
+	AArch64CallingConvention.cpp \
+	AArch64CleanupLocalDynamicTLSPass.cpp \
+	AArch64CollectLOH.cpp \
+	AArch64CondBrTuning.cpp \
+	AArch64ConditionalCompares.cpp \
+	AArch64DeadRegisterDefinitionsPass.cpp \
+	AArch64ExpandImm.cpp \
+	AArch64ExpandPseudoInsts.cpp \
+	AArch64FalkorHWPFFix.cpp \
+	AArch64FastISel.cpp \
+	AArch64A53Fix835769.cpp \
+	AArch64FrameLowering.cpp \
+	AArch64CompressJumpTables.cpp \
+	AArch64ConditionOptimizer.cpp \
+	AArch64RedundantCopyElimination.cpp \
+	AArch64RedundantCondBranchPass.cpp \
+	AArch64ISelDAGToDAG.cpp \
+	AArch64ISelLowering.cpp \
+	AArch64InstrInfo.cpp \
+	AArch64LoadStoreOptimizer.cpp \
+	AArch64LowerHomogeneousPrologEpilog.cpp \
+	AArch64MachineFunctionInfo.cpp \
+	AArch64MachineScheduler.cpp \
+	AArch64MacroFusion.cpp \
+	AArch64MIPeepholeOpt.cpp \
+	AArch64MCInstLower.cpp \
+	AArch64PerfectShuffle.cpp \
+	AArch64PointerAuth.cpp \
+	AArch64PostCoalescerPass.cpp \
+	AArch64PromoteConstant.cpp \
+	AArch64PBQPRegAlloc.cpp \
+	AArch64RegisterInfo.cpp \
+	AArch64SMEAttributes.cpp \
+	AArch64SLSHardening.cpp \
+	AArch64SelectionDAGInfo.cpp \
+	AArch64SpeculationHardening.cpp \
+	AArch64StackTagging.cpp \
+	AArch64StackTaggingPreRA.cpp \
+	AArch64StorePairSuppress.cpp \
+	AArch64Subtarget.cpp \
+	AArch64TargetMachine.cpp \
+	AArch64TargetObjectFile.cpp \
+	AArch64TargetTransformInfo.cpp \
+	SMEPeepholeOpt.cpp \
+	SVEIntrinsicOpts.cpp \
+	SVEShuffleOpts.cpp \
+	MachineSMEABIPass.cpp \
+	AArch64SRLTDefineSuperRegs.cpp \
+	AArch64SIMDInstrOpt.cpp \
+	AArch64PrologueEpilogue.cpp
+
+# LLVMAArch64AsmParser: add_llvm_component_library,
+# llvm/lib/Target/AArch64/AsmParser/CMakeLists.txt line 3.
+COMPONENTS.compiler+=	LLVMAArch64AsmParser
+KIND.LLVMAArch64AsmParser=	library
+DIR.LLVMAArch64AsmParser=	llvm/lib/Target/AArch64/AsmParser
+INCLUDES.LLVMAArch64AsmParser= \
+	${GENDIR}/lib/Target/AArch64/AsmParser \
+	${LLVM_SRC}/llvm/lib/Target/AArch64/AsmParser \
+	${LLVM_SRC}/llvm/lib/Target/AArch64 \
+	${GENDIR}/lib/Target/AArch64 \
+	${GENDIR}/include \
+	${LLVM_SRC}/llvm/include
+NEEDS.LLVMAArch64AsmParser= \
+	AArch64CommonTableGen \
+	intrinsics_gen \
+	target_parser_gen \
+	vt_gen
+SRCS.LLVMAArch64AsmParser=	AArch64AsmParser.cpp
+
+# LLVMAArch64Disassembler: add_llvm_component_library,
+# llvm/lib/Target/AArch64/Disassembler/CMakeLists.txt line 3.
+COMPONENTS.compiler+=	LLVMAArch64Disassembler
+KIND.LLVMAArch64Disassembler=	library
+DIR.LLVMAArch64Disassembler=	llvm/lib/Target/AArch64/Disassembler
+INCLUDES.LLVMAArch64Disassembler= \
+	${GENDIR}/lib/Target/AArch64/Disassembler \
+	${LLVM_SRC}/llvm/lib/Target/AArch64/Disassembler \
+	${LLVM_SRC}/llvm/lib/Target/AArch64 \
+	${GENDIR}/lib/Target/AArch64 \
+	${GENDIR}/include \
+	${LLVM_SRC}/llvm/include
+NEEDS.LLVMAArch64Disassembler= \
+	AArch64CommonTableGen \
+	intrinsics_gen \
+	target_parser_gen \
+	vt_gen
+SRCS.LLVMAArch64Disassembler= \
+	AArch64Disassembler.cpp \
+	AArch64ExternalSymbolizer.cpp
+
+# LLVMAMDGPUInfo: add_llvm_component_library,
+# llvm/lib/Target/AMDGPU/TargetInfo/CMakeLists.txt line 1.
+COMPONENTS.compiler+=	LLVMAMDGPUInfo
+KIND.LLVMAMDGPUInfo=	library
+DIR.LLVMAMDGPUInfo=	llvm/lib/Target/AMDGPU/TargetInfo
+INCLUDES.LLVMAMDGPUInfo= \
+	${GENDIR}/lib/Target/AMDGPU/TargetInfo \
+	${LLVM_SRC}/llvm/lib/Target/AMDGPU/TargetInfo \
+	${LLVM_SRC}/llvm/lib/Target/AMDGPU \
+	${GENDIR}/lib/Target/AMDGPU \
+	${GENDIR}/include \
+	${LLVM_SRC}/llvm/include
+NEEDS.LLVMAMDGPUInfo= \
+	AMDGPUCommonTableGen \
+	intrinsics_gen \
+	target_parser_gen
+SRCS.LLVMAMDGPUInfo=	AMDGPUTargetInfo.cpp
+
+# LLVMAMDGPUUtils: add_llvm_component_library,
+# llvm/lib/Target/AMDGPU/Utils/CMakeLists.txt line 1.
+COMPONENTS.compiler+=	LLVMAMDGPUUtils
+KIND.LLVMAMDGPUUtils=	library
+DIR.LLVMAMDGPUUtils=	llvm/lib/Target/AMDGPU/Utils
+INCLUDES.LLVMAMDGPUUtils= \
+	${GENDIR}/lib/Target/AMDGPU/Utils \
+	${LLVM_SRC}/llvm/lib/Target/AMDGPU/Utils \
+	${LLVM_SRC}/llvm/lib/Target/AMDGPU \
+	${GENDIR}/lib/Target/AMDGPU \
+	${GENDIR}/include \
+	${LLVM_SRC}/llvm/include
+NEEDS.LLVMAMDGPUUtils= \
+	AMDGPUCommonTableGen \
+	analysis_gen \
+	intrinsics_gen \
+	target_parser_gen \
+	vt_gen
+SRCS.LLVMAMDGPUUtils= \
+	AMDGPUAsmUtils.cpp \
+	AMDGPUBaseInfo.cpp \
+	AMDGPUDelayedMCExpr.cpp \
+	AMDGPUPALMetadata.cpp \
+	AMDKernelCodeTUtils.cpp
+
+# LLVMAMDGPUDesc: add_llvm_component_library,
+# llvm/lib/Target/AMDGPU/MCTargetDesc/CMakeLists.txt line 1.
+COMPONENTS.compiler+=	LLVMAMDGPUDesc
+KIND.LLVMAMDGPUDesc=	library
+DIR.LLVMAMDGPUDesc=	llvm/lib/Target/AMDGPU/MCTargetDesc
+INCLUDES.LLVMAMDGPUDesc= \
+	${GENDIR}/lib/Target/AMDGPU/MCTargetDesc \
+	${LLVM_SRC}/llvm/lib/Target/AMDGPU/MCTargetDesc \
+	${LLVM_SRC}/llvm/lib/Target/AMDGPU \
+	${GENDIR}/lib/Target/AMDGPU \
+	${GENDIR}/include \
+	${LLVM_SRC}/llvm/include
+NEEDS.LLVMAMDGPUDesc= \
+	AMDGPUCommonTableGen \
+	analysis_gen \
+	intrinsics_gen \
+	target_parser_gen \
+	vt_gen
+SRCS.LLVMAMDGPUDesc= \
+	AMDGPUAsmBackend.cpp \
+	AMDGPUELFObjectWriter.cpp \
+	AMDGPUELFStreamer.cpp \
+	AMDGPUInstPrinter.cpp \
+	AMDGPUMCAsmInfo.cpp \
+	AMDGPUMCCodeEmitter.cpp \
+	AMDGPUMCExpr.cpp \
+	AMDGPUMCTargetDesc.cpp \
+	AMDGPUTargetStreamer.cpp \
+	AMDGPUMCKernelDescriptor.cpp \
+	R600InstPrinter.cpp \
+	R600MCCodeEmitter.cpp \
+	R600MCTargetDesc.cpp
+
+# LLVMMIRParser: add_llvm_component_library,
+# llvm/lib/CodeGen/MIRParser/CMakeLists.txt line 1.
+COMPONENTS.compiler+=	LLVMMIRParser
+KIND.LLVMMIRParser=	library
+DIR.LLVMMIRParser=	llvm/lib/CodeGen/MIRParser
+INCLUDES.LLVMMIRParser= \
+	${GENDIR}/lib/CodeGen/MIRParser \
+	${LLVM_SRC}/llvm/lib/CodeGen/MIRParser \
+	${GENDIR}/include \
+	${LLVM_SRC}/llvm/include
+NEEDS.LLVMMIRParser= \
+	analysis_gen \
+	intrinsics_gen \
+	target_parser_gen \
+	vt_gen
+SRCS.LLVMMIRParser= \
+	MILexer.cpp \
+	MIParser.cpp \
+	MIRParser.cpp
+
+# LLVMAMDGPUCodeGen: add_llvm_target,
+# llvm/lib/Target/AMDGPU/CMakeLists.txt line 43.
+COMPONENTS.compiler+=	LLVMAMDGPUCodeGen
+KIND.LLVMAMDGPUCodeGen=	library
+DIR.LLVMAMDGPUCodeGen=	llvm/lib/Target/AMDGPU
+INCLUDES.LLVMAMDGPUCodeGen= \
+	${GENDIR}/lib/Target/AMDGPU \
+	${LLVM_SRC}/llvm/lib/Target/AMDGPU \
+	${GENDIR}/include \
+	${LLVM_SRC}/llvm/include
+NEEDS.LLVMAMDGPUCodeGen= \
+	AMDGPUCommonTableGen \
+	analysis_gen \
+	intrinsics_gen \
+	omp_gen \
+	target_parser_gen \
+	vt_gen
+SRCS.LLVMAMDGPUCodeGen= \
+	AMDGPUAliasAnalysis.cpp \
+	AMDGPUAlwaysInlinePass.cpp \
+	AMDGPUAnnotateUniformValues.cpp \
+	AMDGPUArgumentUsageInfo.cpp \
+	AMDGPUAsanInstrumentation.cpp \
+	AMDGPUAsmPrinter.cpp \
+	AMDGPUAtomicOptimizer.cpp \
+	AMDGPUAttributor.cpp \
+	AMDGPUBarrierLatency.cpp \
+	AMDGPUCallLowering.cpp \
+	AMDGPUCodeGenPrepare.cpp \
+	AMDGPUCombinerHelper.cpp \
+	AMDGPUCtorDtorLowering.cpp \
+	AMDGPUExportClustering.cpp \
+	AMDGPUExportKernelRuntimeHandles.cpp \
+	AMDGPUFrameLowering.cpp \
+	AMDGPUGlobalISelDivergenceLowering.cpp \
+	AMDGPUGlobalISelUtils.cpp \
+	AMDGPUHazardLatency.cpp \
+	AMDGPUHSAMetadataStreamer.cpp \
+	AMDGPUHWEvents.cpp \
+	AMDGPUInsertDelayAlu.cpp \
+	AMDGPUInstCombineIntrinsic.cpp \
+	AMDGPUUniformIntrinsicCombine.cpp \
+	AMDGPUInstrInfo.cpp \
+	AMDGPUInstructionSelector.cpp \
+	AMDGPUISelDAGToDAG.cpp \
+	AMDGPUISelLowering.cpp \
+	AMDGPULateCodeGenPrepare.cpp \
+	AMDGPULegalizerInfo.cpp \
+	AMDGPULibCalls.cpp \
+	AMDGPUImageIntrinsicOptimizer.cpp \
+	AMDGPULibFunc.cpp \
+	AMDGPULowerBufferFatPointers.cpp \
+	AMDGPULowerIntrinsics.cpp \
+	AMDGPULowerKernelArguments.cpp \
+	AMDGPULowerKernelAttributes.cpp \
+	AMDGPULowerModuleLDSPass.cpp \
+	AMDGPUPrepareAGPRAlloc.cpp \
+	AMDGPULowerExecSync.cpp \
+	AMDGPUSwLowerLDS.cpp \
+	AMDGPUMachineFunctionInfo.cpp \
+	AMDGPUMachineModuleInfo.cpp \
+	AMDGPUMacroFusion.cpp \
+	AMDGPUMCInstLower.cpp \
+	AMDGPUMemoryUtils.cpp \
+	AMDGPUCoExecSchedStrategy.cpp \
+	AMDGPUIGroupLP.cpp \
+	AMDGPULowerVGPREncoding.cpp \
+	AMDGPUMCResourceInfo.cpp \
+	AMDGPUMarkLastScratchLoad.cpp \
+	AMDGPUMIRFormatter.cpp \
+	AMDGPUNextUseAnalysis.cpp \
+	AMDGPUPerfHintAnalysis.cpp \
+	AMDGPUPostLegalizerCombiner.cpp \
+	AMDGPUPreLegalizerCombiner.cpp \
+	AMDGPUPreloadKernArgProlog.cpp \
+	AMDGPUPreloadKernelArguments.cpp \
+	AMDGPUPrintfRuntimeBinding.cpp \
+	AMDGPUPromoteAlloca.cpp \
+	AMDGPUPromoteKernelArguments.cpp \
+	AMDGPURegBankCombiner.cpp \
+	AMDGPURegBankLegalize.cpp \
+	AMDGPURegBankLegalizeHelper.cpp \
+	AMDGPURegBankLegalizeRules.cpp \
+	AMDGPURegBankSelect.cpp \
+	AMDGPURegisterBankInfo.cpp \
+	AMDGPURemoveIncompatibleFunctions.cpp \
+	AMDGPUReserveWWMRegs.cpp \
+	AMDGPUResourceUsageAnalysis.cpp \
+	AMDGPURewriteAGPRCopyMFMA.cpp \
+	AMDGPURewriteOutArguments.cpp \
+	AMDGPURewriteUndefForPHI.cpp \
+	AMDGPUSelectionDAGInfo.cpp \
+	AMDGPUSetWavePriority.cpp \
+	AMDGPUSplitModule.cpp \
+	AMDGPUSubtarget.cpp \
+	AMDGPUTargetMachine.cpp \
+	AMDGPUTargetObjectFile.cpp \
+	AMDGPUTargetTransformInfo.cpp \
+	AMDGPUWaitcntUtils.cpp \
+	AMDGPUWaitSGPRHazards.cpp \
+	AMDGPUUnifyDivergentExitNodes.cpp \
+	R600MachineCFGStructurizer.cpp \
+	GCNCreateVOPD.cpp \
+	GCNDPPCombine.cpp \
+	GCNHazardRecognizer.cpp \
+	GCNILPSched.cpp \
+	GCNIterativeScheduler.cpp \
+	GCNMinRegStrategy.cpp \
+	GCNNSAReassign.cpp \
+	GCNPreRAOptimizations.cpp \
+	GCNPreRALongBranchReg.cpp \
+	GCNRegPressure.cpp \
+	GCNRewritePartialRegUses.cpp \
+	GCNSchedStrategy.cpp \
+	GCNSubtarget.cpp \
+	GCNVOPDUtils.cpp \
+	R600AsmPrinter.cpp \
+	R600ClauseMergePass.cpp \
+	R600ControlFlowFinalizer.cpp \
+	R600EmitClauseMarkers.cpp \
+	R600ExpandSpecialInstrs.cpp \
+	R600FrameLowering.cpp \
+	R600InstrInfo.cpp \
+	R600ISelDAGToDAG.cpp \
+	R600ISelLowering.cpp \
+	R600MachineFunctionInfo.cpp \
+	R600MachineScheduler.cpp \
+	R600MCInstLower.cpp \
+	R600OpenCLImageTypeLoweringPass.cpp \
+	R600OptimizeVectorRegisters.cpp \
+	R600Packetizer.cpp \
+	R600RegisterInfo.cpp \
+	R600Subtarget.cpp \
+	R600TargetMachine.cpp \
+	R600TargetTransformInfo.cpp \
+	SIAnnotateControlFlow.cpp \
+	SIFixSGPRCopies.cpp \
+	SIFixVGPRCopies.cpp \
+	SIFoldOperands.cpp \
+	SIFormMemoryClauses.cpp \
+	SIFrameLowering.cpp \
+	SIInsertHardClauses.cpp \
+	SIInsertWaitcnts.cpp \
+	SIInstrInfo.cpp \
+	SIISelLowering.cpp \
+	SILateBranchLowering.cpp \
+	SILoadStoreOptimizer.cpp \
+	SILowerControlFlow.cpp \
+	SILowerI1Copies.cpp \
+	SILowerWWMCopies.cpp \
+	SILowerSGPRSpills.cpp \
+	SIMachineFunctionInfo.cpp \
+	SISpillUtils.cpp \
+	SIMachineScheduler.cpp \
+	SIMemoryLegalizer.cpp \
+	SIModeRegister.cpp \
+	SIModeRegisterDefaults.cpp \
+	SIOptimizeExecMasking.cpp \
+	SIOptimizeExecMaskingPreRA.cpp \
+	SIOptimizeVGPRLiveRange.cpp \
+	SIPeepholeSDWA.cpp \
+	SIPostRABundler.cpp \
+	SIPreAllocateWWMRegs.cpp \
+	SIPreEmitPeephole.cpp \
+	SIProgramInfo.cpp \
+	SIRegisterInfo.cpp \
+	SIShrinkInstructions.cpp \
+	SIWholeQuadMode.cpp
+
+# LLVMAMDGPUAsmParser: add_llvm_component_library,
+# llvm/lib/Target/AMDGPU/AsmParser/CMakeLists.txt line 1.
+COMPONENTS.compiler+=	LLVMAMDGPUAsmParser
+KIND.LLVMAMDGPUAsmParser=	library
+DIR.LLVMAMDGPUAsmParser=	llvm/lib/Target/AMDGPU/AsmParser
+INCLUDES.LLVMAMDGPUAsmParser= \
+	${GENDIR}/lib/Target/AMDGPU/AsmParser \
+	${LLVM_SRC}/llvm/lib/Target/AMDGPU/AsmParser \
+	${LLVM_SRC}/llvm/lib/Target/AMDGPU \
+	${GENDIR}/lib/Target/AMDGPU \
+	${GENDIR}/include \
+	${LLVM_SRC}/llvm/include
+NEEDS.LLVMAMDGPUAsmParser= \
+	AMDGPUCommonTableGen \
+	analysis_gen \
+	intrinsics_gen \
+	target_parser_gen \
+	vt_gen
+SRCS.LLVMAMDGPUAsmParser=	AMDGPUAsmParser.cpp
+
+# LLVMAMDGPUDisassembler: add_llvm_component_library,
+# llvm/lib/Target/AMDGPU/Disassembler/CMakeLists.txt line 3.
+COMPONENTS.compiler+=	LLVMAMDGPUDisassembler
+KIND.LLVMAMDGPUDisassembler=	library
+DIR.LLVMAMDGPUDisassembler=	llvm/lib/Target/AMDGPU/Disassembler
+INCLUDES.LLVMAMDGPUDisassembler= \
+	${GENDIR}/lib/Target/AMDGPU/Disassembler \
+	${LLVM_SRC}/llvm/lib/Target/AMDGPU/Disassembler \
+	${LLVM_SRC}/llvm/lib/Target/AMDGPU \
+	${GENDIR}/lib/Target/AMDGPU \
+	${GENDIR}/include \
+	${LLVM_SRC}/llvm/include
+NEEDS.LLVMAMDGPUDisassembler= \
+	AMDGPUCommonTableGen \
+	analysis_gen \
+	intrinsics_gen \
+	target_parser_gen \
+	vt_gen
+SRCS.LLVMAMDGPUDisassembler=	AMDGPUDisassembler.cpp
+
+# LLVMOption: add_llvm_component_library,
+# llvm/lib/Option/CMakeLists.txt line 1.
+COMPONENTS.compiler+=	LLVMOption
+KIND.LLVMOption=	library
+DIR.LLVMOption=	llvm/lib/Option
+INCLUDES.LLVMOption= \
+	${GENDIR}/lib/Option \
+	${LLVM_SRC}/llvm/lib/Option \
+	${GENDIR}/include \
+	${LLVM_SRC}/llvm/include
+SRCS.LLVMOption= \
+	Arg.cpp \
+	ArgList.cpp \
+	Option.cpp \
+	OptTable.cpp
+
+# clangBasic: add_clang_library,
+# clang/lib/Basic/CMakeLists.txt line 57.
+COMPONENTS.compiler+=	clangBasic
+KIND.clangBasic=	library
+DIR.clangBasic=	clang/lib/Basic
+INCLUDES.clangBasic= \
+	${GENDIR}/tools/clang/lib/Basic \
+	${LLVM_SRC}/clang/lib/Basic \
+	${LLVM_SRC}/clang/include \
+	${GENDIR}/tools/clang/include \
+	${GENDIR}/include \
+	${LLVM_SRC}/llvm/include
+DEFS.clangBasic=	-DCLANG_EXPORTS
+NEEDS.clangBasic= \
+	AttributeSpellingList \
+	CXX11AttributeInfo \
+	ClangARMCdeBuiltinAliases \
+	ClangARMCdeBuiltinCG \
+	ClangARMCdeBuiltinSema \
+	ClangARMCdeBuiltinsDef \
+	ClangARMFP16 \
+	ClangARMImmChecks \
+	ClangARMMveBuiltinAliases \
+	ClangARMMveBuiltinCG \
+	ClangARMMveBuiltinSema \
+	ClangARMMveBuiltinsDef \
+	ClangARMNeon \
+	ClangARMSmeBuiltinCG \
+	ClangARMSmeBuiltins \
+	ClangARMSmeBuiltinsJSON \
+	ClangARMSmeBuiltinsZAState \
+	ClangARMSmeSemaRangeChecks \
+	ClangARMSmeStreamingAttrs \
+	ClangARMSveBuiltinCG \
+	ClangARMSveBuiltins \
+	ClangARMSveBuiltinsJSON \
+	ClangARMSveSemaRangeChecks \
+	ClangARMSveStreamingAttrs \
+	ClangARMSveTypeFlags \
+	ClangAbstractBasicReader \
+	ClangAbstractBasicWriter \
+	ClangAbstractTypeReader \
+	ClangAbstractTypeWriter \
+	ClangAttrClasses \
+	ClangAttrHasAttributeImpl \
+	ClangAttrImpl \
+	ClangAttrIsTypeDependent \
+	ClangAttrList \
+	ClangAttrPCHRead \
+	ClangAttrPCHWrite \
+	ClangAttrParsedAttrImpl \
+	ClangAttrParsedAttrKinds \
+	ClangAttrParsedAttrList \
+	ClangAttrParserStringSwitches \
+	ClangAttrSpellingListIndex \
+	ClangAttrSubMatchRulesParserStringSwitches \
+	ClangAttrSubjectMatchRuleList \
+	ClangAttrTemplateInstantiate \
+	ClangAttrTextDump \
+	ClangAttrTraverse \
+	ClangAttrVisitor \
+	ClangBuiltinTemplates \
+	ClangBuiltins \
+	ClangBuiltinsAArch64 \
+	ClangBuiltinsAMDGPU \
+	ClangBuiltinsBPF \
+	ClangBuiltinsDirectX \
+	ClangBuiltinsHexagon \
+	ClangBuiltinsNVPTX \
+	ClangBuiltinsRISCV \
+	ClangBuiltinsSPIRVCL \
+	ClangBuiltinsSPIRVCommon \
+	ClangBuiltinsSPIRVVK \
+	ClangBuiltinsSystemZ \
+	ClangBuiltinsX86 \
+	ClangBuiltinsX86_64 \
+	ClangBuiltinsZOS \
+	ClangCommentCommandInfo \
+	ClangCommentCommandList \
+	ClangCommentHTMLNamedCharacterReferences \
+	ClangCommentHTMLTags \
+	ClangCommentHTMLTagsProperties \
+	ClangCommentNodes \
+	ClangDeclNodes \
+	ClangDiagnosticAST \
+	ClangDiagnosticASTCompatIDs \
+	ClangDiagnosticASTEnums \
+	ClangDiagnosticASTInterface \
+	ClangDiagnosticAllCompatIDs \
+	ClangDiagnosticAnalysis \
+	ClangDiagnosticAnalysisCompatIDs \
+	ClangDiagnosticAnalysisEnums \
+	ClangDiagnosticAnalysisInterface \
+	ClangDiagnosticComment \
+	ClangDiagnosticCommentCompatIDs \
+	ClangDiagnosticCommentEnums \
+	ClangDiagnosticCommentInterface \
+	ClangDiagnosticCommon \
+	ClangDiagnosticCommonCompatIDs \
+	ClangDiagnosticCommonEnums \
+	ClangDiagnosticCommonInterface \
+	ClangDiagnosticCrossTU \
+	ClangDiagnosticCrossTUCompatIDs \
+	ClangDiagnosticCrossTUEnums \
+	ClangDiagnosticCrossTUInterface \
+	ClangDiagnosticDriver \
+	ClangDiagnosticDriverCompatIDs \
+	ClangDiagnosticDriverEnums \
+	ClangDiagnosticDriverInterface \
+	ClangDiagnosticFrontend \
+	ClangDiagnosticFrontendCompatIDs \
+	ClangDiagnosticFrontendEnums \
+	ClangDiagnosticFrontendInterface \
+	ClangDiagnosticGroups \
+	ClangDiagnosticIndexName \
+	ClangDiagnosticInstallAPI \
+	ClangDiagnosticInstallAPICompatIDs \
+	ClangDiagnosticInstallAPIEnums \
+	ClangDiagnosticInstallAPIInterface \
+	ClangDiagnosticLex \
+	ClangDiagnosticLexCompatIDs \
+	ClangDiagnosticLexEnums \
+	ClangDiagnosticLexInterface \
+	ClangDiagnosticParse \
+	ClangDiagnosticParseCompatIDs \
+	ClangDiagnosticParseEnums \
+	ClangDiagnosticParseInterface \
+	ClangDiagnosticRefactoring \
+	ClangDiagnosticRefactoringCompatIDs \
+	ClangDiagnosticRefactoringEnums \
+	ClangDiagnosticRefactoringInterface \
+	ClangDiagnosticSema \
+	ClangDiagnosticSemaCompatIDs \
+	ClangDiagnosticSemaEnums \
+	ClangDiagnosticSemaInterface \
+	ClangDiagnosticSerialization \
+	ClangDiagnosticSerializationCompatIDs \
+	ClangDiagnosticSerializationEnums \
+	ClangDiagnosticSerializationInterface \
+	ClangDiagnosticStableIDs \
+	ClangDiagnosticTrap \
+	ClangDiagnosticTrapCompatIDs \
+	ClangDiagnosticTrapEnums \
+	ClangDiagnosticTrapInterface \
+	ClangDriverOptions \
+	ClangRISCVAndesVectorBuiltinCG \
+	ClangRISCVAndesVectorBuiltinSema \
+	ClangRISCVAndesVectorBuiltins \
+	ClangRISCVSiFiveVectorBuiltinCG \
+	ClangRISCVSiFiveVectorBuiltinSema \
+	ClangRISCVSiFiveVectorBuiltins \
+	ClangRISCVVectorBuiltinCG \
+	ClangRISCVVectorBuiltinSema \
+	ClangRISCVVectorBuiltins \
+	ClangRegularKeywordAttrInfo \
+	ClangSACheckers \
+	ClangStmtNodes \
+	ClangSyntaxNodeClasses \
+	ClangSyntaxNodeList \
+	ClangTypeNodes \
+	StmtDataCollectors \
+	analysis_gen \
+	intrinsics_gen \
+	omp_gen \
+	target_parser_gen
+SRCS.clangBasic= \
+	ASTSourceDescriptor.cpp \
+	Attributes.cpp \
+	AtomicLineLogger.cpp \
+	Builtins.cpp \
+	CLWarnings.cpp \
+	CharInfo.cpp \
+	CodeGenOptions.cpp \
+	Cuda.cpp \
+	DarwinSDKInfo.cpp \
+	Diagnostic.cpp \
+	DiagnosticIDs.cpp \
+	DiagnosticOptions.cpp \
+	ExpressionTraits.cpp \
+	FileEntry.cpp \
+	FileManager.cpp \
+	IdentifierTable.cpp \
+	LangOptions.cpp \
+	LangStandards.cpp \
+	MakeSupport.cpp \
+	Module.cpp \
+	ObjCRuntime.cpp \
+	OffloadArch.cpp \
+	OpenCLOptions.cpp \
+	OpenMPKinds.cpp \
+	OperatorPrecedence.cpp \
+	ParsedAttrInfo.cpp \
+	ProfileList.cpp \
+	NoSanitizeList.cpp \
+	SanitizerSpecialCaseList.cpp \
+	Sanitizers.cpp \
+	Sarif.cpp \
+	SimpleTypoCorrection.cpp \
+	SourceLocation.cpp \
+	SourceManager.cpp \
+	SourceMgrAdapter.cpp \
+	Stack.cpp \
+	StackExhaustionHandler.cpp \
+	TargetID.cpp \
+	TargetInfo.cpp \
+	Targets.cpp \
+	Targets/AArch64.cpp \
+	Targets/AMDGPU.cpp \
+	Targets/ARC.cpp \
+	Targets/ARM.cpp \
+	Targets/AVR.cpp \
+	Targets/BPF.cpp \
+	Targets/CSKY.cpp \
+	Targets/DirectX.cpp \
+	Targets/Hexagon.cpp \
+	Targets/Lanai.cpp \
+	Targets/LoongArch.cpp \
+	Targets/M68k.cpp \
+	Targets/MSP430.cpp \
+	Targets/Mips.cpp \
+	Targets/NVPTX.cpp \
+	Targets/OSTargets.cpp \
+	Targets/PPC.cpp \
+	Targets/RISCV.cpp \
+	Targets/SPIR.cpp \
+	Targets/Sparc.cpp \
+	Targets/SystemZ.cpp \
+	Targets/TCE.cpp \
+	Targets/VE.cpp \
+	Targets/WebAssembly.cpp \
+	Targets/X86.cpp \
+	Targets/XCore.cpp \
+	Targets/Xtensa.cpp \
+	TokenKinds.cpp \
+	TypeTraits.cpp \
+	Version.cpp \
+	Warnings.cpp \
+	XRayInstr.cpp \
+	XRayLists.cpp
+
+# LLVMABI: add_llvm_component_library,
+# llvm/lib/ABI/CMakeLists.txt line 1.
+COMPONENTS.compiler+=	LLVMABI
+KIND.LLVMABI=	library
+DIR.LLVMABI=	llvm/lib/ABI
+INCLUDES.LLVMABI= \
+	${GENDIR}/lib/ABI \
+	${LLVM_SRC}/llvm/lib/ABI \
+	${GENDIR}/include \
+	${LLVM_SRC}/llvm/include
+NEEDS.LLVMABI= \
+	analysis_gen \
+	intrinsics_gen \
+	target_parser_gen
+SRCS.LLVMABI= \
+	Types.cpp \
+	FunctionInfo.cpp \
+	TargetInfo.cpp \
+	IRTypeMapper.cpp \
+	Targets/BPF.cpp \
+	Targets/X86.cpp
+
+# LLVMCoverage: add_llvm_component_library,
+# llvm/lib/ProfileData/Coverage/CMakeLists.txt line 1.
+COMPONENTS.compiler+=	LLVMCoverage
+KIND.LLVMCoverage=	library
+DIR.LLVMCoverage=	llvm/lib/ProfileData/Coverage
+INCLUDES.LLVMCoverage= \
+	${GENDIR}/lib/ProfileData/Coverage \
+	${LLVM_SRC}/llvm/lib/ProfileData/Coverage \
+	${GENDIR}/include \
+	${LLVM_SRC}/llvm/include
+NEEDS.LLVMCoverage= \
+	analysis_gen \
+	intrinsics_gen \
+	target_parser_gen
+SRCS.LLVMCoverage= \
+	CoverageMapping.cpp \
+	CoverageMappingWriter.cpp \
+	CoverageMappingReader.cpp
+
+# LLVMExtensions: add_llvm_component_library,
+# llvm/lib/Extensions/CMakeLists.txt line 1.
+COMPONENTS.compiler+=	LLVMExtensions
+KIND.LLVMExtensions=	library
+DIR.LLVMExtensions=	llvm/lib/Extensions
+INCLUDES.LLVMExtensions= \
+	${GENDIR}/lib/Extensions \
+	${LLVM_SRC}/llvm/lib/Extensions \
+	${GENDIR}/include \
+	${LLVM_SRC}/llvm/include
+SRCS.LLVMExtensions=	Extensions.cpp
+
+# LLVMFrontendDriver: add_llvm_component_library,
+# llvm/lib/Frontend/Driver/CMakeLists.txt line 1.
+COMPONENTS.compiler+=	LLVMFrontendDriver
+KIND.LLVMFrontendDriver=	library
+DIR.LLVMFrontendDriver=	llvm/lib/Frontend/Driver
+INCLUDES.LLVMFrontendDriver= \
+	${GENDIR}/lib/Frontend/Driver \
+	${LLVM_SRC}/llvm/lib/Frontend/Driver \
+	${GENDIR}/include \
+	${LLVM_SRC}/llvm/include
+NEEDS.LLVMFrontendDriver= \
+	analysis_gen \
+	intrinsics_gen \
+	target_parser_gen
+SRCS.LLVMFrontendDriver=	CodeGenOptions.cpp
+
+# LLVMPlugins: add_llvm_component_library,
+# llvm/lib/Plugins/CMakeLists.txt line 1.
+COMPONENTS.compiler+=	LLVMPlugins
+KIND.LLVMPlugins=	library
+DIR.LLVMPlugins=	llvm/lib/Plugins
+INCLUDES.LLVMPlugins= \
+	${GENDIR}/lib/Plugins \
+	${LLVM_SRC}/llvm/lib/Plugins \
+	${GENDIR}/include \
+	${LLVM_SRC}/llvm/include
+SRCS.LLVMPlugins=	PassPlugin.cpp
+
+# LLVMLTO: add_llvm_component_library,
+# llvm/lib/LTO/CMakeLists.txt line 1.
+COMPONENTS.compiler+=	LLVMLTO
+KIND.LLVMLTO=	library
+DIR.LLVMLTO=	llvm/lib/LTO
+INCLUDES.LLVMLTO= \
+	${GENDIR}/lib/LTO \
+	${LLVM_SRC}/llvm/lib/LTO \
+	${GENDIR}/include \
+	${LLVM_SRC}/llvm/include
+NEEDS.LLVMLTO= \
+	analysis_gen \
+	intrinsics_gen \
+	omp_gen \
+	target_parser_gen \
+	vt_gen
+SRCS.LLVMLTO= \
+	LTO.cpp \
+	LTOBackend.cpp \
+	LTOModule.cpp \
+	LTOCodeGenerator.cpp \
+	UpdateCompilerUsed.cpp \
+	ThinLTOCodeGenerator.cpp
+
+# clangLex: add_clang_library,
+# clang/lib/Lex/CMakeLists.txt line 8.
+COMPONENTS.compiler+=	clangLex
+KIND.clangLex=	library
+DIR.clangLex=	clang/lib/Lex
+INCLUDES.clangLex= \
+	${GENDIR}/tools/clang/lib/Lex \
+	${LLVM_SRC}/clang/lib/Lex \
+	${LLVM_SRC}/clang/include \
+	${GENDIR}/tools/clang/include \
+	${GENDIR}/include \
+	${LLVM_SRC}/llvm/include
+DEFS.clangLex=	-DCLANG_EXPORTS
+NEEDS.clangLex= \
+	AttributeSpellingList \
+	CXX11AttributeInfo \
+	ClangARMCdeBuiltinAliases \
+	ClangARMCdeBuiltinCG \
+	ClangARMCdeBuiltinSema \
+	ClangARMCdeBuiltinsDef \
+	ClangARMFP16 \
+	ClangARMImmChecks \
+	ClangARMMveBuiltinAliases \
+	ClangARMMveBuiltinCG \
+	ClangARMMveBuiltinSema \
+	ClangARMMveBuiltinsDef \
+	ClangARMNeon \
+	ClangARMSmeBuiltinCG \
+	ClangARMSmeBuiltins \
+	ClangARMSmeBuiltinsJSON \
+	ClangARMSmeBuiltinsZAState \
+	ClangARMSmeSemaRangeChecks \
+	ClangARMSmeStreamingAttrs \
+	ClangARMSveBuiltinCG \
+	ClangARMSveBuiltins \
+	ClangARMSveBuiltinsJSON \
+	ClangARMSveSemaRangeChecks \
+	ClangARMSveStreamingAttrs \
+	ClangARMSveTypeFlags \
+	ClangAbstractBasicReader \
+	ClangAbstractBasicWriter \
+	ClangAbstractTypeReader \
+	ClangAbstractTypeWriter \
+	ClangAttrClasses \
+	ClangAttrHasAttributeImpl \
+	ClangAttrImpl \
+	ClangAttrIsTypeDependent \
+	ClangAttrList \
+	ClangAttrPCHRead \
+	ClangAttrPCHWrite \
+	ClangAttrParsedAttrImpl \
+	ClangAttrParsedAttrKinds \
+	ClangAttrParsedAttrList \
+	ClangAttrParserStringSwitches \
+	ClangAttrSpellingListIndex \
+	ClangAttrSubMatchRulesParserStringSwitches \
+	ClangAttrSubjectMatchRuleList \
+	ClangAttrTemplateInstantiate \
+	ClangAttrTextDump \
+	ClangAttrTraverse \
+	ClangAttrVisitor \
+	ClangBuiltinTemplates \
+	ClangBuiltins \
+	ClangBuiltinsAArch64 \
+	ClangBuiltinsAMDGPU \
+	ClangBuiltinsBPF \
+	ClangBuiltinsDirectX \
+	ClangBuiltinsHexagon \
+	ClangBuiltinsNVPTX \
+	ClangBuiltinsRISCV \
+	ClangBuiltinsSPIRVCL \
+	ClangBuiltinsSPIRVCommon \
+	ClangBuiltinsSPIRVVK \
+	ClangBuiltinsSystemZ \
+	ClangBuiltinsX86 \
+	ClangBuiltinsX86_64 \
+	ClangBuiltinsZOS \
+	ClangCommentCommandInfo \
+	ClangCommentCommandList \
+	ClangCommentHTMLNamedCharacterReferences \
+	ClangCommentHTMLTags \
+	ClangCommentHTMLTagsProperties \
+	ClangCommentNodes \
+	ClangDeclNodes \
+	ClangDiagnosticAST \
+	ClangDiagnosticASTCompatIDs \
+	ClangDiagnosticASTEnums \
+	ClangDiagnosticASTInterface \
+	ClangDiagnosticAllCompatIDs \
+	ClangDiagnosticAnalysis \
+	ClangDiagnosticAnalysisCompatIDs \
+	ClangDiagnosticAnalysisEnums \
+	ClangDiagnosticAnalysisInterface \
+	ClangDiagnosticComment \
+	ClangDiagnosticCommentCompatIDs \
+	ClangDiagnosticCommentEnums \
+	ClangDiagnosticCommentInterface \
+	ClangDiagnosticCommon \
+	ClangDiagnosticCommonCompatIDs \
+	ClangDiagnosticCommonEnums \
+	ClangDiagnosticCommonInterface \
+	ClangDiagnosticCrossTU \
+	ClangDiagnosticCrossTUCompatIDs \
+	ClangDiagnosticCrossTUEnums \
+	ClangDiagnosticCrossTUInterface \
+	ClangDiagnosticDriver \
+	ClangDiagnosticDriverCompatIDs \
+	ClangDiagnosticDriverEnums \
+	ClangDiagnosticDriverInterface \
+	ClangDiagnosticFrontend \
+	ClangDiagnosticFrontendCompatIDs \
+	ClangDiagnosticFrontendEnums \
+	ClangDiagnosticFrontendInterface \
+	ClangDiagnosticGroups \
+	ClangDiagnosticIndexName \
+	ClangDiagnosticInstallAPI \
+	ClangDiagnosticInstallAPICompatIDs \
+	ClangDiagnosticInstallAPIEnums \
+	ClangDiagnosticInstallAPIInterface \
+	ClangDiagnosticLex \
+	ClangDiagnosticLexCompatIDs \
+	ClangDiagnosticLexEnums \
+	ClangDiagnosticLexInterface \
+	ClangDiagnosticParse \
+	ClangDiagnosticParseCompatIDs \
+	ClangDiagnosticParseEnums \
+	ClangDiagnosticParseInterface \
+	ClangDiagnosticRefactoring \
+	ClangDiagnosticRefactoringCompatIDs \
+	ClangDiagnosticRefactoringEnums \
+	ClangDiagnosticRefactoringInterface \
+	ClangDiagnosticSema \
+	ClangDiagnosticSemaCompatIDs \
+	ClangDiagnosticSemaEnums \
+	ClangDiagnosticSemaInterface \
+	ClangDiagnosticSerialization \
+	ClangDiagnosticSerializationCompatIDs \
+	ClangDiagnosticSerializationEnums \
+	ClangDiagnosticSerializationInterface \
+	ClangDiagnosticStableIDs \
+	ClangDiagnosticTrap \
+	ClangDiagnosticTrapCompatIDs \
+	ClangDiagnosticTrapEnums \
+	ClangDiagnosticTrapInterface \
+	ClangDriverOptions \
+	ClangRISCVAndesVectorBuiltinCG \
+	ClangRISCVAndesVectorBuiltinSema \
+	ClangRISCVAndesVectorBuiltins \
+	ClangRISCVSiFiveVectorBuiltinCG \
+	ClangRISCVSiFiveVectorBuiltinSema \
+	ClangRISCVSiFiveVectorBuiltins \
+	ClangRISCVVectorBuiltinCG \
+	ClangRISCVVectorBuiltinSema \
+	ClangRISCVVectorBuiltins \
+	ClangRegularKeywordAttrInfo \
+	ClangSACheckers \
+	ClangStmtNodes \
+	ClangSyntaxNodeClasses \
+	ClangSyntaxNodeList \
+	ClangTypeNodes \
+	StmtDataCollectors \
+	analysis_gen \
+	intrinsics_gen \
+	omp_gen \
+	target_parser_gen
+SRCS.clangLex= \
+	DependencyDirectivesScanner.cpp \
+	HeaderMap.cpp \
+	HeaderSearch.cpp \
+	InitHeaderSearch.cpp \
+	Lexer.cpp \
+	LexHLSLRootSignature.cpp \
+	LiteralSupport.cpp \
+	MacroArgs.cpp \
+	MacroInfo.cpp \
+	ModuleMap.cpp \
+	ModuleMapFile.cpp \
+	PPCaching.cpp \
+	PPCallbacks.cpp \
+	PPConditionalDirectiveRecord.cpp \
+	PPDirectives.cpp \
+	PPExpressions.cpp \
+	PPLexerChange.cpp \
+	PPMacroExpansion.cpp \
+	Pragma.cpp \
+	PreprocessingRecord.cpp \
+	Preprocessor.cpp \
+	PreprocessorLexer.cpp \
+	ScratchBuffer.cpp \
+	TextEncoding.cpp \
+	TokenConcatenation.cpp \
+	TokenLexer.cpp
+
+# clangAST: add_clang_library,
+# clang/lib/AST/CMakeLists.txt line 23.
+COMPONENTS.compiler+=	clangAST
+KIND.clangAST=	library
+DIR.clangAST=	clang/lib/AST
+INCLUDES.clangAST= \
+	${GENDIR}/tools/clang/lib/AST \
+	${LLVM_SRC}/clang/lib/AST \
+	${LLVM_SRC}/clang/include \
+	${GENDIR}/tools/clang/include \
+	${GENDIR}/include \
+	${LLVM_SRC}/llvm/include
+DEFS.clangAST=	-DCLANG_EXPORTS
+NEEDS.clangAST= \
+	AttributeSpellingList \
+	CXX11AttributeInfo \
+	ClangARMCdeBuiltinAliases \
+	ClangARMCdeBuiltinCG \
+	ClangARMCdeBuiltinSema \
+	ClangARMCdeBuiltinsDef \
+	ClangARMFP16 \
+	ClangARMImmChecks \
+	ClangARMMveBuiltinAliases \
+	ClangARMMveBuiltinCG \
+	ClangARMMveBuiltinSema \
+	ClangARMMveBuiltinsDef \
+	ClangARMNeon \
+	ClangARMSmeBuiltinCG \
+	ClangARMSmeBuiltins \
+	ClangARMSmeBuiltinsJSON \
+	ClangARMSmeBuiltinsZAState \
+	ClangARMSmeSemaRangeChecks \
+	ClangARMSmeStreamingAttrs \
+	ClangARMSveBuiltinCG \
+	ClangARMSveBuiltins \
+	ClangARMSveBuiltinsJSON \
+	ClangARMSveSemaRangeChecks \
+	ClangARMSveStreamingAttrs \
+	ClangARMSveTypeFlags \
+	ClangAbstractBasicReader \
+	ClangAbstractBasicWriter \
+	ClangAbstractTypeReader \
+	ClangAbstractTypeWriter \
+	ClangAttrClasses \
+	ClangAttrDocTable \
+	ClangAttrHasAttributeImpl \
+	ClangAttrImpl \
+	ClangAttrIsTypeDependent \
+	ClangAttrList \
+	ClangAttrPCHRead \
+	ClangAttrPCHWrite \
+	ClangAttrParsedAttrImpl \
+	ClangAttrParsedAttrKinds \
+	ClangAttrParsedAttrList \
+	ClangAttrParserStringSwitches \
+	ClangAttrSpellingListIndex \
+	ClangAttrSubMatchRulesParserStringSwitches \
+	ClangAttrSubjectMatchRuleList \
+	ClangAttrTemplateInstantiate \
+	ClangAttrTextDump \
+	ClangAttrTraverse \
+	ClangAttrVisitor \
+	ClangBuiltinTemplates \
+	ClangBuiltins \
+	ClangBuiltinsAArch64 \
+	ClangBuiltinsAMDGPU \
+	ClangBuiltinsBPF \
+	ClangBuiltinsDirectX \
+	ClangBuiltinsHexagon \
+	ClangBuiltinsNVPTX \
+	ClangBuiltinsRISCV \
+	ClangBuiltinsSPIRVCL \
+	ClangBuiltinsSPIRVCommon \
+	ClangBuiltinsSPIRVVK \
+	ClangBuiltinsSystemZ \
+	ClangBuiltinsX86 \
+	ClangBuiltinsX86_64 \
+	ClangBuiltinsZOS \
+	ClangCommentCommandInfo \
+	ClangCommentCommandList \
+	ClangCommentHTMLNamedCharacterReferences \
+	ClangCommentHTMLTags \
+	ClangCommentHTMLTagsProperties \
+	ClangCommentNodes \
+	ClangDeclNodes \
+	ClangDiagnosticAST \
+	ClangDiagnosticASTCompatIDs \
+	ClangDiagnosticASTEnums \
+	ClangDiagnosticASTInterface \
+	ClangDiagnosticAllCompatIDs \
+	ClangDiagnosticAnalysis \
+	ClangDiagnosticAnalysisCompatIDs \
+	ClangDiagnosticAnalysisEnums \
+	ClangDiagnosticAnalysisInterface \
+	ClangDiagnosticComment \
+	ClangDiagnosticCommentCompatIDs \
+	ClangDiagnosticCommentEnums \
+	ClangDiagnosticCommentInterface \
+	ClangDiagnosticCommon \
+	ClangDiagnosticCommonCompatIDs \
+	ClangDiagnosticCommonEnums \
+	ClangDiagnosticCommonInterface \
+	ClangDiagnosticCrossTU \
+	ClangDiagnosticCrossTUCompatIDs \
+	ClangDiagnosticCrossTUEnums \
+	ClangDiagnosticCrossTUInterface \
+	ClangDiagnosticDriver \
+	ClangDiagnosticDriverCompatIDs \
+	ClangDiagnosticDriverEnums \
+	ClangDiagnosticDriverInterface \
+	ClangDiagnosticFrontend \
+	ClangDiagnosticFrontendCompatIDs \
+	ClangDiagnosticFrontendEnums \
+	ClangDiagnosticFrontendInterface \
+	ClangDiagnosticGroups \
+	ClangDiagnosticIndexName \
+	ClangDiagnosticInstallAPI \
+	ClangDiagnosticInstallAPICompatIDs \
+	ClangDiagnosticInstallAPIEnums \
+	ClangDiagnosticInstallAPIInterface \
+	ClangDiagnosticLex \
+	ClangDiagnosticLexCompatIDs \
+	ClangDiagnosticLexEnums \
+	ClangDiagnosticLexInterface \
+	ClangDiagnosticParse \
+	ClangDiagnosticParseCompatIDs \
+	ClangDiagnosticParseEnums \
+	ClangDiagnosticParseInterface \
+	ClangDiagnosticRefactoring \
+	ClangDiagnosticRefactoringCompatIDs \
+	ClangDiagnosticRefactoringEnums \
+	ClangDiagnosticRefactoringInterface \
+	ClangDiagnosticSema \
+	ClangDiagnosticSemaCompatIDs \
+	ClangDiagnosticSemaEnums \
+	ClangDiagnosticSemaInterface \
+	ClangDiagnosticSerialization \
+	ClangDiagnosticSerializationCompatIDs \
+	ClangDiagnosticSerializationEnums \
+	ClangDiagnosticSerializationInterface \
+	ClangDiagnosticStableIDs \
+	ClangDiagnosticTrap \
+	ClangDiagnosticTrapCompatIDs \
+	ClangDiagnosticTrapEnums \
+	ClangDiagnosticTrapInterface \
+	ClangDriverOptions \
+	ClangRISCVAndesVectorBuiltinCG \
+	ClangRISCVAndesVectorBuiltinSema \
+	ClangRISCVAndesVectorBuiltins \
+	ClangRISCVSiFiveVectorBuiltinCG \
+	ClangRISCVSiFiveVectorBuiltinSema \
+	ClangRISCVSiFiveVectorBuiltins \
+	ClangRISCVVectorBuiltinCG \
+	ClangRISCVVectorBuiltinSema \
+	ClangRISCVVectorBuiltins \
+	ClangRegularKeywordAttrInfo \
+	ClangSACheckers \
+	ClangStmtNodes \
+	ClangSyntaxNodeClasses \
+	ClangSyntaxNodeList \
+	ClangTypeNodes \
+	Opcodes \
+	StmtDataCollectors \
+	analysis_gen \
+	intrinsics_gen \
+	omp_gen \
+	target_parser_gen
+SRCS.clangAST= \
+	APValue.cpp \
+	ASTConcept.cpp \
+	ASTConsumer.cpp \
+	ASTContext.cpp \
+	ASTDiagnostic.cpp \
+	ASTDumper.cpp \
+	ASTImporter.cpp \
+	ASTImporterLookupTable.cpp \
+	ASTStructuralEquivalence.cpp \
+	ASTTypeTraits.cpp \
+	AttrDocTable.cpp \
+	AttrImpl.cpp \
+	Availability.cpp \
+	Comment.cpp \
+	CommentBriefParser.cpp \
+	CommentCommandTraits.cpp \
+	CommentLexer.cpp \
+	CommentParser.cpp \
+	CommentSema.cpp \
+	ComparisonCategories.cpp \
+	ComputeDependence.cpp \
+	CXXInheritance.cpp \
+	DataCollection.cpp \
+	Decl.cpp \
+	DeclarationName.cpp \
+	DeclBase.cpp \
+	DeclCXX.cpp \
+	DeclFriend.cpp \
+	DeclGroup.cpp \
+	DeclObjC.cpp \
+	DeclOpenACC.cpp \
+	DeclOpenMP.cpp \
+	DeclPrinter.cpp \
+	DeclTemplate.cpp \
+	DynamicRecursiveASTVisitor.cpp \
+	ParentMapContext.cpp \
+	Expr.cpp \
+	ExprClassification.cpp \
+	ExprConcepts.cpp \
+	ExprConstant.cpp \
+	ExprCXX.cpp \
+	ExprObjC.cpp \
+	ExternalASTMerger.cpp \
+	ExternalASTSource.cpp \
+	FormatString.cpp \
+	InferAlloc.cpp \
+	InheritViz.cpp \
+	ByteCode/BitcastBuffer.cpp \
+	ByteCode/ByteCodeEmitter.cpp \
+	ByteCode/Compiler.cpp \
+	ByteCode/Context.cpp \
+	ByteCode/Descriptor.cpp \
+	ByteCode/Disasm.cpp \
+	ByteCode/EvalEmitter.cpp \
+	ByteCode/Function.cpp \
+	ByteCode/InterpBuiltin.cpp \
+	ByteCode/InterpBuiltinBitCast.cpp \
+	ByteCode/Floating.cpp \
+	ByteCode/EvaluationResult.cpp \
+	ByteCode/DynamicAllocator.cpp \
+	ByteCode/InitMap.cpp \
+	ByteCode/Interp.cpp \
+	ByteCode/InterpBlock.cpp \
+	ByteCode/InterpFrame.cpp \
+	ByteCode/InterpStack.cpp \
+	ByteCode/InterpState.cpp \
+	ByteCode/Pointer.cpp \
+	ByteCode/PrimType.cpp \
+	ByteCode/Program.cpp \
+	ByteCode/Record.cpp \
+	ByteCode/Source.cpp \
+	ByteCode/State.cpp \
+	ByteCode/MemberPointer.cpp \
+	ByteCode/InterpShared.cpp \
+	HLSLResource.cpp \
+	ItaniumCXXABI.cpp \
+	ItaniumMangle.cpp \
+	JSONNodeDumper.cpp \
+	Mangle.cpp \
+	MicrosoftCXXABI.cpp \
+	MicrosoftMangle.cpp \
+	NestedNameSpecifier.cpp \
+	NSAPI.cpp \
+	ODRDiagsEmitter.cpp \
+	ODRHash.cpp \
+	OpenACCClause.cpp \
+	OpenMPClause.cpp \
+	OSLog.cpp \
+	ParentMap.cpp \
+	PrintfFormatString.cpp \
+	QualTypeNames.cpp \
+	Randstruct.cpp \
+	RawCommentList.cpp \
+	RecordLayout.cpp \
+	RecordLayoutBuilder.cpp \
+	ScanfFormatString.cpp \
+	SelectorLocationsKind.cpp \
+	Stmt.cpp \
+	StmtCXX.cpp \
+	StmtIterator.cpp \
+	StmtObjC.cpp \
+	StmtOpenACC.cpp \
+	StmtOpenMP.cpp \
+	StmtPrinter.cpp \
+	StmtProfile.cpp \
+	StmtViz.cpp \
+	TemplateBase.cpp \
+	TemplateName.cpp \
+	TextNodeDumper.cpp \
+	Type.cpp \
+	TypeLoc.cpp \
+	TypePrinter.cpp \
+	VTableBuilder.cpp \
+	VTTBuilder.cpp
+
+# clangASTMatchers: add_clang_library,
+# clang/lib/ASTMatchers/CMakeLists.txt line 8.
+COMPONENTS.compiler+=	clangASTMatchers
+KIND.clangASTMatchers=	library
+DIR.clangASTMatchers=	clang/lib/ASTMatchers
+INCLUDES.clangASTMatchers= \
+	${GENDIR}/tools/clang/lib/ASTMatchers \
+	${LLVM_SRC}/clang/lib/ASTMatchers \
+	${LLVM_SRC}/clang/include \
+	${GENDIR}/tools/clang/include \
+	${GENDIR}/include \
+	${LLVM_SRC}/llvm/include
+DEFS.clangASTMatchers=	-DCLANG_EXPORTS
+NEEDS.clangASTMatchers= \
+	AttributeSpellingList \
+	CXX11AttributeInfo \
+	ClangARMCdeBuiltinAliases \
+	ClangARMCdeBuiltinCG \
+	ClangARMCdeBuiltinSema \
+	ClangARMCdeBuiltinsDef \
+	ClangARMFP16 \
+	ClangARMImmChecks \
+	ClangARMMveBuiltinAliases \
+	ClangARMMveBuiltinCG \
+	ClangARMMveBuiltinSema \
+	ClangARMMveBuiltinsDef \
+	ClangARMNeon \
+	ClangARMSmeBuiltinCG \
+	ClangARMSmeBuiltins \
+	ClangARMSmeBuiltinsJSON \
+	ClangARMSmeBuiltinsZAState \
+	ClangARMSmeSemaRangeChecks \
+	ClangARMSmeStreamingAttrs \
+	ClangARMSveBuiltinCG \
+	ClangARMSveBuiltins \
+	ClangARMSveBuiltinsJSON \
+	ClangARMSveSemaRangeChecks \
+	ClangARMSveStreamingAttrs \
+	ClangARMSveTypeFlags \
+	ClangAbstractBasicReader \
+	ClangAbstractBasicWriter \
+	ClangAbstractTypeReader \
+	ClangAbstractTypeWriter \
+	ClangAttrClasses \
+	ClangAttrDocTable \
+	ClangAttrHasAttributeImpl \
+	ClangAttrImpl \
+	ClangAttrIsTypeDependent \
+	ClangAttrList \
+	ClangAttrPCHRead \
+	ClangAttrPCHWrite \
+	ClangAttrParsedAttrImpl \
+	ClangAttrParsedAttrKinds \
+	ClangAttrParsedAttrList \
+	ClangAttrParserStringSwitches \
+	ClangAttrSpellingListIndex \
+	ClangAttrSubMatchRulesParserStringSwitches \
+	ClangAttrSubjectMatchRuleList \
+	ClangAttrTemplateInstantiate \
+	ClangAttrTextDump \
+	ClangAttrTraverse \
+	ClangAttrVisitor \
+	ClangBuiltinTemplates \
+	ClangBuiltins \
+	ClangBuiltinsAArch64 \
+	ClangBuiltinsAMDGPU \
+	ClangBuiltinsBPF \
+	ClangBuiltinsDirectX \
+	ClangBuiltinsHexagon \
+	ClangBuiltinsNVPTX \
+	ClangBuiltinsRISCV \
+	ClangBuiltinsSPIRVCL \
+	ClangBuiltinsSPIRVCommon \
+	ClangBuiltinsSPIRVVK \
+	ClangBuiltinsSystemZ \
+	ClangBuiltinsX86 \
+	ClangBuiltinsX86_64 \
+	ClangBuiltinsZOS \
+	ClangCommentCommandInfo \
+	ClangCommentCommandList \
+	ClangCommentHTMLNamedCharacterReferences \
+	ClangCommentHTMLTags \
+	ClangCommentHTMLTagsProperties \
+	ClangCommentNodes \
+	ClangDeclNodes \
+	ClangDiagnosticAST \
+	ClangDiagnosticASTCompatIDs \
+	ClangDiagnosticASTEnums \
+	ClangDiagnosticASTInterface \
+	ClangDiagnosticAllCompatIDs \
+	ClangDiagnosticAnalysis \
+	ClangDiagnosticAnalysisCompatIDs \
+	ClangDiagnosticAnalysisEnums \
+	ClangDiagnosticAnalysisInterface \
+	ClangDiagnosticComment \
+	ClangDiagnosticCommentCompatIDs \
+	ClangDiagnosticCommentEnums \
+	ClangDiagnosticCommentInterface \
+	ClangDiagnosticCommon \
+	ClangDiagnosticCommonCompatIDs \
+	ClangDiagnosticCommonEnums \
+	ClangDiagnosticCommonInterface \
+	ClangDiagnosticCrossTU \
+	ClangDiagnosticCrossTUCompatIDs \
+	ClangDiagnosticCrossTUEnums \
+	ClangDiagnosticCrossTUInterface \
+	ClangDiagnosticDriver \
+	ClangDiagnosticDriverCompatIDs \
+	ClangDiagnosticDriverEnums \
+	ClangDiagnosticDriverInterface \
+	ClangDiagnosticFrontend \
+	ClangDiagnosticFrontendCompatIDs \
+	ClangDiagnosticFrontendEnums \
+	ClangDiagnosticFrontendInterface \
+	ClangDiagnosticGroups \
+	ClangDiagnosticIndexName \
+	ClangDiagnosticInstallAPI \
+	ClangDiagnosticInstallAPICompatIDs \
+	ClangDiagnosticInstallAPIEnums \
+	ClangDiagnosticInstallAPIInterface \
+	ClangDiagnosticLex \
+	ClangDiagnosticLexCompatIDs \
+	ClangDiagnosticLexEnums \
+	ClangDiagnosticLexInterface \
+	ClangDiagnosticParse \
+	ClangDiagnosticParseCompatIDs \
+	ClangDiagnosticParseEnums \
+	ClangDiagnosticParseInterface \
+	ClangDiagnosticRefactoring \
+	ClangDiagnosticRefactoringCompatIDs \
+	ClangDiagnosticRefactoringEnums \
+	ClangDiagnosticRefactoringInterface \
+	ClangDiagnosticSema \
+	ClangDiagnosticSemaCompatIDs \
+	ClangDiagnosticSemaEnums \
+	ClangDiagnosticSemaInterface \
+	ClangDiagnosticSerialization \
+	ClangDiagnosticSerializationCompatIDs \
+	ClangDiagnosticSerializationEnums \
+	ClangDiagnosticSerializationInterface \
+	ClangDiagnosticStableIDs \
+	ClangDiagnosticTrap \
+	ClangDiagnosticTrapCompatIDs \
+	ClangDiagnosticTrapEnums \
+	ClangDiagnosticTrapInterface \
+	ClangDriverOptions \
+	ClangRISCVAndesVectorBuiltinCG \
+	ClangRISCVAndesVectorBuiltinSema \
+	ClangRISCVAndesVectorBuiltins \
+	ClangRISCVSiFiveVectorBuiltinCG \
+	ClangRISCVSiFiveVectorBuiltinSema \
+	ClangRISCVSiFiveVectorBuiltins \
+	ClangRISCVVectorBuiltinCG \
+	ClangRISCVVectorBuiltinSema \
+	ClangRISCVVectorBuiltins \
+	ClangRegularKeywordAttrInfo \
+	ClangSACheckers \
+	ClangStmtNodes \
+	ClangSyntaxNodeClasses \
+	ClangSyntaxNodeList \
+	ClangTypeNodes \
+	Opcodes \
+	StmtDataCollectors \
+	analysis_gen \
+	intrinsics_gen \
+	omp_gen \
+	target_parser_gen
+SRCS.clangASTMatchers= \
+	ASTMatchFinder.cpp \
+	ASTMatchersInternal.cpp \
+	LowLevelHelpers.cpp
+
+# clangAnalysis: add_clang_library,
+# clang/lib/Analysis/CMakeLists.txt line 6.
+COMPONENTS.compiler+=	clangAnalysis
+KIND.clangAnalysis=	library
+DIR.clangAnalysis=	clang/lib/Analysis
+INCLUDES.clangAnalysis= \
+	${GENDIR}/tools/clang/lib/Analysis \
+	${LLVM_SRC}/clang/lib/Analysis \
+	${LLVM_SRC}/clang/include \
+	${GENDIR}/tools/clang/include \
+	${GENDIR}/include \
+	${LLVM_SRC}/llvm/include
+DEFS.clangAnalysis=	-DCLANG_EXPORTS
+NEEDS.clangAnalysis= \
+	AttributeSpellingList \
+	CXX11AttributeInfo \
+	ClangARMCdeBuiltinAliases \
+	ClangARMCdeBuiltinCG \
+	ClangARMCdeBuiltinSema \
+	ClangARMCdeBuiltinsDef \
+	ClangARMFP16 \
+	ClangARMImmChecks \
+	ClangARMMveBuiltinAliases \
+	ClangARMMveBuiltinCG \
+	ClangARMMveBuiltinSema \
+	ClangARMMveBuiltinsDef \
+	ClangARMNeon \
+	ClangARMSmeBuiltinCG \
+	ClangARMSmeBuiltins \
+	ClangARMSmeBuiltinsJSON \
+	ClangARMSmeBuiltinsZAState \
+	ClangARMSmeSemaRangeChecks \
+	ClangARMSmeStreamingAttrs \
+	ClangARMSveBuiltinCG \
+	ClangARMSveBuiltins \
+	ClangARMSveBuiltinsJSON \
+	ClangARMSveSemaRangeChecks \
+	ClangARMSveStreamingAttrs \
+	ClangARMSveTypeFlags \
+	ClangAbstractBasicReader \
+	ClangAbstractBasicWriter \
+	ClangAbstractTypeReader \
+	ClangAbstractTypeWriter \
+	ClangAttrClasses \
+	ClangAttrDocTable \
+	ClangAttrHasAttributeImpl \
+	ClangAttrImpl \
+	ClangAttrIsTypeDependent \
+	ClangAttrList \
+	ClangAttrPCHRead \
+	ClangAttrPCHWrite \
+	ClangAttrParsedAttrImpl \
+	ClangAttrParsedAttrKinds \
+	ClangAttrParsedAttrList \
+	ClangAttrParserStringSwitches \
+	ClangAttrSpellingListIndex \
+	ClangAttrSubMatchRulesParserStringSwitches \
+	ClangAttrSubjectMatchRuleList \
+	ClangAttrTemplateInstantiate \
+	ClangAttrTextDump \
+	ClangAttrTraverse \
+	ClangAttrVisitor \
+	ClangBuiltinTemplates \
+	ClangBuiltins \
+	ClangBuiltinsAArch64 \
+	ClangBuiltinsAMDGPU \
+	ClangBuiltinsBPF \
+	ClangBuiltinsDirectX \
+	ClangBuiltinsHexagon \
+	ClangBuiltinsNVPTX \
+	ClangBuiltinsRISCV \
+	ClangBuiltinsSPIRVCL \
+	ClangBuiltinsSPIRVCommon \
+	ClangBuiltinsSPIRVVK \
+	ClangBuiltinsSystemZ \
+	ClangBuiltinsX86 \
+	ClangBuiltinsX86_64 \
+	ClangBuiltinsZOS \
+	ClangCommentCommandInfo \
+	ClangCommentCommandList \
+	ClangCommentHTMLNamedCharacterReferences \
+	ClangCommentHTMLTags \
+	ClangCommentHTMLTagsProperties \
+	ClangCommentNodes \
+	ClangDeclNodes \
+	ClangDiagnosticAST \
+	ClangDiagnosticASTCompatIDs \
+	ClangDiagnosticASTEnums \
+	ClangDiagnosticASTInterface \
+	ClangDiagnosticAllCompatIDs \
+	ClangDiagnosticAnalysis \
+	ClangDiagnosticAnalysisCompatIDs \
+	ClangDiagnosticAnalysisEnums \
+	ClangDiagnosticAnalysisInterface \
+	ClangDiagnosticComment \
+	ClangDiagnosticCommentCompatIDs \
+	ClangDiagnosticCommentEnums \
+	ClangDiagnosticCommentInterface \
+	ClangDiagnosticCommon \
+	ClangDiagnosticCommonCompatIDs \
+	ClangDiagnosticCommonEnums \
+	ClangDiagnosticCommonInterface \
+	ClangDiagnosticCrossTU \
+	ClangDiagnosticCrossTUCompatIDs \
+	ClangDiagnosticCrossTUEnums \
+	ClangDiagnosticCrossTUInterface \
+	ClangDiagnosticDriver \
+	ClangDiagnosticDriverCompatIDs \
+	ClangDiagnosticDriverEnums \
+	ClangDiagnosticDriverInterface \
+	ClangDiagnosticFrontend \
+	ClangDiagnosticFrontendCompatIDs \
+	ClangDiagnosticFrontendEnums \
+	ClangDiagnosticFrontendInterface \
+	ClangDiagnosticGroups \
+	ClangDiagnosticIndexName \
+	ClangDiagnosticInstallAPI \
+	ClangDiagnosticInstallAPICompatIDs \
+	ClangDiagnosticInstallAPIEnums \
+	ClangDiagnosticInstallAPIInterface \
+	ClangDiagnosticLex \
+	ClangDiagnosticLexCompatIDs \
+	ClangDiagnosticLexEnums \
+	ClangDiagnosticLexInterface \
+	ClangDiagnosticParse \
+	ClangDiagnosticParseCompatIDs \
+	ClangDiagnosticParseEnums \
+	ClangDiagnosticParseInterface \
+	ClangDiagnosticRefactoring \
+	ClangDiagnosticRefactoringCompatIDs \
+	ClangDiagnosticRefactoringEnums \
+	ClangDiagnosticRefactoringInterface \
+	ClangDiagnosticSema \
+	ClangDiagnosticSemaCompatIDs \
+	ClangDiagnosticSemaEnums \
+	ClangDiagnosticSemaInterface \
+	ClangDiagnosticSerialization \
+	ClangDiagnosticSerializationCompatIDs \
+	ClangDiagnosticSerializationEnums \
+	ClangDiagnosticSerializationInterface \
+	ClangDiagnosticStableIDs \
+	ClangDiagnosticTrap \
+	ClangDiagnosticTrapCompatIDs \
+	ClangDiagnosticTrapEnums \
+	ClangDiagnosticTrapInterface \
+	ClangDriverOptions \
+	ClangRISCVAndesVectorBuiltinCG \
+	ClangRISCVAndesVectorBuiltinSema \
+	ClangRISCVAndesVectorBuiltins \
+	ClangRISCVSiFiveVectorBuiltinCG \
+	ClangRISCVSiFiveVectorBuiltinSema \
+	ClangRISCVSiFiveVectorBuiltins \
+	ClangRISCVVectorBuiltinCG \
+	ClangRISCVVectorBuiltinSema \
+	ClangRISCVVectorBuiltins \
+	ClangRegularKeywordAttrInfo \
+	ClangSACheckers \
+	ClangStmtNodes \
+	ClangSyntaxNodeClasses \
+	ClangSyntaxNodeList \
+	ClangTypeNodes \
+	Opcodes \
+	StmtDataCollectors \
+	analysis_gen \
+	intrinsics_gen \
+	omp_gen \
+	target_parser_gen
+SRCS.clangAnalysis= \
+	AnalysisDeclContext.cpp \
+	AnnexKDetection.cpp \
+	BodyFarm.cpp \
+	CalledOnceCheck.cpp \
+	CFG.cpp \
+	CFGBackEdges.cpp \
+	CFGReachabilityAnalysis.cpp \
+	CFGStmtMap.cpp \
+	CallGraph.cpp \
+	CloneDetection.cpp \
+	CocoaConventions.cpp \
+	ConstructionContext.cpp \
+	Consumed.cpp \
+	CodeInjector.cpp \
+	Dominators.cpp \
+	ExprMutationAnalyzer.cpp \
+	FixitUtil.cpp \
+	IntervalPartition.cpp \
+	IssueHash.cpp \
+	LiveVariables.cpp \
+	MacroExpansionContext.cpp \
+	ObjCNoReturn.cpp \
+	PathDiagnostic.cpp \
+	PostOrderCFGView.cpp \
+	ProgramPoint.cpp \
+	ReachableCode.cpp \
+	RetainSummaryManager.cpp \
+	ThreadSafety.cpp \
+	ThreadSafetyCommon.cpp \
+	ThreadSafetyLogical.cpp \
+	ThreadSafetyTIL.cpp \
+	UninitializedValues.cpp \
+	UnsafeBufferUsage.cpp
+
+# clangAPINotes: add_clang_library,
+# clang/lib/APINotes/CMakeLists.txt line 5.
+COMPONENTS.compiler+=	clangAPINotes
+KIND.clangAPINotes=	library
+DIR.clangAPINotes=	clang/lib/APINotes
+INCLUDES.clangAPINotes= \
+	${GENDIR}/tools/clang/lib/APINotes \
+	${LLVM_SRC}/clang/lib/APINotes \
+	${LLVM_SRC}/clang/include \
+	${GENDIR}/tools/clang/include \
+	${GENDIR}/include \
+	${LLVM_SRC}/llvm/include
+DEFS.clangAPINotes=	-DCLANG_EXPORTS
+NEEDS.clangAPINotes= \
+	AttributeSpellingList \
+	CXX11AttributeInfo \
+	ClangARMCdeBuiltinAliases \
+	ClangARMCdeBuiltinCG \
+	ClangARMCdeBuiltinSema \
+	ClangARMCdeBuiltinsDef \
+	ClangARMFP16 \
+	ClangARMImmChecks \
+	ClangARMMveBuiltinAliases \
+	ClangARMMveBuiltinCG \
+	ClangARMMveBuiltinSema \
+	ClangARMMveBuiltinsDef \
+	ClangARMNeon \
+	ClangARMSmeBuiltinCG \
+	ClangARMSmeBuiltins \
+	ClangARMSmeBuiltinsJSON \
+	ClangARMSmeBuiltinsZAState \
+	ClangARMSmeSemaRangeChecks \
+	ClangARMSmeStreamingAttrs \
+	ClangARMSveBuiltinCG \
+	ClangARMSveBuiltins \
+	ClangARMSveBuiltinsJSON \
+	ClangARMSveSemaRangeChecks \
+	ClangARMSveStreamingAttrs \
+	ClangARMSveTypeFlags \
+	ClangAbstractBasicReader \
+	ClangAbstractBasicWriter \
+	ClangAbstractTypeReader \
+	ClangAbstractTypeWriter \
+	ClangAttrClasses \
+	ClangAttrHasAttributeImpl \
+	ClangAttrImpl \
+	ClangAttrIsTypeDependent \
+	ClangAttrList \
+	ClangAttrPCHRead \
+	ClangAttrPCHWrite \
+	ClangAttrParsedAttrImpl \
+	ClangAttrParsedAttrKinds \
+	ClangAttrParsedAttrList \
+	ClangAttrParserStringSwitches \
+	ClangAttrSpellingListIndex \
+	ClangAttrSubMatchRulesParserStringSwitches \
+	ClangAttrSubjectMatchRuleList \
+	ClangAttrTemplateInstantiate \
+	ClangAttrTextDump \
+	ClangAttrTraverse \
+	ClangAttrVisitor \
+	ClangBuiltinTemplates \
+	ClangBuiltins \
+	ClangBuiltinsAArch64 \
+	ClangBuiltinsAMDGPU \
+	ClangBuiltinsBPF \
+	ClangBuiltinsDirectX \
+	ClangBuiltinsHexagon \
+	ClangBuiltinsNVPTX \
+	ClangBuiltinsRISCV \
+	ClangBuiltinsSPIRVCL \
+	ClangBuiltinsSPIRVCommon \
+	ClangBuiltinsSPIRVVK \
+	ClangBuiltinsSystemZ \
+	ClangBuiltinsX86 \
+	ClangBuiltinsX86_64 \
+	ClangBuiltinsZOS \
+	ClangCommentCommandInfo \
+	ClangCommentCommandList \
+	ClangCommentHTMLNamedCharacterReferences \
+	ClangCommentHTMLTags \
+	ClangCommentHTMLTagsProperties \
+	ClangCommentNodes \
+	ClangDeclNodes \
+	ClangDiagnosticAST \
+	ClangDiagnosticASTCompatIDs \
+	ClangDiagnosticASTEnums \
+	ClangDiagnosticASTInterface \
+	ClangDiagnosticAllCompatIDs \
+	ClangDiagnosticAnalysis \
+	ClangDiagnosticAnalysisCompatIDs \
+	ClangDiagnosticAnalysisEnums \
+	ClangDiagnosticAnalysisInterface \
+	ClangDiagnosticComment \
+	ClangDiagnosticCommentCompatIDs \
+	ClangDiagnosticCommentEnums \
+	ClangDiagnosticCommentInterface \
+	ClangDiagnosticCommon \
+	ClangDiagnosticCommonCompatIDs \
+	ClangDiagnosticCommonEnums \
+	ClangDiagnosticCommonInterface \
+	ClangDiagnosticCrossTU \
+	ClangDiagnosticCrossTUCompatIDs \
+	ClangDiagnosticCrossTUEnums \
+	ClangDiagnosticCrossTUInterface \
+	ClangDiagnosticDriver \
+	ClangDiagnosticDriverCompatIDs \
+	ClangDiagnosticDriverEnums \
+	ClangDiagnosticDriverInterface \
+	ClangDiagnosticFrontend \
+	ClangDiagnosticFrontendCompatIDs \
+	ClangDiagnosticFrontendEnums \
+	ClangDiagnosticFrontendInterface \
+	ClangDiagnosticGroups \
+	ClangDiagnosticIndexName \
+	ClangDiagnosticInstallAPI \
+	ClangDiagnosticInstallAPICompatIDs \
+	ClangDiagnosticInstallAPIEnums \
+	ClangDiagnosticInstallAPIInterface \
+	ClangDiagnosticLex \
+	ClangDiagnosticLexCompatIDs \
+	ClangDiagnosticLexEnums \
+	ClangDiagnosticLexInterface \
+	ClangDiagnosticParse \
+	ClangDiagnosticParseCompatIDs \
+	ClangDiagnosticParseEnums \
+	ClangDiagnosticParseInterface \
+	ClangDiagnosticRefactoring \
+	ClangDiagnosticRefactoringCompatIDs \
+	ClangDiagnosticRefactoringEnums \
+	ClangDiagnosticRefactoringInterface \
+	ClangDiagnosticSema \
+	ClangDiagnosticSemaCompatIDs \
+	ClangDiagnosticSemaEnums \
+	ClangDiagnosticSemaInterface \
+	ClangDiagnosticSerialization \
+	ClangDiagnosticSerializationCompatIDs \
+	ClangDiagnosticSerializationEnums \
+	ClangDiagnosticSerializationInterface \
+	ClangDiagnosticStableIDs \
+	ClangDiagnosticTrap \
+	ClangDiagnosticTrapCompatIDs \
+	ClangDiagnosticTrapEnums \
+	ClangDiagnosticTrapInterface \
+	ClangDriverOptions \
+	ClangRISCVAndesVectorBuiltinCG \
+	ClangRISCVAndesVectorBuiltinSema \
+	ClangRISCVAndesVectorBuiltins \
+	ClangRISCVSiFiveVectorBuiltinCG \
+	ClangRISCVSiFiveVectorBuiltinSema \
+	ClangRISCVSiFiveVectorBuiltins \
+	ClangRISCVVectorBuiltinCG \
+	ClangRISCVVectorBuiltinSema \
+	ClangRISCVVectorBuiltins \
+	ClangRegularKeywordAttrInfo \
+	ClangSACheckers \
+	ClangStmtNodes \
+	ClangSyntaxNodeClasses \
+	ClangSyntaxNodeList \
+	ClangTypeNodes \
+	StmtDataCollectors \
+	analysis_gen \
+	intrinsics_gen \
+	omp_gen \
+	target_parser_gen
+SRCS.clangAPINotes= \
+	APINotesManager.cpp \
+	APINotesReader.cpp \
+	APINotesTypes.cpp \
+	APINotesWriter.cpp \
+	APINotesYAMLCompiler.cpp
+
+# clangOptions: add_clang_library,
+# clang/lib/Options/CMakeLists.txt line 6.
+COMPONENTS.compiler+=	clangOptions
+KIND.clangOptions=	library
+DIR.clangOptions=	clang/lib/Options
+INCLUDES.clangOptions= \
+	${GENDIR}/tools/clang/lib/Options \
+	${LLVM_SRC}/clang/lib/Options \
+	${LLVM_SRC}/clang/include \
+	${GENDIR}/tools/clang/include \
+	${GENDIR}/include \
+	${LLVM_SRC}/llvm/include
+DEFS.clangOptions=	-DCLANG_EXPORTS
+NEEDS.clangOptions= \
+	AttributeSpellingList \
+	CXX11AttributeInfo \
+	ClangARMCdeBuiltinAliases \
+	ClangARMCdeBuiltinCG \
+	ClangARMCdeBuiltinSema \
+	ClangARMCdeBuiltinsDef \
+	ClangARMFP16 \
+	ClangARMImmChecks \
+	ClangARMMveBuiltinAliases \
+	ClangARMMveBuiltinCG \
+	ClangARMMveBuiltinSema \
+	ClangARMMveBuiltinsDef \
+	ClangARMNeon \
+	ClangARMSmeBuiltinCG \
+	ClangARMSmeBuiltins \
+	ClangARMSmeBuiltinsJSON \
+	ClangARMSmeBuiltinsZAState \
+	ClangARMSmeSemaRangeChecks \
+	ClangARMSmeStreamingAttrs \
+	ClangARMSveBuiltinCG \
+	ClangARMSveBuiltins \
+	ClangARMSveBuiltinsJSON \
+	ClangARMSveSemaRangeChecks \
+	ClangARMSveStreamingAttrs \
+	ClangARMSveTypeFlags \
+	ClangAbstractBasicReader \
+	ClangAbstractBasicWriter \
+	ClangAbstractTypeReader \
+	ClangAbstractTypeWriter \
+	ClangAttrClasses \
+	ClangAttrHasAttributeImpl \
+	ClangAttrImpl \
+	ClangAttrIsTypeDependent \
+	ClangAttrList \
+	ClangAttrPCHRead \
+	ClangAttrPCHWrite \
+	ClangAttrParsedAttrImpl \
+	ClangAttrParsedAttrKinds \
+	ClangAttrParsedAttrList \
+	ClangAttrParserStringSwitches \
+	ClangAttrSpellingListIndex \
+	ClangAttrSubMatchRulesParserStringSwitches \
+	ClangAttrSubjectMatchRuleList \
+	ClangAttrTemplateInstantiate \
+	ClangAttrTextDump \
+	ClangAttrTraverse \
+	ClangAttrVisitor \
+	ClangBuiltinTemplates \
+	ClangBuiltins \
+	ClangBuiltinsAArch64 \
+	ClangBuiltinsAMDGPU \
+	ClangBuiltinsBPF \
+	ClangBuiltinsDirectX \
+	ClangBuiltinsHexagon \
+	ClangBuiltinsNVPTX \
+	ClangBuiltinsRISCV \
+	ClangBuiltinsSPIRVCL \
+	ClangBuiltinsSPIRVCommon \
+	ClangBuiltinsSPIRVVK \
+	ClangBuiltinsSystemZ \
+	ClangBuiltinsX86 \
+	ClangBuiltinsX86_64 \
+	ClangBuiltinsZOS \
+	ClangCommentCommandInfo \
+	ClangCommentCommandList \
+	ClangCommentHTMLNamedCharacterReferences \
+	ClangCommentHTMLTags \
+	ClangCommentHTMLTagsProperties \
+	ClangCommentNodes \
+	ClangDeclNodes \
+	ClangDiagnosticAST \
+	ClangDiagnosticASTCompatIDs \
+	ClangDiagnosticASTEnums \
+	ClangDiagnosticASTInterface \
+	ClangDiagnosticAllCompatIDs \
+	ClangDiagnosticAnalysis \
+	ClangDiagnosticAnalysisCompatIDs \
+	ClangDiagnosticAnalysisEnums \
+	ClangDiagnosticAnalysisInterface \
+	ClangDiagnosticComment \
+	ClangDiagnosticCommentCompatIDs \
+	ClangDiagnosticCommentEnums \
+	ClangDiagnosticCommentInterface \
+	ClangDiagnosticCommon \
+	ClangDiagnosticCommonCompatIDs \
+	ClangDiagnosticCommonEnums \
+	ClangDiagnosticCommonInterface \
+	ClangDiagnosticCrossTU \
+	ClangDiagnosticCrossTUCompatIDs \
+	ClangDiagnosticCrossTUEnums \
+	ClangDiagnosticCrossTUInterface \
+	ClangDiagnosticDriver \
+	ClangDiagnosticDriverCompatIDs \
+	ClangDiagnosticDriverEnums \
+	ClangDiagnosticDriverInterface \
+	ClangDiagnosticFrontend \
+	ClangDiagnosticFrontendCompatIDs \
+	ClangDiagnosticFrontendEnums \
+	ClangDiagnosticFrontendInterface \
+	ClangDiagnosticGroups \
+	ClangDiagnosticIndexName \
+	ClangDiagnosticInstallAPI \
+	ClangDiagnosticInstallAPICompatIDs \
+	ClangDiagnosticInstallAPIEnums \
+	ClangDiagnosticInstallAPIInterface \
+	ClangDiagnosticLex \
+	ClangDiagnosticLexCompatIDs \
+	ClangDiagnosticLexEnums \
+	ClangDiagnosticLexInterface \
+	ClangDiagnosticParse \
+	ClangDiagnosticParseCompatIDs \
+	ClangDiagnosticParseEnums \
+	ClangDiagnosticParseInterface \
+	ClangDiagnosticRefactoring \
+	ClangDiagnosticRefactoringCompatIDs \
+	ClangDiagnosticRefactoringEnums \
+	ClangDiagnosticRefactoringInterface \
+	ClangDiagnosticSema \
+	ClangDiagnosticSemaCompatIDs \
+	ClangDiagnosticSemaEnums \
+	ClangDiagnosticSemaInterface \
+	ClangDiagnosticSerialization \
+	ClangDiagnosticSerializationCompatIDs \
+	ClangDiagnosticSerializationEnums \
+	ClangDiagnosticSerializationInterface \
+	ClangDiagnosticStableIDs \
+	ClangDiagnosticTrap \
+	ClangDiagnosticTrapCompatIDs \
+	ClangDiagnosticTrapEnums \
+	ClangDiagnosticTrapInterface \
+	ClangDriverOptions \
+	ClangRISCVAndesVectorBuiltinCG \
+	ClangRISCVAndesVectorBuiltinSema \
+	ClangRISCVAndesVectorBuiltins \
+	ClangRISCVSiFiveVectorBuiltinCG \
+	ClangRISCVSiFiveVectorBuiltinSema \
+	ClangRISCVSiFiveVectorBuiltins \
+	ClangRISCVVectorBuiltinCG \
+	ClangRISCVVectorBuiltinSema \
+	ClangRISCVVectorBuiltins \
+	ClangRegularKeywordAttrInfo \
+	ClangSACheckers \
+	ClangStmtNodes \
+	ClangSyntaxNodeClasses \
+	ClangSyntaxNodeList \
+	ClangTypeNodes \
+	StmtDataCollectors \
+	analysis_gen \
+	intrinsics_gen \
+	omp_gen \
+	target_parser_gen
+SRCS.clangOptions= \
+	DriverOptions.cpp \
+	OptionUtils.cpp
+
+# clangEdit: add_clang_library,
+# clang/lib/Edit/CMakeLists.txt line 5.
+COMPONENTS.compiler+=	clangEdit
+KIND.clangEdit=	library
+DIR.clangEdit=	clang/lib/Edit
+INCLUDES.clangEdit= \
+	${GENDIR}/tools/clang/lib/Edit \
+	${LLVM_SRC}/clang/lib/Edit \
+	${LLVM_SRC}/clang/include \
+	${GENDIR}/tools/clang/include \
+	${GENDIR}/include \
+	${LLVM_SRC}/llvm/include
+DEFS.clangEdit=	-DCLANG_EXPORTS
+NEEDS.clangEdit= \
+	AttributeSpellingList \
+	CXX11AttributeInfo \
+	ClangARMCdeBuiltinAliases \
+	ClangARMCdeBuiltinCG \
+	ClangARMCdeBuiltinSema \
+	ClangARMCdeBuiltinsDef \
+	ClangARMFP16 \
+	ClangARMImmChecks \
+	ClangARMMveBuiltinAliases \
+	ClangARMMveBuiltinCG \
+	ClangARMMveBuiltinSema \
+	ClangARMMveBuiltinsDef \
+	ClangARMNeon \
+	ClangARMSmeBuiltinCG \
+	ClangARMSmeBuiltins \
+	ClangARMSmeBuiltinsJSON \
+	ClangARMSmeBuiltinsZAState \
+	ClangARMSmeSemaRangeChecks \
+	ClangARMSmeStreamingAttrs \
+	ClangARMSveBuiltinCG \
+	ClangARMSveBuiltins \
+	ClangARMSveBuiltinsJSON \
+	ClangARMSveSemaRangeChecks \
+	ClangARMSveStreamingAttrs \
+	ClangARMSveTypeFlags \
+	ClangAbstractBasicReader \
+	ClangAbstractBasicWriter \
+	ClangAbstractTypeReader \
+	ClangAbstractTypeWriter \
+	ClangAttrClasses \
+	ClangAttrDocTable \
+	ClangAttrHasAttributeImpl \
+	ClangAttrImpl \
+	ClangAttrIsTypeDependent \
+	ClangAttrList \
+	ClangAttrPCHRead \
+	ClangAttrPCHWrite \
+	ClangAttrParsedAttrImpl \
+	ClangAttrParsedAttrKinds \
+	ClangAttrParsedAttrList \
+	ClangAttrParserStringSwitches \
+	ClangAttrSpellingListIndex \
+	ClangAttrSubMatchRulesParserStringSwitches \
+	ClangAttrSubjectMatchRuleList \
+	ClangAttrTemplateInstantiate \
+	ClangAttrTextDump \
+	ClangAttrTraverse \
+	ClangAttrVisitor \
+	ClangBuiltinTemplates \
+	ClangBuiltins \
+	ClangBuiltinsAArch64 \
+	ClangBuiltinsAMDGPU \
+	ClangBuiltinsBPF \
+	ClangBuiltinsDirectX \
+	ClangBuiltinsHexagon \
+	ClangBuiltinsNVPTX \
+	ClangBuiltinsRISCV \
+	ClangBuiltinsSPIRVCL \
+	ClangBuiltinsSPIRVCommon \
+	ClangBuiltinsSPIRVVK \
+	ClangBuiltinsSystemZ \
+	ClangBuiltinsX86 \
+	ClangBuiltinsX86_64 \
+	ClangBuiltinsZOS \
+	ClangCommentCommandInfo \
+	ClangCommentCommandList \
+	ClangCommentHTMLNamedCharacterReferences \
+	ClangCommentHTMLTags \
+	ClangCommentHTMLTagsProperties \
+	ClangCommentNodes \
+	ClangDeclNodes \
+	ClangDiagnosticAST \
+	ClangDiagnosticASTCompatIDs \
+	ClangDiagnosticASTEnums \
+	ClangDiagnosticASTInterface \
+	ClangDiagnosticAllCompatIDs \
+	ClangDiagnosticAnalysis \
+	ClangDiagnosticAnalysisCompatIDs \
+	ClangDiagnosticAnalysisEnums \
+	ClangDiagnosticAnalysisInterface \
+	ClangDiagnosticComment \
+	ClangDiagnosticCommentCompatIDs \
+	ClangDiagnosticCommentEnums \
+	ClangDiagnosticCommentInterface \
+	ClangDiagnosticCommon \
+	ClangDiagnosticCommonCompatIDs \
+	ClangDiagnosticCommonEnums \
+	ClangDiagnosticCommonInterface \
+	ClangDiagnosticCrossTU \
+	ClangDiagnosticCrossTUCompatIDs \
+	ClangDiagnosticCrossTUEnums \
+	ClangDiagnosticCrossTUInterface \
+	ClangDiagnosticDriver \
+	ClangDiagnosticDriverCompatIDs \
+	ClangDiagnosticDriverEnums \
+	ClangDiagnosticDriverInterface \
+	ClangDiagnosticFrontend \
+	ClangDiagnosticFrontendCompatIDs \
+	ClangDiagnosticFrontendEnums \
+	ClangDiagnosticFrontendInterface \
+	ClangDiagnosticGroups \
+	ClangDiagnosticIndexName \
+	ClangDiagnosticInstallAPI \
+	ClangDiagnosticInstallAPICompatIDs \
+	ClangDiagnosticInstallAPIEnums \
+	ClangDiagnosticInstallAPIInterface \
+	ClangDiagnosticLex \
+	ClangDiagnosticLexCompatIDs \
+	ClangDiagnosticLexEnums \
+	ClangDiagnosticLexInterface \
+	ClangDiagnosticParse \
+	ClangDiagnosticParseCompatIDs \
+	ClangDiagnosticParseEnums \
+	ClangDiagnosticParseInterface \
+	ClangDiagnosticRefactoring \
+	ClangDiagnosticRefactoringCompatIDs \
+	ClangDiagnosticRefactoringEnums \
+	ClangDiagnosticRefactoringInterface \
+	ClangDiagnosticSema \
+	ClangDiagnosticSemaCompatIDs \
+	ClangDiagnosticSemaEnums \
+	ClangDiagnosticSemaInterface \
+	ClangDiagnosticSerialization \
+	ClangDiagnosticSerializationCompatIDs \
+	ClangDiagnosticSerializationEnums \
+	ClangDiagnosticSerializationInterface \
+	ClangDiagnosticStableIDs \
+	ClangDiagnosticTrap \
+	ClangDiagnosticTrapCompatIDs \
+	ClangDiagnosticTrapEnums \
+	ClangDiagnosticTrapInterface \
+	ClangDriverOptions \
+	ClangRISCVAndesVectorBuiltinCG \
+	ClangRISCVAndesVectorBuiltinSema \
+	ClangRISCVAndesVectorBuiltins \
+	ClangRISCVSiFiveVectorBuiltinCG \
+	ClangRISCVSiFiveVectorBuiltinSema \
+	ClangRISCVSiFiveVectorBuiltins \
+	ClangRISCVVectorBuiltinCG \
+	ClangRISCVVectorBuiltinSema \
+	ClangRISCVVectorBuiltins \
+	ClangRegularKeywordAttrInfo \
+	ClangSACheckers \
+	ClangStmtNodes \
+	ClangSyntaxNodeClasses \
+	ClangSyntaxNodeList \
+	ClangTypeNodes \
+	Opcodes \
+	StmtDataCollectors \
+	analysis_gen \
+	intrinsics_gen \
+	omp_gen \
+	target_parser_gen
+SRCS.clangEdit= \
+	Commit.cpp \
+	EditedSource.cpp \
+	RewriteObjCFoundationAPI.cpp
+
+# clangAnalysisLifetimeSafety: add_clang_library,
+# clang/lib/Analysis/LifetimeSafety/CMakeLists.txt line 1.
+COMPONENTS.compiler+=	clangAnalysisLifetimeSafety
+KIND.clangAnalysisLifetimeSafety=	library
+DIR.clangAnalysisLifetimeSafety=	clang/lib/Analysis/LifetimeSafety
+INCLUDES.clangAnalysisLifetimeSafety= \
+	${GENDIR}/tools/clang/lib/Analysis/LifetimeSafety \
+	${LLVM_SRC}/clang/lib/Analysis/LifetimeSafety \
+	${LLVM_SRC}/clang/include \
+	${GENDIR}/tools/clang/include \
+	${GENDIR}/include \
+	${LLVM_SRC}/llvm/include
+DEFS.clangAnalysisLifetimeSafety=	-DCLANG_EXPORTS
+NEEDS.clangAnalysisLifetimeSafety= \
+	AttributeSpellingList \
+	CXX11AttributeInfo \
+	ClangARMCdeBuiltinAliases \
+	ClangARMCdeBuiltinCG \
+	ClangARMCdeBuiltinSema \
+	ClangARMCdeBuiltinsDef \
+	ClangARMFP16 \
+	ClangARMImmChecks \
+	ClangARMMveBuiltinAliases \
+	ClangARMMveBuiltinCG \
+	ClangARMMveBuiltinSema \
+	ClangARMMveBuiltinsDef \
+	ClangARMNeon \
+	ClangARMSmeBuiltinCG \
+	ClangARMSmeBuiltins \
+	ClangARMSmeBuiltinsJSON \
+	ClangARMSmeBuiltinsZAState \
+	ClangARMSmeSemaRangeChecks \
+	ClangARMSmeStreamingAttrs \
+	ClangARMSveBuiltinCG \
+	ClangARMSveBuiltins \
+	ClangARMSveBuiltinsJSON \
+	ClangARMSveSemaRangeChecks \
+	ClangARMSveStreamingAttrs \
+	ClangARMSveTypeFlags \
+	ClangAbstractBasicReader \
+	ClangAbstractBasicWriter \
+	ClangAbstractTypeReader \
+	ClangAbstractTypeWriter \
+	ClangAttrClasses \
+	ClangAttrDocTable \
+	ClangAttrHasAttributeImpl \
+	ClangAttrImpl \
+	ClangAttrIsTypeDependent \
+	ClangAttrList \
+	ClangAttrPCHRead \
+	ClangAttrPCHWrite \
+	ClangAttrParsedAttrImpl \
+	ClangAttrParsedAttrKinds \
+	ClangAttrParsedAttrList \
+	ClangAttrParserStringSwitches \
+	ClangAttrSpellingListIndex \
+	ClangAttrSubMatchRulesParserStringSwitches \
+	ClangAttrSubjectMatchRuleList \
+	ClangAttrTemplateInstantiate \
+	ClangAttrTextDump \
+	ClangAttrTraverse \
+	ClangAttrVisitor \
+	ClangBuiltinTemplates \
+	ClangBuiltins \
+	ClangBuiltinsAArch64 \
+	ClangBuiltinsAMDGPU \
+	ClangBuiltinsBPF \
+	ClangBuiltinsDirectX \
+	ClangBuiltinsHexagon \
+	ClangBuiltinsNVPTX \
+	ClangBuiltinsRISCV \
+	ClangBuiltinsSPIRVCL \
+	ClangBuiltinsSPIRVCommon \
+	ClangBuiltinsSPIRVVK \
+	ClangBuiltinsSystemZ \
+	ClangBuiltinsX86 \
+	ClangBuiltinsX86_64 \
+	ClangBuiltinsZOS \
+	ClangCommentCommandInfo \
+	ClangCommentCommandList \
+	ClangCommentHTMLNamedCharacterReferences \
+	ClangCommentHTMLTags \
+	ClangCommentHTMLTagsProperties \
+	ClangCommentNodes \
+	ClangDeclNodes \
+	ClangDiagnosticAST \
+	ClangDiagnosticASTCompatIDs \
+	ClangDiagnosticASTEnums \
+	ClangDiagnosticASTInterface \
+	ClangDiagnosticAllCompatIDs \
+	ClangDiagnosticAnalysis \
+	ClangDiagnosticAnalysisCompatIDs \
+	ClangDiagnosticAnalysisEnums \
+	ClangDiagnosticAnalysisInterface \
+	ClangDiagnosticComment \
+	ClangDiagnosticCommentCompatIDs \
+	ClangDiagnosticCommentEnums \
+	ClangDiagnosticCommentInterface \
+	ClangDiagnosticCommon \
+	ClangDiagnosticCommonCompatIDs \
+	ClangDiagnosticCommonEnums \
+	ClangDiagnosticCommonInterface \
+	ClangDiagnosticCrossTU \
+	ClangDiagnosticCrossTUCompatIDs \
+	ClangDiagnosticCrossTUEnums \
+	ClangDiagnosticCrossTUInterface \
+	ClangDiagnosticDriver \
+	ClangDiagnosticDriverCompatIDs \
+	ClangDiagnosticDriverEnums \
+	ClangDiagnosticDriverInterface \
+	ClangDiagnosticFrontend \
+	ClangDiagnosticFrontendCompatIDs \
+	ClangDiagnosticFrontendEnums \
+	ClangDiagnosticFrontendInterface \
+	ClangDiagnosticGroups \
+	ClangDiagnosticIndexName \
+	ClangDiagnosticInstallAPI \
+	ClangDiagnosticInstallAPICompatIDs \
+	ClangDiagnosticInstallAPIEnums \
+	ClangDiagnosticInstallAPIInterface \
+	ClangDiagnosticLex \
+	ClangDiagnosticLexCompatIDs \
+	ClangDiagnosticLexEnums \
+	ClangDiagnosticLexInterface \
+	ClangDiagnosticParse \
+	ClangDiagnosticParseCompatIDs \
+	ClangDiagnosticParseEnums \
+	ClangDiagnosticParseInterface \
+	ClangDiagnosticRefactoring \
+	ClangDiagnosticRefactoringCompatIDs \
+	ClangDiagnosticRefactoringEnums \
+	ClangDiagnosticRefactoringInterface \
+	ClangDiagnosticSema \
+	ClangDiagnosticSemaCompatIDs \
+	ClangDiagnosticSemaEnums \
+	ClangDiagnosticSemaInterface \
+	ClangDiagnosticSerialization \
+	ClangDiagnosticSerializationCompatIDs \
+	ClangDiagnosticSerializationEnums \
+	ClangDiagnosticSerializationInterface \
+	ClangDiagnosticStableIDs \
+	ClangDiagnosticTrap \
+	ClangDiagnosticTrapCompatIDs \
+	ClangDiagnosticTrapEnums \
+	ClangDiagnosticTrapInterface \
+	ClangDriverOptions \
+	ClangRISCVAndesVectorBuiltinCG \
+	ClangRISCVAndesVectorBuiltinSema \
+	ClangRISCVAndesVectorBuiltins \
+	ClangRISCVSiFiveVectorBuiltinCG \
+	ClangRISCVSiFiveVectorBuiltinSema \
+	ClangRISCVSiFiveVectorBuiltins \
+	ClangRISCVVectorBuiltinCG \
+	ClangRISCVVectorBuiltinSema \
+	ClangRISCVVectorBuiltins \
+	ClangRegularKeywordAttrInfo \
+	ClangSACheckers \
+	ClangStmtNodes \
+	ClangSyntaxNodeClasses \
+	ClangSyntaxNodeList \
+	ClangTypeNodes \
+	Opcodes \
+	StmtDataCollectors \
+	analysis_gen \
+	intrinsics_gen \
+	omp_gen \
+	target_parser_gen
+SRCS.clangAnalysisLifetimeSafety= \
+	Checker.cpp \
+	Facts.cpp \
+	FactsGenerator.cpp \
+	LifetimeAnnotations.cpp \
+	LifetimeSafety.cpp \
+	LiveOrigins.cpp \
+	LifetimeStats.cpp \
+	Loans.cpp \
+	LoanPropagation.cpp \
+	MovedLoans.cpp \
+	Origins.cpp
+
+# clangSema: add_clang_library,
+# clang/lib/Sema/CMakeLists.txt line 16.
+COMPONENTS.compiler+=	clangSema
+KIND.clangSema=	library
+DIR.clangSema=	clang/lib/Sema
+INCLUDES.clangSema= \
+	${GENDIR}/tools/clang/lib/Sema \
+	${LLVM_SRC}/clang/lib/Sema \
+	${LLVM_SRC}/clang/include \
+	${GENDIR}/tools/clang/include \
+	${GENDIR}/include \
+	${LLVM_SRC}/llvm/include
+DEFS.clangSema=	-DCLANG_EXPORTS
+NEEDS.clangSema= \
+	AttributeSpellingList \
+	CXX11AttributeInfo \
+	ClangARMCdeBuiltinAliases \
+	ClangARMCdeBuiltinCG \
+	ClangARMCdeBuiltinSema \
+	ClangARMCdeBuiltinsDef \
+	ClangARMFP16 \
+	ClangARMImmChecks \
+	ClangARMMveBuiltinAliases \
+	ClangARMMveBuiltinCG \
+	ClangARMMveBuiltinSema \
+	ClangARMMveBuiltinsDef \
+	ClangARMNeon \
+	ClangARMSmeBuiltinCG \
+	ClangARMSmeBuiltins \
+	ClangARMSmeBuiltinsJSON \
+	ClangARMSmeBuiltinsZAState \
+	ClangARMSmeSemaRangeChecks \
+	ClangARMSmeStreamingAttrs \
+	ClangARMSveBuiltinCG \
+	ClangARMSveBuiltins \
+	ClangARMSveBuiltinsJSON \
+	ClangARMSveSemaRangeChecks \
+	ClangARMSveStreamingAttrs \
+	ClangARMSveTypeFlags \
+	ClangAbstractBasicReader \
+	ClangAbstractBasicWriter \
+	ClangAbstractTypeReader \
+	ClangAbstractTypeWriter \
+	ClangAttrClasses \
+	ClangAttrDocTable \
+	ClangAttrHasAttributeImpl \
+	ClangAttrImpl \
+	ClangAttrIsTypeDependent \
+	ClangAttrList \
+	ClangAttrPCHRead \
+	ClangAttrPCHWrite \
+	ClangAttrParsedAttrImpl \
+	ClangAttrParsedAttrKinds \
+	ClangAttrParsedAttrList \
+	ClangAttrParserStringSwitches \
+	ClangAttrSpellingListIndex \
+	ClangAttrSubMatchRulesParserStringSwitches \
+	ClangAttrSubjectMatchRuleList \
+	ClangAttrTemplateInstantiate \
+	ClangAttrTextDump \
+	ClangAttrTraverse \
+	ClangAttrVisitor \
+	ClangBuiltinTemplates \
+	ClangBuiltins \
+	ClangBuiltinsAArch64 \
+	ClangBuiltinsAMDGPU \
+	ClangBuiltinsBPF \
+	ClangBuiltinsDirectX \
+	ClangBuiltinsHexagon \
+	ClangBuiltinsNVPTX \
+	ClangBuiltinsRISCV \
+	ClangBuiltinsSPIRVCL \
+	ClangBuiltinsSPIRVCommon \
+	ClangBuiltinsSPIRVVK \
+	ClangBuiltinsSystemZ \
+	ClangBuiltinsX86 \
+	ClangBuiltinsX86_64 \
+	ClangBuiltinsZOS \
+	ClangCommentCommandInfo \
+	ClangCommentCommandList \
+	ClangCommentHTMLNamedCharacterReferences \
+	ClangCommentHTMLTags \
+	ClangCommentHTMLTagsProperties \
+	ClangCommentNodes \
+	ClangDeclNodes \
+	ClangDiagnosticAST \
+	ClangDiagnosticASTCompatIDs \
+	ClangDiagnosticASTEnums \
+	ClangDiagnosticASTInterface \
+	ClangDiagnosticAllCompatIDs \
+	ClangDiagnosticAnalysis \
+	ClangDiagnosticAnalysisCompatIDs \
+	ClangDiagnosticAnalysisEnums \
+	ClangDiagnosticAnalysisInterface \
+	ClangDiagnosticComment \
+	ClangDiagnosticCommentCompatIDs \
+	ClangDiagnosticCommentEnums \
+	ClangDiagnosticCommentInterface \
+	ClangDiagnosticCommon \
+	ClangDiagnosticCommonCompatIDs \
+	ClangDiagnosticCommonEnums \
+	ClangDiagnosticCommonInterface \
+	ClangDiagnosticCrossTU \
+	ClangDiagnosticCrossTUCompatIDs \
+	ClangDiagnosticCrossTUEnums \
+	ClangDiagnosticCrossTUInterface \
+	ClangDiagnosticDriver \
+	ClangDiagnosticDriverCompatIDs \
+	ClangDiagnosticDriverEnums \
+	ClangDiagnosticDriverInterface \
+	ClangDiagnosticFrontend \
+	ClangDiagnosticFrontendCompatIDs \
+	ClangDiagnosticFrontendEnums \
+	ClangDiagnosticFrontendInterface \
+	ClangDiagnosticGroups \
+	ClangDiagnosticIndexName \
+	ClangDiagnosticInstallAPI \
+	ClangDiagnosticInstallAPICompatIDs \
+	ClangDiagnosticInstallAPIEnums \
+	ClangDiagnosticInstallAPIInterface \
+	ClangDiagnosticLex \
+	ClangDiagnosticLexCompatIDs \
+	ClangDiagnosticLexEnums \
+	ClangDiagnosticLexInterface \
+	ClangDiagnosticParse \
+	ClangDiagnosticParseCompatIDs \
+	ClangDiagnosticParseEnums \
+	ClangDiagnosticParseInterface \
+	ClangDiagnosticRefactoring \
+	ClangDiagnosticRefactoringCompatIDs \
+	ClangDiagnosticRefactoringEnums \
+	ClangDiagnosticRefactoringInterface \
+	ClangDiagnosticSema \
+	ClangDiagnosticSemaCompatIDs \
+	ClangDiagnosticSemaEnums \
+	ClangDiagnosticSemaInterface \
+	ClangDiagnosticSerialization \
+	ClangDiagnosticSerializationCompatIDs \
+	ClangDiagnosticSerializationEnums \
+	ClangDiagnosticSerializationInterface \
+	ClangDiagnosticStableIDs \
+	ClangDiagnosticTrap \
+	ClangDiagnosticTrapCompatIDs \
+	ClangDiagnosticTrapEnums \
+	ClangDiagnosticTrapInterface \
+	ClangDriverOptions \
+	ClangOpenCLBuiltinsImpl \
+	ClangRISCVAndesVectorBuiltinCG \
+	ClangRISCVAndesVectorBuiltinSema \
+	ClangRISCVAndesVectorBuiltins \
+	ClangRISCVSiFiveVectorBuiltinCG \
+	ClangRISCVSiFiveVectorBuiltinSema \
+	ClangRISCVSiFiveVectorBuiltins \
+	ClangRISCVVectorBuiltinCG \
+	ClangRISCVVectorBuiltinSema \
+	ClangRISCVVectorBuiltins \
+	ClangRegularKeywordAttrInfo \
+	ClangSACheckers \
+	ClangStmtNodes \
+	ClangSyntaxNodeClasses \
+	ClangSyntaxNodeList \
+	ClangTypeNodes \
+	Opcodes \
+	StmtDataCollectors \
+	acc_gen \
+	analysis_gen \
+	intrinsics_gen \
+	omp_gen \
+	target_parser_gen
+SRCS.clangSema= \
+	AnalysisBasedWarnings.cpp \
+	CheckExprLifetime.cpp \
+	CodeCompleteConsumer.cpp \
+	DeclSpec.cpp \
+	DelayedDiagnostic.cpp \
+	HeuristicResolver.cpp \
+	HLSLBuiltinTypeDeclBuilder.cpp \
+	HLSLExternalSemaSource.cpp \
+	IdentifierResolver.cpp \
+	JumpDiagnostics.cpp \
+	MultiplexExternalSemaSource.cpp \
+	ParsedAttr.cpp \
+	Scope.cpp \
+	ScopeInfo.cpp \
+	Sema.cpp \
+	SemaAMDGPU.cpp \
+	SemaARM.cpp \
+	SemaAVR.cpp \
+	SemaAccess.cpp \
+	SemaAttr.cpp \
+	SemaAPINotes.cpp \
+	SemaAvailability.cpp \
+	SemaBPF.cpp \
+	SemaBase.cpp \
+	SemaBoundsSafety.cpp \
+	SemaCXXScopeSpec.cpp \
+	SemaCast.cpp \
+	SemaChecking.cpp \
+	SemaCodeComplete.cpp \
+	SemaConcept.cpp \
+	SemaConsumer.cpp \
+	SemaCoroutine.cpp \
+	SemaCUDA.cpp \
+	SemaDirectX.cpp \
+	SemaDecl.cpp \
+	SemaDeclAttr.cpp \
+	SemaDeclCXX.cpp \
+	SemaDeclObjC.cpp \
+	SemaExceptionSpec.cpp \
+	SemaExpand.cpp \
+	SemaExpr.cpp \
+	SemaExprCXX.cpp \
+	SemaExprMember.cpp \
+	SemaExprObjC.cpp \
+	SemaFixItUtils.cpp \
+	SemaFunctionEffects.cpp \
+	SemaHLSL.cpp \
+	SemaHexagon.cpp \
+	SemaInit.cpp \
+	SemaLambda.cpp \
+	SemaLookup.cpp \
+	SemaLoongArch.cpp \
+	SemaM68k.cpp \
+	SemaMIPS.cpp \
+	SemaMSP430.cpp \
+	SemaModule.cpp \
+	SemaNVPTX.cpp \
+	SemaObjC.cpp \
+	SemaObjCProperty.cpp \
+	SemaOpenACC.cpp \
+	SemaOpenACCAtomic.cpp \
+	SemaOpenACCClause.cpp \
+	SemaOpenACCClauseAppertainment.cpp \
+	SemaOpenCL.cpp \
+	SemaOpenMP.cpp \
+	SemaOverload.cpp \
+	SemaPPC.cpp \
+	SemaPseudoObject.cpp \
+	SemaRISCV.cpp \
+	SemaStmt.cpp \
+	SemaStmtAsm.cpp \
+	SemaStmtAttr.cpp \
+	SemaSPIRV.cpp \
+	SemaSYCL.cpp \
+	SemaSwift.cpp \
+	SemaSystemZ.cpp \
+	SemaTemplate.cpp \
+	SemaTemplateDeduction.cpp \
+	SemaTemplateDeductionGuide.cpp \
+	SemaTemplateInstantiate.cpp \
+	SemaTemplateInstantiateDecl.cpp \
+	SemaTemplateVariadic.cpp \
+	SemaType.cpp \
+	SemaTypeTraits.cpp \
+	SemaWasm.cpp \
+	SemaX86.cpp \
+	TypeLocBuilder.cpp
+
+# clangParse: add_clang_library,
+# clang/lib/Parse/CMakeLists.txt line 10.
+COMPONENTS.compiler+=	clangParse
+KIND.clangParse=	library
+DIR.clangParse=	clang/lib/Parse
+INCLUDES.clangParse= \
+	${GENDIR}/tools/clang/lib/Parse \
+	${LLVM_SRC}/clang/lib/Parse \
+	${LLVM_SRC}/clang/include \
+	${GENDIR}/tools/clang/include \
+	${GENDIR}/include \
+	${LLVM_SRC}/llvm/include
+DEFS.clangParse=	-DCLANG_EXPORTS
+NEEDS.clangParse= \
+	AttributeSpellingList \
+	CXX11AttributeInfo \
+	ClangARMCdeBuiltinAliases \
+	ClangARMCdeBuiltinCG \
+	ClangARMCdeBuiltinSema \
+	ClangARMCdeBuiltinsDef \
+	ClangARMFP16 \
+	ClangARMImmChecks \
+	ClangARMMveBuiltinAliases \
+	ClangARMMveBuiltinCG \
+	ClangARMMveBuiltinSema \
+	ClangARMMveBuiltinsDef \
+	ClangARMNeon \
+	ClangARMSmeBuiltinCG \
+	ClangARMSmeBuiltins \
+	ClangARMSmeBuiltinsJSON \
+	ClangARMSmeBuiltinsZAState \
+	ClangARMSmeSemaRangeChecks \
+	ClangARMSmeStreamingAttrs \
+	ClangARMSveBuiltinCG \
+	ClangARMSveBuiltins \
+	ClangARMSveBuiltinsJSON \
+	ClangARMSveSemaRangeChecks \
+	ClangARMSveStreamingAttrs \
+	ClangARMSveTypeFlags \
+	ClangAbstractBasicReader \
+	ClangAbstractBasicWriter \
+	ClangAbstractTypeReader \
+	ClangAbstractTypeWriter \
+	ClangAttrClasses \
+	ClangAttrDocTable \
+	ClangAttrHasAttributeImpl \
+	ClangAttrImpl \
+	ClangAttrIsTypeDependent \
+	ClangAttrList \
+	ClangAttrPCHRead \
+	ClangAttrPCHWrite \
+	ClangAttrParsedAttrImpl \
+	ClangAttrParsedAttrKinds \
+	ClangAttrParsedAttrList \
+	ClangAttrParserStringSwitches \
+	ClangAttrSpellingListIndex \
+	ClangAttrSubMatchRulesParserStringSwitches \
+	ClangAttrSubjectMatchRuleList \
+	ClangAttrTemplateInstantiate \
+	ClangAttrTextDump \
+	ClangAttrTraverse \
+	ClangAttrVisitor \
+	ClangBuiltinTemplates \
+	ClangBuiltins \
+	ClangBuiltinsAArch64 \
+	ClangBuiltinsAMDGPU \
+	ClangBuiltinsBPF \
+	ClangBuiltinsDirectX \
+	ClangBuiltinsHexagon \
+	ClangBuiltinsNVPTX \
+	ClangBuiltinsRISCV \
+	ClangBuiltinsSPIRVCL \
+	ClangBuiltinsSPIRVCommon \
+	ClangBuiltinsSPIRVVK \
+	ClangBuiltinsSystemZ \
+	ClangBuiltinsX86 \
+	ClangBuiltinsX86_64 \
+	ClangBuiltinsZOS \
+	ClangCommentCommandInfo \
+	ClangCommentCommandList \
+	ClangCommentHTMLNamedCharacterReferences \
+	ClangCommentHTMLTags \
+	ClangCommentHTMLTagsProperties \
+	ClangCommentNodes \
+	ClangDeclNodes \
+	ClangDiagnosticAST \
+	ClangDiagnosticASTCompatIDs \
+	ClangDiagnosticASTEnums \
+	ClangDiagnosticASTInterface \
+	ClangDiagnosticAllCompatIDs \
+	ClangDiagnosticAnalysis \
+	ClangDiagnosticAnalysisCompatIDs \
+	ClangDiagnosticAnalysisEnums \
+	ClangDiagnosticAnalysisInterface \
+	ClangDiagnosticComment \
+	ClangDiagnosticCommentCompatIDs \
+	ClangDiagnosticCommentEnums \
+	ClangDiagnosticCommentInterface \
+	ClangDiagnosticCommon \
+	ClangDiagnosticCommonCompatIDs \
+	ClangDiagnosticCommonEnums \
+	ClangDiagnosticCommonInterface \
+	ClangDiagnosticCrossTU \
+	ClangDiagnosticCrossTUCompatIDs \
+	ClangDiagnosticCrossTUEnums \
+	ClangDiagnosticCrossTUInterface \
+	ClangDiagnosticDriver \
+	ClangDiagnosticDriverCompatIDs \
+	ClangDiagnosticDriverEnums \
+	ClangDiagnosticDriverInterface \
+	ClangDiagnosticFrontend \
+	ClangDiagnosticFrontendCompatIDs \
+	ClangDiagnosticFrontendEnums \
+	ClangDiagnosticFrontendInterface \
+	ClangDiagnosticGroups \
+	ClangDiagnosticIndexName \
+	ClangDiagnosticInstallAPI \
+	ClangDiagnosticInstallAPICompatIDs \
+	ClangDiagnosticInstallAPIEnums \
+	ClangDiagnosticInstallAPIInterface \
+	ClangDiagnosticLex \
+	ClangDiagnosticLexCompatIDs \
+	ClangDiagnosticLexEnums \
+	ClangDiagnosticLexInterface \
+	ClangDiagnosticParse \
+	ClangDiagnosticParseCompatIDs \
+	ClangDiagnosticParseEnums \
+	ClangDiagnosticParseInterface \
+	ClangDiagnosticRefactoring \
+	ClangDiagnosticRefactoringCompatIDs \
+	ClangDiagnosticRefactoringEnums \
+	ClangDiagnosticRefactoringInterface \
+	ClangDiagnosticSema \
+	ClangDiagnosticSemaCompatIDs \
+	ClangDiagnosticSemaEnums \
+	ClangDiagnosticSemaInterface \
+	ClangDiagnosticSerialization \
+	ClangDiagnosticSerializationCompatIDs \
+	ClangDiagnosticSerializationEnums \
+	ClangDiagnosticSerializationInterface \
+	ClangDiagnosticStableIDs \
+	ClangDiagnosticTrap \
+	ClangDiagnosticTrapCompatIDs \
+	ClangDiagnosticTrapEnums \
+	ClangDiagnosticTrapInterface \
+	ClangDriverOptions \
+	ClangOpenCLBuiltinsImpl \
+	ClangRISCVAndesVectorBuiltinCG \
+	ClangRISCVAndesVectorBuiltinSema \
+	ClangRISCVAndesVectorBuiltins \
+	ClangRISCVSiFiveVectorBuiltinCG \
+	ClangRISCVSiFiveVectorBuiltinSema \
+	ClangRISCVSiFiveVectorBuiltins \
+	ClangRISCVVectorBuiltinCG \
+	ClangRISCVVectorBuiltinSema \
+	ClangRISCVVectorBuiltins \
+	ClangRegularKeywordAttrInfo \
+	ClangSACheckers \
+	ClangStmtNodes \
+	ClangSyntaxNodeClasses \
+	ClangSyntaxNodeList \
+	ClangTypeNodes \
+	Opcodes \
+	StmtDataCollectors \
+	acc_gen \
+	analysis_gen \
+	intrinsics_gen \
+	omp_gen \
+	target_parser_gen
+SRCS.clangParse= \
+	ParseAST.cpp \
+	ParseCXXInlineMethods.cpp \
+	ParseDecl.cpp \
+	ParseDeclCXX.cpp \
+	ParseExpr.cpp \
+	ParseExprCXX.cpp \
+	ParseHLSL.cpp \
+	ParseHLSLRootSignature.cpp \
+	ParseInit.cpp \
+	ParseObjc.cpp \
+	ParseOpenMP.cpp \
+	ParsePragma.cpp \
+	ParseStmt.cpp \
+	ParseStmtAsm.cpp \
+	ParseTemplate.cpp \
+	ParseTentative.cpp \
+	Parser.cpp \
+	ParseOpenACC.cpp \
+	ParseReflect.cpp
+
+# clangSerialization: add_clang_library,
+# clang/lib/Serialization/CMakeLists.txt line 10.
+COMPONENTS.compiler+=	clangSerialization
+KIND.clangSerialization=	library
+DIR.clangSerialization=	clang/lib/Serialization
+INCLUDES.clangSerialization= \
+	${GENDIR}/tools/clang/lib/Serialization \
+	${LLVM_SRC}/clang/lib/Serialization \
+	${LLVM_SRC}/clang/include \
+	${GENDIR}/tools/clang/include \
+	${GENDIR}/include \
+	${LLVM_SRC}/llvm/include
+DEFS.clangSerialization=	-DCLANG_EXPORTS
+NEEDS.clangSerialization= \
+	AttributeSpellingList \
+	CXX11AttributeInfo \
+	ClangARMCdeBuiltinAliases \
+	ClangARMCdeBuiltinCG \
+	ClangARMCdeBuiltinSema \
+	ClangARMCdeBuiltinsDef \
+	ClangARMFP16 \
+	ClangARMImmChecks \
+	ClangARMMveBuiltinAliases \
+	ClangARMMveBuiltinCG \
+	ClangARMMveBuiltinSema \
+	ClangARMMveBuiltinsDef \
+	ClangARMNeon \
+	ClangARMSmeBuiltinCG \
+	ClangARMSmeBuiltins \
+	ClangARMSmeBuiltinsJSON \
+	ClangARMSmeBuiltinsZAState \
+	ClangARMSmeSemaRangeChecks \
+	ClangARMSmeStreamingAttrs \
+	ClangARMSveBuiltinCG \
+	ClangARMSveBuiltins \
+	ClangARMSveBuiltinsJSON \
+	ClangARMSveSemaRangeChecks \
+	ClangARMSveStreamingAttrs \
+	ClangARMSveTypeFlags \
+	ClangAbstractBasicReader \
+	ClangAbstractBasicWriter \
+	ClangAbstractTypeReader \
+	ClangAbstractTypeWriter \
+	ClangAttrClasses \
+	ClangAttrDocTable \
+	ClangAttrHasAttributeImpl \
+	ClangAttrImpl \
+	ClangAttrIsTypeDependent \
+	ClangAttrList \
+	ClangAttrPCHRead \
+	ClangAttrPCHWrite \
+	ClangAttrParsedAttrImpl \
+	ClangAttrParsedAttrKinds \
+	ClangAttrParsedAttrList \
+	ClangAttrParserStringSwitches \
+	ClangAttrSpellingListIndex \
+	ClangAttrSubMatchRulesParserStringSwitches \
+	ClangAttrSubjectMatchRuleList \
+	ClangAttrTemplateInstantiate \
+	ClangAttrTextDump \
+	ClangAttrTraverse \
+	ClangAttrVisitor \
+	ClangBuiltinTemplates \
+	ClangBuiltins \
+	ClangBuiltinsAArch64 \
+	ClangBuiltinsAMDGPU \
+	ClangBuiltinsBPF \
+	ClangBuiltinsDirectX \
+	ClangBuiltinsHexagon \
+	ClangBuiltinsNVPTX \
+	ClangBuiltinsRISCV \
+	ClangBuiltinsSPIRVCL \
+	ClangBuiltinsSPIRVCommon \
+	ClangBuiltinsSPIRVVK \
+	ClangBuiltinsSystemZ \
+	ClangBuiltinsX86 \
+	ClangBuiltinsX86_64 \
+	ClangBuiltinsZOS \
+	ClangCommentCommandInfo \
+	ClangCommentCommandList \
+	ClangCommentHTMLNamedCharacterReferences \
+	ClangCommentHTMLTags \
+	ClangCommentHTMLTagsProperties \
+	ClangCommentNodes \
+	ClangDeclNodes \
+	ClangDiagnosticAST \
+	ClangDiagnosticASTCompatIDs \
+	ClangDiagnosticASTEnums \
+	ClangDiagnosticASTInterface \
+	ClangDiagnosticAllCompatIDs \
+	ClangDiagnosticAnalysis \
+	ClangDiagnosticAnalysisCompatIDs \
+	ClangDiagnosticAnalysisEnums \
+	ClangDiagnosticAnalysisInterface \
+	ClangDiagnosticComment \
+	ClangDiagnosticCommentCompatIDs \
+	ClangDiagnosticCommentEnums \
+	ClangDiagnosticCommentInterface \
+	ClangDiagnosticCommon \
+	ClangDiagnosticCommonCompatIDs \
+	ClangDiagnosticCommonEnums \
+	ClangDiagnosticCommonInterface \
+	ClangDiagnosticCrossTU \
+	ClangDiagnosticCrossTUCompatIDs \
+	ClangDiagnosticCrossTUEnums \
+	ClangDiagnosticCrossTUInterface \
+	ClangDiagnosticDriver \
+	ClangDiagnosticDriverCompatIDs \
+	ClangDiagnosticDriverEnums \
+	ClangDiagnosticDriverInterface \
+	ClangDiagnosticFrontend \
+	ClangDiagnosticFrontendCompatIDs \
+	ClangDiagnosticFrontendEnums \
+	ClangDiagnosticFrontendInterface \
+	ClangDiagnosticGroups \
+	ClangDiagnosticIndexName \
+	ClangDiagnosticInstallAPI \
+	ClangDiagnosticInstallAPICompatIDs \
+	ClangDiagnosticInstallAPIEnums \
+	ClangDiagnosticInstallAPIInterface \
+	ClangDiagnosticLex \
+	ClangDiagnosticLexCompatIDs \
+	ClangDiagnosticLexEnums \
+	ClangDiagnosticLexInterface \
+	ClangDiagnosticParse \
+	ClangDiagnosticParseCompatIDs \
+	ClangDiagnosticParseEnums \
+	ClangDiagnosticParseInterface \
+	ClangDiagnosticRefactoring \
+	ClangDiagnosticRefactoringCompatIDs \
+	ClangDiagnosticRefactoringEnums \
+	ClangDiagnosticRefactoringInterface \
+	ClangDiagnosticSema \
+	ClangDiagnosticSemaCompatIDs \
+	ClangDiagnosticSemaEnums \
+	ClangDiagnosticSemaInterface \
+	ClangDiagnosticSerialization \
+	ClangDiagnosticSerializationCompatIDs \
+	ClangDiagnosticSerializationEnums \
+	ClangDiagnosticSerializationInterface \
+	ClangDiagnosticStableIDs \
+	ClangDiagnosticTrap \
+	ClangDiagnosticTrapCompatIDs \
+	ClangDiagnosticTrapEnums \
+	ClangDiagnosticTrapInterface \
+	ClangDriverOptions \
+	ClangOpenCLBuiltinsImpl \
+	ClangRISCVAndesVectorBuiltinCG \
+	ClangRISCVAndesVectorBuiltinSema \
+	ClangRISCVAndesVectorBuiltins \
+	ClangRISCVSiFiveVectorBuiltinCG \
+	ClangRISCVSiFiveVectorBuiltinSema \
+	ClangRISCVSiFiveVectorBuiltins \
+	ClangRISCVVectorBuiltinCG \
+	ClangRISCVVectorBuiltinSema \
+	ClangRISCVVectorBuiltins \
+	ClangRegularKeywordAttrInfo \
+	ClangSACheckers \
+	ClangStmtNodes \
+	ClangSyntaxNodeClasses \
+	ClangSyntaxNodeList \
+	ClangTypeNodes \
+	Opcodes \
+	StmtDataCollectors \
+	acc_gen \
+	analysis_gen \
+	intrinsics_gen \
+	omp_gen \
+	target_parser_gen
+SRCS.clangSerialization= \
+	ASTCommon.cpp \
+	ASTReader.cpp \
+	ASTReaderDecl.cpp \
+	ASTReaderStmt.cpp \
+	ASTWriter.cpp \
+	ASTWriterDecl.cpp \
+	ASTWriterStmt.cpp \
+	GeneratePCH.cpp \
+	GlobalModuleIndex.cpp \
+	InMemoryModuleCache.cpp \
+	ModuleCache.cpp \
+	ModuleFile.cpp \
+	ModuleFileExtension.cpp \
+	ModuleManager.cpp \
+	PCHContainerOperations.cpp \
+	ObjectFilePCHContainerReader.cpp \
+	TemplateArgumentHasher.cpp
+
+# clangFrontend: add_clang_library,
+# clang/lib/Frontend/CMakeLists.txt line 13.
+COMPONENTS.compiler+=	clangFrontend
+KIND.clangFrontend=	library
+DIR.clangFrontend=	clang/lib/Frontend
+INCLUDES.clangFrontend= \
+	${GENDIR}/tools/clang/lib/Frontend \
+	${LLVM_SRC}/clang/lib/Frontend \
+	${LLVM_SRC}/clang/include \
+	${GENDIR}/tools/clang/include \
+	${GENDIR}/include \
+	${LLVM_SRC}/llvm/include
+DEFS.clangFrontend=	-DCLANG_EXPORTS
+NEEDS.clangFrontend= \
+	AttributeSpellingList \
+	CXX11AttributeInfo \
+	ClangARMCdeBuiltinAliases \
+	ClangARMCdeBuiltinCG \
+	ClangARMCdeBuiltinSema \
+	ClangARMCdeBuiltinsDef \
+	ClangARMFP16 \
+	ClangARMImmChecks \
+	ClangARMMveBuiltinAliases \
+	ClangARMMveBuiltinCG \
+	ClangARMMveBuiltinSema \
+	ClangARMMveBuiltinsDef \
+	ClangARMNeon \
+	ClangARMSmeBuiltinCG \
+	ClangARMSmeBuiltins \
+	ClangARMSmeBuiltinsJSON \
+	ClangARMSmeBuiltinsZAState \
+	ClangARMSmeSemaRangeChecks \
+	ClangARMSmeStreamingAttrs \
+	ClangARMSveBuiltinCG \
+	ClangARMSveBuiltins \
+	ClangARMSveBuiltinsJSON \
+	ClangARMSveSemaRangeChecks \
+	ClangARMSveStreamingAttrs \
+	ClangARMSveTypeFlags \
+	ClangAbstractBasicReader \
+	ClangAbstractBasicWriter \
+	ClangAbstractTypeReader \
+	ClangAbstractTypeWriter \
+	ClangAttrClasses \
+	ClangAttrDocTable \
+	ClangAttrHasAttributeImpl \
+	ClangAttrImpl \
+	ClangAttrIsTypeDependent \
+	ClangAttrList \
+	ClangAttrPCHRead \
+	ClangAttrPCHWrite \
+	ClangAttrParsedAttrImpl \
+	ClangAttrParsedAttrKinds \
+	ClangAttrParsedAttrList \
+	ClangAttrParserStringSwitches \
+	ClangAttrSpellingListIndex \
+	ClangAttrSubMatchRulesParserStringSwitches \
+	ClangAttrSubjectMatchRuleList \
+	ClangAttrTemplateInstantiate \
+	ClangAttrTextDump \
+	ClangAttrTraverse \
+	ClangAttrVisitor \
+	ClangBuiltinTemplates \
+	ClangBuiltins \
+	ClangBuiltinsAArch64 \
+	ClangBuiltinsAMDGPU \
+	ClangBuiltinsBPF \
+	ClangBuiltinsDirectX \
+	ClangBuiltinsHexagon \
+	ClangBuiltinsNVPTX \
+	ClangBuiltinsRISCV \
+	ClangBuiltinsSPIRVCL \
+	ClangBuiltinsSPIRVCommon \
+	ClangBuiltinsSPIRVVK \
+	ClangBuiltinsSystemZ \
+	ClangBuiltinsX86 \
+	ClangBuiltinsX86_64 \
+	ClangBuiltinsZOS \
+	ClangCommentCommandInfo \
+	ClangCommentCommandList \
+	ClangCommentHTMLNamedCharacterReferences \
+	ClangCommentHTMLTags \
+	ClangCommentHTMLTagsProperties \
+	ClangCommentNodes \
+	ClangDeclNodes \
+	ClangDiagnosticAST \
+	ClangDiagnosticASTCompatIDs \
+	ClangDiagnosticASTEnums \
+	ClangDiagnosticASTInterface \
+	ClangDiagnosticAllCompatIDs \
+	ClangDiagnosticAnalysis \
+	ClangDiagnosticAnalysisCompatIDs \
+	ClangDiagnosticAnalysisEnums \
+	ClangDiagnosticAnalysisInterface \
+	ClangDiagnosticComment \
+	ClangDiagnosticCommentCompatIDs \
+	ClangDiagnosticCommentEnums \
+	ClangDiagnosticCommentInterface \
+	ClangDiagnosticCommon \
+	ClangDiagnosticCommonCompatIDs \
+	ClangDiagnosticCommonEnums \
+	ClangDiagnosticCommonInterface \
+	ClangDiagnosticCrossTU \
+	ClangDiagnosticCrossTUCompatIDs \
+	ClangDiagnosticCrossTUEnums \
+	ClangDiagnosticCrossTUInterface \
+	ClangDiagnosticDriver \
+	ClangDiagnosticDriverCompatIDs \
+	ClangDiagnosticDriverEnums \
+	ClangDiagnosticDriverInterface \
+	ClangDiagnosticFrontend \
+	ClangDiagnosticFrontendCompatIDs \
+	ClangDiagnosticFrontendEnums \
+	ClangDiagnosticFrontendInterface \
+	ClangDiagnosticGroups \
+	ClangDiagnosticIndexName \
+	ClangDiagnosticInstallAPI \
+	ClangDiagnosticInstallAPICompatIDs \
+	ClangDiagnosticInstallAPIEnums \
+	ClangDiagnosticInstallAPIInterface \
+	ClangDiagnosticLex \
+	ClangDiagnosticLexCompatIDs \
+	ClangDiagnosticLexEnums \
+	ClangDiagnosticLexInterface \
+	ClangDiagnosticParse \
+	ClangDiagnosticParseCompatIDs \
+	ClangDiagnosticParseEnums \
+	ClangDiagnosticParseInterface \
+	ClangDiagnosticRefactoring \
+	ClangDiagnosticRefactoringCompatIDs \
+	ClangDiagnosticRefactoringEnums \
+	ClangDiagnosticRefactoringInterface \
+	ClangDiagnosticSema \
+	ClangDiagnosticSemaCompatIDs \
+	ClangDiagnosticSemaEnums \
+	ClangDiagnosticSemaInterface \
+	ClangDiagnosticSerialization \
+	ClangDiagnosticSerializationCompatIDs \
+	ClangDiagnosticSerializationEnums \
+	ClangDiagnosticSerializationInterface \
+	ClangDiagnosticStableIDs \
+	ClangDiagnosticTrap \
+	ClangDiagnosticTrapCompatIDs \
+	ClangDiagnosticTrapEnums \
+	ClangDiagnosticTrapInterface \
+	ClangDriverOptions \
+	ClangOpenCLBuiltinsImpl \
+	ClangRISCVAndesVectorBuiltinCG \
+	ClangRISCVAndesVectorBuiltinSema \
+	ClangRISCVAndesVectorBuiltins \
+	ClangRISCVSiFiveVectorBuiltinCG \
+	ClangRISCVSiFiveVectorBuiltinSema \
+	ClangRISCVSiFiveVectorBuiltins \
+	ClangRISCVVectorBuiltinCG \
+	ClangRISCVVectorBuiltinSema \
+	ClangRISCVVectorBuiltins \
+	ClangRegularKeywordAttrInfo \
+	ClangSACheckers \
+	ClangStmtNodes \
+	ClangSyntaxNodeClasses \
+	ClangSyntaxNodeList \
+	ClangTypeNodes \
+	Opcodes \
+	StmtDataCollectors \
+	acc_gen \
+	analysis_gen \
+	intrinsics_gen \
+	omp_gen \
+	target_parser_gen
+SRCS.clangFrontend= \
+	ASTConsumers.cpp \
+	ASTMerge.cpp \
+	ASTUnit.cpp \
+	ChainedDiagnosticConsumer.cpp \
+	ChainedIncludesSource.cpp \
+	CompilerInstance.cpp \
+	CompilerInvocation.cpp \
+	DependencyFile.cpp \
+	DependencyGraph.cpp \
+	DiagnosticRenderer.cpp \
+	FrontendAction.cpp \
+	FrontendActions.cpp \
+	FrontendOptions.cpp \
+	HeaderIncludeGen.cpp \
+	InitPreprocessor.cpp \
+	LayoutOverrideSource.cpp \
+	LogDiagnosticPrinter.cpp \
+	ModuleDependencyCollector.cpp \
+	MultiplexConsumer.cpp \
+	PrecompiledPreamble.cpp \
+	PrintPreprocessedOutput.cpp \
+	SARIFDiagnostic.cpp \
+	SARIFDiagnosticPrinter.cpp \
+	SerializedDiagnosticPrinter.cpp \
+	SerializedDiagnosticReader.cpp \
+	StandaloneDiagnostic.cpp \
+	TestModuleFileExtension.cpp \
+	TextDiagnostic.cpp \
+	TextDiagnosticBuffer.cpp \
+	TextDiagnosticPrinter.cpp \
+	VerifyDiagnosticConsumer.cpp \
+	InterfaceStubFunctionsConsumer.cpp
+
+# clangCodeGen: add_clang_library,
+# clang/lib/CodeGen/CMakeLists.txt line 60.
+COMPONENTS.compiler+=	clangCodeGen
+KIND.clangCodeGen=	library
+DIR.clangCodeGen=	clang/lib/CodeGen
+INCLUDES.clangCodeGen= \
+	${GENDIR}/tools/clang/lib/CodeGen \
+	${LLVM_SRC}/clang/lib/CodeGen \
+	${LLVM_SRC}/clang/include \
+	${GENDIR}/tools/clang/include \
+	${GENDIR}/include \
+	${LLVM_SRC}/llvm/include
+DEFS.clangCodeGen=	-DCLANG_EXPORTS
+NEEDS.clangCodeGen= \
+	AttributeSpellingList \
+	CXX11AttributeInfo \
+	ClangARMCdeBuiltinAliases \
+	ClangARMCdeBuiltinCG \
+	ClangARMCdeBuiltinSema \
+	ClangARMCdeBuiltinsDef \
+	ClangARMFP16 \
+	ClangARMImmChecks \
+	ClangARMMveBuiltinAliases \
+	ClangARMMveBuiltinCG \
+	ClangARMMveBuiltinSema \
+	ClangARMMveBuiltinsDef \
+	ClangARMNeon \
+	ClangARMSmeBuiltinCG \
+	ClangARMSmeBuiltins \
+	ClangARMSmeBuiltinsJSON \
+	ClangARMSmeBuiltinsZAState \
+	ClangARMSmeSemaRangeChecks \
+	ClangARMSmeStreamingAttrs \
+	ClangARMSveBuiltinCG \
+	ClangARMSveBuiltins \
+	ClangARMSveBuiltinsJSON \
+	ClangARMSveSemaRangeChecks \
+	ClangARMSveStreamingAttrs \
+	ClangARMSveTypeFlags \
+	ClangAbstractBasicReader \
+	ClangAbstractBasicWriter \
+	ClangAbstractTypeReader \
+	ClangAbstractTypeWriter \
+	ClangAttrClasses \
+	ClangAttrDocTable \
+	ClangAttrHasAttributeImpl \
+	ClangAttrImpl \
+	ClangAttrIsTypeDependent \
+	ClangAttrList \
+	ClangAttrPCHRead \
+	ClangAttrPCHWrite \
+	ClangAttrParsedAttrImpl \
+	ClangAttrParsedAttrKinds \
+	ClangAttrParsedAttrList \
+	ClangAttrParserStringSwitches \
+	ClangAttrSpellingListIndex \
+	ClangAttrSubMatchRulesParserStringSwitches \
+	ClangAttrSubjectMatchRuleList \
+	ClangAttrTemplateInstantiate \
+	ClangAttrTextDump \
+	ClangAttrTraverse \
+	ClangAttrVisitor \
+	ClangBuiltinTemplates \
+	ClangBuiltins \
+	ClangBuiltinsAArch64 \
+	ClangBuiltinsAMDGPU \
+	ClangBuiltinsBPF \
+	ClangBuiltinsDirectX \
+	ClangBuiltinsHexagon \
+	ClangBuiltinsNVPTX \
+	ClangBuiltinsRISCV \
+	ClangBuiltinsSPIRVCL \
+	ClangBuiltinsSPIRVCommon \
+	ClangBuiltinsSPIRVVK \
+	ClangBuiltinsSystemZ \
+	ClangBuiltinsX86 \
+	ClangBuiltinsX86_64 \
+	ClangBuiltinsZOS \
+	ClangCommentCommandInfo \
+	ClangCommentCommandList \
+	ClangCommentHTMLNamedCharacterReferences \
+	ClangCommentHTMLTags \
+	ClangCommentHTMLTagsProperties \
+	ClangCommentNodes \
+	ClangDeclNodes \
+	ClangDiagnosticAST \
+	ClangDiagnosticASTCompatIDs \
+	ClangDiagnosticASTEnums \
+	ClangDiagnosticASTInterface \
+	ClangDiagnosticAllCompatIDs \
+	ClangDiagnosticAnalysis \
+	ClangDiagnosticAnalysisCompatIDs \
+	ClangDiagnosticAnalysisEnums \
+	ClangDiagnosticAnalysisInterface \
+	ClangDiagnosticComment \
+	ClangDiagnosticCommentCompatIDs \
+	ClangDiagnosticCommentEnums \
+	ClangDiagnosticCommentInterface \
+	ClangDiagnosticCommon \
+	ClangDiagnosticCommonCompatIDs \
+	ClangDiagnosticCommonEnums \
+	ClangDiagnosticCommonInterface \
+	ClangDiagnosticCrossTU \
+	ClangDiagnosticCrossTUCompatIDs \
+	ClangDiagnosticCrossTUEnums \
+	ClangDiagnosticCrossTUInterface \
+	ClangDiagnosticDriver \
+	ClangDiagnosticDriverCompatIDs \
+	ClangDiagnosticDriverEnums \
+	ClangDiagnosticDriverInterface \
+	ClangDiagnosticFrontend \
+	ClangDiagnosticFrontendCompatIDs \
+	ClangDiagnosticFrontendEnums \
+	ClangDiagnosticFrontendInterface \
+	ClangDiagnosticGroups \
+	ClangDiagnosticIndexName \
+	ClangDiagnosticInstallAPI \
+	ClangDiagnosticInstallAPICompatIDs \
+	ClangDiagnosticInstallAPIEnums \
+	ClangDiagnosticInstallAPIInterface \
+	ClangDiagnosticLex \
+	ClangDiagnosticLexCompatIDs \
+	ClangDiagnosticLexEnums \
+	ClangDiagnosticLexInterface \
+	ClangDiagnosticParse \
+	ClangDiagnosticParseCompatIDs \
+	ClangDiagnosticParseEnums \
+	ClangDiagnosticParseInterface \
+	ClangDiagnosticRefactoring \
+	ClangDiagnosticRefactoringCompatIDs \
+	ClangDiagnosticRefactoringEnums \
+	ClangDiagnosticRefactoringInterface \
+	ClangDiagnosticSema \
+	ClangDiagnosticSemaCompatIDs \
+	ClangDiagnosticSemaEnums \
+	ClangDiagnosticSemaInterface \
+	ClangDiagnosticSerialization \
+	ClangDiagnosticSerializationCompatIDs \
+	ClangDiagnosticSerializationEnums \
+	ClangDiagnosticSerializationInterface \
+	ClangDiagnosticStableIDs \
+	ClangDiagnosticTrap \
+	ClangDiagnosticTrapCompatIDs \
+	ClangDiagnosticTrapEnums \
+	ClangDiagnosticTrapInterface \
+	ClangDriverOptions \
+	ClangOpenCLBuiltinsImpl \
+	ClangRISCVAndesVectorBuiltinCG \
+	ClangRISCVAndesVectorBuiltinSema \
+	ClangRISCVAndesVectorBuiltins \
+	ClangRISCVSiFiveVectorBuiltinCG \
+	ClangRISCVSiFiveVectorBuiltinSema \
+	ClangRISCVSiFiveVectorBuiltins \
+	ClangRISCVVectorBuiltinCG \
+	ClangRISCVVectorBuiltinSema \
+	ClangRISCVVectorBuiltins \
+	ClangRegularKeywordAttrInfo \
+	ClangSACheckers \
+	ClangStmtNodes \
+	ClangSyntaxNodeClasses \
+	ClangSyntaxNodeList \
+	ClangTypeNodes \
+	Opcodes \
+	StmtDataCollectors \
+	acc_gen \
+	analysis_gen \
+	intrinsics_gen \
+	omp_gen \
+	target_parser_gen \
+	vt_gen
+SRCS.clangCodeGen= \
+	ABIInfo.cpp \
+	ABIInfoImpl.cpp \
+	BackendUtil.cpp \
+	CGAtomic.cpp \
+	CGBlocks.cpp \
+	CGBuiltin.cpp \
+	CGCUDANV.cpp \
+	CGCUDARuntime.cpp \
+	CGCXX.cpp \
+	CGCXXABI.cpp \
+	CGCall.cpp \
+	CGClass.cpp \
+	CGCleanup.cpp \
+	CGCoroutine.cpp \
+	CGDebugInfo.cpp \
+	CGDecl.cpp \
+	CGDeclCXX.cpp \
+	CGException.cpp \
+	CGExpr.cpp \
+	CGExprAgg.cpp \
+	CGExprCXX.cpp \
+	CGExprComplex.cpp \
+	CGExprConstant.cpp \
+	CGExprScalar.cpp \
+	CGGPUBuiltin.cpp \
+	CGHLSLRuntime.cpp \
+	CGHLSLBuiltins.cpp \
+	CGLoopInfo.cpp \
+	CGNonTrivialStruct.cpp \
+	CGObjC.cpp \
+	CGObjCGNU.cpp \
+	CGObjCMac.cpp \
+	CGObjCRuntime.cpp \
+	CGOpenCLRuntime.cpp \
+	CGOpenMPRuntime.cpp \
+	CGOpenMPRuntimeGPU.cpp \
+	CGPointerAuth.cpp \
+	CGRecordLayoutBuilder.cpp \
+	CGStmt.cpp \
+	CGStmtOpenMP.cpp \
+	CGVTT.cpp \
+	CGVTables.cpp \
+	CodeGenABITypes.cpp \
+	CodeGenAction.cpp \
+	CodeGenFunction.cpp \
+	CodeGenModule.cpp \
+	CodeGenPGO.cpp \
+	CodeGenSYCL.cpp \
+	CodeGenTBAA.cpp \
+	CodeGenTypes.cpp \
+	ConstantInitBuilder.cpp \
+	CoverageMappingGen.cpp \
+	ItaniumCXXABI.cpp \
+	HLSLBufferLayoutBuilder.cpp \
+	LinkInModulesPass.cpp \
+	MacroPPCallbacks.cpp \
+	MicrosoftCXXABI.cpp \
+	ModuleBuilder.cpp \
+	ModuleLinker.cpp \
+	ObjectFilePCHContainerWriter.cpp \
+	PatternInit.cpp \
+	QualTypeMapper.cpp \
+	SanitizerMetadata.cpp \
+	SwiftCallingConv.cpp \
+	TargetBuiltins/ARM.cpp \
+	TargetBuiltins/AVR.cpp \
+	TargetBuiltins/AMDGPU.cpp \
+	TargetBuiltins/DirectX.cpp \
+	TargetBuiltins/Hexagon.cpp \
+	TargetBuiltins/NVPTX.cpp \
+	TargetBuiltins/PPC.cpp \
+	TargetBuiltins/RISCV.cpp \
+	TargetBuiltins/SPIR.cpp \
+	TargetBuiltins/SystemZ.cpp \
+	TargetBuiltins/WebAssembly.cpp \
+	TargetBuiltins/X86.cpp \
+	TargetInfo.cpp \
+	Targets/AArch64.cpp \
+	Targets/AMDGPU.cpp \
+	Targets/ARC.cpp \
+	Targets/ARM.cpp \
+	Targets/AVR.cpp \
+	Targets/BPF.cpp \
+	Targets/CSKY.cpp \
+	Targets/DirectX.cpp \
+	Targets/Hexagon.cpp \
+	Targets/Lanai.cpp \
+	Targets/LoongArch.cpp \
+	Targets/M68k.cpp \
+	Targets/MSP430.cpp \
+	Targets/Mips.cpp \
+	Targets/NVPTX.cpp \
+	Targets/PPC.cpp \
+	Targets/RISCV.cpp \
+	Targets/SPIR.cpp \
+	Targets/Sparc.cpp \
+	Targets/SystemZ.cpp \
+	Targets/TCE.cpp \
+	Targets/VE.cpp \
+	Targets/WebAssembly.cpp \
+	Targets/X86.cpp \
+	Targets/XCore.cpp \
+	TrapReasonBuilder.cpp \
+	VarBypassDetector.cpp
+
+# LLVMWindowsDriver: add_llvm_component_library,
+# llvm/lib/WindowsDriver/CMakeLists.txt line 1.
+COMPONENTS.compiler+=	LLVMWindowsDriver
+KIND.LLVMWindowsDriver=	library
+DIR.LLVMWindowsDriver=	llvm/lib/WindowsDriver
+INCLUDES.LLVMWindowsDriver= \
+	${GENDIR}/lib/WindowsDriver \
+	${LLVM_SRC}/llvm/lib/WindowsDriver \
+	${GENDIR}/include \
+	${LLVM_SRC}/llvm/include
+NEEDS.LLVMWindowsDriver=	target_parser_gen
+SRCS.LLVMWindowsDriver=	MSVCPaths.cpp
+
+# clangDependencyScanning: add_clang_library,
+# clang/lib/DependencyScanning/CMakeLists.txt line 8.
+COMPONENTS.compiler+=	clangDependencyScanning
+KIND.clangDependencyScanning=	library
+DIR.clangDependencyScanning=	clang/lib/DependencyScanning
+INCLUDES.clangDependencyScanning= \
+	${GENDIR}/tools/clang/lib/DependencyScanning \
+	${LLVM_SRC}/clang/lib/DependencyScanning \
+	${LLVM_SRC}/clang/include \
+	${GENDIR}/tools/clang/include \
+	${GENDIR}/include \
+	${LLVM_SRC}/llvm/include
+DEFS.clangDependencyScanning=	-DCLANG_EXPORTS
+NEEDS.clangDependencyScanning= \
+	AttributeSpellingList \
+	CXX11AttributeInfo \
+	ClangARMCdeBuiltinAliases \
+	ClangARMCdeBuiltinCG \
+	ClangARMCdeBuiltinSema \
+	ClangARMCdeBuiltinsDef \
+	ClangARMFP16 \
+	ClangARMImmChecks \
+	ClangARMMveBuiltinAliases \
+	ClangARMMveBuiltinCG \
+	ClangARMMveBuiltinSema \
+	ClangARMMveBuiltinsDef \
+	ClangARMNeon \
+	ClangARMSmeBuiltinCG \
+	ClangARMSmeBuiltins \
+	ClangARMSmeBuiltinsJSON \
+	ClangARMSmeBuiltinsZAState \
+	ClangARMSmeSemaRangeChecks \
+	ClangARMSmeStreamingAttrs \
+	ClangARMSveBuiltinCG \
+	ClangARMSveBuiltins \
+	ClangARMSveBuiltinsJSON \
+	ClangARMSveSemaRangeChecks \
+	ClangARMSveStreamingAttrs \
+	ClangARMSveTypeFlags \
+	ClangAbstractBasicReader \
+	ClangAbstractBasicWriter \
+	ClangAbstractTypeReader \
+	ClangAbstractTypeWriter \
+	ClangAttrClasses \
+	ClangAttrDocTable \
+	ClangAttrHasAttributeImpl \
+	ClangAttrImpl \
+	ClangAttrIsTypeDependent \
+	ClangAttrList \
+	ClangAttrPCHRead \
+	ClangAttrPCHWrite \
+	ClangAttrParsedAttrImpl \
+	ClangAttrParsedAttrKinds \
+	ClangAttrParsedAttrList \
+	ClangAttrParserStringSwitches \
+	ClangAttrSpellingListIndex \
+	ClangAttrSubMatchRulesParserStringSwitches \
+	ClangAttrSubjectMatchRuleList \
+	ClangAttrTemplateInstantiate \
+	ClangAttrTextDump \
+	ClangAttrTraverse \
+	ClangAttrVisitor \
+	ClangBuiltinTemplates \
+	ClangBuiltins \
+	ClangBuiltinsAArch64 \
+	ClangBuiltinsAMDGPU \
+	ClangBuiltinsBPF \
+	ClangBuiltinsDirectX \
+	ClangBuiltinsHexagon \
+	ClangBuiltinsNVPTX \
+	ClangBuiltinsRISCV \
+	ClangBuiltinsSPIRVCL \
+	ClangBuiltinsSPIRVCommon \
+	ClangBuiltinsSPIRVVK \
+	ClangBuiltinsSystemZ \
+	ClangBuiltinsX86 \
+	ClangBuiltinsX86_64 \
+	ClangBuiltinsZOS \
+	ClangCommentCommandInfo \
+	ClangCommentCommandList \
+	ClangCommentHTMLNamedCharacterReferences \
+	ClangCommentHTMLTags \
+	ClangCommentHTMLTagsProperties \
+	ClangCommentNodes \
+	ClangDeclNodes \
+	ClangDiagnosticAST \
+	ClangDiagnosticASTCompatIDs \
+	ClangDiagnosticASTEnums \
+	ClangDiagnosticASTInterface \
+	ClangDiagnosticAllCompatIDs \
+	ClangDiagnosticAnalysis \
+	ClangDiagnosticAnalysisCompatIDs \
+	ClangDiagnosticAnalysisEnums \
+	ClangDiagnosticAnalysisInterface \
+	ClangDiagnosticComment \
+	ClangDiagnosticCommentCompatIDs \
+	ClangDiagnosticCommentEnums \
+	ClangDiagnosticCommentInterface \
+	ClangDiagnosticCommon \
+	ClangDiagnosticCommonCompatIDs \
+	ClangDiagnosticCommonEnums \
+	ClangDiagnosticCommonInterface \
+	ClangDiagnosticCrossTU \
+	ClangDiagnosticCrossTUCompatIDs \
+	ClangDiagnosticCrossTUEnums \
+	ClangDiagnosticCrossTUInterface \
+	ClangDiagnosticDriver \
+	ClangDiagnosticDriverCompatIDs \
+	ClangDiagnosticDriverEnums \
+	ClangDiagnosticDriverInterface \
+	ClangDiagnosticFrontend \
+	ClangDiagnosticFrontendCompatIDs \
+	ClangDiagnosticFrontendEnums \
+	ClangDiagnosticFrontendInterface \
+	ClangDiagnosticGroups \
+	ClangDiagnosticIndexName \
+	ClangDiagnosticInstallAPI \
+	ClangDiagnosticInstallAPICompatIDs \
+	ClangDiagnosticInstallAPIEnums \
+	ClangDiagnosticInstallAPIInterface \
+	ClangDiagnosticLex \
+	ClangDiagnosticLexCompatIDs \
+	ClangDiagnosticLexEnums \
+	ClangDiagnosticLexInterface \
+	ClangDiagnosticParse \
+	ClangDiagnosticParseCompatIDs \
+	ClangDiagnosticParseEnums \
+	ClangDiagnosticParseInterface \
+	ClangDiagnosticRefactoring \
+	ClangDiagnosticRefactoringCompatIDs \
+	ClangDiagnosticRefactoringEnums \
+	ClangDiagnosticRefactoringInterface \
+	ClangDiagnosticSema \
+	ClangDiagnosticSemaCompatIDs \
+	ClangDiagnosticSemaEnums \
+	ClangDiagnosticSemaInterface \
+	ClangDiagnosticSerialization \
+	ClangDiagnosticSerializationCompatIDs \
+	ClangDiagnosticSerializationEnums \
+	ClangDiagnosticSerializationInterface \
+	ClangDiagnosticStableIDs \
+	ClangDiagnosticTrap \
+	ClangDiagnosticTrapCompatIDs \
+	ClangDiagnosticTrapEnums \
+	ClangDiagnosticTrapInterface \
+	ClangDriverOptions \
+	ClangOpenCLBuiltinsImpl \
+	ClangRISCVAndesVectorBuiltinCG \
+	ClangRISCVAndesVectorBuiltinSema \
+	ClangRISCVAndesVectorBuiltins \
+	ClangRISCVSiFiveVectorBuiltinCG \
+	ClangRISCVSiFiveVectorBuiltinSema \
+	ClangRISCVSiFiveVectorBuiltins \
+	ClangRISCVVectorBuiltinCG \
+	ClangRISCVVectorBuiltinSema \
+	ClangRISCVVectorBuiltins \
+	ClangRegularKeywordAttrInfo \
+	ClangSACheckers \
+	ClangStmtNodes \
+	ClangSyntaxNodeClasses \
+	ClangSyntaxNodeList \
+	ClangTypeNodes \
+	Opcodes \
+	StmtDataCollectors \
+	acc_gen \
+	analysis_gen \
+	intrinsics_gen \
+	omp_gen \
+	target_parser_gen
+SRCS.clangDependencyScanning= \
+	DependencyGraph.cpp \
+	DependencyScanningFilesystem.cpp \
+	DependencyScanningService.cpp \
+	DependencyScanningWorker.cpp \
+	DependencyScanningUtils.cpp \
+	DependencyScannerImpl.cpp \
+	InProcessModuleCache.cpp \
+	ModuleDepCollector.cpp
+
+# clangUnifiedSymbolResolution: add_clang_library,
+# clang/lib/UnifiedSymbolResolution/CMakeLists.txt line 5.
+COMPONENTS.compiler+=	clangUnifiedSymbolResolution
+KIND.clangUnifiedSymbolResolution=	library
+DIR.clangUnifiedSymbolResolution=	clang/lib/UnifiedSymbolResolution
+INCLUDES.clangUnifiedSymbolResolution= \
+	${GENDIR}/tools/clang/lib/UnifiedSymbolResolution \
+	${LLVM_SRC}/clang/lib/UnifiedSymbolResolution \
+	${LLVM_SRC}/clang/include \
+	${GENDIR}/tools/clang/include \
+	${GENDIR}/include \
+	${LLVM_SRC}/llvm/include
+DEFS.clangUnifiedSymbolResolution=	-DCLANG_EXPORTS
+NEEDS.clangUnifiedSymbolResolution= \
+	AttributeSpellingList \
+	CXX11AttributeInfo \
+	ClangARMCdeBuiltinAliases \
+	ClangARMCdeBuiltinCG \
+	ClangARMCdeBuiltinSema \
+	ClangARMCdeBuiltinsDef \
+	ClangARMFP16 \
+	ClangARMImmChecks \
+	ClangARMMveBuiltinAliases \
+	ClangARMMveBuiltinCG \
+	ClangARMMveBuiltinSema \
+	ClangARMMveBuiltinsDef \
+	ClangARMNeon \
+	ClangARMSmeBuiltinCG \
+	ClangARMSmeBuiltins \
+	ClangARMSmeBuiltinsJSON \
+	ClangARMSmeBuiltinsZAState \
+	ClangARMSmeSemaRangeChecks \
+	ClangARMSmeStreamingAttrs \
+	ClangARMSveBuiltinCG \
+	ClangARMSveBuiltins \
+	ClangARMSveBuiltinsJSON \
+	ClangARMSveSemaRangeChecks \
+	ClangARMSveStreamingAttrs \
+	ClangARMSveTypeFlags \
+	ClangAbstractBasicReader \
+	ClangAbstractBasicWriter \
+	ClangAbstractTypeReader \
+	ClangAbstractTypeWriter \
+	ClangAttrClasses \
+	ClangAttrDocTable \
+	ClangAttrHasAttributeImpl \
+	ClangAttrImpl \
+	ClangAttrIsTypeDependent \
+	ClangAttrList \
+	ClangAttrPCHRead \
+	ClangAttrPCHWrite \
+	ClangAttrParsedAttrImpl \
+	ClangAttrParsedAttrKinds \
+	ClangAttrParsedAttrList \
+	ClangAttrParserStringSwitches \
+	ClangAttrSpellingListIndex \
+	ClangAttrSubMatchRulesParserStringSwitches \
+	ClangAttrSubjectMatchRuleList \
+	ClangAttrTemplateInstantiate \
+	ClangAttrTextDump \
+	ClangAttrTraverse \
+	ClangAttrVisitor \
+	ClangBuiltinTemplates \
+	ClangBuiltins \
+	ClangBuiltinsAArch64 \
+	ClangBuiltinsAMDGPU \
+	ClangBuiltinsBPF \
+	ClangBuiltinsDirectX \
+	ClangBuiltinsHexagon \
+	ClangBuiltinsNVPTX \
+	ClangBuiltinsRISCV \
+	ClangBuiltinsSPIRVCL \
+	ClangBuiltinsSPIRVCommon \
+	ClangBuiltinsSPIRVVK \
+	ClangBuiltinsSystemZ \
+	ClangBuiltinsX86 \
+	ClangBuiltinsX86_64 \
+	ClangBuiltinsZOS \
+	ClangCommentCommandInfo \
+	ClangCommentCommandList \
+	ClangCommentHTMLNamedCharacterReferences \
+	ClangCommentHTMLTags \
+	ClangCommentHTMLTagsProperties \
+	ClangCommentNodes \
+	ClangDeclNodes \
+	ClangDiagnosticAST \
+	ClangDiagnosticASTCompatIDs \
+	ClangDiagnosticASTEnums \
+	ClangDiagnosticASTInterface \
+	ClangDiagnosticAllCompatIDs \
+	ClangDiagnosticAnalysis \
+	ClangDiagnosticAnalysisCompatIDs \
+	ClangDiagnosticAnalysisEnums \
+	ClangDiagnosticAnalysisInterface \
+	ClangDiagnosticComment \
+	ClangDiagnosticCommentCompatIDs \
+	ClangDiagnosticCommentEnums \
+	ClangDiagnosticCommentInterface \
+	ClangDiagnosticCommon \
+	ClangDiagnosticCommonCompatIDs \
+	ClangDiagnosticCommonEnums \
+	ClangDiagnosticCommonInterface \
+	ClangDiagnosticCrossTU \
+	ClangDiagnosticCrossTUCompatIDs \
+	ClangDiagnosticCrossTUEnums \
+	ClangDiagnosticCrossTUInterface \
+	ClangDiagnosticDriver \
+	ClangDiagnosticDriverCompatIDs \
+	ClangDiagnosticDriverEnums \
+	ClangDiagnosticDriverInterface \
+	ClangDiagnosticFrontend \
+	ClangDiagnosticFrontendCompatIDs \
+	ClangDiagnosticFrontendEnums \
+	ClangDiagnosticFrontendInterface \
+	ClangDiagnosticGroups \
+	ClangDiagnosticIndexName \
+	ClangDiagnosticInstallAPI \
+	ClangDiagnosticInstallAPICompatIDs \
+	ClangDiagnosticInstallAPIEnums \
+	ClangDiagnosticInstallAPIInterface \
+	ClangDiagnosticLex \
+	ClangDiagnosticLexCompatIDs \
+	ClangDiagnosticLexEnums \
+	ClangDiagnosticLexInterface \
+	ClangDiagnosticParse \
+	ClangDiagnosticParseCompatIDs \
+	ClangDiagnosticParseEnums \
+	ClangDiagnosticParseInterface \
+	ClangDiagnosticRefactoring \
+	ClangDiagnosticRefactoringCompatIDs \
+	ClangDiagnosticRefactoringEnums \
+	ClangDiagnosticRefactoringInterface \
+	ClangDiagnosticSema \
+	ClangDiagnosticSemaCompatIDs \
+	ClangDiagnosticSemaEnums \
+	ClangDiagnosticSemaInterface \
+	ClangDiagnosticSerialization \
+	ClangDiagnosticSerializationCompatIDs \
+	ClangDiagnosticSerializationEnums \
+	ClangDiagnosticSerializationInterface \
+	ClangDiagnosticStableIDs \
+	ClangDiagnosticTrap \
+	ClangDiagnosticTrapCompatIDs \
+	ClangDiagnosticTrapEnums \
+	ClangDiagnosticTrapInterface \
+	ClangDriverOptions \
+	ClangRISCVAndesVectorBuiltinCG \
+	ClangRISCVAndesVectorBuiltinSema \
+	ClangRISCVAndesVectorBuiltins \
+	ClangRISCVSiFiveVectorBuiltinCG \
+	ClangRISCVSiFiveVectorBuiltinSema \
+	ClangRISCVSiFiveVectorBuiltins \
+	ClangRISCVVectorBuiltinCG \
+	ClangRISCVVectorBuiltinSema \
+	ClangRISCVVectorBuiltins \
+	ClangRegularKeywordAttrInfo \
+	ClangSACheckers \
+	ClangStmtNodes \
+	ClangSyntaxNodeClasses \
+	ClangSyntaxNodeList \
+	ClangTypeNodes \
+	Opcodes \
+	StmtDataCollectors \
+	analysis_gen \
+	intrinsics_gen \
+	omp_gen \
+	target_parser_gen
+SRCS.clangUnifiedSymbolResolution=	USRGeneration.cpp
+
+# clangScalableStaticAnalysisCore: add_clang_library,
+# clang/lib/ScalableStaticAnalysis/Core/CMakeLists.txt line 6.
+COMPONENTS.compiler+=	clangScalableStaticAnalysisCore
+KIND.clangScalableStaticAnalysisCore=	library
+DIR.clangScalableStaticAnalysisCore=	clang/lib/ScalableStaticAnalysis/Core
+INCLUDES.clangScalableStaticAnalysisCore= \
+	${GENDIR}/tools/clang/lib/ScalableStaticAnalysis/Core \
+	${LLVM_SRC}/clang/lib/ScalableStaticAnalysis/Core \
+	${LLVM_SRC}/clang/include \
+	${GENDIR}/tools/clang/include \
+	${GENDIR}/include \
+	${LLVM_SRC}/llvm/include
+DEFS.clangScalableStaticAnalysisCore=	-DCLANG_EXPORTS
+NEEDS.clangScalableStaticAnalysisCore= \
+	AttributeSpellingList \
+	CXX11AttributeInfo \
+	ClangARMCdeBuiltinAliases \
+	ClangARMCdeBuiltinCG \
+	ClangARMCdeBuiltinSema \
+	ClangARMCdeBuiltinsDef \
+	ClangARMFP16 \
+	ClangARMImmChecks \
+	ClangARMMveBuiltinAliases \
+	ClangARMMveBuiltinCG \
+	ClangARMMveBuiltinSema \
+	ClangARMMveBuiltinsDef \
+	ClangARMNeon \
+	ClangARMSmeBuiltinCG \
+	ClangARMSmeBuiltins \
+	ClangARMSmeBuiltinsJSON \
+	ClangARMSmeBuiltinsZAState \
+	ClangARMSmeSemaRangeChecks \
+	ClangARMSmeStreamingAttrs \
+	ClangARMSveBuiltinCG \
+	ClangARMSveBuiltins \
+	ClangARMSveBuiltinsJSON \
+	ClangARMSveSemaRangeChecks \
+	ClangARMSveStreamingAttrs \
+	ClangARMSveTypeFlags \
+	ClangAbstractBasicReader \
+	ClangAbstractBasicWriter \
+	ClangAbstractTypeReader \
+	ClangAbstractTypeWriter \
+	ClangAttrClasses \
+	ClangAttrDocTable \
+	ClangAttrHasAttributeImpl \
+	ClangAttrImpl \
+	ClangAttrIsTypeDependent \
+	ClangAttrList \
+	ClangAttrPCHRead \
+	ClangAttrPCHWrite \
+	ClangAttrParsedAttrImpl \
+	ClangAttrParsedAttrKinds \
+	ClangAttrParsedAttrList \
+	ClangAttrParserStringSwitches \
+	ClangAttrSpellingListIndex \
+	ClangAttrSubMatchRulesParserStringSwitches \
+	ClangAttrSubjectMatchRuleList \
+	ClangAttrTemplateInstantiate \
+	ClangAttrTextDump \
+	ClangAttrTraverse \
+	ClangAttrVisitor \
+	ClangBuiltinTemplates \
+	ClangBuiltins \
+	ClangBuiltinsAArch64 \
+	ClangBuiltinsAMDGPU \
+	ClangBuiltinsBPF \
+	ClangBuiltinsDirectX \
+	ClangBuiltinsHexagon \
+	ClangBuiltinsNVPTX \
+	ClangBuiltinsRISCV \
+	ClangBuiltinsSPIRVCL \
+	ClangBuiltinsSPIRVCommon \
+	ClangBuiltinsSPIRVVK \
+	ClangBuiltinsSystemZ \
+	ClangBuiltinsX86 \
+	ClangBuiltinsX86_64 \
+	ClangBuiltinsZOS \
+	ClangCommentCommandInfo \
+	ClangCommentCommandList \
+	ClangCommentHTMLNamedCharacterReferences \
+	ClangCommentHTMLTags \
+	ClangCommentHTMLTagsProperties \
+	ClangCommentNodes \
+	ClangDeclNodes \
+	ClangDiagnosticAST \
+	ClangDiagnosticASTCompatIDs \
+	ClangDiagnosticASTEnums \
+	ClangDiagnosticASTInterface \
+	ClangDiagnosticAllCompatIDs \
+	ClangDiagnosticAnalysis \
+	ClangDiagnosticAnalysisCompatIDs \
+	ClangDiagnosticAnalysisEnums \
+	ClangDiagnosticAnalysisInterface \
+	ClangDiagnosticComment \
+	ClangDiagnosticCommentCompatIDs \
+	ClangDiagnosticCommentEnums \
+	ClangDiagnosticCommentInterface \
+	ClangDiagnosticCommon \
+	ClangDiagnosticCommonCompatIDs \
+	ClangDiagnosticCommonEnums \
+	ClangDiagnosticCommonInterface \
+	ClangDiagnosticCrossTU \
+	ClangDiagnosticCrossTUCompatIDs \
+	ClangDiagnosticCrossTUEnums \
+	ClangDiagnosticCrossTUInterface \
+	ClangDiagnosticDriver \
+	ClangDiagnosticDriverCompatIDs \
+	ClangDiagnosticDriverEnums \
+	ClangDiagnosticDriverInterface \
+	ClangDiagnosticFrontend \
+	ClangDiagnosticFrontendCompatIDs \
+	ClangDiagnosticFrontendEnums \
+	ClangDiagnosticFrontendInterface \
+	ClangDiagnosticGroups \
+	ClangDiagnosticIndexName \
+	ClangDiagnosticInstallAPI \
+	ClangDiagnosticInstallAPICompatIDs \
+	ClangDiagnosticInstallAPIEnums \
+	ClangDiagnosticInstallAPIInterface \
+	ClangDiagnosticLex \
+	ClangDiagnosticLexCompatIDs \
+	ClangDiagnosticLexEnums \
+	ClangDiagnosticLexInterface \
+	ClangDiagnosticParse \
+	ClangDiagnosticParseCompatIDs \
+	ClangDiagnosticParseEnums \
+	ClangDiagnosticParseInterface \
+	ClangDiagnosticRefactoring \
+	ClangDiagnosticRefactoringCompatIDs \
+	ClangDiagnosticRefactoringEnums \
+	ClangDiagnosticRefactoringInterface \
+	ClangDiagnosticSema \
+	ClangDiagnosticSemaCompatIDs \
+	ClangDiagnosticSemaEnums \
+	ClangDiagnosticSemaInterface \
+	ClangDiagnosticSerialization \
+	ClangDiagnosticSerializationCompatIDs \
+	ClangDiagnosticSerializationEnums \
+	ClangDiagnosticSerializationInterface \
+	ClangDiagnosticStableIDs \
+	ClangDiagnosticTrap \
+	ClangDiagnosticTrapCompatIDs \
+	ClangDiagnosticTrapEnums \
+	ClangDiagnosticTrapInterface \
+	ClangDriverOptions \
+	ClangRISCVAndesVectorBuiltinCG \
+	ClangRISCVAndesVectorBuiltinSema \
+	ClangRISCVAndesVectorBuiltins \
+	ClangRISCVSiFiveVectorBuiltinCG \
+	ClangRISCVSiFiveVectorBuiltinSema \
+	ClangRISCVSiFiveVectorBuiltins \
+	ClangRISCVVectorBuiltinCG \
+	ClangRISCVVectorBuiltinSema \
+	ClangRISCVVectorBuiltins \
+	ClangRegularKeywordAttrInfo \
+	ClangSACheckers \
+	ClangStmtNodes \
+	ClangSyntaxNodeClasses \
+	ClangSyntaxNodeList \
+	ClangTypeNodes \
+	Opcodes \
+	StmtDataCollectors \
+	analysis_gen \
+	intrinsics_gen \
+	omp_gen \
+	target_parser_gen
+SRCS.clangScalableStaticAnalysisCore= \
+	ASTEntityMapping.cpp \
+	EntityLinker/EntityLinker.cpp \
+	Model/BuildNamespace.cpp \
+	Model/EntityId.cpp \
+	Model/EntityIdTable.cpp \
+	Model/EntityLinkage.cpp \
+	Model/EntityName.cpp \
+	Model/SummaryName.cpp \
+	Serialization/JSONFormat/Artifact.cpp \
+	Serialization/JSONFormat/JSONEntitySummaryEncoding.cpp \
+	Serialization/JSONFormat/JSONFormatImpl.cpp \
+	Serialization/JSONFormat/LUSummary.cpp \
+	Serialization/JSONFormat/LUSummaryEncoding.cpp \
+	Serialization/JSONFormat/MultiArchStaticLibrary.cpp \
+	Serialization/JSONFormat/MultiArchSharedLibrary.cpp \
+	Serialization/JSONFormat/StaticLibrary.cpp \
+	Serialization/JSONFormat/TUSummary.cpp \
+	Serialization/JSONFormat/TUSummaryEncoding.cpp \
+	Serialization/JSONFormat/WPASuite.cpp \
+	Serialization/SerializationFormatRegistry.cpp \
+	SummaryData/LUSummaryConsumer.cpp \
+	SummaryData/SummaryDataBuilderRegistry.cpp \
+	Support/ErrorBuilder.cpp \
+	TUSummary/ExtractorRegistry.cpp \
+	TUSummary/TUSummaryBuilder.cpp \
+	TUSummary/TUSummaryExtractor.cpp \
+	WholeProgramAnalysis/AnalysisDriver.cpp \
+	WholeProgramAnalysis/AnalysisName.cpp \
+	WholeProgramAnalysis/AnalysisRegistry.cpp
+
+# clangScalableStaticAnalysisAnalyses: add_clang_library,
+# clang/lib/ScalableStaticAnalysis/Analyses/CMakeLists.txt line 6.
+COMPONENTS.compiler+=	clangScalableStaticAnalysisAnalyses
+KIND.clangScalableStaticAnalysisAnalyses=	library
+DIR.clangScalableStaticAnalysisAnalyses=	clang/lib/ScalableStaticAnalysis/Analyses
+INCLUDES.clangScalableStaticAnalysisAnalyses= \
+	${GENDIR}/tools/clang/lib/ScalableStaticAnalysis/Analyses \
+	${LLVM_SRC}/clang/lib/ScalableStaticAnalysis/Analyses \
+	${LLVM_SRC}/clang/include \
+	${GENDIR}/tools/clang/include \
+	${GENDIR}/include \
+	${LLVM_SRC}/llvm/include
+DEFS.clangScalableStaticAnalysisAnalyses=	-DCLANG_EXPORTS
+NEEDS.clangScalableStaticAnalysisAnalyses= \
+	AttributeSpellingList \
+	CXX11AttributeInfo \
+	ClangARMCdeBuiltinAliases \
+	ClangARMCdeBuiltinCG \
+	ClangARMCdeBuiltinSema \
+	ClangARMCdeBuiltinsDef \
+	ClangARMFP16 \
+	ClangARMImmChecks \
+	ClangARMMveBuiltinAliases \
+	ClangARMMveBuiltinCG \
+	ClangARMMveBuiltinSema \
+	ClangARMMveBuiltinsDef \
+	ClangARMNeon \
+	ClangARMSmeBuiltinCG \
+	ClangARMSmeBuiltins \
+	ClangARMSmeBuiltinsJSON \
+	ClangARMSmeBuiltinsZAState \
+	ClangARMSmeSemaRangeChecks \
+	ClangARMSmeStreamingAttrs \
+	ClangARMSveBuiltinCG \
+	ClangARMSveBuiltins \
+	ClangARMSveBuiltinsJSON \
+	ClangARMSveSemaRangeChecks \
+	ClangARMSveStreamingAttrs \
+	ClangARMSveTypeFlags \
+	ClangAbstractBasicReader \
+	ClangAbstractBasicWriter \
+	ClangAbstractTypeReader \
+	ClangAbstractTypeWriter \
+	ClangAttrClasses \
+	ClangAttrDocTable \
+	ClangAttrHasAttributeImpl \
+	ClangAttrImpl \
+	ClangAttrIsTypeDependent \
+	ClangAttrList \
+	ClangAttrPCHRead \
+	ClangAttrPCHWrite \
+	ClangAttrParsedAttrImpl \
+	ClangAttrParsedAttrKinds \
+	ClangAttrParsedAttrList \
+	ClangAttrParserStringSwitches \
+	ClangAttrSpellingListIndex \
+	ClangAttrSubMatchRulesParserStringSwitches \
+	ClangAttrSubjectMatchRuleList \
+	ClangAttrTemplateInstantiate \
+	ClangAttrTextDump \
+	ClangAttrTraverse \
+	ClangAttrVisitor \
+	ClangBuiltinTemplates \
+	ClangBuiltins \
+	ClangBuiltinsAArch64 \
+	ClangBuiltinsAMDGPU \
+	ClangBuiltinsBPF \
+	ClangBuiltinsDirectX \
+	ClangBuiltinsHexagon \
+	ClangBuiltinsNVPTX \
+	ClangBuiltinsRISCV \
+	ClangBuiltinsSPIRVCL \
+	ClangBuiltinsSPIRVCommon \
+	ClangBuiltinsSPIRVVK \
+	ClangBuiltinsSystemZ \
+	ClangBuiltinsX86 \
+	ClangBuiltinsX86_64 \
+	ClangBuiltinsZOS \
+	ClangCommentCommandInfo \
+	ClangCommentCommandList \
+	ClangCommentHTMLNamedCharacterReferences \
+	ClangCommentHTMLTags \
+	ClangCommentHTMLTagsProperties \
+	ClangCommentNodes \
+	ClangDeclNodes \
+	ClangDiagnosticAST \
+	ClangDiagnosticASTCompatIDs \
+	ClangDiagnosticASTEnums \
+	ClangDiagnosticASTInterface \
+	ClangDiagnosticAllCompatIDs \
+	ClangDiagnosticAnalysis \
+	ClangDiagnosticAnalysisCompatIDs \
+	ClangDiagnosticAnalysisEnums \
+	ClangDiagnosticAnalysisInterface \
+	ClangDiagnosticComment \
+	ClangDiagnosticCommentCompatIDs \
+	ClangDiagnosticCommentEnums \
+	ClangDiagnosticCommentInterface \
+	ClangDiagnosticCommon \
+	ClangDiagnosticCommonCompatIDs \
+	ClangDiagnosticCommonEnums \
+	ClangDiagnosticCommonInterface \
+	ClangDiagnosticCrossTU \
+	ClangDiagnosticCrossTUCompatIDs \
+	ClangDiagnosticCrossTUEnums \
+	ClangDiagnosticCrossTUInterface \
+	ClangDiagnosticDriver \
+	ClangDiagnosticDriverCompatIDs \
+	ClangDiagnosticDriverEnums \
+	ClangDiagnosticDriverInterface \
+	ClangDiagnosticFrontend \
+	ClangDiagnosticFrontendCompatIDs \
+	ClangDiagnosticFrontendEnums \
+	ClangDiagnosticFrontendInterface \
+	ClangDiagnosticGroups \
+	ClangDiagnosticIndexName \
+	ClangDiagnosticInstallAPI \
+	ClangDiagnosticInstallAPICompatIDs \
+	ClangDiagnosticInstallAPIEnums \
+	ClangDiagnosticInstallAPIInterface \
+	ClangDiagnosticLex \
+	ClangDiagnosticLexCompatIDs \
+	ClangDiagnosticLexEnums \
+	ClangDiagnosticLexInterface \
+	ClangDiagnosticParse \
+	ClangDiagnosticParseCompatIDs \
+	ClangDiagnosticParseEnums \
+	ClangDiagnosticParseInterface \
+	ClangDiagnosticRefactoring \
+	ClangDiagnosticRefactoringCompatIDs \
+	ClangDiagnosticRefactoringEnums \
+	ClangDiagnosticRefactoringInterface \
+	ClangDiagnosticSema \
+	ClangDiagnosticSemaCompatIDs \
+	ClangDiagnosticSemaEnums \
+	ClangDiagnosticSemaInterface \
+	ClangDiagnosticSerialization \
+	ClangDiagnosticSerializationCompatIDs \
+	ClangDiagnosticSerializationEnums \
+	ClangDiagnosticSerializationInterface \
+	ClangDiagnosticStableIDs \
+	ClangDiagnosticTrap \
+	ClangDiagnosticTrapCompatIDs \
+	ClangDiagnosticTrapEnums \
+	ClangDiagnosticTrapInterface \
+	ClangDriverOptions \
+	ClangRISCVAndesVectorBuiltinCG \
+	ClangRISCVAndesVectorBuiltinSema \
+	ClangRISCVAndesVectorBuiltins \
+	ClangRISCVSiFiveVectorBuiltinCG \
+	ClangRISCVSiFiveVectorBuiltinSema \
+	ClangRISCVSiFiveVectorBuiltins \
+	ClangRISCVVectorBuiltinCG \
+	ClangRISCVVectorBuiltinSema \
+	ClangRISCVVectorBuiltins \
+	ClangRegularKeywordAttrInfo \
+	ClangSACheckers \
+	ClangStmtNodes \
+	ClangSyntaxNodeClasses \
+	ClangSyntaxNodeList \
+	ClangTypeNodes \
+	Opcodes \
+	StmtDataCollectors \
+	analysis_gen \
+	intrinsics_gen \
+	omp_gen \
+	target_parser_gen
+SRCS.clangScalableStaticAnalysisAnalyses= \
+	CallGraph/CallGraphExtractor.cpp \
+	CallGraph/CallGraphJSONFormat.cpp \
+	EntityPointerLevel/EntityPointerLevel.cpp \
+	EntityPointerLevel/EntityPointerLevelFormat.cpp \
+	PointerFlow/PointerFlow.cpp \
+	PointerFlow/PointerFlowAnalysis.cpp \
+	PointerFlow/PointerFlowExtractor.cpp \
+	PointerFlow/PointerFlowFormat.cpp \
+	SSAFAnalysesCommon.cpp \
+	TypeConstrainedPointers/TypeConstrainedPointers.cpp \
+	UnsafeBufferUsage/UnsafeBufferUsage.cpp \
+	UnsafeBufferUsage/UnsafeBufferUsageAnalysis.cpp \
+	UnsafeBufferUsage/UnsafeBufferUsageExtractor.cpp \
+	UnsafeBufferUsage/UnsafeBufferUsageFormat.cpp
+
+# clangScalableStaticAnalysisFrontend: add_clang_library,
+# clang/lib/ScalableStaticAnalysis/Frontend/CMakeLists.txt line 6.
+COMPONENTS.compiler+=	clangScalableStaticAnalysisFrontend
+KIND.clangScalableStaticAnalysisFrontend=	library
+DIR.clangScalableStaticAnalysisFrontend=	clang/lib/ScalableStaticAnalysis/Frontend
+INCLUDES.clangScalableStaticAnalysisFrontend= \
+	${GENDIR}/tools/clang/lib/ScalableStaticAnalysis/Frontend \
+	${LLVM_SRC}/clang/lib/ScalableStaticAnalysis/Frontend \
+	${LLVM_SRC}/clang/include \
+	${GENDIR}/tools/clang/include \
+	${GENDIR}/include \
+	${LLVM_SRC}/llvm/include
+DEFS.clangScalableStaticAnalysisFrontend=	-DCLANG_EXPORTS
+NEEDS.clangScalableStaticAnalysisFrontend= \
+	AttributeSpellingList \
+	CXX11AttributeInfo \
+	ClangARMCdeBuiltinAliases \
+	ClangARMCdeBuiltinCG \
+	ClangARMCdeBuiltinSema \
+	ClangARMCdeBuiltinsDef \
+	ClangARMFP16 \
+	ClangARMImmChecks \
+	ClangARMMveBuiltinAliases \
+	ClangARMMveBuiltinCG \
+	ClangARMMveBuiltinSema \
+	ClangARMMveBuiltinsDef \
+	ClangARMNeon \
+	ClangARMSmeBuiltinCG \
+	ClangARMSmeBuiltins \
+	ClangARMSmeBuiltinsJSON \
+	ClangARMSmeBuiltinsZAState \
+	ClangARMSmeSemaRangeChecks \
+	ClangARMSmeStreamingAttrs \
+	ClangARMSveBuiltinCG \
+	ClangARMSveBuiltins \
+	ClangARMSveBuiltinsJSON \
+	ClangARMSveSemaRangeChecks \
+	ClangARMSveStreamingAttrs \
+	ClangARMSveTypeFlags \
+	ClangAbstractBasicReader \
+	ClangAbstractBasicWriter \
+	ClangAbstractTypeReader \
+	ClangAbstractTypeWriter \
+	ClangAttrClasses \
+	ClangAttrDocTable \
+	ClangAttrHasAttributeImpl \
+	ClangAttrImpl \
+	ClangAttrIsTypeDependent \
+	ClangAttrList \
+	ClangAttrPCHRead \
+	ClangAttrPCHWrite \
+	ClangAttrParsedAttrImpl \
+	ClangAttrParsedAttrKinds \
+	ClangAttrParsedAttrList \
+	ClangAttrParserStringSwitches \
+	ClangAttrSpellingListIndex \
+	ClangAttrSubMatchRulesParserStringSwitches \
+	ClangAttrSubjectMatchRuleList \
+	ClangAttrTemplateInstantiate \
+	ClangAttrTextDump \
+	ClangAttrTraverse \
+	ClangAttrVisitor \
+	ClangBuiltinTemplates \
+	ClangBuiltins \
+	ClangBuiltinsAArch64 \
+	ClangBuiltinsAMDGPU \
+	ClangBuiltinsBPF \
+	ClangBuiltinsDirectX \
+	ClangBuiltinsHexagon \
+	ClangBuiltinsNVPTX \
+	ClangBuiltinsRISCV \
+	ClangBuiltinsSPIRVCL \
+	ClangBuiltinsSPIRVCommon \
+	ClangBuiltinsSPIRVVK \
+	ClangBuiltinsSystemZ \
+	ClangBuiltinsX86 \
+	ClangBuiltinsX86_64 \
+	ClangBuiltinsZOS \
+	ClangCommentCommandInfo \
+	ClangCommentCommandList \
+	ClangCommentHTMLNamedCharacterReferences \
+	ClangCommentHTMLTags \
+	ClangCommentHTMLTagsProperties \
+	ClangCommentNodes \
+	ClangDeclNodes \
+	ClangDiagnosticAST \
+	ClangDiagnosticASTCompatIDs \
+	ClangDiagnosticASTEnums \
+	ClangDiagnosticASTInterface \
+	ClangDiagnosticAllCompatIDs \
+	ClangDiagnosticAnalysis \
+	ClangDiagnosticAnalysisCompatIDs \
+	ClangDiagnosticAnalysisEnums \
+	ClangDiagnosticAnalysisInterface \
+	ClangDiagnosticComment \
+	ClangDiagnosticCommentCompatIDs \
+	ClangDiagnosticCommentEnums \
+	ClangDiagnosticCommentInterface \
+	ClangDiagnosticCommon \
+	ClangDiagnosticCommonCompatIDs \
+	ClangDiagnosticCommonEnums \
+	ClangDiagnosticCommonInterface \
+	ClangDiagnosticCrossTU \
+	ClangDiagnosticCrossTUCompatIDs \
+	ClangDiagnosticCrossTUEnums \
+	ClangDiagnosticCrossTUInterface \
+	ClangDiagnosticDriver \
+	ClangDiagnosticDriverCompatIDs \
+	ClangDiagnosticDriverEnums \
+	ClangDiagnosticDriverInterface \
+	ClangDiagnosticFrontend \
+	ClangDiagnosticFrontendCompatIDs \
+	ClangDiagnosticFrontendEnums \
+	ClangDiagnosticFrontendInterface \
+	ClangDiagnosticGroups \
+	ClangDiagnosticIndexName \
+	ClangDiagnosticInstallAPI \
+	ClangDiagnosticInstallAPICompatIDs \
+	ClangDiagnosticInstallAPIEnums \
+	ClangDiagnosticInstallAPIInterface \
+	ClangDiagnosticLex \
+	ClangDiagnosticLexCompatIDs \
+	ClangDiagnosticLexEnums \
+	ClangDiagnosticLexInterface \
+	ClangDiagnosticParse \
+	ClangDiagnosticParseCompatIDs \
+	ClangDiagnosticParseEnums \
+	ClangDiagnosticParseInterface \
+	ClangDiagnosticRefactoring \
+	ClangDiagnosticRefactoringCompatIDs \
+	ClangDiagnosticRefactoringEnums \
+	ClangDiagnosticRefactoringInterface \
+	ClangDiagnosticSema \
+	ClangDiagnosticSemaCompatIDs \
+	ClangDiagnosticSemaEnums \
+	ClangDiagnosticSemaInterface \
+	ClangDiagnosticSerialization \
+	ClangDiagnosticSerializationCompatIDs \
+	ClangDiagnosticSerializationEnums \
+	ClangDiagnosticSerializationInterface \
+	ClangDiagnosticStableIDs \
+	ClangDiagnosticTrap \
+	ClangDiagnosticTrapCompatIDs \
+	ClangDiagnosticTrapEnums \
+	ClangDiagnosticTrapInterface \
+	ClangDriverOptions \
+	ClangOpenCLBuiltinsImpl \
+	ClangRISCVAndesVectorBuiltinCG \
+	ClangRISCVAndesVectorBuiltinSema \
+	ClangRISCVAndesVectorBuiltins \
+	ClangRISCVSiFiveVectorBuiltinCG \
+	ClangRISCVSiFiveVectorBuiltinSema \
+	ClangRISCVSiFiveVectorBuiltins \
+	ClangRISCVVectorBuiltinCG \
+	ClangRISCVVectorBuiltinSema \
+	ClangRISCVVectorBuiltins \
+	ClangRegularKeywordAttrInfo \
+	ClangSACheckers \
+	ClangStmtNodes \
+	ClangSyntaxNodeClasses \
+	ClangSyntaxNodeList \
+	ClangTypeNodes \
+	Opcodes \
+	StmtDataCollectors \
+	acc_gen \
+	analysis_gen \
+	intrinsics_gen \
+	omp_gen \
+	target_parser_gen
+SRCS.clangScalableStaticAnalysisFrontend=	TUSummaryExtractorFrontendAction.cpp
+
+# clangRewrite: add_clang_library,
+# clang/lib/Rewrite/CMakeLists.txt line 5.
+COMPONENTS.compiler+=	clangRewrite
+KIND.clangRewrite=	library
+DIR.clangRewrite=	clang/lib/Rewrite
+INCLUDES.clangRewrite= \
+	${GENDIR}/tools/clang/lib/Rewrite \
+	${LLVM_SRC}/clang/lib/Rewrite \
+	${LLVM_SRC}/clang/include \
+	${GENDIR}/tools/clang/include \
+	${GENDIR}/include \
+	${LLVM_SRC}/llvm/include
+DEFS.clangRewrite=	-DCLANG_EXPORTS
+NEEDS.clangRewrite= \
+	AttributeSpellingList \
+	CXX11AttributeInfo \
+	ClangARMCdeBuiltinAliases \
+	ClangARMCdeBuiltinCG \
+	ClangARMCdeBuiltinSema \
+	ClangARMCdeBuiltinsDef \
+	ClangARMFP16 \
+	ClangARMImmChecks \
+	ClangARMMveBuiltinAliases \
+	ClangARMMveBuiltinCG \
+	ClangARMMveBuiltinSema \
+	ClangARMMveBuiltinsDef \
+	ClangARMNeon \
+	ClangARMSmeBuiltinCG \
+	ClangARMSmeBuiltins \
+	ClangARMSmeBuiltinsJSON \
+	ClangARMSmeBuiltinsZAState \
+	ClangARMSmeSemaRangeChecks \
+	ClangARMSmeStreamingAttrs \
+	ClangARMSveBuiltinCG \
+	ClangARMSveBuiltins \
+	ClangARMSveBuiltinsJSON \
+	ClangARMSveSemaRangeChecks \
+	ClangARMSveStreamingAttrs \
+	ClangARMSveTypeFlags \
+	ClangAbstractBasicReader \
+	ClangAbstractBasicWriter \
+	ClangAbstractTypeReader \
+	ClangAbstractTypeWriter \
+	ClangAttrClasses \
+	ClangAttrHasAttributeImpl \
+	ClangAttrImpl \
+	ClangAttrIsTypeDependent \
+	ClangAttrList \
+	ClangAttrPCHRead \
+	ClangAttrPCHWrite \
+	ClangAttrParsedAttrImpl \
+	ClangAttrParsedAttrKinds \
+	ClangAttrParsedAttrList \
+	ClangAttrParserStringSwitches \
+	ClangAttrSpellingListIndex \
+	ClangAttrSubMatchRulesParserStringSwitches \
+	ClangAttrSubjectMatchRuleList \
+	ClangAttrTemplateInstantiate \
+	ClangAttrTextDump \
+	ClangAttrTraverse \
+	ClangAttrVisitor \
+	ClangBuiltinTemplates \
+	ClangBuiltins \
+	ClangBuiltinsAArch64 \
+	ClangBuiltinsAMDGPU \
+	ClangBuiltinsBPF \
+	ClangBuiltinsDirectX \
+	ClangBuiltinsHexagon \
+	ClangBuiltinsNVPTX \
+	ClangBuiltinsRISCV \
+	ClangBuiltinsSPIRVCL \
+	ClangBuiltinsSPIRVCommon \
+	ClangBuiltinsSPIRVVK \
+	ClangBuiltinsSystemZ \
+	ClangBuiltinsX86 \
+	ClangBuiltinsX86_64 \
+	ClangBuiltinsZOS \
+	ClangCommentCommandInfo \
+	ClangCommentCommandList \
+	ClangCommentHTMLNamedCharacterReferences \
+	ClangCommentHTMLTags \
+	ClangCommentHTMLTagsProperties \
+	ClangCommentNodes \
+	ClangDeclNodes \
+	ClangDiagnosticAST \
+	ClangDiagnosticASTCompatIDs \
+	ClangDiagnosticASTEnums \
+	ClangDiagnosticASTInterface \
+	ClangDiagnosticAllCompatIDs \
+	ClangDiagnosticAnalysis \
+	ClangDiagnosticAnalysisCompatIDs \
+	ClangDiagnosticAnalysisEnums \
+	ClangDiagnosticAnalysisInterface \
+	ClangDiagnosticComment \
+	ClangDiagnosticCommentCompatIDs \
+	ClangDiagnosticCommentEnums \
+	ClangDiagnosticCommentInterface \
+	ClangDiagnosticCommon \
+	ClangDiagnosticCommonCompatIDs \
+	ClangDiagnosticCommonEnums \
+	ClangDiagnosticCommonInterface \
+	ClangDiagnosticCrossTU \
+	ClangDiagnosticCrossTUCompatIDs \
+	ClangDiagnosticCrossTUEnums \
+	ClangDiagnosticCrossTUInterface \
+	ClangDiagnosticDriver \
+	ClangDiagnosticDriverCompatIDs \
+	ClangDiagnosticDriverEnums \
+	ClangDiagnosticDriverInterface \
+	ClangDiagnosticFrontend \
+	ClangDiagnosticFrontendCompatIDs \
+	ClangDiagnosticFrontendEnums \
+	ClangDiagnosticFrontendInterface \
+	ClangDiagnosticGroups \
+	ClangDiagnosticIndexName \
+	ClangDiagnosticInstallAPI \
+	ClangDiagnosticInstallAPICompatIDs \
+	ClangDiagnosticInstallAPIEnums \
+	ClangDiagnosticInstallAPIInterface \
+	ClangDiagnosticLex \
+	ClangDiagnosticLexCompatIDs \
+	ClangDiagnosticLexEnums \
+	ClangDiagnosticLexInterface \
+	ClangDiagnosticParse \
+	ClangDiagnosticParseCompatIDs \
+	ClangDiagnosticParseEnums \
+	ClangDiagnosticParseInterface \
+	ClangDiagnosticRefactoring \
+	ClangDiagnosticRefactoringCompatIDs \
+	ClangDiagnosticRefactoringEnums \
+	ClangDiagnosticRefactoringInterface \
+	ClangDiagnosticSema \
+	ClangDiagnosticSemaCompatIDs \
+	ClangDiagnosticSemaEnums \
+	ClangDiagnosticSemaInterface \
+	ClangDiagnosticSerialization \
+	ClangDiagnosticSerializationCompatIDs \
+	ClangDiagnosticSerializationEnums \
+	ClangDiagnosticSerializationInterface \
+	ClangDiagnosticStableIDs \
+	ClangDiagnosticTrap \
+	ClangDiagnosticTrapCompatIDs \
+	ClangDiagnosticTrapEnums \
+	ClangDiagnosticTrapInterface \
+	ClangDriverOptions \
+	ClangRISCVAndesVectorBuiltinCG \
+	ClangRISCVAndesVectorBuiltinSema \
+	ClangRISCVAndesVectorBuiltins \
+	ClangRISCVSiFiveVectorBuiltinCG \
+	ClangRISCVSiFiveVectorBuiltinSema \
+	ClangRISCVSiFiveVectorBuiltins \
+	ClangRISCVVectorBuiltinCG \
+	ClangRISCVVectorBuiltinSema \
+	ClangRISCVVectorBuiltins \
+	ClangRegularKeywordAttrInfo \
+	ClangSACheckers \
+	ClangStmtNodes \
+	ClangSyntaxNodeClasses \
+	ClangSyntaxNodeList \
+	ClangTypeNodes \
+	StmtDataCollectors \
+	analysis_gen \
+	intrinsics_gen \
+	omp_gen \
+	target_parser_gen
+SRCS.clangRewrite= \
+	HTMLRewrite.cpp \
+	Rewriter.cpp \
+	TokenRewriter.cpp
+
+# clangToolingCore: add_clang_library,
+# clang/lib/Tooling/Core/CMakeLists.txt line 3.
+COMPONENTS.compiler+=	clangToolingCore
+KIND.clangToolingCore=	library
+DIR.clangToolingCore=	clang/lib/Tooling/Core
+INCLUDES.clangToolingCore= \
+	${GENDIR}/tools/clang/lib/Tooling/Core \
+	${LLVM_SRC}/clang/lib/Tooling/Core \
+	${LLVM_SRC}/clang/include \
+	${GENDIR}/tools/clang/include \
+	${GENDIR}/include \
+	${LLVM_SRC}/llvm/include
+DEFS.clangToolingCore=	-DCLANG_EXPORTS
+NEEDS.clangToolingCore= \
+	AttributeSpellingList \
+	CXX11AttributeInfo \
+	ClangARMCdeBuiltinAliases \
+	ClangARMCdeBuiltinCG \
+	ClangARMCdeBuiltinSema \
+	ClangARMCdeBuiltinsDef \
+	ClangARMFP16 \
+	ClangARMImmChecks \
+	ClangARMMveBuiltinAliases \
+	ClangARMMveBuiltinCG \
+	ClangARMMveBuiltinSema \
+	ClangARMMveBuiltinsDef \
+	ClangARMNeon \
+	ClangARMSmeBuiltinCG \
+	ClangARMSmeBuiltins \
+	ClangARMSmeBuiltinsJSON \
+	ClangARMSmeBuiltinsZAState \
+	ClangARMSmeSemaRangeChecks \
+	ClangARMSmeStreamingAttrs \
+	ClangARMSveBuiltinCG \
+	ClangARMSveBuiltins \
+	ClangARMSveBuiltinsJSON \
+	ClangARMSveSemaRangeChecks \
+	ClangARMSveStreamingAttrs \
+	ClangARMSveTypeFlags \
+	ClangAbstractBasicReader \
+	ClangAbstractBasicWriter \
+	ClangAbstractTypeReader \
+	ClangAbstractTypeWriter \
+	ClangAttrClasses \
+	ClangAttrHasAttributeImpl \
+	ClangAttrImpl \
+	ClangAttrIsTypeDependent \
+	ClangAttrList \
+	ClangAttrPCHRead \
+	ClangAttrPCHWrite \
+	ClangAttrParsedAttrImpl \
+	ClangAttrParsedAttrKinds \
+	ClangAttrParsedAttrList \
+	ClangAttrParserStringSwitches \
+	ClangAttrSpellingListIndex \
+	ClangAttrSubMatchRulesParserStringSwitches \
+	ClangAttrSubjectMatchRuleList \
+	ClangAttrTemplateInstantiate \
+	ClangAttrTextDump \
+	ClangAttrTraverse \
+	ClangAttrVisitor \
+	ClangBuiltinTemplates \
+	ClangBuiltins \
+	ClangBuiltinsAArch64 \
+	ClangBuiltinsAMDGPU \
+	ClangBuiltinsBPF \
+	ClangBuiltinsDirectX \
+	ClangBuiltinsHexagon \
+	ClangBuiltinsNVPTX \
+	ClangBuiltinsRISCV \
+	ClangBuiltinsSPIRVCL \
+	ClangBuiltinsSPIRVCommon \
+	ClangBuiltinsSPIRVVK \
+	ClangBuiltinsSystemZ \
+	ClangBuiltinsX86 \
+	ClangBuiltinsX86_64 \
+	ClangBuiltinsZOS \
+	ClangCommentCommandInfo \
+	ClangCommentCommandList \
+	ClangCommentHTMLNamedCharacterReferences \
+	ClangCommentHTMLTags \
+	ClangCommentHTMLTagsProperties \
+	ClangCommentNodes \
+	ClangDeclNodes \
+	ClangDiagnosticAST \
+	ClangDiagnosticASTCompatIDs \
+	ClangDiagnosticASTEnums \
+	ClangDiagnosticASTInterface \
+	ClangDiagnosticAllCompatIDs \
+	ClangDiagnosticAnalysis \
+	ClangDiagnosticAnalysisCompatIDs \
+	ClangDiagnosticAnalysisEnums \
+	ClangDiagnosticAnalysisInterface \
+	ClangDiagnosticComment \
+	ClangDiagnosticCommentCompatIDs \
+	ClangDiagnosticCommentEnums \
+	ClangDiagnosticCommentInterface \
+	ClangDiagnosticCommon \
+	ClangDiagnosticCommonCompatIDs \
+	ClangDiagnosticCommonEnums \
+	ClangDiagnosticCommonInterface \
+	ClangDiagnosticCrossTU \
+	ClangDiagnosticCrossTUCompatIDs \
+	ClangDiagnosticCrossTUEnums \
+	ClangDiagnosticCrossTUInterface \
+	ClangDiagnosticDriver \
+	ClangDiagnosticDriverCompatIDs \
+	ClangDiagnosticDriverEnums \
+	ClangDiagnosticDriverInterface \
+	ClangDiagnosticFrontend \
+	ClangDiagnosticFrontendCompatIDs \
+	ClangDiagnosticFrontendEnums \
+	ClangDiagnosticFrontendInterface \
+	ClangDiagnosticGroups \
+	ClangDiagnosticIndexName \
+	ClangDiagnosticInstallAPI \
+	ClangDiagnosticInstallAPICompatIDs \
+	ClangDiagnosticInstallAPIEnums \
+	ClangDiagnosticInstallAPIInterface \
+	ClangDiagnosticLex \
+	ClangDiagnosticLexCompatIDs \
+	ClangDiagnosticLexEnums \
+	ClangDiagnosticLexInterface \
+	ClangDiagnosticParse \
+	ClangDiagnosticParseCompatIDs \
+	ClangDiagnosticParseEnums \
+	ClangDiagnosticParseInterface \
+	ClangDiagnosticRefactoring \
+	ClangDiagnosticRefactoringCompatIDs \
+	ClangDiagnosticRefactoringEnums \
+	ClangDiagnosticRefactoringInterface \
+	ClangDiagnosticSema \
+	ClangDiagnosticSemaCompatIDs \
+	ClangDiagnosticSemaEnums \
+	ClangDiagnosticSemaInterface \
+	ClangDiagnosticSerialization \
+	ClangDiagnosticSerializationCompatIDs \
+	ClangDiagnosticSerializationEnums \
+	ClangDiagnosticSerializationInterface \
+	ClangDiagnosticStableIDs \
+	ClangDiagnosticTrap \
+	ClangDiagnosticTrapCompatIDs \
+	ClangDiagnosticTrapEnums \
+	ClangDiagnosticTrapInterface \
+	ClangDriverOptions \
+	ClangRISCVAndesVectorBuiltinCG \
+	ClangRISCVAndesVectorBuiltinSema \
+	ClangRISCVAndesVectorBuiltins \
+	ClangRISCVSiFiveVectorBuiltinCG \
+	ClangRISCVSiFiveVectorBuiltinSema \
+	ClangRISCVSiFiveVectorBuiltins \
+	ClangRISCVVectorBuiltinCG \
+	ClangRISCVVectorBuiltinSema \
+	ClangRISCVVectorBuiltins \
+	ClangRegularKeywordAttrInfo \
+	ClangSACheckers \
+	ClangStmtNodes \
+	ClangSyntaxNodeClasses \
+	ClangSyntaxNodeList \
+	ClangTypeNodes \
+	StmtDataCollectors \
+	analysis_gen \
+	intrinsics_gen \
+	omp_gen \
+	target_parser_gen
+SRCS.clangToolingCore= \
+	Diagnostic.cpp \
+	Replacement.cpp
+
+# clangScalableStaticAnalysisSourceTransformation: add_clang_library,
+# clang/lib/ScalableStaticAnalysis/SourceTransformation/CMakeLists.txt line 5.
+COMPONENTS.compiler+=	clangScalableStaticAnalysisSourceTransformation
+KIND.clangScalableStaticAnalysisSourceTransformation=	library
+DIR.clangScalableStaticAnalysisSourceTransformation=	clang/lib/ScalableStaticAnalysis/SourceTransformation
+INCLUDES.clangScalableStaticAnalysisSourceTransformation= \
+	${GENDIR}/tools/clang/lib/ScalableStaticAnalysis/SourceTransformation \
+	${LLVM_SRC}/clang/lib/ScalableStaticAnalysis/SourceTransformation \
+	${LLVM_SRC}/clang/include \
+	${GENDIR}/tools/clang/include \
+	${GENDIR}/include \
+	${LLVM_SRC}/llvm/include
+DEFS.clangScalableStaticAnalysisSourceTransformation=	-DCLANG_EXPORTS
+NEEDS.clangScalableStaticAnalysisSourceTransformation= \
+	AttributeSpellingList \
+	CXX11AttributeInfo \
+	ClangARMCdeBuiltinAliases \
+	ClangARMCdeBuiltinCG \
+	ClangARMCdeBuiltinSema \
+	ClangARMCdeBuiltinsDef \
+	ClangARMFP16 \
+	ClangARMImmChecks \
+	ClangARMMveBuiltinAliases \
+	ClangARMMveBuiltinCG \
+	ClangARMMveBuiltinSema \
+	ClangARMMveBuiltinsDef \
+	ClangARMNeon \
+	ClangARMSmeBuiltinCG \
+	ClangARMSmeBuiltins \
+	ClangARMSmeBuiltinsJSON \
+	ClangARMSmeBuiltinsZAState \
+	ClangARMSmeSemaRangeChecks \
+	ClangARMSmeStreamingAttrs \
+	ClangARMSveBuiltinCG \
+	ClangARMSveBuiltins \
+	ClangARMSveBuiltinsJSON \
+	ClangARMSveSemaRangeChecks \
+	ClangARMSveStreamingAttrs \
+	ClangARMSveTypeFlags \
+	ClangAbstractBasicReader \
+	ClangAbstractBasicWriter \
+	ClangAbstractTypeReader \
+	ClangAbstractTypeWriter \
+	ClangAttrClasses \
+	ClangAttrDocTable \
+	ClangAttrHasAttributeImpl \
+	ClangAttrImpl \
+	ClangAttrIsTypeDependent \
+	ClangAttrList \
+	ClangAttrPCHRead \
+	ClangAttrPCHWrite \
+	ClangAttrParsedAttrImpl \
+	ClangAttrParsedAttrKinds \
+	ClangAttrParsedAttrList \
+	ClangAttrParserStringSwitches \
+	ClangAttrSpellingListIndex \
+	ClangAttrSubMatchRulesParserStringSwitches \
+	ClangAttrSubjectMatchRuleList \
+	ClangAttrTemplateInstantiate \
+	ClangAttrTextDump \
+	ClangAttrTraverse \
+	ClangAttrVisitor \
+	ClangBuiltinTemplates \
+	ClangBuiltins \
+	ClangBuiltinsAArch64 \
+	ClangBuiltinsAMDGPU \
+	ClangBuiltinsBPF \
+	ClangBuiltinsDirectX \
+	ClangBuiltinsHexagon \
+	ClangBuiltinsNVPTX \
+	ClangBuiltinsRISCV \
+	ClangBuiltinsSPIRVCL \
+	ClangBuiltinsSPIRVCommon \
+	ClangBuiltinsSPIRVVK \
+	ClangBuiltinsSystemZ \
+	ClangBuiltinsX86 \
+	ClangBuiltinsX86_64 \
+	ClangBuiltinsZOS \
+	ClangCommentCommandInfo \
+	ClangCommentCommandList \
+	ClangCommentHTMLNamedCharacterReferences \
+	ClangCommentHTMLTags \
+	ClangCommentHTMLTagsProperties \
+	ClangCommentNodes \
+	ClangDeclNodes \
+	ClangDiagnosticAST \
+	ClangDiagnosticASTCompatIDs \
+	ClangDiagnosticASTEnums \
+	ClangDiagnosticASTInterface \
+	ClangDiagnosticAllCompatIDs \
+	ClangDiagnosticAnalysis \
+	ClangDiagnosticAnalysisCompatIDs \
+	ClangDiagnosticAnalysisEnums \
+	ClangDiagnosticAnalysisInterface \
+	ClangDiagnosticComment \
+	ClangDiagnosticCommentCompatIDs \
+	ClangDiagnosticCommentEnums \
+	ClangDiagnosticCommentInterface \
+	ClangDiagnosticCommon \
+	ClangDiagnosticCommonCompatIDs \
+	ClangDiagnosticCommonEnums \
+	ClangDiagnosticCommonInterface \
+	ClangDiagnosticCrossTU \
+	ClangDiagnosticCrossTUCompatIDs \
+	ClangDiagnosticCrossTUEnums \
+	ClangDiagnosticCrossTUInterface \
+	ClangDiagnosticDriver \
+	ClangDiagnosticDriverCompatIDs \
+	ClangDiagnosticDriverEnums \
+	ClangDiagnosticDriverInterface \
+	ClangDiagnosticFrontend \
+	ClangDiagnosticFrontendCompatIDs \
+	ClangDiagnosticFrontendEnums \
+	ClangDiagnosticFrontendInterface \
+	ClangDiagnosticGroups \
+	ClangDiagnosticIndexName \
+	ClangDiagnosticInstallAPI \
+	ClangDiagnosticInstallAPICompatIDs \
+	ClangDiagnosticInstallAPIEnums \
+	ClangDiagnosticInstallAPIInterface \
+	ClangDiagnosticLex \
+	ClangDiagnosticLexCompatIDs \
+	ClangDiagnosticLexEnums \
+	ClangDiagnosticLexInterface \
+	ClangDiagnosticParse \
+	ClangDiagnosticParseCompatIDs \
+	ClangDiagnosticParseEnums \
+	ClangDiagnosticParseInterface \
+	ClangDiagnosticRefactoring \
+	ClangDiagnosticRefactoringCompatIDs \
+	ClangDiagnosticRefactoringEnums \
+	ClangDiagnosticRefactoringInterface \
+	ClangDiagnosticSema \
+	ClangDiagnosticSemaCompatIDs \
+	ClangDiagnosticSemaEnums \
+	ClangDiagnosticSemaInterface \
+	ClangDiagnosticSerialization \
+	ClangDiagnosticSerializationCompatIDs \
+	ClangDiagnosticSerializationEnums \
+	ClangDiagnosticSerializationInterface \
+	ClangDiagnosticStableIDs \
+	ClangDiagnosticTrap \
+	ClangDiagnosticTrapCompatIDs \
+	ClangDiagnosticTrapEnums \
+	ClangDiagnosticTrapInterface \
+	ClangDriverOptions \
+	ClangRISCVAndesVectorBuiltinCG \
+	ClangRISCVAndesVectorBuiltinSema \
+	ClangRISCVAndesVectorBuiltins \
+	ClangRISCVSiFiveVectorBuiltinCG \
+	ClangRISCVSiFiveVectorBuiltinSema \
+	ClangRISCVSiFiveVectorBuiltins \
+	ClangRISCVVectorBuiltinCG \
+	ClangRISCVVectorBuiltinSema \
+	ClangRISCVVectorBuiltins \
+	ClangRegularKeywordAttrInfo \
+	ClangSACheckers \
+	ClangStmtNodes \
+	ClangSyntaxNodeClasses \
+	ClangSyntaxNodeList \
+	ClangTypeNodes \
+	Opcodes \
+	StmtDataCollectors \
+	analysis_gen \
+	intrinsics_gen \
+	omp_gen \
+	target_parser_gen
+SRCS.clangScalableStaticAnalysisSourceTransformation= \
+	SARIFTransformationReportFormat.cpp \
+	TransformationRegistry.cpp \
+	YAMLSourceEditFormat.cpp
+
+# clangDriver: add_clang_library,
+# clang/lib/Driver/CMakeLists.txt line 25.
+COMPONENTS.compiler+=	clangDriver
+KIND.clangDriver=	library
+DIR.clangDriver=	clang/lib/Driver
+INCLUDES.clangDriver= \
+	${GENDIR}/tools/clang/lib/Driver \
+	${LLVM_SRC}/clang/lib/Driver \
+	${LLVM_SRC}/clang/include \
+	${GENDIR}/tools/clang/include \
+	${GENDIR}/include \
+	${LLVM_SRC}/llvm/include
+DEFS.clangDriver=	-DCLANG_EXPORTS
+NEEDS.clangDriver= \
+	AttributeSpellingList \
+	CXX11AttributeInfo \
+	ClangARMCdeBuiltinAliases \
+	ClangARMCdeBuiltinCG \
+	ClangARMCdeBuiltinSema \
+	ClangARMCdeBuiltinsDef \
+	ClangARMFP16 \
+	ClangARMImmChecks \
+	ClangARMMveBuiltinAliases \
+	ClangARMMveBuiltinCG \
+	ClangARMMveBuiltinSema \
+	ClangARMMveBuiltinsDef \
+	ClangARMNeon \
+	ClangARMSmeBuiltinCG \
+	ClangARMSmeBuiltins \
+	ClangARMSmeBuiltinsJSON \
+	ClangARMSmeBuiltinsZAState \
+	ClangARMSmeSemaRangeChecks \
+	ClangARMSmeStreamingAttrs \
+	ClangARMSveBuiltinCG \
+	ClangARMSveBuiltins \
+	ClangARMSveBuiltinsJSON \
+	ClangARMSveSemaRangeChecks \
+	ClangARMSveStreamingAttrs \
+	ClangARMSveTypeFlags \
+	ClangAbstractBasicReader \
+	ClangAbstractBasicWriter \
+	ClangAbstractTypeReader \
+	ClangAbstractTypeWriter \
+	ClangAttrClasses \
+	ClangAttrDocTable \
+	ClangAttrHasAttributeImpl \
+	ClangAttrImpl \
+	ClangAttrIsTypeDependent \
+	ClangAttrList \
+	ClangAttrPCHRead \
+	ClangAttrPCHWrite \
+	ClangAttrParsedAttrImpl \
+	ClangAttrParsedAttrKinds \
+	ClangAttrParsedAttrList \
+	ClangAttrParserStringSwitches \
+	ClangAttrSpellingListIndex \
+	ClangAttrSubMatchRulesParserStringSwitches \
+	ClangAttrSubjectMatchRuleList \
+	ClangAttrTemplateInstantiate \
+	ClangAttrTextDump \
+	ClangAttrTraverse \
+	ClangAttrVisitor \
+	ClangBuiltinTemplates \
+	ClangBuiltins \
+	ClangBuiltinsAArch64 \
+	ClangBuiltinsAMDGPU \
+	ClangBuiltinsBPF \
+	ClangBuiltinsDirectX \
+	ClangBuiltinsHexagon \
+	ClangBuiltinsNVPTX \
+	ClangBuiltinsRISCV \
+	ClangBuiltinsSPIRVCL \
+	ClangBuiltinsSPIRVCommon \
+	ClangBuiltinsSPIRVVK \
+	ClangBuiltinsSystemZ \
+	ClangBuiltinsX86 \
+	ClangBuiltinsX86_64 \
+	ClangBuiltinsZOS \
+	ClangCommentCommandInfo \
+	ClangCommentCommandList \
+	ClangCommentHTMLNamedCharacterReferences \
+	ClangCommentHTMLTags \
+	ClangCommentHTMLTagsProperties \
+	ClangCommentNodes \
+	ClangDeclNodes \
+	ClangDiagnosticAST \
+	ClangDiagnosticASTCompatIDs \
+	ClangDiagnosticASTEnums \
+	ClangDiagnosticASTInterface \
+	ClangDiagnosticAllCompatIDs \
+	ClangDiagnosticAnalysis \
+	ClangDiagnosticAnalysisCompatIDs \
+	ClangDiagnosticAnalysisEnums \
+	ClangDiagnosticAnalysisInterface \
+	ClangDiagnosticComment \
+	ClangDiagnosticCommentCompatIDs \
+	ClangDiagnosticCommentEnums \
+	ClangDiagnosticCommentInterface \
+	ClangDiagnosticCommon \
+	ClangDiagnosticCommonCompatIDs \
+	ClangDiagnosticCommonEnums \
+	ClangDiagnosticCommonInterface \
+	ClangDiagnosticCrossTU \
+	ClangDiagnosticCrossTUCompatIDs \
+	ClangDiagnosticCrossTUEnums \
+	ClangDiagnosticCrossTUInterface \
+	ClangDiagnosticDriver \
+	ClangDiagnosticDriverCompatIDs \
+	ClangDiagnosticDriverEnums \
+	ClangDiagnosticDriverInterface \
+	ClangDiagnosticFrontend \
+	ClangDiagnosticFrontendCompatIDs \
+	ClangDiagnosticFrontendEnums \
+	ClangDiagnosticFrontendInterface \
+	ClangDiagnosticGroups \
+	ClangDiagnosticIndexName \
+	ClangDiagnosticInstallAPI \
+	ClangDiagnosticInstallAPICompatIDs \
+	ClangDiagnosticInstallAPIEnums \
+	ClangDiagnosticInstallAPIInterface \
+	ClangDiagnosticLex \
+	ClangDiagnosticLexCompatIDs \
+	ClangDiagnosticLexEnums \
+	ClangDiagnosticLexInterface \
+	ClangDiagnosticParse \
+	ClangDiagnosticParseCompatIDs \
+	ClangDiagnosticParseEnums \
+	ClangDiagnosticParseInterface \
+	ClangDiagnosticRefactoring \
+	ClangDiagnosticRefactoringCompatIDs \
+	ClangDiagnosticRefactoringEnums \
+	ClangDiagnosticRefactoringInterface \
+	ClangDiagnosticSema \
+	ClangDiagnosticSemaCompatIDs \
+	ClangDiagnosticSemaEnums \
+	ClangDiagnosticSemaInterface \
+	ClangDiagnosticSerialization \
+	ClangDiagnosticSerializationCompatIDs \
+	ClangDiagnosticSerializationEnums \
+	ClangDiagnosticSerializationInterface \
+	ClangDiagnosticStableIDs \
+	ClangDiagnosticTrap \
+	ClangDiagnosticTrapCompatIDs \
+	ClangDiagnosticTrapEnums \
+	ClangDiagnosticTrapInterface \
+	ClangDriverOptions \
+	ClangOpenCLBuiltinsImpl \
+	ClangRISCVAndesVectorBuiltinCG \
+	ClangRISCVAndesVectorBuiltinSema \
+	ClangRISCVAndesVectorBuiltins \
+	ClangRISCVSiFiveVectorBuiltinCG \
+	ClangRISCVSiFiveVectorBuiltinSema \
+	ClangRISCVSiFiveVectorBuiltins \
+	ClangRISCVVectorBuiltinCG \
+	ClangRISCVVectorBuiltinSema \
+	ClangRISCVVectorBuiltins \
+	ClangRegularKeywordAttrInfo \
+	ClangSACheckers \
+	ClangStmtNodes \
+	ClangSyntaxNodeClasses \
+	ClangSyntaxNodeList \
+	ClangTypeNodes \
+	Opcodes \
+	StmtDataCollectors \
+	acc_gen \
+	analysis_gen \
+	intrinsics_gen \
+	omp_gen \
+	target_parser_gen
+SRCS.clangDriver= \
+	Action.cpp \
+	Compilation.cpp \
+	CreateASTUnitFromArgs.cpp \
+	CreateInvocationFromArgs.cpp \
+	Distro.cpp \
+	Driver.cpp \
+	Job.cpp \
+	ModulesDriver.cpp \
+	Multilib.cpp \
+	MultilibBuilder.cpp \
+	OffloadBundler.cpp \
+	Phases.cpp \
+	SanitizerArgs.cpp \
+	Tool.cpp \
+	ToolChain.cpp \
+	ToolChains/Arch/AArch64.cpp \
+	ToolChains/Arch/AMDGPU.cpp \
+	ToolChains/Arch/ARM.cpp \
+	ToolChains/Arch/CSKY.cpp \
+	ToolChains/Arch/LoongArch.cpp \
+	ToolChains/Arch/M68k.cpp \
+	ToolChains/Arch/Mips.cpp \
+	ToolChains/Arch/PPC.cpp \
+	ToolChains/Arch/RISCV.cpp \
+	ToolChains/Arch/Sparc.cpp \
+	ToolChains/Arch/SystemZ.cpp \
+	ToolChains/Arch/VE.cpp \
+	ToolChains/Arch/X86.cpp \
+	ToolChains/AIX.cpp \
+	ToolChains/AMDGPU.cpp \
+	ToolChains/AVR.cpp \
+	ToolChains/BareMetal.cpp \
+	ToolChains/Clang.cpp \
+	ToolChains/CommonArgs.cpp \
+	ToolChains/CrossWindows.cpp \
+	ToolChains/CSKYToolChain.cpp \
+	ToolChains/Cuda.cpp \
+	ToolChains/Cygwin.cpp \
+	ToolChains/Darwin.cpp \
+	ToolChains/DragonFly.cpp \
+	ToolChains/Flang.cpp \
+	ToolChains/FreeBSD.cpp \
+	ToolChains/Fuchsia.cpp \
+	ToolChains/Gnu.cpp \
+	ToolChains/Haiku.cpp \
+	ToolChains/HIPUtility.cpp \
+	ToolChains/HIPAMD.cpp \
+	ToolChains/HIPSPV.cpp \
+	ToolChains/Hexagon.cpp \
+	ToolChains/HLSL.cpp \
+	ToolChains/Hurd.cpp \
+	ToolChains/LFILinux.cpp \
+	ToolChains/Linux.cpp \
+	ToolChains/Managarm.cpp \
+	ToolChains/MipsLinux.cpp \
+	ToolChains/MinGW.cpp \
+	ToolChains/MSP430.cpp \
+	ToolChains/MSVC.cpp \
+	ToolChains/NetBSD.cpp \
+	ToolChains/OHOS.cpp \
+	ToolChains/OpenBSD.cpp \
+	ToolChains/PS4CPU.cpp \
+	ToolChains/Serenity.cpp \
+	ToolChains/Solaris.cpp \
+	ToolChains/SPIRV.cpp \
+	ToolChains/SPIRVOpenMP.cpp \
+	ToolChains/SYCL.cpp \
+	ToolChains/TCE.cpp \
+	ToolChains/UEFI.cpp \
+	ToolChains/VEToolchain.cpp \
+	ToolChains/WebAssembly.cpp \
+	ToolChains/XCore.cpp \
+	ToolChains/PPCLinux.cpp \
+	ToolChains/PPCFreeBSD.cpp \
+	ToolChains/InterfaceStubs.cpp \
+	ToolChains/ZOS.cpp \
+	Types.cpp \
+	XRayArgs.cpp
+
+# LLVMTextAPIBinaryReader: add_llvm_component_library,
+# llvm/lib/TextAPI/BinaryReader/CMakeLists.txt line 1.
+COMPONENTS.compiler+=	LLVMTextAPIBinaryReader
+KIND.LLVMTextAPIBinaryReader=	library
+DIR.LLVMTextAPIBinaryReader=	llvm/lib/TextAPI/BinaryReader
+INCLUDES.LLVMTextAPIBinaryReader= \
+	${GENDIR}/lib/TextAPI/BinaryReader \
+	${LLVM_SRC}/llvm/lib/TextAPI/BinaryReader \
+	${GENDIR}/include \
+	${LLVM_SRC}/llvm/include
+NEEDS.LLVMTextAPIBinaryReader= \
+	analysis_gen \
+	intrinsics_gen \
+	target_parser_gen
+SRCS.LLVMTextAPIBinaryReader=	DylibReader.cpp
+
+# clangInstallAPI: add_clang_library,
+# clang/lib/InstallAPI/CMakeLists.txt line 9.
+COMPONENTS.compiler+=	clangInstallAPI
+KIND.clangInstallAPI=	library
+DIR.clangInstallAPI=	clang/lib/InstallAPI
+INCLUDES.clangInstallAPI= \
+	${GENDIR}/tools/clang/lib/InstallAPI \
+	${LLVM_SRC}/clang/lib/InstallAPI \
+	${LLVM_SRC}/clang/include \
+	${GENDIR}/tools/clang/include \
+	${GENDIR}/include \
+	${LLVM_SRC}/llvm/include
+DEFS.clangInstallAPI=	-DCLANG_EXPORTS
+NEEDS.clangInstallAPI= \
+	AttributeSpellingList \
+	CXX11AttributeInfo \
+	ClangARMCdeBuiltinAliases \
+	ClangARMCdeBuiltinCG \
+	ClangARMCdeBuiltinSema \
+	ClangARMCdeBuiltinsDef \
+	ClangARMFP16 \
+	ClangARMImmChecks \
+	ClangARMMveBuiltinAliases \
+	ClangARMMveBuiltinCG \
+	ClangARMMveBuiltinSema \
+	ClangARMMveBuiltinsDef \
+	ClangARMNeon \
+	ClangARMSmeBuiltinCG \
+	ClangARMSmeBuiltins \
+	ClangARMSmeBuiltinsJSON \
+	ClangARMSmeBuiltinsZAState \
+	ClangARMSmeSemaRangeChecks \
+	ClangARMSmeStreamingAttrs \
+	ClangARMSveBuiltinCG \
+	ClangARMSveBuiltins \
+	ClangARMSveBuiltinsJSON \
+	ClangARMSveSemaRangeChecks \
+	ClangARMSveStreamingAttrs \
+	ClangARMSveTypeFlags \
+	ClangAbstractBasicReader \
+	ClangAbstractBasicWriter \
+	ClangAbstractTypeReader \
+	ClangAbstractTypeWriter \
+	ClangAttrClasses \
+	ClangAttrDocTable \
+	ClangAttrHasAttributeImpl \
+	ClangAttrImpl \
+	ClangAttrIsTypeDependent \
+	ClangAttrList \
+	ClangAttrPCHRead \
+	ClangAttrPCHWrite \
+	ClangAttrParsedAttrImpl \
+	ClangAttrParsedAttrKinds \
+	ClangAttrParsedAttrList \
+	ClangAttrParserStringSwitches \
+	ClangAttrSpellingListIndex \
+	ClangAttrSubMatchRulesParserStringSwitches \
+	ClangAttrSubjectMatchRuleList \
+	ClangAttrTemplateInstantiate \
+	ClangAttrTextDump \
+	ClangAttrTraverse \
+	ClangAttrVisitor \
+	ClangBuiltinTemplates \
+	ClangBuiltins \
+	ClangBuiltinsAArch64 \
+	ClangBuiltinsAMDGPU \
+	ClangBuiltinsBPF \
+	ClangBuiltinsDirectX \
+	ClangBuiltinsHexagon \
+	ClangBuiltinsNVPTX \
+	ClangBuiltinsRISCV \
+	ClangBuiltinsSPIRVCL \
+	ClangBuiltinsSPIRVCommon \
+	ClangBuiltinsSPIRVVK \
+	ClangBuiltinsSystemZ \
+	ClangBuiltinsX86 \
+	ClangBuiltinsX86_64 \
+	ClangBuiltinsZOS \
+	ClangCommentCommandInfo \
+	ClangCommentCommandList \
+	ClangCommentHTMLNamedCharacterReferences \
+	ClangCommentHTMLTags \
+	ClangCommentHTMLTagsProperties \
+	ClangCommentNodes \
+	ClangDeclNodes \
+	ClangDiagnosticAST \
+	ClangDiagnosticASTCompatIDs \
+	ClangDiagnosticASTEnums \
+	ClangDiagnosticASTInterface \
+	ClangDiagnosticAllCompatIDs \
+	ClangDiagnosticAnalysis \
+	ClangDiagnosticAnalysisCompatIDs \
+	ClangDiagnosticAnalysisEnums \
+	ClangDiagnosticAnalysisInterface \
+	ClangDiagnosticComment \
+	ClangDiagnosticCommentCompatIDs \
+	ClangDiagnosticCommentEnums \
+	ClangDiagnosticCommentInterface \
+	ClangDiagnosticCommon \
+	ClangDiagnosticCommonCompatIDs \
+	ClangDiagnosticCommonEnums \
+	ClangDiagnosticCommonInterface \
+	ClangDiagnosticCrossTU \
+	ClangDiagnosticCrossTUCompatIDs \
+	ClangDiagnosticCrossTUEnums \
+	ClangDiagnosticCrossTUInterface \
+	ClangDiagnosticDriver \
+	ClangDiagnosticDriverCompatIDs \
+	ClangDiagnosticDriverEnums \
+	ClangDiagnosticDriverInterface \
+	ClangDiagnosticFrontend \
+	ClangDiagnosticFrontendCompatIDs \
+	ClangDiagnosticFrontendEnums \
+	ClangDiagnosticFrontendInterface \
+	ClangDiagnosticGroups \
+	ClangDiagnosticIndexName \
+	ClangDiagnosticInstallAPI \
+	ClangDiagnosticInstallAPICompatIDs \
+	ClangDiagnosticInstallAPIEnums \
+	ClangDiagnosticInstallAPIInterface \
+	ClangDiagnosticLex \
+	ClangDiagnosticLexCompatIDs \
+	ClangDiagnosticLexEnums \
+	ClangDiagnosticLexInterface \
+	ClangDiagnosticParse \
+	ClangDiagnosticParseCompatIDs \
+	ClangDiagnosticParseEnums \
+	ClangDiagnosticParseInterface \
+	ClangDiagnosticRefactoring \
+	ClangDiagnosticRefactoringCompatIDs \
+	ClangDiagnosticRefactoringEnums \
+	ClangDiagnosticRefactoringInterface \
+	ClangDiagnosticSema \
+	ClangDiagnosticSemaCompatIDs \
+	ClangDiagnosticSemaEnums \
+	ClangDiagnosticSemaInterface \
+	ClangDiagnosticSerialization \
+	ClangDiagnosticSerializationCompatIDs \
+	ClangDiagnosticSerializationEnums \
+	ClangDiagnosticSerializationInterface \
+	ClangDiagnosticStableIDs \
+	ClangDiagnosticTrap \
+	ClangDiagnosticTrapCompatIDs \
+	ClangDiagnosticTrapEnums \
+	ClangDiagnosticTrapInterface \
+	ClangDriverOptions \
+	ClangRISCVAndesVectorBuiltinCG \
+	ClangRISCVAndesVectorBuiltinSema \
+	ClangRISCVAndesVectorBuiltins \
+	ClangRISCVSiFiveVectorBuiltinCG \
+	ClangRISCVSiFiveVectorBuiltinSema \
+	ClangRISCVSiFiveVectorBuiltins \
+	ClangRISCVVectorBuiltinCG \
+	ClangRISCVVectorBuiltinSema \
+	ClangRISCVVectorBuiltins \
+	ClangRegularKeywordAttrInfo \
+	ClangSACheckers \
+	ClangStmtNodes \
+	ClangSyntaxNodeClasses \
+	ClangSyntaxNodeList \
+	ClangTypeNodes \
+	Opcodes \
+	StmtDataCollectors \
+	analysis_gen \
+	intrinsics_gen \
+	omp_gen \
+	target_parser_gen
+SRCS.clangInstallAPI= \
+	DiagnosticBuilderWrappers.cpp \
+	DirectoryScanner.cpp \
+	DylibVerifier.cpp \
+	FileList.cpp \
+	Frontend.cpp \
+	HeaderFile.cpp \
+	Library.cpp \
+	Visitor.cpp
+
+# clangExtractAPI: add_clang_library,
+# clang/lib/ExtractAPI/CMakeLists.txt line 6.
+COMPONENTS.compiler+=	clangExtractAPI
+KIND.clangExtractAPI=	library
+DIR.clangExtractAPI=	clang/lib/ExtractAPI
+INCLUDES.clangExtractAPI= \
+	${GENDIR}/tools/clang/lib/ExtractAPI \
+	${LLVM_SRC}/clang/lib/ExtractAPI \
+	${LLVM_SRC}/clang/include \
+	${GENDIR}/tools/clang/include \
+	${GENDIR}/include \
+	${LLVM_SRC}/llvm/include
+DEFS.clangExtractAPI=	-DCLANG_EXPORTS
+NEEDS.clangExtractAPI= \
+	AttributeSpellingList \
+	CXX11AttributeInfo \
+	ClangARMCdeBuiltinAliases \
+	ClangARMCdeBuiltinCG \
+	ClangARMCdeBuiltinSema \
+	ClangARMCdeBuiltinsDef \
+	ClangARMFP16 \
+	ClangARMImmChecks \
+	ClangARMMveBuiltinAliases \
+	ClangARMMveBuiltinCG \
+	ClangARMMveBuiltinSema \
+	ClangARMMveBuiltinsDef \
+	ClangARMNeon \
+	ClangARMSmeBuiltinCG \
+	ClangARMSmeBuiltins \
+	ClangARMSmeBuiltinsJSON \
+	ClangARMSmeBuiltinsZAState \
+	ClangARMSmeSemaRangeChecks \
+	ClangARMSmeStreamingAttrs \
+	ClangARMSveBuiltinCG \
+	ClangARMSveBuiltins \
+	ClangARMSveBuiltinsJSON \
+	ClangARMSveSemaRangeChecks \
+	ClangARMSveStreamingAttrs \
+	ClangARMSveTypeFlags \
+	ClangAbstractBasicReader \
+	ClangAbstractBasicWriter \
+	ClangAbstractTypeReader \
+	ClangAbstractTypeWriter \
+	ClangAttrClasses \
+	ClangAttrDocTable \
+	ClangAttrHasAttributeImpl \
+	ClangAttrImpl \
+	ClangAttrIsTypeDependent \
+	ClangAttrList \
+	ClangAttrPCHRead \
+	ClangAttrPCHWrite \
+	ClangAttrParsedAttrImpl \
+	ClangAttrParsedAttrKinds \
+	ClangAttrParsedAttrList \
+	ClangAttrParserStringSwitches \
+	ClangAttrSpellingListIndex \
+	ClangAttrSubMatchRulesParserStringSwitches \
+	ClangAttrSubjectMatchRuleList \
+	ClangAttrTemplateInstantiate \
+	ClangAttrTextDump \
+	ClangAttrTraverse \
+	ClangAttrVisitor \
+	ClangBuiltinTemplates \
+	ClangBuiltins \
+	ClangBuiltinsAArch64 \
+	ClangBuiltinsAMDGPU \
+	ClangBuiltinsBPF \
+	ClangBuiltinsDirectX \
+	ClangBuiltinsHexagon \
+	ClangBuiltinsNVPTX \
+	ClangBuiltinsRISCV \
+	ClangBuiltinsSPIRVCL \
+	ClangBuiltinsSPIRVCommon \
+	ClangBuiltinsSPIRVVK \
+	ClangBuiltinsSystemZ \
+	ClangBuiltinsX86 \
+	ClangBuiltinsX86_64 \
+	ClangBuiltinsZOS \
+	ClangCommentCommandInfo \
+	ClangCommentCommandList \
+	ClangCommentHTMLNamedCharacterReferences \
+	ClangCommentHTMLTags \
+	ClangCommentHTMLTagsProperties \
+	ClangCommentNodes \
+	ClangDeclNodes \
+	ClangDiagnosticAST \
+	ClangDiagnosticASTCompatIDs \
+	ClangDiagnosticASTEnums \
+	ClangDiagnosticASTInterface \
+	ClangDiagnosticAllCompatIDs \
+	ClangDiagnosticAnalysis \
+	ClangDiagnosticAnalysisCompatIDs \
+	ClangDiagnosticAnalysisEnums \
+	ClangDiagnosticAnalysisInterface \
+	ClangDiagnosticComment \
+	ClangDiagnosticCommentCompatIDs \
+	ClangDiagnosticCommentEnums \
+	ClangDiagnosticCommentInterface \
+	ClangDiagnosticCommon \
+	ClangDiagnosticCommonCompatIDs \
+	ClangDiagnosticCommonEnums \
+	ClangDiagnosticCommonInterface \
+	ClangDiagnosticCrossTU \
+	ClangDiagnosticCrossTUCompatIDs \
+	ClangDiagnosticCrossTUEnums \
+	ClangDiagnosticCrossTUInterface \
+	ClangDiagnosticDriver \
+	ClangDiagnosticDriverCompatIDs \
+	ClangDiagnosticDriverEnums \
+	ClangDiagnosticDriverInterface \
+	ClangDiagnosticFrontend \
+	ClangDiagnosticFrontendCompatIDs \
+	ClangDiagnosticFrontendEnums \
+	ClangDiagnosticFrontendInterface \
+	ClangDiagnosticGroups \
+	ClangDiagnosticIndexName \
+	ClangDiagnosticInstallAPI \
+	ClangDiagnosticInstallAPICompatIDs \
+	ClangDiagnosticInstallAPIEnums \
+	ClangDiagnosticInstallAPIInterface \
+	ClangDiagnosticLex \
+	ClangDiagnosticLexCompatIDs \
+	ClangDiagnosticLexEnums \
+	ClangDiagnosticLexInterface \
+	ClangDiagnosticParse \
+	ClangDiagnosticParseCompatIDs \
+	ClangDiagnosticParseEnums \
+	ClangDiagnosticParseInterface \
+	ClangDiagnosticRefactoring \
+	ClangDiagnosticRefactoringCompatIDs \
+	ClangDiagnosticRefactoringEnums \
+	ClangDiagnosticRefactoringInterface \
+	ClangDiagnosticSema \
+	ClangDiagnosticSemaCompatIDs \
+	ClangDiagnosticSemaEnums \
+	ClangDiagnosticSemaInterface \
+	ClangDiagnosticSerialization \
+	ClangDiagnosticSerializationCompatIDs \
+	ClangDiagnosticSerializationEnums \
+	ClangDiagnosticSerializationInterface \
+	ClangDiagnosticStableIDs \
+	ClangDiagnosticTrap \
+	ClangDiagnosticTrapCompatIDs \
+	ClangDiagnosticTrapEnums \
+	ClangDiagnosticTrapInterface \
+	ClangDriverOptions \
+	ClangOpenCLBuiltinsImpl \
+	ClangRISCVAndesVectorBuiltinCG \
+	ClangRISCVAndesVectorBuiltinSema \
+	ClangRISCVAndesVectorBuiltins \
+	ClangRISCVSiFiveVectorBuiltinCG \
+	ClangRISCVSiFiveVectorBuiltinSema \
+	ClangRISCVSiFiveVectorBuiltins \
+	ClangRISCVVectorBuiltinCG \
+	ClangRISCVVectorBuiltinSema \
+	ClangRISCVVectorBuiltins \
+	ClangRegularKeywordAttrInfo \
+	ClangSACheckers \
+	ClangStmtNodes \
+	ClangSyntaxNodeClasses \
+	ClangSyntaxNodeList \
+	ClangTypeNodes \
+	Opcodes \
+	StmtDataCollectors \
+	acc_gen \
+	analysis_gen \
+	intrinsics_gen \
+	omp_gen \
+	target_parser_gen
+SRCS.clangExtractAPI= \
+	API.cpp \
+	APIIgnoresList.cpp \
+	ExtractAPIConsumer.cpp \
+	DeclarationFragments.cpp \
+	Serialization/SymbolGraphSerializer.cpp \
+	TypedefUnderlyingTypeResolver.cpp
+
+# clangRewriteFrontend: add_clang_library,
+# clang/lib/Frontend/Rewrite/CMakeLists.txt line 5.
+COMPONENTS.compiler+=	clangRewriteFrontend
+KIND.clangRewriteFrontend=	library
+DIR.clangRewriteFrontend=	clang/lib/Frontend/Rewrite
+INCLUDES.clangRewriteFrontend= \
+	${GENDIR}/tools/clang/lib/Frontend/Rewrite \
+	${LLVM_SRC}/clang/lib/Frontend/Rewrite \
+	${LLVM_SRC}/clang/include \
+	${GENDIR}/tools/clang/include \
+	${GENDIR}/include \
+	${LLVM_SRC}/llvm/include
+DEFS.clangRewriteFrontend=	-DCLANG_EXPORTS
+NEEDS.clangRewriteFrontend= \
+	AttributeSpellingList \
+	CXX11AttributeInfo \
+	ClangARMCdeBuiltinAliases \
+	ClangARMCdeBuiltinCG \
+	ClangARMCdeBuiltinSema \
+	ClangARMCdeBuiltinsDef \
+	ClangARMFP16 \
+	ClangARMImmChecks \
+	ClangARMMveBuiltinAliases \
+	ClangARMMveBuiltinCG \
+	ClangARMMveBuiltinSema \
+	ClangARMMveBuiltinsDef \
+	ClangARMNeon \
+	ClangARMSmeBuiltinCG \
+	ClangARMSmeBuiltins \
+	ClangARMSmeBuiltinsJSON \
+	ClangARMSmeBuiltinsZAState \
+	ClangARMSmeSemaRangeChecks \
+	ClangARMSmeStreamingAttrs \
+	ClangARMSveBuiltinCG \
+	ClangARMSveBuiltins \
+	ClangARMSveBuiltinsJSON \
+	ClangARMSveSemaRangeChecks \
+	ClangARMSveStreamingAttrs \
+	ClangARMSveTypeFlags \
+	ClangAbstractBasicReader \
+	ClangAbstractBasicWriter \
+	ClangAbstractTypeReader \
+	ClangAbstractTypeWriter \
+	ClangAttrClasses \
+	ClangAttrDocTable \
+	ClangAttrHasAttributeImpl \
+	ClangAttrImpl \
+	ClangAttrIsTypeDependent \
+	ClangAttrList \
+	ClangAttrPCHRead \
+	ClangAttrPCHWrite \
+	ClangAttrParsedAttrImpl \
+	ClangAttrParsedAttrKinds \
+	ClangAttrParsedAttrList \
+	ClangAttrParserStringSwitches \
+	ClangAttrSpellingListIndex \
+	ClangAttrSubMatchRulesParserStringSwitches \
+	ClangAttrSubjectMatchRuleList \
+	ClangAttrTemplateInstantiate \
+	ClangAttrTextDump \
+	ClangAttrTraverse \
+	ClangAttrVisitor \
+	ClangBuiltinTemplates \
+	ClangBuiltins \
+	ClangBuiltinsAArch64 \
+	ClangBuiltinsAMDGPU \
+	ClangBuiltinsBPF \
+	ClangBuiltinsDirectX \
+	ClangBuiltinsHexagon \
+	ClangBuiltinsNVPTX \
+	ClangBuiltinsRISCV \
+	ClangBuiltinsSPIRVCL \
+	ClangBuiltinsSPIRVCommon \
+	ClangBuiltinsSPIRVVK \
+	ClangBuiltinsSystemZ \
+	ClangBuiltinsX86 \
+	ClangBuiltinsX86_64 \
+	ClangBuiltinsZOS \
+	ClangCommentCommandInfo \
+	ClangCommentCommandList \
+	ClangCommentHTMLNamedCharacterReferences \
+	ClangCommentHTMLTags \
+	ClangCommentHTMLTagsProperties \
+	ClangCommentNodes \
+	ClangDeclNodes \
+	ClangDiagnosticAST \
+	ClangDiagnosticASTCompatIDs \
+	ClangDiagnosticASTEnums \
+	ClangDiagnosticASTInterface \
+	ClangDiagnosticAllCompatIDs \
+	ClangDiagnosticAnalysis \
+	ClangDiagnosticAnalysisCompatIDs \
+	ClangDiagnosticAnalysisEnums \
+	ClangDiagnosticAnalysisInterface \
+	ClangDiagnosticComment \
+	ClangDiagnosticCommentCompatIDs \
+	ClangDiagnosticCommentEnums \
+	ClangDiagnosticCommentInterface \
+	ClangDiagnosticCommon \
+	ClangDiagnosticCommonCompatIDs \
+	ClangDiagnosticCommonEnums \
+	ClangDiagnosticCommonInterface \
+	ClangDiagnosticCrossTU \
+	ClangDiagnosticCrossTUCompatIDs \
+	ClangDiagnosticCrossTUEnums \
+	ClangDiagnosticCrossTUInterface \
+	ClangDiagnosticDriver \
+	ClangDiagnosticDriverCompatIDs \
+	ClangDiagnosticDriverEnums \
+	ClangDiagnosticDriverInterface \
+	ClangDiagnosticFrontend \
+	ClangDiagnosticFrontendCompatIDs \
+	ClangDiagnosticFrontendEnums \
+	ClangDiagnosticFrontendInterface \
+	ClangDiagnosticGroups \
+	ClangDiagnosticIndexName \
+	ClangDiagnosticInstallAPI \
+	ClangDiagnosticInstallAPICompatIDs \
+	ClangDiagnosticInstallAPIEnums \
+	ClangDiagnosticInstallAPIInterface \
+	ClangDiagnosticLex \
+	ClangDiagnosticLexCompatIDs \
+	ClangDiagnosticLexEnums \
+	ClangDiagnosticLexInterface \
+	ClangDiagnosticParse \
+	ClangDiagnosticParseCompatIDs \
+	ClangDiagnosticParseEnums \
+	ClangDiagnosticParseInterface \
+	ClangDiagnosticRefactoring \
+	ClangDiagnosticRefactoringCompatIDs \
+	ClangDiagnosticRefactoringEnums \
+	ClangDiagnosticRefactoringInterface \
+	ClangDiagnosticSema \
+	ClangDiagnosticSemaCompatIDs \
+	ClangDiagnosticSemaEnums \
+	ClangDiagnosticSemaInterface \
+	ClangDiagnosticSerialization \
+	ClangDiagnosticSerializationCompatIDs \
+	ClangDiagnosticSerializationEnums \
+	ClangDiagnosticSerializationInterface \
+	ClangDiagnosticStableIDs \
+	ClangDiagnosticTrap \
+	ClangDiagnosticTrapCompatIDs \
+	ClangDiagnosticTrapEnums \
+	ClangDiagnosticTrapInterface \
+	ClangDriverOptions \
+	ClangOpenCLBuiltinsImpl \
+	ClangRISCVAndesVectorBuiltinCG \
+	ClangRISCVAndesVectorBuiltinSema \
+	ClangRISCVAndesVectorBuiltins \
+	ClangRISCVSiFiveVectorBuiltinCG \
+	ClangRISCVSiFiveVectorBuiltinSema \
+	ClangRISCVSiFiveVectorBuiltins \
+	ClangRISCVVectorBuiltinCG \
+	ClangRISCVVectorBuiltinSema \
+	ClangRISCVVectorBuiltins \
+	ClangRegularKeywordAttrInfo \
+	ClangSACheckers \
+	ClangStmtNodes \
+	ClangSyntaxNodeClasses \
+	ClangSyntaxNodeList \
+	ClangTypeNodes \
+	Opcodes \
+	StmtDataCollectors \
+	acc_gen \
+	analysis_gen \
+	intrinsics_gen \
+	omp_gen \
+	target_parser_gen
+SRCS.clangRewriteFrontend= \
+	FixItRewriter.cpp \
+	FrontendActions.cpp \
+	HTMLPrint.cpp \
+	InclusionRewriter.cpp \
+	RewriteMacros.cpp \
+	RewriteModernObjC.cpp \
+	RewriteObjC.cpp \
+	RewriteTest.cpp
+
+# clangCrossTU: add_clang_library,
+# clang/lib/CrossTU/CMakeLists.txt line 6.
+COMPONENTS.compiler+=	clangCrossTU
+KIND.clangCrossTU=	library
+DIR.clangCrossTU=	clang/lib/CrossTU
+INCLUDES.clangCrossTU= \
+	${GENDIR}/tools/clang/lib/CrossTU \
+	${LLVM_SRC}/clang/lib/CrossTU \
+	${LLVM_SRC}/clang/include \
+	${GENDIR}/tools/clang/include \
+	${GENDIR}/include \
+	${LLVM_SRC}/llvm/include
+DEFS.clangCrossTU=	-DCLANG_EXPORTS
+NEEDS.clangCrossTU= \
+	AttributeSpellingList \
+	CXX11AttributeInfo \
+	ClangARMCdeBuiltinAliases \
+	ClangARMCdeBuiltinCG \
+	ClangARMCdeBuiltinSema \
+	ClangARMCdeBuiltinsDef \
+	ClangARMFP16 \
+	ClangARMImmChecks \
+	ClangARMMveBuiltinAliases \
+	ClangARMMveBuiltinCG \
+	ClangARMMveBuiltinSema \
+	ClangARMMveBuiltinsDef \
+	ClangARMNeon \
+	ClangARMSmeBuiltinCG \
+	ClangARMSmeBuiltins \
+	ClangARMSmeBuiltinsJSON \
+	ClangARMSmeBuiltinsZAState \
+	ClangARMSmeSemaRangeChecks \
+	ClangARMSmeStreamingAttrs \
+	ClangARMSveBuiltinCG \
+	ClangARMSveBuiltins \
+	ClangARMSveBuiltinsJSON \
+	ClangARMSveSemaRangeChecks \
+	ClangARMSveStreamingAttrs \
+	ClangARMSveTypeFlags \
+	ClangAbstractBasicReader \
+	ClangAbstractBasicWriter \
+	ClangAbstractTypeReader \
+	ClangAbstractTypeWriter \
+	ClangAttrClasses \
+	ClangAttrDocTable \
+	ClangAttrHasAttributeImpl \
+	ClangAttrImpl \
+	ClangAttrIsTypeDependent \
+	ClangAttrList \
+	ClangAttrPCHRead \
+	ClangAttrPCHWrite \
+	ClangAttrParsedAttrImpl \
+	ClangAttrParsedAttrKinds \
+	ClangAttrParsedAttrList \
+	ClangAttrParserStringSwitches \
+	ClangAttrSpellingListIndex \
+	ClangAttrSubMatchRulesParserStringSwitches \
+	ClangAttrSubjectMatchRuleList \
+	ClangAttrTemplateInstantiate \
+	ClangAttrTextDump \
+	ClangAttrTraverse \
+	ClangAttrVisitor \
+	ClangBuiltinTemplates \
+	ClangBuiltins \
+	ClangBuiltinsAArch64 \
+	ClangBuiltinsAMDGPU \
+	ClangBuiltinsBPF \
+	ClangBuiltinsDirectX \
+	ClangBuiltinsHexagon \
+	ClangBuiltinsNVPTX \
+	ClangBuiltinsRISCV \
+	ClangBuiltinsSPIRVCL \
+	ClangBuiltinsSPIRVCommon \
+	ClangBuiltinsSPIRVVK \
+	ClangBuiltinsSystemZ \
+	ClangBuiltinsX86 \
+	ClangBuiltinsX86_64 \
+	ClangBuiltinsZOS \
+	ClangCommentCommandInfo \
+	ClangCommentCommandList \
+	ClangCommentHTMLNamedCharacterReferences \
+	ClangCommentHTMLTags \
+	ClangCommentHTMLTagsProperties \
+	ClangCommentNodes \
+	ClangDeclNodes \
+	ClangDiagnosticAST \
+	ClangDiagnosticASTCompatIDs \
+	ClangDiagnosticASTEnums \
+	ClangDiagnosticASTInterface \
+	ClangDiagnosticAllCompatIDs \
+	ClangDiagnosticAnalysis \
+	ClangDiagnosticAnalysisCompatIDs \
+	ClangDiagnosticAnalysisEnums \
+	ClangDiagnosticAnalysisInterface \
+	ClangDiagnosticComment \
+	ClangDiagnosticCommentCompatIDs \
+	ClangDiagnosticCommentEnums \
+	ClangDiagnosticCommentInterface \
+	ClangDiagnosticCommon \
+	ClangDiagnosticCommonCompatIDs \
+	ClangDiagnosticCommonEnums \
+	ClangDiagnosticCommonInterface \
+	ClangDiagnosticCrossTU \
+	ClangDiagnosticCrossTUCompatIDs \
+	ClangDiagnosticCrossTUEnums \
+	ClangDiagnosticCrossTUInterface \
+	ClangDiagnosticDriver \
+	ClangDiagnosticDriverCompatIDs \
+	ClangDiagnosticDriverEnums \
+	ClangDiagnosticDriverInterface \
+	ClangDiagnosticFrontend \
+	ClangDiagnosticFrontendCompatIDs \
+	ClangDiagnosticFrontendEnums \
+	ClangDiagnosticFrontendInterface \
+	ClangDiagnosticGroups \
+	ClangDiagnosticIndexName \
+	ClangDiagnosticInstallAPI \
+	ClangDiagnosticInstallAPICompatIDs \
+	ClangDiagnosticInstallAPIEnums \
+	ClangDiagnosticInstallAPIInterface \
+	ClangDiagnosticLex \
+	ClangDiagnosticLexCompatIDs \
+	ClangDiagnosticLexEnums \
+	ClangDiagnosticLexInterface \
+	ClangDiagnosticParse \
+	ClangDiagnosticParseCompatIDs \
+	ClangDiagnosticParseEnums \
+	ClangDiagnosticParseInterface \
+	ClangDiagnosticRefactoring \
+	ClangDiagnosticRefactoringCompatIDs \
+	ClangDiagnosticRefactoringEnums \
+	ClangDiagnosticRefactoringInterface \
+	ClangDiagnosticSema \
+	ClangDiagnosticSemaCompatIDs \
+	ClangDiagnosticSemaEnums \
+	ClangDiagnosticSemaInterface \
+	ClangDiagnosticSerialization \
+	ClangDiagnosticSerializationCompatIDs \
+	ClangDiagnosticSerializationEnums \
+	ClangDiagnosticSerializationInterface \
+	ClangDiagnosticStableIDs \
+	ClangDiagnosticTrap \
+	ClangDiagnosticTrapCompatIDs \
+	ClangDiagnosticTrapEnums \
+	ClangDiagnosticTrapInterface \
+	ClangDriverOptions \
+	ClangOpenCLBuiltinsImpl \
+	ClangRISCVAndesVectorBuiltinCG \
+	ClangRISCVAndesVectorBuiltinSema \
+	ClangRISCVAndesVectorBuiltins \
+	ClangRISCVSiFiveVectorBuiltinCG \
+	ClangRISCVSiFiveVectorBuiltinSema \
+	ClangRISCVSiFiveVectorBuiltins \
+	ClangRISCVVectorBuiltinCG \
+	ClangRISCVVectorBuiltinSema \
+	ClangRISCVVectorBuiltins \
+	ClangRegularKeywordAttrInfo \
+	ClangSACheckers \
+	ClangStmtNodes \
+	ClangSyntaxNodeClasses \
+	ClangSyntaxNodeList \
+	ClangTypeNodes \
+	Opcodes \
+	StmtDataCollectors \
+	acc_gen \
+	analysis_gen \
+	intrinsics_gen \
+	omp_gen \
+	target_parser_gen
+SRCS.clangCrossTU=	CrossTranslationUnit.cpp
+
+# clangStaticAnalyzerCore: add_clang_library,
+# clang/lib/StaticAnalyzer/Core/CMakeLists.txt line 6.
+COMPONENTS.compiler+=	clangStaticAnalyzerCore
+KIND.clangStaticAnalyzerCore=	library
+DIR.clangStaticAnalyzerCore=	clang/lib/StaticAnalyzer/Core
+INCLUDES.clangStaticAnalyzerCore= \
+	${GENDIR}/tools/clang/lib/StaticAnalyzer/Core \
+	${LLVM_SRC}/clang/lib/StaticAnalyzer/Core \
+	${LLVM_SRC}/clang/include \
+	${GENDIR}/tools/clang/include \
+	${GENDIR}/include \
+	${LLVM_SRC}/llvm/include
+DEFS.clangStaticAnalyzerCore=	-DCLANG_EXPORTS
+NEEDS.clangStaticAnalyzerCore= \
+	AttributeSpellingList \
+	CXX11AttributeInfo \
+	ClangARMCdeBuiltinAliases \
+	ClangARMCdeBuiltinCG \
+	ClangARMCdeBuiltinSema \
+	ClangARMCdeBuiltinsDef \
+	ClangARMFP16 \
+	ClangARMImmChecks \
+	ClangARMMveBuiltinAliases \
+	ClangARMMveBuiltinCG \
+	ClangARMMveBuiltinSema \
+	ClangARMMveBuiltinsDef \
+	ClangARMNeon \
+	ClangARMSmeBuiltinCG \
+	ClangARMSmeBuiltins \
+	ClangARMSmeBuiltinsJSON \
+	ClangARMSmeBuiltinsZAState \
+	ClangARMSmeSemaRangeChecks \
+	ClangARMSmeStreamingAttrs \
+	ClangARMSveBuiltinCG \
+	ClangARMSveBuiltins \
+	ClangARMSveBuiltinsJSON \
+	ClangARMSveSemaRangeChecks \
+	ClangARMSveStreamingAttrs \
+	ClangARMSveTypeFlags \
+	ClangAbstractBasicReader \
+	ClangAbstractBasicWriter \
+	ClangAbstractTypeReader \
+	ClangAbstractTypeWriter \
+	ClangAttrClasses \
+	ClangAttrDocTable \
+	ClangAttrHasAttributeImpl \
+	ClangAttrImpl \
+	ClangAttrIsTypeDependent \
+	ClangAttrList \
+	ClangAttrPCHRead \
+	ClangAttrPCHWrite \
+	ClangAttrParsedAttrImpl \
+	ClangAttrParsedAttrKinds \
+	ClangAttrParsedAttrList \
+	ClangAttrParserStringSwitches \
+	ClangAttrSpellingListIndex \
+	ClangAttrSubMatchRulesParserStringSwitches \
+	ClangAttrSubjectMatchRuleList \
+	ClangAttrTemplateInstantiate \
+	ClangAttrTextDump \
+	ClangAttrTraverse \
+	ClangAttrVisitor \
+	ClangBuiltinTemplates \
+	ClangBuiltins \
+	ClangBuiltinsAArch64 \
+	ClangBuiltinsAMDGPU \
+	ClangBuiltinsBPF \
+	ClangBuiltinsDirectX \
+	ClangBuiltinsHexagon \
+	ClangBuiltinsNVPTX \
+	ClangBuiltinsRISCV \
+	ClangBuiltinsSPIRVCL \
+	ClangBuiltinsSPIRVCommon \
+	ClangBuiltinsSPIRVVK \
+	ClangBuiltinsSystemZ \
+	ClangBuiltinsX86 \
+	ClangBuiltinsX86_64 \
+	ClangBuiltinsZOS \
+	ClangCommentCommandInfo \
+	ClangCommentCommandList \
+	ClangCommentHTMLNamedCharacterReferences \
+	ClangCommentHTMLTags \
+	ClangCommentHTMLTagsProperties \
+	ClangCommentNodes \
+	ClangDeclNodes \
+	ClangDiagnosticAST \
+	ClangDiagnosticASTCompatIDs \
+	ClangDiagnosticASTEnums \
+	ClangDiagnosticASTInterface \
+	ClangDiagnosticAllCompatIDs \
+	ClangDiagnosticAnalysis \
+	ClangDiagnosticAnalysisCompatIDs \
+	ClangDiagnosticAnalysisEnums \
+	ClangDiagnosticAnalysisInterface \
+	ClangDiagnosticComment \
+	ClangDiagnosticCommentCompatIDs \
+	ClangDiagnosticCommentEnums \
+	ClangDiagnosticCommentInterface \
+	ClangDiagnosticCommon \
+	ClangDiagnosticCommonCompatIDs \
+	ClangDiagnosticCommonEnums \
+	ClangDiagnosticCommonInterface \
+	ClangDiagnosticCrossTU \
+	ClangDiagnosticCrossTUCompatIDs \
+	ClangDiagnosticCrossTUEnums \
+	ClangDiagnosticCrossTUInterface \
+	ClangDiagnosticDriver \
+	ClangDiagnosticDriverCompatIDs \
+	ClangDiagnosticDriverEnums \
+	ClangDiagnosticDriverInterface \
+	ClangDiagnosticFrontend \
+	ClangDiagnosticFrontendCompatIDs \
+	ClangDiagnosticFrontendEnums \
+	ClangDiagnosticFrontendInterface \
+	ClangDiagnosticGroups \
+	ClangDiagnosticIndexName \
+	ClangDiagnosticInstallAPI \
+	ClangDiagnosticInstallAPICompatIDs \
+	ClangDiagnosticInstallAPIEnums \
+	ClangDiagnosticInstallAPIInterface \
+	ClangDiagnosticLex \
+	ClangDiagnosticLexCompatIDs \
+	ClangDiagnosticLexEnums \
+	ClangDiagnosticLexInterface \
+	ClangDiagnosticParse \
+	ClangDiagnosticParseCompatIDs \
+	ClangDiagnosticParseEnums \
+	ClangDiagnosticParseInterface \
+	ClangDiagnosticRefactoring \
+	ClangDiagnosticRefactoringCompatIDs \
+	ClangDiagnosticRefactoringEnums \
+	ClangDiagnosticRefactoringInterface \
+	ClangDiagnosticSema \
+	ClangDiagnosticSemaCompatIDs \
+	ClangDiagnosticSemaEnums \
+	ClangDiagnosticSemaInterface \
+	ClangDiagnosticSerialization \
+	ClangDiagnosticSerializationCompatIDs \
+	ClangDiagnosticSerializationEnums \
+	ClangDiagnosticSerializationInterface \
+	ClangDiagnosticStableIDs \
+	ClangDiagnosticTrap \
+	ClangDiagnosticTrapCompatIDs \
+	ClangDiagnosticTrapEnums \
+	ClangDiagnosticTrapInterface \
+	ClangDriverOptions \
+	ClangOpenCLBuiltinsImpl \
+	ClangRISCVAndesVectorBuiltinCG \
+	ClangRISCVAndesVectorBuiltinSema \
+	ClangRISCVAndesVectorBuiltins \
+	ClangRISCVSiFiveVectorBuiltinCG \
+	ClangRISCVSiFiveVectorBuiltinSema \
+	ClangRISCVSiFiveVectorBuiltins \
+	ClangRISCVVectorBuiltinCG \
+	ClangRISCVVectorBuiltinSema \
+	ClangRISCVVectorBuiltins \
+	ClangRegularKeywordAttrInfo \
+	ClangSACheckers \
+	ClangStmtNodes \
+	ClangSyntaxNodeClasses \
+	ClangSyntaxNodeList \
+	ClangTypeNodes \
+	Opcodes \
+	StmtDataCollectors \
+	acc_gen \
+	analysis_gen \
+	intrinsics_gen \
+	omp_gen \
+	target_parser_gen
+SRCS.clangStaticAnalyzerCore= \
+	APSIntType.cpp \
+	AnalysisManager.cpp \
+	AnalyzerOptions.cpp \
+	BasicValueFactory.cpp \
+	BlockCounter.cpp \
+	BugReporter.cpp \
+	BugReporterVisitors.cpp \
+	BugSuppression.cpp \
+	CallDescription.cpp \
+	CallEvent.cpp \
+	Checker.cpp \
+	CheckerContext.cpp \
+	CheckerHelpers.cpp \
+	CheckerManager.cpp \
+	CheckerRegistryData.cpp \
+	CommonBugCategories.cpp \
+	ConstraintManager.cpp \
+	CoreEngine.cpp \
+	DynamicExtent.cpp \
+	DynamicType.cpp \
+	EntryPointStats.cpp \
+	Environment.cpp \
+	ExplodedGraph.cpp \
+	ExprEngine.cpp \
+	ExprEngineC.cpp \
+	ExprEngineCXX.cpp \
+	ExprEngineCallAndReturn.cpp \
+	ExprEngineObjC.cpp \
+	FunctionSummary.cpp \
+	HTMLDiagnostics.cpp \
+	LoopUnrolling.cpp \
+	LoopWidening.cpp \
+	MemRegion.cpp \
+	PlistDiagnostics.cpp \
+	ProgramState.cpp \
+	RangeConstraintManager.cpp \
+	RangedConstraintManager.cpp \
+	RegionStore.cpp \
+	SarifDiagnostics.cpp \
+	SimpleConstraintManager.cpp \
+	SimpleSValBuilder.cpp \
+	SMTConstraintManager.cpp \
+	Store.cpp \
+	SValBuilder.cpp \
+	SVals.cpp \
+	SymbolManager.cpp \
+	TextDiagnostics.cpp \
+	WorkList.cpp \
+	Z3CrosscheckVisitor.cpp
+
+# clangStaticAnalyzerCheckers: add_clang_library,
+# clang/lib/StaticAnalyzer/Checkers/CMakeLists.txt line 7.
+COMPONENTS.compiler+=	clangStaticAnalyzerCheckers
+KIND.clangStaticAnalyzerCheckers=	library
+DIR.clangStaticAnalyzerCheckers=	clang/lib/StaticAnalyzer/Checkers
+INCLUDES.clangStaticAnalyzerCheckers= \
+	${GENDIR}/tools/clang/lib/StaticAnalyzer/Checkers \
+	${LLVM_SRC}/clang/lib/StaticAnalyzer/Checkers \
+	${LLVM_SRC}/clang/include \
+	${GENDIR}/tools/clang/include \
+	${GENDIR}/include \
+	${LLVM_SRC}/llvm/include
+DEFS.clangStaticAnalyzerCheckers=	-DCLANG_EXPORTS
+NEEDS.clangStaticAnalyzerCheckers= \
+	AttributeSpellingList \
+	CXX11AttributeInfo \
+	ClangARMCdeBuiltinAliases \
+	ClangARMCdeBuiltinCG \
+	ClangARMCdeBuiltinSema \
+	ClangARMCdeBuiltinsDef \
+	ClangARMFP16 \
+	ClangARMImmChecks \
+	ClangARMMveBuiltinAliases \
+	ClangARMMveBuiltinCG \
+	ClangARMMveBuiltinSema \
+	ClangARMMveBuiltinsDef \
+	ClangARMNeon \
+	ClangARMSmeBuiltinCG \
+	ClangARMSmeBuiltins \
+	ClangARMSmeBuiltinsJSON \
+	ClangARMSmeBuiltinsZAState \
+	ClangARMSmeSemaRangeChecks \
+	ClangARMSmeStreamingAttrs \
+	ClangARMSveBuiltinCG \
+	ClangARMSveBuiltins \
+	ClangARMSveBuiltinsJSON \
+	ClangARMSveSemaRangeChecks \
+	ClangARMSveStreamingAttrs \
+	ClangARMSveTypeFlags \
+	ClangAbstractBasicReader \
+	ClangAbstractBasicWriter \
+	ClangAbstractTypeReader \
+	ClangAbstractTypeWriter \
+	ClangAttrClasses \
+	ClangAttrDocTable \
+	ClangAttrHasAttributeImpl \
+	ClangAttrImpl \
+	ClangAttrIsTypeDependent \
+	ClangAttrList \
+	ClangAttrPCHRead \
+	ClangAttrPCHWrite \
+	ClangAttrParsedAttrImpl \
+	ClangAttrParsedAttrKinds \
+	ClangAttrParsedAttrList \
+	ClangAttrParserStringSwitches \
+	ClangAttrSpellingListIndex \
+	ClangAttrSubMatchRulesParserStringSwitches \
+	ClangAttrSubjectMatchRuleList \
+	ClangAttrTemplateInstantiate \
+	ClangAttrTextDump \
+	ClangAttrTraverse \
+	ClangAttrVisitor \
+	ClangBuiltinTemplates \
+	ClangBuiltins \
+	ClangBuiltinsAArch64 \
+	ClangBuiltinsAMDGPU \
+	ClangBuiltinsBPF \
+	ClangBuiltinsDirectX \
+	ClangBuiltinsHexagon \
+	ClangBuiltinsNVPTX \
+	ClangBuiltinsRISCV \
+	ClangBuiltinsSPIRVCL \
+	ClangBuiltinsSPIRVCommon \
+	ClangBuiltinsSPIRVVK \
+	ClangBuiltinsSystemZ \
+	ClangBuiltinsX86 \
+	ClangBuiltinsX86_64 \
+	ClangBuiltinsZOS \
+	ClangCommentCommandInfo \
+	ClangCommentCommandList \
+	ClangCommentHTMLNamedCharacterReferences \
+	ClangCommentHTMLTags \
+	ClangCommentHTMLTagsProperties \
+	ClangCommentNodes \
+	ClangDeclNodes \
+	ClangDiagnosticAST \
+	ClangDiagnosticASTCompatIDs \
+	ClangDiagnosticASTEnums \
+	ClangDiagnosticASTInterface \
+	ClangDiagnosticAllCompatIDs \
+	ClangDiagnosticAnalysis \
+	ClangDiagnosticAnalysisCompatIDs \
+	ClangDiagnosticAnalysisEnums \
+	ClangDiagnosticAnalysisInterface \
+	ClangDiagnosticComment \
+	ClangDiagnosticCommentCompatIDs \
+	ClangDiagnosticCommentEnums \
+	ClangDiagnosticCommentInterface \
+	ClangDiagnosticCommon \
+	ClangDiagnosticCommonCompatIDs \
+	ClangDiagnosticCommonEnums \
+	ClangDiagnosticCommonInterface \
+	ClangDiagnosticCrossTU \
+	ClangDiagnosticCrossTUCompatIDs \
+	ClangDiagnosticCrossTUEnums \
+	ClangDiagnosticCrossTUInterface \
+	ClangDiagnosticDriver \
+	ClangDiagnosticDriverCompatIDs \
+	ClangDiagnosticDriverEnums \
+	ClangDiagnosticDriverInterface \
+	ClangDiagnosticFrontend \
+	ClangDiagnosticFrontendCompatIDs \
+	ClangDiagnosticFrontendEnums \
+	ClangDiagnosticFrontendInterface \
+	ClangDiagnosticGroups \
+	ClangDiagnosticIndexName \
+	ClangDiagnosticInstallAPI \
+	ClangDiagnosticInstallAPICompatIDs \
+	ClangDiagnosticInstallAPIEnums \
+	ClangDiagnosticInstallAPIInterface \
+	ClangDiagnosticLex \
+	ClangDiagnosticLexCompatIDs \
+	ClangDiagnosticLexEnums \
+	ClangDiagnosticLexInterface \
+	ClangDiagnosticParse \
+	ClangDiagnosticParseCompatIDs \
+	ClangDiagnosticParseEnums \
+	ClangDiagnosticParseInterface \
+	ClangDiagnosticRefactoring \
+	ClangDiagnosticRefactoringCompatIDs \
+	ClangDiagnosticRefactoringEnums \
+	ClangDiagnosticRefactoringInterface \
+	ClangDiagnosticSema \
+	ClangDiagnosticSemaCompatIDs \
+	ClangDiagnosticSemaEnums \
+	ClangDiagnosticSemaInterface \
+	ClangDiagnosticSerialization \
+	ClangDiagnosticSerializationCompatIDs \
+	ClangDiagnosticSerializationEnums \
+	ClangDiagnosticSerializationInterface \
+	ClangDiagnosticStableIDs \
+	ClangDiagnosticTrap \
+	ClangDiagnosticTrapCompatIDs \
+	ClangDiagnosticTrapEnums \
+	ClangDiagnosticTrapInterface \
+	ClangDriverOptions \
+	ClangOpenCLBuiltinsImpl \
+	ClangRISCVAndesVectorBuiltinCG \
+	ClangRISCVAndesVectorBuiltinSema \
+	ClangRISCVAndesVectorBuiltins \
+	ClangRISCVSiFiveVectorBuiltinCG \
+	ClangRISCVSiFiveVectorBuiltinSema \
+	ClangRISCVSiFiveVectorBuiltins \
+	ClangRISCVVectorBuiltinCG \
+	ClangRISCVVectorBuiltinSema \
+	ClangRISCVVectorBuiltins \
+	ClangRegularKeywordAttrInfo \
+	ClangSACheckers \
+	ClangStmtNodes \
+	ClangSyntaxNodeClasses \
+	ClangSyntaxNodeList \
+	ClangTypeNodes \
+	Opcodes \
+	StmtDataCollectors \
+	acc_gen \
+	analysis_gen \
+	intrinsics_gen \
+	omp_gen \
+	target_parser_gen
+SRCS.clangStaticAnalyzerCheckers= \
+	AnalysisOrderChecker.cpp \
+	AnalyzerStatsChecker.cpp \
+	ArrayBoundChecker.cpp \
+	AssumeModeling.cpp \
+	BasicObjCFoundationChecks.cpp \
+	BitwiseShiftChecker.cpp \
+	BlockInCriticalSectionChecker.cpp \
+	BoolAssignmentChecker.cpp \
+	BuiltinFunctionChecker.cpp \
+	CStringChecker.cpp \
+	CStringSyntaxChecker.cpp \
+	CallAndMessageChecker.cpp \
+	CastToStructChecker.cpp \
+	CastValueChecker.cpp \
+	CheckObjCDealloc.cpp \
+	CheckObjCInstMethSignature.cpp \
+	CheckPlacementNew.cpp \
+	CheckSecuritySyntaxOnly.cpp \
+	CheckerDocumentation.cpp \
+	ChrootChecker.cpp \
+	CloneChecker.cpp \
+	ContainerModeling.cpp \
+	ConversionChecker.cpp \
+	CXXDeleteChecker.cpp \
+	CXXSelfAssignmentChecker.cpp \
+	DeadStoresChecker.cpp \
+	DebugCheckers.cpp \
+	DebugContainerModeling.cpp \
+	DebugIteratorModeling.cpp \
+	DereferenceChecker.cpp \
+	DirectIvarAssignment.cpp \
+	DivZeroChecker.cpp \
+	DynamicTypePropagation.cpp \
+	DynamicTypeChecker.cpp \
+	EnumCastOutOfRangeChecker.cpp \
+	ErrnoChecker.cpp \
+	ErrnoModeling.cpp \
+	ErrnoTesterChecker.cpp \
+	ExprInspectionChecker.cpp \
+	FuchsiaHandleChecker.cpp \
+	GCDAntipatternChecker.cpp \
+	GenericTaintChecker.cpp \
+	GTestChecker.cpp \
+	InnerPointerChecker.cpp \
+	InvalidatedIteratorChecker.cpp \
+	cert/InvalidPtrChecker.cpp \
+	Iterator.cpp \
+	IteratorModeling.cpp \
+	IteratorRangeChecker.cpp \
+	IvarInvalidationChecker.cpp \
+	LifetimeModeling.cpp \
+	LLVMConventionsChecker.cpp \
+	LocalizationChecker.cpp \
+	MacOSKeychainAPIChecker.cpp \
+	MacOSXAPIChecker.cpp \
+	MallocChecker.cpp \
+	MallocSizeofChecker.cpp \
+	MismatchedIteratorChecker.cpp \
+	MmapWriteExecChecker.cpp \
+	MIGChecker.cpp \
+	MoveChecker.cpp \
+	MPI-Checker/MPIBugReporter.cpp \
+	MPI-Checker/MPIChecker.cpp \
+	MPI-Checker/MPIFunctionClassifier.cpp \
+	NSAutoreleasePoolChecker.cpp \
+	NSErrorChecker.cpp \
+	NoReturnFunctionChecker.cpp \
+	NonNullParamChecker.cpp \
+	NonnullGlobalConstantsChecker.cpp \
+	NoOwnershipChangeVisitor.cpp \
+	NullabilityChecker.cpp \
+	NumberObjectConversionChecker.cpp \
+	ObjCAtSyncChecker.cpp \
+	ObjCAutoreleaseWriteChecker.cpp \
+	ObjCContainersASTChecker.cpp \
+	ObjCContainersChecker.cpp \
+	ObjCMissingSuperCallChecker.cpp \
+	ObjCPropertyChecker.cpp \
+	ObjCSelfInitChecker.cpp \
+	ObjCSuperDeallocChecker.cpp \
+	ObjCUnusedIVarsChecker.cpp \
+	OpaqueSTLFunctionsModeling.cpp \
+	OSObjectCStyleCast.cpp \
+	PaddingChecker.cpp \
+	PointerArithChecker.cpp \
+	PointerSubChecker.cpp \
+	PthreadLockChecker.cpp \
+	PutenvStackArrayChecker.cpp \
+	RetainCountChecker/RetainCountChecker.cpp \
+	RetainCountChecker/RetainCountDiagnostics.cpp \
+	ReturnPointerRangeChecker.cpp \
+	ReturnUndefChecker.cpp \
+	ReturnValueChecker.cpp \
+	RunLoopAutoreleaseLeakChecker.cpp \
+	SetgidSetuidOrderChecker.cpp \
+	SimpleStreamChecker.cpp \
+	SmartPtrChecker.cpp \
+	SmartPtrModeling.cpp \
+	StackAddrEscapeChecker.cpp \
+	StoreToImmutableChecker.cpp \
+	StdLibraryFunctionsChecker.cpp \
+	StdVariantChecker.cpp \
+	STLAlgorithmModeling.cpp \
+	StreamChecker.cpp \
+	StringChecker.cpp \
+	Taint.cpp \
+	TaintTesterChecker.cpp \
+	TestAfterDivZeroChecker.cpp \
+	TraversalChecker.cpp \
+	TrustNonnullChecker.cpp \
+	TrustReturnsNonnullChecker.cpp \
+	UnconditionalVAArgChecker.cpp \
+	UndefBranchChecker.cpp \
+	UndefCapturedBlockVarChecker.cpp \
+	UndefResultChecker.cpp \
+	UndefinedArraySubscriptChecker.cpp \
+	UndefinedAssignmentChecker.cpp \
+	UndefinedNewArraySizeChecker.cpp \
+	UninitializedObject/UninitializedObjectChecker.cpp \
+	UninitializedObject/UninitializedPointee.cpp \
+	UnixAPIChecker.cpp \
+	UnreachableCodeChecker.cpp \
+	UseAfterLifetimeEnd.cpp \
+	VforkChecker.cpp \
+	VLASizeChecker.cpp \
+	VAListChecker.cpp \
+	VirtualCallChecker.cpp \
+	WebKit/ASTUtils.cpp \
+	WebKit/ForwardDeclChecker.cpp \
+	WebKit/MemoryUnsafeCastChecker.cpp \
+	WebKit/NoDeleteChecker.cpp \
+	WebKit/PtrTypesSemantics.cpp \
+	WebKit/RefCntblBaseVirtualDtorChecker.cpp \
+	WebKit/RetainPtrCtorAdoptChecker.cpp \
+	WebKit/RawPtrRefCallArgsChecker.cpp \
+	WebKit/RawPtrRefLambdaCapturesChecker.cpp \
+	WebKit/RawPtrRefLocalVarsChecker.cpp \
+	WebKit/RawPtrRefMemberChecker.cpp
+
+# clangStaticAnalyzerFrontend: add_clang_library,
+# clang/lib/StaticAnalyzer/Frontend/CMakeLists.txt line 7.
+COMPONENTS.compiler+=	clangStaticAnalyzerFrontend
+KIND.clangStaticAnalyzerFrontend=	library
+DIR.clangStaticAnalyzerFrontend=	clang/lib/StaticAnalyzer/Frontend
+INCLUDES.clangStaticAnalyzerFrontend= \
+	${GENDIR}/tools/clang/lib/StaticAnalyzer/Frontend \
+	${LLVM_SRC}/clang/lib/StaticAnalyzer/Frontend \
+	${LLVM_SRC}/clang/include \
+	${GENDIR}/tools/clang/include \
+	${GENDIR}/include \
+	${LLVM_SRC}/llvm/include \
+	${GENDIR}/tools/clang/lib/StaticAnalyzer/Checkers
+DEFS.clangStaticAnalyzerFrontend=	-DCLANG_EXPORTS
+NEEDS.clangStaticAnalyzerFrontend= \
+	AttributeSpellingList \
+	CXX11AttributeInfo \
+	ClangARMCdeBuiltinAliases \
+	ClangARMCdeBuiltinCG \
+	ClangARMCdeBuiltinSema \
+	ClangARMCdeBuiltinsDef \
+	ClangARMFP16 \
+	ClangARMImmChecks \
+	ClangARMMveBuiltinAliases \
+	ClangARMMveBuiltinCG \
+	ClangARMMveBuiltinSema \
+	ClangARMMveBuiltinsDef \
+	ClangARMNeon \
+	ClangARMSmeBuiltinCG \
+	ClangARMSmeBuiltins \
+	ClangARMSmeBuiltinsJSON \
+	ClangARMSmeBuiltinsZAState \
+	ClangARMSmeSemaRangeChecks \
+	ClangARMSmeStreamingAttrs \
+	ClangARMSveBuiltinCG \
+	ClangARMSveBuiltins \
+	ClangARMSveBuiltinsJSON \
+	ClangARMSveSemaRangeChecks \
+	ClangARMSveStreamingAttrs \
+	ClangARMSveTypeFlags \
+	ClangAbstractBasicReader \
+	ClangAbstractBasicWriter \
+	ClangAbstractTypeReader \
+	ClangAbstractTypeWriter \
+	ClangAttrClasses \
+	ClangAttrDocTable \
+	ClangAttrHasAttributeImpl \
+	ClangAttrImpl \
+	ClangAttrIsTypeDependent \
+	ClangAttrList \
+	ClangAttrPCHRead \
+	ClangAttrPCHWrite \
+	ClangAttrParsedAttrImpl \
+	ClangAttrParsedAttrKinds \
+	ClangAttrParsedAttrList \
+	ClangAttrParserStringSwitches \
+	ClangAttrSpellingListIndex \
+	ClangAttrSubMatchRulesParserStringSwitches \
+	ClangAttrSubjectMatchRuleList \
+	ClangAttrTemplateInstantiate \
+	ClangAttrTextDump \
+	ClangAttrTraverse \
+	ClangAttrVisitor \
+	ClangBuiltinTemplates \
+	ClangBuiltins \
+	ClangBuiltinsAArch64 \
+	ClangBuiltinsAMDGPU \
+	ClangBuiltinsBPF \
+	ClangBuiltinsDirectX \
+	ClangBuiltinsHexagon \
+	ClangBuiltinsNVPTX \
+	ClangBuiltinsRISCV \
+	ClangBuiltinsSPIRVCL \
+	ClangBuiltinsSPIRVCommon \
+	ClangBuiltinsSPIRVVK \
+	ClangBuiltinsSystemZ \
+	ClangBuiltinsX86 \
+	ClangBuiltinsX86_64 \
+	ClangBuiltinsZOS \
+	ClangCommentCommandInfo \
+	ClangCommentCommandList \
+	ClangCommentHTMLNamedCharacterReferences \
+	ClangCommentHTMLTags \
+	ClangCommentHTMLTagsProperties \
+	ClangCommentNodes \
+	ClangDeclNodes \
+	ClangDiagnosticAST \
+	ClangDiagnosticASTCompatIDs \
+	ClangDiagnosticASTEnums \
+	ClangDiagnosticASTInterface \
+	ClangDiagnosticAllCompatIDs \
+	ClangDiagnosticAnalysis \
+	ClangDiagnosticAnalysisCompatIDs \
+	ClangDiagnosticAnalysisEnums \
+	ClangDiagnosticAnalysisInterface \
+	ClangDiagnosticComment \
+	ClangDiagnosticCommentCompatIDs \
+	ClangDiagnosticCommentEnums \
+	ClangDiagnosticCommentInterface \
+	ClangDiagnosticCommon \
+	ClangDiagnosticCommonCompatIDs \
+	ClangDiagnosticCommonEnums \
+	ClangDiagnosticCommonInterface \
+	ClangDiagnosticCrossTU \
+	ClangDiagnosticCrossTUCompatIDs \
+	ClangDiagnosticCrossTUEnums \
+	ClangDiagnosticCrossTUInterface \
+	ClangDiagnosticDriver \
+	ClangDiagnosticDriverCompatIDs \
+	ClangDiagnosticDriverEnums \
+	ClangDiagnosticDriverInterface \
+	ClangDiagnosticFrontend \
+	ClangDiagnosticFrontendCompatIDs \
+	ClangDiagnosticFrontendEnums \
+	ClangDiagnosticFrontendInterface \
+	ClangDiagnosticGroups \
+	ClangDiagnosticIndexName \
+	ClangDiagnosticInstallAPI \
+	ClangDiagnosticInstallAPICompatIDs \
+	ClangDiagnosticInstallAPIEnums \
+	ClangDiagnosticInstallAPIInterface \
+	ClangDiagnosticLex \
+	ClangDiagnosticLexCompatIDs \
+	ClangDiagnosticLexEnums \
+	ClangDiagnosticLexInterface \
+	ClangDiagnosticParse \
+	ClangDiagnosticParseCompatIDs \
+	ClangDiagnosticParseEnums \
+	ClangDiagnosticParseInterface \
+	ClangDiagnosticRefactoring \
+	ClangDiagnosticRefactoringCompatIDs \
+	ClangDiagnosticRefactoringEnums \
+	ClangDiagnosticRefactoringInterface \
+	ClangDiagnosticSema \
+	ClangDiagnosticSemaCompatIDs \
+	ClangDiagnosticSemaEnums \
+	ClangDiagnosticSemaInterface \
+	ClangDiagnosticSerialization \
+	ClangDiagnosticSerializationCompatIDs \
+	ClangDiagnosticSerializationEnums \
+	ClangDiagnosticSerializationInterface \
+	ClangDiagnosticStableIDs \
+	ClangDiagnosticTrap \
+	ClangDiagnosticTrapCompatIDs \
+	ClangDiagnosticTrapEnums \
+	ClangDiagnosticTrapInterface \
+	ClangDriverOptions \
+	ClangOpenCLBuiltinsImpl \
+	ClangRISCVAndesVectorBuiltinCG \
+	ClangRISCVAndesVectorBuiltinSema \
+	ClangRISCVAndesVectorBuiltins \
+	ClangRISCVSiFiveVectorBuiltinCG \
+	ClangRISCVSiFiveVectorBuiltinSema \
+	ClangRISCVSiFiveVectorBuiltins \
+	ClangRISCVVectorBuiltinCG \
+	ClangRISCVVectorBuiltinSema \
+	ClangRISCVVectorBuiltins \
+	ClangRegularKeywordAttrInfo \
+	ClangSACheckers \
+	ClangStmtNodes \
+	ClangSyntaxNodeClasses \
+	ClangSyntaxNodeList \
+	ClangTypeNodes \
+	Opcodes \
+	StmtDataCollectors \
+	acc_gen \
+	analysis_gen \
+	intrinsics_gen \
+	omp_gen \
+	target_parser_gen
+SRCS.clangStaticAnalyzerFrontend= \
+	AnalysisConsumer.cpp \
+	AnalyzerHelpFlags.cpp \
+	CheckerRegistry.cpp \
+	CreateCheckerManager.cpp \
+	FrontendActions.cpp \
+	ModelConsumer.cpp \
+	ModelInjector.cpp
+
+# clangFrontendTool: add_clang_library,
+# clang/lib/FrontendTool/CMakeLists.txt line 47.
+COMPONENTS.compiler+=	clangFrontendTool
+KIND.clangFrontendTool=	library
+DIR.clangFrontendTool=	clang/lib/FrontendTool
+INCLUDES.clangFrontendTool= \
+	${GENDIR}/tools/clang/lib/FrontendTool \
+	${LLVM_SRC}/clang/lib/FrontendTool \
+	${LLVM_SRC}/clang/include \
+	${GENDIR}/tools/clang/include \
+	${GENDIR}/include \
+	${LLVM_SRC}/llvm/include
+DEFS.clangFrontendTool=	-DCLANG_EXPORTS
+NEEDS.clangFrontendTool= \
+	AttributeSpellingList \
+	CXX11AttributeInfo \
+	ClangARMCdeBuiltinAliases \
+	ClangARMCdeBuiltinCG \
+	ClangARMCdeBuiltinSema \
+	ClangARMCdeBuiltinsDef \
+	ClangARMFP16 \
+	ClangARMImmChecks \
+	ClangARMMveBuiltinAliases \
+	ClangARMMveBuiltinCG \
+	ClangARMMveBuiltinSema \
+	ClangARMMveBuiltinsDef \
+	ClangARMNeon \
+	ClangARMSmeBuiltinCG \
+	ClangARMSmeBuiltins \
+	ClangARMSmeBuiltinsJSON \
+	ClangARMSmeBuiltinsZAState \
+	ClangARMSmeSemaRangeChecks \
+	ClangARMSmeStreamingAttrs \
+	ClangARMSveBuiltinCG \
+	ClangARMSveBuiltins \
+	ClangARMSveBuiltinsJSON \
+	ClangARMSveSemaRangeChecks \
+	ClangARMSveStreamingAttrs \
+	ClangARMSveTypeFlags \
+	ClangAbstractBasicReader \
+	ClangAbstractBasicWriter \
+	ClangAbstractTypeReader \
+	ClangAbstractTypeWriter \
+	ClangAttrClasses \
+	ClangAttrDocTable \
+	ClangAttrHasAttributeImpl \
+	ClangAttrImpl \
+	ClangAttrIsTypeDependent \
+	ClangAttrList \
+	ClangAttrPCHRead \
+	ClangAttrPCHWrite \
+	ClangAttrParsedAttrImpl \
+	ClangAttrParsedAttrKinds \
+	ClangAttrParsedAttrList \
+	ClangAttrParserStringSwitches \
+	ClangAttrSpellingListIndex \
+	ClangAttrSubMatchRulesParserStringSwitches \
+	ClangAttrSubjectMatchRuleList \
+	ClangAttrTemplateInstantiate \
+	ClangAttrTextDump \
+	ClangAttrTraverse \
+	ClangAttrVisitor \
+	ClangBuiltinTemplates \
+	ClangBuiltins \
+	ClangBuiltinsAArch64 \
+	ClangBuiltinsAMDGPU \
+	ClangBuiltinsBPF \
+	ClangBuiltinsDirectX \
+	ClangBuiltinsHexagon \
+	ClangBuiltinsNVPTX \
+	ClangBuiltinsRISCV \
+	ClangBuiltinsSPIRVCL \
+	ClangBuiltinsSPIRVCommon \
+	ClangBuiltinsSPIRVVK \
+	ClangBuiltinsSystemZ \
+	ClangBuiltinsX86 \
+	ClangBuiltinsX86_64 \
+	ClangBuiltinsZOS \
+	ClangCommentCommandInfo \
+	ClangCommentCommandList \
+	ClangCommentHTMLNamedCharacterReferences \
+	ClangCommentHTMLTags \
+	ClangCommentHTMLTagsProperties \
+	ClangCommentNodes \
+	ClangDeclNodes \
+	ClangDiagnosticAST \
+	ClangDiagnosticASTCompatIDs \
+	ClangDiagnosticASTEnums \
+	ClangDiagnosticASTInterface \
+	ClangDiagnosticAllCompatIDs \
+	ClangDiagnosticAnalysis \
+	ClangDiagnosticAnalysisCompatIDs \
+	ClangDiagnosticAnalysisEnums \
+	ClangDiagnosticAnalysisInterface \
+	ClangDiagnosticComment \
+	ClangDiagnosticCommentCompatIDs \
+	ClangDiagnosticCommentEnums \
+	ClangDiagnosticCommentInterface \
+	ClangDiagnosticCommon \
+	ClangDiagnosticCommonCompatIDs \
+	ClangDiagnosticCommonEnums \
+	ClangDiagnosticCommonInterface \
+	ClangDiagnosticCrossTU \
+	ClangDiagnosticCrossTUCompatIDs \
+	ClangDiagnosticCrossTUEnums \
+	ClangDiagnosticCrossTUInterface \
+	ClangDiagnosticDriver \
+	ClangDiagnosticDriverCompatIDs \
+	ClangDiagnosticDriverEnums \
+	ClangDiagnosticDriverInterface \
+	ClangDiagnosticFrontend \
+	ClangDiagnosticFrontendCompatIDs \
+	ClangDiagnosticFrontendEnums \
+	ClangDiagnosticFrontendInterface \
+	ClangDiagnosticGroups \
+	ClangDiagnosticIndexName \
+	ClangDiagnosticInstallAPI \
+	ClangDiagnosticInstallAPICompatIDs \
+	ClangDiagnosticInstallAPIEnums \
+	ClangDiagnosticInstallAPIInterface \
+	ClangDiagnosticLex \
+	ClangDiagnosticLexCompatIDs \
+	ClangDiagnosticLexEnums \
+	ClangDiagnosticLexInterface \
+	ClangDiagnosticParse \
+	ClangDiagnosticParseCompatIDs \
+	ClangDiagnosticParseEnums \
+	ClangDiagnosticParseInterface \
+	ClangDiagnosticRefactoring \
+	ClangDiagnosticRefactoringCompatIDs \
+	ClangDiagnosticRefactoringEnums \
+	ClangDiagnosticRefactoringInterface \
+	ClangDiagnosticSema \
+	ClangDiagnosticSemaCompatIDs \
+	ClangDiagnosticSemaEnums \
+	ClangDiagnosticSemaInterface \
+	ClangDiagnosticSerialization \
+	ClangDiagnosticSerializationCompatIDs \
+	ClangDiagnosticSerializationEnums \
+	ClangDiagnosticSerializationInterface \
+	ClangDiagnosticStableIDs \
+	ClangDiagnosticTrap \
+	ClangDiagnosticTrapCompatIDs \
+	ClangDiagnosticTrapEnums \
+	ClangDiagnosticTrapInterface \
+	ClangDriverOptions \
+	ClangOpenCLBuiltinsImpl \
+	ClangRISCVAndesVectorBuiltinCG \
+	ClangRISCVAndesVectorBuiltinSema \
+	ClangRISCVAndesVectorBuiltins \
+	ClangRISCVSiFiveVectorBuiltinCG \
+	ClangRISCVSiFiveVectorBuiltinSema \
+	ClangRISCVSiFiveVectorBuiltins \
+	ClangRISCVVectorBuiltinCG \
+	ClangRISCVVectorBuiltinSema \
+	ClangRISCVVectorBuiltins \
+	ClangRegularKeywordAttrInfo \
+	ClangSACheckers \
+	ClangStmtNodes \
+	ClangSyntaxNodeClasses \
+	ClangSyntaxNodeList \
+	ClangTypeNodes \
+	Opcodes \
+	StmtDataCollectors \
+	acc_gen \
+	analysis_gen \
+	intrinsics_gen \
+	omp_gen \
+	target_parser_gen \
+	vt_gen
+SRCS.clangFrontendTool=	ExecuteCompilerInvocation.cpp
+
+# clang: add_clang_tool,
+# clang/tools/driver/CMakeLists.txt line 40.
+COMPONENTS.compiler+=	clang
+KIND.clang=	program
+DIR.clang=	clang/tools/driver
+INCLUDES.clang= \
+	${GENDIR}/tools/clang/tools/driver \
+	${LLVM_SRC}/clang/tools/driver \
+	${LLVM_SRC}/clang/include \
+	${GENDIR}/tools/clang/include \
+	${GENDIR}/include \
+	${LLVM_SRC}/llvm/include
+DEFS.clang=	-DLLVM_BUILD_STATIC
+NEEDS.clang= \
+	AArch64CommonTableGen \
+	AMDGPUCommonTableGen \
+	AttributeSpellingList \
+	CXX11AttributeInfo \
+	ClangARMCdeBuiltinAliases \
+	ClangARMCdeBuiltinCG \
+	ClangARMCdeBuiltinSema \
+	ClangARMCdeBuiltinsDef \
+	ClangARMFP16 \
+	ClangARMImmChecks \
+	ClangARMMveBuiltinAliases \
+	ClangARMMveBuiltinCG \
+	ClangARMMveBuiltinSema \
+	ClangARMMveBuiltinsDef \
+	ClangARMNeon \
+	ClangARMSmeBuiltinCG \
+	ClangARMSmeBuiltins \
+	ClangARMSmeBuiltinsJSON \
+	ClangARMSmeBuiltinsZAState \
+	ClangARMSmeSemaRangeChecks \
+	ClangARMSmeStreamingAttrs \
+	ClangARMSveBuiltinCG \
+	ClangARMSveBuiltins \
+	ClangARMSveBuiltinsJSON \
+	ClangARMSveSemaRangeChecks \
+	ClangARMSveStreamingAttrs \
+	ClangARMSveTypeFlags \
+	ClangAbstractBasicReader \
+	ClangAbstractBasicWriter \
+	ClangAbstractTypeReader \
+	ClangAbstractTypeWriter \
+	ClangAttrClasses \
+	ClangAttrDocTable \
+	ClangAttrHasAttributeImpl \
+	ClangAttrImpl \
+	ClangAttrIsTypeDependent \
+	ClangAttrList \
+	ClangAttrPCHRead \
+	ClangAttrPCHWrite \
+	ClangAttrParsedAttrImpl \
+	ClangAttrParsedAttrKinds \
+	ClangAttrParsedAttrList \
+	ClangAttrParserStringSwitches \
+	ClangAttrSpellingListIndex \
+	ClangAttrSubMatchRulesParserStringSwitches \
+	ClangAttrSubjectMatchRuleList \
+	ClangAttrTemplateInstantiate \
+	ClangAttrTextDump \
+	ClangAttrTraverse \
+	ClangAttrVisitor \
+	ClangBuiltinTemplates \
+	ClangBuiltins \
+	ClangBuiltinsAArch64 \
+	ClangBuiltinsAMDGPU \
+	ClangBuiltinsBPF \
+	ClangBuiltinsDirectX \
+	ClangBuiltinsHexagon \
+	ClangBuiltinsNVPTX \
+	ClangBuiltinsRISCV \
+	ClangBuiltinsSPIRVCL \
+	ClangBuiltinsSPIRVCommon \
+	ClangBuiltinsSPIRVVK \
+	ClangBuiltinsSystemZ \
+	ClangBuiltinsX86 \
+	ClangBuiltinsX86_64 \
+	ClangBuiltinsZOS \
+	ClangCommentCommandInfo \
+	ClangCommentCommandList \
+	ClangCommentHTMLNamedCharacterReferences \
+	ClangCommentHTMLTags \
+	ClangCommentHTMLTagsProperties \
+	ClangCommentNodes \
+	ClangDeclNodes \
+	ClangDiagnosticAST \
+	ClangDiagnosticASTCompatIDs \
+	ClangDiagnosticASTEnums \
+	ClangDiagnosticASTInterface \
+	ClangDiagnosticAllCompatIDs \
+	ClangDiagnosticAnalysis \
+	ClangDiagnosticAnalysisCompatIDs \
+	ClangDiagnosticAnalysisEnums \
+	ClangDiagnosticAnalysisInterface \
+	ClangDiagnosticComment \
+	ClangDiagnosticCommentCompatIDs \
+	ClangDiagnosticCommentEnums \
+	ClangDiagnosticCommentInterface \
+	ClangDiagnosticCommon \
+	ClangDiagnosticCommonCompatIDs \
+	ClangDiagnosticCommonEnums \
+	ClangDiagnosticCommonInterface \
+	ClangDiagnosticCrossTU \
+	ClangDiagnosticCrossTUCompatIDs \
+	ClangDiagnosticCrossTUEnums \
+	ClangDiagnosticCrossTUInterface \
+	ClangDiagnosticDriver \
+	ClangDiagnosticDriverCompatIDs \
+	ClangDiagnosticDriverEnums \
+	ClangDiagnosticDriverInterface \
+	ClangDiagnosticFrontend \
+	ClangDiagnosticFrontendCompatIDs \
+	ClangDiagnosticFrontendEnums \
+	ClangDiagnosticFrontendInterface \
+	ClangDiagnosticGroups \
+	ClangDiagnosticIndexName \
+	ClangDiagnosticInstallAPI \
+	ClangDiagnosticInstallAPICompatIDs \
+	ClangDiagnosticInstallAPIEnums \
+	ClangDiagnosticInstallAPIInterface \
+	ClangDiagnosticLex \
+	ClangDiagnosticLexCompatIDs \
+	ClangDiagnosticLexEnums \
+	ClangDiagnosticLexInterface \
+	ClangDiagnosticParse \
+	ClangDiagnosticParseCompatIDs \
+	ClangDiagnosticParseEnums \
+	ClangDiagnosticParseInterface \
+	ClangDiagnosticRefactoring \
+	ClangDiagnosticRefactoringCompatIDs \
+	ClangDiagnosticRefactoringEnums \
+	ClangDiagnosticRefactoringInterface \
+	ClangDiagnosticSema \
+	ClangDiagnosticSemaCompatIDs \
+	ClangDiagnosticSemaEnums \
+	ClangDiagnosticSemaInterface \
+	ClangDiagnosticSerialization \
+	ClangDiagnosticSerializationCompatIDs \
+	ClangDiagnosticSerializationEnums \
+	ClangDiagnosticSerializationInterface \
+	ClangDiagnosticStableIDs \
+	ClangDiagnosticTrap \
+	ClangDiagnosticTrapCompatIDs \
+	ClangDiagnosticTrapEnums \
+	ClangDiagnosticTrapInterface \
+	ClangDriverOptions \
+	ClangOpenCLBuiltinsImpl \
+	ClangRISCVAndesVectorBuiltinCG \
+	ClangRISCVAndesVectorBuiltinSema \
+	ClangRISCVAndesVectorBuiltins \
+	ClangRISCVSiFiveVectorBuiltinCG \
+	ClangRISCVSiFiveVectorBuiltinSema \
+	ClangRISCVSiFiveVectorBuiltins \
+	ClangRISCVVectorBuiltinCG \
+	ClangRISCVVectorBuiltinSema \
+	ClangRISCVVectorBuiltins \
+	ClangRegularKeywordAttrInfo \
+	ClangSACheckers \
+	ClangStmtNodes \
+	ClangSyntaxNodeClasses \
+	ClangSyntaxNodeList \
+	ClangTypeNodes \
+	Opcodes \
+	StmtDataCollectors \
+	X86CommonTableGen \
+	acc_gen \
+	analysis_gen \
+	intrinsics_gen \
+	omp_gen \
+	target_parser_gen \
+	vt_gen
+SRCS.clang= \
+	driver.cpp \
+	cc1_main.cpp \
+	cc1as_main.cpp \
+	cc1gen_reproducer_main.cpp
+GSRCS.clang=	tools/clang/tools/driver/clang-driver.cpp
+EXE.clang=	clang-${CLANG_VERSION_MAJOR}
+LINKS.clang= \
+	clang \
+	clang++ \
+	clang-cl \
+	clang-cpp
+LIBS.clang= \
+	clangFrontendTool \
+	clangStaticAnalyzerFrontend \
+	clangStaticAnalyzerCheckers \
+	clangStaticAnalyzerCore \
+	clangCrossTU \
+	clangRewriteFrontend \
+	clangExtractAPI \
+	clangInstallAPI \
+	LLVMTextAPIBinaryReader \
+	clangDriver \
+	clangScalableStaticAnalysisSourceTransformation \
+	clangToolingCore \
+	clangRewrite \
+	clangScalableStaticAnalysisFrontend \
+	clangScalableStaticAnalysisAnalyses \
+	clangScalableStaticAnalysisCore \
+	clangUnifiedSymbolResolution \
+	clangDependencyScanning \
+	LLVMWindowsDriver \
+	clangCodeGen \
+	clangFrontend \
+	clangSerialization \
+	clangParse \
+	clangSema \
+	clangSupport \
+	clangAnalysisLifetimeSafety \
+	clangEdit \
+	clangOptions \
+	clangAPINotes \
+	clangAnalysis \
+	clangASTMatchers \
+	clangAST \
+	clangLex \
+	LLVMLTO \
+	LLVMPlugins \
+	LLVMFrontendDriver \
+	LLVMExtensions \
+	LLVMCoverage \
+	LLVMABI \
+	clangBasic \
+	LLVMOption \
+	LLVMAMDGPUDisassembler \
+	LLVMAMDGPUAsmParser \
+	LLVMAMDGPUCodeGen \
+	LLVMMIRParser \
+	LLVMAMDGPUDesc \
+	LLVMAMDGPUUtils \
+	LLVMAMDGPUInfo \
+	LLVMAArch64Disassembler \
+	LLVMAArch64AsmParser \
+	LLVMAArch64CodeGen \
+	LLVMPasses \
+	LLVMHipStdPar \
+	LLVMCoroutines \
+	LLVMipo \
+	LLVMVectorize \
+	LLVMSandboxIR \
+	LLVMLinker \
+	LLVMFrontendOpenMP \
+	LLVMFrontendDirective \
+	LLVMFrontendAtomic \
+	LLVMFrontendOffloading \
+	LLVMObjectYAML \
+	LLVMAArch64Desc \
+	LLVMAArch64Utils \
+	LLVMAArch64Info \
+	LLVMX86Disassembler \
+	LLVMX86AsmParser \
+	LLVMX86CodeGen \
+	LLVMX86Desc \
+	LLVMX86Info \
+	LLVMMCDisassembler \
+	LLVMInstrumentation \
+	LLVMIRPrinter \
+	LLVMGlobalISel \
+	LLVMSelectionDAG \
+	LLVMCFGuard \
+	LLVMAsmPrinter \
+	LLVMCodeGen \
+	LLVMTarget \
+	LLVMScalarOpts \
+	LLVMInstCombine \
+	LLVMAggressiveInstCombine \
+	LLVMObjCARCOpts \
+	LLVMTransformUtils \
+	LLVMCodeGenTypes \
+	LLVMCGData \
+	LLVMBitWriter \
+	LLVMAnalysis \
+	LLVMProfileData \
+	LLVMSymbolize \
+	LLVMDebugInfoBTF \
+	LLVMDebugInfoPDB \
+	LLVMDebugInfoMSF \
+	LLVMDebugInfoCodeView \
+	LLVMDebugInfoGSYM \
+	LLVMDebugInfoDWARF \
+	LLVMObject \
+	LLVMTextAPI \
+	LLVMMCParser \
+	LLVMIRReader \
+	LLVMAsmParser \
+	LLVMMC \
+	LLVMDebugInfoDWARFLowLevel \
+	LLVMBitReader \
+	LLVMFrontendHLSL \
+	LLVMCore \
+	LLVMRemarks \
+	LLVMBitstreamReader \
+	LLVMBinaryFormat \
+	LLVMTargetParser \
+	LLVMSupport \
+	LLVMDemangle
+
+# clang-resource-headers: clang/lib/Headers/CMakeLists.txt.
+COMPONENTS.compiler+=	clang-resource-headers
+KIND.clang-resource-headers=	headers
+DIR.clang-resource-headers=	clang/lib/Headers
+HDRS.clang-resource-headers= \
+	builtins.h \
+	endian.h \
+	float.h \
+	__float_float.h \
+	__float_header_macro.h \
+	__float_infinity_nan.h \
+	inttypes.h \
+	iso646.h \
+	limits.h \
+	module.modulemap \
+	stdalign.h \
+	stdarg.h \
+	__stdarg___gnuc_va_list.h \
+	__stdarg___va_copy.h \
+	__stdarg_header_macro.h \
+	__stdarg_va_arg.h \
+	__stdarg_va_copy.h \
+	__stdarg_va_list.h \
+	stdatomic.h \
+	stdbool.h \
+	stdcountof.h \
+	stdckdint.h \
+	stddef.h \
+	stddefer.h \
+	__stddef_header_macro.h \
+	__stddef_max_align_t.h \
+	__stddef_null.h \
+	__stddef_nullptr_t.h \
+	__stddef_offsetof.h \
+	__stddef_ptrdiff_t.h \
+	__stddef_rsize_t.h \
+	__stddef_size_t.h \
+	__stddef_unreachable.h \
+	__stddef_wchar_t.h \
+	__stddef_wint_t.h \
+	stdint.h \
+	stdnoreturn.h \
+	tgmath.h \
+	unwind.h \
+	varargs.h \
+	arm_acle.h \
+	arm_cmse.h \
+	armintr.h \
+	arm64_neon.h \
+	arm64intr.h \
+	arm_neon_sve_bridge.h \
+	__clang_cuda_builtin_vars.h \
+	__clang_cuda_math.h \
+	__clang_cuda_cmath.h \
+	__clang_cuda_complex_builtins.h \
+	__clang_cuda_device_functions.h \
+	__clang_cuda_intrinsics.h \
+	__clang_cuda_texture_intrinsics.h \
+	__clang_cuda_libdevice_declares.h \
+	__clang_cuda_math_forward_declares.h \
+	__clang_cuda_runtime_wrapper.h \
+	hexagon_circ_brev_intrinsics.h \
+	hexagon_protos.h \
+	hexagon_types.h \
+	hvx_hexagon_protos.h \
+	__clang_hip_libdevice_declares.h \
+	__clang_hip_cmath.h \
+	__clang_hip_math.h \
+	__clang_hip_stdlib.h \
+	__clang_hip_runtime_wrapper.h \
+	larchintrin.h \
+	lasxintrin.h \
+	lsxintrin.h \
+	msa.h \
+	opencl-c.h \
+	opencl-c-base.h \
+	altivec.h \
+	amo.h \
+	htmintrin.h \
+	htmxlintrin.h \
+	riscv_bitmanip.h \
+	riscv_crypto.h \
+	riscv_ntlh.h \
+	andes_vector.h \
+	riscv_corev_alu.h \
+	riscv_mips.h \
+	riscv_nds.h \
+	riscv_packed_simd.h \
+	sifive_vector.h \
+	__clang_spirv_builtins.h \
+	__clang_spirv_libdevice_declares.h \
+	__clang_spirv_math.h \
+	s390intrin.h \
+	vecintrin.h \
+	velintrin.h \
+	velintrin_gen.h \
+	velintrin_approx.h \
+	adcintrin.h \
+	adxintrin.h \
+	ammintrin.h \
+	amxavx512intrin.h \
+	amxcomplexintrin.h \
+	amxfp16intrin.h \
+	amxfp8intrin.h \
+	amxintrin.h \
+	amxmovrsintrin.h \
+	avx10_2_512bf16intrin.h \
+	avx10_2_512convertintrin.h \
+	avx10_2_512minmaxintrin.h \
+	avx10_2_512niintrin.h \
+	avx10_2_512satcvtdsintrin.h \
+	avx10_2_512satcvtintrin.h \
+	avx10_2bf16intrin.h \
+	avx10_2convertintrin.h \
+	avx10_2copyintrin.h \
+	avx10_2minmaxintrin.h \
+	avx10_2niintrin.h \
+	avx10_2satcvtdsintrin.h \
+	avx10_2satcvtintrin.h \
+	avx2intrin.h \
+	avx512bf16intrin.h \
+	avx512bitalgintrin.h \
+	avx512bmmintrin.h \
+	avx512bmmvlintrin.h \
+	avx512bwintrin.h \
+	avx512cdintrin.h \
+	avx512dqintrin.h \
+	avx512fintrin.h \
+	avx512fp16intrin.h \
+	avx512ifmaintrin.h \
+	avx512ifmavlintrin.h \
+	avx512vbmi2intrin.h \
+	avx512vbmiintrin.h \
+	avx512vbmivlintrin.h \
+	avx512vlbf16intrin.h \
+	avx512vlbitalgintrin.h \
+	avx512vlbwintrin.h \
+	avx512vlcdintrin.h \
+	avx512vldqintrin.h \
+	avx512vlfp16intrin.h \
+	avx512vlintrin.h \
+	avx512vlvbmi2intrin.h \
+	avx512vlvnniintrin.h \
+	avx512vlvp2intersectintrin.h \
+	avx512vnniintrin.h \
+	avx512vp2intersectintrin.h \
+	avx512vpopcntdqintrin.h \
+	avx512vpopcntdqvlintrin.h \
+	avxifmaintrin.h \
+	avxintrin.h \
+	avxneconvertintrin.h \
+	avxvnniint16intrin.h \
+	avxvnniint8intrin.h \
+	avxvnniintrin.h \
+	bmi2intrin.h \
+	bmiintrin.h \
+	cetintrin.h \
+	cldemoteintrin.h \
+	clflushoptintrin.h \
+	clwbintrin.h \
+	clzerointrin.h \
+	cmpccxaddintrin.h \
+	crc32intrin.h \
+	emmintrin.h \
+	enqcmdintrin.h \
+	f16cintrin.h \
+	fma4intrin.h \
+	fmaintrin.h \
+	fxsrintrin.h \
+	gfniintrin.h \
+	hresetintrin.h \
+	ia32intrin.h \
+	immintrin.h \
+	invpcidintrin.h \
+	keylockerintrin.h \
+	lwpintrin.h \
+	lzcntintrin.h \
+	mm3dnow.h \
+	mmintrin.h \
+	movdirintrin.h \
+	movrs_avx10_2_512intrin.h \
+	movrs_avx10_2intrin.h \
+	movrsintrin.h \
+	mwaitxintrin.h \
+	nmmintrin.h \
+	pconfigintrin.h \
+	pkuintrin.h \
+	pmmintrin.h \
+	popcntintrin.h \
+	prfchiintrin.h \
+	prfchwintrin.h \
+	ptrauth.h \
+	ptwriteintrin.h \
+	raointintrin.h \
+	rdpruintrin.h \
+	rdseedintrin.h \
+	rtmintrin.h \
+	serializeintrin.h \
+	sgxintrin.h \
+	sha512intrin.h \
+	shaintrin.h \
+	sm3intrin.h \
+	sm4intrin.h \
+	sm4evexintrin.h \
+	smmintrin.h \
+	tbmintrin.h \
+	tmmintrin.h \
+	tsxldtrkintrin.h \
+	uintrintrin.h \
+	usermsrintrin.h \
+	vaesintrin.h \
+	vpclmulqdqintrin.h \
+	waitpkgintrin.h \
+	wbnoinvdintrin.h \
+	__wmmintrin_aes.h \
+	wmmintrin.h \
+	__wmmintrin_pclmul.h \
+	x86gprintrin.h \
+	x86intrin.h \
+	xmmintrin.h \
+	xopintrin.h \
+	xsavecintrin.h \
+	xsaveintrin.h \
+	xsaveoptintrin.h \
+	xsavesintrin.h \
+	xtestintrin.h \
+	cet.h \
+	cpuid.h \
+	amdhsa_abi.h \
+	gpuintrin.h \
+	nvptxintrin.h \
+	amdgpuintrin.h \
+	spirvintrin.h \
+	__clang_gpu_builtin_vars.h \
+	__clang_gpu_device_functions.h \
+	__clang_gpu_intrinsics.h \
+	wasm_simd128.h \
+	intrin0.h \
+	intrin.h \
+	vadefs.h \
+	yvals_core.h \
+	mm_malloc.h \
+	cuda_wrappers/algorithm \
+	cuda_wrappers/cmath \
+	cuda_wrappers/complex \
+	cuda_wrappers/new \
+	cuda_wrappers/bits/c++config.h \
+	cuda_wrappers/bits/shared_ptr_base.h \
+	cuda_wrappers/bits/basic_string.h \
+	cuda_wrappers/bits/basic_string.tcc \
+	cuda_wrappers/__utility/declval.h \
+	ppc_wrappers/mmintrin.h \
+	ppc_wrappers/xmmintrin.h \
+	ppc_wrappers/mm_malloc.h \
+	ppc_wrappers/emmintrin.h \
+	ppc_wrappers/pmmintrin.h \
+	ppc_wrappers/tmmintrin.h \
+	ppc_wrappers/smmintrin.h \
+	ppc_wrappers/nmmintrin.h \
+	ppc_wrappers/bmiintrin.h \
+	ppc_wrappers/bmi2intrin.h \
+	ppc_wrappers/immintrin.h \
+	ppc_wrappers/x86intrin.h \
+	ppc_wrappers/x86gprintrin.h \
+	openmp_wrappers/math.h \
+	openmp_wrappers/cmath \
+	openmp_wrappers/complex \
+	openmp_wrappers/complex.h \
+	openmp_wrappers/__clang_openmp_device_functions.h \
+	openmp_wrappers/complex_cmath.h \
+	openmp_wrappers/new \
+	zos_wrappers/builtins.h \
+	zos_wrappers/grp.h \
+	zos_wrappers/locale.h \
+	zos_wrappers/math.h \
+	zos_wrappers/poll.h \
+	zos_wrappers/stdlib.h \
+	zos_wrappers/string.h \
+	zos_wrappers/time.h \
+	zos_wrappers/variant.h \
+	hlsl.h \
+	hlsl/hlsl_basic_types.h \
+	hlsl/hlsl_alias_intrinsics.h \
+	hlsl/hlsl_compat_overloads.h \
+	hlsl/hlsl_intrinsic_helpers.h \
+	hlsl/hlsl_intrinsics.h \
+	hlsl/hlsl_detail.h \
+	hlsl/hlsl_spirv.h \
+	llvm_libc_wrappers/assert.h \
+	llvm_libc_wrappers/stdio.h \
+	llvm_libc_wrappers/stdlib.h \
+	llvm_libc_wrappers/string.h \
+	llvm_libc_wrappers/ctype.h \
+	llvm_libc_wrappers/inttypes.h \
+	llvm_libc_wrappers/time.h \
+	llvm_offload_wrappers/__llvm_offload.h \
+	llvm_offload_wrappers/__llvm_offload_host.h \
+	llvm_offload_wrappers/__llvm_offload_device.h
+GHDRS.clang-resource-headers= \
+	tools/clang/lib/Headers/arm_bf16.h \
+	tools/clang/lib/Headers/arm_cde.h \
+	tools/clang/lib/Headers/arm_fp16.h \
+	tools/clang/lib/Headers/arm_mve.h \
+	tools/clang/lib/Headers/arm_neon.h \
+	tools/clang/lib/Headers/arm_sme.h \
+	tools/clang/lib/Headers/arm_sve.h \
+	tools/clang/lib/Headers/arm_vector_types.h \
+	tools/clang/lib/Headers/hlsl/hlsl_alias_intrinsics_gen.inc \
+	tools/clang/lib/Headers/hlsl/hlsl_inline_intrinsics_gen.inc

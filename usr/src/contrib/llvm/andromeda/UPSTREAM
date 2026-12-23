@@ -1,0 +1,43 @@
+#
+# CDDL HEADER START
+#
+# The contents of this file are subject to the terms of the
+# Common Development and Distribution License (the "License").
+# You may not use this file except in compliance with the License.
+#
+# You can obtain a copy of the license at usr/src/OPENSOLARIS.LICENSE
+# or http://www.opensolaris.org/os/licensing.
+# See the License for the specific language governing permissions
+# and limitations under the License.
+#
+# When distributing Covered Code, include this CDDL HEADER in each
+# file and include the License file at usr/src/OPENSOLARIS.LICENSE.
+# If applicable, add the following below this CDDL HEADER, with the
+# fields enclosed by brackets "[]" replaced with your own identifying
+# information: Portions Copyright [yyyy] [name of copyright owner]
+#
+# CDDL HEADER END
+#
+
+#
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
+#
+
+# Upstream identity of usr/src/contrib/llvm
+project=llvm-project
+repository=https://github.com/llvm/llvm-project
+release=23.1.8
+tag=llvmorg-23.1.8
+tag_object=14f30cd491b3e5a60328599532a421dd486af82f
+commit=8bd1f7f0e77138b8a5a310dd1d74e74510aa32a3
+release_tarball=llvm-project-23.1.8.src.tar.xz
+release_tarball_sha256=3c29e3e3f31b01df916fabbbf3590bb1901e6e88f96daa1891f9722a33916433
+release_signing_key=D574BD5D1D0E98895E3BF90044F2485E45D59042
+import_archive=llvm-project-llvmorg-23.1.8.zip
+import_archive_sha256=53d0d711388bec3990e8dce874210374e1fe9700c0e2d6eaf16a51a28ac66682
+import_archive_inventory_entries=180678
+import_archive_inventory_sha256=60dc0b2cc4db3db64bd2a37d5f8c2d1de428e9556d33ea87319a82ded7b463d6
+# import_archive_inventory_sha256 is the digest of the CSV that
+# scripts/inventory.py writes for the archive (path,type,mode,size_bytes,
+# sha256,symlink_target).  Downstream modifications: see IMPORT and
+# patches/series.

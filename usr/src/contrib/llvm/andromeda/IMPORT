@@ -1,0 +1,86 @@
+#
+# CDDL HEADER START
+#
+# The contents of this file are subject to the terms of the
+# Common Development and Distribution License (the "License").
+# You may not use this file except in compliance with the License.
+#
+# You can obtain a copy of the license at usr/src/OPENSOLARIS.LICENSE
+# or http://www.opensolaris.org/os/licensing.
+# See the License for the specific language governing permissions
+# and limitations under the License.
+#
+# When distributing Covered Code, include this CDDL HEADER in each
+# file and include the License file at usr/src/OPENSOLARIS.LICENSE.
+# If applicable, add the following below this CDDL HEADER, with the
+# fields enclosed by brackets "[]" replaced with your own identifying
+# information: Portions Copyright [yyyy] [name of copyright owner]
+#
+# CDDL HEADER END
+#
+
+#
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
+#
+
+# Selective import record for usr/src/contrib/llvm
+#
+# Upstream identity: UPSTREAM.  Procedure: scripts/reduce.sh (README.md).
+# Every value below is reproduced by running scripts/reduce.sh without
+# --apply on the archive named in UPSTREAM and hashing its outputs.
+#
+# Ratified composition (M01-LLVM-B, amended by the M01-LLVM-C and
+# M01-LLVM-E owner decisions): LLVM core and the libraries reachable from
+# the roots in scripts/closure-roots for the code-generation targets below;
+# Clang (with the Static Analyzer) and the LLVM utilities in that closure;
+# LLD with the ELF backend only; the runtime sources named by the closure.
+# clang-tools-extra, clang-format, scan-build and scan-view are excluded
+# (scripts/select.py DEV_TOOLS); OpenMP is not imported.  Upstream test
+# suites, documentation and unrelated projects are excluded.
+closure_targets=X86,AArch64,AMDGPU
+closure_roots=scripts/closure-roots
+closure_roots_entries=24
+lld_backends=ELF
+lld_excluded=lld/COFF,lld/MachO,lld/MinGW,lld/wasm,llvm/lib/WindowsManifest,llvm/include/llvm/WindowsManifest
+force_retained=none
+#
+# Procedure digests (scripts/).
+inventory_sha256=4f296956d95d7811bb989f98f5f1f89f8c4e4e9eee18b0d1eb793fa466d75b09
+cmake_graph_sha256=2b81c758d9315336ee2314ca38dd38e84b921334b981c49d976623018177361d
+select_sha256=7c9683dcd68772af796c1098a48d8a3079b25c7b462a9c79888bf72abcbb7227
+reduce_sha256=3bc849f564ac67080011e3ddb78a715af01f1eac8ba136ebf5692ea945040383
+apply_patches_sha256=f2675f30e886b11786c45e6a305086a67031290ca3e3d5929c5710e4e18c4d84
+closure_roots_sha256=e53b4990c51b19794e90616a8ead5215d823931583159909c48e7f7988f9021b
+tblgen_rules_sha256=4fe325790ea347290884cfd45f69d40af925f6383923f0f7ee5980970829a3c1
+components_sha256=93165caee77ac43db8a047b671c1723a81091abb53cd9406b85c94bdcab10735
+mkdesc_sha256=65dd099a22a2b614d9916f5b1abce28c0a0a65c58dd5facc26272efa427b9faf
+#
+# Outputs of the procedure (reduce.sh OUTDIR).
+cmake_closure_sha256=d09f896fab5655ba19c0128c58b8ae92c8fb979a3897417255f42528d6e6b263
+cmake_nodes_sha256=2a7e05fabd50465c0c30600b4010746672a9d382a0101599f1d948a49935189a
+targetparser_td_closure_sha256=e50413fb9bf5425a2d666f0e61271b0037f69864cce5e6272d4f163743bd47b6
+retention_manifest_sha256=706b5bd9ce22f04c6bba222ed164fccdb346de6270eef60f4a13b306d903ac14
+exclusion_manifest_sha256=7aeba23208b5412ea6251f8117df25a74f915718fdc675dc577aeed1c61af680
+unresolved_paths_sha256=f1caa084e42b378cee44c6287a533f44307ab8f96be32df817fa91c203ae2c0a
+retained_entries=12495
+retained_bytes=227054988
+# (upstream sizes; the patched files make tree_inventory_bytes larger)
+excluded_entries=168183
+#
+# Identity of the maintained tree (scripts/inventory.py tree, which skips
+# this directory).
+tree_inventory_entries=12495
+tree_inventory_bytes=227055868
+tree_inventory_sha256=df0c89d7cc451922b56294979e6744d68997736f257276cc318e6e70bb69087f
+#
+# Test policy: upstream regression and unit test suites (llvm/test,
+# clang/test, lld/test, */unittests, lit, FileCheck, GoogleTest) are not
+# imported.  Andromeda integration tests live in usr/src/tools/llvm/tests.
+#
+# Patches: patches/series, checksums in patches/SHA256SUMS.
+patches=2
+#
+# Downstream modifications, one per line:
+# modified PATH UPSTREAM_SHA256 PATCHED_SHA256 PATCH
+modified lld/tools/lld/lld.cpp f35f6cf82397874b3b1e149b8e3986fbe50ecee449eda601fbc2ec5f21e999a0 dea5138fb462263871a944e2023ab174d4c36de585201e354c98e84da13e60e7 lld/0001-lld-elf-only-driver.patch
+modified lld/Common/DriverDispatcher.cpp 4c3229fa90f564fdb7cf8cc21599a097401a3cc2edfe82738940fef07a04dfd2 5baa75d33edadfe1cda80d388634e0ee814f2bf932318052d87a29aee1a0f0fc lld/0002-lld-diagnose-unavailable-flavor.patch

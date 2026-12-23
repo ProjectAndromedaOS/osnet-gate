@@ -1,0 +1,65 @@
+Andromeda downstream patch lld/0002: diagnose an unavailable linker flavor.
+
+Upstream:  llvm-project llvmorg-23.1.8
+           (8bd1f7f0e77138b8a5a310dd1d74e74510aa32a3)
+Files:     lld/Common/DriverDispatcher.cpp
+Purpose:   When the selected flavor has no driver in the build (after
+           lld/0001: COFF, MinGW, Mach-O, WebAssembly), upstream returns a
+           driver stub that fails with exit status 1 and prints nothing.
+           This patch prints which linker flavor is unavailable before
+           failing, so unsupported invocations fail explicitly and are never
+           redirected to the ELF driver.  Exit status is unchanged (1).
+Companion: lld/0001.
+License:   Apache-2.0 WITH LLVM-exception, as the patched file.
+Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
+Upstream status: generic improvement; candidate for upstream submission
+           subject to owner approval.
+
+--- a/lld/Common/DriverDispatcher.cpp
++++ b/lld/Common/DriverDispatcher.cpp
+@@ -4,6 +4,8 @@
+ // See https://llvm.org/LICENSE.txt for license information.
+ // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+ //
++// Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
++//
+ //===----------------------------------------------------------------------===//
+ 
+ #include "lld/Common/CommonLinkerContext.h"
+@@ -136,13 +138,35 @@
+   return f;
+ }
+ 
++static StringRef flavorName(Flavor f) {
++  switch (f) {
++  case Gnu:
++    return "ELF (ld.lld)";
++  case MinGW:
++    return "MinGW (ld.lld -m i386pe/i386pep/thumb2pe/arm64pe)";
++  case WinLink:
++    return "COFF (lld-link)";
++  case Darwin:
++    return "Mach-O (ld64.lld)";
++  case Wasm:
++    return "WebAssembly (wasm-ld)";
++  case Invalid:
++    break;
++  }
++  return "requested";
++}
++
+ static Driver whichDriver(llvm::SmallVectorImpl<const char *> &argsV,
+                           llvm::ArrayRef<DriverDef> drivers) {
+   Flavor f = parseFlavor(argsV);
+   auto it =
+       llvm::find_if(drivers, [=](auto &driverdef) { return driverdef.f == f; });
+   if (it == drivers.end()) {
+-    // Driver is invalid or not available in this build.
++    // Driver is invalid or not available in this build.  An invalid
++    // flavor has already been diagnosed; report an unavailable one.
++    if (f != Invalid)
++      err("lld: error: the " + flavorName(f) +
++          " linker is not available in this build");
+     return [](llvm::ArrayRef<const char *>, llvm::raw_ostream &,
+               llvm::raw_ostream &, bool, bool) { return false; };
+   }

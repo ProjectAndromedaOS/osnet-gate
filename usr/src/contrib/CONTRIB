@@ -38,6 +38,12 @@
 # Hash=<SHA256>, populated with the hash of the archive.
 #
 
+[llvm]
+Path=usr/src/contrib/llvm
+Version=23.1.8
+Commit=8bd1f7f0e77138b8a5a310dd1d74e74510aa32a3
+Tag=llvmorg-23.1.8
+
 # NetBSD make(1), the BSD make used to build the Andromeda host tools.
 # Only usr.bin/make of the NetBSD source tree is imported, without its
 # unit-tests, PSD.doc and filemon directories, test-variants.mk and

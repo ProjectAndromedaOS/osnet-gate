@@ -1,0 +1,48 @@
+Andromeda downstream patch lld/0001: build only the ELF linker driver.
+
+Upstream:  llvm-project llvmorg-23.1.8
+           (8bd1f7f0e77138b8a5a310dd1d74e74510aa32a3)
+Files:     lld/tools/lld/lld.cpp
+Purpose:   Andromeda retains only the ELF backend of LLD (owner decision,
+           M01-LLVM-B review).  Upstream lld.cpp references every linker
+           backend through LLD_ALL_DRIVERS, so the program cannot link
+           without lld/COFF, lld/MachO, lld/MinGW and lld/wasm.  This patch
+           declares only the ELF driver and restricts LLD_ALL_DRIVERS to the
+           GNU (ELF) flavor.  ELF invocation semantics (ld.lld, ld,
+           lld -flavor gnu) are unchanged.
+Reference: FreeBSD src main, lld/tools/lld/lld.cpp carries the same
+           restriction as an "#if 1" block (blob b7236cacccae); its base is
+           byte-identical to the 23.1.8 file.
+Companion: lld/0002 makes the dispatcher diagnose the removed flavors.
+License:   Apache-2.0 WITH LLVM-exception, as the patched file.
+Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
+Upstream status: Andromeda-specific; not intended for upstream.
+
+--- a/lld/tools/lld/lld.cpp
++++ b/lld/tools/lld/lld.cpp
+@@ -4,6 +4,8 @@
+ // See https://llvm.org/LICENSE.txt for license information.
+ // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+ //
++// Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
++//
+ //===----------------------------------------------------------------------===//
+ //
+ // This file contains the main function of the lld executable. The main
+@@ -66,11 +68,12 @@
+   return v;
+ }
+ 
+-LLD_HAS_DRIVER(coff)
++// Andromeda builds only the ELF linker: the COFF, MinGW, Mach-O and
++// WebAssembly backends are not part of its source tree.  The dispatcher
++// rejects the other flavors with a diagnostic.
+ LLD_HAS_DRIVER(elf)
+-LLD_HAS_DRIVER(mingw)
+-LLD_HAS_DRIVER(macho)
+-LLD_HAS_DRIVER(wasm)
++#undef LLD_ALL_DRIVERS
++#define LLD_ALL_DRIVERS { {lld::Gnu, &lld::elf::link} }
+ 
+ int lld_main(int argc, char **argv, const llvm::ToolContext &) {
+   sys::Process::UseANSIEscapeCodes(true);
