@@ -1,0 +1,26 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
+
+set name=pkg.fmri value=pkg:/developer/llvm/lld@$(PKGVERS)
+set name=pkg.summary value="LLD, the LLVM linker"
+set name=pkg.description \
+    value="LLD, the LLVM linker, as ld.lld for ELF; the system link-editor remains ld(1) (usr/src/cmd/llvm)"
+set name=info.classification \
+    value=org.opensolaris.category.2008:Development/System
+set name=variant.arch value=$(ARCH)
+link path=usr/bin/ld.lld target=lld
+file path=usr/bin/lld mode=0555
+dir  path=usr/share/man/man1
+file path=usr/share/man/man1/ld.lld.1
+license usr/src/contrib/llvm/lld/LICENSE.TXT \
+    license=usr/src/contrib/llvm/lld/LICENSE.TXT

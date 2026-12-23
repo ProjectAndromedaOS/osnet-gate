@@ -193,6 +193,7 @@ file path=usr/share/man/man1/ps.1
 link path=usr/share/man/man1/pushd.1 target=cd.1
 file path=usr/share/man/man1/pwd.1
 file path=usr/share/man/man1/read.1
+file path=usr/share/man/man1/readlink.1
 file path=usr/share/man/man1/readonly.1
 link path=usr/share/man/man1/red.1 target=ed.1
 link path=usr/share/man/man1/rehash.1 target=hash.1

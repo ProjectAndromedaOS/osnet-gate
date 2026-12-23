@@ -198,7 +198,9 @@ all install: FRC
 	for f in "$$src"/*.c "$$src"/*.h "$$src"/Makefile.boot; do \
 		n=$${f##*/}; \
 		if [ -h "$$n" ]; then \
-			[ "`readlink "$$n"`" = "$$f" ] && continue; \
+			case `ls -ld "$$n"` in \
+			*" -> $$f") continue;; \
+			esac; \
 		elif [ -e "$$n" ]; then \
 			die "$$obj/$$n exists and is not a symbolic link"; \
 		fi; \

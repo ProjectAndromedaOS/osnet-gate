@@ -191,12 +191,16 @@ operation are not numbered.  install uses the identity recorded with the
 artifacts it installs.  A release (MKRELEASE=yes in a committed mk.conf)
 is not numbered and needs a clean Git work tree.
 
-Available now: tools (bmake, llvm), clean and cleandir (tools/llvm), and
-build=dir and install=dir for a component built with BSD make (none
-outside usr/src/tools yet).  Not available yet (exit status 3, nothing is
-done): build and install of the whole target or of a legacy dmake area,
-test, analyze and publish, which need the migration of the target areas,
-the target toolchain and sysroot, and the IPS packaging to BSD make.
+Available now: tools (bmake, readlink, xargs, llvm), clean and cleandir
+of a component built with BSD make, and build=dir and install=dir of a
+component built with BSD make that builds no target code.  Every
+invocation builds or reuses TOOLDIR/bin/readlink and TOOLDIR/bin/xargs,
+which establish the source identity.  Not available yet (exit status 3,
+nothing is done, no build number is taken): build and install of target
+code (cmd/readlink, cmd/bmake, cmd/llvm: the target toolchain and sysroot
+do not exist yet), of the whole target and of a legacy dmake area (such
+as cmd/xargs), test, analyze and publish, which need the migration of
+the target areas and of the IPS packaging to BSD make.
 
 Exit status: 0 success, 1 failure, 2 invalid arguments or configuration,
 3 operation not available.
@@ -481,10 +485,6 @@ POSIX_MAKE=$(command -v make) ||
     die "a POSIX make(1) is required to bootstrap nbmake"
 command -v git >/dev/null 2>&1 ||
     die "git is required: the source identity comes from the Git work tree"
-for u in readlink xargs; do
-	command -v "$u" >/dev/null 2>&1 ||
-	    die "$u is required to establish the source identity"
-done
 
 TMPROOT=$(abspath TMPDIR "${TMPDIR:-/tmp}") || exit 2
 [ -d "$TMPROOT" ] || usage "TMPDIR $TMPROOT does not exist"
@@ -653,6 +653,14 @@ unavailable() {
 	say "$*"
 	return 3
 }
+# targetunavail DIR: why DIR cannot build target code (TARGET_UNAVAILABLE
+# of usr/src/share/mk/sunos.target.mk), empty when it can or when DIR
+# builds none; evaluated by the stage 0 nbmake, which writes nothing.
+targetunavail() {
+	(cd "$1" && eval "set -- $ovr" &&
+	    run "$qmake" MAKECONF="$MAKECONF" GATE_ROOT="$GATE_ROOT" \
+	    _CONFIG_QUERY=yes "$@" -V '${TARGET_UNAVAILABLE:U}' print-objdir)
+}
 notmigrated() {	# OP DIR
 	unavailable "$1=$2: usr/src/$2 is built by the legacy dmake" \
 	    "infrastructure and is not migrated to BSD make; nothing was done"
@@ -690,6 +698,17 @@ available() {
 			return 3
 		fi
 		case $av_op/$av_c in
+		build/?*|install/?*)
+			if ! av_u=$(targetunavail "$USRSRC/$av_c"); then
+				say "$av_op=$av_c: usr/src/$av_c/Makefile" \
+				    "cannot be evaluated (above)"
+				return 2
+			elif [ -n "$av_u" ]; then
+				unavailable "$av_op=$av_c: target" \
+				    "construction is not available: $av_u;" \
+				    "nothing was done"
+				return 3
+			fi ;;
 		build/)
 			unavailable "build: target construction is not" \
 			    "available: no target area of OS/NET is" \
@@ -805,6 +824,32 @@ if [ "$nb" != "$qmake" ] || [ "$before" != "$(cksum_of "$nb")" ]; then
 fi
 NBMAKE=$nb
 
+# The make command line of every build (completed below with the source
+# identity).
+base="MAKECONF=$(shquote "$MAKECONF") GATE_ROOT=$(shquote "$GATE_ROOT")"
+base="$base MAKEOBJDIRPREFIX=$(shquote "$cf_MAKEOBJDIRPREFIX_RAW")"
+base="$base MAKEOBJDIR=$(shquote "$cf_MAKEOBJDIR_RAW")"
+
+# --- the host utilities of the build ----------------------------------------
+
+# The source identity (below) reads link targets with readlink(1) and
+# passes the paths with xargs(1), both built from usr/src/cmd for the build
+# host (usr/src/tools/readlink, usr/src/tools/xargs) and installed into
+# TOOLDIR: the utilities of the build host are never used (their options
+# and output differ, and illumos has none named readlink).  They are host
+# tools, built or found up to date by every invocation before the
+# identity is established and before a build number is taken; they do
+# not consume the build identity.  The POSIX bootstrap of nbmake does not
+# use them.
+for c in readlink xargs; do
+	(eval "set -- $ovr $base" && cd "$USRSRC/tools/$c" &&
+	    run "$NBMAKE" "$@" obj > /dev/null &&
+	    run "$NBMAKE" -j "$cf_MAKE_JOBS" "$@" all install) ||
+	    die "the host tool $c (usr/src/tools/$c) cannot be built (above)"
+done
+READLINK=$cf_TOOLDIR/bin/readlink
+XARGS=$cf_TOOLDIR/bin/xargs
+
 # --- the source identity ----------------------------------------------------
 
 # The modified source state, written to FILE: one record per path that
@@ -823,20 +868,25 @@ NBMAKE=$nb
 # the source.
 # The paths come from git status --porcelain -z, a NUL-separated list of
 # "XY PATH" records (with --no-renames, one path each), which reaches the
-# per-path script through xargs -0 (illumos, BSD and GNU xargs), so that
-# no name is parsed: the script drops the three bytes "XY ".  git status
+# per-path script through the xargs -0 of TOOLDIR (above), so that no
+# name is parsed: the script drops the three bytes "XY ".  git status
 # compares contents and, with --no-optional-locks, never writes the
-# index (git diff HEAD refreshes it).  A link target is read with
-# readlink -n, which prints it exactly, without a newline (BSD and GNU
-# readlink; illumos-gate has no readlink(1): an illumos build host needs
-# one, such as GNU coreutils').
+# index (git diff HEAD refreshes it).  A link target is read with the
+# readlink -n of TOOLDIR, which prints it exactly, without a newline,
+# into a temporary file, so that a failure of readlink is not hidden by
+# the status of git (a pipeline has the status of its last command).  The
+# script receives the path of readlink and of that file as its first two
+# arguments.
 idscript='
+rl=$1 t=$2
+shift 2
 for r do
 	p=${r#???}
 	if [ -h "./$p" ]; then
-		o=$(readlink -n "./$p" |
-		    git --no-optional-locks -c gc.auto=0 \
-		    -c maintenance.auto=false hash-object --stdin) || exit 1
+		"$rl" -n "./$p" > "$t" || exit 1
+		o=$(git --no-optional-locks -c gc.auto=0 \
+		    -c maintenance.auto=false hash-object --stdin < "$t") ||
+		    exit 1
 		printf "link 120000 %s %s\000" "$o" "$p"
 	elif [ -f "./$p" ]; then
 		m=100644
@@ -857,8 +907,8 @@ source_identity() {	# FILE
 	gitc status --porcelain -z --no-renames --untracked-files=all \
 	    --ignore-submodules=none > "$TMPD/paths" ||
 	    die "cannot list the modified files of the work tree"
-	(cd "$GATE_ROOT" && run xargs -0 sh -c "$idscript" sh \
-	    < "$TMPD/paths" > "$1") ||
+	(cd "$GATE_ROOT" && run "$XARGS" -0 sh -c "$idscript" sh "$READLINK" \
+	    "$TMPD/link" < "$TMPD/paths" > "$1") ||
 	    die "cannot record the modified source state (above)"
 	if [ -s "$1" ]; then
 		SOURCE_TREE_STATE=modified
@@ -998,10 +1048,8 @@ msg "source $SOURCE_REVISION, $SOURCE_TREE_STATE$dg," \
 msg "objects $OBJROOT, tools $cf_TOOLDIR, jobs $cf_MAKE_JOBS," \
     "verbosity $cf_MAKEVERBOSE"
 
-# The make command line of every build.
-base="MAKECONF=$(shquote "$MAKECONF") GATE_ROOT=$(shquote "$GATE_ROOT")"
-base="$base MAKEOBJDIRPREFIX=$(shquote "$cf_MAKEOBJDIRPREFIX_RAW")"
-base="$base MAKEOBJDIR=$(shquote "$cf_MAKEOBJDIR_RAW")"
+# The make command line of every build: base (above) and the source
+# identity.
 for n in SOURCE_REVISION SOURCE_TREE_STATE SOURCE_TREE_DIGEST \
     SOURCE_DATE_EPOCH; do
 	eval "base=\"\$base $n=\$(shquote \"\$$n\")\""
@@ -1029,7 +1077,8 @@ op_tools() {
 	if [ -n "$1" ]; then
 		set -- "$1"
 	else
-		set -- bmake $(bsdtools)
+		set -- bmake readlink xargs \
+		    $(bsdtools | grep -v -x -e readlink -e xargs)
 	fi
 	for c in "$@"; do
 		if [ "$c" = bmake ]; then

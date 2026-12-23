@@ -28,6 +28,7 @@
 # Copyright 2019 Peter Tribble.
 # Copyright 2019 Joyent, Inc.
 # Copyright (c) 2011, 2015 by Delphix. All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 # Copyright 2026 OmniOS Community Edition (OmniOSce) Association.
 # Copyright 2026 Oxide Computer Company
 # Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
@@ -619,6 +620,7 @@ file path=usr/bin/prstat mode=0555
 file path=usr/bin/ps mode=0555
 link path=usr/bin/pwconv target=../sbin/pwconv
 file path=usr/bin/pwd mode=0555
+file path=usr/bin/readlink mode=0555
 hardlink path=usr/bin/red target=../../usr/bin/ed
 file path=usr/bin/renice mode=0555
 file path=usr/bin/rm mode=0555
@@ -1332,6 +1334,8 @@ license usr/src/cmd/fs.d/ufs/THIRDPARTYLICENSE \
     license=usr/src/cmd/fs.d/ufs/THIRDPARTYLICENSE
 license usr/src/cmd/mt/THIRDPARTYLICENSE \
     license=usr/src/cmd/mt/THIRDPARTYLICENSE
+license usr/src/cmd/readlink/THIRDPARTYLICENSE \
+    license=usr/src/cmd/readlink/THIRDPARTYLICENSE
 license usr/src/cmd/script/THIRDPARTYLICENSE \
     license=usr/src/cmd/script/THIRDPARTYLICENSE
 license usr/src/cmd/sed/THIRDPARTYLICENSE \

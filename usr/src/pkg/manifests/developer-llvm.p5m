@@ -1,0 +1,67 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
+
+set name=pkg.fmri value=pkg:/developer/llvm@$(PKGVERS)
+set name=pkg.summary value="LLVM compiler infrastructure tools"
+set name=pkg.description \
+    value="LLVM binary utilities, assembler, disassembler, linker of LLVM IR, optimizer and static compiler (usr/src/cmd/llvm)"
+set name=info.classification \
+    value=org.opensolaris.category.2008:Development/System
+set name=variant.arch value=$(ARCH)
+file path=usr/bin/llc mode=0555
+link path=usr/bin/llvm-addr2line target=llvm-symbolizer
+file path=usr/bin/llvm-ar mode=0555
+file path=usr/bin/llvm-as mode=0555
+file path=usr/bin/llvm-cov mode=0555
+file path=usr/bin/llvm-cxxfilt mode=0555
+file path=usr/bin/llvm-dis mode=0555
+file path=usr/bin/llvm-dwarfdump mode=0555
+file path=usr/bin/llvm-link mode=0555
+file path=usr/bin/llvm-mc mode=0555
+file path=usr/bin/llvm-nm mode=0555
+file path=usr/bin/llvm-objcopy mode=0555
+file path=usr/bin/llvm-objdump mode=0555
+file path=usr/bin/llvm-profdata mode=0555
+link path=usr/bin/llvm-ranlib target=llvm-ar
+link path=usr/bin/llvm-readelf target=llvm-readobj
+file path=usr/bin/llvm-readobj mode=0555
+file path=usr/bin/llvm-size mode=0555
+file path=usr/bin/llvm-strings mode=0555
+link path=usr/bin/llvm-strip target=llvm-objcopy
+file path=usr/bin/llvm-symbolizer mode=0555
+file path=usr/bin/opt mode=0555
+dir  path=usr/share/man/man1
+file path=usr/share/man/man1/llc.1
+file path=usr/share/man/man1/llvm-addr2line.1
+file path=usr/share/man/man1/llvm-ar.1
+file path=usr/share/man/man1/llvm-as.1
+file path=usr/share/man/man1/llvm-cov.1
+file path=usr/share/man/man1/llvm-cxxfilt.1
+file path=usr/share/man/man1/llvm-dis.1
+file path=usr/share/man/man1/llvm-dwarfdump.1
+file path=usr/share/man/man1/llvm-link.1
+file path=usr/share/man/man1/llvm-mc.1
+file path=usr/share/man/man1/llvm-nm.1
+file path=usr/share/man/man1/llvm-objcopy.1
+file path=usr/share/man/man1/llvm-objdump.1
+file path=usr/share/man/man1/llvm-profdata.1
+file path=usr/share/man/man1/llvm-ranlib.1
+file path=usr/share/man/man1/llvm-readelf.1
+file path=usr/share/man/man1/llvm-readobj.1
+file path=usr/share/man/man1/llvm-size.1
+file path=usr/share/man/man1/llvm-strings.1
+file path=usr/share/man/man1/llvm-strip.1
+file path=usr/share/man/man1/llvm-symbolizer.1
+file path=usr/share/man/man1/opt.1
+license usr/src/contrib/llvm/llvm/LICENSE.TXT \
+    license=usr/src/contrib/llvm/llvm/LICENSE.TXT

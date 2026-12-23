@@ -1,0 +1,72 @@
+#
+# CDDL HEADER START
+#
+# The contents of this file are subject to the terms of the
+# Common Development and Distribution License (the "License").
+# You may not use this file except in compliance with the License.
+#
+# You can obtain a copy of the license at usr/src/OPENSOLARIS.LICENSE
+# or http://www.opensolaris.org/os/licensing.
+# See the License for the specific language governing permissions
+# and limitations under the License.
+#
+# When distributing Covered Code, include this CDDL HEADER in each
+# file and include the License file at usr/src/OPENSOLARIS.LICENSE.
+# If applicable, add the following below this CDDL HEADER, with the
+# fields enclosed by brackets "[]" replaced with your own identifying
+# information: Portions Copyright [yyyy] [name of copyright owner]
+#
+# CDDL HEADER END
+#
+
+#
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
+#
+
+# Import record for usr/src/cmd/readlink (readlink(1))
+#
+# FreeBSD has no standalone readlink: usr.bin/stat/stat.c is installed as
+# stat, readlink and mountpoint (hard links, usr.bin/stat/Makefile) and
+# selects its mode from the program name; readlink.1 is an MLINK of
+# stat.1.  Andromeda imports the readlink mode only, as a native command:
+#   readlink.c  derived from stat.c: the readlink mode (options -f -n, the
+#               "%Y" and "%R" formats, the newline and exit-status rules)
+#               without the stat and mountpoint modes, which need
+#               FreeBSD-only interfaces (fhstat, fdevname_r, SPECNAMELEN,
+#               fflagstostr, st_birthtime, st_flags, st_gen, statfs,
+#               SEEK_HOLE listing); with no operand the descriptor of
+#               standard input is examined as "(stdin)" (fdevname_r is
+#               FreeBSD-only), and a failed realpath(3C) prints nothing
+#               (upstream leaves the buffer as realpath left it); the
+#               code follows illumos style(7) (cstyle), as the other
+#               commands imported from the BSDs do
+#   readlink.1  usr/src/man/man1/readlink.1, derived from stat.1: the
+#               readlink parts only, with illumos manual sections
+# The modifications are the patches readlink.c.patch and readlink.1.patch
+# of this directory: applied to the upstream files below (SHA-256), they
+# yield the maintained files exactly.  To verify:
+#   patch -s -o /tmp/readlink.c UPSTREAM/stat.c < readlink.c.patch &&
+#       cmp /tmp/readlink.c readlink.c
+#   patch -s -o /tmp/readlink.1 UPSTREAM/stat.1 < readlink.1.patch &&
+#       cmp /tmp/readlink.1 ../../man/man1/readlink.1
+# Licence: BSD-2-Clause (THIRDPARTYLICENSE), kept in both files.
+# Dependencies: POSIX and libc only (getopt, lstat, fstat, readlink,
+# realpath, getprogname, err.h); no FreeBSD library is imported.
+# Build: usr/src/cmd/readlink/Makefile (target, ${DESTDIR}/usr/bin/readlink
+# and ${DESTDIR}/usr/share/man/man1/readlink.1) and
+# usr/src/tools/readlink/Makefile (host tool, ${TOOLDIR}/bin/readlink),
+# both from readlink.c of this directory.
+project=FreeBSD src usr.bin/stat (readlink mode)
+repository=https://git.freebsd.org/src.git
+branch=main
+commit=2cd2ed56a7ec9fa339e4d463669ba2fb81147fec
+commit_date=2026-12-23T22:05:45Z
+upstream_dir=usr.bin/stat
+upstream_version=stat.1 .Dd October 1, 2026 (NetBSD stat.1 1.28 lineage)
+#
+# Upstream files (SHA-256 and Git blob, path relative to usr.bin/stat):
+10acb35a9d8697d268b82d40a09638aa4b49b3e5dc27170b27658f76f8401c0c  stat.c  blob 7466212ec72a1cf4efb62edb0efa6696a22c7de2
+eb22a563c67dad7515247b5518cff58ab3f837ae4b7dd739c913d62a73d22cf1  stat.1  blob 0780b40e11e02faadd1a3797e360a6400c66da29
+#
+# Not imported: Makefile and Makefile.depend (FreeBSD build), tests/
+# (readlink_test.sh, stat_test.sh, mountpoint_test.sh: ATF/Kyua suites).
