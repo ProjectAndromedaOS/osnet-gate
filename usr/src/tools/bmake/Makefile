@@ -37,14 +37,15 @@
 #   make [MAKEOBJDIRPREFIX=/dir | MAKEOBJDIR=/dir] TOOLDIR=/dir install
 #
 # The variables may also come from the environment.  They keep their
-# NetBSD meaning (see usr/src/share/mk/bsd.own.mk and bsd.obj.mk):
+# NetBSD meaning (see usr/src/share/mk/sunos.own.mk and sunos.obj.mk):
 #   MAKEOBJDIRPREFIX  the object directory is MAKEOBJDIRPREFIX followed by
 #                  the physical path of this directory (build.sh -M);
 #                  MAKEOBJDIRPREFIX must exist
-#   MAKEOBJDIR     the object directory itself (build.sh -O passes
-#                  OBJ/tools/bmake: a POSIX make cannot evaluate the
-#                  ${.CURDIR:C,...} form that build.sh gives BSD make, so
-#                  a value that contains "$" is refused)
+#   MAKEOBJDIR     the object directory itself (build.sh passes the
+#                  directory that the configuration selects for this
+#                  one: a POSIX make cannot evaluate the ${.CURDIR:...}
+#                  form that BSD make takes, so a value that contains "$"
+#                  is refused)
 #   TOOLDIR        the host tool directory (build.sh -T); install puts
 #                  the bmake there as ${TOOLDIR}/bin/nbmake
 #   HOST_CC        host C compiler (default cc)
@@ -65,8 +66,13 @@
 # that runs this file supplies its own MACHINE and MACHINE_ARCH.)
 # MAKEOBJDIRPREFIX takes precedence over MAKEOBJDIR, as in make(1); one of
 # them is required.  The object and tool directories must be absolute,
-# outside usr/src, made of letters, digits and _ . / + - (they are written
-# into C strings and make(1) command lines), and distinct.
+# outside the gate (the directory above usr/src), made of letters, digits
+# and _ . / + - (they are written into C strings and make(1) command
+# lines), and distinct.
+#
+# The public entry point is build.sh in the root of the gate: it runs
+# this description with the values of the build configuration (mk.conf)
+# and a cleared environment, before any other step.
 #
 # Targets:
 #   all (default)  builds bmake in the object directory
@@ -96,6 +102,7 @@ all install: FRC
 	    [ -f "$$here/../../contrib/bmake/Makefile.boot" ] || \
 	    die "run make in usr/src/tools/bmake"; \
 	top=`cd "$$here/../.." && pwd -P`; \
+	gate=`cd "$$top/../.." && pwd -P`; \
 	src=$$top/contrib/bmake; \
 	sharemk=$$top/share/mk; \
 	bootmk=$$top/tools/mk/bmake.boot.mk; \
@@ -121,7 +128,7 @@ all install: FRC
 			[ -n "$$d" ] || d=/; \
 		done; \
 		case `cd "$$d" && pwd -P`$$rest/ in \
-		"$$top"/*|//"$$top"/*) die "$$1=$$2 is inside $$top";; \
+		"$$gate"/*|//"$$gate"/*) die "$$1=$$2 is inside $$gate";; \
 		esac; \
 	}; \
 	prefix='$(MAKEOBJDIRPREFIX)'; \
@@ -134,7 +141,8 @@ all install: FRC
 		case $${MAKEOBJDIR-} in \
 		*'$$'*) die "MAKEOBJDIR is a make(1) expression; the POSIX" \
 		    "bootstrap needs the directory itself" \
-		    "(for build.sh -O OBJ: MAKEOBJDIR=OBJ/tools/bmake)";; \
+		    "(for build.sh -O OBJ:" \
+		    "MAKEOBJDIR=OBJ/usr/src/tools/bmake)";; \
 		esac; \
 		obj='$(MAKEOBJDIR)'; \
 		[ -n "$$obj" ] || die "no object directory: set" \

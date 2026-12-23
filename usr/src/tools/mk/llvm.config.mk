@@ -252,7 +252,7 @@ ${_PROBE}/atomic: ${_PRE} ${_PROBE}/cxx17
 # The host triple, as llvm/cmake/config.guess prints it for the hosts
 # below (config.guess itself, part of GNU config, is not run).  Another
 # host needs LLVM_HOST_TRIPLE in mk.conf.  Where config.guess reads the
-# processor (uname -p: Darwin, FreeBSD), HOST_MACHINE_ARCH (bsd.host.mk)
+# processor (uname -p: Darwin, FreeBSD), HOST_MACHINE_ARCH (sunos.host.mk)
 # stands for it: its NetBSD names are FreeBSD's, and on Darwin the
 # compiler decides the 64-bit name as config.guess has it decide.
 ${_PROBE}/LLVM_HOST_TRIPLE: ${_PRE} ${_PROBE}/cc

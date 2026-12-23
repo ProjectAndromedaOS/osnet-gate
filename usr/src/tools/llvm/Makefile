@@ -43,10 +43,10 @@
 # build, the options and the object directory.
 #
 
-.include <bsd.obj.mk>
+.include <sunos.obj.mk>
 
 # A make whose system directory is not usr/src/share/mk reads other
-# shared makefiles, and the checks of bsd.own.mk do not run.
+# shared makefiles, and the checks of sunos.own.mk do not run.
 .if ${_SRC_TOP_:U} != ${.PARSEDIR:tA:H:H}
 .error the shared makefiles were not read from\
     ${.PARSEDIR:tA:H:H}/share/mk: run TOOLDIR/bin/nbmake\

@@ -29,7 +29,7 @@
 # Required inputs: LLVM_COMPONENTS, COMPONENTS.compiler and, for each
 # component C, KIND.C, GROUP.C, PROG.C and LINKS.C (llvm.prog.mk);
 # RESOURCE_HEADERS and RESDIR (llvm.headers.mk, llvm.defs.mk); TOOLDIR
-# (bsd.own.mk).
+# (sunos.own.mk).
 # Outputs:
 #   INSTALL_FILES  every installed file and link
 #   rules: TOOLDIR/bin/E from PROG.C (E: its file name) for each program

@@ -30,11 +30,14 @@
 # output of workdir), LOG (its log directory) and JOBS before it calls the
 # other functions.
 # Every build runs with the make the build requires, TOOLDIR/bin/nbmake,
-# in the LLVM tools directory, with the object directory given as
-# MAKEOBJDIR; TOOLDIR and MAKECONF come from the environment, as the
-# build takes them (usr/src/tools/llvm/README.md).  NBM_TOOLS (default:
-# this directory's parent) and NBM_FLAGS (default: none) select another
-# tools directory and add make options, for a copy of the tree.
+# in the LLVM tools directory; TOOLDIR and MAKECONF come from the
+# environment and are passed, with the object directory as MAKEOBJDIR, on
+# the make command line, where the build takes them
+# (usr/src/tools/llvm/README.md).  NBM_TOOLS (default: this directory's
+# parent), NBM_MAKECONF (default: MAKECONF) and NBM_FLAGS (default: none)
+# select another tools directory and its gate's mk.conf, and add make
+# options or variables, for a copy of the tree or for host values that
+# mk.conf does not set.
 # workdir PATH [DIR...]   validate the proposed work directory PATH
 #                         before anything is written, and print its
 #                         physical path; nothing is created (below)
@@ -262,10 +265,10 @@ nbm() {
 	shift
 	# shellcheck disable=SC2086
 	(cd "$NBM_TOOLS" || exit 2
-	unset MAKEOBJDIRPREFIX
-	MAKEOBJDIR=$nb_o
-	export MAKEOBJDIR
-	exec "$TOOLDIR/bin/nbmake" $NBM_FLAGS "$@")
+	unset MAKEOBJDIRPREFIX MAKEOBJDIR
+	exec "$TOOLDIR/bin/nbmake" MAKECONF="${NBM_MAKECONF:-$MAKECONF}" \
+	    TOOLDIR="$TOOLDIR" MAKEOBJDIRPREFIX= MAKEOBJDIR="$nb_o" \
+	    $NBM_FLAGS "$@")
 }
 mk() {
 	mk_o=$1 mk_l=$2

@@ -32,8 +32,9 @@
 #   sh usr/src/tools/llvm/tests/run-tests.sh [-j N] [-r REFOBJDIR] [-p] WORKDIR
 #
 # WORKDIR must be new or empty, in a safe location (lib.sh workdir).  The
-# tests copy the LLVM tree, these tools, usr/src/tools/mk and
-# usr/src/share/mk to WORKDIR/copy, set up the
+# tests copy the LLVM tree, these tools, usr/src/tools/mk,
+# usr/src/share/mk and the gate's mk.conf to WORKDIR/copy, laid out as a
+# gate (WORKDIR/copy/mk.conf, WORKDIR/copy/usr/src), set up the
 # object directory WORKDIR/obj-b from the copy (nbmake obj and config,
 # with the configuration of MAKECONF and without a compiler launcher),
 # build the bootstrap target there (the TableGen generators and every
@@ -115,10 +116,12 @@ snapshot "$BMSRC" "$WORK/bmsrc-before"
 snapshot "$BMTOOLS" "$WORK/bmtools-before"
 
 # -- the copy and its object directory ------------------------------------
-C=$WORK/copy
+C=$WORK/copy/usr/src
 mkdir -p "$C/contrib" "$C/tools" "$C/share"
 cp -Rp "$SRC" "$C/contrib/llvm" && cp -Rp "$TOOLS" "$C/tools/llvm" &&
-    cp -Rp "$TOOLSMK" "$C/tools/mk" && cp -Rp "$USRSRC/share/mk" "$C/share/mk"
+    cp -Rp "$TOOLSMK" "$C/tools/mk" &&
+    cp -Rp "$USRSRC/share/mk" "$C/share/mk" &&
+    cp -p "$MAKECONF" "$WORK/copy/mk.conf"
 check "rt-isolated-copy-of-the-llvm-tree-and-tools" \
     "isolated copy of the LLVM tree, tools and shared makefiles" \
     test $? -eq 0
@@ -128,7 +131,8 @@ B=$WORK/obj-b
 # The copy's tools and shared makefiles; no launcher (an empty
 # HOST_LAUNCHER on the command line overrides MAKECONF).
 NBM_TOOLS=$CT
-NBM_FLAGS="-m $C/share/mk HOST_LAUNCHER="
+NBM_MAKECONF=$WORK/copy/mk.conf
+NBM_FLAGS="-m $C/share/mk HOST_LAUNCHER= ${NBM_FLAGS:-}"
 nbm "$B" obj > "$LOG/obj-b.log" 2>&1 && mk "$B" config-b.log config
 r=$?
 check "rt-configure-succeeds-out-of-tree" \
@@ -455,8 +459,9 @@ echo "+ MAKEOBJDIR=$B nbmake -j $JOBS bootstrap (interrupted)" \
     > "$LOG/interrupted.log"
 # The make itself is the background job (exec), so it gets the signal.
 # shellcheck disable=SC2086
-(cd "$NBM_TOOLS" && unset MAKEOBJDIRPREFIX && MAKEOBJDIR=$B &&
-    export MAKEOBJDIR && exec "$TOOLDIR/bin/nbmake" $NBM_FLAGS -j "$JOBS" \
+(cd "$NBM_TOOLS" && unset MAKEOBJDIRPREFIX MAKEOBJDIR &&
+    exec "$TOOLDIR/bin/nbmake" MAKECONF="$NBM_MAKECONF" TOOLDIR="$TOOLDIR" \
+    MAKEOBJDIRPREFIX= MAKEOBJDIR="$B" $NBM_FLAGS -j "$JOBS" \
     bootstrap) >> "$LOG/interrupted.log" 2>&1 &
 pid=$!
 i=0

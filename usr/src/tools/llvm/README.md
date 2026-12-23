@@ -68,71 +68,62 @@ The Clang Static Analyzer is part of the compiler (`clang --analyze`).
 `scan-build` and `scan-view` are not imported.
 
 None of them replaces a tool of the OS/NET build: the native linker and
-the native binary utilities are unchanged and still used. The toolchain is
-not hooked into the dmake `usr/src/tools` build yet. Driving it from the
-OS/NET build is a later milestone.
+the native binary utilities are unchanged and still used, and no target
+area is built with this toolchain yet.
 
 ## Use
 
-The build runs with the NetBSD make built from `usr/src/contrib/bmake`
-and installed as `TOOLDIR/bin/nbmake` (`usr/src/tools/bmake/Makefile`):
+The public entry point is `build.sh` in the root of the gate, with the
+configuration of `mk.conf` in the same directory:
 
-    cd usr/src/tools/bmake
-    make MAKEOBJDIRPREFIX=/abs/obj TOOLDIR=/abs/tools install
+    ./build.sh [-M dir | -O dir] [-T dir] [-j N] tools=llvm
 
-The bootstrap takes `MACHINE` from `uname -m` and derives `MACHINE_ARCH`
-from it (`x86_64`, `amd64`, `i86pc`: `x86_64`; `i386` to `i686`: `i386`;
-`aarch64`, `arm64`: `aarch64`). Explicit `MACHINE` and `MACHINE_ARCH`
-values are used as given; a machine without a known architecture needs
-an explicit `MACHINE_ARCH`.
+It bootstraps or reuses `TOOLDIR/bin/nbmake` (the NetBSD make built from
+`usr/src/contrib/bmake` by `usr/src/tools/bmake/Makefile`), then runs, in
+this directory, `nbmake obj` and `nbmake all install`, which build the
+toolchain and install it into `TOOLDIR`. An interrupted or failed build
+resumes with the same command; `./build.sh clean=tools/llvm` removes the
+build products (below). `mk.conf` documents every configuration
+variable; `./build.sh -h` the options.
 
-`usr/src/tools/llvm/Makefile` is the entry point. Run `nbmake` in this
-directory:
+The bootstrap takes the host `MACHINE` from `uname -m` and derives the
+host `MACHINE_ARCH` from it (`x86_64`, `amd64`, `i86pc`: `x86_64`; `i386`
+to `i686`: `i386`; `aarch64`, `arm64`: `aarch64`); these are the
+`HOST_MACHINE` and `HOST_MACHINE_ARCH` of the build, never the target.
+
+`usr/src/tools/llvm/Makefile` is the entry point of the description.
+Qualification runs may call `nbmake` here directly, with the values
+`build.sh` passes on the command line:
 
     cd usr/src/tools/llvm
-    /abs/tools/bin/nbmake TOOLDIR=/abs/tools MAKECONF=/abs/mk.conf \
-        MAKEOBJDIRPREFIX=/abs/obj obj
-    /abs/tools/bin/nbmake TOOLDIR=/abs/tools MAKECONF=/abs/mk.conf \
-        MAKEOBJDIRPREFIX=/abs/obj [-j N] [target ...]
+    /abs/tools/bin/nbmake MAKECONF=/gate/mk.conf TOOLDIR=/abs/tools \
+        MAKEOBJDIRPREFIX=/abs/obj MAKEOBJDIR= obj
+    /abs/tools/bin/nbmake MAKECONF=/gate/mk.conf TOOLDIR=/abs/tools \
+        MAKEOBJDIRPREFIX=/abs/obj MAKEOBJDIR= [-j N] [target ...]
 
-`TOOLDIR`, `MAKECONF` and `MAKEOBJDIRPREFIX` or `MAKEOBJDIR` can equally
-be set in the environment, as `build.sh` will set them. They have the
-NetBSD meanings:
+The variables have the NetBSD meanings (`usr/src/share/mk/sunos.own.mk`,
+`sunos.obj.mk`):
 
 - `MAKEOBJDIRPREFIX`: the object directory is `MAKEOBJDIRPREFIX` followed
   by the physical path of this directory. The prefix must exist.
-- `MAKEOBJDIR`: the object directory itself. bmake expands it, so
-  `MAKEOBJDIR='${.CURDIR:C,^/src,/obj,}'` (the form `build.sh -O` uses)
-  works.
-- `TOOLDIR` (required): the host tool directory. The build must run with
+- `MAKEOBJDIR`: the object directory, an expression of `.CURDIR`
+  (`build.sh -O dir` gives `${.CURDIR:S,^GATE_ROOT,dir,}`) or a directory.
+- `TOOLDIR`: the host tool directory. The build must run with
   `TOOLDIR/bin/nbmake`, and refuses another make.
-- `MAKECONF`: the user configuration, read by `usr/src/share/mk/
-  bsd.own.mk`. If it is not set, `/etc/mk.conf` is read when it exists.
-  A `MAKECONF` that names a missing file is an error.
+- `MAKECONF`: the build configuration; it must name the `mk.conf` of the
+  gate. Another file, or none, is an error.
+
+`mk.conf` sets `MAKEOBJDIRPREFIX`, `MAKEOBJDIR` and `TOOLDIR` too, so a
+value that only the environment gives does not match the configuration:
+the description refuses an object directory or a make that differs from
+the configured one. Give them on the command line, as `build.sh` does.
 
 The `obj` target creates the object directory; every other target
 requires it, and refuses to build in the source directory. An object
-directory inside `usr/src` is refused. `print-objdir` prints it.
+directory inside the gate is refused. `print-objdir` prints it.
 
-`usr/src/share/mk/mk.conf.example` documents every user macro. The
-configuration file is meant to be the `mk.conf` at the root of the
-workspace, read through `MAKECONF` as set by the root `build.sh`. Neither
-exists yet: until they do, `MAKECONF` names a transitional file outside
-the source tree, which sets only the macros below. The host
-macros are those of `bsd.host.mk`; the LLVM macros are:
-
-- `LLVM_BUILD_TYPE` (default: `release`): `release` (`-O2 -DNDEBUG`) or
-  `debug` (`-O0 -g`, assertions)
-- `LLVM_TARGETS` (default: `X86 AArch64 AMDGPU`): code-generation targets
-  (policy)
-- `LLVM_DEFAULT_TARGET_TRIPLE` (default: `x86_64-pc-solaris2.11`):
-  default target (policy)
-- `LLVM_HOST_TRIPLE` (default: derived from the host): the host triple
-- `LLVM_ZLIB`, `LLVM_ZSTD` (default: `no`): optional dependencies; never
-  enabled implicitly. libxml2 and libedit are not used by any retained
-  component; LLVM 23 has no terminfo dependency.
-
-and, from `bsd.host.mk`:
+The LLVM build is configured by the public variables of `mk.conf` that it
+uses:
 
 - `HOST_CC`, `HOST_CXX` (default: `cc`, `c++`): host compilers (C11 and
   C++17)
@@ -141,12 +132,36 @@ and, from `bsd.host.mk`:
   compiler flags
 - `HOST_LDFLAGS`, `HOST_LIBS` (default: empty): extra linker flags and
   libraries
-- `HOST_LAUNCHER` (default: none): a compiler launcher (an absolute path,
-  for instance the path of `ccache`). The commands become `HOST_LAUNCHER
-  HOST_CXX ...` with the compiler and its arguments unchanged; adding,
-  changing or removing the launcher rebuilds nothing.
-- `CCACHE_DIR` (default: unset): exported to the commands when set, the
-  cache directory of a `ccache` launcher
+- `LLVM_HOST_TRIPLE` (default: empty, derived from the host): the triple
+  of the machine that runs the tools (`LLVM_HOST_TRIPLE` of
+  `llvm-config.h`, `sys::getProcessTriple`). It must describe the code
+  `HOST_CC` and `HOST_CXX` produce. It never selects the target: the
+  target is the compiler's default triple, an LLVM policy (below), and
+  the approved target triples are `x86_64-unknown-andromeda` and
+  `aarch64-unknown-andromeda`. A change rewrites the configuration
+  record and rebuilds what depends on it.
+- `MKCCACHE` (default: `no`): `yes` runs every compilation through
+  `ccache`, found in `PATH` (`HOST_LAUNCHER`, `sunos.host.mk`). The
+  commands become `ccache HOST_CXX ...` with the compiler and its
+  arguments unchanged; enabling or disabling it rebuilds nothing.
+- `CCACHE_DIR` (default: empty): the cache directory of `ccache`
+
+The system `VERSION` and its build record are not inputs of the LLVM
+build: no rule reads them and no configuration record holds them, so the
+automatic numbering of development builds invalidates nothing here.
+
+and by the LLVM policy of `../mk/llvm.defs.mk`, which is not public
+configuration (`mk.conf` does not set it, `build.sh -V` refuses it):
+
+- `LLVM_BUILD_TYPE` (`release`: `-O2 -DNDEBUG`; `debug`, `-O0 -g` with
+  assertions, exists for qualification)
+- `LLVM_TARGETS` (`X86 AArch64 AMDGPU`): code-generation targets
+- `LLVM_DEFAULT_TARGET_TRIPLE` (`x86_64-pc-solaris2.11`): the default
+  target, until LLVM recognises the Andromeda triple
+  `x86_64-unknown-andromeda`
+- `LLVM_ZLIB`, `LLVM_ZSTD` (`no`): optional dependencies; never enabled.
+  libxml2 and libedit are not used by any retained component; LLVM 23 has
+  no terminfo dependency.
 
 Nothing is written below `usr/src`. The object directory holds:
 
@@ -282,8 +297,8 @@ scripts that regenerate the generated descriptions, never by the build.
   compiler dependency files (`-MD -MP`, read with `.dinclude`, which
   tolerates a removed header), and on `config/build`. A changed
   configuration rebuilds everything that it affects.
-- A changed option (in `MAKECONF`, the environment or the command line)
-  is seen at the next run through `config/inputs`; the checks and the
+- A changed option (in `mk.conf` or on the command line) is seen at the
+  next run through `config/inputs`; the checks and the
   flag records are rerun, and a record or header whose content does not
   change keeps its time stamp, so nothing that depends on it is rebuilt.
 - Each table is produced by a stamp rule. The rule runs the generator with
@@ -330,18 +345,27 @@ scripts that regenerate the generated descriptions, never by the build.
   dependencies
 - `tests/`: the qualification suites (below)
 
-The shared configuration is in `usr/src/share/mk`: `bsd.own.mk` (reads
-`MAKECONF`, requires `TOOLDIR` and its `nbmake`), `bsd.host.mk` (the host
-macros), `bsd.obj.mk` (the object directory), `sys.mk` (the make's system
-file) and `mk.conf.example`.
+The shared configuration is in `usr/src/share/mk`: `sunos.own.mk` (reads
+the gate's `mk.conf` through `MAKECONF`, validates the configuration,
+requires `TOOLDIR` and its `nbmake`), `sunos.host.mk` (the host
+toolchain), `sunos.obj.mk` (the object directory) and `sys.mk` (the make's
+system file). The configuration itself is `mk.conf` in the root of the
+gate.
 
 ## Tests
 
 The suites in `tests/` run the build through `TOOLDIR/bin/nbmake`, with
-`TOOLDIR` and `MAKECONF` in the environment; a suite refuses to run
-without them. `WORKDIR` may be relative and need not exist; it is
-validated before anything is written (`lib.sh`: `workdir`) and created
-only when every other precondition holds. It is refused when it has a `.`
+`TOOLDIR` and `MAKECONF` (the gate's `mk.conf`) in the environment; a
+suite refuses to run without them, and passes them and the object
+directory to `nbmake` on its command line (`lib.sh`: `nbm`). The suites
+use the host values of that `mk.conf`: a host that needs other values,
+such as the `HOST_CXXFLAGS` of a macOS host, sets them there (`NBM_FLAGS`
+is split into words and cannot carry a value with blanks); otherwise the
+configuration of an existing object directory changes, and its objects
+are rebuilt.
+`WORKDIR` may be relative and need not exist; it is validated before
+anything is written (`lib.sh`: `workdir`) and created only when every
+other precondition holds. It is refused when it has a `.`
 or `..` component, when it exists and is not an empty directory, and when
 it is inside, equal to or contains the checkout or a directory the build
 uses: the object directories given to the suite, `TOOLDIR`,
@@ -358,13 +382,15 @@ are resolved first.
   built. Their checks change sources, descriptions and records and
   restore them, and rebuild what the changes require.
 - `run-tests.sh` checks the rules on a copy of the LLVM tree,
-  `tools/llvm`, `tools/mk` and `share/mk` in WORKDIR, in its own object
-  directory, where it builds the `bootstrap` target; `-r` names an object
-  directory of the maintained tree, whose generated files must equal those
-  of the copy. Its maintained-file policy checks (`policy.sh`: copyright
-  and licence lines, patches, the derived descriptions, no Python in the
-  build, line length) read only the maintained trees and need `python3`;
-  `-p` runs only them, without the copy and the build.
+  `tools/llvm`, `tools/mk`, `share/mk` and `mk.conf` in WORKDIR/copy, laid
+  out as a gate (`WORKDIR/copy/mk.conf`, `WORKDIR/copy/usr/src/...`), in
+  its own object directory, where it builds the `bootstrap` target; `-r`
+  names an object directory of the maintained tree, whose generated files
+  must equal those of the copy. Its maintained-file policy checks
+  (`policy.sh`: copyright and licence lines, patches, the derived
+  descriptions, no Python in the build, line length) read only the
+  maintained trees and need `python3`; `-p` runs only them, without the
+  copy and the build.
 - `lib.sh`, `describe.mk`, `cleanup.sh`, `policy.sh` and `ordercheck.awk`
   are their helpers.
 

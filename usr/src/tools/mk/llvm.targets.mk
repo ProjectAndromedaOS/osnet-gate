@@ -57,7 +57,7 @@
 #                  requires OBJDIR/config/vars, so it never runs on a
 #                  directory this build did not set up.  No other target
 #                  removes anything.
-#   obj, print-objdir   bsd.obj.mk
+#   obj, print-objdir   sunos.obj.mk
 #
 # The descriptions, the rules files and the options are read at every
 # run: a change takes effect without any separate configuration step.

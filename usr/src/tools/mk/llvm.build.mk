@@ -27,8 +27,8 @@
 # llvm.build.mk: the LLVM host build (BSD make).
 #
 # Included by usr/src/tools/llvm/Makefile, the entry point, after the
-# shared configuration (usr/src/share/mk: bsd.own.mk, bsd.host.mk,
-# bsd.obj.mk).  Run it, in that directory, with the make installed by
+# shared configuration (usr/src/share/mk: sunos.own.mk, sunos.host.mk,
+# sunos.obj.mk).  Run it, in that directory, with the make installed by
 # usr/src/tools/bmake:
 #
 #   cd usr/src/tools/llvm

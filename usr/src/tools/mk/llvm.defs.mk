@@ -28,22 +28,26 @@
 # build.
 #
 # Included first by llvm.build.mk.  The shared configuration is read
-# before it, by the Makefile of this directory: bsd.own.mk (MAKECONF,
-# _SRC_TOP_, TOOLDIR), bsd.host.mk (the HOST_ toolchain, HOST_LAUNCHER,
-# CCACHE_DIR, HOST_OSTYPE) and bsd.obj.mk (.OBJDIR).
+# before it, by the Makefile of this directory: sunos.own.mk (MAKECONF,
+# _SRC_TOP_, TOOLDIR), sunos.host.mk (the HOST_ toolchain, HOST_LAUNCHER
+# from MKCCACHE, CCACHE_DIR, HOST_OSTYPE) and sunos.obj.mk (.OBJDIR).
 #
-# Owner options, set in mk.conf (MAKECONF), the environment or the
-# command line; see usr/src/share/mk/mk.conf.example:
-#   LLVM_BUILD_TYPE   release (default) or debug (assertions, -O0 -g)
-#   LLVM_TARGETS      code-generation targets (default "X86 AArch64
-#                     AMDGPU"); each must exist in llvm/lib/Target
-#   LLVM_DEFAULT_TARGET_TRIPLE  the compiler's default target (default
-#                     x86_64-pc-solaris2.11)
-#   LLVM_HOST_TRIPLE  the build host's triple; default empty, derived
-#                     from uname(1) by llvm.config.mk (set it only on a
-#                     host that rule does not know)
-#   LLVM_ZLIB LLVM_ZSTD  no (default) or yes: compression support
-# Target properties are options, never derived from the host.
+# LLVM policy (maintained here; not public configuration: mk.conf does
+# not set them and build.sh -V does not accept them; the make command line
+# of a qualification run may still give them):
+#   LLVM_BUILD_TYPE   release (-O2 -DNDEBUG); debug (assertions, -O0 -g)
+#                     exists for qualification
+#   LLVM_TARGETS      the retained code-generation targets, "X86 AArch64
+#                     AMDGPU"; each must exist in llvm/lib/Target
+#   LLVM_DEFAULT_TARGET_TRIPLE  the compiler's default target,
+#                     x86_64-pc-solaris2.11, until LLVM recognises the
+#                     Andromeda triple (TARGET_TRIPLE, sunos.own.mk), which
+#                     is work of the target toolchain
+#   LLVM_ZLIB LLVM_ZSTD  no: no compression support
+# They are global assignments, so the environment never changes them.
+# LLVM_HOST_TRIPLE, the build host's triple, is a public host variable
+# (mk.conf; default empty: derived from uname(1) by llvm.config.mk).
+# Target properties are never derived from the host.
 #
 # Directories, derived from the shared configuration (no option sets
 # them, so no second object or tool directory variable exists):
@@ -94,12 +98,11 @@
 .MAIN: all
 .SUFFIXES:
 
-LLVM_BUILD_TYPE?=	release
-LLVM_TARGETS?=		X86 AArch64 AMDGPU
-LLVM_DEFAULT_TARGET_TRIPLE?=	x86_64-pc-solaris2.11
-LLVM_HOST_TRIPLE?=
-LLVM_ZLIB?=		no
-LLVM_ZSTD?=		no
+LLVM_BUILD_TYPE=	release
+LLVM_TARGETS=		X86 AArch64 AMDGPU
+LLVM_DEFAULT_TARGET_TRIPLE=	x86_64-pc-solaris2.11
+LLVM_ZLIB=		no
+LLVM_ZSTD=		no
 
 LLVM_SRC:=	${_SRC_TOP_}/contrib/llvm
 OBJDIR:=	${.OBJDIR:tA}
@@ -111,7 +114,7 @@ LLVM_VERSION_MINOR=	1
 LLVM_VERSION_PATCH=	8
 CLANG_VERSION_MAJOR=	${LLVM_VERSION_MAJOR}
 RESDIR=		${OBJDIR}/lib/clang/${LLVM_VERSION_MAJOR}/include
-AWK?=		awk
+AWK=		awk
 
 .if ${LLVM_BUILD_TYPE} != "release" && ${LLVM_BUILD_TYPE} != "debug"
 .error LLVM_BUILD_TYPE must be release or debug, not "${LLVM_BUILD_TYPE}"

@@ -24,16 +24,17 @@
 #
 
 #
-# bsd.host.mk: the host toolchain, for programs that run on the build host
-# (host tools).  Included by bsd.own.mk, after the user configuration
-# (MAKECONF), so every ?= default below can be set in mk.conf, in the
-# environment or on the command line.
+# sunos.host.mk: the host toolchain, for programs that run on the build host
+# (host tools).  Included by sunos.own.mk, after the build configuration
+# (mk.conf).
 #
 # The reference is NetBSD share/mk/bsd.host.mk; the names and meanings
-# are NetBSD's.  Host values never describe the target: target
-# properties (code-generation targets, default triple) belong to the
-# components that define them.
+# are NetBSD's.  Host values never describe the target: the target is
+# MACHINE and MACHINE_ARCH (sunos.own.mk), and target properties
+# (code-generation targets, default triple) belong to the components
+# that define them.
 #
+# Public variables (mk.conf; defaults in sunos.own.mk):
 #   HOST_CC        host C compiler (default cc)
 #   HOST_CXX       host C++ compiler (default c++)
 #   HOST_CPPFLAGS  host preprocessor flags (default empty)
@@ -47,50 +48,60 @@
 #   HOST_AR        host archiver (default ar)
 #   HOST_RANLIB    host archive indexer (default ranlib)
 #   HOST_SH        absolute path of the host POSIX shell (default /bin/sh)
-#   HOST_LAUNCHER  absolute path of a command that runs every host C and
-#                  C++ compilation, with the compiler and its arguments as
-#                  its arguments, for instance ccache (default: none; not
-#                  in NetBSD).  It must run the command it is given
-#                  unchanged; it never takes part in linking or archiving.
-#   CCACHE_DIR     cache directory of HOST_LAUNCHER when it is ccache;
-#                  exported to the commands when set (default: unset, the
-#                  launcher's own default)
+#   MKCCACHE       yes: every host C and C++ compilation runs through
+#                  ccache, found in PATH; no (default): no launcher
+#   CCACHE_DIR     the ccache cache directory, exported to the
+#                  compilations when MKCCACHE=yes (default empty: ccache's
+#                  own default)
+#
+# Derived here:
+#   HOST_LAUNCHER  the absolute path of ccache when MKCCACHE=yes, else
+#                  empty: a command that runs every host C and C++
+#                  compilation, with the compiler and its arguments as its
+#                  arguments.  It never takes part in linking or
+#                  archiving, and it is not part of any build record, so
+#                  enabling or disabling it never invalidates an object.
+#                  A value given on the make command line (qualification
+#                  suites) is used as it is.
 #   HOST_MACHINE   the build host's machine and processor architecture:
 #   HOST_MACHINE_ARCH  the MACHINE and MACHINE_ARCH that the bootstrap
 #                  compiled into this make (usr/src/tools/bmake: MACHINE
 #                  from uname -m, MACHINE_ARCH derived from it with the
-#                  NetBSD names, or both given to the bootstrap), for
-#                  instance arm64 and aarch64.  Derived values (not in
-#                  NetBSD), computed once and passed to sub-makes; a
-#                  MACHINE or MACHINE_ARCH in the environment or on the
-#                  command line, which may name a target, does not
-#                  change them.  uname -p is not used: POSIX does not
-#                  specify it.
+#                  NetBSD names), for instance arm64 and aarch64.  Not in
+#                  NetBSD; computed once and passed to sub-makes on their
+#                  command line.  The target MACHINE and MACHINE_ARCH
+#                  never change them.  uname -p is not used: POSIX does
+#                  not specify it.
 #   HOST_OSTYPE    OS-RELEASE-ARCH of the build host, as in NetBSD: OS and
 #                  RELEASE from uname(1), ARCH HOST_MACHINE_ARCH (for
 #                  instance Darwin-27.2.0-aarch64); computed once and
 #                  passed to sub-makes.
-# A value given for one of them (mk.conf, environment, command line) is
-# used as it is.
+# A derived value is taken from the make command line only (a sub-make
+# receives it there); a value in the environment is ignored.
 #
 
-.if !defined(_BSD_HOST_MK_)
-_BSD_HOST_MK_=	1
-
-HOST_CC?=	cc
-HOST_CXX?=	c++
-HOST_CPPFLAGS?=
-HOST_CFLAGS?=
-HOST_CXXFLAGS?=
-HOST_LDFLAGS?=
-HOST_LIBS?=
-HOST_AR?=	ar
-HOST_RANLIB?=	ranlib
-HOST_SH?=	/bin/sh
-HOST_LAUNCHER?=
+.if !defined(_SUNOS_HOST_MK_)
+_SUNOS_HOST_MK_=	1
 
 .if empty(HOST_SH:M/*)
 .error HOST_SH=${HOST_SH} is not an absolute path
+.endif
+.for v in HOST_CC HOST_CXX HOST_AR HOST_RANLIB
+.if empty(${v})
+.error ${v} is empty
+.endif
+.endfor
+
+.if empty(.MAKEOVERRIDES:MHOST_LAUNCHER)
+.if ${MKCCACHE} == "yes"
+_HOST_CCACHE!=	command -v ccache 2>/dev/null || :
+.if empty(_HOST_CCACHE:M/*)
+.error MKCCACHE=yes, but no ccache is found in PATH
+.endif
+HOST_LAUNCHER:=	${_HOST_CCACHE}
+.else
+HOST_LAUNCHER=
+.endif
 .endif
 .if !empty(HOST_LAUNCHER)
 .if empty(HOST_LAUNCHER:M/*)
@@ -98,26 +109,26 @@ HOST_LAUNCHER?=
 .elif !exists(${HOST_LAUNCHER})
 .error HOST_LAUNCHER=${HOST_LAUNCHER} does not exist
 .endif
-.endif
-.if !empty(CCACHE_DIR:U)
-.if empty(CCACHE_DIR:M/*)
-.error CCACHE_DIR=${CCACHE_DIR} is not an absolute path
+.if !empty(CCACHE_DIR)
+.if exists(${CCACHE_DIR}) && !exists(${CCACHE_DIR}/)
+.error CCACHE_DIR=${CCACHE_DIR} is not a directory
+.elif !exists(${CCACHE_DIR}/) && !exists(${CCACHE_DIR:H}/)
+.error CCACHE_DIR=${CCACHE_DIR}: neither it nor its parent directory\
+    exists
 .endif
 .export CCACHE_DIR
+.endif
 .endif
 
 # The host machine and architecture are the defaults compiled into this
 # make, read from a make started without MACHINE, MACHINE_ARCH and
 # MAKEFLAGS in its environment and without makefiles.
-.if !defined(HOST_MACHINE) || !defined(HOST_MACHINE_ARCH)
+.if empty(.MAKEOVERRIDES:MHOST_MACHINE) || \
+    empty(.MAKEOVERRIDES:MHOST_MACHINE_ARCH)
 _HOST_MA!=	unset MACHINE MACHINE_ARCH MAKEFLAGS; \
 		${.MAKE} -r -f /dev/null -V '$${MACHINE}' -V '$${MACHINE_ARCH}'
-.if !defined(HOST_MACHINE)
 HOST_MACHINE:=		${_HOST_MA:[1]}
-.endif
-.if !defined(HOST_MACHINE_ARCH)
 HOST_MACHINE_ARCH:=	${_HOST_MA:[2]}
-.endif
 .endif
 .for v in HOST_MACHINE HOST_MACHINE_ARCH
 .if empty(${v}) || ${${v}:[#]} != 1 || \
@@ -127,7 +138,7 @@ HOST_MACHINE_ARCH:=	${_HOST_MA:[2]}
 .endfor
 .MAKEOVERRIDES+=	HOST_MACHINE HOST_MACHINE_ARCH
 
-.if !defined(HOST_OSTYPE)
+.if empty(.MAKEOVERRIDES:MHOST_OSTYPE)
 _HOST_OSNAME!=	uname -s
 _HOST_OSREL!=	uname -r
 _HOST_OSREL_W:=	${_HOST_OSREL:C/\([^\)]*\)//g:[*]:C/ /_/g}
@@ -135,4 +146,4 @@ HOST_OSTYPE:=	${_HOST_OSNAME}-${_HOST_OSREL_W}-${HOST_MACHINE_ARCH}
 .MAKEOVERRIDES+=	HOST_OSTYPE
 .endif
 
-.endif	# !defined(_BSD_HOST_MK_)
+.endif	# !defined(_SUNOS_HOST_MK_)
