@@ -25,17 +25,16 @@
 
 #
 # usr/src/contrib/CONTRIB
-# This file is a TOML-written registry for third-party softwares
-# that are going to be compiled as part of the OS/NET consolidation.
+# Registry of the third-party software that is built as part of the
+# OS/NET consolidation.
 #
-# HOW TO POPULATE IT:
-# This file is written in TOML syntax.
-# The header section contains the name of the directory
-# in usr/src/contrib. So, if the path is usr/src/contrib/foobar,
-# then the header will be [foobar].
-# If the source is not fetched via git, please add the Source=<URL>
-# key, populated with the URL you used to download it, and the key
-# Hash=<SHA256>, populated with the hash of the archive.
+# HOW TO ADD AN ENTRY
+# The file uses TOML syntax.  Each entry starts with a table header
+# that names its directory under usr/src/contrib: for
+# usr/src/contrib/foobar, the header is [foobar].
+# If the source was not fetched with Git, add a Source=<URL> key with
+# the URL it was downloaded from, and a Hash=<SHA256> key with the
+# SHA-256 digest of the archive.
 #
 
 [llvm]
