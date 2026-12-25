@@ -24,6 +24,7 @@
 
 ## Verification
 
+- Write and maintain automated regression tests for all new and modified code, including shell scripts. Cover expected behavior, edge cases and failure conditions, and integrate the tests into the existing test infrastructure.
 - Verify affected code with appropriate builds, tests and checks.
 - Review all changes for correctness, consistency, simplicity and compliance with the approved requirements before delivery.
 - Preserve existing build artifacts, caches and validation logs until the owner authorizes their removal.
