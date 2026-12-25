@@ -24,40 +24,37 @@
 #
 
 #
-# sunos.prog.mk: a target program written in C, and its manual pages,
-# installed into DESTDIR (the reference is NetBSD share/mk/bsd.prog.mk,
-# whose variable names it keeps).
+# sunos.prog.mk: target C program and its manual pages.
 #
-# Included by the Makefile of a target component, after <sunos.obj.mk>.
-# Inputs:
-#   PROG      the program name
-#   SRCS      the absolute paths of its C sources (distinct file names),
-#             compiled where they are
-#   CPPFLAGS  its preprocessor flags (optional)
+# Included by the Makefile of a target component after <sunos.obj.mk>.
+#
+# Variables:
+#   PROG      program name
+#   SRCS      absolute paths of the C sources, with distinct file names
+#   CPPFLAGS  preprocessor flags (optional)
 #   LDADD     libraries (optional)
-#   BINDIR    its directory below DESTDIR, such as /usr/bin
-#   MAN       manual pages: absolute paths of maintained pages or of pages
-#             generated in the object directory, each named NAME.SECTION
-#             and installed as /usr/share/man/manSECTION/NAME
-#   MANDEPS   the files the generated pages depend on (optional)
-# Modes: 0555 for the program, 0444 for manual pages (the modes of the
-# IPS manifests); ownership is set by the packages.
+#   BINDIR    installation directory below DESTDIR, such as /usr/bin
+#   MAN       manual pages named NAME.SECTION: absolute paths of
+#             maintained pages or of pages generated in the object
+#             directory, installed as ${MANDIR}/manSECTION/NAME
+#   MANDIR    manual page directory below DESTDIR (optional; default
+#             /usr/share/man, /usr/sdk/share/man for an SDK component)
+#   MANDEPS   prerequisites of the generated manual pages (optional)
 #
 # Targets:
-#   all (default)  target-check, then ${.OBJDIR}/${PROG} and the
-#                  generated manual pages
-#   install        all, then ${DESTDIR}${BINDIR}/${PROG} and the manual
-#                  pages, copied from the object directory (which keeps
-#                  its files) and the source tree
-#   man            the generated manual pages only (no target toolchain)
-#   install-man    the manual pages only, into DESTDIR
-#   clean          removes the objects, dependency files and the program
+#   all (default)  the program and the generated manual pages
+#   install        all, then installs the program (mode 0555) and the
+#                  manual pages (mode 0444) into DESTDIR
+#   man            the generated manual pages only; needs no target
+#                  toolchain
+#   install-man    installs the manual pages only
+#   clean          removes the objects, dependency files and program
 #
-# Compilation: ${TARGET_CC} (sunos.target.mk) with TARGET_FLAGS,
-# TARGET_OPTFLAGS, TARGET_DBGFLAGS, the C dialect of usr/src/cmd
-# (-std=gnu99) and CPPFLAGS; the record
-# ${.OBJDIR}/prog.rec of these values, rewritten only when they change, is
-# a prerequisite of every object, and -MD -MP lists the headers.
+# Sources are compiled with ${TARGET_CC}, TARGET_FLAGS, TARGET_OPTFLAGS,
+# TARGET_DBGFLAGS, -std=gnu99 and CPPFLAGS.  prog.rec in the object
+# directory records these values and is rewritten only when they change;
+# every object depends on it.  The modes are those of the IPS manifests;
+# the packages set the ownership.
 #
 
 .if !defined(_SUNOS_PROG_MK_)
@@ -72,6 +69,9 @@ _SUNOS_PROG_MK_=	1
 .error ${v} is not set
 .endif
 .endfor
+.if !defined(MANDIR)
+MANDIR=		/usr/share/man
+.endif
 .if ${SRCS:T:[#]} != ${SRCS:T:O:u:[#]}
 .error SRCS has two sources with the same file name
 .endif
@@ -116,12 +116,12 @@ ${DESTDIR}${BINDIR}/${PROG}: ${_P_PROG}
 
 # Manual pages.
 .for m in ${MAN:U}
-_P_MANINST+=	${DESTDIR}/usr/share/man/man${m:E}/${m:T}
+_P_MANINST+=	${DESTDIR}${MANDIR}/man${m:E}/${m:T}
 .if ${m:M${_P_OBJDIR}/*} != ""
 _P_MANGEN+=	${m}
 ${m}: ${MANDEPS:U}
 .endif
-${DESTDIR}/usr/share/man/man${m:E}/${m:T}: ${m}
+${DESTDIR}${MANDIR}/man${m:E}/${m:T}: ${m}
 	@mkdir -p ${.TARGET:H}
 	cp ${m} ${.TARGET}.tmp && chmod 444 ${.TARGET}.tmp && \
 	    mv -f ${.TARGET}.tmp ${.TARGET}

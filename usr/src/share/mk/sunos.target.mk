@@ -24,33 +24,28 @@
 #
 
 #
-# sunos.target.mk: the Andromeda target toolchain, for the programs,
-# libraries and data that a component builds for the target (MACHINE,
-# MACHINE_ARCH, TARGET_TRIPLE of sunos.own.mk) and installs into DESTDIR.
-# Host tools never include it: they use sunos.host.mk.
+# sunos.target.mk: target toolchain, for code built for MACHINE_ARCH and
+# installed into DESTDIR.  Host tools use sunos.host.mk instead.
 #
-# Defined here (internal; mk.conf configures none of them):
-#   TARGET_CC TARGET_CXX TARGET_AR TARGET_RANLIB
-#                  the integrated LLVM toolchain of TOOLDIR: clang,
-#                  clang++, llvm-ar and llvm-ranlib, invoked directly
-#   TARGET_FLAGS   --target=${TARGET_TRIPLE}
-#   TARGET_OPTFLAGS  -O2
-#   TARGET_DBGFLAGS  -g when MKDEBUG=yes
-#   TARGET_UNAVAILABLE  empty when target code can be built; otherwise
-#                  why it cannot.  build.sh refuses build=DIR and
-#                  install=DIR of a component that includes this file
-#                  while it is set, before a build number is taken, and
-#                  target-check (below) fails with it.
-#   target-check   a target that every rule producing target code
-#                  depends on.
+# Defined here:
+#   TARGET_CC, TARGET_CXX, TARGET_AR, TARGET_RANLIB
+#                       clang, clang++, llvm-ar and llvm-ranlib: those of
+#                       the installed SDK in a native build, those of
+#                       TOOLDIR in a cross-build.
+#   TARGET_FLAGS        --target=${TARGET_TRIPLE}
+#   TARGET_OPTFLAGS     -O2
+#   TARGET_DBGFLAGS     -g when MKDEBUG=yes
+#   TARGET_UNAVAILABLE  why target code cannot be built, or empty.  While
+#                       it is set, build.sh refuses build=DIR and
+#                       install=DIR of a component that includes this file
+#                       before it takes a build number.
+#   target-check        prerequisite of every rule that produces target
+#                       code; fails while TARGET_UNAVAILABLE is set.
 #
-# Target code needs what is not implemented yet: LLVM recognising the
-# Andromeda triple as its own operating system, the target sysroot (its
-# relation to DESTDIR is decided with that work, see mk.conf), and the
-# C runtime and libraries of the target.  Until then TARGET_UNAVAILABLE
-# is set unconditionally; the work that provides them replaces it with
-# the checks of what it provides.  Nothing is built for the target with
-# the host toolchain or with a Solaris triple in the meantime.
+# A native build requires the SDK toolchain.  A cross-build has no target
+# sysroot with the C runtime and libraries of the target, so
+# TARGET_UNAVAILABLE is always set for it: target code is never built
+# against the host headers and libraries.
 #
 
 .if !defined(_SUNOS_TARGET_MK_)
@@ -58,10 +53,15 @@ _SUNOS_TARGET_MK_=	1
 
 .include <sunos.own.mk>
 
-TARGET_CC=	${TOOLDIR}/bin/clang
-TARGET_CXX=	${TOOLDIR}/bin/clang++
-TARGET_AR=	${TOOLDIR}/bin/llvm-ar
-TARGET_RANLIB=	${TOOLDIR}/bin/llvm-ranlib
+.if ${NATIVE_BUILD} == "yes"
+_TARGET_BINDIR=	${_SDK_BINDIR_}
+.else
+_TARGET_BINDIR=	${TOOLDIR}/bin
+.endif
+TARGET_CC=	${_TARGET_BINDIR}/clang
+TARGET_CXX=	${_TARGET_BINDIR}/clang++
+TARGET_AR=	${_TARGET_BINDIR}/llvm-ar
+TARGET_RANLIB=	${_TARGET_BINDIR}/llvm-ranlib
 TARGET_FLAGS=	--target=${TARGET_TRIPLE}
 TARGET_OPTFLAGS=	-O2
 .if ${MKDEBUG} == "yes"
@@ -70,9 +70,19 @@ TARGET_DBGFLAGS=	-g
 TARGET_DBGFLAGS=
 .endif
 
-TARGET_UNAVAILABLE=	the Andromeda target toolchain is not implemented\
-    yet: LLVM does not recognise ${TARGET_TRIPLE}, and the target\
-    sysroot and runtime do not exist
+.if ${NATIVE_BUILD} == "yes"
+TARGET_UNAVAILABLE=
+.for t in TARGET_CC TARGET_CXX TARGET_AR TARGET_RANLIB
+.if empty(TARGET_UNAVAILABLE) && !exists(${${t}})
+TARGET_UNAVAILABLE=	${${t}} is not installed: a native build needs\
+    the toolchain of the Andromeda SDK (developer/llvm,\
+    developer/llvm/clang, developer/llvm/lld)
+.endif
+.endfor
+.else
+TARGET_UNAVAILABLE=	a cross-build for ${TARGET_TRIPLE} needs the\
+    target sysroot and runtime, which do not exist yet
+.endif
 
 target-check: .PHONY
 .if !empty(TARGET_UNAVAILABLE)

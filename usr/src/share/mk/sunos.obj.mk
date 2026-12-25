@@ -24,33 +24,23 @@
 #
 
 #
-# sunos.obj.mk: the object directory of a build description.
+# sunos.obj.mk: object directory of a build description.
 #
-# The reference is NetBSD share/mk/bsd.obj.mk.  make(1) itself selects
-# .OBJDIR when it starts, from its command line (build.sh passes the
-# configured values there) or its environment:
-#   MAKEOBJDIRPREFIX  .OBJDIR is ${MAKEOBJDIRPREFIX}${.CURDIR}
-#                     (build.sh -M)
-#   MAKEOBJDIR        .OBJDIR is the value of MAKEOBJDIR, an expression
-#                     of .CURDIR (build.sh -O sets
-#                     ${.CURDIR:S,^GATE_ROOT,OBJ,}) or a directory
-# MAKEOBJDIRPREFIX takes precedence; make changes to the directory only
-# when it exists.  This file computes the same directory from the
-# configuration (sunos.own.mk, mk.conf) and refuses a make whose .OBJDIR is
-# another existing directory, so that the configuration and the directory
-# make uses cannot diverge.  It adds:
-#   obj            creates that directory (mkdir -p) and, when it creates
-#                  it, the marker file .objdir in it; MAKEOBJDIRPREFIX
-#                  itself must exist, as in NetBSD.  build.sh runs it
-#                  before a build.
-#   cleandir       removes the object directory, only when it holds the
-#                  marker .objdir (it was created by obj) and contains
-#                  none of TOOLDIR, DESTDIR, PKGARCHIVE and CCACHE_DIR.
-#                  A directory created otherwise is never removed.
-#   print-objdir   prints the configured object directory
-# and refuses every other target, as an error, when the directory does
-# not exist yet.  Generated files never go into the source tree: an
-# object directory inside the gate is refused.
+# The object directory of GATE_ROOT/X is X below the configured
+# MAKEOBJDIR.  make(1) selects .OBJDIR at startup from MAKEOBJDIR on its
+# command line, an expression of .CURDIR or a directory, and changes to it
+# only if it exists; build.sh passes ${.CURDIR:S,^GATE_ROOT,OBJ,}, OBJ
+# being the configured MAKEOBJDIR.  This file computes the object
+# directory and refuses a make that runs in another directory, so that the
+# two cannot diverge.  Object directories inside the gate are refused.
+#
+# Targets:
+#   obj           creates the object directory and its marker, .objdir.
+#   cleandir      removes the object directory if it holds .objdir and
+#                 contains none of TOOLDIR, DESTDIR, PKGARCHIVE and
+#                 CCACHE_DIR.
+#   print-objdir  prints the object directory.
+# Any other target fails while the object directory does not exist.
 #
 
 .if !defined(_SUNOS_OBJ_MK_)
@@ -58,11 +48,10 @@ _SUNOS_OBJ_MK_=	1
 
 .include <sunos.own.mk>
 
-__curdir:=	${.CURDIR}
-.if !empty(MAKEOBJDIRPREFIX)
-__objdir:=	${MAKEOBJDIRPREFIX}${__curdir}
-.else
+.if !empty(.MAKEOVERRIDES:MMAKEOBJDIR)
 __objdir:=	${MAKEOBJDIR}
+.else
+__objdir:=	${.CURDIR:tA:S,^${GATE_ROOT},${_GATE_OBJDIR_},}
 .endif
 
 .if empty(__objdir:M/*)
@@ -73,13 +62,6 @@ __objdir:=	${MAKEOBJDIR}
 .endif
 
 obj: .PHONY
-.if !empty(MAKEOBJDIRPREFIX)
-	@if [ ! -d ${MAKEOBJDIRPREFIX} ]; then \
-		echo "MAKEOBJDIRPREFIX ${MAKEOBJDIRPREFIX} does not exist," \
-		    "bailing..." >&2; \
-		exit 1; \
-	fi
-.endif
 .if ${.CURDIR} == ${.OBJDIR}
 	@mkdir -p ${__objdir} && : > ${__objdir}/.objdir && \
 	    echo " objdir  ${__objdir}"
@@ -111,8 +93,8 @@ print-objdir: .PHONY
     run "${TOOL_MAKE} obj" in ${.CURDIR} first (build.sh does)
 .elif ${.OBJDIR:tA} != ${__objdir:tA}
 .error make runs in the object directory ${.OBJDIR}, but the\
-    configuration selects ${__objdir}: pass MAKEOBJDIRPREFIX or\
-    MAKEOBJDIR on the make command line (build.sh does)
+    configuration selects ${__objdir}: pass MAKEOBJDIR on the make\
+    command line (build.sh does)
 .endif
 .endif
 

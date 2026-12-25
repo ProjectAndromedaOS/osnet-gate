@@ -24,22 +24,17 @@
 #
 
 #
-# sys.mk: system makefile of the Andromeda host make (nbmake), read
-# before every makefile.
+# sys.mk: system makefile of the OS/NET build, read before every makefile.
 #
-# nbmake finds this directory, usr/src/share/mk, because
-# usr/src/tools/bmake compiles its path into the binary as the default
-# system makefile directory (_PATH_DEFSYSPATH), as NetBSD build.sh does
-# with ${NETBSDSRCDIR}/share/mk.  The same directory holds the shared
-# makefiles that the build descriptions include with .include <...>
-# (sunos.own.mk, sunos.host.mk, sunos.obj.mk).
+# The make bootstrap (usr/src/tools/make) compiles this directory into
+# nbmake as its default system makefile directory; in a native build,
+# build.sh passes it to the SDK make with -m.  The shared makefiles,
+# sunos.*.mk, are in the same directory.
 #
-# It defines no suffix or implicit rules and no compiler variables: the
-# descriptions built with nbmake state every rule and tool explicitly, so
-# the host's /usr/share/mk can never change them.  The global policy and
-# the user configuration (MAKECONF) are read by sunos.own.mk, which every
-# build description includes first; NetBSD sys.mk does not read them
-# either.
+# No suffix rules, implicit rules or tool variables are defined: the
+# build descriptions state every rule and tool explicitly, so that the
+# system makefiles of the host and of the SDK cannot affect them.  The
+# configuration is read by sunos.own.mk.
 #
 
 .SUFFIXES:

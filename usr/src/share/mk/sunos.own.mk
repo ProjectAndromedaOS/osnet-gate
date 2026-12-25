@@ -24,67 +24,52 @@
 #
 
 #
-# sunos.own.mk: global build policy and the build configuration.
+# sunos.own.mk: build policy and configuration.
 #
-# Every BSD make build description includes this file first, directly or
-# through sunos.obj.mk.  The reference is NetBSD share/mk/bsd.own.mk; the
-# variables keep their NetBSD names and meanings where NetBSD has them.
-#
-# Configuration.  The only configuration file is mk.conf in the root of
-# the gate, named by MAKECONF; build.sh, the public entry point, sets
-# MAKECONF to its absolute path.  A missing MAKECONF, or one that names
-# any other file, is an error: /etc/mk.conf, /dev/null or another file is
-# never read.  The values of a build come, highest precedence first, from:
-#   1. make command-line assignments: the overrides of build.sh (-M -O -T
-#      -D -m -a -j -N -P -V) and the values build.sh derives;
-#   2. mk.conf, which assigns with "=";
-#   3. the internal defaults below, assigned with "=" before mk.conf is
-#      read.
-# Because every default is a global assignment, a variable of the
-# environment never replaces a default or a value of mk.conf (make(1)
-# gives global assignments precedence over the environment); the
-# environment override mode (make -e, MAKEFLAGS=e) is refused.  mk.conf
-# documents every public variable (PUBLIC_VARS) and its values.
+# Every build description includes this file first, directly or through
+# sunos.obj.mk.  It assigns the built-in defaults of the public variables
+# and then reads MAKECONF, which must name mk.conf in the gate
+# root: mk.conf and command-line assignments override the defaults, the
+# environment does not.  make -e is refused.
 #
 # Defined here:
-#   GATE_ROOT     the root of the gate: two directories above _SRC_TOP_.
-#                 build.sh passes the same value on the command line, so
-#                 that MAKEOBJDIR can refer to it when make(1) selects the
-#                 object directory, before any makefile is read.
-#   _SRC_TOP_     the top of the source tree (usr/src), two directories
-#                 above this file, which nbmake reads from its compiled-in
-#                 system directory usr/src/share/mk.
-#   PUBLIC_VARS   the public configuration variables; build.sh -V accepts
-#                 only these names (VERSION and MKRELEASE excepted, which
-#                 only mk.conf sets), and refuses to run when its own copy
-#                 of the list differs from this one.
-#   _GATE_OBJDIR_ the object directory of the gate root: the directory
-#                 that MAKEOBJDIRPREFIX or MAKEOBJDIR selects for
-#                 ${GATE_ROOT}.  The defaults of TOOLDIR, DESTDIR and
-#                 PKGARCHIVE, and build.sh's build metadata, are below it.
-#   TARGET_TRIPLE the LLVM target triple of MACHINE_ARCH
-#                 (x86_64-unknown-andromeda); TARGET_DATA_MODEL: LP64.
-#                 Recorded for the target toolchain: no compiler of this
-#                 tree recognises the Andromeda triple yet.
-#   _TOOL_PREFIX  prefix of the host tools installed into ${TOOLDIR}/bin
-#                 (NetBSD: nb, as in ${TOOLDIR}/bin/nbmake).
-#   TOOL_MAKE     ${TOOLDIR}/bin/${_TOOL_PREFIX}make, the BSD make that
-#                 runs every build after the bootstrap
-#                 (usr/src/tools/bmake installs it).  A description that
-#                 includes this file is refused when TOOL_MAKE is missing
-#                 or when another make runs it.
+#   GATE_ROOT          the gate root, two directories above _SRC_TOP_.
+#                      build.sh also passes it on the command line.
+#   _SRC_TOP_          the source tree, usr/src.
+#   PUBLIC_VARS        the public configuration variables; build.sh keeps
+#                      an identical list.
+#   _GATE_OBJDIR_      the object directory of the gate root, which holds
+#                      the default TOOLDIR, DESTDIR and PKGARCHIVE and the
+#                      build metadata: the configured MAKEOBJDIR.
+#   MACHINE_ARCH       the processor architecture of MACHINE: x86_64.
+#   TARGET_TRIPLE      the LLVM target triple of MACHINE, which
+#                      sunos.target.mk passes to the target compiler.
+#   TARGET_DATA_MODEL  LP64.
+#   KERNEL_RELEASE     the SunOS kernel release, 6.0, independent of
+#                      VERSION.
+#   VERSION_YEAR, VERSION_MINOR
+#                      the year and the minor version of VERSION.
+#   BUILD_ID           the build identifier (see below), made of
+#                      BUILD_ID_YEAR, BUILD_ID_MINOR, BUILD and
+#                      BUILD_ID_SUFFIX.
+#   UTS_RELEASE, UTS_VERSION
+#                      the release and version fields of the UTS
+#                      identification.
+#   PKGVERS            the IPS version of the system packages, made of
+#                      PKGVERS_COMPONENT, PKGVERS_BUILTON and
+#                      PKGVERS_BRANCH.
+#   _SDK_BINDIR_       /usr/sdk/bin, the commands of the installed SDK.
+#   _TOOL_PREFIX       prefix of the host tools in ${TOOLDIR}/bin (nb).
+#   TOOL_MAKE          the make that runs the build: ${_SDK_BINDIR_}/make
+#                      in a native build, ${TOOLDIR}/bin/nbmake otherwise.
+#                      A build run by another make is refused.  A native
+#                      build targets the host architecture only.
 #
-# The build metadata (SOURCE_REVISION, SOURCE_TREE_STATE,
-# SOURCE_TREE_DIGEST, SOURCE_DATE_EPOCH, BUILDINFO) is established once
-# per invocation by build.sh and passed on the command line; no makefile
-# derives it.  A SOURCE_DATE_EPOCH that comes from the environment
-# instead is refused.
-#
-# MAKEVERBOSE (NetBSD): 0 and 1 do not echo commands (.SILENT), 2 echoes
-# them, 3 also echoes the commands marked "@" (-dl), 4 also traces the
-# shell commands (-dx).
-#
-# sunos.host.mk (the host toolchain) is included from here, as in NetBSD.
+# MACHINE_ARCH, LLVM_HOST_TRIPLE (llvm.config.mk), MAKEOBJDIRPREFIX and
+# the version attributes above cannot be set: mk.conf or the command line
+# that assigns one is refused.
+# BUILDINFO, the build record, comes from build.sh on the command line;
+# a value from the environment or a makefile is refused.
 #
 
 .if !defined(_SUNOS_OWN_MK_)
@@ -114,21 +99,19 @@ _GATE_MKCONF_:=	${GATE_ROOT}/mk.conf
     ${_GATE_MKCONF_}
 .endif
 
-# --- internal defaults (mk.conf documents each one) --------------------
-PUBLIC_VARS=	VERSION MKRELEASE MACHINE MACHINE_ARCH \
-		MAKEOBJDIRPREFIX MAKEOBJDIR TOOLDIR DESTDIR PKGARCHIVE \
+# Built-in defaults of the public variables (documented in mk.conf).
+PUBLIC_VARS=	VERSION BUILD MKRELEASE MACHINE \
+		MAKEOBJDIR TOOLDIR DESTDIR PKGARCHIVE \
 		MKDIAGNOSTIC MKDEBUG MKSMBPRINTING MKTESTS \
 		HOST_CC HOST_CXX HOST_CPPFLAGS HOST_CFLAGS HOST_CXXFLAGS \
 		HOST_LDFLAGS HOST_LIBS HOST_AR HOST_RANLIB HOST_SH \
-		LLVM_HOST_TRIPLE MAKE_JOBS MAKEVERBOSE MKCCACHE CCACHE_DIR \
-		PKGPUBLISHER
+		MAKE_JOBS MAKEVERBOSE MKCCACHE CCACHE_DIR PKGPUBLISHER
 
 VERSION=
+BUILD=
 MKRELEASE=	no
 MACHINE=	amd64
-MACHINE_ARCH=	x86_64
-MAKEOBJDIRPREFIX=
-MAKEOBJDIR=	${.CURDIR:S,^${GATE_ROOT},${GATE_ROOT}.obj,}
+MAKEOBJDIR:=	${GATE_ROOT}.obj
 TOOLDIR=	${_GATE_OBJDIR_}/tooldir
 DESTDIR=	${_GATE_OBJDIR_}/destdir.${MACHINE}
 PKGARCHIVE=	${_GATE_OBJDIR_}/packages.${MACHINE}
@@ -146,7 +129,6 @@ HOST_LIBS=
 HOST_AR=	ar
 HOST_RANLIB=	ranlib
 HOST_SH=	/bin/sh
-LLVM_HOST_TRIPLE=
 MAKE_JOBS=	1
 MAKEVERBOSE=	2
 MKCCACHE=	no
@@ -155,39 +137,116 @@ PKGPUBLISHER=	andromeda
 
 .include "${MAKECONF}"
 
-# --- validation --------------------------------------------------------
+# Variables that cannot be set, and the reason.
+_UNSET_VARS_=			MACHINE_ARCH LLVM_HOST_TRIPLE MAKEOBJDIRPREFIX
+_UNSET_MACHINE_ARCH=		it is derived from MACHINE
+_UNSET_LLVM_HOST_TRIPLE=	it is derived from the build host
+_UNSET_MAKEOBJDIRPREFIX=	the object directory is set with MAKEOBJDIR
+.for v in KERNEL_RELEASE VERSION_YEAR VERSION_MINOR BUILD_ID_YEAR \
+    BUILD_ID_MINOR BUILD_ID_SUFFIX BUILD_ID UTS_RELEASE UTS_VERSION \
+    PKGVERS_COMPONENT PKGVERS_BUILTON PKGVERS_BRANCH PKGVERS
+_UNSET_VARS_+=			${v}
+_UNSET_${v}=			it is a version attribute of sunos.own.mk
+.endfor
+
+# mk.conf assigns none of them, and gives MAKEOBJDIR as a literal
+# directory.  The assignments are read from the file, before any
+# expansion.
+_MKCONF_UNSET_!=	grep -n -E \
+	'^[[:blank:]]*(${_UNSET_VARS_:ts|})[[:blank:]]*(::|[!:?+])?=' \
+	${MAKECONF:Q} | sed 's/^\([0-9]*\):[[:blank:]]*\([A-Z_]*\).*/\1:\2/'
+.for l in ${_MKCONF_UNSET_}
+.error ${MAKECONF}:${l:C/:.*//}: ${l:C/.*://} cannot be set:\
+    ${_UNSET_${l:C/.*://}}
+.endfor
+_MKCONF_OBJEXPR_!=	grep -n -E \
+	'^[[:blank:]]*MAKEOBJDIR[[:blank:]]*(!=|(::|[:?+])?=.*([$$]|\\$$))' \
+	${MAKECONF:Q} | sed 's/:.*//'
+.for l in ${_MKCONF_OBJEXPR_}
+.error ${MAKECONF}:${l}: MAKEOBJDIR must be a literal directory, without\
+    make expressions or shell commands
+.endfor
+
+# The command line cannot set them, nor give make(1) a MAKEOBJDIRPREFIX
+# (it ignores an empty one).
+.for v in ${_UNSET_VARS_:NMAKEOBJDIRPREFIX}
+.if !empty(.MAKEOVERRIDES:M${v})
+.error ${v} cannot be set: ${_UNSET_${v}}
+.endif
+.endfor
+.if !empty(MAKEOBJDIRPREFIX:U)
+.error MAKEOBJDIRPREFIX cannot be set: ${_UNSET_MAKEOBJDIRPREFIX}
+.endif
+
+# Validation.
 .for v in MKRELEASE MKDIAGNOSTIC MKDEBUG MKSMBPRINTING MKTESTS MKCCACHE
 .if ${${v}:U} != "yes" && ${${v}:U} != "no"
 .error ${v} must be yes or no, not "${${v}:U}"
 .endif
 .endfor
 
-# VERSION: build-NUM (NUM a positive decimal integer) for a development
-# build, YEAR.NUM for a release.  build.sh numbers development builds:
-# it passes the number it reserved on the command line (VERSION), and
-# rewrites mk.conf with the next one.
-.if empty(VERSION) || ${VERSION:[#]} != 1
-.error VERSION must be set to one word in mk.conf (build-NUM or YEAR.NUM)
-.elif ${MKRELEASE} == "no" && \
-    !empty(VERSION:C/^build-[1-9][0-9]*$//)
-.error VERSION=${VERSION}: a development build (MKRELEASE=no) has a\
-    version of the form build-NUM, NUM a positive integer
-.elif ${MKRELEASE} == "yes" && \
-    !empty(VERSION:C/^[0-9][0-9][0-9][0-9]\.(0|[1-9][0-9]*)$//)
-.error VERSION=${VERSION}: a release (MKRELEASE=yes) has a version of\
-    the form YEAR.NUM
+# VERSION is a four-digit year and a minor version digit, YYYY.N.
+# BUILD is a positive decimal integer without leading zeros.
+.if empty(VERSION) || ${VERSION:[#]} != 1 || \
+    !empty(VERSION:C/^[0-9][0-9][0-9][0-9]\.[0-9]$//)
+.error VERSION=${VERSION} is not an operating system version YYYY.N\
+    (a four-digit year and a minor version digit)
+.endif
+.if empty(BUILD) || ${BUILD:[#]} != 1 || !empty(BUILD:C/^[1-9][0-9]*$//)
+.error BUILD=${BUILD} is not a positive decimal integer without leading\
+    zeros
 .endif
 
-# The target.  AMD64 is the supported target, LP64 the only data model.
-.if ${MACHINE:U} == "amd64" && ${MACHINE_ARCH:U} == "x86_64"
+# Version attributes.  The build identifier is the last two digits of
+# the year of VERSION, the encoded minor version, BUILD and the branch
+# suffix.  The minor version is encoded as a letter:
+#
+#	minor version	0 1 2 3 4 5 6 7 8 9
+#	encoding    	A B C D E F G H J K
+#
+# The branch suffix is H for a development build (MKRELEASE=no) and R
+# for a release (MKRELEASE=yes).  VERSION=2027.2 and BUILD=1000 give
+# 27C1000H and 27C1000R.
+#
+# The UTS release is the kernel release.  The UTS version is the build
+# identifier of a development build and VERSION in a release.
+#
+# PKGVERS is 0.BUILD,KERNEL_RELEASE-0.BUILD for a development build and
+# VERSION,KERNEL_RELEASE-VERSION.BUILD for a release.  The packages of
+# the SDK have the same version.  A package with its own component
+# version keeps it, followed by ,PKGVERS_BUILTON-PKGVERS_BRANCH.
+KERNEL_RELEASE=		6.0
+VERSION_YEAR=		${VERSION:R}
+VERSION_MINOR=		${VERSION:E}
+BUILD_ID_YEAR=		${VERSION_YEAR:C/^..//}
+.for d c in 0 A 1 B 2 C 3 D 4 E 5 F 6 G 7 H 8 J 9 K
+.if ${VERSION_MINOR} == ${d}
+BUILD_ID_MINOR=		${c}
+.endif
+.endfor
+.if ${MKRELEASE} == "yes"
+BUILD_ID_SUFFIX=	R
+UTS_VERSION=		${VERSION}
+PKGVERS_COMPONENT=	${VERSION}
+PKGVERS_BRANCH=		${VERSION}.${BUILD}
+.else
+BUILD_ID_SUFFIX=	H
+UTS_VERSION=		${BUILD_ID}
+PKGVERS_COMPONENT=	0.${BUILD}
+PKGVERS_BRANCH=		0.${BUILD}
+.endif
+BUILD_ID=	${BUILD_ID_YEAR}${BUILD_ID_MINOR}${BUILD}${BUILD_ID_SUFFIX}
+UTS_RELEASE=		${KERNEL_RELEASE}
+PKGVERS_BUILTON=	${KERNEL_RELEASE}
+PKGVERS=	${PKGVERS_COMPONENT},${PKGVERS_BUILTON}-${PKGVERS_BRANCH}
+
+# The target, selected by MACHINE: amd64 (x86_64, LP64) only.
+.if ${MACHINE:U} == "amd64"
+MACHINE_ARCH=		x86_64
 TARGET_TRIPLE=		x86_64-unknown-andromeda
 TARGET_DATA_MODEL=	LP64
-.elif ${MACHINE_ARCH:U} == "aarch64"
-.error MACHINE_ARCH=aarch64: AArch64 is a future target of Andromeda; its\
-    target infrastructure is not implemented
 .else
-.error MACHINE=${MACHINE:U} MACHINE_ARCH=${MACHINE_ARCH:U} is not a\
-    supported target (supported: MACHINE=amd64 MACHINE_ARCH=x86_64)
+.error MACHINE=${MACHINE:U} is not a supported target (supported: amd64)
 .endif
 
 .if ${MAKE_JOBS:[#]} != 1 || !empty(MAKE_JOBS:C/^[1-9][0-9]*$//)
@@ -204,23 +263,15 @@ TARGET_DATA_MODEL=	LP64
 
 # Metadata comes from build.sh on the command line, never from the
 # environment.
-.for v in SOURCE_REVISION SOURCE_TREE_STATE SOURCE_TREE_DIGEST \
-    SOURCE_DATE_EPOCH BUILDINFO
-.if defined(${v}) && empty(.MAKEOVERRIDES:M${v})
-.error ${v} comes from the environment or a makefile; the build metadata\
-    is established by build.sh
-.endif
-.endfor
-.if defined(SOURCE_DATE_EPOCH) && \
-    (${SOURCE_DATE_EPOCH:[#]} != 1 || \
-    !empty(SOURCE_DATE_EPOCH:C/^[1-9][0-9]*$//))
-.error SOURCE_DATE_EPOCH=${SOURCE_DATE_EPOCH} is not a positive integer
+.if defined(BUILDINFO) && empty(.MAKEOVERRIDES:MBUILDINFO)
+.error BUILDINFO comes from the environment or a makefile; the build\
+    metadata is established by build.sh
 .endif
 
 # Directories.  A path is absolute, made of letters, digits and
 # _ . / + - (it is written into make(1) command lines and patterns), has
 # no . or .. component, and is outside the gate.
-.for v in MAKEOBJDIRPREFIX TOOLDIR DESTDIR PKGARCHIVE CCACHE_DIR
+.for v in TOOLDIR DESTDIR PKGARCHIVE CCACHE_DIR
 .if !empty(${v})
 .if ${${v}:[#]} != 1 || empty(${v}:M/*) || \
     !empty(${v}:C/[-A-Za-z0-9_.\/+]//g) || \
@@ -235,31 +286,29 @@ TARGET_DATA_MODEL=	LP64
 .endif
 .endif
 .endfor
-.for v in TOOLDIR DESTDIR PKGARCHIVE
+.for v in MAKEOBJDIR TOOLDIR DESTDIR PKGARCHIVE
 .if empty(${v})
 .error ${v} is empty
 .endif
 .endfor
-.if empty(MAKEOBJDIRPREFIX) && empty(MAKEOBJDIR)
-.error no object directory: set MAKEOBJDIRPREFIX or MAKEOBJDIR\
-    (build.sh -M or -O)
-.endif
 
-# The object directory of the gate root: MAKEOBJDIR is an expression of
-# .CURDIR, evaluated with .CURDIR set to the gate root.
-.if !empty(MAKEOBJDIRPREFIX)
-_GATE_OBJDIR_:=	${MAKEOBJDIRPREFIX}${GATE_ROOT}
-.else
+# The object directory of the gate root.  The configured MAKEOBJDIR is a
+# literal directory.  MAKEOBJDIR on the make command line is the object
+# directory make selects at startup, an expression of .CURDIR that
+# build.sh derives from the configured one: it is evaluated with .CURDIR
+# set to the gate root.
 _CURDIR_SAVED:=	${.CURDIR}
 .CURDIR:=	${GATE_ROOT}
 _GATE_OBJDIR_:=	${MAKEOBJDIR}
 .CURDIR:=	${_CURDIR_SAVED}
 .undef _CURDIR_SAVED
-.endif
 .if ${_GATE_OBJDIR_:[#]} != 1 || empty(_GATE_OBJDIR_:M/*) || \
-    !empty(_GATE_OBJDIR_:C/[-A-Za-z0-9_.\/+]//g)
+    !empty(_GATE_OBJDIR_:C/[-A-Za-z0-9_.\/+]//g) || \
+    !empty(_GATE_OBJDIR_:M*/./*) || !empty(_GATE_OBJDIR_:M*/../*) || \
+    !empty(_GATE_OBJDIR_:M*/.) || !empty(_GATE_OBJDIR_:M*/..)
 .error the object directory of the gate, ${_GATE_OBJDIR_}, is not an\
-    absolute path made of letters, digits and _ . / + -
+    absolute path made of letters, digits and _ . / + - without . or ..\
+    components
 .elif ${_GATE_OBJDIR_:tA} == "/" || ${_GATE_OBJDIR_:tA} == ${GATE_ROOT} || \
     !empty(_GATE_OBJDIR_:tA:M${GATE_ROOT}/*)
 .error the object directory of the gate, ${_GATE_OBJDIR_}, is the root\
@@ -287,7 +336,7 @@ _OBJTREE_:=	${_GATE_OBJDIR_:tA}/usr
 
 .include <sunos.host.mk>
 
-# --- verbosity (NetBSD MAKEVERBOSE) ------------------------------------
+# Verbosity.
 .if ${MAKEVERBOSE} < 2
 .SILENT:
 .endif
@@ -298,9 +347,18 @@ _OBJTREE_:=	${_GATE_OBJDIR_:tA}/usr
 .MAKEFLAGS:	-dx
 .endif
 
-# --- the make of the build ---------------------------------------------
+# The make of the build.
+_SDK_BINDIR_=	/usr/sdk/bin
 _TOOL_PREFIX=	nb
+.if ${NATIVE_BUILD} == "yes"
+TOOL_MAKE=	${_SDK_BINDIR_}/make
+.if ${HOST_MACHINE_ARCH} != ${MACHINE_ARCH}
+.error a native build on ${HOST_OSTYPE} builds for its own architecture\
+    ${HOST_MACHINE_ARCH}, not MACHINE_ARCH=${MACHINE_ARCH}
+.endif
+.else
 TOOL_MAKE=	${TOOLDIR}/bin/${_TOOL_PREFIX}make
+.endif
 
 # .MAKE is the make's argv[0].  A name without a directory was found
 # through PATH and is located the same way; a relative path is relative
@@ -317,9 +375,12 @@ _MAKE_PATH!=	command -v ${.MAKE} 2>/dev/null || echo ${.MAKE}
 # build.sh evaluates the configuration (_CONFIG_QUERY=yes) before it
 # knows which TOOLDIR it selects; only that evaluation skips the check.
 .if ${_CONFIG_QUERY:Uno} != "yes"
-.if !exists(${TOOL_MAKE})
+.if !exists(${TOOL_MAKE}) && ${NATIVE_BUILD} == "yes"
+.error ${TOOL_MAKE} does not exist: a native build needs the installed\
+    Andromeda SDK (developer/build/make)
+.elif !exists(${TOOL_MAKE})
 .error ${TOOL_MAKE} does not exist: build it with build.sh\
-    (usr/src/tools/bmake)
+    (usr/src/tools/make)
 .elif ${_MAKE_PATH:tA} != ${TOOL_MAKE:tA}
 .error this build runs with ${TOOL_MAKE}, not ${_MAKE_PATH}
 .endif

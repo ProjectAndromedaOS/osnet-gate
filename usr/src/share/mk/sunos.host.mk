@@ -24,60 +24,34 @@
 #
 
 #
-# sunos.host.mk: the host toolchain, for programs that run on the build host
-# (host tools).  Included by sunos.own.mk, after the build configuration
-# (mk.conf).
+# sunos.host.mk: host toolchain, for programs that run on the build host.
+# Included by sunos.own.mk after mk.conf.
 #
-# The reference is NetBSD share/mk/bsd.host.mk; the names and meanings
-# are NetBSD's.  Host values never describe the target: the target is
-# MACHINE and MACHINE_ARCH (sunos.own.mk), and target properties
-# (code-generation targets, default triple) belong to the components
-# that define them.
-#
-# Public variables (mk.conf; defaults in sunos.own.mk):
-#   HOST_CC        host C compiler (default cc)
-#   HOST_CXX       host C++ compiler (default c++)
-#   HOST_CPPFLAGS  host preprocessor flags (default empty)
-#   HOST_CFLAGS    host C compiler flags (default empty; NetBSD: -O).  The
-#                  components add their own optimisation flags, so the
-#                  default adds nothing to them.
-#   HOST_CXXFLAGS  host C++ compiler flags (default empty; NetBSD: -O)
-#   HOST_LDFLAGS   host link flags (default empty)
-#   HOST_LIBS      libraries appended to every host link (default empty;
-#                  not in NetBSD)
-#   HOST_AR        host archiver (default ar)
-#   HOST_RANLIB    host archive indexer (default ranlib)
-#   HOST_SH        absolute path of the host POSIX shell (default /bin/sh)
-#   MKCCACHE       yes: every host C and C++ compilation runs through
-#                  ccache, found in PATH; no (default): no launcher
-#   CCACHE_DIR     the ccache cache directory, exported to the
-#                  compilations when MKCCACHE=yes (default empty: ccache's
-#                  own default)
+# HOST_CC, HOST_CXX, HOST_CPPFLAGS, HOST_CFLAGS, HOST_CXXFLAGS,
+# HOST_LDFLAGS, HOST_LIBS, HOST_AR, HOST_RANLIB, HOST_SH, MKCCACHE and
+# CCACHE_DIR are public variables, documented in mk.conf.
 #
 # Derived here:
-#   HOST_LAUNCHER  the absolute path of ccache when MKCCACHE=yes, else
-#                  empty: a command that runs every host C and C++
-#                  compilation, with the compiler and its arguments as its
-#                  arguments.  It never takes part in linking or
-#                  archiving, and it is not part of any build record, so
-#                  enabling or disabling it never invalidates an object.
-#                  A value given on the make command line (qualification
-#                  suites) is used as it is.
-#   HOST_MACHINE   the build host's machine and processor architecture:
-#   HOST_MACHINE_ARCH  the MACHINE and MACHINE_ARCH that the bootstrap
-#                  compiled into this make (usr/src/tools/bmake: MACHINE
-#                  from uname -m, MACHINE_ARCH derived from it with the
-#                  NetBSD names), for instance arm64 and aarch64.  Not in
-#                  NetBSD; computed once and passed to sub-makes on their
-#                  command line.  The target MACHINE and MACHINE_ARCH
-#                  never change them.  uname -p is not used: POSIX does
-#                  not specify it.
-#   HOST_OSTYPE    OS-RELEASE-ARCH of the build host, as in NetBSD: OS and
-#                  RELEASE from uname(1), ARCH HOST_MACHINE_ARCH (for
-#                  instance Darwin-27.2.0-aarch64); computed once and
-#                  passed to sub-makes.
-# A derived value is taken from the make command line only (a sub-make
-# receives it there); a value in the environment is ignored.
+#   HOST_LAUNCHER      absolute path of ccache when MKCCACHE=yes, else
+#                      empty.  It prefixes host compilations only, never
+#                      links or archives, and is not recorded, so a change
+#                      does not invalidate objects.  A command-line value
+#                      is used as given.
+#   HOST_MACHINE, HOST_MACHINE_ARCH
+#                      the host machine and architecture compiled into
+#                      this make, for instance arm64 and aarch64.  uname -p
+#                      is not used: POSIX does not specify it.
+#   HOST_OSTYPE        OS-RELEASE-ARCH of the build host, from uname -s,
+#                      uname -r and HOST_MACHINE_ARCH, for instance
+#                      Darwin-27.2.0-aarch64.
+#   NATIVE_BUILD       yes on a SunOS host, which is taken to be an
+#                      Andromeda build host (uname -o prints illumos and
+#                      cannot tell them apart), no otherwise.  A native
+#                      build uses the make and the toolchain of the
+#                      installed SDK, never TOOLDIR.  It cannot be set.
+# HOST_MACHINE, HOST_MACHINE_ARCH and HOST_OSTYPE are computed once and
+# passed to sub-makes on their command line; values from the environment
+# are ignored.
 #
 
 .if !defined(_SUNOS_HOST_MK_)
@@ -144,6 +118,15 @@ _HOST_OSREL!=	uname -r
 _HOST_OSREL_W:=	${_HOST_OSREL:C/\([^\)]*\)//g:[*]:C/ /_/g}
 HOST_OSTYPE:=	${_HOST_OSNAME}-${_HOST_OSREL_W}-${HOST_MACHINE_ARCH}
 .MAKEOVERRIDES+=	HOST_OSTYPE
+.endif
+
+.if !empty(.MAKEOVERRIDES:MNATIVE_BUILD)
+.error NATIVE_BUILD is derived from the build host and cannot be set
+.endif
+.if ${HOST_OSTYPE:C/-.*//} == "SunOS"
+NATIVE_BUILD=	yes
+.else
+NATIVE_BUILD=	no
 .endif
 
 .endif	# !defined(_SUNOS_HOST_MK_)
