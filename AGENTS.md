@@ -16,7 +16,11 @@
 - Do not modify upstream sources, remove upstream functionality or substitute implementations without explicit approval.
 - Keep source code, build rules, installation rules, manifests and documentation consistent.
 - Write concise, idiomatic English. Keep comments, configuration files, documentation and metadata appropriate to their purpose and intended audience.
-- Do not embed development discussions, implementation history or redundant explanations in maintained files.
+- Document non-obvious behavior, design rationale, technical constraints and invariants. Do not restate information readily apparent from the code.
+- Write comments and documentation as if the implementation had always existed in its current form. They must be self-contained and understandable without knowledge of the development conversation or previous iterations.
+- Do not embed development discussions, user instructions, review feedback, implementation history, change summaries or redundant explanations in maintained files.
+- Keep change history in version control and task-specific explanations in implementation reports.
+- Review comments and documentation within the affected scope. Remove or rewrite obsolete, redundant or conversational content. When a comment adds no lasting technical value, omit it.
 
 ## Verification
 
