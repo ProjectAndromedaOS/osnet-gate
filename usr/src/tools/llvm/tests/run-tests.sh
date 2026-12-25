@@ -28,15 +28,15 @@
 # Andromeda LLVM host build: build-system tests (the BSD make rules of
 # usr/src/tools/llvm) and the maintained-file policy.
 #
-# Usage, with the TOOLDIR and MAKECONF of the build in the environment:
+# Usage, with the configuration that build.sh exports in the environment:
 #   sh usr/src/tools/llvm/tests/run-tests.sh [-j N] [-r REFOBJDIR] [-p] WORKDIR
 #
 # WORKDIR must be new or empty, in a safe location (lib.sh workdir).  The
-# tests copy the LLVM tree, these tools, usr/src/tools/mk,
-# usr/src/share/mk and the gate's mk.conf to WORKDIR/copy, laid out as a
-# gate (WORKDIR/copy/mk.conf, WORKDIR/copy/usr/src), set up the
-# object directory WORKDIR/obj-b from the copy (nbmake obj and config,
-# with the configuration of MAKECONF and without a compiler launcher),
+# tests copy the LLVM tree, these tools, usr/src/tools/mk and
+# usr/src/share/mk to WORKDIR/copy, laid out as a gate
+# (WORKDIR/copy/usr/src), set up the object directory WORKDIR/obj-b from
+# the copy (nbmake obj and config, with the configuration of the
+# environment and without a compiler launcher),
 # build the bootstrap target there (the TableGen generators and every
 # table: the compilation of this suite, twice: first, and after the
 # configuration change) and run every modification, recovery,
@@ -120,8 +120,7 @@ C=$WORK/copy/usr/src
 mkdir -p "$C/contrib" "$C/tools" "$C/share"
 cp -Rp "$SRC" "$C/contrib/llvm" && cp -Rp "$TOOLS" "$C/tools/llvm" &&
     cp -Rp "$TOOLSMK" "$C/tools/mk" &&
-    cp -Rp "$USRSRC/share/mk" "$C/share/mk" &&
-    cp -p "$MAKECONF" "$WORK/copy/mk.conf"
+    cp -Rp "$USRSRC/share/mk" "$C/share/mk"
 check "rt-isolated-copy-of-the-llvm-tree-and-tools" \
     "isolated copy of the LLVM tree, tools and shared makefiles" \
     test $? -eq 0
@@ -129,9 +128,8 @@ CS=$C/contrib/llvm
 CT=$C/tools/llvm
 B=$WORK/obj-b
 # The copy's tools and shared makefiles; no launcher (an empty
-# HOST_LAUNCHER on the command line overrides MAKECONF).
+# HOST_LAUNCHER on the command line overrides MKCCACHE).
 NBM_TOOLS=$CT
-NBM_MAKECONF=$WORK/copy/mk.conf
 NBM_FLAGS="-m $C/share/mk HOST_LAUNCHER= ${NBM_FLAGS:-}"
 nbm "$B" obj > "$LOG/obj-b.log" 2>&1 && mk "$B" config-b.log config
 r=$?
@@ -459,9 +457,8 @@ echo "+ MAKEOBJDIR=$B nbmake -j $JOBS bootstrap (interrupted)" \
     > "$LOG/interrupted.log"
 # The make itself is the background job (exec), so it gets the signal.
 # shellcheck disable=SC2086
-(cd "$NBM_TOOLS" && unset MAKEOBJDIRPREFIX MAKEOBJDIR &&
-    exec "$TOOLDIR/bin/nbmake" MAKECONF="$NBM_MAKECONF" TOOLDIR="$TOOLDIR" \
-    MAKEOBJDIRPREFIX= MAKEOBJDIR="$B" $NBM_FLAGS -j "$JOBS" \
+(cd "$NBM_TOOLS" && unset MAKEOBJDIRPREFIX &&
+    exec "$TOOLDIR/bin/nbmake" MAKEOBJDIR="$B" $NBM_FLAGS -j "$JOBS" \
     bootstrap) >> "$LOG/interrupted.log" 2>&1 &
 pid=$!
 i=0
@@ -515,13 +512,14 @@ check "rt-changed-configure-stale-configuration" \
     -a -z "$(newer "$B/obj" -name '*.o')" -a -z "$(newer "$B/gen")" \
     -a -z "$(newer "$B/config" -name build)"
 
-# A changed configuration (an option on the command line, as from
-# MAKECONF): HOST_CPPFLAGS enters every flag record (not the build
+# A changed configuration (in the environment, as build.sh exports a
+# changed mk.conf): HOST_CPPFLAGS enters every flag record (not the build
 # record), so the input record changes, the flag records change and every
 # object is rebuilt.  A dry run cannot show it (it assumes a record keeps
 # its content), so the build runs; the clean below follows.
 mark
-mk "$B" config-change.log HOST_CPPFLAGS=-DANDROMEDA_TEST_CONFIG=1 bootstrap
+(HOST_CPPFLAGS=-DANDROMEDA_TEST_CONFIG=1 && export HOST_CPPFLAGS &&
+    mk "$B" config-change.log bootstrap)
 r=$?
 find "$B/obj" -name '*.o' | sort > "$WORK/all-objects"
 actions "$LOG/config-change.log" | grep '\.o$' > "$WORK/config-objects"

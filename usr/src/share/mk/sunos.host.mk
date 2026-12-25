@@ -25,7 +25,7 @@
 
 #
 # sunos.host.mk: host toolchain, for programs that run on the build host.
-# Included by sunos.own.mk after mk.conf.
+# Included by sunos.own.mk.
 #
 # HOST_CC, HOST_CXX, HOST_CPPFLAGS, HOST_CFLAGS, HOST_CXXFLAGS,
 # HOST_LDFLAGS, HOST_LIBS, HOST_AR, HOST_RANLIB, HOST_SH, MKCCACHE and
@@ -57,15 +57,6 @@
 .if !defined(_SUNOS_HOST_MK_)
 _SUNOS_HOST_MK_=	1
 
-.if empty(HOST_SH:M/*)
-.error HOST_SH=${HOST_SH} is not an absolute path
-.endif
-.for v in HOST_CC HOST_CXX HOST_AR HOST_RANLIB
-.if empty(${v})
-.error ${v} is empty
-.endif
-.endfor
-
 .if empty(.MAKEOVERRIDES:MHOST_LAUNCHER)
 .if ${MKCCACHE} == "yes"
 _HOST_CCACHE!=	command -v ccache 2>/dev/null || :
@@ -82,15 +73,6 @@ HOST_LAUNCHER=
 .error HOST_LAUNCHER=${HOST_LAUNCHER} is not an absolute path
 .elif !exists(${HOST_LAUNCHER})
 .error HOST_LAUNCHER=${HOST_LAUNCHER} does not exist
-.endif
-.if !empty(CCACHE_DIR)
-.if exists(${CCACHE_DIR}) && !exists(${CCACHE_DIR}/)
-.error CCACHE_DIR=${CCACHE_DIR} is not a directory
-.elif !exists(${CCACHE_DIR}/) && !exists(${CCACHE_DIR:H}/)
-.error CCACHE_DIR=${CCACHE_DIR}: neither it nor its parent directory\
-    exists
-.endif
-.export CCACHE_DIR
 .endif
 .endif
 

@@ -28,7 +28,7 @@
 # Andromeda LLVM host compiler: qualification and incremental tests on a
 # built object directory.
 #
-# Usage, with the TOOLDIR and MAKECONF of the build in the environment:
+# Usage, with the configuration that build.sh exports in the environment:
 #   sh usr/src/tools/llvm/tests/compiler-tests.sh [-j N] OBJDIR WORKDIR
 #
 # OBJDIR is an object directory of the maintained tree (the one
@@ -103,7 +103,7 @@ MAJOR=$(sed -n 's/^CLANG_VERSION_MAJOR=//p' "$A/config/vars")
 	echo "$A: the toolchain is not built (nbmake toolchain)" >&2
 	exit 2
 }
-VERSION=$(sed -n 's/^CLANG_VERSION=//p' "$A/config/vars")
+CLANG_VERSION=$(sed -n 's/^CLANG_VERSION=//p' "$A/config/vars")
 CLANG=$A/bin/clang-$MAJOR
 DESC=$WORK/desc
 GOAL=toolchain
@@ -178,13 +178,13 @@ done
 X=$WORK/exec
 mkdir -p "$X"
 "$A/bin/clang" --version > "$X/version" 2>&1 &&
-    grep -q "^clang version $VERSION" "$X/version" &&
+    grep -q "^clang version $CLANG_VERSION" "$X/version" &&
     grep -q "^Target: $TRIPLE\$" "$X/version" &&
     grep -q "^InstalledDir: $A/bin\$" "$X/version"
 check "ct-clang-version-triple" \
-    "clang --version: $VERSION, $TRIPLE, in $A/bin" test $? -eq 0
+    "clang --version: $CLANG_VERSION, $TRIPLE, in $A/bin" test $? -eq 0
 "$A/bin/clang++" --version > "$X/version++" 2>&1 &&
-    grep -q "^clang version $VERSION" "$X/version++"
+    grep -q "^clang version $CLANG_VERSION" "$X/version++"
 check "ct-clangxx-version" "clang++ --version" test $? -eq 0
 rd=$("$A/bin/clang" -print-resource-dir)
 check "ct-resource-directory-found-by-the-compiler" \

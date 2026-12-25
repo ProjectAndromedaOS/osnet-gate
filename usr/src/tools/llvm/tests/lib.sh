@@ -30,19 +30,17 @@
 # output of workdir), LOG (its log directory) and JOBS before it calls the
 # other functions.
 # Every build runs with the make the build requires, TOOLDIR/bin/nbmake,
-# in the LLVM tools directory; TOOLDIR and MAKECONF come from the
-# environment and are passed, with the object directory as MAKEOBJDIR, on
-# the make command line, where the build takes them
-# (usr/src/tools/llvm/README.md).  NBM_TOOLS (default: this directory's
-# parent), NBM_MAKECONF (default: MAKECONF) and NBM_FLAGS (default: none)
-# select another tools directory and its gate's mk.conf, and add make
-# options or variables, for a copy of the tree or for host values that
-# mk.conf does not set.
+# in the LLVM tools directory, with the configuration that build.sh
+# exports in the environment (usr/src/tools/llvm/README.md); the object
+# directory is given as MAKEOBJDIR on the make command line.  NBM_TOOLS
+# (default: this directory's parent) and NBM_FLAGS (default: none)
+# select another tools directory and add make options or variables, for
+# a copy of the tree.
 # workdir PATH [DIR...]   validate the proposed work directory PATH
 #                         before anything is written, and print its
 #                         physical path; nothing is created (below)
-# contract                check TOOLDIR and MAKECONF (exits 2 when one is
-#                         missing)
+# contract                check TOOLDIR and the configuration (exits 2
+#                         when they are missing)
 # configured OBJDIR       OBJDIR holds the configuration records of the
 #                         build (config/vars, config/build)
 # nbm OBJDIR ARG...       TOOLDIR/bin/nbmake ARG... for OBJDIR
@@ -113,8 +111,8 @@
 #	protected directory: the checkout (usr/src/../..), each DIR (the
 #	suite's object directories) and those the build configuration
 #	names: TOOLDIR, MAKEOBJDIRPREFIX, MAKEOBJDIR, the ccache directory
-#	(CCACHE_DIR of MAKECONF or the environment, or the directory that
-#	HOST_LAUNCHER reports when it is ccache).  The comparison is on
+#	(CCACHE_DIR, or the directory that ccache reports when MKCCACHE is
+#	yes).  The comparison is on
 #	physical paths: the deepest existing ancestor of PATH and every
 #	existing protected directory are resolved with cd -P, so a symbolic
 #	link into a protected directory is seen through.  The suite creates
@@ -154,19 +152,7 @@ same() { [ "$1" = "$2" ]; }
 _protected() {
 	printf '%s\n' "${TOOLDIR:-}" "${MAKEOBJDIRPREFIX:-}" \
 	    "${MAKEOBJDIR:-}" "${CCACHE_DIR:-}"
-	[ -n "${MAKECONF:-}" ] && [ -f "$MAKECONF" ] &&
-	    [ -x "${TOOLDIR:-}/bin/nbmake" ] || return 0
-	pr_c=$("$TOOLDIR/bin/nbmake" -r -f "$MAKECONF" \
-	    -V '${CCACHE_DIR:U}' 2>/dev/null) || pr_c=
-	pr_l=$("$TOOLDIR/bin/nbmake" -r -f "$MAKECONF" \
-	    -V '${HOST_LAUNCHER:U}' 2>/dev/null) || pr_l=
-	printf '%s\n' "$pr_c"
-	case $pr_l in
-	*/ccache)
-		[ ! -x "$pr_l" ] || CCACHE_DIR=${pr_c:-${CCACHE_DIR:-}} \
-		    "$pr_l" -k cache_dir 2>/dev/null || :
-		;;
-	esac
+	[ "${MKCCACHE:-}" != yes ] || ccache -k cache_dir 2>/dev/null || :
 }
 workdir() {
 	wd_0=$1
@@ -252,8 +238,9 @@ contract() {
 		    "(TOOLDIR/bin/nbmake, usr/src/tools/make)" >&2
 		exit 2
 	}
-	[ -n "${MAKECONF:-}" ] && [ -f "$MAKECONF" ] || {
-		echo "MAKECONF must name the build configuration file" >&2
+	[ -n "${VERSION:-}" ] && [ -n "${MAKEOBJDIR:-}" ] || {
+		echo "the configuration that build.sh exports is not in the" \
+		    "environment" >&2
 		exit 2
 	}
 }
@@ -265,10 +252,8 @@ nbm() {
 	shift
 	# shellcheck disable=SC2086
 	(cd "$NBM_TOOLS" || exit 2
-	unset MAKEOBJDIRPREFIX MAKEOBJDIR
-	exec "$TOOLDIR/bin/nbmake" MAKECONF="${NBM_MAKECONF:-$MAKECONF}" \
-	    TOOLDIR="$TOOLDIR" MAKEOBJDIRPREFIX= MAKEOBJDIR="$nb_o" \
-	    $NBM_FLAGS "$@")
+	unset MAKEOBJDIRPREFIX
+	exec "$TOOLDIR/bin/nbmake" MAKEOBJDIR="$nb_o" $NBM_FLAGS "$@")
 }
 mk() {
 	mk_o=$1 mk_l=$2

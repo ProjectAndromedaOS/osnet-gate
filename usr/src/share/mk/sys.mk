@@ -34,7 +34,7 @@
 # No suffix rules, implicit rules or tool variables are defined: the
 # build descriptions state every rule and tool explicitly, so that the
 # system makefiles of the host and of the SDK cannot affect them.  The
-# configuration is read by sunos.own.mk.
+# configuration comes from build.sh, in the environment (sunos.own.mk).
 #
 
 .SUFFIXES:

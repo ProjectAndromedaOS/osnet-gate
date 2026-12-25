@@ -76,7 +76,7 @@ area is built with this toolchain yet.
 The public entry point is `build.sh` in the root of the gate, with the
 configuration of `mk.conf` in the same directory:
 
-    ./build.sh [-M dir | -O dir] [-T dir] [-j N] tools=llvm
+    ./build.sh [-O dir] [-T dir] [-j N] tools=llvm
 
 It bootstraps or reuses `TOOLDIR/bin/nbmake` (the NetBSD make built from
 `usr/src/contrib/bmake` by `usr/src/tools/make/Makefile`), then runs, in
@@ -92,29 +92,12 @@ to `i686`: `i386`; `aarch64`, `arm64`: `aarch64`); these are the
 `HOST_MACHINE` and `HOST_MACHINE_ARCH` of the build, never the target.
 
 `usr/src/tools/llvm/Makefile` is the entry point of the description.
-Qualification runs may call `nbmake` here directly, with the values
-`build.sh` passes on the command line:
-
-    cd usr/src/tools/llvm
-    /abs/tools/bin/nbmake MAKECONF=/gate/mk.conf TOOLDIR=/abs/tools \
-        MAKEOBJDIR=/abs/obj/usr/src/tools/llvm obj
-    /abs/tools/bin/nbmake MAKECONF=/gate/mk.conf TOOLDIR=/abs/tools \
-        MAKEOBJDIR=/abs/obj/usr/src/tools/llvm [-j N] [target ...]
-
-The variables (`usr/src/share/mk/sunos.own.mk`, `sunos.obj.mk`):
-
-- `MAKEOBJDIR`: the object directory of this directory, or an expression
-  of `.CURDIR` that yields it (`build.sh` gives
-  `${.CURDIR:S,^GATE_ROOT,OBJ,}`, OBJ being the configured `MAKEOBJDIR`).
-- `TOOLDIR`: the host tool directory. The build must run with
-  `TOOLDIR/bin/nbmake`, and refuses another make.
-- `MAKECONF`: the build configuration; it must name the `mk.conf` of the
-  gate. Another file, or none, is an error.
-
-`mk.conf` sets `MAKEOBJDIR` and `TOOLDIR` too, so a value that only the
-environment gives does not match the configuration: the description
-refuses an object directory or a make that differs from the configured
-one. Give them on the command line, as `build.sh` does.
+`build.sh` runs it with the configuration in the environment: every
+public variable of `mk.conf` with its validated value, and `MAKEOBJDIR`
+as `${.CURDIR:S,^GATE_ROOT,OBJ,}`, OBJ being the configured
+`MAKEOBJDIR` (`usr/src/share/mk/sunos.own.mk`, `sunos.obj.mk`). The
+build must run with `TOOLDIR/bin/nbmake`, and refuses another make or a
+make without that environment.
 
 The `obj` target creates the object directory; every other target
 requires it, and refuses to build in the source directory. An object
@@ -339,22 +322,22 @@ scripts that regenerate the generated descriptions, never by the build.
   dependencies
 - `tests/`: the qualification suites (below)
 
-The shared configuration is in `usr/src/share/mk`: `sunos.own.mk` (reads
-the gate's `mk.conf` through `MAKECONF`, validates the configuration,
-requires `TOOLDIR` and its `nbmake`), `sunos.host.mk` (the host
-toolchain), `sunos.obj.mk` (the object directory) and `sys.mk` (the make's
-system file). The configuration itself is `mk.conf` in the root of the
-gate.
+The shared makefiles are in `usr/src/share/mk`: `sunos.own.mk` (requires
+the configuration that `build.sh` exports, `TOOLDIR` and its `nbmake`),
+`sunos.host.mk` (the host toolchain), `sunos.obj.mk` (the object
+directory) and `sys.mk` (the make's system file). The configuration
+itself is `mk.conf` in the root of the gate, read and validated by
+`build.sh`.
 
 ## Tests
 
 The suites in `tests/` run the build through `TOOLDIR/bin/nbmake`, with
-`TOOLDIR` and `MAKECONF` (the gate's `mk.conf`) in the environment; a
-suite refuses to run without them, and passes them and the object
-directory to `nbmake` on its command line (`lib.sh`: `nbm`). The suites
-use the host values of that `mk.conf`: a host that needs other values,
-such as the `HOST_CXXFLAGS` of a macOS host, sets them there (`NBM_FLAGS`
-is split into words and cannot carry a value with blanks); otherwise the
+the configuration that `build.sh` exports in the environment; a suite
+refuses to run without it, and passes the object directory to `nbmake`
+on its command line (`lib.sh`: `nbm`). The suites use the host values of
+that configuration: a host that needs other values, such as the
+`HOST_CXXFLAGS` of a macOS host, sets them in `mk.conf` (`NBM_FLAGS` is
+split into words and cannot carry a value with blanks); otherwise the
 configuration of an existing object directory changes, and its objects
 are rebuilt.
 `WORKDIR` may be relative and need not exist; it is validated before

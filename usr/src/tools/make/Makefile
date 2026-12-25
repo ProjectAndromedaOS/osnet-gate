@@ -30,50 +30,31 @@
 # description run by a POSIX make; every later build runs with the make
 # it installs, ${TOOLDIR}/bin/nbmake.
 #
-# Usage, in this directory (as NetBSD build.sh runs make in a tool's
-# directory):
-#
-#   make [MAKEOBJDIRPREFIX=/dir | MAKEOBJDIR=/dir] [HOST_CC=...] [all]
-#   make [MAKEOBJDIRPREFIX=/dir | MAKEOBJDIR=/dir] TOOLDIR=/dir install
-#
-# The variables may also come from the environment.  They keep their
-# make(1) meaning:
-#   MAKEOBJDIRPREFIX  the object directory is MAKEOBJDIRPREFIX followed by
-#                  the physical path of this directory; MAKEOBJDIRPREFIX
-#                  must exist.  Only this bootstrap accepts it: the build
-#                  configuration refuses it (sunos.own.mk)
-#   MAKEOBJDIR     the object directory itself (build.sh passes the
-#                  directory that the configuration selects for this
-#                  one: a POSIX make cannot evaluate the ${.CURDIR:...}
-#                  form that BSD make takes, so a value that contains "$"
-#                  is refused)
-#   TOOLDIR        the host tool directory (build.sh -T); install puts
-#                  the bmake there as ${TOOLDIR}/bin/nbmake
+# build.sh runs "make install" in this directory with the build
+# environment, before any other step.  The shell commands read these
+# variables from the environment; make(1) does not expand them, so a
+# value is used as it is, with its blanks and quotes:
+#   MAKEOBJDIR     the object directory, a directory (build.sh gives the
+#                  one the configuration selects for this directory: a
+#                  POSIX make cannot evaluate the ${.CURDIR:...} form that
+#                  BSD make takes, so a value that contains "$" is
+#                  refused)
+#   TOOLDIR        the host tool directory; install puts the bmake there
+#                  as ${TOOLDIR}/bin/nbmake
 #   HOST_CC        host C compiler (default cc)
 #   HOST_CFLAGS    its flags (default -O2 when empty)
 #   HOST_LDFLAGS   its link flags (default empty)
 #   HOST_SH        absolute path of the shell bmake runs commands with
 #                  (default /bin/sh)
-#   MACHINE        the host machine, the built bmake's default MACHINE
-#                  (default: the output of uname -m)
-#   MACHINE_ARCH   the host processor architecture, its default
-#                  MACHINE_ARCH (MAKE_MACHINE_ARCH).  Default: derived
-#                  from MACHINE with the NetBSD names (x86_64, amd64 and
-#                  i86pc: x86_64; i386 to i686: i386; aarch64 and arm64:
-#                  aarch64); for another MACHINE it must be given.
-#                  The -p option of uname(1) is not used: POSIX does not
-#                  specify it.
-# A MACHINE or MACHINE_ARCH that is given is used as it is.  (A BSD make
-# that runs this file supplies its own MACHINE and MACHINE_ARCH.)
-# MAKEOBJDIRPREFIX takes precedence over MAKEOBJDIR, as in make(1); one of
-# them is required.  The object and tool directories must be absolute,
-# outside the gate (the directory above usr/src), made of letters, digits
-# and _ . / + - (they are written into C strings and make(1) command
-# lines), and distinct.
-#
-# The public entry point is build.sh in the root of the gate: it runs
-# this description with the values of the build configuration (mk.conf)
-# and a cleared environment, before any other step.
+# The built bmake's default MACHINE is the host machine, the output of
+# uname -m; its default MACHINE_ARCH (MAKE_MACHINE_ARCH) is derived from
+# it with the NetBSD names (x86_64, amd64 and i86pc: x86_64; i386 to
+# i686: i386; aarch64 and arm64: aarch64).  MACHINE in the environment
+# is the target and is not used.  The -p option of uname(1) is not used:
+# POSIX does not specify it.
+# The object and tool directories must be absolute, outside the gate (the
+# directory above usr/src), made of letters, digits and _ . / + - (they
+# are written into C strings and make(1) command lines), and distinct.
 #
 # Targets:
 #   all (default)  builds bmake in the object directory
@@ -132,33 +113,22 @@ all install: FRC
 		"$$gate"/*|//"$$gate"/*) die "$$1=$$2 is inside $$gate";; \
 		esac; \
 	}; \
-	prefix='$(MAKEOBJDIRPREFIX)'; \
-	if [ -n "$$prefix" ]; then \
-		chkdir MAKEOBJDIRPREFIX "$$prefix"; \
-		[ -d "$$prefix" ] || \
-		    die "MAKEOBJDIRPREFIX $$prefix does not exist"; \
-		obj=$$prefix$$here; \
-	else \
-		case $${MAKEOBJDIR-} in \
-		*'$$'*) die "MAKEOBJDIR is a make(1) expression; the POSIX" \
-		    "bootstrap needs the directory itself" \
-		    "(for build.sh -O OBJ:" \
-		    "MAKEOBJDIR=OBJ/usr/src/tools/make)";; \
-		esac; \
-		obj='$(MAKEOBJDIR)'; \
-		[ -n "$$obj" ] || die "no object directory: set" \
-		    "MAKEOBJDIRPREFIX or MAKEOBJDIR"; \
-	fi; \
+	obj=$${MAKEOBJDIR-}; \
+	case $$obj in \
+	*'$$'*) die "MAKEOBJDIR is a make(1) expression; the POSIX" \
+	    "bootstrap needs the directory itself";; \
+	'') die "no object directory: set MAKEOBJDIR";; \
+	esac; \
 	chkdir "object directory" "$$obj"; \
-	tooldir='$(TOOLDIR)'; \
+	tooldir=$${TOOLDIR-}; \
 	if [ $@ = install ]; then \
 		[ -n "$$tooldir" ] || die "TOOLDIR is required for install"; \
 		chkdir TOOLDIR "$$tooldir"; \
 	fi; \
-	cc='$(HOST_CC)'; [ -n "$$cc" ] || cc=cc; \
-	cflags='$(HOST_CFLAGS)'; [ -n "$$cflags" ] || cflags=-O2; \
-	ldflags='$(HOST_LDFLAGS)'; \
-	hsh='$(HOST_SH)'; [ -n "$$hsh" ] || hsh=/bin/sh; \
+	cc=$${HOST_CC:-cc}; \
+	cflags=$${HOST_CFLAGS:-}; [ -n "$$cflags" ] || cflags=-O2; \
+	ldflags=$${HOST_LDFLAGS-}; \
+	hsh=$${HOST_SH:-/bin/sh}; \
 	case $$hsh in \
 	/*) [ -x "$$hsh" ] || die "HOST_SH=$$hsh is not executable";; \
 	*) die "HOST_SH=$$hsh is not an absolute path";; \
@@ -166,17 +136,14 @@ all install: FRC
 	case $$hsh in \
 	*[!A-Za-z0-9_./+-]*) die "unsupported character in HOST_SH";; \
 	esac; \
-	machine='$(MACHINE)'; [ -n "$$machine" ] || machine=`uname -m`; \
-	arch='$(MACHINE_ARCH)'; \
-	if [ -z "$$arch" ]; then \
-		case $$machine in \
-		x86_64|amd64|i86pc) arch=x86_64;; \
-		i[3-6]86) arch=i386;; \
-		aarch64|arm64) arch=aarch64;; \
-		*) die "no MACHINE_ARCH is known for MACHINE=$$machine:" \
-		    "set MACHINE_ARCH";; \
-		esac; \
-	fi; \
+	machine=`uname -m`; \
+	case $$machine in \
+	x86_64|amd64|i86pc) arch=x86_64;; \
+	i[3-6]86) arch=i386;; \
+	aarch64|arm64) arch=aarch64;; \
+	*) die "no MACHINE_ARCH is known for the host machine" \
+	    "$$machine";; \
+	esac; \
 	for v in "$$machine" "$$arch"; do \
 		case $$v in \
 		*[!A-Za-z0-9_.+-]*|'') die "unsupported MACHINE or" \
@@ -227,23 +194,21 @@ all install: FRC
 	defs="$$defs -DMAKE_MACHINE_ARCH=\\\"$$arch\\\""; \
 	defs="$$defs -D_PATH_DEFSYSPATH=\\\"$$sharemk\\\""; \
 	v=`cat probe/nowarn`; [ -z "$$v" ] || defs="$$defs $$v"; \
-	libs=`cat probe/regex`; \
-	libs=`echo $$ldflags $$libs`; \
-	printf '%s\n' "CC='$$cc'" "CFLAGS='$$cflags'" \
-	    "MACHINE='$$machine'" "MACHINE_ARCH='$$arch'" \
-	    "EXTRA_CFLAGS='$$defs'" "EXTRA_LIBS='$$libs'" > host.cfg.new; \
+	libs="$$ldflags `cat probe/regex`"; \
+	printf '%s\n' "CC=$$cc" "CFLAGS=$$cflags" "MACHINE=$$machine" \
+	    "MACHINE_ARCH=$$arch" "EXTRA_CFLAGS=$$defs" \
+	    "EXTRA_LIBS=$$libs" > host.cfg.new; \
 	if cmp -s host.cfg.new host.cfg; then \
 		rm -f host.cfg.new; \
 	else \
 		mv -f host.cfg.new host.cfg; \
 	fi; \
-	. ./host.cfg; \
 	hdrs=`cd "$$src" && echo *.h`; \
 	if [ $@ = install ]; then t=install; else t=bmake; fi; \
 	$(MAKE) -f Makefile.boot -f "$$bootmk" \
-	    BOOTMK="$$bootmk" CC="$$CC" CFLAGS="$$CFLAGS" \
-	    MACHINE="$$MACHINE" MACHINE_ARCH="$$MACHINE_ARCH" \
-	    EXTRA_CFLAGS="$$EXTRA_CFLAGS" EXTRA_LIBS="$$EXTRA_LIBS" \
+	    BOOTMK="$$bootmk" CC="$$cc" CFLAGS="$$cflags" \
+	    MACHINE="$$machine" MACHINE_ARCH="$$arch" \
+	    EXTRA_CFLAGS="$$defs" EXTRA_LIBS="$$libs" \
 	    HDRS="$$hdrs" TOOLDIR="$$tooldir" $$t; \
 	echo "bmake: $$obj/bmake"; \
 	if [ $@ = install ]; then \

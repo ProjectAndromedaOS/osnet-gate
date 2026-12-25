@@ -28,7 +28,7 @@
 # tests of the products beyond the compiler (LLD and the LLVM utilities)
 # on a built object directory.
 #
-# Usage, with the TOOLDIR and MAKECONF of the build in the environment:
+# Usage, with the configuration that build.sh exports in the environment:
 #   sh usr/src/tools/llvm/tests/toolchain-tests.sh [-j N] OBJDIR WORKDIR
 #
 # OBJDIR is an object directory of the maintained tree (the one
@@ -255,7 +255,8 @@ check "tt-installed-clang-uses-tooldir-resources" \
     "\"$ird/include/stddef.h\"" "$WORK/inst.i")"
 
 # -- single targets: dry runs in an empty object directory --------------------
-# (The configuration is MAKECONF: the second directory has OBJDIR's.)
+# (The configuration is the environment's: the second directory has
+# OBJDIR's.)
 B=$WORK/obj-b
 nbm "$B" obj > "$LOG/obj-b.log" 2>&1
 check "tt-second-object-directory" \

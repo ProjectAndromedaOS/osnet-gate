@@ -28,8 +28,8 @@
 # build.
 #
 # Included first by llvm.build.mk.  The shared configuration is read
-# before it, by the Makefile of this directory: sunos.own.mk (MAKECONF,
-# _SRC_TOP_, TOOLDIR), sunos.host.mk (the HOST_ toolchain, HOST_LAUNCHER
+# before it, by the Makefile of this directory: sunos.own.mk
+# (_SRC_TOP_, TOOLDIR), sunos.host.mk (the HOST_ toolchain, HOST_LAUNCHER
 # from MKCCACHE, CCACHE_DIR, HOST_OSTYPE) and sunos.obj.mk (.OBJDIR).
 #
 # LLVM policy (maintained here; not public configuration: mk.conf does

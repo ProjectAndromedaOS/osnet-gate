@@ -27,10 +27,10 @@
 # sunos.obj.mk: object directory of a build description.
 #
 # The object directory of GATE_ROOT/X is X below the configured
-# MAKEOBJDIR.  make(1) selects .OBJDIR at startup from MAKEOBJDIR on its
-# command line, an expression of .CURDIR or a directory, and changes to it
-# only if it exists; build.sh passes ${.CURDIR:S,^GATE_ROOT,OBJ,}, OBJ
-# being the configured MAKEOBJDIR.  This file computes the object
+# MAKEOBJDIR.  make(1) selects .OBJDIR at startup from MAKEOBJDIR, an
+# expression of .CURDIR or a directory, and changes to it only if it
+# exists; build.sh exports ${.CURDIR:S,^GATE_ROOT,OBJ,}, OBJ being the
+# configured MAKEOBJDIR.  This file computes the object
 # directory and refuses a make that runs in another directory, so that the
 # two cannot diverge.  Object directories inside the gate are refused.
 #
@@ -90,11 +90,10 @@ print-objdir: .PHONY
 .if !make(obj) && !make(print-objdir)
 .if ${.OBJDIR} == ${.CURDIR}
 .error object directory ${__objdir} does not exist (or is not writable):\
-    run "${TOOL_MAKE} obj" in ${.CURDIR} first (build.sh does)
+    the obj target creates it (build.sh runs it first)
 .elif ${.OBJDIR:tA} != ${__objdir:tA}
 .error make runs in the object directory ${.OBJDIR}, but the\
-    configuration selects ${__objdir}: pass MAKEOBJDIR on the make\
-    command line (build.sh does)
+    configuration selects ${__objdir}
 .endif
 .endif
 

@@ -28,8 +28,8 @@
 # describe.mk: print the build description of an object directory, for
 # the test suites (tests/lib.sh, ordercheck.awk).
 #
-# Usage, in usr/src/tools/llvm, with the build's TOOLDIR, MAKECONF and
-# object directory:
+# Usage, in usr/src/tools/llvm, with the configuration that build.sh
+# exports in the environment and the object directory:
 #   ${TOOLDIR}/bin/nbmake -f Makefile -f tests/describe.mk describe
 #
 # Reads only the documented outputs of the rules files and prints one

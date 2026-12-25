@@ -31,13 +31,9 @@
 # shared makefiles of usr/src/share/mk, the host-tool rules files of
 # usr/src/tools/mk (llvm.*.mk) and the component descriptions of
 # components/.  No configure step, no
-# generated makefile and no other build system takes part.  Run it in
-# this directory with the make that usr/src/tools/make installs:
-#
-#   ${TOOLDIR}/bin/nbmake MAKECONF=/gate/mk.conf TOOLDIR=/abs/tooldir \
-#       MAKEOBJDIR=/abs/objdir obj
-#   ${TOOLDIR}/bin/nbmake MAKECONF=/gate/mk.conf TOOLDIR=/abs/tooldir \
-#       MAKEOBJDIR=/abs/objdir -j 8 [target]
+# generated makefile and no other build system takes part.  build.sh
+# runs it (build.sh tools=llvm) with the make that usr/src/tools/make
+# installs.
 #
 # The targets are listed in ../mk/llvm.targets.mk; README.md describes the
 # build, the options and the object directory.
