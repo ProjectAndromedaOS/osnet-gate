@@ -41,8 +41,8 @@
 #   CPP CPPFLAGS       preprocessor, /usr/sdk/bin/clang-cpp; CPPFLAGS are
 #                      passed to every compilation
 #   AFLAGS             flags for .s and .S sources, assembled by ${CC}
-#   LD LDFLAGS LDLIBS  linker, /usr/sdk/bin/ld (LLD), run by ${CC} and
-#                      ${CXX}; flags and libraries of a program link
+#   LD LDFLAGS LDLIBS  link-editor, /usr/bin/ld; flags and libraries of
+#                      a program link
 #   AR ARFLAGS         archiver, /usr/sdk/bin/llvm-ar, and its flags
 #                      (default -rv)
 #   LEX LFLAGS         lex(1), found in PATH, and its flags
@@ -62,7 +62,7 @@ CXXFLAGS?=	${CFLAGS}
 CPP?=		/usr/sdk/bin/clang-cpp
 CPPFLAGS?=
 AFLAGS?=
-LD?=		/usr/sdk/bin/ld
+LD?=		/usr/bin/ld
 LDFLAGS?=
 LDLIBS?=
 AR?=		/usr/sdk/bin/llvm-ar

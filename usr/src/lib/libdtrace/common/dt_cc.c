@@ -24,6 +24,7 @@
  * Copyright (c) 2011, 2016 by Delphix. All rights reserved.
  * Copyright (c) 2013, Joyent Inc. All rights reserved.
  * Copyright 2015 Gary Mills
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -1805,7 +1806,7 @@ static FILE *
 dt_preproc(dtrace_hdl_t *dtp, FILE *ifp)
 {
 	int argc = dtp->dt_cpp_argc;
-	char **argv = malloc(sizeof (char *) * (argc + 5));
+	char **argv = malloc(sizeof (char *) * (argc + 7));
 	FILE *ofp = tmpfile();
 
 	char ipath[20], opath[20]; /* big enough for /dev/fd/ + INT_MAX + \0 */
@@ -1852,18 +1853,34 @@ dt_preproc(dtrace_hdl_t *dtp, FILE *ifp)
 	    "-D__SUNW_D_VERSION=0x%08x", dtp->dt_vmax);
 	argv[argc++] = verdef;
 
+	/*
+	 * __STDC__ is a builtin macro of the Clang preprocessor: the -X modes
+	 * redefine it (-Xs, K&R C, undefines it), and its warning about that
+	 * is disabled.
+	 */
 	switch (dtp->dt_stdcmode) {
 	case DT_STDC_XA:
 	case DT_STDC_XT:
+		argv[argc++] = "-Wno-builtin-macro-redefined";
 		argv[argc++] = "-D__STDC__=0";
 		break;
 	case DT_STDC_XC:
+		argv[argc++] = "-Wno-builtin-macro-redefined";
 		argv[argc++] = "-D__STDC__=1";
+		break;
+	case DT_STDC_XS:
+		argv[argc++] = "-Wno-builtin-macro-redefined";
+		argv[argc++] = "-U__STDC__";
 		break;
 	}
 
-	argv[argc++] = ipath;
+	/*
+	 * The output is named with -o: the Clang preprocessor takes every
+	 * operand as an input file.
+	 */
+	argv[argc++] = "-o";
 	argv[argc++] = opath;
+	argv[argc++] = ipath;
 	argv[argc] = NULL;
 
 	/*

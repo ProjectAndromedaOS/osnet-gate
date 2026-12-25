@@ -55,10 +55,9 @@
 #     llvm-install-name-tool, llvm-bitcode-strip: Mach-O;
 #     llvm-extract-bundle-entry: offload bundles), which the ELF target
 #     does not use.  clang-23 is the executable, clang, clang++ and
-#     clang-cpp link to it; ld.lld links to lld, and ld, the canonical
-#     linker command of Andromeda, links to ld.lld: LLD is the official
-#     linker.  No program is installed as cc, ar or another system
-#     name.
+#     clang-cpp link to it; ld.lld links to lld.  No program is
+#     installed as cc, ar, ld or another system name: ld is the
+#     link-editor of usr/src/cmd/sgs/ld.
 #   - The resource headers of clang go to
 #     /usr/sdk/lib/clang/MAJOR/include, where clang looks for them from
 #     /usr/sdk/bin (BINDIR/../lib/clang/MAJOR, its default resource
@@ -71,7 +70,7 @@
 #     usr/src/lib/libcxxabi and usr/src/lib/libunwind.
 #   - Manual pages: one per distributed command that has a command
 #     guide; clang++.1 and clang-cpp.1 link to clang.1, which documents
-#     them; ld.lld.1 is LLD's own page, and ld.1 links to it.
+#     them; ld.lld.1 is LLD's own page.
 #
 
 .include <sunos.obj.mk>
@@ -108,7 +107,7 @@ LLVM_DIST_LINKS.clang=	clang:clang-${LLVM_VERSION_MAJOR} \
 			clang++:clang-${LLVM_VERSION_MAJOR} \
 			clang-cpp:clang-${LLVM_VERSION_MAJOR}
 LLVM_DIST_BIN.lld=	lld
-LLVM_DIST_LINKS.lld=	ld.lld:lld ld:ld.lld
+LLVM_DIST_LINKS.lld=	ld.lld:lld
 LLVM_DIST_RESDIR=	/usr/sdk/lib/clang/${LLVM_VERSION_MAJOR}/include
 MANDIR=			/usr/sdk/share/man
 
@@ -120,7 +119,7 @@ LLVM_MAN_RST=		clang/docs/CommandGuide/clang.rst
 LLVM_MAN_RST+=		llvm/docs/CommandGuide/${p}.rst
 .endfor
 LLVM_MAN_PAGES=		lld/docs/ld.lld.1
-LLVM_MAN_LINKS=		clang++.1:clang.1 clang-cpp.1:clang.1 ld.1:ld.lld.1
+LLVM_MAN_LINKS=		clang++.1:clang.1 clang-cpp.1:clang.1
 LLVM_MAN_DEPS:=		${.PARSEDIR:tA}/Makefile
 
 .include "${.PARSEDIR}/llvm.man.mk"
