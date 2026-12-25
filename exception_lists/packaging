@@ -32,6 +32,7 @@
 # Copyright 2026 OmniOS Community Edition (OmniOSce) Association.
 # Copyright 2020 Peter Tribble
 # Copyright 2026 Oxide Computer Company
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 #
@@ -829,13 +830,6 @@ opt/onbld/man/man1onbld/sgsmsg.1onbld
 opt/SUNWonld/
 
 #
-# Libraries that are built for tests whose compilation symlinks are only
-# needed at build time.
-#
-opt/os-tests/tests/cores/libdumper.so
-opt/os-tests/tests/cores/amd64/libdumper.so	i386
-
-#
 # Private ktest definitions which are only needed by the ktest
 # implementation -- which is fully controlled by gate.
 #
@@ -855,3 +849,111 @@ usr/include/sys/pgrpsys.h
 # Temporary exception until the ACPI nexus is sorted out.
 #
 usr/include/sys/gpio/zen_gpio.h
+
+#
+# The test suites and test utilities of the consolidation (opt/*-tests,
+# opt/SUNWdtrt, opt/test-runner, ktest, ztest, zloop, raidz_test, zhack,
+# zinject and the test drivers, libraries, headers and manual pages that
+# only they use): built and installed into the proto area, never
+# packaged, neither in the operating system nor in the SDK.  A directory
+# entry excludes its whole subtree.
+#
+kernel/drv/amd64/gpio_sim
+kernel/drv/amd64/i2csim
+kernel/drv/amd64/ksensor_test
+kernel/drv/amd64/ktest
+kernel/drv/amd64/zut
+kernel/drv/gpio_sim.conf
+kernel/drv/i2csim.conf
+kernel/drv/ksensor_test.conf
+kernel/drv/ktest.conf
+kernel/drv/zut.conf
+lib/svc/manifest/system/i2csimd.xml
+opt/SUNWdtrt
+opt/bhyve-tests
+opt/crypto-tests
+opt/elf-tests
+opt/header-tests
+opt/i2c-tests
+opt/ksh93-tests
+opt/libc-tests
+opt/libmlrpc-tests
+opt/libproc-tests
+opt/libsec-tests
+opt/net-tests
+opt/nvme-tests
+opt/os-tests
+opt/smbclient-tests
+opt/smbsrv-tests
+opt/test-runner
+opt/tz-tests
+opt/util-tests
+opt/zfs-tests
+usr/bin/ktest
+usr/bin/raidz_test
+usr/bin/zlook
+usr/bin/zloop
+usr/bin/ztest
+usr/include/libktest.h
+usr/include/sys/emul64.h
+usr/include/sys/emul64cmd.h
+usr/include/sys/emul64var.h
+usr/include/sys/fs/zut.h
+usr/include/sys/gpio/gpio_sim.h
+usr/include/sys/ktest.h
+usr/include/sys/pshot.h
+usr/kernel/drv/amd64/emul64
+usr/kernel/drv/amd64/gen_drv
+usr/kernel/drv/amd64/pshot
+usr/kernel/drv/amd64/tclient
+usr/kernel/drv/amd64/tphci
+usr/kernel/drv/amd64/tvhci
+usr/kernel/drv/amd64/ufmtest
+usr/kernel/drv/amd64/vmm_drv_test
+usr/kernel/drv/emul64.conf
+usr/kernel/drv/pshot.conf
+usr/kernel/drv/ufmtest.conf
+usr/kernel/drv/vmm_drv_test.conf
+usr/kernel/misc/ktest
+usr/lib/amd64/libktest.so
+usr/lib/amd64/libktest.so.1
+usr/lib/devfsadm/linkmod/SUNW_zut_link.so
+usr/lib/locale/zz_AA.UTF-8
+usr/lib/scsi/sestopo
+usr/lib/scsi/smp
+usr/sbin/devctl
+usr/sbin/emul64ioctl
+usr/sbin/zhack
+usr/sbin/zinject
+usr/share/man/man8/ktest.8
+usr/share/man/man9/ktest.9
+usr/share/man/man9f/KT_ASSERT.9f
+usr/share/man/man9f/KT_ASSERT0.9f
+usr/share/man/man9f/KT_ASSERT0G.9f
+usr/share/man/man9f/KT_ASSERT3P.9f
+usr/share/man/man9f/KT_ASSERT3PG.9f
+usr/share/man/man9f/KT_ASSERT3S.9f
+usr/share/man/man9f/KT_ASSERT3SG.9f
+usr/share/man/man9f/KT_ASSERT3U.9f
+usr/share/man/man9f/KT_ASSERT3UG.9f
+usr/share/man/man9f/KT_ASSERTG.9f
+usr/share/man/man9f/KT_ERROR.9f
+usr/share/man/man9f/KT_FAIL.9f
+usr/share/man/man9f/KT_PASS.9f
+usr/share/man/man9f/KT_SKIP.9f
+usr/share/man/man9f/ktest_add_suite.9f
+usr/share/man/man9f/ktest_add_test.9f
+usr/share/man/man9f/ktest_create_module.9f
+usr/share/man/man9f/ktest_free_module.9f
+usr/share/man/man9f/ktest_get_fn.9f
+usr/share/man/man9f/ktest_get_input.9f
+usr/share/man/man9f/ktest_hold_mod.9f
+usr/share/man/man9f/ktest_msg_clear.9f
+usr/share/man/man9f/ktest_msg_prepend.9f
+usr/share/man/man9f/ktest_register_module.9f
+usr/share/man/man9f/ktest_release_mod.9f
+usr/share/man/man9f/ktest_result_error.9f
+usr/share/man/man9f/ktest_result_fail.9f
+usr/share/man/man9f/ktest_result_pass.9f
+usr/share/man/man9f/ktest_result_skip.9f
+usr/share/man/man9f/ktest_unregister_module.9f

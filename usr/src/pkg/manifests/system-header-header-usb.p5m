@@ -22,12 +22,14 @@
 #
 # Copyright (c) 2010, Oracle and/or its affiliates. All rights reserved.
 # Copyright 2014 Garrett D'Amore <garrett@damore.org>
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 set name=pkg.fmri value=pkg:/system/header/header-usb@$(PKGVERS)
 set name=pkg.summary value="USB Headers"
 set name=pkg.description value="USB Headers"
 set name=info.classification value=org.opensolaris.category.2008:System/Hardware
+set name=org.opensolaris.noincorp value=true
 set name=variant.arch value=$(ARCH)
 dir  path=usr group=sys
 dir  path=usr/include

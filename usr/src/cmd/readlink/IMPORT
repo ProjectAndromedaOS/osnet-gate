@@ -53,9 +53,8 @@
 # Dependencies: POSIX and libc only (getopt, lstat, fstat, readlink,
 # realpath, getprogname, err.h); no FreeBSD library is imported.
 # Build: usr/src/cmd/readlink/Makefile (target, ${DESTDIR}/usr/bin/readlink
-# and ${DESTDIR}/usr/share/man/man1/readlink.1) and
-# usr/src/tools/readlink/Makefile (host tool, ${TOOLDIR}/bin/readlink),
-# both from readlink.c of this directory.
+# and ${DESTDIR}/usr/share/man/man1/readlink.1), from readlink.c of this
+# directory.
 project=FreeBSD src usr.bin/stat (readlink mode)
 repository=https://git.freebsd.org/src.git
 branch=main

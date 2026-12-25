@@ -1,4 +1,8 @@
 #
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
+#
+
+#
 # This is a list of external dependencies referenced by packages in gate
 # which are expected to be provided by the distribution.
 #
@@ -54,7 +58,6 @@ pkg:/system/library/libdbus-glib
 pkg:/system/library/mozilla-nss
 pkg:/system/management/snmp/net-snmp
 pkg:/system/management/snmp/net-snmp/32
-pkg:/system/test/fio
 pkg:/system/xvm/xvmstore
 pkg:/text/less
 pkg:/web/wget

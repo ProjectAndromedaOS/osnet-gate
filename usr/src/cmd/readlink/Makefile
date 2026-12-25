@@ -29,8 +29,7 @@
 # the Andromeda modification in IMPORT).  Installed as
 # ${DESTDIR}/usr/bin/readlink with its manual page
 # ${DESTDIR}/usr/share/man/man1/readlink.1 (from usr/src/man/man1),
-# delivered by system/core-os.  usr/src/tools/readlink builds the same
-# source for the build host.
+# delivered by system/core-os.
 #
 #   build.sh build=cmd/readlink install=cmd/readlink
 #

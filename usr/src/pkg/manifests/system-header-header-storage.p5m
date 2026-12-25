@@ -21,6 +21,7 @@
 
 #
 # Copyright (c) 2010, Oracle and/or its affiliates. All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 set name=pkg.fmri value=pkg:/system/header/header-storage@$(PKGVERS)
@@ -29,6 +30,7 @@ set name=pkg.description \
     value="SunOS C/C++ header files for development of software for device drivers specific to bus and platform"
 set name=info.classification \
     value="org.opensolaris.category.2008:Drivers/Other Peripherals"
+set name=org.opensolaris.noincorp value=true
 set name=variant.arch value=i386
 dir  path=usr group=sys
 dir  path=usr/include

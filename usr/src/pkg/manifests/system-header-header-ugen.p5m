@@ -21,12 +21,14 @@
 
 #
 # Copyright (c) 2010, Oracle and/or its affiliates. All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 set name=pkg.fmri value=pkg:/system/header/header-ugen@$(PKGVERS)
 set name=pkg.summary value="UGEN Headers"
 set name=pkg.description value="UGEN Headers"
 set name=info.classification value=org.opensolaris.category.2008:System/Hardware
+set name=org.opensolaris.noincorp value=true
 set name=variant.arch value=$(ARCH)
 dir  path=usr group=sys
 dir  path=usr/include
