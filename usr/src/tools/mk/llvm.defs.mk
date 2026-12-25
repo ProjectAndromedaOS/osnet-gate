@@ -40,13 +40,12 @@
 #   LLVM_TARGETS      the retained code-generation targets, "X86 AArch64
 #                     AMDGPU"; each must exist in llvm/lib/Target
 #   LLVM_DEFAULT_TARGET_TRIPLE  the compiler's default target,
-#                     x86_64-pc-solaris2.11, until LLVM recognises the
-#                     Andromeda triple (TARGET_TRIPLE, sunos.own.mk), which
-#                     is work of the target toolchain
+#                     x86_64-unknown-andromeda (TARGET_TRIPLE,
+#                     sunos.own.mk)
 #   LLVM_ZLIB LLVM_ZSTD  no: no compression support
 # They are global assignments, so the environment never changes them.
-# LLVM_HOST_TRIPLE, the build host's triple, is a public host variable
-# (mk.conf; default empty: derived from uname(1) by llvm.config.mk).
+# LLVM_HOST_TRIPLE, the build host's triple, is derived from the build
+# host by llvm.config.mk and cannot be set; an unknown host is refused.
 # Target properties are never derived from the host.
 #
 # Directories, derived from the shared configuration (no option sets
@@ -100,7 +99,7 @@
 
 LLVM_BUILD_TYPE=	release
 LLVM_TARGETS=		X86 AArch64 AMDGPU
-LLVM_DEFAULT_TARGET_TRIPLE=	x86_64-pc-solaris2.11
+LLVM_DEFAULT_TARGET_TRIPLE=	x86_64-unknown-andromeda
 LLVM_ZLIB=		no
 LLVM_ZSTD=		no
 

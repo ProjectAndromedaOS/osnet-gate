@@ -249,7 +249,7 @@ snapshot() {
 contract() {
 	[ -n "${TOOLDIR:-}" ] && [ -x "$TOOLDIR/bin/nbmake" ] || {
 		echo "TOOLDIR must name the host tool directory" \
-		    "(TOOLDIR/bin/nbmake, usr/src/tools/bmake)" >&2
+		    "(TOOLDIR/bin/nbmake, usr/src/tools/make)" >&2
 		exit 2
 	}
 	[ -n "${MAKECONF:-}" ] && [ -f "$MAKECONF" ] || {

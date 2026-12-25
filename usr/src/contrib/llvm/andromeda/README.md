@@ -34,6 +34,8 @@ content: it never selects, removes or checksums it as upstream material.
 - `scripts/`: import, selection and TableGen-rule derivation procedures
 - `patches/series`: downstream patches, in application order
 - `patches/lld/`: LLD patches (ELF-only linker)
+- `patches/llvm/`, `patches/clang/`: the Andromeda target (target triple,
+  Clang target and driver toolchain)
 - `patches/SHA256SUMS`: checksums of the patch files
 
 ## Reconstructing the tree

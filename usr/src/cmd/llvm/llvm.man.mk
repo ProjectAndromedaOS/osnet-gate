@@ -42,15 +42,17 @@
 #   LLVM_MAN_DATE     the page date: the commit date of the imported
 #                     release, never the time of the build
 #   LLVM_MAN_DEPS     the files that set these inputs (the Makefile)
+#   MANDIR            the manual page directory below DESTDIR
+#                     (/usr/sdk/share/man for the SDK distribution)
 # Outputs:
 #   ${.OBJDIR}/man/man1/NAME.1   for each guide (the object directory only:
 #                     nothing is written below LLVM_SRC)
 #   targets llvm-man (the converted pages) and llvm-install-man
-#   (${DESTDIR}/usr/share/man/man1: the pages, mode 0444, and the links).
+#   (${DESTDIR}${MANDIR}/man1: the pages, mode 0444, and the links).
 #   Neither needs the target toolchain.
 #
-# The converter is andromeda/scripts/rst2man.sh of the LLVM tree, POSIX
-# sh, sed and awk(1).  A page is converted again when its guide, the
+# The converter is rst2man.sh of this directory, POSIX sh, sed and
+# awk(1).  A page is converted again when its guide, the
 # converter, this file or LLVM_MAN_DEPS changes, and not otherwise; it is
 # written to a temporary name and renamed, so an interrupted conversion
 # leaves no page that looks up to date.  A construct that the converter
@@ -60,15 +62,15 @@
 .if !defined(_LLVM_MAN_MK_)
 _LLVM_MAN_MK_=	1
 
-.for v in LLVM_SRC LLVM_MAN_RST LLVM_MAN_VERSION LLVM_MAN_DATE
+.for v in LLVM_SRC LLVM_MAN_RST LLVM_MAN_VERSION LLVM_MAN_DATE MANDIR
 .if empty(${v})
 .error ${v} is not set
 .endif
 .endfor
 
-_LM_CONV=	${LLVM_SRC}/andromeda/scripts/rst2man.sh
+_LM_CONV=	${.PARSEDIR:tA}/rst2man.sh
 _LM_GENDIR=	${.OBJDIR:tA}/man/man1
-_LM_DESTDIR=	${DESTDIR}/usr/share/man/man1
+_LM_DESTDIR=	${DESTDIR}${MANDIR}/man1
 _LM_DEPS=	${_LM_CONV} ${.PARSEDIR:tA}/llvm.man.mk ${LLVM_MAN_DEPS:U}
 
 .for r in ${LLVM_MAN_RST}

@@ -32,12 +32,12 @@
 # usr/src/tools/mk (llvm.*.mk) and the component descriptions of
 # components/.  No configure step, no
 # generated makefile and no other build system takes part.  Run it in
-# this directory with the make that usr/src/tools/bmake installs:
+# this directory with the make that usr/src/tools/make installs:
 #
-#   export TOOLDIR=/abs/tooldir MAKEOBJDIRPREFIX=/abs/obj  (or MAKEOBJDIR)
-#   export MAKECONF=/abs/mk.conf                           (optional)
-#   ${TOOLDIR}/bin/nbmake obj
-#   ${TOOLDIR}/bin/nbmake -j 8 [target]
+#   ${TOOLDIR}/bin/nbmake MAKECONF=/gate/mk.conf TOOLDIR=/abs/tooldir \
+#       MAKEOBJDIR=/abs/objdir obj
+#   ${TOOLDIR}/bin/nbmake MAKECONF=/gate/mk.conf TOOLDIR=/abs/tooldir \
+#       MAKEOBJDIR=/abs/objdir -j 8 [target]
 #
 # The targets are listed in ../mk/llvm.targets.mk; README.md describes the
 # build, the options and the object directory.
@@ -50,7 +50,7 @@
 .if ${_SRC_TOP_:U} != ${.PARSEDIR:tA:H:H}
 .error the shared makefiles were not read from\
     ${.PARSEDIR:tA:H:H}/share/mk: run TOOLDIR/bin/nbmake\
-    (usr/src/tools/bmake)
+    (usr/src/tools/make)
 .endif
 
 LLVM_TOOLS:=	${.PARSEDIR:tA}

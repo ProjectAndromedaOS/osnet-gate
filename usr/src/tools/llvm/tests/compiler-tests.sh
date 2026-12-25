@@ -294,6 +294,145 @@ printf 'int g(int *p) { if (p) return 0; return *p; }\n' > "$X/sa.c"
 check "ct-static-analyzer-reports-the-null-dereference" \
     "static analyzer reports the null dereference" test $? -eq 0
 
+# -- the Andromeda target ------------------------------------------------------
+# The Andromeda driver (clang/lib/Driver/ToolChains/Andromeda.cpp): its
+# definitions, search paths and jobs (-###, with the SDK root S as
+# --sysroot, whose startup objects are empty files: the driver only
+# locates them), and real links by LLD of objects that need no target
+# file (-nostdlib).  No target library or startup object exists on the
+# host.
+S=$X/sdkroot
+for d in amd64 aarch64; do
+	mkdir -p "$S/usr/sdk/lib/$d" &&
+	    (cd "$S/usr/sdk/lib/$d" &&
+	    : > crt1.o && : > crti.o && : > crtn.o && : > values-Xa.o &&
+	    : > values-xpg6.o)
+done
+job() {	# FILE PROG: the arguments of the job of PROG in -### FILE, one a line
+	grep -E "^ *\"[^\"]*/$2\" " "$1" | head -1 | tr ' ' '\n' |
+	    sed -e 's/^"//' -e 's/"$//' | sed '/^$/d'
+}
+for t in x86_64 aarch64; do
+	tr=$t-unknown-andromeda
+	"$A/bin/clang" --target=$tr -E -dM -x c /dev/null > "$X/$t-m" 2>&1
+	"$A/bin/clang" --target=$tr -pthread -E -dM -x c++ /dev/null \
+	    > "$X/$t-mxx" 2>&1
+	bad=$(for m in '__andromeda__ 1' '__sun 1' '__sun__ 1' '__unix 1' \
+	    '__unix__ 1' '__svr4__ 1' '__SVR4 1' '__ELF__ 1' \
+	    '__WCHAR_TYPE__ int' '__WINT_TYPE__ int'; do
+		grep -qx "#define $m" "$X/$t-m" || echo "$m"
+	done
+	for m in '_REENTRANT 1' '__C99FEATURES__ 1' '__EXTENSIONS__ 1'; do
+		grep -qx "#define $m" "$X/$t-mxx" || echo "c++: $m"
+	done
+	grep -E '^#define (__linux|__gnu_linux|__FreeBSD|__ANDROID)' "$X/$t-m"
+	grep '^#define _REENTRANT' "$X/$t-m")
+	check "ct-andromeda-$t-definitions" \
+	    "$tr: operating system definitions" none "$bad"
+	ad=$t
+	[ $t = x86_64 ] && ad=amd64
+	"$A/bin/clang" --target=$tr --sysroot="$S" -### -c "$X/f.c" \
+	    -o "$X/f-$t.o" > "$X/$t-cc" 2>&1
+	"$A/bin/clang++" --target=$tr --sysroot="$S" -### -c "$X/f.cc" \
+	    -o "$X/f-$t.o" > "$X/$t-cxx" 2>&1
+	job "$X/$t-cc" "clang-$MAJOR" > "$X/$t-cc.args"
+	job "$X/$t-cxx" "clang-$MAJOR" > "$X/$t-cxx.args"
+	isys='p { print; p = 0 } /^-internal(-externc)?-isystem$/ { p = 1 }'
+	inc=$(awk "$isys" "$X/$t-cxx.args" | tr '\n' ' ')
+	check "ct-andromeda-$t-header-search" \
+	    "$tr: headers of the SDK (c++/v1, resource, include) only" \
+	    same "$inc" \
+	    "$S/usr/sdk/include/c++/v1 $rd/include $S/usr/sdk/include "
+	bad=$(awk "$isys" "$X/$t-cc.args" | tr '\n' ' ')
+	check "ct-andromeda-$t-c-header-search" \
+	    "$tr: C headers: resource, SDK include" \
+	    same "$bad" "$rd/include $S/usr/sdk/include "
+	check "ct-andromeda-$t-cc1" "$tr: -cc1 for $tr, no external tool" \
+	    sh -c "grep -qx -- '-triple' '$X/$t-cc.args' &&
+	    grep -qx '$tr' '$X/$t-cc.args' &&
+	    test \$(grep -c '^ *\"' '$X/$t-cc') = 1"
+	printf '\t.text\n\t.globl s\ns:\n' > "$X/s.s"
+	"$A/bin/clang" --target=$tr -### -c "$X/s.s" -o "$X/s.o" \
+	    > "$X/$t-as" 2>&1
+	check "ct-andromeda-$t-integrated-assembler" \
+	    "$tr: the integrated assembler (-cc1as)" \
+	    sh -c "grep -q '\"-cc1as\"' '$X/$t-as' &&
+	    test \$(grep -c '^ *\"' '$X/$t-as') = 1"
+	L=$S/usr/sdk/lib/$ad
+	for k in exe shared static cxx; do
+		case $k in
+		exe) "$A/bin/clang" --target=$tr --sysroot="$S" -### \
+		    "$X/f.o" -o "$X/a.out" > "$X/$t-ld-$k" 2>&1 ;;
+		shared) "$A/bin/clang" --target=$tr --sysroot="$S" -### \
+		    -shared "$X/f.o" -o "$X/a.so" > "$X/$t-ld-$k" 2>&1 ;;
+		static) "$A/bin/clang" --target=$tr --sysroot="$S" -### \
+		    -static "$X/f.o" -o "$X/a.out" > "$X/$t-ld-$k" 2>&1 ;;
+		cxx) "$A/bin/clang++" --target=$tr --sysroot="$S" -### \
+		    "$X/f.o" -o "$X/a.out" > "$X/$t-ld-$k" 2>&1 ;;
+		esac
+		job "$X/$t-ld-$k" ld.lld | sed -e '1d' -e "s,^$rd/,RES/," |
+		    tr '\n' ' ' > "$X/$t-ld-$k.args"
+	done
+	crt="$L/crti.o $L/values-Xa.o $L/values-xpg6.o"
+	rt="RES/lib/$tr/clang_rt.crtbegin.o"
+	re="RES/lib/$tr/clang_rt.crtend.o"
+	b="RES/lib/$tr/libclang_rt.builtins.a"
+	sys="--push-state -Bstatic $b -lc --pop-state"
+	xx="--push-state -Bstatic -lc++ -lc++abi -lunwind -lm $b -lc"
+	xx="$xx --pop-state"
+	same "$(cat "$X/$t-ld-exe.args")" "--sysroot=$S --hash-style=sysv\
+ --eh-frame-hdr -dynamic-linker /usr/lib/$ad/ld.so.1 -o $X/a.out $L/crt1.o\
+ $crt $rt -L$L $X/f.o $sys $re $L/crtn.o "
+	check "ct-andromeda-$t-link-executable" \
+	    "$tr: LLD, ld.so.1, startup objects, static system libraries" \
+	    test $? -eq 0
+	same "$(cat "$X/$t-ld-shared.args")" "--sysroot=$S --hash-style=sysv\
+ --eh-frame-hdr -shared -o $X/a.so $crt $rt -L$L $X/f.o $sys $re $L/crtn.o "
+	check "ct-andromeda-$t-link-shared" "$tr: -shared, no crt1.o" \
+	    test $? -eq 0
+	same "$(cat "$X/$t-ld-static.args")" "--sysroot=$S --hash-style=sysv\
+ --eh-frame-hdr -static -o $X/a.out $L/crt1.o $crt $rt -L$L $X/f.o $sys\
+ $re $L/crtn.o "
+	check "ct-andromeda-$t-link-static" "$tr: -static" test $? -eq 0
+	same "$(cat "$X/$t-ld-cxx.args")" "--sysroot=$S --hash-style=sysv\
+ --eh-frame-hdr -dynamic-linker /usr/lib/$ad/ld.so.1 -o $X/a.out $L/crt1.o\
+ $crt $rt -L$L $X/f.o $xx $re $L/crtn.o "
+	check "ct-andromeda-$t-link-cxx" \
+	    "$tr: C++: libc++, libc++abi, libunwind, libm, statically" \
+	    test $? -eq 0
+	bad=$(for f in cc cxx ld-exe ld-cxx; do
+		sed -e "s,\"$S/[^\"]*\",,g" -e "s,\"/usr/lib/$ad/ld.so.1\",," \
+		    "$X/$t-$f" | grep -E -o \
+		    '(^|/)(gcc|g\+\+|cc1|collect2|ld)"|"/(usr|opt|lib)/[^"]*"'
+	done)
+	check "ct-andromeda-$t-no-gcc-no-host-paths" \
+	    "$tr: no GCC, no other linker, no host directory" none "$bad"
+done
+# Real links without target files: an executable and a shared object.
+printf 'int x = 1;\nint f(void) { return x; }\nvoid _start(void) { f(); }\n' \
+    > "$X/n.c"
+T=x86_64-unknown-andromeda
+"$A/bin/clang" --target=$T -fPIC -c "$X/n.c" -o "$X/n.o" > "$X/n.log" 2>&1 &&
+    "$A/bin/clang" --target=$T -nostdlib "$X/n.o" -o "$X/n.exe" \
+    >> "$X/n.log" 2>&1 &&
+    "$A/bin/clang" --target=$T -nostdlib -shared -Wl,-soname,libn.so.1 \
+    "$X/n.o" -o "$X/libn.so.1" >> "$X/n.log" 2>&1 &&
+    "$A/bin/llvm-readelf" -h -l -S -d "$X/n.exe" > "$X/n.exe.elf" 2>&1 &&
+    "$A/bin/llvm-readelf" -h -S -d "$X/libn.so.1" > "$X/n.so.elf" 2>&1
+check "ct-andromeda-lld-links" "LLD links an executable and a shared object" \
+    test $? -eq 0
+bad=$(grep -q 'Requesting program interpreter: /usr/lib/amd64/ld.so.1' \
+    "$X/n.exe.elf" || echo interpreter
+grep -q 'Type: *EXEC' "$X/n.exe.elf" || echo "not ET_EXEC"
+grep -q 'Type: *DYN' "$X/n.so.elf" || echo "not ET_DYN"
+grep -q 'Library soname: \[libn.so.1\]' "$X/n.so.elf" || echo soname
+grep -q ' \.hash ' "$X/n.so.elf" || echo "shared object: no .hash"
+! grep -q '\.gnu\.hash' "$X/n.exe.elf" "$X/n.so.elf" || echo .gnu.hash
+! grep -q '(NEEDED)' "$X/n.exe.elf" "$X/n.so.elf" || echo NEEDED)
+check "ct-andromeda-elf" \
+    "ELF: interpreter ld.so.1, SysV hash only, SONAME, no NEEDED" \
+    none "$bad"
+
 # -- incremental: touched files, dry runs --------------------------------------
 touched ct-touched-llvm-source "touched LLVM source" \
     "$SRC/llvm/lib/Target/X86/X86AsmPrinter.cpp" \

@@ -59,11 +59,15 @@ check "rt-every-authored-file-states-its-licence" \
 cpin=$(grep -rlF "$CP" "$BMSRC")
 check "rt-imported-bmake-files-unannotated" \
     "imported bmake files carry no Andromeda copyright line" none "$cpin"
-# Modified upstream files keep their licence and carry the line.
-bad=$(awk '$1 == "modified" { print $2 }' "$AND/IMPORT" | while read -r f; do
-	grep -qF "$CP" "$SRC/$f" &&
-	    grep -q 'SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception' \
-	    "$SRC/$f" || echo "$f"
+# Modified and added upstream files carry the line and the licence of
+# the tree (CMake lists have no licence line upstream).
+bad=$(awk '$1 == "modified" || $1 == "added" { print $2 }' "$AND/IMPORT" |
+    while read -r f; do
+	grep -qF "$CP" "$SRC/$f" && case $f in
+	(*/CMakeLists.txt) : ;;
+	(*) grep -q 'SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception' \
+	    "$SRC/$f" ;;
+	esac || echo "$f"
 done)
 check "rt-modified-upstream-files-licence-kept" \
     "modified upstream files: licence kept, copyright added" none "$bad"
@@ -127,7 +131,8 @@ check "rt-no-python-in-the-build" \
 # paths, and the upstream text inside patches).
 long=$(authored | while read -r f; do
 	case $f in
-	(*/IMPORT|*/UPSTREAM) p='!/^[a-z0-9_]+=|^modified |^[0-9a-f]+  /' ;;
+	(*/IMPORT|*/UPSTREAM)
+		p='!/^[a-z0-9_]+=|^(modified|added) |^[0-9a-f]+  /' ;;
 	(*/components/*.mk) p='!/^[A-Za-z_][^=]*=\t[^ \t]+$|^TG_[A-Z]+\./' ;;
 	(*.patch) p='!/^(---|\+\+\+|@@|[-+ ])/' ;;
 	(*) p='1' ;;

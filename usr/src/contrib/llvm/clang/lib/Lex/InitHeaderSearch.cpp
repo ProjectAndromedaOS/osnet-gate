@@ -4,6 +4,8 @@
 // See https://llvm.org/LICENSE.txt for license information.
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
+// Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
+//
 //===----------------------------------------------------------------------===//
 //
 // This file implements the InitHeaderSearch class.
@@ -229,6 +231,7 @@ bool InitHeaderSearch::ShouldAddDefaultIncludePaths(
   case llvm::Triple::RTEMS:
   case llvm::Triple::Serenity:
   case llvm::Triple::Solaris:
+  case llvm::Triple::Andromeda:
   case llvm::Triple::UEFI:
   case llvm::Triple::WASI:
   case llvm::Triple::WASIp1:

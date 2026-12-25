@@ -31,3 +31,6 @@
 # SHA256SUMS; per-file upstream and patched digests are in ../IMPORT.
 lld/0001-lld-elf-only-driver.patch
 lld/0002-lld-diagnose-unavailable-flavor.patch
+llvm/0001-llvm-andromeda-triple.patch
+clang/0001-clang-andromeda-target.patch
+clang/0002-clang-andromeda-toolchain.patch

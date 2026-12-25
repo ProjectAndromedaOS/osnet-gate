@@ -38,28 +38,40 @@
 # target toolchain work.  What this file maintains now:
 #   - the distribution inventory below (LLVM_DIST_*), which the package
 #     manifests usr/src/pkg/manifests/developer-llvm*.p5m follow;
-#   - the manual pages (../../contrib/mk/llvm.man.mk): "man" converts the
-#     command guides into the object directory, "install-man" installs
-#     them into ${DESTDIR}/usr/share/man/man1; neither needs the target
+#   - the manual pages (llvm.man.mk, the rules of this component, in this
+#     directory): "man" converts the command guides into the object
+#     directory, "install-man" installs them into
+#     ${DESTDIR}/usr/sdk/share/man/man1; neither needs the target
 #     toolchain.
 #
 # Inventory decisions:
+#   - The toolchain is part of the SDK and is installed into its
+#     hierarchy, /usr/sdk (LLVM_DIST_BINDIR, LLVM_DIST_RESDIR, MANDIR);
+#     nothing is installed below /usr/bin, /usr/lib or /usr/share/man.
 #   - The programs and the aliases are those of the host toolchain
-#     (usr/src/tools/llvm/components), installed into /usr/bin under
+#     (usr/src/tools/llvm/components), installed into /usr/sdk/bin under
 #     their LLVM names, except the driver names for other object formats
 #     (clang-cl, llvm-lib, llvm-dlltool: COFF; llvm-otool,
 #     llvm-install-name-tool, llvm-bitcode-strip: Mach-O;
 #     llvm-extract-bundle-entry: offload bundles), which the ELF target
 #     does not use.  clang-23 is the executable, clang, clang++ and
-#     clang-cpp link to it; ld.lld links to lld.  No program is installed
-#     as ld, cc, ar or another system name.
-#   - The resource headers of clang go to /usr/lib/clang/MAJOR/include,
-#     where clang looks for them from /usr/bin.
+#     clang-cpp link to it; ld.lld links to lld, and ld, the canonical
+#     linker command of Andromeda, links to ld.lld: LLD is the official
+#     linker.  No program is installed as cc, ar or another system
+#     name.
+#   - The resource headers of clang go to
+#     /usr/sdk/lib/clang/MAJOR/include, where clang looks for them from
+#     /usr/sdk/bin (BINDIR/../lib/clang/MAJOR, its default resource
+#     directory), except unwind.h: the resource directory is searched
+#     before /usr/sdk/include, and the one public unwind.h of the SDK
+#     is LLVM libunwind's, /usr/sdk/include/unwind.h (usr/src/lib/libunwind).
 #   - No runtime library (libc++, libc++abi, libunwind, compiler-rt) is
-#     distributed.
+#     distributed by this component: libc++, libc++abi and libunwind are
+#     operating system libraries, built by usr/src/lib/libcxx,
+#     usr/src/lib/libcxxabi and usr/src/lib/libunwind.
 #   - Manual pages: one per distributed command that has a command
 #     guide; clang++.1 and clang-cpp.1 link to clang.1, which documents
-#     them; ld.lld.1 is LLD's own page.
+#     them; ld.lld.1 is LLD's own page, and ld.1 links to it.
 #
 
 .include <sunos.obj.mk>
@@ -82,7 +94,8 @@ _LLVM_CONTRIB!=	awk '/^\[/ { s = $$0 } s == "[llvm]" && \
 LLVM_VERSION_MAJOR=	${LLVM_MAN_VERSION:C/\..*//}
 
 # The distribution, by package: executables, then aliases (ALIAS:TARGET,
-# relative symbolic links in /usr/bin).
+# relative symbolic links in LLVM_DIST_BINDIR).
+LLVM_DIST_BINDIR=	/usr/sdk/bin
 LLVM_DIST_BIN.llvm=	llc llvm-ar llvm-as llvm-cov llvm-cxxfilt \
 			llvm-dis llvm-dwarfdump llvm-link llvm-mc llvm-nm \
 			llvm-objcopy llvm-objdump llvm-profdata llvm-readobj \
@@ -95,8 +108,9 @@ LLVM_DIST_LINKS.clang=	clang:clang-${LLVM_VERSION_MAJOR} \
 			clang++:clang-${LLVM_VERSION_MAJOR} \
 			clang-cpp:clang-${LLVM_VERSION_MAJOR}
 LLVM_DIST_BIN.lld=	lld
-LLVM_DIST_LINKS.lld=	ld.lld:lld
-LLVM_DIST_RESDIR=	/usr/lib/clang/${LLVM_VERSION_MAJOR}/include
+LLVM_DIST_LINKS.lld=	ld.lld:lld ld:ld.lld
+LLVM_DIST_RESDIR=	/usr/sdk/lib/clang/${LLVM_VERSION_MAJOR}/include
+MANDIR=			/usr/sdk/share/man
 
 LLVM_MAN_RST=		clang/docs/CommandGuide/clang.rst
 .for p in llc llvm-addr2line llvm-ar llvm-as llvm-cov llvm-cxxfilt \
@@ -106,10 +120,10 @@ LLVM_MAN_RST=		clang/docs/CommandGuide/clang.rst
 LLVM_MAN_RST+=		llvm/docs/CommandGuide/${p}.rst
 .endfor
 LLVM_MAN_PAGES=		lld/docs/ld.lld.1
-LLVM_MAN_LINKS=		clang++.1:clang.1 clang-cpp.1:clang.1
+LLVM_MAN_LINKS=		clang++.1:clang.1 clang-cpp.1:clang.1 ld.1:ld.lld.1
 LLVM_MAN_DEPS:=		${.PARSEDIR:tA}/Makefile
 
-.include "${_SRC_TOP_}/contrib/mk/llvm.man.mk"
+.include "${.PARSEDIR}/llvm.man.mk"
 
 # Every distributed command has a manual page, and every page documents
 # a distributed command.

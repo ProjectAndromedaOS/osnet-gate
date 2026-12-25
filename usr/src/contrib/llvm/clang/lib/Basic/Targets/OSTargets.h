@@ -4,6 +4,8 @@
 // See https://llvm.org/LICENSE.txt for license information.
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
+// Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
+//
 //===----------------------------------------------------------------------===//
 //
 // This file declares OS specific TargetInfo types.
@@ -1136,6 +1138,42 @@ public:
   SerenityTargetInfo(const llvm::Triple &Triple, const TargetOptions &Opts)
       : OSTargetInfo<Target>(Triple, Opts) {
     this->WIntType = TargetInfo::UnsignedInt;
+  }
+};
+
+// Andromeda target.  The system interfaces are those of the SunOS kernel
+// and its SVR4 headers (uname -s is SunOS): __sun and __SVR4 select them,
+// and __andromeda__ identifies the operating system.
+template <typename Target>
+class LLVM_LIBRARY_VISIBILITY AndromedaTargetInfo
+    : public OSTargetInfo<Target> {
+protected:
+  void getOSDefines(const LangOptions &Opts, const llvm::Triple &Triple,
+                    MacroBuilder &Builder) const override {
+    Builder.defineMacro("__andromeda__");
+    DefineStd(Builder, "sun", Opts);
+    DefineStd(Builder, "unix", Opts);
+    Builder.defineMacro("__svr4__");
+    Builder.defineMacro("__SVR4");
+    // errno is per thread with _REENTRANT (errno.h).
+    if (Opts.POSIXThreads)
+      Builder.defineMacro("_REENTRANT");
+    if (Opts.CPlusPlus) {
+      // C++ needs the C99 functions of math.h, which it declares only for
+      // C99 or with __C99FEATURES__, and the extensions of the headers,
+      // which a strict standard mode hides without __EXTENSIONS__
+      // (sys/feature_tests.h).
+      Builder.defineMacro("__C99FEATURES__");
+      Builder.defineMacro("__EXTENSIONS__");
+    }
+  }
+
+public:
+  AndromedaTargetInfo(const llvm::Triple &Triple, const TargetOptions &Opts)
+      : OSTargetInfo<Target>(Triple, Opts) {
+    // LP64: wchar_t and wint_t are int (inttypes.h, wchar_iso.h).
+    if (this->PointerWidth == 64)
+      this->WCharType = this->WIntType = TargetInfo::SignedInt;
   }
 };
 

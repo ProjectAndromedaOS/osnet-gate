@@ -79,7 +79,7 @@ configuration of `mk.conf` in the same directory:
     ./build.sh [-M dir | -O dir] [-T dir] [-j N] tools=llvm
 
 It bootstraps or reuses `TOOLDIR/bin/nbmake` (the NetBSD make built from
-`usr/src/contrib/bmake` by `usr/src/tools/bmake/Makefile`), then runs, in
+`usr/src/contrib/bmake` by `usr/src/tools/make/Makefile`), then runs, in
 this directory, `nbmake obj` and `nbmake all install`, which build the
 toolchain and install it into `TOOLDIR`. An interrupted or failed build
 resumes with the same command; `./build.sh clean=tools/llvm` removes the
@@ -97,26 +97,24 @@ Qualification runs may call `nbmake` here directly, with the values
 
     cd usr/src/tools/llvm
     /abs/tools/bin/nbmake MAKECONF=/gate/mk.conf TOOLDIR=/abs/tools \
-        MAKEOBJDIRPREFIX=/abs/obj MAKEOBJDIR= obj
+        MAKEOBJDIR=/abs/obj/usr/src/tools/llvm obj
     /abs/tools/bin/nbmake MAKECONF=/gate/mk.conf TOOLDIR=/abs/tools \
-        MAKEOBJDIRPREFIX=/abs/obj MAKEOBJDIR= [-j N] [target ...]
+        MAKEOBJDIR=/abs/obj/usr/src/tools/llvm [-j N] [target ...]
 
-The variables have the NetBSD meanings (`usr/src/share/mk/sunos.own.mk`,
-`sunos.obj.mk`):
+The variables (`usr/src/share/mk/sunos.own.mk`, `sunos.obj.mk`):
 
-- `MAKEOBJDIRPREFIX`: the object directory is `MAKEOBJDIRPREFIX` followed
-  by the physical path of this directory. The prefix must exist.
-- `MAKEOBJDIR`: the object directory, an expression of `.CURDIR`
-  (`build.sh -O dir` gives `${.CURDIR:S,^GATE_ROOT,dir,}`) or a directory.
+- `MAKEOBJDIR`: the object directory of this directory, or an expression
+  of `.CURDIR` that yields it (`build.sh` gives
+  `${.CURDIR:S,^GATE_ROOT,OBJ,}`, OBJ being the configured `MAKEOBJDIR`).
 - `TOOLDIR`: the host tool directory. The build must run with
   `TOOLDIR/bin/nbmake`, and refuses another make.
 - `MAKECONF`: the build configuration; it must name the `mk.conf` of the
   gate. Another file, or none, is an error.
 
-`mk.conf` sets `MAKEOBJDIRPREFIX`, `MAKEOBJDIR` and `TOOLDIR` too, so a
-value that only the environment gives does not match the configuration:
-the description refuses an object directory or a make that differs from
-the configured one. Give them on the command line, as `build.sh` does.
+`mk.conf` sets `MAKEOBJDIR` and `TOOLDIR` too, so a value that only the
+environment gives does not match the configuration: the description
+refuses an object directory or a make that differs from the configured
+one. Give them on the command line, as `build.sh` does.
 
 The `obj` target creates the object directory; every other target
 requires it, and refuses to build in the source directory. An object
@@ -132,23 +130,16 @@ uses:
   compiler flags
 - `HOST_LDFLAGS`, `HOST_LIBS` (default: empty): extra linker flags and
   libraries
-- `LLVM_HOST_TRIPLE` (default: empty, derived from the host): the triple
-  of the machine that runs the tools (`LLVM_HOST_TRIPLE` of
-  `llvm-config.h`, `sys::getProcessTriple`). It must describe the code
-  `HOST_CC` and `HOST_CXX` produce. It never selects the target: the
-  target is the compiler's default triple, an LLVM policy (below), and
-  the approved target triples are `x86_64-unknown-andromeda` and
-  `aarch64-unknown-andromeda`. A change rewrites the configuration
-  record and rebuilds what depends on it.
 - `MKCCACHE` (default: `no`): `yes` runs every compilation through
   `ccache`, found in `PATH` (`HOST_LAUNCHER`, `sunos.host.mk`). The
   commands become `ccache HOST_CXX ...` with the compiler and its
   arguments unchanged; enabling or disabling it rebuilds nothing.
 - `CCACHE_DIR` (default: empty): the cache directory of `ccache`
 
-The system `VERSION` and its build record are not inputs of the LLVM
-build: no rule reads them and no configuration record holds them, so the
-automatic numbering of development builds invalidates nothing here.
+The version attributes (`VERSION`, `BUILD`, `MKRELEASE` and the values
+derived from them) and the build record are not inputs of the LLVM
+build: no rule reads them and no configuration record holds them, so a
+change of version invalidates nothing here.
 
 and by the LLVM policy of `../mk/llvm.defs.mk`, which is not public
 configuration (`mk.conf` does not set it, `build.sh -V` refuses it):
@@ -156,9 +147,8 @@ configuration (`mk.conf` does not set it, `build.sh -V` refuses it):
 - `LLVM_BUILD_TYPE` (`release`: `-O2 -DNDEBUG`; `debug`, `-O0 -g` with
   assertions, exists for qualification)
 - `LLVM_TARGETS` (`X86 AArch64 AMDGPU`): code-generation targets
-- `LLVM_DEFAULT_TARGET_TRIPLE` (`x86_64-pc-solaris2.11`): the default
-  target, until LLVM recognises the Andromeda triple
-  `x86_64-unknown-andromeda`
+- `LLVM_DEFAULT_TARGET_TRIPLE` (`x86_64-unknown-andromeda`): the default
+  target, the Andromeda target of the downstream LLVM and Clang support
 - `LLVM_ZLIB`, `LLVM_ZSTD` (`no`): optional dependencies; never enabled.
   libxml2 and libedit are not used by any retained component; LLVM 23 has
   no terminfo dependency.
@@ -188,7 +178,11 @@ commands to `config/probe/NAME.t.c` and `NAME.t.log`. Besides the checks of
   `ARM.o`), and the first of `ar qcD`, `ar qcD` with `ranlib -D` and
   `ar qc` with `ranlib -D` that gives identical archives from inputs with
   different time stamps. Without one, `ar qc` is used and the archives
-  are reported as not deterministic.
+  are reported as not deterministic;
+- the host triple (`LLVM_HOST_TRIPLE` of `llvm-config.h`), as
+  `llvm/cmake/config.guess` prints it, on macOS, FreeBSD, Linux (x86_64
+  and aarch64) and SunOS hosts. It cannot be set, and another host is
+  refused. It describes the host that runs the tools, never the target.
 
 The configuration is recorded in three files, each rewritten only when
 its content changes:

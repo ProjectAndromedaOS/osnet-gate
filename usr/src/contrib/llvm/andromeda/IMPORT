@@ -69,18 +69,28 @@ excluded_entries=168183
 #
 # Identity of the maintained tree (scripts/inventory.py tree, which skips
 # this directory).
-tree_inventory_entries=12495
-tree_inventory_bytes=227055868
-tree_inventory_sha256=df0c89d7cc451922b56294979e6744d68997736f257276cc318e6e70bb69087f
+tree_inventory_entries=12497
+tree_inventory_bytes=227070083
+tree_inventory_sha256=34c4fc35b24e215ec935b1699a8ca75798a2fce1145ad563d9c3d4559a815b4f
 #
 # Test policy: upstream regression and unit test suites (llvm/test,
 # clang/test, lld/test, */unittests, lit, FileCheck, GoogleTest) are not
 # imported.  Andromeda integration tests live in usr/src/tools/llvm/tests.
 #
 # Patches: patches/series, checksums in patches/SHA256SUMS.
-patches=2
+patches=5
 #
 # Downstream modifications, one per line:
 # modified PATH UPSTREAM_SHA256 PATCHED_SHA256 PATCH
+# added PATH - PATCHED_SHA256 PATCH       (a file that upstream lacks)
 modified lld/tools/lld/lld.cpp f35f6cf82397874b3b1e149b8e3986fbe50ecee449eda601fbc2ec5f21e999a0 dea5138fb462263871a944e2023ab174d4c36de585201e354c98e84da13e60e7 lld/0001-lld-elf-only-driver.patch
 modified lld/Common/DriverDispatcher.cpp 4c3229fa90f564fdb7cf8cc21599a097401a3cc2edfe82738940fef07a04dfd2 5baa75d33edadfe1cda80d388634e0ee814f2bf932318052d87a29aee1a0f0fc lld/0002-lld-diagnose-unavailable-flavor.patch
+modified llvm/include/llvm/TargetParser/Triple.h 6ea41acd8d9d459a3cfe140ceb926b02161887d27e7caa2d2f77e3081c1092f7 2b96ee70a7440eac1992ca67b0105c33ede9c269cd1f3243b831523308da9407 llvm/0001-llvm-andromeda-triple.patch
+modified llvm/include/llvm/TargetParser/TripleName.def c002c77ad57d85ba5d48a6325498ac46a5506c1955204aa61332247b503ff766 99d2a1845e40146bf7c9926744dc1a9a84a2881f8a3e8a0e8627d31413ec9b1c llvm/0001-llvm-andromeda-triple.patch
+modified clang/lib/Basic/Targets/OSTargets.h 65bc2d7d8de3f842ea97421c95c2674128a8d16203d1c361b1638cbe1f5358bc 72bfa247ab593f150626fa53f0d1f60037031fffe127e0b06b3b1a46060875d7 clang/0001-clang-andromeda-target.patch
+modified clang/lib/Basic/Targets.cpp 180331be71a5c40a927aec3ac39d6aa7bb009e8d64ed866547045764bf53b045 ba9c669abf6102be8ac3c233f779309599da89570c6e7282fac9a21208ca3e97 clang/0001-clang-andromeda-target.patch
+modified clang/lib/Lex/InitHeaderSearch.cpp c6f5f971e40568a27e04e90cad8403c4b51c3bedd85e003c3610ad362820fb4d 33f826595719d8fed692f156189148b2b74d403e15d418b18b50d84465c2d436 clang/0001-clang-andromeda-target.patch
+modified clang/lib/Driver/Driver.cpp ac4f7456ec2da4e699a6a75f87c15cf34c941e920c0acaa85981796a47a28c8c 02fa7eb9be1cad36f22127ef5b40dfc22b02f157dc7543e7aefef4b7da1ca807 clang/0002-clang-andromeda-toolchain.patch
+modified clang/lib/Driver/CMakeLists.txt f19063f4f99d3dc5f6c4f968f96c3e41921b0e73cd6e75b052bd31fe388fbbcb 66a6bb5e5bbfd5ae8e566304f03f53cca85a52caf518775a4687f1c99d68770c clang/0002-clang-andromeda-toolchain.patch
+added clang/lib/Driver/ToolChains/Andromeda.h - 35f9a52aa64ca73b4a0fec4c29498eccd8c822b0adb98909c750b36e2aca7779 clang/0002-clang-andromeda-toolchain.patch
+added clang/lib/Driver/ToolChains/Andromeda.cpp - 0716e00256844d8d7fea54bef3eaeab1a7565458cf35d5fd44c27fcc5ae19e8f clang/0002-clang-andromeda-toolchain.patch

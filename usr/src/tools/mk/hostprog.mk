@@ -67,7 +67,7 @@ _HOSTPROG_MK_=	1
 .if ${_SRC_TOP_:U} != ${.PARSEDIR:tA:H:H}
 .error the shared makefiles were not read from\
     ${.PARSEDIR:tA:H:H}/share/mk: run TOOLDIR/bin/nbmake\
-    (usr/src/tools/bmake)
+    (usr/src/tools/make)
 .endif
 .for v in HOSTPROG HOSTPROG_SRCS
 .if empty(${v})

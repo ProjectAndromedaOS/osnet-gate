@@ -47,7 +47,7 @@
 # before and after.  REFOBJDIR, an object directory of the maintained tree
 # (the primary build), is only read: its generated files must equal those
 # of WORKDIR/obj-b.
-# The bmake bootstrap (usr/src/tools/bmake) is qualified on its own, not
+# The bmake bootstrap (usr/src/tools/make) is qualified on its own, not
 # here; the build's refusal of another make and its handling of the
 # object directory and configuration variables are checks of the build
 # description, not of this suite.
@@ -91,7 +91,7 @@ TOOLS=$(cd "$TESTS/.." && pwd -P)
 USRSRC=$(cd "$TOOLS/../.." && pwd -P)
 SRC=$USRSRC/contrib/llvm
 BMSRC=$USRSRC/contrib/bmake
-BMTOOLS=$USRSRC/tools/bmake
+BMTOOLS=$USRSRC/tools/make
 TOOLSMK=$USRSRC/tools/mk
 . "$TESTS/lib.sh"
 . "$TESTS/cleanup.sh"

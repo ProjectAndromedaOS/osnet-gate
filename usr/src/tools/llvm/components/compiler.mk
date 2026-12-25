@@ -7297,7 +7297,7 @@ SRCS.clangScalableStaticAnalysisSourceTransformation= \
 	YAMLSourceEditFormat.cpp
 
 # clangDriver: add_clang_library,
-# clang/lib/Driver/CMakeLists.txt line 25.
+# clang/lib/Driver/CMakeLists.txt line 26.
 COMPONENTS.compiler+=	clangDriver
 KIND.clangDriver=	library
 DIR.clangDriver=	clang/lib/Driver
@@ -7495,6 +7495,7 @@ SRCS.clangDriver= \
 	ToolChains/Arch/VE.cpp \
 	ToolChains/Arch/X86.cpp \
 	ToolChains/AIX.cpp \
+	ToolChains/Andromeda.cpp \
 	ToolChains/AMDGPU.cpp \
 	ToolChains/AVR.cpp \
 	ToolChains/BareMetal.cpp \

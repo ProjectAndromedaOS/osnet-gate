@@ -24,8 +24,9 @@
 #
 
 #
-# Andromeda LLVM host build: CMake configure_file() equivalent, run by
-# the configuration rules of llvm.config.mk.
+# CMake configure_file() equivalent, run by the configuration rules of
+# llvm.config.mk (the LLVM host build) and by usr/src/lib/libcxx (the
+# libc++ configuration headers).
 #
 # Usage: awk -f configure-file.awk [-v ONLY=1] VARS TEMPLATE > OUTPUT
 #

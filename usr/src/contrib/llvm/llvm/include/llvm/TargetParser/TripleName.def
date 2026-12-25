@@ -4,6 +4,8 @@
 // See https://llvm.org/LICENSE.txt for license information.
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
+// Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
+//
 //===----------------------------------------------------------------------===//
 
 // NOTE: NO INCLUDE GUARD DESIRED!
@@ -74,6 +76,7 @@ TRIPLE_OS(Emscripten, "emscripten")
 TRIPLE_OS(ShaderModel, "shadermodel")
 TRIPLE_OS(LiteOS, "liteos")
 TRIPLE_OS(Serenity, "serenity")
+TRIPLE_OS(Andromeda, "andromeda")
 TRIPLE_OS(Vulkan, "vulkan")
 TRIPLE_OS(CheriotRTOS, "cheriotrtos")
 TRIPLE_OS(OpenCL, "opencl")

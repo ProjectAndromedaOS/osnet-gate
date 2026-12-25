@@ -32,10 +32,12 @@
 #
 # LLVM_TREE defaults to the tree containing this andromeda/ directory.
 # For every patch, the files it modifies are taken from the "modified"
-# records of ../IMPORT.  A patch whose files already carry the recorded
-# patched content is skipped; a patch whose files carry the recorded
-# upstream content is applied with "patch -p1"; any other content is an
-# error and nothing further is changed.  The script never runs Git.
+# records of ../IMPORT, and the files it adds from the "added" records
+# (upstream digest "-": the file does not exist upstream).  A patch whose
+# files already carry the recorded patched content is skipped; a patch
+# whose files carry the recorded upstream content (for an added file, its
+# absence) is applied with "patch -p1"; any other content is an error and
+# nothing further is changed.  The script never runs Git.
 #
 
 set -eu
@@ -70,12 +72,17 @@ done < "$patches/SHA256SUMS"
 
 grep -v '^#' "$patches/series" | while read -r p; do
 	[ -n "$p" ] || continue
-	recs=$(awk -v p="$p" '$1 == "modified" && $5 == p' "$here/IMPORT")
+	recs=$(awk -v p="$p" '($1 == "modified" || $1 == "added") &&
+	    $5 == p' "$here/IMPORT")
 	[ -n "$recs" ] || die "no IMPORT record for $p"
 	state=
 	echo "$recs" | {
 		while read -r _ f up pa _; do
-			h=$(sha256 "$tree/$f")
+			if [ "$up" = - ] && [ ! -e "$tree/$f" ]; then
+				h=-
+			else
+				h=$(sha256 "$tree/$f")
+			fi
 			if [ "$h" = "$pa" ]; then
 				s=patched
 			elif [ "$h" = "$up" ]; then

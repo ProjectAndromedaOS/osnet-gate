@@ -29,14 +29,13 @@
 # Included by usr/src/tools/llvm/Makefile, the entry point, after the
 # shared configuration (usr/src/share/mk: sunos.own.mk, sunos.host.mk,
 # sunos.obj.mk).  Run it, in that directory, with the make installed by
-# usr/src/tools/bmake:
+# usr/src/tools/make:
 #
 #   cd usr/src/tools/llvm
 #   ${TOOLDIR}/bin/nbmake obj                 (once: the object directory)
 #   ${TOOLDIR}/bin/nbmake [-j N] [target ...]
 #
-# with TOOLDIR, MAKECONF and MAKEOBJDIRPREFIX or MAKEOBJDIR in the
-# environment or on the command line (README.md).
+# with TOOLDIR, MAKECONF and MAKEOBJDIR on the command line (README.md).
 #
 # Inputs: the shared configuration, the owner options (llvm.defs.mk) and
 # the component descriptions LLVM_DESCRIPTIONS

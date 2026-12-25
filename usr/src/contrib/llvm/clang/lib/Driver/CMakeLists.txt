@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 set(LLVM_LINK_COMPONENTS
   BinaryFormat
   MC
@@ -52,6 +53,7 @@ add_clang_library(clangDriver
   ToolChains/Arch/VE.cpp
   ToolChains/Arch/X86.cpp
   ToolChains/AIX.cpp
+  ToolChains/Andromeda.cpp
   ToolChains/AMDGPU.cpp
   ToolChains/AVR.cpp
   ToolChains/BareMetal.cpp

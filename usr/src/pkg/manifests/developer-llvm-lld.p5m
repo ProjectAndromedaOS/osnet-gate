@@ -14,13 +14,20 @@
 set name=pkg.fmri value=pkg:/developer/llvm/lld@$(PKGVERS)
 set name=pkg.summary value="LLD, the LLVM linker"
 set name=pkg.description \
-    value="LLD, the LLVM linker, as ld.lld for ELF; the system link-editor remains ld(1) (usr/src/cmd/llvm)"
+    value="LLD, the LLVM linker, the linker of Andromeda: ld, ld.lld (usr/src/cmd/llvm)"
 set name=info.classification \
     value=org.opensolaris.category.2008:Development/System
+set name=org.opensolaris.noincorp value=true
 set name=variant.arch value=$(ARCH)
-link path=usr/bin/ld.lld target=lld
-file path=usr/bin/lld mode=0555
-dir  path=usr/share/man/man1
-file path=usr/share/man/man1/ld.lld.1
+dir  path=usr/sdk
+dir  path=usr/sdk/bin
+link path=usr/sdk/bin/ld target=ld.lld
+link path=usr/sdk/bin/ld.lld target=lld
+file path=usr/sdk/bin/lld mode=0555
+dir  path=usr/sdk/share
+dir  path=usr/sdk/share/man
+dir  path=usr/sdk/share/man/man1
+link path=usr/sdk/share/man/man1/ld.1 target=ld.lld.1
+file path=usr/sdk/share/man/man1/ld.lld.1
 license usr/src/contrib/llvm/lld/LICENSE.TXT \
     license=usr/src/contrib/llvm/lld/LICENSE.TXT

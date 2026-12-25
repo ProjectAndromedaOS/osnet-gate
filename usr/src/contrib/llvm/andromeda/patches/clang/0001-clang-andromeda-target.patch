@@ -1,0 +1,126 @@
+Andromeda downstream patch clang/0001: the Andromeda target of Clang.
+
+Upstream:  llvm-project llvmorg-23.1.8
+           (8bd1f7f0e77138b8a5a310dd1d74e74510aa32a3)
+Files:     clang/lib/Basic/Targets/OSTargets.h
+           clang/lib/Basic/Targets.cpp
+           clang/lib/Lex/InitHeaderSearch.cpp
+Purpose:   AndromedaTargetInfo for x86_64 and aarch64: __andromeda__,
+           and __sun, __unix, __svr4__ and __SVR4, which select the
+           SunOS/SVR4 interfaces of the system headers; _REENTRANT
+           with -pthread (per-thread errno, errno.h); for C++
+           __C99FEATURES__ (C99 math.h functions) and __EXTENSIONS__
+           (sys/feature_tests.h); wchar_t and wint_t int under LP64
+           (inttypes.h, wchar_iso.h).  The header search paths are
+           the driver's (clang/0002), as for the other operating
+           systems whose toolchain sets them.
+Companion: llvm/0001, clang/0002.
+License:   Apache-2.0 WITH LLVM-exception, as the patched files.
+Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
+Upstream status: Andromeda-specific; not intended for upstream.
+
+--- a/clang/lib/Basic/Targets/OSTargets.h
++++ b/clang/lib/Basic/Targets/OSTargets.h
+@@ -3,6 +3,8 @@
+ // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
+ // See https://llvm.org/LICENSE.txt for license information.
+ // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
++//
++// Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
+ //
+ //===----------------------------------------------------------------------===//
+ //
+@@ -1136,7 +1138,43 @@
+   SerenityTargetInfo(const llvm::Triple &Triple, const TargetOptions &Opts)
+       : OSTargetInfo<Target>(Triple, Opts) {
+     this->WIntType = TargetInfo::UnsignedInt;
++  }
++};
++
++// Andromeda target.  The system interfaces are those of the SunOS kernel
++// and its SVR4 headers (uname -s is SunOS): __sun and __SVR4 select them,
++// and __andromeda__ identifies the operating system.
++template <typename Target>
++class LLVM_LIBRARY_VISIBILITY AndromedaTargetInfo
++    : public OSTargetInfo<Target> {
++protected:
++  void getOSDefines(const LangOptions &Opts, const llvm::Triple &Triple,
++                    MacroBuilder &Builder) const override {
++    Builder.defineMacro("__andromeda__");
++    DefineStd(Builder, "sun", Opts);
++    DefineStd(Builder, "unix", Opts);
++    Builder.defineMacro("__svr4__");
++    Builder.defineMacro("__SVR4");
++    // errno is per thread with _REENTRANT (errno.h).
++    if (Opts.POSIXThreads)
++      Builder.defineMacro("_REENTRANT");
++    if (Opts.CPlusPlus) {
++      // C++ needs the C99 functions of math.h, which it declares only for
++      // C99 or with __C99FEATURES__, and the extensions of the headers,
++      // which a strict standard mode hides without __EXTENSIONS__
++      // (sys/feature_tests.h).
++      Builder.defineMacro("__C99FEATURES__");
++      Builder.defineMacro("__EXTENSIONS__");
++    }
+   }
++
++public:
++  AndromedaTargetInfo(const llvm::Triple &Triple, const TargetOptions &Opts)
++      : OSTargetInfo<Target>(Triple, Opts) {
++    // LP64: wchar_t and wint_t are int (inttypes.h, wchar_iso.h).
++    if (this->PointerWidth == 64)
++      this->WCharType = this->WIntType = TargetInfo::SignedInt;
++  }
+ };
+ 
+ } // namespace targets
+--- a/clang/lib/Basic/Targets.cpp
++++ b/clang/lib/Basic/Targets.cpp
+@@ -4,6 +4,8 @@
+ // See https://llvm.org/LICENSE.txt for license information.
+ // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+ //
++// Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
++//
+ //===----------------------------------------------------------------------===//
+ //
+ // This file implements construction of a TargetInfo object from a
+@@ -182,6 +184,9 @@
+     case llvm::Triple::Serenity:
+       return std::make_unique<SerenityTargetInfo<AArch64leTargetInfo>>(Triple,
+                                                                        Opts);
++    case llvm::Triple::Andromeda:
++      return std::make_unique<AndromedaTargetInfo<AArch64leTargetInfo>>(Triple,
++                                                                        Opts);
+     case llvm::Triple::Win32:
+       switch (Triple.getEnvironment()) {
+       case llvm::Triple::GNU:
+@@ -693,6 +698,9 @@
+     case llvm::Triple::Serenity:
+       return std::make_unique<SerenityTargetInfo<X86_64TargetInfo>>(Triple,
+                                                                     Opts);
++    case llvm::Triple::Andromeda:
++      return std::make_unique<AndromedaTargetInfo<X86_64TargetInfo>>(Triple,
++                                                                     Opts);
+     default:
+       return std::make_unique<X86_64TargetInfo>(Triple, Opts);
+     }
+--- a/clang/lib/Lex/InitHeaderSearch.cpp
++++ b/clang/lib/Lex/InitHeaderSearch.cpp
+@@ -4,6 +4,8 @@
+ // See https://llvm.org/LICENSE.txt for license information.
+ // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+ //
++// Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
++//
+ //===----------------------------------------------------------------------===//
+ //
+ // This file implements the InitHeaderSearch class.
+@@ -229,6 +231,7 @@
+   case llvm::Triple::RTEMS:
+   case llvm::Triple::Serenity:
+   case llvm::Triple::Solaris:
++  case llvm::Triple::Andromeda:
+   case llvm::Triple::UEFI:
+   case llvm::Triple::WASI:
+   case llvm::Triple::WASIp1:

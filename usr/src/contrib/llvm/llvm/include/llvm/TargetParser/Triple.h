@@ -4,6 +4,8 @@
 // See https://llvm.org/LICENSE.txt for license information.
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
+// Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
+//
 //===----------------------------------------------------------------------===//
 
 #ifndef LLVM_TARGETPARSER_TRIPLE_H
@@ -349,7 +351,8 @@ public:
     Firmware,
     QURT,
     H2,
-    LastOSType = H2
+    Andromeda,
+    LastOSType = Andromeda
   };
   enum EnvironmentType {
     UnknownEnvironment,
@@ -854,6 +857,9 @@ public:
   bool isOSAIX() const { return getOS() == Triple::AIX; }
 
   bool isOSSerenity() const { return getOS() == Triple::Serenity; }
+
+  /// Tests whether the OS is Andromeda.
+  bool isOSAndromeda() const { return getOS() == Triple::Andromeda; }
 
   /// Tests whether the OS is QURT.
   bool isOSQurt() const { return getOS() == Triple::QURT; }

@@ -84,7 +84,7 @@ _PROBE=		${_CFG}/probe
 _CONFIG_INPUTS=	HOST_OSTYPE HOST_CC HOST_CXX HOST_CPPFLAGS HOST_CFLAGS \
 		HOST_CXXFLAGS HOST_LDFLAGS HOST_LIBS HOST_AR HOST_RANLIB \
 		PROBE_DEFS LLVM_BUILD_TYPE LLVM_TARGETS \
-		LLVM_DEFAULT_TARGET_TRIPLE LLVM_HOST_TRIPLE LLVM_ZLIB LLVM_ZSTD
+		LLVM_DEFAULT_TARGET_TRIPLE LLVM_ZLIB LLVM_ZSTD
 _INPUTREC=	${_CONFIG_INPUTS:@v@${v}=${${v}}@}
 _INPUTREC_OLD!=	cat ${_CFG}/inputs 2>/dev/null || true
 .if ${_INPUTREC:hash} != ${_INPUTREC_OLD:hash}
@@ -251,7 +251,7 @@ ${_PROBE}/atomic: ${_PRE} ${_PROBE}/cxx17
 
 # The host triple, as llvm/cmake/config.guess prints it for the hosts
 # below (config.guess itself, part of GNU config, is not run).  Another
-# host needs LLVM_HOST_TRIPLE in mk.conf.  Where config.guess reads the
+# host is not supported.  Where config.guess reads the
 # processor (uname -p: Darwin, FreeBSD), HOST_MACHINE_ARCH (sunos.host.mk)
 # stands for it: its NetBSD names are FreeBSD's, and on Darwin the
 # compiler decides the 64-bit name as config.guess has it decide.
@@ -262,38 +262,35 @@ ${_PROBE}/LLVM_HOST_TRIPLE: ${_PRE} ${_PROBE}/cc
 		    ${HOST_CC} -E - 2>/dev/null | \
 		    grep -q '^ANDROMEDA_DEFINED'; \
 	}; \
-	tr='${LLVM_HOST_TRIPLE}'; \
-	if [ -z "$$tr" ]; then \
-		m=`uname -m`; s=`uname -s`; r=`uname -r`; \
-		case $$m:$$s:$$r in \
-		*:Darwin:*) \
-			case ${HOST_MACHINE_ARCH} in \
-			x86_64|i386) p=i386;; \
-			aarch64|arm*) p=arm;; \
-			*) p=${HOST_MACHINE_ARCH};; \
-			esac; \
-			case $$p in \
-			i386) ! pp __LP64__ || p=x86_64;; \
-			arm) if pp __LP64__; then \
-				p=arm64; \
-				! pp __PTRAUTH_INTRINSICS__ || p=arm64e; \
-			     fi;; \
-			esac; \
-			tr=$$p-apple-darwin$$r;; \
-		sun4*:SunOS:5.*|tadpole*:SunOS:5.*) \
-			tr=sparc-sun-solaris2`echo $$r | sed 's/[^.]*//'`;; \
-		i86pc:SunOS:5.*|i86xen:SunOS:5.*) \
-			a=i386; ! pp __amd64 || a=x86_64; \
-			tr=$$a-pc-solaris2`echo $$r | sed 's/[^.]*//'`;; \
-		*:FreeBSD:*) \
-			p=${HOST_MACHINE_ARCH}; \
-			tr=$$p-unknown-freebsd`echo $$r | sed 's/[-(].*//'`;; \
-		x86_64:Linux:*|aarch64*:Linux:*) \
-			tr=$$m-unknown-linux-gnu;; \
-		*) echo "make: no host triple is known for $$m $$s $$r:" \
-		    "set LLVM_HOST_TRIPLE in mk.conf" >&2; exit 1;; \
+	m=`uname -m`; s=`uname -s`; r=`uname -r`; \
+	case $$m:$$s:$$r in \
+	*:Darwin:*) \
+		case ${HOST_MACHINE_ARCH} in \
+		x86_64|i386) p=i386;; \
+		aarch64|arm*) p=arm;; \
+		*) p=${HOST_MACHINE_ARCH};; \
 		esac; \
-	fi; \
+		case $$p in \
+		i386) ! pp __LP64__ || p=x86_64;; \
+		arm) if pp __LP64__; then \
+			p=arm64; \
+			! pp __PTRAUTH_INTRINSICS__ || p=arm64e; \
+		     fi;; \
+		esac; \
+		tr=$$p-apple-darwin$$r;; \
+	sun4*:SunOS:5.*|tadpole*:SunOS:5.*) \
+		tr=sparc-sun-solaris2`echo $$r | sed 's/[^.]*//'`;; \
+	i86pc:SunOS:5.*|i86xen:SunOS:5.*) \
+		a=i386; ! pp __amd64 || a=x86_64; \
+		tr=$$a-pc-solaris2`echo $$r | sed 's/[^.]*//'`;; \
+	*:FreeBSD:*) \
+		p=${HOST_MACHINE_ARCH}; \
+		tr=$$p-unknown-freebsd`echo $$r | sed 's/[-(].*//'`;; \
+	x86_64:Linux:*|aarch64*:Linux:*) \
+		tr=$$m-unknown-linux-gnu;; \
+	*) echo "make: the build host $$m $$s $$r is not supported:" \
+	    "no LLVM host triple is known for it" >&2; exit 1;; \
+	esac; \
 	put "LLVM_HOST_TRIPLE=$$tr"
 
 # Headers (llvm/cmake/config-ix.cmake, clang/CMakeLists.txt).

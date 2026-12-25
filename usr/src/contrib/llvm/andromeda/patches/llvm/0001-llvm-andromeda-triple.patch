@@ -1,0 +1,66 @@
+Andromeda downstream patch llvm/0001: the Andromeda operating system in triples.
+
+Upstream:  llvm-project llvmorg-23.1.8
+           (8bd1f7f0e77138b8a5a310dd1d74e74510aa32a3)
+Files:     llvm/include/llvm/TargetParser/Triple.h
+           llvm/include/llvm/TargetParser/TripleName.def
+Purpose:   x86_64-unknown-andromeda and aarch64-unknown-andromeda name
+           Andromeda, a distinct operating system (Triple::Andromeda,
+           isOSAndromeda), not an alias of Solaris.  Object format ELF
+           and every code-generation property are the generic ELF
+           defaults of the architecture.
+Companion: clang/0001 and clang/0002.
+License:   Apache-2.0 WITH LLVM-exception, as the patched files.
+Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
+Upstream status: Andromeda-specific; not intended for upstream.
+
+--- a/llvm/include/llvm/TargetParser/Triple.h
++++ b/llvm/include/llvm/TargetParser/Triple.h
+@@ -3,6 +3,8 @@
+ // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
+ // See https://llvm.org/LICENSE.txt for license information.
+ // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
++//
++// Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
+ //
+ //===----------------------------------------------------------------------===//
+ 
+@@ -349,7 +351,8 @@
+     Firmware,
+     QURT,
+     H2,
+-    LastOSType = H2
++    Andromeda,
++    LastOSType = Andromeda
+   };
+   enum EnvironmentType {
+     UnknownEnvironment,
+@@ -855,6 +858,9 @@
+ 
+   bool isOSSerenity() const { return getOS() == Triple::Serenity; }
+ 
++  /// Tests whether the OS is Andromeda.
++  bool isOSAndromeda() const { return getOS() == Triple::Andromeda; }
++
+   /// Tests whether the OS is QURT.
+   bool isOSQurt() const { return getOS() == Triple::QURT; }
+ 
+--- a/llvm/include/llvm/TargetParser/TripleName.def
++++ b/llvm/include/llvm/TargetParser/TripleName.def
+@@ -4,6 +4,8 @@
+ // See https://llvm.org/LICENSE.txt for license information.
+ // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+ //
++// Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
++//
+ //===----------------------------------------------------------------------===//
+ 
+ // NOTE: NO INCLUDE GUARD DESIRED!
+@@ -74,6 +76,7 @@
+ TRIPLE_OS(ShaderModel, "shadermodel")
+ TRIPLE_OS(LiteOS, "liteos")
+ TRIPLE_OS(Serenity, "serenity")
++TRIPLE_OS(Andromeda, "andromeda")
+ TRIPLE_OS(Vulkan, "vulkan")
+ TRIPLE_OS(CheriotRTOS, "cheriotrtos")
+ TRIPLE_OS(OpenCL, "opencl")
