@@ -31,6 +31,7 @@
 # Copyright 2019 Peter Tribble
 # Copyright 2026 OmniOS Community Edition (OmniOSce) Association.
 # Copyright 2026 Oxide Computer Company
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 include ../Makefile.master
@@ -262,7 +263,6 @@ COMMON_SUBDIRS=		\
 	mail		\
 	mailwrapper	\
 	mailx		\
-	make		\
 	makekey		\
 	man		\
 	mandoc		\
@@ -635,7 +635,6 @@ MSGSUBDIRS=		\
 	ls		\
 	luxadm		\
 	mailx		\
-	make		\
 	man		\
 	mesg		\
 	mkdir		\

@@ -15,6 +15,7 @@
 # Copyright 2022 Garrett D'Amore
 # Copyright 2026 OmniOS Community Edition (OmniOSce) Association.
 # Copyright 2020 Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 include		$(SRC)/Makefile.master
@@ -221,7 +222,6 @@ MANFILES=	acctcom.1			\
 		mailcompat.1			\
 		mailstats.1			\
 		mailx.1				\
-		make.1				\
 		makekey.1			\
 		man.1				\
 		mandoc.1			\
@@ -351,7 +351,6 @@ MANFILES=	acctcom.1			\
 		svcs.1				\
 		symorder.1			\
 		sys-suspend.1			\
-		sysV-make.1			\
 		tabs.1				\
 		tail.1				\
 		talk.1				\

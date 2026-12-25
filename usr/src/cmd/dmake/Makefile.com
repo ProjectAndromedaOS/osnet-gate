@@ -10,26 +10,14 @@
 #
 
 # Copyright 2015, Richard Lowe.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
-LIBRARY = libbsd.a
-VERS = .1
-OBJECTS = bsd.o
+MAKE_INCLUDE= $(SRC)/cmd/dmake/include
+CFLAGS += $(CCVERBOSE)
+CPPFLAGS += -I$(MAKE_INCLUDE) $(MAKE_DEFS)
 
-include $(SRC)/lib/Makefile.lib
-include ../../Makefile.com
+# So that it's set even for the libraries we build
+TEXT_DOMAIN = SUNW_OST_OSCMD
 
-LIBS = $(LIBRARY)
-SRCDIR = $(SRC)/cmd/make/lib/bsd
-CPPFLAGS += -D_FILE_OFFSET_BITS=64
-
-all: $(LIBS)
-
-install: all
-
-lint:
-
-# We can't create CTF in the tools build because of a bootstrap bug with the new CTF
-$(DYNLIB) := CTFMERGE_POST= :
-CTFCONVERT_O= :
-
-include $(SRC)/lib/Makefile.targ
+$(POFILE): $(POFILES)
+	$(CAT) $(POFILES) > $@

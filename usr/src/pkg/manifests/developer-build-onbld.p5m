@@ -28,6 +28,7 @@
 # Copyright 2019 Joyent, Inc.
 # Copyright 2021 OmniOS Community Edition (OmniOSce) Association.
 # Copyright 2022 Jason King
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 set name=pkg.fmri value=pkg:/developer/build/onbld@$(PKGVERS)
@@ -56,7 +57,6 @@ file path=opt/onbld/bin/$(ARCH)/ctfmerge mode=0555
 file path=opt/onbld/bin/$(ARCH)/ctfstabs mode=0555
 file path=opt/onbld/bin/$(ARCH)/ctfstrip mode=0555
 file path=opt/onbld/bin/$(ARCH)/cw mode=0555
-link path=opt/onbld/bin/$(ARCH)/dmake target=make
 $(i386_ONLY)file path=opt/onbld/bin/$(ARCH)/elfextract mode=0555
 file path=opt/onbld/bin/$(ARCH)/find_elf mode=0555
 file path=opt/onbld/bin/$(ARCH)/findunref mode=0555
@@ -64,7 +64,6 @@ file path=opt/onbld/bin/$(ARCH)/install mode=0555
 hardlink path=opt/onbld/bin/$(ARCH)/install.bin target=./install
 file path=opt/onbld/bin/$(ARCH)/lintdump mode=0555
 file path=opt/onbld/bin/$(ARCH)/localedef mode=0555
-file path=opt/onbld/bin/$(ARCH)/make mode=0555
 $(i386_ONLY)file path=opt/onbld/bin/$(ARCH)/mbh_patch mode=0555
 file path=opt/onbld/bin/$(ARCH)/ndrgen mode=0555
 file path=opt/onbld/bin/$(ARCH)/ndrgen1 mode=0555
@@ -130,11 +129,9 @@ file path=opt/onbld/etc/its.reg
 dir  path=opt/onbld/lib
 dir  path=opt/onbld/lib/$(ARCH)
 dir  path=opt/onbld/lib/$(ARCH)/64
-file path=opt/onbld/lib/$(ARCH)/64/libmakestate.so.1
 link path=opt/onbld/lib/$(ARCH)/libctf.so target=libctf.so.1
 file path=opt/onbld/lib/$(ARCH)/libctf.so.1 mode=0555
 file path=opt/onbld/lib/$(ARCH)/libdwarf.so.1
-file path=opt/onbld/lib/$(ARCH)/libmakestate.so.1
 dir  path=opt/onbld/lib/perl
 file path=opt/onbld/lib/perl/onbld_elfmod.pm
 file path=opt/onbld/lib/perl/onbld_elfmod_vertype.pm
@@ -280,7 +277,6 @@ file path=opt/onbld/man/man1onbld/xref.1onbld
 dir  path=opt/onbld/share
 dir  path=opt/onbld/share/lib
 dir  path=opt/onbld/share/lib/ccs
-file path=opt/onbld/share/make.rules mode=0444
 legacy pkg=SUNWonbld desc="tools used to build the OS-Net consolidation" \
     name="OS-Net Build Tools" version=11.11,REV=2009.10.22
 license cr_Sun license=cr_Sun

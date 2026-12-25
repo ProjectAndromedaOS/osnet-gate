@@ -11,6 +11,7 @@
 
 #
 # Copyright 2026 Oxide Computer Company
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 ../../../has/man/man1has/csh.1has
@@ -131,8 +132,6 @@ loadkeys.1
 	dumpkeys.1
 mail.1
 	rmail.1
-make.1
-	dmake.1
 more.1
 	page.1
 pack.1

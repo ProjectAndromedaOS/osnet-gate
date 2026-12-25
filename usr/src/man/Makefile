@@ -13,13 +13,13 @@
 # Copyright 2011, Richard Lowe
 # Copyright (c) 2012, Igor Kozhukhov <ikozhukhov@gmail.com>
 # Copyright 2014 Nexenta Systems, Inc.  All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 SUBDIRS=	man1		\
 		man1b		\
 		man1c		\
 		man1has		\
-		man1s		\
 		man2		\
 		man3		\
 		man3avl		\

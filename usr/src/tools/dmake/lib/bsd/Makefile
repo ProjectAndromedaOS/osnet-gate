@@ -10,24 +10,18 @@
 #
 
 # Copyright 2015, Richard Lowe.
-# Copyright 2019 RackTop Systems.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
-LIBRARY = libmksh.a
+LIBRARY = libbsd.a
 VERS = .1
-OBJECTS = dosys.o globals.o i18n.o macro.o misc.o mksh.o read.o
+OBJECTS = bsd.o
 
 include $(SRC)/lib/Makefile.lib
 include ../../Makefile.com
 
 LIBS = $(LIBRARY)
-SRCDIR = $(SRC)/cmd/make/lib/mksh
-MAPFILES=
+SRCDIR = $(SRC)/cmd/dmake/lib/bsd
 CPPFLAGS += -D_FILE_OFFSET_BITS=64
-
-CCERRWARN += -_gcc=-Wno-unused-variable
-CCERRWARN += -_gcc=-Wno-unused-function
-CCERRWARN += -_gcc=-Wno-unused-value
-CCERRWARN += -_gcc=-Wno-uninitialized
 
 all: $(LIBS)
 

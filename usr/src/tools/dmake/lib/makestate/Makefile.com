@@ -10,6 +10,7 @@
 #
 
 # Copyright 2015, Richard Lowe.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
 include $(SRC)/tools/Makefile.tools
 
@@ -22,7 +23,7 @@ include $(SRC)/tools/Makefile.tools
 include ../../../Makefile.com
 
 LIBS = $(DYNLIB)
-SRCDIR = $(SRC)/cmd/make/lib/makestate
+SRCDIR = $(SRC)/cmd/dmake/lib/makestate
 MAPFILES = $(SRCDIR)/mapfile-vers
 LDLIBS += -lc
 NATIVE_LIBS += libc.so

@@ -11,6 +11,7 @@
 
 # Copyright 2015, Richard Lowe.
 # Copyright 2019 RackTop Systems.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
 LIBRARY =	libvroot.a
 VERS =		.1
@@ -41,7 +42,7 @@ include $(SRC)/lib/Makefile.lib
 include ../../Makefile.com
 
 LIBS = $(LIBRARY)
-SRCDIR = $(SRC)/cmd/make/lib/vroot
+SRCDIR = $(SRC)/cmd/dmake/lib/vroot
 MAPFILES=
 CPPFLAGS += -D_FILE_OFFSET_BITS=64
 

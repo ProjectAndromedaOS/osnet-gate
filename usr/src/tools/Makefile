@@ -27,6 +27,7 @@
 # Copyright 2019 Joyent, Inc.
 # Copyright 2019 OmniOS Community Edition (OmniOSce) Association.
 # Copyright 2021 Jason King
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 include ../Makefile.master
@@ -59,7 +60,6 @@ COMMON_SUBDIRS=		\
 	find_elf	\
 	findunref	\
 	lintdump	\
-	make		\
 	makesoftcore	\
 	manlink		\
 	ndrgen		\

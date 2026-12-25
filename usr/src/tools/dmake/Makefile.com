@@ -11,9 +11,10 @@
 
 # Copyright 2015, Richard Lowe.
 # Copyright 2020 Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
 include $(SRC)/Makefile.native
 
-MAKE_INCLUDE= $(SRC)/cmd/make/include
+MAKE_INCLUDE= $(SRC)/cmd/dmake/include
 CFLAGS += $(CCVERBOSE)
 CPPFLAGS = -I$(MAKE_INCLUDE) $(MAKE_DEFS)

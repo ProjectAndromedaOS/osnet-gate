@@ -11,12 +11,22 @@
 
 # Copyright 2015, Richard Lowe.
 
-MAKE_INCLUDE= $(SRC)/cmd/make/include
-CFLAGS += $(CCVERBOSE)
-CPPFLAGS += -I$(MAKE_INCLUDE) $(MAKE_DEFS)
+SUBDIRS= bin \
+	 lib
 
-# So that it's set even for the libraries we build
-TEXT_DOMAIN = SUNW_OST_OSCMD
+all	:=	TARGET = all
+install :=	TARGET = install
+clean	:=	TARGET = clean
+clobber	:=	TARGET = clobber
+_msg	:=	TARGET = _msg
 
-$(POFILE): $(POFILES)
-	$(CAT) $(POFILES) > $@
+.KEEP_STATE:
+
+bin: lib
+
+all clean clobber install _msg: $(SUBDIRS)
+
+$(SUBDIRS):	FRC
+	@cd $@; pwd; $(MAKE) $(TARGET)
+
+FRC:
