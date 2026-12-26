@@ -21,6 +21,7 @@
 #
 # Copyright 2008 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 HAL_PROGS =	hal-system-lcd-set-brightness-sunos \
@@ -40,8 +41,8 @@ $(HAL_PROGS) :=		LDLIBS += -lc $(ZIGNORE) -lglib-2.0
 
 NATIVE_LIBS += libglib-2.0.so
 CPPFLAGS += $(HAL_DBUS_CPPFLAGS) $(HAL_GLIB_CPPFLAGS) $(HAL_CONFIG_CPPFLAGS)
-CPPFLAGS += -I$(ROOT)/usr/include/hal
-CPPFLAGS += -I$(ROOT)/usr/include/libpolkit
+CPPFLAGS += -I$(ROOT)/usr/sdk/include/hal
+CPPFLAGS += -I$(ROOT)/usr/sdk/include/libpolkit
 CSTD = $(CSTD_GNU99)
 
 ROOTCMDDIR =		$(ROOTLIB_HAL)/sunos

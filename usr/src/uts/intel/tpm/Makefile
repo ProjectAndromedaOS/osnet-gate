@@ -23,6 +23,7 @@
 #
 # Copyright (c) 2018, Joyent, Inc.
 # Copyright 2021 Jason King
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
 UTSBASE	=	../..
 
@@ -48,7 +49,7 @@ ALL_TARGET	= $(BINARY)
 INSTALL_TARGET	= $(BINARY) $(ROOTMODULE)
 
 # This is for everything except /usr/include/tss/
-CPPFLAGS	+= -I$(ROOT)/usr/include
+CPPFLAGS	+= -I$(ROOT)/usr/sdk/include
 
 # This is for /usr/include/tss/, which is not built in the ON consolidation
 CPPFLAGS	+= -I$(ADJUNCT_PROTO)/usr/include

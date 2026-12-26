@@ -22,6 +22,7 @@
 #
 # Copyright 2007 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 # include global definitions
@@ -42,7 +43,7 @@ LINKS=			\
 	trap.h		\
 	traptrace.h
 
-ROOTINCISA= $(ROOT)/usr/include/ia32
+ROOTINCISA= $(ROOT)/usr/sdk/include/ia32
 ROOTDIR= $(ROOTINCISA)/sys
 ROOTDIRS= $(ROOTDIR)
 

@@ -26,6 +26,7 @@
 # Copyright 2010 Nexenta Systems, Inc.  All rights reserved.
 # Copyright (c) 2018, Joyent, Inc.
 # Copyright 2021 OmniOS Community Edition (OmniOSce) Association.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 PROG= alias
@@ -123,8 +124,8 @@ CPPFLAGS= \
 	$(DTEXTDOM) $(DTS_ERRNO) \
 	-I$(ASTSRC)/include \
 	-I$(AST)/libshell/$(MACH) \
-	-I$(ROOT)/usr/include/ast \
-	-I$(ROOT)/usr/include
+	-I$(ROOT)/usr/sdk/include/ast \
+	-I$(ROOT)/usr/sdk/include
 
 CFLAGS += $(ASTCFLAGS)
 CFLAGS64 += $(ASTCFLAGS64)

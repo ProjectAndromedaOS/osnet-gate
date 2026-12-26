@@ -24,6 +24,7 @@
 #
 # Copyright (c) 1995-1996 by Sun Microsystems, Inc.
 # All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 # uts/common/pcmcia/sys/Makefile
 #
@@ -39,7 +40,7 @@ HDRS=	cis.h			\
 	cs_types.h		\
 	cs_stubs.h
 
-ROOTDIR=	$(ROOT)/usr/include/sys
+ROOTDIR=	$(ROOT)/usr/sdk/include/sys
 ROOTHDRS=	$(HDRS:%=$(ROOTDIR)/%)
 
 # install rules

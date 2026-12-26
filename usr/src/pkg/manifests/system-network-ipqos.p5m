@@ -21,6 +21,7 @@
 
 #
 # Copyright (c) 2010, Oracle and/or its affiliates. All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 #
@@ -35,16 +36,6 @@ set name=pkg.description value="Solaris IP Quality of Service"
 set name=info.classification value=org.opensolaris.category.2008:System/Core
 set name=variant.arch value=$(ARCH)
 dir  path=usr group=sys
-dir  path=usr/include
-dir  path=usr/include/ipp
-dir  path=usr/include/ipp/dlcosmk
-file path=usr/include/ipp/dlcosmk/dlcosmk.h
-dir  path=usr/include/ipp/dscpmk
-file path=usr/include/ipp/dscpmk/dscpmk.h
-dir  path=usr/include/ipp/flowacct
-file path=usr/include/ipp/flowacct/flowacct.h
-dir  path=usr/include/ipp/meters
-file path=usr/include/ipp/meters/meter.h
 dir  path=usr/lib
 dir  path=usr/lib/ipqosconf
 file path=usr/lib/ipqosconf/dlcosmk.types mode=0444

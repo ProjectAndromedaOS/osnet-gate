@@ -22,6 +22,7 @@
 #
 # Copyright 2004 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 # ident	"%Z%%M%	%I%	%E% SMI"
 #
@@ -30,7 +31,7 @@ include $(SRC)/lib/Makefile.lib
 
 HDRS =		mfapi.h mfdef.h
 HDRDIR =	../include/libmilter
-ROOTHDRDIR =	$(ROOT)/usr/include/libmilter
+ROOTHDRDIR =	$(ROOT)/usr/sdk/include/libmilter
 
 SUBDIRS	=	$(MACH)
 

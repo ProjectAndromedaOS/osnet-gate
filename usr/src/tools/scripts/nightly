@@ -31,6 +31,7 @@
 # Copyright 2026 Oxide Computer Company
 # Copyright 2020 OmniOS Community Edition (OmniOSce) Association.
 # Copyright 2025 Bill Sommerfeld <sommerfeld@hamachi.org>
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 # Based on the nightly script from the integration folks,
 # Mostly modified and owned by mike_s.
@@ -151,7 +152,7 @@ function myldlibs {
 
 # Return header search directive as function of given root.
 function myheaders {
-	echo "-I$1/usr/include"
+	echo "-I$1/usr/sdk/include"
 }
 
 #

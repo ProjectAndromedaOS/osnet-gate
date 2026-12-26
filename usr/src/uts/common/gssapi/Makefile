@@ -25,6 +25,7 @@
 #
 # Copyright 2012 Milan Jurik. All rights reserved.
 # Copyright 2014 Nexenta Systems, Inc.  All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 # uts/common/gssd/Makefile
 #
@@ -38,7 +39,7 @@ HDRS=	$(INSTALLED_HDRS) $(PRIVATE_HDRS)
 
 DERIVED_FILES=	gssd_prot.h gssd_prot.c gssd_xdr.c
 
-GSSDDIRS= $(ROOT)/usr/include/gssapi
+GSSDDIRS= $(ROOT)/usr/sdk/include/gssapi
 
 GSSDHDRS= $(INSTALLED_HDRS:%=$(GSSDDIRS)/%)
 

@@ -24,6 +24,7 @@
 # Use is subject to license terms.
 #
 # Copyright 2011 Nexenta Systems, Inc.  All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 #	This script sets up the environment variables for a SunOS
 #	codemgr workspace and spawns a shell with the environment
@@ -341,21 +342,21 @@ fi
 PROTO1=`check_proto $PROTO1`
 if [[ -n "$PROTO1" ]]; then	# first proto area specifed
 	ROOT=$PROTO1
-	ENVCPPFLAGS1=-I$ROOT/usr/include
+	ENVCPPFLAGS1=-I$ROOT/usr/sdk/include
 	export ENVCPPFLAGS1
 	ENVLDLIBS1="-L$ROOT/lib -L$ROOT/usr/lib"
 	export ENVLDLIBS1
 
 	PROTO2=`check_proto $PROTO2`
 	if [[ -n "$PROTO2" ]]; then	# second proto area specifed
-		ENVCPPFLAGS2=-I$PROTO2/usr/include
+		ENVCPPFLAGS2=-I$PROTO2/usr/sdk/include
 		export ENVCPPFLAGS2
 		ENVLDLIBS2="-L$PROTO2/lib -L$PROTO2/usr/lib"
 		export ENVLDLIBS2
 
 		PROTO3=`check_proto $PROTO3`
 		if [[ -n "$PROTO3" ]]; then	# third proto area specifed
-			ENVCPPFLAGS3=-I$PROTO3/usr/include
+			ENVCPPFLAGS3=-I$PROTO3/usr/sdk/include
 			export ENVCPPFLAGS3
 			ENVLDLIBS3="-L$PROTO3/lib -L$PROTO3/usr/lib"
 			export ENVLDLIBS3
@@ -367,7 +368,7 @@ export ROOT
 
 if [[ -n "$TERMPROTO" ]]; then	# fallback area specifed
 	TERMPROTO=`check_proto $TERMPROTO`
-	ENVCPPFLAGS4="-Y I,$TERMPROTO/usr/include"
+	ENVCPPFLAGS4="-Y I,$TERMPROTO/usr/sdk/include"
 	export ENVCPPFLAGS4
 	ENVLDLIBS3="$ENVLDLIBS3 -Y P,$TERMPROTO/lib:$TERMPROTO/usr/lib"
 	export ENVLDLIBS3

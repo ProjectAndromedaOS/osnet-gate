@@ -2,6 +2,7 @@
 .\"  Copyright (c) 2009 by Sun Microsystems, Inc.
 .\" All rights reserved.
 .\" Copyright 2019 Joyent, Inc.
+.\" Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 .\" The contents of this file are subject to the
 .\" terms of the Common Development and Distribution License (the "License").
 .\"  You may not use this file except in compliance with the License. You can
@@ -305,7 +306,7 @@ See Matching Options for additional information about the matching options
 .RS 18n
 Specifies the Operating System ABI to apply when interpreting the object.
 \fIosabi\fR can be the name or value of any of the \fBELFOSABI_\fR constants
-found in \fB/usr/include/sys/elf.h\fR. For convenience, the \fBELFOSABI_\fR
+found in \fB/usr/sdk/include/sys/elf.h\fR. For convenience, the \fBELFOSABI_\fR
 prefix may be omitted from these names. Two \fIosabi\fR values are fully
 supported: \fBsolaris\fR is the native ABI of the Solaris operating system.
 \fBnone\fR is the generic ELF ABI. Support for other operating system ABIs may
@@ -413,7 +414,7 @@ example% \fBelfdump -T SHT_DYNSYM \fIfilename\fR\fR
 .sp
 
 The value of \fItype\fR can be a numeric value, or any of the \fBSHT_\fR
-symbolic names defined in \fB/usr/include/sys/elf.h\fR. The \fBSHT_\fR prefix
+symbolic names defined in \fB/usr/sdk/include/sys/elf.h\fR. The \fBSHT_\fR prefix
 is optional, and \fItype\fR is case insensitive. Therefore, the above example
 can also be written as:
 .sp
@@ -436,7 +437,7 @@ example% \fBelfdump -p -T PT_INTERP \fIfilename\fR\fR
 .sp
 
 The value of \fItype\fR can be a numeric value, or any of the \fBPT_\fR
-symbolic names defined in \fB/usr/include/sys/elf.h\fR. The \fBPT_\fR prefix is
+symbolic names defined in \fB/usr/sdk/include/sys/elf.h\fR. The \fBPT_\fR prefix is
 optional, and \fItype\fR is case insensitive. Therefore, the above example can
 also be written as:
 .sp

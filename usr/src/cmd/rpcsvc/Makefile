@@ -23,8 +23,9 @@
 # Use is subject to license terms.
 #
 # Copyright (c) 2018, Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
-PROTOCOL_DIR= $(ROOT)/usr/include/rpcsvc
+PROTOCOL_DIR= $(ROOT)/usr/sdk/include/rpcsvc
 
 BINPROG= rusers rup
 SBINPROG= rwall spray

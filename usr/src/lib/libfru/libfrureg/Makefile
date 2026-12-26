@@ -22,6 +22,7 @@
 #
 # Copyright (c) 2000-2001 by Sun Microsystems, Inc.
 # All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 include	$(SRC)/lib/Makefile.lib
@@ -39,7 +40,7 @@ sparc_HDRS=
 sparcv9_HDRS=
 i386_HDRS=
 HDRS=	$($(MACH)_HDRS)
-ROOTHDRDIR=     $(ROOT)/usr/include
+ROOTHDRDIR=     $(ROOT)/usr/sdk/include
 ROOTHDRS=       $(HDRS:%=$(ROOTHDRDIR)/%)
 CHECKHDRS=      $(HDRS:%.h=%.check)
 

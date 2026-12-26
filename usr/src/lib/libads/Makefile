@@ -23,6 +23,7 @@
 # Use is subject to license terms.
 #
 # Copyright 2014 Nexenta Systems, Inc.  All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 include $(SRC)/lib/Makefile.lib
@@ -30,7 +31,7 @@ include $(SRC)/lib/Makefile.lib
 HDRS=		dsgetdc.h
 HDRDIR=		common
 
-ROOTHDRDIR=	$(ROOT)/usr/include/ads
+ROOTHDRDIR=	$(ROOT)/usr/sdk/include/ads
 ROOTHDRS= $(HDRS:%=$(ROOTHDRDIR)/%)
 
 # ISA targets

@@ -12,6 +12,7 @@
 #
 # Copyright (c) 2012 by Delphix. All rights reserved.
 # Copyright 2014 Garrett D'Amore <garrett@damore.org>
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 include $(SRC)/Makefile.master
@@ -19,7 +20,7 @@ include $(SRC)/cmd/Makefile.cmd
 include $(SRC)/test/Makefile.com
 
 CSTD = $(CSTD_GNU99)
-CPPFLAGS += -I$(ROOT)/usr/include -I../common
+CPPFLAGS += -I$(ROOT)/usr/sdk/include -I../common
 
 ROOTOPTPKG = $(ROOT)/opt/header-tests
 TESTDIR = $(ROOTOPTPKG)/tests/$(TESTSUBDIR)

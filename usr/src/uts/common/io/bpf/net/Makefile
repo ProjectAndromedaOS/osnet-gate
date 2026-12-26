@@ -22,6 +22,7 @@
 #
 # Copyright 2009 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 # uts/common/io/bpf/net/Makefile
 #
@@ -30,9 +31,9 @@ include ../../../../../Makefile.master
 
 HDRS=	bpf.h bpfdesc.h dlt.h
 
-ROOTDIRS=	$(ROOT)/usr/include/net
+ROOTDIRS=	$(ROOT)/usr/sdk/include/net
 
-ROOTHDRS=	$(HDRS:%=$(ROOT)/usr/include/net/%)
+ROOTHDRS=	$(HDRS:%=$(ROOT)/usr/sdk/include/net/%)
 
 $(ROOTDIRS)/%:	%
 	$(INS.file)

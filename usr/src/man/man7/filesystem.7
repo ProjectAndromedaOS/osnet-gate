@@ -19,6 +19,7 @@
 .\" Copyright (c) 2008, Sun Microsystems, Inc. All Rights Reserved.
 .\" Copyright 2016 Nexenta Systems, Inc.
 .\" Copyright 2025 Peter Tribble
+.\" Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 .\"
 .TH FILESYSTEM 7 "March 23, 2025"
 .SH NAME
@@ -1728,16 +1729,6 @@ dictionary file used by the \fBUNIX\fR spell program.
 .sp
 .ne 2
 .na
-\fB\fB/usr/include\fR\fR
-.ad
-.sp .6
-.RS 4n
-Include headers (for C programs).
-.RE
-
-.sp
-.ne 2
-.na
 \fB\fB/usr/java\fI*\fR\fR\fR
 .ad
 .sp .6
@@ -2456,7 +2447,7 @@ except for subdirectories which do not provide utility under one or the other
 .RS 4n
 Symbolic link to \fB/../\fR\fB`\fR\fBuname\fR
 \fB-i\fR\fB\fR\fB`\fR\fB/include\fR. Platform-specific system (\fBsys\fR,
-\fBvm\fR) header files with semantics equivalent to \fB/usr/include\fR. An
+\fBvm\fR) header files with semantics equivalent to \fB/usr/sdk/include\fR. An
 approved installation location for bundled Solaris software and for add-on
 system software.
 .RE
@@ -2609,6 +2600,16 @@ only by system administrators, and associated with \fIsubsystem\fR. An approved
 installation location for bundled Solaris software. The analogous location for
 add-on system software or for applications is
 \fB/opt/\fIpackagename\fR/sbin\fR.
+.RE
+
+.sp
+.ne 2
+.na
+\fB\fB/usr/sdk/include\fR\fR
+.ad
+.sp .6
+.RS 4n
+Include headers (for C programs).
 .RE
 
 .sp

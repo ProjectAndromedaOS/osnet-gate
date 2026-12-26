@@ -21,6 +21,7 @@
 #
 # Copyright 2006 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 include ../Makefile.lib
@@ -35,7 +36,7 @@ CLEAN_SRC = $(DUPLICATE_SRC) gen_oids.c
 SUBDIRS	= $(MACH)
 $(BUILD64)SUBDIRS +=	$(MACH64)
 
-ROOTDIRS= $(ROOT)/usr/include
+ROOTDIRS= $(ROOT)/usr/sdk/include
 GSSMECH_DIR=	$(ROOT)/usr/lib/gss
 
 all :=		TARGET= all

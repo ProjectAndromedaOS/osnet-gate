@@ -21,6 +21,7 @@
 #
 # Copyright 2008 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 SUBDIR =	sunos
@@ -71,8 +72,8 @@ $(STORAGE_PROG)	:=	LDLIBS += -lc -ldbus-1 -lglib-2.0 -lhal -lhal-storage -lbsm
 $(STORAGE_METHOD_PROG) := LDLIBS += -lpolkit
 
 CPPFLAGS += $(HAL_DBUS_CPPFLAGS) $(HAL_GLIB_CPPFLAGS) $(HAL_CONFIG_CPPFLAGS)
-CPPFLAGS += -I$(ROOT)/usr/include/hal
-CPPFLAGS += -I$(ROOT)/usr/include/libpolkit
+CPPFLAGS += -I$(ROOT)/usr/sdk/include/hal
+CPPFLAGS += -I$(ROOT)/usr/sdk/include/libpolkit
 CSTD = $(CSTD_GNU99)
 
 ROOTUSRSBINPROG =	$(HAL_PROG:%=$(ROOTUSRSBIN)/%) \

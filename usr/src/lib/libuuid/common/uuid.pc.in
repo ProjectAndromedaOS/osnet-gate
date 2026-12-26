@@ -1,7 +1,11 @@
+#
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
+#
+
 prefix=/usr
 exec_prefix=${prefix}
 libdir=${prefix}/__LIBDIR__
-includedir=${prefix}/include
+includedir=${prefix}/sdk/include
 
 Name: uuid
 Description: Universally unique id library

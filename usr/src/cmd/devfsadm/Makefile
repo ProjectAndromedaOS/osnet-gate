@@ -21,6 +21,7 @@
 # Copyright 2009 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
 # Copyright 2016 Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 # cmd/devfsadm/Makefile
 #
@@ -49,7 +50,7 @@ $(ROOTETCDEV) :=	DIRMODE=	755
 $(ROOTETCDEVFILES) :=	FILEMODE = 0644
 
 USRINCLUDEFILES=devfsadm.h
-ROOTUSRINCLUDE= $(ROOT)/usr/include
+ROOTUSRINCLUDE= $(ROOT)/usr/sdk/include
 ROOTUSRINCLUDEFILES=$(USRINCLUDEFILES:%=$(ROOTUSRINCLUDE)/%)
 $(ROOTUSRINCLUDEFILES) :=	FILEMODE = 0644
 

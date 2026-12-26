@@ -27,6 +27,7 @@
 
 #
 # Copyright (c) 2012 by Delphix. All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 set name=pkg.fmri value=pkg:/developer/dtrace@$(PKGVERS)
@@ -136,16 +137,6 @@ file path=usr/demo/dtrace/writetimeq.d
 file path=usr/demo/dtrace/xioctl.d
 file path=usr/demo/dtrace/xterm.d
 file path=usr/demo/dtrace/xwork.d
-dir  path=usr/include
-file path=usr/include/dtrace.h
-dir  path=usr/include/sys
-file path=usr/include/sys/dtrace.h
-file path=usr/include/sys/dtrace_impl.h
-file path=usr/include/sys/fasttrap.h
-file path=usr/include/sys/fasttrap_impl.h
-file path=usr/include/sys/fasttrap_isa.h
-file path=usr/include/sys/lockstat.h
-file path=usr/include/sys/sdt.h
 dir  path=usr/lib
 dir  path=usr/lib/$(ARCH64)
 link path=usr/lib/$(ARCH64)/libdtrace.so target=libdtrace.so.1

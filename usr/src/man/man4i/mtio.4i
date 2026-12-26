@@ -1,5 +1,6 @@
 .\" Copyright (c) 2008, Sun Microsystems, Inc. All Rights Reserved
 .\" Copyright 2018, Joyent, Inc.
+.\" Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 .\" The contents of this file are subject to the terms of the
 .\" Common Development and Distribution License (the "License").
 .\" You may not use this file except in compliance with the License.
@@ -876,7 +877,7 @@ The
 .Dv MTIOCGETPOS
 ioctl returns the current tape position of the drive.
 It is returned in struct tapepos as defined in
-.Pa /usr/include/sys/scsi/targets/stdef.h .
+.Pa /usr/sdk/include/sys/scsi/targets/stdef.h .
 .Pp
 The
 .Dv MTIOCRESTPOS

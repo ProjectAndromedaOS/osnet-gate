@@ -21,6 +21,7 @@
 #
 # Copyright 2009 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 #
 
@@ -39,7 +40,7 @@ sparc_HDRS=
 sparcv9_HDRS=
 i386_HDRS=
 HDRS=	$($(MACH)_HDRS)
-ROOTHDRDIR=     $(ROOT)/usr/include
+ROOTHDRDIR=     $(ROOT)/usr/sdk/include
 ROOTHDRS=       $(HDRS:%=$(ROOTHDRDIR)/%)
 CHECKHDRS=      $(HDRS:%.h=%.check)
 

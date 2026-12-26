@@ -21,6 +21,7 @@
 #
 # Copyright (c) 2007, 2010, Oracle and/or its affiliates. All rights reserved.
 # Copyright 2015 Nexenta Systems, Inc.  All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 
@@ -64,7 +65,7 @@ INCS +=	-I../../../uts/common/smbsrv
 INCS +=	-I../../../common/smbsrv
 
 # Should not have to do this, but the Kerberos includes are a mess.
-INCS += -I $(ROOT)/usr/include/kerberosv5
+INCS += -I $(ROOT)/usr/sdk/include/kerberosv5
 
 CSTD=	$(CSTD_GNU99)
 

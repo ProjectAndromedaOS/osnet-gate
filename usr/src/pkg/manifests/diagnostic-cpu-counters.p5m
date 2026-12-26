@@ -24,6 +24,7 @@
 # Copyright 2012 Nexenta Systems, Inc. All rights reserved.
 # Copyright 2019 OmniOS Community Edition (OmniOSce) Association.
 # Copyright 2024 Oxide Computer Company
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 set name=pkg.fmri value=pkg:/diagnostic/cpu-counters@$(PKGVERS)
@@ -35,10 +36,6 @@ dir  path=usr group=sys
 dir  path=usr/bin
 link path=usr/bin/$(ARCH64)/cputrack target=../../bin/cputrack
 file path=usr/bin/cputrack mode=0555
-dir  path=usr/include
-file path=usr/include/libcpc.h
-file path=usr/include/libpctx.h
-dir  path=usr/include/sys
 dir  path=usr/kernel group=sys
 dir  path=usr/kernel/pcbe group=sys
 dir  path=usr/kernel/pcbe/$(ARCH64) group=sys

@@ -21,6 +21,7 @@
 #
 # Copyright 2009 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 .SUFFIXES: .eft .esc
@@ -60,7 +61,7 @@ clean clobber:
 	$(RM) $(EFT_PLAT_FILES) $(EFT_COMMON_FILES) \
 	$(USR_PLAT_EFT_FILES) $(ROOT_COMMON_EFT_FILES)
 
-ESCFLAGS= -D_ESC -I$(ROOT)/usr/include
+ESCFLAGS= -D_ESC -I$(ROOT)/usr/sdk/include
 pciexrc.eft := ESCFLAGS += -I$(SRC)/uts/sun4v/io/px
 
 %.eft: ../common/%.esc

@@ -21,6 +21,7 @@
 #
 # Copyright 2006 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 include ../../Makefile.lib
@@ -39,7 +40,7 @@ all clean clobber install: $(SUBDIRS)
 
 # definitions for install_h target
 HDRS=		menu.h
-ROOTHDRDIR=     $(ROOT)/usr/include
+ROOTHDRDIR=     $(ROOT)/usr/sdk/include
 ROOTHDRS=       $(HDRS:%=$(ROOTHDRDIR)/%)
 CHECKHDRS=      $(HDRS:%.h=inc/%.check)
 

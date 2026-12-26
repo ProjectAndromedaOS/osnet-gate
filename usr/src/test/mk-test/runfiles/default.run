@@ -36,5 +36,6 @@ tests = [
 	'llvm',
 	'operations',
 	'identity',
-	'interruption'
+	'interruption',
+	'headers'
 	]

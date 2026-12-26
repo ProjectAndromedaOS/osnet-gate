@@ -21,6 +21,7 @@
 #
 # Copyright 2007 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 #
@@ -37,7 +38,7 @@ ROOTLIBDIR =	$(ROOT)/usr/lib/smbsrv
 ROOTLIBDIR64 =	$(ROOT)/usr/lib/smbsrv/$(MACH64)
 
 SRCDIR=		../common
-NDLDIR=		$(ROOT)/usr/include/smbsrv/ndl
+NDLDIR=		$(ROOT)/usr/sdk/include/smbsrv/ndl
 LIBS=		$(DYNLIB)
 CSTD =       $(CSTD_GNU99)
 CPPFLAGS +=	-I$(SRCDIR) -I.

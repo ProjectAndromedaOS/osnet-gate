@@ -23,6 +23,7 @@
 # Use is subject to license terms.
 #
 # Copyright (c) 2018, Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 BINPROG=	mail
@@ -55,7 +56,7 @@ CPROGSRC=	$(CPROG:%=_%.c)
 
 # ROOT directories
 ROOTMAILD=	$(ROOTLIB)/mail
-ROOTINC=	$(ROOT)/usr/include
+ROOTINC=	$(ROOT)/usr/sdk/include
 
 # installed modules
 ROOTBINPROG=	$(BINPROG:%=$(ROOTBIN)/%)

@@ -1,6 +1,7 @@
 #
 # Copyright 2008 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 # Licensed under the Academic Free License version 2.1
 #
@@ -8,7 +9,7 @@
 prefix=/usr
 exec_prefix=${prefix}
 libdir=${prefix}/__LIBDIR__
-includedir=${prefix}/include
+includedir=${prefix}/sdk/include
 
 Name: hal
 Description: Free desktop hardware abstraction layer

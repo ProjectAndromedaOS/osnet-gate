@@ -165,11 +165,6 @@ file path=usr/bin/mailstats mode=0555
 file path=usr/bin/mconnect mode=0555
 file path=usr/bin/praliases mode=0555
 file path=usr/bin/vacation mode=0555
-dir  path=usr/include
-dir  path=usr/include/libmilter
-file path=usr/include/libmilter/README
-file path=usr/include/libmilter/mfapi.h
-file path=usr/include/libmilter/mfdef.h
 dir  path=usr/lib
 dir  path=usr/lib/help
 dir  path=usr/lib/help/auths

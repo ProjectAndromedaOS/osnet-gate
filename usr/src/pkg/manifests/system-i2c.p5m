@@ -11,6 +11,7 @@
 
 #
 # Copyright 2026 Oxide Computer Company
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 <include global_zone_only_component>
@@ -33,17 +34,6 @@ $(i386_ONLY)file path=kernel/drv/$(ARCH64)/pchsmbus
 file path=kernel/drv/$(ARCH64)/spd511x
 file path=kernel/drv/$(ARCH64)/tmp43x
 file path=kernel/drv/$(ARCH64)/ts511x
-dir  path=usr/include
-file path=usr/include/libi2c.h mode=0644
-dir  path=usr/include/sys
-dir  path=usr/include/sys/gpio
-file path=usr/include/sys/gpio/ltc4306.h mode=0644
-file path=usr/include/sys/gpio/pca953x.h mode=0644
-dir  path=usr/include/sys/i2c
-file path=usr/include/sys/i2c/controller.h mode=0644
-file path=usr/include/sys/i2c/i2c.h mode=0644
-file path=usr/include/sys/i2c/ioctl.h mode=0644
-file path=usr/include/sys/i2c/mux.h mode=0644
 dir  path=usr/lib
 dir  path=usr/lib/$(ARCH64)
 link path=usr/lib/$(ARCH64)/libi2c.so target=./libi2c.so.1

@@ -3,6 +3,7 @@
 .\" Copyright (c) 1983, 1997 Eric P. Allman. All rights reserved.
 .\" Copyright (c) 1988, 1991, 1993 The Regents of the University of California. All rights reserved.
 .\" Portions Copyright (c) 2009, Sun Microsystems, Inc. All Rights Reserved.
+.\" Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 .\" The contents of this file are subject to the terms of the Common Development and Distribution License (the "License"). You may not use this file except in compliance with the License. You can obtain a copy of the license at usr/src/OPENSOLARIS.LICENSE or http://www.opensolaris.org/os/licensing.
 .\"  See the License for the specific language governing permissions and limitations under the License. When distributing Covered Code, include this CDDL HEADER in each file and include the License file at usr/src/OPENSOLARIS.LICENSE. If applicable, add the following below this CDDL HEADER, with the
 .\" fields enclosed by brackets "[]" replaced with your own identifying information: Portions Copyright [yyyy] [name of copyright owner]
@@ -265,7 +266,7 @@ is not set.
 .SS "Mail Filter API"
 .LP
 \fBsendmail\fR supports a mail filter API called "milter". For more
-information, see \fB/usr/include/libmilter/README\fR and http://www.milter.org
+information, see \fB/usr/sdk/include/libmilter/README\fR and http://www.milter.org
 .SH OPTIONS
 .LP
 The following options are supported:
@@ -3182,7 +3183,7 @@ when encountering files greater than or equal to 2 Gbyte ( 2^31 bytes).
 .SH EXIT STATUS
 .LP
 \fBsendmail\fR returns an exit status describing what it did. The codes are
-defined in \fB/usr/include/sysexits.h\fR.
+defined in \fB/usr/sdk/include/sysexits.h\fR.
 .sp
 .ne 2
 .na
@@ -3423,7 +3424,7 @@ List of recipients for forwarding messages
 .sp
 .ne 2
 .na
-\fB\fB/usr/include/libmilter/README\fR\fR
+\fB\fB/usr/sdk/include/libmilter/README\fR\fR
 .ad
 .sp .6
 .RS 4n

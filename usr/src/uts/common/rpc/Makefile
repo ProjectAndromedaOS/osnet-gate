@@ -25,6 +25,7 @@
 # Use is subject to license terms.
 #
 # Copyright 2013 Nexenta Systems, Inc.  All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 #
@@ -60,8 +61,8 @@ RPCHDRS=	$(HDRS)	$(RPC_SRC) $(DERIVED_FILES)
 
 RPCSVCHDRS=	$(RPCSVC_SRC)
 
-RPCDIRS=	$(ROOT)/usr/include/rpc
-RPCSVCDIRS=	$(ROOT)/usr/include/rpcsvc
+RPCDIRS=	$(ROOT)/usr/sdk/include/rpc
+RPCSVCDIRS=	$(ROOT)/usr/sdk/include/rpcsvc
 
 ROOTHDRS= $(RPCHDRS:%=$(RPCDIRS)/%) $(RPCSVCHDRS:%=$(RPCSVCDIRS)/%)
 

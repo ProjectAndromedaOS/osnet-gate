@@ -21,6 +21,7 @@
 
 #
 # Copyright (c) 2010, Oracle and/or its affiliates. All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 set name=pkg.fmri value=pkg:/library/print/open-printing@$(PKGVERS)
@@ -30,8 +31,6 @@ set name=pkg.description \
 set name=info.classification value=org.opensolaris.category.2008:System/Printing
 set name=variant.arch value=$(ARCH)
 dir  path=usr group=sys
-dir  path=usr/include
-file path=usr/include/papi.h
 dir  path=usr/lib
 link path=usr/lib/libpapi-common.so target=./libpapi-common.so.0
 file path=usr/lib/libpapi-common.so.0

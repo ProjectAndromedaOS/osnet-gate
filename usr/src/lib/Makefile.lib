@@ -24,6 +24,7 @@
 # Copyright 2016 RackTop Systems.
 # Copyright (c) 1989, 2010, Oracle and/or its affiliates. All rights reserved.
 # Copyright 2019, Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 #
 # Definitions common to libraries.
@@ -88,7 +89,7 @@ LIBLINKSCCC=	$(LIBRARYCCC:.a=.so)
 LIBNAME=	$(LIBRARY:lib%.a=%)
 LIBLINKPATH=
 LIBNULL=	null.a
-ROOTHDRDIR=	$(ROOT)/usr/include
+ROOTHDRDIR=	$(ROOT)/usr/sdk/include
 ROOTLIBDIR=	$(ROOT)/usr/lib
 ROOTLIBDIR64=	$(ROOT)/usr/lib/$(MACH64)
 ROOTFS_LIBDIR=	$(ROOT)/lib

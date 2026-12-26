@@ -23,6 +23,7 @@
 # Copyright (c) 1989 by Sun Microsystems, Inc.
 #
 # Copyright (c) 2018, Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
 FSTYPE=		nfs
 TYPEPROG=	rquotad
@@ -32,7 +33,7 @@ include ../../Makefile.fstype
 
 OBJS=	rpc.rquotad.o rquota_xdr.o
 SRCS=	$(OBJS:%.o=%.c)
-XFILE=	$(ROOT)/usr/include/rpcsvc/rquota.x
+XFILE=	$(ROOT)/usr/sdk/include/rpcsvc/rquota.x
 
 CPPFLAGS += -D_LARGEFILE64_SOURCE
 CERRWARN += -_gcc=-Wno-implicit-function-declaration

@@ -22,6 +22,7 @@
 #
 # Copyright 2009 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 # uts/common/inet/sockmods/netpacket/Makefile
 #
@@ -30,9 +31,9 @@ include ../../../../../Makefile.master
 
 HDRS=	packet.h
 
-ROOTDIRS=	$(ROOT)/usr/include/netpacket
+ROOTDIRS=	$(ROOT)/usr/sdk/include/netpacket
 
-ROOTHDRS=	$(HDRS:%=$(ROOT)/usr/include/netpacket/%)
+ROOTHDRS=	$(HDRS:%=$(ROOT)/usr/sdk/include/netpacket/%)
 
 $(ROOTDIRS)/%:	%
 	$(INS.file)

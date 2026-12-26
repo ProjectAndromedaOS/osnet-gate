@@ -28,7 +28,7 @@ This directory contains source code to the rdb debugger.  This debugger
 is distributed as an example client of the librtld_db.so.1 interface.
 As well as offering examples of the proper calling sequence for the
 librtld_db.so.1 interface rdb also offers a sample implementation of the
-proc_services (/usr/include/proc_service.h) that rdb is dependent upon.
+proc_services (/usr/sdk/include/proc_service.h) that rdb is dependent upon.
 
 The following is an overview of the directory structure and highlight
 of some of the important files contained within:

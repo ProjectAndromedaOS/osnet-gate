@@ -234,20 +234,6 @@ DIRS= \
 	/usr/has/bin \
 	/usr/has/lib \
         /usr/has/man \
-	/usr/include \
-	/usr/include/ads \
-	/usr/include/ast \
-	/usr/include/fm \
-	/usr/include/gssapi \
-	/usr/include/hal \
-	/usr/include/kerberosv5 \
-	/usr/include/libmilter \
-	/usr/include/libpolkit \
-	/usr/include/sasl \
-	/usr/include/scsi \
-	/usr/include/security \
-	/usr/include/sys/crypto \
-	/usr/include/tsol \
 	/usr/kernel  \
 	/usr/kvm \
 	/usr/lib \
@@ -320,6 +306,21 @@ DIRS= \
 	/usr/sadm/install/scripts \
 	/usr/sbin \
 	/usr/sbin/$(MACH32) \
+	/usr/sdk \
+	/usr/sdk/include \
+	/usr/sdk/include/ads \
+	/usr/sdk/include/ast \
+	/usr/sdk/include/fm \
+	/usr/sdk/include/gssapi \
+	/usr/sdk/include/hal \
+	/usr/sdk/include/kerberosv5 \
+	/usr/sdk/include/libmilter \
+	/usr/sdk/include/libpolkit \
+	/usr/sdk/include/sasl \
+	/usr/sdk/include/scsi \
+	/usr/sdk/include/security \
+	/usr/sdk/include/sys/crypto \
+	/usr/sdk/include/tsol \
 	/usr/share  \
 	/usr/share/applications \
 	/usr/share/audio \

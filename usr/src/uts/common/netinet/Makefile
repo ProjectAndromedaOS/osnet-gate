@@ -21,6 +21,7 @@
 #
 # Copyright 2007 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 # uts/common/netinet/Makefile
 #
@@ -32,9 +33,9 @@ HDRS=	arp.h dhcp.h dhcp6.h icmp6.h icmp_var.h if_ether.h igmp.h igmp_var.h \
 	ip_mroute.h ip_var.h pim.h sctp.h tcp.h tcp_debug.h tcp_fsm.h \
 	tcp_seq.h tcp_timer.h tcp_var.h tcpip.h udp.h udp_var.h vrrp.h
 
-ROOTDIRS= $(ROOT)/usr/include/netinet
+ROOTDIRS= $(ROOT)/usr/sdk/include/netinet
 
-ROOTHDRS= $(HDRS:%=$(ROOT)/usr/include/netinet/%)
+ROOTHDRS= $(HDRS:%=$(ROOT)/usr/sdk/include/netinet/%)
 
 CHECKHDRS= $(HDRS:%.h=%.check)
 

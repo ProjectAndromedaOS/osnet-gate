@@ -19,16 +19,16 @@
 # CDDL HEADER END
 #
 
+#
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
+#
+
 <include global_zone_only_component>
 set name=pkg.fmri value=pkg:/driver/ipmi@$(PKGVERS)
 set name=pkg.summary \
     value="Intelligent Platform Management Interface baseboard driver"
 set name=info.classification value=org.opensolaris.category.2008:Drivers/Ports
 set name=variant.arch value=i386
-dir  path=usr/include
-dir  path=usr/include/sys
-dir  path=usr/include/sys
-file path=usr/include/sys/ipmi.h
 dir  path=usr/kernel group=sys
 dir  path=usr/kernel/drv group=sys
 dir  path=usr/kernel/drv/$(ARCH64) group=sys

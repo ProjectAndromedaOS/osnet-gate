@@ -21,6 +21,7 @@
 #
 # Copyright 2009 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 include ../Makefile.lib
@@ -33,7 +34,7 @@ POFILE=		libpam.po
 MSGFILES=	pam_framework.c
 
 HDRS=		pam_appl.h pam_modules.h pam_impl.h
-ROOTHDRDIR=	$(ROOT)/usr/include/security
+ROOTHDRDIR=	$(ROOT)/usr/sdk/include/security
 HDRDIR=		.
 
 # install pam.conf

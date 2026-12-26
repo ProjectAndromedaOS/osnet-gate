@@ -1,6 +1,7 @@
 .\"
 .\" Copyright (c) 2007, Sun Microsystems, Inc.  All Rights Reserved.
 .\" Copyright 2021 Oxide Computer Company
+.\" Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 .\"
 .\" The contents of this file are subject to the terms of the
 .\" Common Development and Distribution License (the "License").
@@ -450,9 +451,9 @@ for an explanation of KCIDs.
 .Bl -tag -width Pa
 .It Pa /dev/kstat
 kernel statistics driver character device
-.It Pa /usr/include/kstat.h
+.It Pa /usr/sdk/include/kstat.h
 kstat library header file
-.It Pa /usr/include/sys/kstat.h
+.It Pa /usr/sdk/include/sys/kstat.h
 system kstat header
 .El
 .Sh SEE ALSO

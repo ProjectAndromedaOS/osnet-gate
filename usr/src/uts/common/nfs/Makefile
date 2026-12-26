@@ -21,6 +21,7 @@
 #
 # Copyright 2008 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 # uts/common/nfs/Makefile
 #
@@ -35,7 +36,7 @@ HDRS=	export.h	lm.h						\
 	nfs4_kprot.h	nfs4_db_impl.h	nfs4_idmap_impl.h \
 	nfsid_map.h	auth.h		nfs_cmd.h	nfs4x.h
 
-ROOTDIRS= $(ROOT)/usr/include/nfs
+ROOTDIRS= $(ROOT)/usr/sdk/include/nfs
 
 ROOTHDRS= $(HDRS:%=$(ROOTDIRS)/%)
 

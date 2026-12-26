@@ -21,6 +21,7 @@
 
 #
 # Copyright (c) 2010, Oracle and/or its affiliates. All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 set name=pkg.fmri value=pkg:/system/library/storage/ima/header-ima@$(PKGVERS)
@@ -33,9 +34,6 @@ set name=variant.arch value=$(ARCH)
 dir  path=etc group=sys
 file path=etc/ima.conf original_name=SUNWimac:etc/ima.conf preserve=true
 dir  path=usr group=sys
-dir  path=usr/include
-file path=usr/include/ima.h
-file path=usr/include/libsun_ima.h
 dir  path=usr/lib
 dir  path=usr/lib/$(ARCH64)
 link path=usr/lib/$(ARCH64)/libima.so target=libima.so.1

@@ -22,6 +22,7 @@
 #
 # Copyright 2009 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 # cmd/print/Makefile.sp
 # Common makefile definitions (should be) used by all print(lp) makefiles
@@ -63,7 +64,7 @@ SMODES	=	04555
 DMODES	=	0755
 
 
-INC	=	$(ROOT)/usr/include
+INC	=	$(ROOT)/usr/sdk/include
 INCSYS  =       $(INC)/sys
 
 LPINC	=	$(SRC)/include

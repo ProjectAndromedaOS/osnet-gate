@@ -21,6 +21,7 @@
 #
 # Copyright 2008 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 #
 
@@ -51,7 +52,7 @@ clobber : $(SUBDIRS)
 
 # definitions for install_h target
 HDRS=           inc/smedia.h
-ROOTHDRDIR=     $(ROOT)/usr/include/sys
+ROOTHDRDIR=     $(ROOT)/usr/sdk/include/sys
 ROOTHDRS=       $(HDRS:inc/%=$(ROOTHDRDIR)/%)
 CHECKHDRS=      $(HDRS:%.h=%.check)
 

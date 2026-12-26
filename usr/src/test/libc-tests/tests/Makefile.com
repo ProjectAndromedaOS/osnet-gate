@@ -13,6 +13,7 @@
 # Copyright (c) 2012 by Delphix. All rights reserved.
 # Copyright 2014 Garrett D'Amore <garrett@damore.org>
 # Copyright 2026 Bill Sommerfeld <sommerfeld@hamachi.org>
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 include $(SRC)/Makefile.master
@@ -30,7 +31,7 @@ $(OBJS_OVERRIDE)SRCS = $(PROG).c ../common/test_common.c
 
 CSTD = $(CSTD_GNU99)
 LINTFLAGS += -I../common -DARCH=\"ARCH\" -DLINT
-CPPFLAGS += -I$(ROOT)/usr/include -I../common
+CPPFLAGS += -I$(ROOT)/usr/sdk/include -I../common
 
 ROOTOPTPKG = $(ROOT)/opt/libc-tests
 TESTDIR = $(ROOTOPTPKG)/tests/$(TESTSUBDIR)

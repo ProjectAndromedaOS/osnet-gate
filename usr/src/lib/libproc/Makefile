@@ -23,6 +23,7 @@
 # Use is subject to license terms.
 #
 # Copyright 2020 OmniOS Community Edition (OmniOSce) Association.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 include ../Makefile.lib
@@ -46,7 +47,7 @@ POFILES=	generic.po
 
 # definitions for install_h target
 HDRS=		libproc.h
-ROOTHDRDIR=	$(ROOT)/usr/include
+ROOTHDRDIR=	$(ROOT)/usr/sdk/include
 ROOTHDRS=	$(HDRS:%=$(ROOTHDRDIR)/%)
 CHECKHDRS=	$(HDRS:%.h=common/%.check)
 

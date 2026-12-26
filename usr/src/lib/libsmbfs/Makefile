@@ -23,6 +23,7 @@
 # Use is subject to license terms.
 #
 # Copyright 2013 Nexenta Systems, Inc.  All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 #
@@ -34,7 +35,7 @@ include $(SRC)/lib/Makefile.lib
 HDRS=		ntlmssp.h smbfs_acl.h smbfs_api.h smb_keychain.h spnego.h
 HDRDIR=		netsmb
 
-ROOTHDRDIR=	$(ROOT)/usr/include/netsmb
+ROOTHDRDIR=	$(ROOT)/usr/sdk/include/netsmb
 ROOTHDRS= $(HDRS:%=$(ROOTHDRDIR)/%)
 
 # ISA targets

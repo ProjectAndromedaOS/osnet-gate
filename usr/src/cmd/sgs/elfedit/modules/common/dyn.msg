@@ -22,6 +22,7 @@
 #
 # Copyright 2008 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 # ident	"%Z%%M%	%I%	%E% SMI"
 
@@ -144,7 +145,7 @@
 @ MSG_A2_TAG_VALUE	"\
    Value to be set for d_tag field of specified dynamic\n\
    element. Tag values can be specified using the well known\n\
-   DT_ symbolic constants from /usr/include/sys/link.h, or\n\
+   DT_ symbolic constants from /usr/sdk/include/sys/link.h, or\n\
    as integers.\n"
 
 @ MSG_ARGDESC_ELT	"\
@@ -152,7 +153,7 @@
    value. In this case, the index of the first dynamic element\n\
    with the specified tag value will be used. Tag values can\n\
    be specified using the well known DT_ symbolic constants from\n\
-   /usr/include/sys/link.h, or as integers. If the -dynndx\n\
+   /usr/sdk/include/sys/link.h, or as integers. If the -dynndx\n\
    option is specified, then elt is instead interpreted as a\n\
    direct numeric index into the dynamic section.\n"
 
@@ -187,25 +188,25 @@
    Position dependent state flags which are applied to the\n\
    element immediately following. This can be an integer\n\
    value, or any of the DF_P1_ symbolic constants defined\n\
-   in /usr/include/sys/link.h\n"
+   in /usr/sdk/include/sys/link.h\n"
 
 @ MSG_A1_FLAGS_VALUE	"\
    Flag values. This can be an integer value, or any of the\n\
-   DF_ symbolic constants defined in /usr/include/sys/link.h\n"
+   DF_ symbolic constants defined in /usr/sdk/include/sys/link.h\n"
 
 @ MSG_A1_FLAGS1_VALUE	"\
    Flag values. This can be an integer value, or any of the\n\
-   DF_1_ symbolic constants defined in /usr/include/sys/link.h\n"
+   DF_1_ symbolic constants defined in /usr/sdk/include/sys/link.h\n"
 
 @ MSG_A1_FEATURE1_VALUE	"\
    Feature values. This can be an integer value, or any of\n\
    the DTF_1_ symbolic constants defined in\n\
-   /usr/include/sys/link.h\n"
+   /usr/sdk/include/sys/link.h\n"
 
 @ MSG_A1_SUNW_LDMACH_VALUE	"\
    Machine type of link-editor that built the object being edited.\n\
    This can be an integer value, or any of the EM_ symbolic\n\
-   constants defined in /usr/include/elf.h\n"
+   constants defined in /usr/sdk/include/elf.h\n"
 
 
 # Help strings

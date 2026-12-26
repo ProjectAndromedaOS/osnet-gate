@@ -24,6 +24,7 @@
 #
 # Copyright (c) 2018, Joyent, Inc.
 # Copyright 2022-2023 RackTop Systems, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
 PROG =		idmapd
 MANIFEST =	idmap.xml
@@ -92,7 +93,7 @@ INCS += -I. -I../../../lib/libidmap/common \
 	 -I../../../lib/smbsrv/libsmb/common
 
 # Should not have to do this, but the Kerberos includes are a mess.
-INCS += -I $(ROOT)/usr/include/kerberosv5
+INCS += -I $(ROOT)/usr/sdk/include/kerberosv5
 
 $(OBJS) := CPPFLAGS += $(INCS) -D_REENTRANT
 $(POFILE) := CPPFLAGS += $(INCS)

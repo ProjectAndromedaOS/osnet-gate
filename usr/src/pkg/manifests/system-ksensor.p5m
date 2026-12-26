@@ -11,6 +11,7 @@
 
 #
 # Copyright 2020 Oxide Computer Company
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 <include global_zone_only_component>
@@ -23,9 +24,6 @@ dir  path=kernel/drv group=sys
 dir  path=kernel/drv/$(ARCH64) group=sys
 file path=kernel/drv/$(ARCH64)/ksensor group=sys
 file path=kernel/drv/ksensor.conf group=sys
-dir  path=usr/include
-dir  path=usr/include/sys
-file path=usr/include/sys/sensors.h mode=0644
 dir  path=usr/lib/devfsadm group=sys
 dir  path=usr/lib/devfsadm/linkmod group=sys
 file path=usr/lib/devfsadm/linkmod/SUNW_sensor_link.so group=sys

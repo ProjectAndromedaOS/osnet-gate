@@ -7,6 +7,7 @@
 #
 # Copyright 2001, 2002, 2003 by the Massachusetts Institute of Technology.
 # All Rights Reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 # Export of this software from the United States of America may
 #   require a specific license from the United States Government.
@@ -34,7 +35,7 @@ version_string="Solaris Kerberos (based on MIT Kerberos 5 release 1.6.3)"
 
 prefix=/usr
 exec_prefix=${prefix}
-includedir=${prefix}/include/kerberosv5
+includedir=${prefix}/sdk/include/kerberosv5
 libdir=${exec_prefix}/lib
 
 # Defaults for program

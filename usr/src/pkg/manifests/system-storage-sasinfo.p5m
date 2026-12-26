@@ -23,6 +23,7 @@
 # Copyright (c) 2010, Oracle and/or its affiliates. All rights reserved.
 # Copyright 2012 Nexenta Systems, Inc. All rights reserved.
 # Copyright 2019 OmniOS Community Edition (OmniOSce) Association.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 #
@@ -42,8 +43,6 @@ dir  path=etc group=sys
 file path=etc/smhba.conf group=sys original_name=SUNWsmhba:etc/smhba.conf \
     preserve=true
 dir  path=usr group=sys
-dir  path=usr/include
-file path=usr/include/smhbaapi.h
 dir  path=usr/lib
 dir  path=usr/lib/$(ARCH64)
 link path=usr/lib/$(ARCH64)/libSMHBAAPI.so target=libSMHBAAPI.so.1

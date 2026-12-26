@@ -21,6 +21,7 @@
 #
 # Copyright 2008 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 #
 
@@ -45,7 +46,7 @@ LDLIBS +=	$(ZIGNORE) -lnetsnmp
 NATIVE_LIBS +=	libdbus-1.so libglib-2.0.so libdbus-glib-1.so libnetsnmp.so
 
 CPPFLAGS +=	$(HAL_DBUS_CPPFLAGS) $(HAL_GLIB_CPPFLAGS) $(HAL_CONFIG_CPPFLAGS)
-CPPFLAGS +=	-I$(ROOT)/usr/include/hal -I../../hald -I../../utils
+CPPFLAGS +=	-I$(ROOT)/usr/sdk/include/hal -I../../hald -I../../utils
 CSTD =	$(CSTD_GNU99)
 
 .KEEP_STATE:

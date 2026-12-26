@@ -22,6 +22,7 @@
 #
 # Copyright 2007 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 if [ $# != 1 ]; then
@@ -75,16 +76,16 @@ concurrency=`psrinfo | wc -l`
 let concurrency=concurrency*4
 let i=0
 
-files=/usr/include/sys/*.h
+files=/usr/sdk/include/sys/*.h
 
 #
-# There are a few files in /usr/include/sys that are known to be bad -- usually
-# because they include static globals (!) or function bodies (!!) in the header
-# file.  Hopefully these remain sufficiently few that the O(#files * #badfiles)
-# algorithm, below, doesn't become a problem.  (And yes, writing scripts in
-# something other than ksh would probably be a good idea.)  If this script
-# becomes a problem, kindly fix it by reducing the number of bad files!  (That
-# is, fix it by fixing the broken file, not the broken script.)
+# There are a few files in /usr/sdk/include/sys that are known to be bad --
+# usually because they include static globals (!) or function bodies (!!) in
+# the header file.  Hopefully these remain sufficiently few that the
+# O(#files * #badfiles) algorithm, below, doesn't become a problem.  (And yes,
+# writing scripts in something other than ksh would probably be a good idea.)
+# If this script becomes a problem, kindly fix it by reducing the number of bad
+# files!  (That is, fix it by fixing the broken file, not the broken script.)
 #
 badfiles="\
 	bootconf.h \

@@ -21,6 +21,7 @@
 #
 # Copyright 2006 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 include ../Makefile.lib
@@ -42,7 +43,7 @@ install	:=	TARGET = install
 .KEEP_STATE:
 
 # Override so that label.h gets installed where expected.
-ROOTHDRDIR=	$(ROOT)/usr/include/tsol
+ROOTHDRDIR=	$(ROOT)/usr/sdk/include/tsol
 
 all clean clobber install: $(SUBDIRS)
 

@@ -23,6 +23,7 @@
 # Use is subject to license terms.
 #
 # Copyright (c) 2018, Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
 #
 # Path to the base of the uts directory tree (usually /usr/src/uts).
@@ -52,7 +53,7 @@ INSTALL_TARGET	= $(BINARY) $(ROOTMODULE) $(ROOT_CONFFILE)
 #
 #	header file directories
 #
-INC_PATH	+= -I$(ROOT)/usr/include
+INC_PATH	+= -I$(ROOT)/usr/sdk/include
 INC_PATH	+= -I$(UTSBASE)/common/sys/fibre-channel
 INC_PATH	+= -I$(UTSBASE)/common/sys/fibre-channel/ulp
 INC_PATH	+= -I$(UTSBASE)/common/sys/fibre-channel/fca/qlc

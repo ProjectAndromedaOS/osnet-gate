@@ -21,6 +21,7 @@
 #
 # Copyright (c) 1989,1999 by Sun Microsystems, Inc.
 # All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 # uts/common/des/Makefile
 #
@@ -29,7 +30,7 @@ include ../../../Makefile.master
 
 HDRS=	des.h		desdata.h	softdes.h
 
-ROOTDIRS= $(ROOT)/usr/include/des
+ROOTDIRS= $(ROOT)/usr/sdk/include/des
 
 ROOTHDRS= $(HDRS:%=$(ROOTDIRS)/%)
 

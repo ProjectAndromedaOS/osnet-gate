@@ -23,6 +23,7 @@
 #
 # Copyright (c) 1998-2001 by Sun Microsystems, Inc.
 # All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 #ident	"%Z%%M%	%I%	%E% SMI"
 
@@ -106,9 +107,9 @@ MAKEFLAGS=e; export MAKEFLAGS
 
 #
 # We need to export $BLDID into the compilation environment, and make sure
-# to remap the default include path from /usr/include to $INCROOT/usr/include.
+# to remap the default include path to $INCROOT/usr/sdk/include.
 #
-ENVCPPFLAGS1="-YI,$INCROOT/usr/include"; export ENVCPPFLAGS1
+ENVCPPFLAGS1="-YI,$INCROOT/usr/sdk/include"; export ENVCPPFLAGS1
 ENVCPPFLAGS2="-D_MDB_BLDID=$BLDID"; export ENVCPPFLAGS2
 ENVCPPFLAGS3=; export ENVCPPFLAGS3
 ENVCPPFLAGS4=; export ENVCPPFLAGS4

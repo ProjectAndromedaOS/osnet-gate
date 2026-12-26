@@ -21,6 +21,7 @@
 #
 # Copyright 2009 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 #
 
@@ -42,7 +43,7 @@ _msg :=		TARGET= _msg
 all package clean clobber install: $(SUBDIRS)
 
 HDRS= auditd.h
-ROOTDIRS= $(ROOT)/usr/include/security
+ROOTDIRS= $(ROOT)/usr/sdk/include/security
 
 ROOTHDRS= $(HDRS:%=$(ROOTDIRS)/%)
 $(ROOTHDRS) := FILEMODE = 644

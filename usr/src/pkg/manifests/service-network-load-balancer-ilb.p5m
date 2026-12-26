@@ -22,6 +22,7 @@
 #
 # Copyright (c) 2010, Oracle and/or its affiliates. All rights reserved.
 # Copyright 2019 OmniOS Community Edition (OmniOSce) Association.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 set name=pkg.fmri value=pkg:/service/network/load-balancer/ilb@$(PKGVERS)
@@ -38,8 +39,6 @@ dir  path=lib/svc/manifest/network group=sys
 dir  path=lib/svc/manifest/network/loadbalancer group=sys
 file path=lib/svc/manifest/network/loadbalancer/ilbd.xml group=sys mode=0444
 dir  path=usr group=sys
-dir  path=usr/include
-file path=usr/include/libilb.h
 dir  path=usr/lib
 dir  path=usr/lib/$(ARCH64)
 link path=usr/lib/$(ARCH64)/libilb.so target=./libilb.so.1

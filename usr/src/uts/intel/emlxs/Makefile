@@ -23,6 +23,7 @@
 # Use is subject to license terms.
 # Copyright (c) 2011 Bayard G. Bell. All rights reserved.
 # Copyright 2019 Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 # This makefile drives the production of the emlxs driver kernel module.
 #
@@ -62,7 +63,7 @@ CFLAGS	                += $(EMLXS_CFLAGS) -DEMLXS_ARCH=\"$(CLASS)\"
 #
 #	Overrides and depends_on
 #
-INC_PATH	+= -I$(ROOT)/usr/include
+INC_PATH	+= -I$(ROOT)/usr/sdk/include
 INC_PATH	+= -I$(UTSBASE)/common/sys
 INC_PATH	+= -I$(COMMON_BASE)/bignum
 INC_PATH	+= -I$(UTSBASE)/common/sys/fibre-channel

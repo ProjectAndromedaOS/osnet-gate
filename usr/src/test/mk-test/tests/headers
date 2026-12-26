@@ -1,0 +1,191 @@
+#!/bin/sh
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+#
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
+#
+
+#
+# Header destinations.  The development headers are installed in
+# usr/sdk/include, in the proto area and on the system, and delivered only
+# by the packages of the sdk/ namespace.  The build of the target searches
+# the proto area, the native tools and the compiler search the installed
+# SDK.
+#
+
+. "$(dirname "$0")/mk-test.shlib"
+mt_init
+W=$MT_WORK
+M=$MT_SRC/pkg/manifests
+
+# One line per path action of every manifest:
+# MANIFEST FMRI TYPE PATH ATTRIBUTES (macro prefixes removed).
+for f in "$M"/*.p5m; do
+	awk -v m="${f##*/}" '
+	{ l = l $0 }
+	/\\$/ { sub(/\\$/, "", l); next }
+	{
+		gsub(/[ \t]+/, " ", l)
+		sub(/^(\$\([A-Za-z0-9_]+\))+/, "", l)
+		if (l ~ /^set name=pkg\.fmri value=/) {
+			fmri = l
+			sub(/^set name=pkg\.fmri value=pkg:\//, "", fmri)
+			sub(/@.*/, "", fmri)
+		}
+		if (l ~ /^(dir|file|link|hardlink) /) {
+			t = l; sub(/ .*/, "", t)
+			p = l; sub(/^.* path=/, "", p); sub(/ .*/, "", p)
+			a = l; sub(/^[a-z]+ /, "", a)
+			act[++n] = t " " p " " a
+		}
+		l = ""
+	}
+	END { for (i = 1; i <= n; i++) print m, fmri, act[i] }
+	' "$f"
+done > "$W/actions"
+
+mt_check "the manifests have path actions" test -s "$W/actions"
+mt_check "no package delivers a path in usr/include" \
+    test -z "$(awk '$4 ~ /^usr\/include(\/|$)/' "$W/actions")"
+mt_check "usr/sdk/include is delivered only by sdk/ packages" \
+    test -z "$(awk '$4 ~ /^usr\/sdk\/include(\/|$)/ && $2 !~ /^sdk\//' \
+    "$W/actions")"
+mt_check "the headers of the system are in sdk/header" \
+    test -n "$(awk '$1 == "sdk-header.p5m" && $2 == "sdk/header" &&
+    $4 == "usr/sdk/include/stdio.h"' "$W/actions")"
+
+mt_parents() {
+	awk '$4 ~ /^usr\/sdk\/include(\/|$)/ { need[$1 " " $4] = 1 }
+	$3 == "dir" { have[$1 " " $4] = 1 }
+	END {
+		for (k in need) {
+			split(k, f, " ")
+			p = f[2]
+			while (sub(/\/[^\/]*$/, "", p) && p != "usr")
+				if (!((f[1] " " p) in have))
+					print f[1], p
+		}
+	}' "$W/actions"
+}
+mt_check "each package delivers its directories of usr/sdk/include" \
+    test -z "$(mt_parents)"
+
+mt_dirattrs() {
+	awk '$3 == "dir" && $4 ~ /^usr\/sdk(\/|$)/ {
+		a = $0; sub(/^[^ ]+ [^ ]+ dir /, "", a)
+		if (($4) in seen && seen[$4] != a)
+			print $4
+		seen[$4] = a
+	}' "$W/actions"
+}
+mt_check "each directory in usr/sdk has the same attributes in every package" \
+    test -z "$(mt_dirattrs)"
+
+mt_check "no file or link in usr/sdk/include is delivered twice" \
+    test -z "$(awk '$3 != "dir" && $4 ~ /^usr\/sdk\/include\// { print $4 }' \
+    "$W/actions" | sort | uniq -d)"
+
+mt_links() {
+	awk '$3 ~ /link$/ && $4 ~ /^usr\/sdk\/include\// {
+		t = $0; sub(/^.* target=/, "", t); sub(/ .*/, "", t)
+		n = split($4, p, "/") - 1
+		if (t ~ /^\//) { print $4; next }
+		m = split(t, s, "/")
+		for (i = 1; i <= m; i++) {
+			if (s[i] == "..") n--
+			else if (s[i] != ".") p[++n] = s[i]
+		}
+		if (n < 3 || p[1] != "usr" || p[2] != "sdk" ||
+		    p[3] != "include")
+			print $4
+	}' "$W/actions"
+}
+mt_check "every link in usr/sdk/include resolves within it" \
+    test -z "$(mt_links)"
+
+mt_check "no packaging exception names a path in usr/include" \
+    test -z "$(grep -E '^usr/include(/|[[:space:]]|$)' \
+    "$MT_GATE/exception_lists/packaging")"
+
+# The proto area.
+mt_check "Targetdirs creates usr/sdk/include and not usr/include" \
+    test -n "$(grep -Fx '	/usr/sdk/include \' "$MT_SRC/Targetdirs")" -a \
+    -z "$(grep -E '/usr/include([ /]|$)' "$MT_SRC/Targetdirs")"
+mt_check "libraries install their headers in the proto usr/sdk/include" \
+    grep -Fxq 'ROOTHDRDIR=	$(ROOT)/usr/sdk/include' \
+    "$MT_SRC/lib/Makefile.lib"
+mt_check "the system headers are installed in the proto usr/sdk/include" \
+    test -n "$(grep -Fx 'ROOTDIRS= $(DIRS:%=$(ROOT)/usr/sdk/include/%)' \
+    "$MT_SRC/head/Makefile")" -a -n "$(grep -Fx \
+    'ROOTDIR=	$(ROOT)/usr/sdk/include/sys' \
+    "$MT_SRC/uts/common/sys/Makefile.syshdrs")"
+mt_hdrdirs() {
+	mh_v='^[A-Za-z0-9_]*(ROOT|HDR|INC)[A-Za-z0-9_]*'
+	find "$MT_SRC" -path "$MT_SRC/contrib" -prune -o \
+	    \( -name 'Makefile*' -o -name '*.mk' \) -type f -print |
+	    xargs grep -E "$mh_v[[:space:]]*[+:]?=.*\\\$\\(ROOT\\)/usr/include"
+}
+mt_check "no header directory of a makefile is in the proto usr/include" \
+    test -z "$(mt_hdrdirs)"
+mt_check "the BSD make libraries install their headers in usr/sdk/include" \
+    test -n "$(grep -Fx 'INCSDIR=	/usr/sdk/include' \
+    "$MT_SRC/lib/libunwind/Makefile")" -a \
+    "$(grep -Fx 'INCSDIR=	/usr/sdk/include/c++/v1' \
+    "$MT_SRC/lib/libcxx/Makefile" "$MT_SRC/lib/libcxxabi/Makefile" |
+    wc -l | tr -d ' ')" = 2
+
+# Include search of the build.
+S=$MT_SRC/tools/scripts
+mt_myheaders() {
+	sed -n '/^function myheaders {$/,/^}$/p' "$S/nightly" > "$W/myheaders"
+	"$MT_XSH" -c ". $W/myheaders; myheaders /p"
+}
+if [ -n "$MT_XSH" ]; then
+	mt_check "nightly searches the proto usr/sdk/include" \
+	    test "$(mt_myheaders)" = "-I/p/usr/sdk/include"
+else
+	mt_skip "nightly searches the proto usr/sdk/include" \
+	    "no bash or ksh in PATH"
+fi
+mt_check "bldenv searches the proto usr/sdk/include" \
+    grep -Fxq 'ENVCPPFLAGS1="-I$ROOT/usr/sdk/include"' "$S/bldenv"
+mt_check "ws searches the proto areas at usr/sdk/include" \
+    test "$(grep -E '^[[:space:]]*ENVCPPFLAGS[1-4]=' "$S/ws.sh" |
+    grep -c '/usr/sdk/include')" = 4 -a \
+    -z "$(grep -E '^[[:space:]]*ENVCPPFLAGS[1-4]=.*/usr/include' "$S/ws.sh")"
+
+mt_nostdinc() {
+	awk -v f="${1##*/}" '/-I\/usr\/sdk\/include/ && !s { s = NR }
+	/-I\$\(NATIVE_ADJUNCT\)\/include/ && !a { a = NR }
+	/-I\/usr\/include/ { bad = 1 }
+	END { if (!s || !a || s > a || bad) print f }' "$1"
+}
+mt_check "native tools without the default include path search the SDK first" \
+    test -z "$(for t in ctf/Makefile.ctf mandoc/Makefile smatch/Makefile; do
+    mt_nostdinc "$MT_SRC/tools/$t"; done)"
+
+D=$MT_SRC/contrib/llvm/clang/lib/Driver/ToolChains/Andromeda.cpp
+mt_check "the compiler searches SYSROOT/usr/sdk/include, not usr/include" \
+    test -n "$(grep -F 'concat(D.SysRoot, "/usr/sdk/include")' "$D")" -a \
+    -z "$(grep -F '"/usr/include' "$D")"
+
+mt_check "pkg-config and krb5-config name usr/sdk/include" \
+    test "$(grep -Fx 'includedir=${prefix}/sdk/include' \
+    "$MT_SRC/lib/libuuid/common/uuid.pc.in" \
+    "$MT_SRC/lib/hal/libhal/common/hal.pc.in" \
+    "$MT_SRC/lib/hal/libhal-storage/common/hal-storage.pc.in" \
+    "$MT_SRC/lib/policykit/libpolkit/common/polkit.pc.in" |
+    wc -l | tr -d ' ')" = 4 -a -n "$(grep -Fx \
+    'includedir=${prefix}/sdk/include/kerberosv5' \
+    "$MT_SRC/cmd/krb5/krb5-config/krb5-config.sh")"
+
+mt_done

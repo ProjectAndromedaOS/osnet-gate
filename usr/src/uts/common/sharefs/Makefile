@@ -21,6 +21,7 @@
 #
 # Copyright 2007 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 #
@@ -32,7 +33,7 @@ HDRS=	share.h	sharetab.h sharefs.h
 
 ALLHDRS= $(HDRS)
 
-ROOTDIRS= $(ROOT)/usr/include/sharefs
+ROOTDIRS= $(ROOT)/usr/sdk/include/sharefs
 
 ROOTHDRS= $(ALLHDRS:%=$(ROOTDIRS)/%)
 

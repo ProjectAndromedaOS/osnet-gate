@@ -24,6 +24,7 @@
 #
 # Copyright 1989-2003 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 # include global definitions
 include ../../../Makefile.master
@@ -31,7 +32,7 @@ include ../../../Makefile.master
 HDRS=	audit.h audit_kernel.h audit_kevents.h audit_record.h \
 	audit_door_infc.h
 
-ROOTDIRS= $(ROOT)/usr/include/bsm
+ROOTDIRS= $(ROOT)/usr/sdk/include/bsm
 
 ROOTHDRS= $(HDRS:%=$(ROOTDIRS)/%)
 

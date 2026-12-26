@@ -22,6 +22,7 @@
 # Copyright (c) 2004, 2010, Oracle and/or its affiliates. All rights reserved.
 # Copyright 2015 RackTop Systems.
 # Copyright 2019, Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 .KEEP_STATE:
@@ -104,7 +105,7 @@ DMOD_OBJS = $(DMOD_SRCS:%.c=%.o)
 
 HDRS = fmd_api.h fmd_fmri.h
 ROOTCDIR = $(ROOT)/etc/fm/$(PROG)
-ROOTHDIR = $(ROOT)/usr/include/fm
+ROOTHDIR = $(ROOT)/usr/sdk/include/fm
 ROOTHDRS = $(HDRS:%=$(ROOTHDIR)/%)
 
 $(ROOTHDRS) := FILEMODE = 0644

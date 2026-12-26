@@ -23,13 +23,14 @@
 # Copyright 2007 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
 # Copyright 2011 Nexenta Systems, Inc.  All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 include	../Makefile.lib
 
 HDRS=		sasl.h		saslplug.h	saslutil.h	prop.h
 HDRDIR=		include
-ROOTHDRDIR=	$(ROOT)/usr/include/sasl
+ROOTHDRDIR=	$(ROOT)/usr/sdk/include/sasl
 
 SUBDIRS =	$(MACH)
 $(BUILD64)SUBDIRS += $(MACH64)

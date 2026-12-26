@@ -11,6 +11,7 @@
 
 #
 # Copyright 2021 OmniOS Community Edition (OmniOSce) Association.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 AST_IFFE =	$(AST_TOOLS)/iffe
@@ -41,7 +42,7 @@ AST_IFFE =	$(AST_TOOLS)/iffe
 IFFECC=		$($(TARGETMACH)_CC)
 IFFECPPFLAGS=	$(ASTPLATFORMCPPFLAGS) \
 		-D_TS_ERRNO -D_REENTRANT \
-		-YI,$(ROOT)/usr/include -D_BLD_DLL -D_BLD_ast \
+		-YI,$(ROOT)/usr/sdk/include -D_BLD_DLL -D_BLD_ast \
 		-D_lib_socket=1 -D_map_libc=1 \
 		$(LIBSHELLFEATUREFLAGS) \
 		-I$(ASTSRC)/include -I.

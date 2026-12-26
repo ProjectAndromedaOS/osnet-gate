@@ -24,9 +24,10 @@
 # Use is subject to license terms.
 #
 # Copyright 2021 OmniOS Community Edition (OmniOSce) Association.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
-ROOTHDRDIR=	$(ROOT)/usr/include/ast
+ROOTHDRDIR=	$(ROOT)/usr/sdk/include/ast
 
 # Define the symbol used to distinguish between 32bit and 64bit parts of the
 # include file. We cannot use |_LP64| here because not every compiler (like

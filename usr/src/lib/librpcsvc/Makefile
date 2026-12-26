@@ -22,6 +22,7 @@
 # Copyright 2015 Gary Mills
 # Copyright 2006 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 include  ../../Makefile.master
@@ -52,7 +53,7 @@ include ../Makefile.lib
 
 # definitions for install_h target
 HDRS=		$(TXTS)
-ROOTHDRDIR=	$(ROOT)/usr/include/rpcsvc
+ROOTHDRDIR=	$(ROOT)/usr/sdk/include/rpcsvc
 ROOTHDRS=	$(HDRS:%=$(ROOTHDRDIR)/%)
 CHECKHDRS=	$(HDRS:%.h=%.check)
 

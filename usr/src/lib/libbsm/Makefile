@@ -21,6 +21,7 @@
 #
 # Copyright (c) 1992, 2010, Oracle and/or its affiliates. All rights reserved.
 # Copyright 2025 Oxide Computer Company
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 include ../Makefile.lib
@@ -48,7 +49,7 @@ GENHDRS = audit_uevents.h
 HDRS = libbsm.h devices.h devalloc.h adt.h adt_event.h audit_private.h
 GENSRCS =	$(COMMONDIR)/adt_xlate.c $(COMMONDIR)/adt_event.h
 COMMONHDRS =	$(HDRS:%=$(COMMONDIR)/%)
-ROOTHDRDIR =	$(ROOT)/usr/include/bsm
+ROOTHDRDIR =	$(ROOT)/usr/sdk/include/bsm
 ROOTCHDRS =	$(HDRS:%=$(ROOTHDRDIR)/%)
 ROOTHDRS =	$(GENHDRS:%=$(ROOTHDRDIR)/%)
 

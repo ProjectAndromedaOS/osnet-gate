@@ -44,6 +44,7 @@
 .\" Portions Copyright (c) 1992, X/Open Company Limited All Rights Reserved
 .\" Copyright (c) 2009, Sun Microsystems, Inc. All Rights Reserved
 .\" Copyright (c) 2012 Gary Mills
+.\" Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 .\"
 .TH CPIO 1 "Feb 17, 2023"
 .SH NAME
@@ -849,7 +850,7 @@ intended. The \fB-R\fR option can be used to retain file ownership, if desired,
 if you specify the user's id.
 .sp
 .LP
-The inode number stored in the header (\fB/usr/include/archives.h\fR) is an
+The inode number stored in the header (\fB/usr/sdk/include/archives.h\fR) is an
 unsigned short, which is 2 bytes. This limits the range of inode numbers from
 \fB0\fR to \fB65535\fR. Files which are hard linked must fall in this inode
 range. This could be a problem when moving \fBcpio\fR archives between

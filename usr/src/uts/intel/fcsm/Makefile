@@ -22,6 +22,7 @@
 #
 # Copyright 2008 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 # This makefile drives the production of fcsm driver kernel module.
 #
@@ -56,7 +57,7 @@ INSTALL_TARGET	= $(BINARY) $(ROOTMODULE) $(ROOT_CONFFILE)
 #
 #	header file directories
 #
-INC_PATH	+= -I$(ROOT)/usr/include
+INC_PATH	+= -I$(ROOT)/usr/sdk/include
 
 #
 #	Overrides

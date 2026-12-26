@@ -23,6 +23,7 @@
 # Use is subject to license terms.
 #
 # Copyright (c) 2012 by Delphix. All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 # uts/common/rpcsvc/Makefile
 #	This makefile installs system header files that go into
@@ -43,7 +44,7 @@ DERIVED_HDRS=	$(RPCGEN_SRC:%.x=%.h)
 
 ALLHDRS=	$(RPCGEN_SRC) $(DERIVED_HDRS)
 
-ROOTDIRS=	$(ROOT)/usr/include/rpcsvc
+ROOTDIRS=	$(ROOT)/usr/sdk/include/rpcsvc
 
 ROOTHDRS=	$(ALLHDRS:%=$(ROOTDIRS)/%)
 

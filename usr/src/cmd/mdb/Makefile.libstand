@@ -24,6 +24,7 @@
 # Use is subject to license terms.
 #
 # Copyright 2022 Garrett D'Amore
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 .KEEP_STATE:
@@ -58,7 +59,7 @@ DTS_ERRNO=
 INCDIRS = \
 	../../../common/libstand \
 	../../libstand \
-	$(ROOT)/usr/include
+	$(ROOT)/usr/sdk/include
 
 $(NOT_RELEASE_BUILD)CPPFLAGS += -DDEBUG
 CPPFLAGS = $(INCDIRS:%=-I%) -D_KMDB

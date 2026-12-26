@@ -25,12 +25,13 @@
 # Copyright 2015 RackTop Systems.
 #
 # Copyright 2020 Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 include Makefile.shared.com
 
 CPPFLAGS += -I. -I../common -I$(SRC)/common/svc \
-	-I$(ROOT)/usr/include/sqlite-sys -D_REENTRANT
+	-I$(ROOT)/usr/sdk/include/sqlite-sys -D_REENTRANT
 
 LDLIBS += -lsecdb -lbsm -lumem -luutil -lsqlite-sys
 

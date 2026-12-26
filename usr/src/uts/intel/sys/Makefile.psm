@@ -11,9 +11,10 @@
 
 #
 # Copyright 2022 Oxide Computer Company
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
-# HMA and SMT-exclusion headers are used by and exposed (via system-header) by
+# HMA and SMT-exclusion headers are used by and exposed (via sdk-header) by
 # the various machine architectures.
 
 PSM_SHARED_HDRS = \

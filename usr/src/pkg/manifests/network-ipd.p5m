@@ -12,6 +12,7 @@
 #
 # Copyright (c) 2013  by Delphix. All rights reserved.
 # Copyright 2019 OmniOS Community Edition (OmniOSce) Association.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 set name=pkg.fmri value=pkg:/network/ipd@$(PKGVERS)
@@ -25,8 +26,6 @@ dir  path=kernel/drv/$(ARCH64) group=sys
 file path=kernel/drv/$(ARCH64)/ipd group=sys
 file path=kernel/drv/ipd.conf group=sys
 dir  path=usr group=sys
-file path=usr/include/libipd.h
-file path=usr/include/sys/ipd.h
 dir  path=usr/lib
 dir  path=usr/lib/$(ARCH64)
 link path=usr/lib/$(ARCH64)/libipd.so target=libipd.so.1

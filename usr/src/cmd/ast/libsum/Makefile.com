@@ -25,6 +25,7 @@
 #
 # Copyright (c) 2018, Joyent, Inc.
 # Copyright 2021 OmniOS Community Edition (OmniOSce) Association.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
 SHELL= /usr/bin/ksh93
 
@@ -53,8 +54,8 @@ LDLIBS += -last -lmd -lc
 CPPFLAGS= \
 	$(DTEXTDOM) $(DTS_ERRNO) \
 	-Iast -I. \
-	-I$(ROOT)/usr/include/ast \
-	-I$(ROOT)/usr/include \
+	-I$(ROOT)/usr/sdk/include/ast \
+	-I$(ROOT)/usr/sdk/include \
 	-D_PACKAGE_ast \
 	-D_BLD_DLL
 

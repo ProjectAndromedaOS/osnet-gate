@@ -22,6 +22,7 @@
 #
 # Copyright 2008 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 PROG =		hald-addon-cpufreq
@@ -37,8 +38,8 @@ LDLIBS +=	-lc -ldbus-1 -lhal -lglib-2.0 -ldbus-glib-1 -lpolkit -lbsm
 NATIVE_LIBS +=	libdbus-1.so libglib-2.0.so libdbus-glib-1.so
 
 CPPFLAGS +=	$(HAL_DBUS_CPPFLAGS) $(HAL_GLIB_CPPFLAGS) $(HAL_CONFIG_CPPFLAGS)
-CPPFLAGS +=	-I$(ROOT)/usr/include/hal -I../../hald
-CPPFLAGS +=	-I$(ROOT)/usr/include/libpolkit
+CPPFLAGS +=	-I$(ROOT)/usr/sdk/include/hal -I../../hald
+CPPFLAGS +=	-I$(ROOT)/usr/sdk/include/libpolkit
 CFLAGS +=	$(CCGDEBUG)
 CSTD =	$(CSTD_GNU99)
 

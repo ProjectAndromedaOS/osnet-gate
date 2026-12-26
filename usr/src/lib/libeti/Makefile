@@ -21,6 +21,7 @@
 #
 #
 # Copyright (c) 1989 by Sun Microsystems, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 # include global definitions
@@ -38,7 +39,7 @@ check:=		TARGET= check
 
 # definitions for install_h target
 HDRS=           eti.h
-ROOTHDRDIR=     $(ROOT)/usr/include
+ROOTHDRDIR=     $(ROOT)/usr/sdk/include
 ROOTHDRS=       $(HDRS:%=$(ROOTHDRDIR)/%)
 CHECKHDRS=	$(HDRS:%.h=%.check)
 

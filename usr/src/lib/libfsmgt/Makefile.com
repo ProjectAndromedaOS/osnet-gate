@@ -23,6 +23,7 @@
 # Use is subject to license terms.
 #
 # Copyright (c) 2018, Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
 LIBRARY =	libfsmgt.a
 VERS =		.1
@@ -36,7 +37,7 @@ OBJECTS =	fs_mounts.o fs_mount_defaults.o \
 
 include ../../Makefile.lib
 
-ROOTDIRS= $(ROOT)/usr/include
+ROOTDIRS= $(ROOT)/usr/sdk/include
 
 ROOTHDRS= $(HDRS:%=$(ROOTDIRS)/%)
 

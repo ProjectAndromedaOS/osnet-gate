@@ -23,6 +23,7 @@
 # Copyright 2010 Nexenta Systems, Inc. All rights reserved.
 # Copyright 2012 OmniTI Computer Consulting, Inc.  All rights reserved.
 # Copyright 2019 OmniOS Community Edition (OmniOSce) Association.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 set name=pkg.fmri value=pkg:/install/beadm@$(PKGVERS)
@@ -33,8 +34,6 @@ set name=variant.arch value=$(ARCH)
 dir  path=sbin group=sys
 file path=sbin/beadm mode=0555
 dir  path=usr group=sys
-dir  path=usr/include
-file path=usr/include/libbe.h
 dir  path=usr/lib
 dir  path=usr/lib/$(ARCH64)
 link path=usr/lib/$(ARCH64)/libbe.so target=./libbe.so.1

@@ -1,6 +1,7 @@
 #
 # Copyright 2006 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 # Licensed under the Academic Free License version 2.1
 #
@@ -8,7 +9,7 @@
 prefix=/usr
 exec_prefix=${prefix}
 libdir=${exec_prefix}/__LIBDIR__
-includedir=${prefix}/include
+includedir=${prefix}/sdk/include
 
 Name: libpolkit
 Description: library for querying and setting system-wide policy

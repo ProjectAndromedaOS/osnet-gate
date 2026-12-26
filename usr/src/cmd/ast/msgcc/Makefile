@@ -24,6 +24,7 @@
 #
 # Copyright (c) 2018, Joyent, Inc.
 # Copyright 2021 OmniOS Community Edition (OmniOSce) Association.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
 SHELL= /usr/bin/ksh93
 
@@ -39,8 +40,8 @@ ASTSRC= $(C_AST)/src/cmd/msgcc
 # build rules
 CPPFLAGS= \
         $(DTEXTDOM) $(DTS_ERRNO) \
-        -I$(ROOT)/usr/include/ast \
-	-I$(ROOT)/usr/include \
+        -I$(ROOT)/usr/sdk/include/ast \
+	-I$(ROOT)/usr/sdk/include \
 	-D_PACKAGE_ast \
 	'-DUSAGE_LICENSE=\
 	    "[-author?Glenn Fowler <gsf@research.att.com>]"\

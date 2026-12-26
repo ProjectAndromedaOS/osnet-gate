@@ -23,6 +23,7 @@
 # Copyright (c) 2010, Oracle and/or its affiliates. All rights reserved.
 # Copyright 2012 Nexenta Systems, Inc. All rights reserved.
 # Copyright 2016 Toomas Soome <tsoome@me.com>
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 set name=pkg.fmri value=pkg:/service/network/dns/mdns@$(PKGVERS)
@@ -40,8 +41,6 @@ file path=lib/svc/manifest/network/dns/multicast.xml group=sys mode=0444
 dir  path=usr group=sys
 dir  path=usr/bin
 file path=usr/bin/dns-sd mode=0555
-dir  path=usr/include
-file path=usr/include/dns_sd.h
 dir  path=usr/lib
 dir  path=usr/lib/$(ARCH64)
 link path=usr/lib/$(ARCH64)/libdns_sd.so target=libdns_sd.so.1

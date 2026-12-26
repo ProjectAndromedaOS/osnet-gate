@@ -1,5 +1,6 @@
 .\"  Copyright (c) 2004, Sun Microsystems, Inc.  All Rights Reserved
 .\" Copyright (c) 2017, Joyent, Inc.
+.\" Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 .\" The contents of this file are subject to the terms of the
 .\" Common Development and Distribution License (the "License").
 .\" You may not use this file except in compliance with the License.
@@ -35,7 +36,7 @@ system call after opening the
 file (located in the root directory of the filesystem running quotas).
 .Dv Q_QUOTACTL
 is defined in
-.Pa /usr/include/sys/fs/ufs_quota.h .
+.Pa /usr/sdk/include/sys/fs/ufs_quota.h .
 .Fa qp
 is the address of the
 .Vt quotctl
@@ -157,7 +158,7 @@ to indicate the error.
 .El
 .Sh FILES
 .Bl -tag -width x
-.It Pa /usr/include/sys/fs/ufs_quota.h
+.It Pa /usr/sdk/include/sys/fs/ufs_quota.h
 quota-related structure/function definitions and defines
 .El
 .Sh ERRORS

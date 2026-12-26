@@ -22,12 +22,13 @@
 #
 # Copyright (c) 1997-1999 by Sun Microsystems, Inc.
 # All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 include ../../../Makefile.cmd
 
 HDRS = mdb_modapi.h
-ROOTHDRDIR = $(ROOT)/usr/include/sys
+ROOTHDRDIR = $(ROOT)/usr/sdk/include/sys
 ROOTHDRS = $(HDRS:%=$(ROOTHDRDIR)/%)
 
 $(ROOTHDRS) := FILEMODE= 0644

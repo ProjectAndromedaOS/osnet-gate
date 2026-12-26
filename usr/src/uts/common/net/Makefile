@@ -20,6 +20,7 @@
 #
 # Copyright 2009 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 # uts/common/net/Makefile
 #
@@ -30,9 +31,9 @@ HDRS=	af.h if.h if_arp.h if_dl.h if_types.h route.h pfkeyv2.h pfpolicy.h \
 	ppp-comp.h ppp_defs.h pppio.h vjcompress.h sppptun.h pppoe.h radix.h \
 	wpa.h simnet.h bridge.h bridge_impl.h trill.h
 
-ROOTDIRS= $(ROOT)/usr/include/net
+ROOTDIRS= $(ROOT)/usr/sdk/include/net
 
-ROOTHDRS= $(HDRS:%=$(ROOT)/usr/include/net/%)
+ROOTHDRS= $(HDRS:%=$(ROOT)/usr/sdk/include/net/%)
 
 CHECKHDRS= $(HDRS:%.h=%.check)
 

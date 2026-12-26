@@ -23,6 +23,7 @@
 # Copyright (c) 2010, Oracle and/or its affiliates. All rights reserved.
 # Copyright 2012 Nexenta Systems, Inc. All rights reserved.
 # Copyright 2019 OmniOS Community Edition (OmniOSce) Association.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 set name=pkg.fmri value=pkg:/network/iscsi/target@$(PKGVERS)
@@ -46,11 +47,6 @@ file path=lib/svc/manifest/network/iscsi/iscsi-target.xml group=sys mode=0444 \
 dir  path=lib/svc/method variant.opensolaris.zone=global
 file path=lib/svc/method/iscsi-target mode=0555 variant.opensolaris.zone=global
 dir  path=usr group=sys
-dir  path=usr/include
-file path=usr/include/libiscsit.h
-dir  path=usr/include/sys
-dir  path=usr/include/sys/iscsit
-file path=usr/include/sys/iscsit/iscsit_common.h
 dir  path=usr/lib
 dir  path=usr/lib/$(ARCH64)
 link path=usr/lib/$(ARCH64)/libiscsit.so target=libiscsit.so.1

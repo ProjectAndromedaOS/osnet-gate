@@ -19,6 +19,7 @@
 # CDDL HEADER END
 #
 # Copyright (c) 2003, 2010, Oracle and/or its affiliates. All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 # lib/pkcs11/Makefile
 
@@ -26,7 +27,7 @@ include ../Makefile.lib
 
 HDRS =		cryptoki.h pkcs11.h pkcs11f.h pkcs11t.h
 HDRDIR =	include
-ROOTHDRDIR =	$(ROOT)/usr/include/security
+ROOTHDRDIR =	$(ROOT)/usr/sdk/include/security
 
 # RSA PKCS#11 sourced header files won't pass hrdchk
 CHECKHDRS =	$(HDRDIR)/cryptoki.h

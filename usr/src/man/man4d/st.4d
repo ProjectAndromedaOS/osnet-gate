@@ -1,5 +1,6 @@
 '\" te
 .\" Copyright (c) 2007, Sun Microsystems, Inc. All Rights Reserved
+.\" Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 .\" The contents of this file are subject to the terms of the Common Development and Distribution License (the "License").  You may not use this file except in compliance with the License.
 .\" You can obtain a copy of the license at usr/src/OPENSOLARIS.LICENSE or http://www.opensolaris.org/os/licensing.  See the License for the specific language governing permissions and limitations under the License.
 .\" When distributing Covered Code, include this CDDL HEADER in each file and include the License file at usr/src/OPENSOLARIS.LICENSE.  If applicable, add the following below this CDDL HEADER, with the fields enclosed by brackets "[]" replaced with your own identifying information: Portions Copyright [yyyy] [name of copyright owner]
@@ -214,7 +215,7 @@ version numbers may be used to allow for changes in the syntax of the
 .sp
 .LP
 \fB<type>\fR is a type field. Valid types are defined in
-\fB/usr/include/sys/mtio.h\fR. For third party tape configuration, the
+\fB/usr/sdk/include/sys/mtio.h\fR. For third party tape configuration, the
 following generic types are recommended:
 .sp
 
@@ -241,7 +242,7 @@ be \fB0\fR for variable block size devices.
 .sp
 .LP
 \fB<options>\fR is a bit pattern representing the devices, as defined in
-\fB/usr/include/sys/scsi/targets/stdef.h\fR. Valid flags for tape configuration
+\fB/usr/sdk/include/sys/scsi/targets/stdef.h\fR. Valid flags for tape configuration
 are shown in the following table. Note that this table does not list flags that
 are non-configurable in \fBst.conf\fR (including \fBST_KNOWS_MEDIA\fR which
 uses the media type reported from the mode select data to select the correct
@@ -856,7 +857,7 @@ driver configuration file
 .sp
 .ne 2
 .na
-\fB\fB/usr/include/sys/mtio.h\fR\fR
+\fB\fB/usr/sdk/include/sys/mtio.h\fR\fR
 .ad
 .sp .6
 .RS 4n
@@ -866,7 +867,7 @@ structures and definitions for mag tape io control commands
 .sp
 .ne 2
 .na
-\fB\fB/usr/include/sys/scsi/targets/stdef.h\fR\fR
+\fB\fB/usr/sdk/include/sys/scsi/targets/stdef.h\fR\fR
 .ad
 .sp .6
 .RS 4n

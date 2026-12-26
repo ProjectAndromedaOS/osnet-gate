@@ -23,6 +23,7 @@
 # Use is subject to license terms.
 #
 # Copyright 2023 Oxide Computer Company
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
 include ../../../Makefile.master
 
@@ -111,7 +112,7 @@ HDRS	=			\
 include Makefile.psm
 CHECK_ONLY_HDRS = $(PSM_SHARED_HDRS)
 
-ROOTDIR=	$(ROOT)/usr/include/sys
+ROOTDIR=	$(ROOT)/usr/sdk/include/sys
 SCSIDIR=	$(ROOTDIR)/scsi
 SCSIDIRS=	$(SCSIDIR) $(SCSIDIR)/conf $(SCSIDIR)/generic \
 		$(SCSIDIR)/impl $(SCSIDIR)/targets

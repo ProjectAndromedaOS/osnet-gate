@@ -21,6 +21,7 @@
 #
 # Copyright 2006 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
 Writing Library Makefiles in ON
 ===============================
@@ -117,7 +118,7 @@ it easy for you to install and check your library's header files.  To use
 these targets, your Makefile must set the HDRS to the list of your library's
 header files to install and HDRDIR to the their location in the source tree.
 In addition, if your header files need to be installed in a location other
-than $(ROOT)/usr/include, your Makefile must also set ROOTHDRDIR to the
+than $(ROOT)/usr/sdk/include, your Makefile must also set ROOTHDRDIR to the
 appropriate location in the proto area.  Once HDRS, HDRDIR and (optionally)
 ROOTHDRDIR have been set, your Makefile need only contain
 

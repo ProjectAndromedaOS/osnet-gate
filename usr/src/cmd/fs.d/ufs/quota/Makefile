@@ -23,6 +23,7 @@
 # Use is subject to license terms.
 #
 # Copyright (c) 2018, Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
 FSTYPE=		ufs
 LIBPROG=	quota
@@ -35,8 +36,8 @@ include		../../Makefile.fstype
 
 OBJS=		quota.o rquota_xdr.o replica.o
 SRCS=		$(OBJS:%.o=%.c)
-XFILE=		$(ROOT)/usr/include/rpcsvc/rquota.x
-CPPFLAGS +=	-I $(ROOT)/usr/include/sys -D_LARGEFILE64_SOURCE
+XFILE=		$(ROOT)/usr/sdk/include/rpcsvc/rquota.x
+CPPFLAGS +=	-I $(ROOT)/usr/sdk/include/sys -D_LARGEFILE64_SOURCE
 LDLIBS +=		-lnsl
 
 CERRWARN +=	-_gcc=-Wno-implicit-function-declaration

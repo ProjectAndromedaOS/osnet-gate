@@ -23,6 +23,7 @@
 # Copyright (c) 2010, Oracle and/or its affiliates. All rights reserved.
 # Copyright 2012 Nexenta Systems, Inc. All rights reserved.
 # Copyright 2019 OmniOS Community Edition (OmniOSce) Association.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 set name=pkg.fmri value=pkg:/system/library/storage/libmpapi@$(PKGVERS)
@@ -41,9 +42,6 @@ file path=lib/$(ARCH64)/libMPAPI.so.1
 link path=lib/libMPAPI.so target=libMPAPI.so.1
 file path=lib/libMPAPI.so.1
 dir  path=usr group=sys
-dir  path=usr/include
-file path=usr/include/mpapi-sun.h
-file path=usr/include/mpapi.h
 dir  path=usr/share/man
 dir  path=usr/share/man/man3lib
 file path=usr/share/man/man3lib/libMPAPI.3lib

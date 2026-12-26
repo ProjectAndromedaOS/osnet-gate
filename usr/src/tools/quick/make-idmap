@@ -12,6 +12,7 @@
 
 #
 # Copyright 2018 Nexenta Systems, Inc.  All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 # Use distributed make (dmake) by default.
@@ -78,11 +79,11 @@ then
     (cd $SRC/head && $make -k install_h)
 
   # ... stuff under $ROOT (proto area)
-  test -d $ROOT/usr/include/sys ||
+  test -d $ROOT/usr/sdk/include/sys ||
     (cd $SRC && $make rootdirs)
-  test -f $ROOT/usr/include/sys/types.h ||
+  test -f $ROOT/usr/sdk/include/sys/types.h ||
     (cd $SRC/uts && $make -k install_h)
-  test -f $ROOT/usr/include/rpcsvc/daemon_utils.h ||
+  test -f $ROOT/usr/sdk/include/rpcsvc/daemon_utils.h ||
     (cd $SRC/head && $make install_h)
 
   # system and smbsrv headers (we need to build libsmb)

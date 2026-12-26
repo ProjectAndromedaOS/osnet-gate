@@ -2,6 +2,7 @@
 .\" Copyright (c) 2009, Sun Microsystems, Inc. All Rights Reserved
 .\" Copyright 1989 AT&T
 .\" Copyright 2021 Oxide Computer Company
+.\" Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 .\"
 .\" The contents of this file are subject to the terms of the
 .\" Common Development and Distribution License (the "License").
@@ -106,7 +107,7 @@ contains a value equal to
 where
 .Dv FSOKAY
 is a constant integer defined in the
-.Pa /usr/include/sys/fs/ufs_fs.h
+.Pa /usr/sdk/include/sys/fs/ufs_fs.h
 file.
 Otherwise,
 .Fa fs_clean
@@ -153,7 +154,7 @@ The magic number in the superblock changes from
 to
 .Dv MTB_UFS_MAGIC .
 For more information, see the
-.Pa /usr/include/sys/fs/ufs_fs.h
+.Pa /usr/sdk/include/sys/fs/ufs_fs.h
 file.
 .It
 The
@@ -235,7 +236,7 @@ For information about dumping and restoring file systems, see
 .Xr ufsdump 8 ,
 .Xr ufsrestore 8 ,
 and
-.Pa /usr/include/protocols/dumprestore.h .
+.Pa /usr/sdk/include/protocols/dumprestore.h .
 If you experience difficulty in allocating space on the ufs filesystem, it may
 be due to fragmentation.
 Fragmentation can occur when you do not have sufficient free blocks to satisfy

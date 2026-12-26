@@ -22,6 +22,7 @@
 # Use is subject to license terms.
 #
 # Copyright (c) 2018, Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 # common rules for $SRC/cmd/fwflash
 
@@ -32,7 +33,7 @@ CERRWARN +=		-_gcc=-Wno-address
 SMATCH=off
 
 ROOTUSR=                $(ROOT)/usr
-ROOTUSRINCLD=		$(ROOTUSR)/include
+ROOTUSRINCLD=		$(ROOTUSR)/sdk/include
 ROOTUSRINCLDFWFLASH=	$(ROOTUSRINCLD)/fwflash
 ROOTUSRLIB=             $(ROOTUSR)/lib
 ROOTUSRLIBFWFLASH=	$(ROOTUSRLIB)/fwflash

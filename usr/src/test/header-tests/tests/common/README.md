@@ -1,3 +1,7 @@
+<!--
+Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
+-->
+
 # tests/common - C and C++ symbol visibility test program
 
 ## Overview
@@ -160,9 +164,9 @@ Options:
                 include-only tests are generated where needed. By default,
                 all declared environments require positive coverage.
     -R ROOT     Alternate root directory (e.g. a proto area) whose
-                ROOT/usr/include is tested instead of the default
-                (default: $HEADER_TEST_ROOT/usr/include if that
-                environment variable is set, else /usr/include)
+                ROOT/usr/sdk/include is tested instead of the default
+                (default: $HEADER_TEST_ROOT/usr/sdk/include if that
+                environment variable is set, else /usr/sdk/include)
 
 When running tests by hand (not via the `setup` script), you may
 pass `-f` to see all failures instead of stopping on errors.

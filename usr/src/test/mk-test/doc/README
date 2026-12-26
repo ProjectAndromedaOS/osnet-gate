@@ -17,8 +17,9 @@ Build Infrastructure Tests
 
 The mk-test suite verifies build.sh, mk.conf, the shared makefiles of
 usr/src/share/mk, the input checks of the nbmake bootstrap and the
-host-dependent definitions and the test target of the LLVM host build.
-It runs in the source tree and builds nothing.
+host-dependent definitions and the test target of the LLVM host build,
+and the header destinations of the build and its packages.  It runs in
+the source tree and builds nothing.
 
 1. Running the Tests
 
@@ -93,3 +94,5 @@ next to it, changed while it ran.
   operations     availability, dispatch, clean and cleandir
   identity       build identity protection and incremental builds
   interruption   failure and interruption handling
+  headers        header destinations, their packages and the include
+                 search of the build, the native tools and the compiler

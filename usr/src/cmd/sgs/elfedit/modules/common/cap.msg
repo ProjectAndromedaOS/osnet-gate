@@ -24,6 +24,7 @@
 # Use is subject to license terms.
 #
 # Copyright 2022 Oxide Computer Company
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 @ _START_
@@ -116,7 +117,7 @@
 @ MSG_A2_TAG_VALUE	"\
    Value to be set for c_tag field of specified capabilities\n\
    element. Tag values can be specified using the well known\n\
-   CA_ symbolic constants from /usr/include/sys/elf.h, or\n\
+   CA_ symbolic constants from /usr/sdk/include/sys/elf.h, or\n\
    as integers.\n"
 
 @ MSG_ARGDESC_ELT	"\
@@ -124,7 +125,7 @@
    tag value. In this case, the index of the first capabilities\n\
    element with the specified tag value will be used. Tag values\n\
    can be specified using the well known CA_ symbolic constants\n\
-   from /usr/include/sys/elf.h, or as integers. If the -capndx\n\
+   from /usr/sdk/include/sys/elf.h, or as integers. If the -capndx\n\
    option is specified, then elt is instead interpreted as a\n\
    direct numeric index into the capabilities section. If the\n\
    -capid option is specified, the search is limited to elements\n\
@@ -154,23 +155,23 @@
 @ MSG_A1_HW1_VALUE	"\
    Hardware capability (CA_SUNW_HW_1) values. This can be an integer\n\
    value, any of the AV_386_ symbolic constants defined in\n\
-   /usr/include/sys/auxv_386.h, or the AV_SPARC symbolic\n\
-   constants defined in /usr/include/sys/auxv_SPARC.h.\n"
+   /usr/sdk/include/sys/auxv_386.h, or the AV_SPARC symbolic\n\
+   constants defined in /usr/sdk/include/sys/auxv_SPARC.h.\n"
 
 @ MSG_A1_SF1_VALUE	"\
    Software capability (CA_SUNW_SF_1) values. This can be an integer\n\
    value, any of the SF1_SUNW_ symbolic constants defined in\n\
-   /usr/include/sys/elf.h.\n"
+   /usr/sdk/include/sys/elf.h.\n"
 
 @ MSG_A1_HW2_VALUE	"\
    Hardware capability (CA_SUNW_HW_2) values. This can be an integer\n\
    value, any of the AV_386_2_ symbolic constants defined in\n\
-   /usr/include/sys/auxv_386.h.\n"
+   /usr/sdk/include/sys/auxv_386.h.\n"
 
 @ MSG_A1_HW3_VALUE	"\
    Hardware capability (CA_SUNW_HW_3) values. This can be an integer\n\
    value, any of the AV_386_3_ symbolic constants defined in\n\
-   /usr/include/sys/auxv_386.h.\n"
+   /usr/sdk/include/sys/auxv_386.h.\n"
 
 # Help strings
 

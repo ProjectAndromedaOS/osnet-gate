@@ -21,6 +21,7 @@
 #
 # Copyright (c) 1999-2001 by Sun Microsystems, Inc.
 # All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 # cmd/rcm_daemon/Makefile
 #
@@ -41,7 +42,7 @@ install_h :=	TARGET= install_h
 
 #definitions for install_h target
 HDRS=		rcm_module.h
-ROOTHDRDIR=	$(ROOT)/usr/include
+ROOTHDRDIR=	$(ROOT)/usr/sdk/include
 ROOTHDRS=	$(HDRS:%=$(ROOTHDRDIR)/%)
 CHECKHDRS=	$(HDRS:%.h=common/%.check)
 $(ROOTHDRS) := FILEMODE = 644

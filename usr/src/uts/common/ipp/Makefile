@@ -22,6 +22,7 @@
 #
 # Copyright 2002 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 # uts/common/ipp/Makefile
 #	This makefile installs IPP framework and module header files
@@ -73,7 +74,7 @@ CHECKHDRS =						\
 	$(FLOWACCTHDRS:%.h=flowacct/%.check)		\
 	$(METERSHDRS:%.h=meters/%.check)
 
-ROOTDIR =	$(ROOT)/usr/include/ipp
+ROOTDIR =	$(ROOT)/usr/sdk/include/ipp
 
 ROOTDIRS =						\
 	$(ROOTDIR)					\

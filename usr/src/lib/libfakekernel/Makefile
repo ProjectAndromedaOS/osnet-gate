@@ -24,6 +24,7 @@
 # Use is subject to license terms.
 #
 # Copyright 2013 Nexenta Systems, Inc.  All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 include	../Makefile.lib
@@ -31,7 +32,7 @@ include	../Makefile.lib
 HDRS=		fakekernel.h
 HDRDIR=		common
 
-ROOTHDRDIR=	$(ROOT)/usr/include/libfakekernel
+ROOTHDRDIR=	$(ROOT)/usr/sdk/include/libfakekernel
 ROOTHDRS= $(HDRS:%=$(ROOTHDRDIR)/%)
 
 SUBDIRS = $(MACH)

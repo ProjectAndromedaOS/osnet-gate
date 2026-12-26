@@ -22,6 +22,7 @@
 # Copyright (c) 2007, 2010, Oracle and/or its affiliates. All rights reserved.
 # Copyright 2014 Nexenta Systems, Inc.  All rights reserved.
 # Copyright (c) 2018, Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 
@@ -66,7 +67,7 @@ CPPFLAGS += -Dsyslog=smb_syslog
 $(NOT_RELEASE_BUILD)CPPFLAGS += -DDEBUG
 
 # Should not have to do this, but the Kerberos includes are a mess.
-CPPFLAGS += -I $(ROOT)/usr/include/kerberosv5
+CPPFLAGS += -I $(ROOT)/usr/sdk/include/kerberosv5
 
 # needs work
 SMOFF += all_func_returns,deref_check

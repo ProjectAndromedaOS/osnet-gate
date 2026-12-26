@@ -24,6 +24,7 @@
 # Use is subject to license terms.
 #
 # Copyright (c) 2018, Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
 #
 # cmd/lp/Makefile.lp
@@ -55,7 +56,7 @@ SMODES	=	04555
 DMODES	=	0775
 
 
-INC	=	$(ROOT)/usr/include
+INC	=	$(ROOT)/usr/sdk/include
 INCSYS  =       $(INC)/sys
 
 LPINC	=	$(SRC)/cmd/lp/include

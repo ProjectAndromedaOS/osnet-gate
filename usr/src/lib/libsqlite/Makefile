@@ -1,6 +1,7 @@
 #
 # Copyright 2007 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 SUBDIRS	=	$(MACH)
@@ -16,7 +17,7 @@ ENCODING  = ISO8859
 SRCDIR=	src
 
 HDRS=           sqlite.h sqlite-misc.h
-ROOTHDRDIR=     $(ROOT)/usr/include/sqlite-sys
+ROOTHDRDIR=     $(ROOT)/usr/sdk/include/sqlite-sys
 ROOTHDRS=       $(HDRS:%=$(ROOTHDRDIR)/%)
 CHECKHDRS=      $(HDRS:%.h=%.check)
 CLOBBERFILES +=	sqlite.h

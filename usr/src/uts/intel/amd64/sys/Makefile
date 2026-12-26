@@ -21,6 +21,7 @@
 #
 # Copyright 2007 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 #ident	"%Z%%M%	%I%	%E% SMI"
 #
@@ -34,7 +35,7 @@ HDRS=	\
 	privmregs.h \
 	privregs.h
 
-ROOTINCISA= $(ROOT)/usr/include/amd64
+ROOTINCISA= $(ROOT)/usr/sdk/include/amd64
 ROOTDIR= $(ROOTINCISA)/sys
 ROOTDIRS= $(ROOTDIR)
 

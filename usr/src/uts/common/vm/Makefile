@@ -21,6 +21,7 @@
 #
 # Copyright 2006 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 #ident	"%Z%%M%	%I%	%E% SMI"
 #
@@ -32,7 +33,7 @@ HDRS=	anon.h as.h faultcode.h vpm.h hat.h kpm.h page.h pvn.h rm.h seg.h \
 	vpage.h seg_dev.h seg_enum.h seg_kmem.h seg_kp.h seg_kpm.h seg_map.h \
 	seg_vn.h seg_spt.h
 
-ROOTDIRS= $(ROOT)/usr/include/vm
+ROOTDIRS= $(ROOT)/usr/sdk/include/vm
 
 ROOTHDRS= $(HDRS:%=$(ROOTDIRS)/%)
 

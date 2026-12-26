@@ -22,6 +22,7 @@
 #
 # Copyright 2008 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 
@@ -56,7 +57,7 @@ large file aware comes up from time to time.
 
 The first step would be to provide alternative versions of
 all public data structures that involve the off_t data type.
-These structs, found in /usr/include/libelf.h, are:
+These structs, found in /usr/sdk/include/libelf.h, are:
 
 	/*
 	 * Archive member header
@@ -90,7 +91,7 @@ an off64_t type instead.
 In addition to providing alternative large file aware Elf_Arhdr and
 Elf_Data types, it would be necessary to implement large file aware
 versions of the public functions that use them, also found in
-/usr/include/libelf.h:
+/usr/sdk/include/libelf.h:
 
 	/*
 	 * Function declarations

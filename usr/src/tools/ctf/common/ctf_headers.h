@@ -23,6 +23,7 @@
  * Copyright 2003 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
  * Copyright 2018 Joyent, Inc.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #ifndef _CTF_HEADERS_H
@@ -41,7 +42,7 @@
  * $(SRC)/uts/common/sys/ctf.h
  *
  * These headers get installed in the proto area in the build environment
- * under $(ROOT)/usr/include and $(ROOT)/usr/include/sys. Though these
+ * under $(ROOT)/usr/sdk/include and $(ROOT)/usr/sdk/include/sys. Though these
  * headers are not part of the release, in releases including and prior to
  * Solaris 9, they did get installed on the build system via bfu. Therefore,
  * we can not simply force the order of inclusion with -I/usr/include first
@@ -59,7 +60,7 @@
  *    the headers.
  * 2) In $(SRC)/tools/ctf/Makefile.ctf, we order the -I includes such
  *    that we first search the directories where the ctf headers
- *    live, followed by /usr/include, followed by $(SRC)/uts/common.
+ *    live, followed by /usr/sdk/include, followed by $(SRC)/uts/common.
  *    This last -I include is needed in order to prevent a build failure
  *    when <sys/ctf_api.h> is included via a nested #include rather than
  *    an explicit path #include.

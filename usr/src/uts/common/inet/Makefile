@@ -24,6 +24,7 @@
 # Use is subject to license terms.
 #
 # Copyright (c) 2014, 2017 by Delphix. All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 # uts/common/inet/Makefile
 #
@@ -38,9 +39,9 @@ HDRS=	arp.h cc.h common.h ipclassifier.h ip.h ip6.h ipdrop.h ipnet.h \
 	ip_ftable.h ip_impl.h ip_stack.h ip_arp.h tcp_impl.h wifi_ioctl.h \
 	ip2mac.h ip2mac_impl.h tcp_stats.h
 
-ROOTDIRS= $(ROOT)/usr/include/inet
+ROOTDIRS= $(ROOT)/usr/sdk/include/inet
 
-ROOTHDRS= $(HDRS:%=$(ROOT)/usr/include/inet/%)
+ROOTHDRS= $(HDRS:%=$(ROOT)/usr/sdk/include/inet/%)
 
 CHECKHDRS= $(HDRS:%.h=%.check)
 

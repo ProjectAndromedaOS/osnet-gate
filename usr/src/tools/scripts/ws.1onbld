@@ -21,6 +21,7 @@
 .\" "Copyright 2004 Sun Microsystems, Inc."
 .\" "All rights reserved"
 .\" "Use is subject to license terms."
+.\" "Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>"
 .TH WS 1ONBLD "Jan 28, 1992"
 .SH NAME
 .I ws
@@ -163,7 +164,7 @@ and linking.  If you specify a TERMPROTO directory then during
 your compile and link your search path for libraries and include
 files will terminate there.  If you do not specify the
 TERMPROTO variable, then the terminating point for searches will
-be on the native machine. On a 5.x machine this will be /usr/include
+be on the native machine: /usr/sdk/include
 and /usr/lib.
 .LP
 The default values for PROTO1 and PROTO2 will be set by

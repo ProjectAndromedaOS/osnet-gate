@@ -375,7 +375,7 @@ fi
 [[ "$MULTI_PROTO" == "yes" ]] && export ROOT="${ROOT}${SUFFIX}"
 
 ENVLDLIBS1="-L$ROOT/lib -L$ROOT/usr/lib"
-ENVCPPFLAGS1="-I$ROOT/usr/include"
+ENVCPPFLAGS1="-I$ROOT/usr/sdk/include"
 
 # Per usr/src/cmd/dmake/bin/main.cc, MAKEFLAGS could be in one of two styles.
 # If '-' or '=' is present, it is a new-style MAKEFLAGS which could be

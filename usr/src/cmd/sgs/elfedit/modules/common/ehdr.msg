@@ -22,6 +22,7 @@
 #
 # Copyright 2009 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 @ _START_
@@ -98,27 +99,27 @@
 @ MSG_ARGDESC_E_IDENT_NDX	"\
    Index of element of e_ident[] array. This can be\n\
    an integer value, or any of the EI_ symbolic constants\n\
-   defined in /usr/include/sys/elf.h.\n"
+   defined in /usr/sdk/include/sys/elf.h.\n"
 
 @ MSG_ARGDESC_E_IDENT_VALUE	"\
    New value for element of e_ident[] array. This can be\n\
    an integer value, or any symbolic constants defined in\n\
-   /usr/include/sys/elf.h that apply to the selected item.\n"
+   /usr/sdk/include/sys/elf.h that apply to the selected item.\n"
 
 @ MSG_ARGDESC_E_TYPE_VALUE	"\
    New value for type of the ELF object. This can be\n\
    an integer value, or any of the ET_ symbolic constants\n\
-   defined in /usr/include/sys/elf.h.\n"
+   defined in /usr/sdk/include/sys/elf.h.\n"
 
 @ MSG_ARGDESC_E_MACHINE_VALUE	"\
    New value for architecture of the ELF object. This can be\n\
    an integer value, or any of the EM_ symbolic constants\n\
-   defined in /usr/include/sys/elf.h.\n"
+   defined in /usr/sdk/include/sys/elf.h.\n"
 
 @ MSG_ARGDESC_E_VERSION_VALUE	"\
    New value for version of the ELF object. This can be\n\
    an integer value, or any of the EV_ symbolic constants\n\
-   defined in /usr/include/sys/elf.h.\n"
+   defined in /usr/sdk/include/sys/elf.h.\n"
 
 @ MSG_ARGDESC_E_ENTRY_VALUE	"\
    New value for virtual address to which the system first transfers control.\n"
@@ -180,19 +181,19 @@
 
 @ MSG_ARGDESC_EI_CLASS_VALUE	"\
    New value for file's class. This can be an integer value, or any of\n\
-   the ELFCLASS symbolic constants defined in /usr/include/sys/elf.h.\n"
+   the ELFCLASS symbolic constants defined in /usr/sdk/include/sys/elf.h.\n"
 
 @ MSG_ARGDESC_EI_DATA_VALUE	"\
    New value for file's data encoding. This can be an integer\n\
    value, or any ELFDATA symbolic constants defined in\n\
-   /usr/include/sys/elf.h.\n"
+   /usr/sdk/include/sys/elf.h.\n"
 
 # Note: EI_VERSION uses the same string as E_VERSION, above
 
 @ MSG_ARGDESC_EI_OSABI_VALUE	"\
    New value for ABI identification of the ELF object. This can be\n\
    an integer value, or any of the ELFOSABI_ symbolic constants\n\
-   defined in /usr/include/sys/elf.h.\n"
+   defined in /usr/sdk/include/sys/elf.h.\n"
 
 @ MSG_ARGDESC_EI_ABIVERSION_VALUE	"\
    New value for version of the ABI to which the object is targeted.\n"

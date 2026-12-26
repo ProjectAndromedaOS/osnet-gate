@@ -22,6 +22,7 @@
 #
 # Copyright 2005 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 # include global definitions
 include ../../../Makefile.master
@@ -38,7 +39,7 @@ HDRS	=			\
 	sunddi.h		\
 	thread.h
 
-ROOTDIR=	$(ROOT)/usr/include/asm
+ROOTDIR=	$(ROOT)/usr/sdk/include/asm
 ROOTDIRS=	$(ROOTDIR)
 
 ROOTHDRS= $(HDRS:%=$(ROOTDIR)/%)

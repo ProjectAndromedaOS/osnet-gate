@@ -23,6 +23,7 @@
 # Use is subject to license terms.
 #
 # Copyright (c) 2018, Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
 include ../../../Makefile.tools
 
@@ -40,7 +41,7 @@ HDRDIRS= \
 	-_gcc=-nostdinc \
 	-I../../common \
 	-I$(SRC) \
-	-I/usr/include \
+	-I/usr/sdk/include \
 	-I$(SRC)/uts/common \
 	-I$(SRC)/common/ctf \
 	-I$(NATIVE_ADJUNCT)/include

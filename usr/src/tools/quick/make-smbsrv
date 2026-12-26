@@ -12,6 +12,7 @@
 
 #
 # Copyright 2022 Tintri by DDN, Inc.  All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 # Use normal make (not dmake) by default.
@@ -80,11 +81,11 @@ then
     (cd $SRC/head && $make -k $targ)
 
   # ... stuff under $ROOT (proto area)
-  test -d $ROOT/usr/include/sys ||
+  test -d $ROOT/usr/sdk/include/sys ||
     (cd $SRC && $make rootdirs)
-  test -f $ROOT/usr/include/sys/types.h ||
+  test -f $ROOT/usr/sdk/include/sys/types.h ||
     (cd $SRC/uts && $make -k $targ)
-  test -f $ROOT/usr/include/rpcsvc/daemon_utils.h ||
+  test -f $ROOT/usr/sdk/include/rpcsvc/daemon_utils.h ||
     (cd $SRC/head && $make $targ)
 
   # always update the sys,smbsrv headers to be safe

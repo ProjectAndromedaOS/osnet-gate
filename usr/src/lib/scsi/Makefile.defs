@@ -21,13 +21,14 @@
 #
 # Copyright 2008 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 # ident	"%Z%%M%	%I%	%E% SMI"
 
 SCSILIBDIR = /usr/lib/scsi
 ROOTSCSILIBDIR = $(ROOT)/usr/lib/scsi
-SCSIHDRDIR = /usr/include/scsi
-ROOTSCSIHDRDIR = $(ROOT)/usr/include/scsi
+SCSIHDRDIR = /usr/sdk/include/scsi
+ROOTSCSIHDRDIR = $(ROOT)/usr/sdk/include/scsi
 
 PLUGINLIBDIR = $(SCSILIBDIR)/plugins
 ROOTPLUGINLIBDIR = $(ROOTSCSILIBDIR)/plugins

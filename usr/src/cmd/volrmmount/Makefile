@@ -23,6 +23,7 @@
 # Use is subject to license terms.
 #
 # Copyright (c) 2018, Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
 PROG =		volrmmount
 LOCAL_OBJS =	volrmmount.o
@@ -39,7 +40,7 @@ LDLIBS +=	-ldbus-1 -ldbus-glib-1 -lglib-2.0 -lhal -lhal-storage -lcontract
 NATIVE_LIBS +=	libdbus-1.so libdbus-glib-1.so libglib-2.0.so
 
 CPPFLAGS +=	$(HAL_DBUS_CPPFLAGS) $(HAL_GLIB_CPPFLAGS)
-CPPFLAGS +=	-I$(ROOT)/usr/include/hal
+CPPFLAGS +=	-I$(ROOT)/usr/sdk/include/hal
 CPPFLAGS +=	-I$(SRC)/cmd/rmvolmgr
 CSTD =	$(CSTD_GNU99)
 

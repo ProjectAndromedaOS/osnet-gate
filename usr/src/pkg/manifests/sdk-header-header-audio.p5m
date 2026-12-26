@@ -21,29 +21,31 @@
 
 #
 # Copyright (c) 2010, Oracle and/or its affiliates. All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
-set name=pkg.fmri value=pkg:/system/header/header-audio@$(PKGVERS)
+set name=pkg.fmri value=pkg:/sdk/header/header-audio@$(PKGVERS)
 set name=pkg.summary value="Audio Header Files"
 set name=pkg.description \
     value="SunOS C/C++ header files for audio drivers and applications"
 set name=info.classification value=org.opensolaris.category.2008:System/Media
 set name=variant.arch value=$(ARCH)
 dir  path=usr group=sys
-dir  path=usr/include
-dir  path=usr/include/audio
-file path=usr/include/audio/au.h
-dir  path=usr/include/sys
-dir  path=usr/include/sys/audio
-file path=usr/include/sys/audio.h
-file path=usr/include/sys/audio/ac97.h
-file path=usr/include/sys/audio/audio_common.h
-file path=usr/include/sys/audio/audio_driver.h
-file path=usr/include/sys/audio/audio_oss.h
-file path=usr/include/sys/audio/g711.h
-file path=usr/include/sys/audioio.h
-file path=usr/include/sys/mixer.h
-file path=usr/include/sys/soundcard.h
+dir  path=usr/sdk
+dir  path=usr/sdk/include
+dir  path=usr/sdk/include/audio
+file path=usr/sdk/include/audio/au.h
+dir  path=usr/sdk/include/sys
+dir  path=usr/sdk/include/sys/audio
+file path=usr/sdk/include/sys/audio.h
+file path=usr/sdk/include/sys/audio/ac97.h
+file path=usr/sdk/include/sys/audio/audio_common.h
+file path=usr/sdk/include/sys/audio/audio_driver.h
+file path=usr/sdk/include/sys/audio/audio_oss.h
+file path=usr/sdk/include/sys/audio/g711.h
+file path=usr/sdk/include/sys/audioio.h
+file path=usr/sdk/include/sys/mixer.h
+file path=usr/sdk/include/sys/soundcard.h
 dir  path=usr/share/man
 dir  path=usr/share/man/man5
 file path=usr/share/man/man5/au.5

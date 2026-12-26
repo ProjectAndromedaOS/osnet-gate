@@ -23,6 +23,7 @@
 # Use is subject to license terms.
 #
 # Copyright 2019 OmniOS Community Edition (OmniOSce) Association.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 PROG =	polkit-is-privileged
@@ -35,7 +36,7 @@ include $(SRC)/lib/policykit/Makefile.policykit
 LDLIBS +=	-lpolkit $(POLICYKIT_GLIB_LDLIBS)
 LDFLAGS +=	$(POLICYKIT_GLIB_LDFLAGS)
 
-CPPFLAGS +=	-I$(ROOT)/usr/include/libpolkit
+CPPFLAGS +=	-I$(ROOT)/usr/sdk/include/libpolkit
 CPPFLAGS +=	$(POLICYKIT_DBUS_CPPFLAGS) $(POLICYKIT_GLIB_CPPFLAGS)
 CPPFLAGS +=	-DPACKAGE_VERSION=\"$(POLICYKIT_VERSION)\"
 CSTD =	$(CSTD_GNU99)

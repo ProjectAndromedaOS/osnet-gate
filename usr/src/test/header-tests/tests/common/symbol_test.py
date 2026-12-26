@@ -12,6 +12,7 @@
 
 #
 # Copyright 2026 Gordon W. Ross
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 """
@@ -827,15 +828,16 @@ exit(99);
 def sys_include_dir(root=None):
     """
     Return the system include directory to use for -isystem/-nostdinc
-    compiles: '<root>/usr/include' if root is given, else '/usr/include'.
+    compiles: '<root>/usr/sdk/include' if root is given, else
+    '/usr/sdk/include'.
 
     root is resolved by the caller from, in order of preference: the -R
     command-line option, the HEADER_TEST_ROOT environment variable, or
     None (meaning the true system root).
     """
     if root:
-        return os.path.join(root, 'usr/include')
-    return '/usr/include'
+        return os.path.join(root, 'usr/sdk/include')
+    return '/usr/sdk/include'
 
 
 def c_base_flags(root=None):
@@ -982,7 +984,7 @@ def find_clang_cxx_includes(compiler, root=None):
     it in preprocessing mode with -v, then parse the include list from
     stderr.  Returns a base_flags list with -isystem for each path found.
 
-    clang always reports the real /usr/include in this list (it has no
+    clang always reports the real /usr/sdk/include in this list (it has no
     notion of an alternate root); if root is given, that entry is
     replaced with sys_include_dir(root) rather than appended alongside it,
     so proto headers take precedence instead of conflicting with the
@@ -1006,8 +1008,8 @@ def find_clang_cxx_includes(compiler, root=None):
         sys.exit(f'error: could not determine C++ include paths from {compiler}')
 
     sys_dir = sys_include_dir(root)
-    if '/usr/include' in paths:
-        paths = [sys_dir if p == '/usr/include' else p for p in paths]
+    if '/usr/sdk/include' in paths:
+        paths = [sys_dir if p == '/usr/sdk/include' else p for p in paths]
     else:
         paths.append(sys_dir)
 
@@ -1060,9 +1062,9 @@ def _parse_args():
 
     p.add_argument('-R', dest='root', metavar='ROOT', default=None,
                    help='Alternate root directory (e.g. a proto area) whose '
-                        'ROOT/usr/include is tested instead of the default '
-                        '(default: $HEADER_TEST_ROOT/usr/include if that '
-                        'environment variable is set, else /usr/include)')
+                        'ROOT/usr/sdk/include is tested instead of the default '
+                        '(default: $HEADER_TEST_ROOT/usr/sdk/include if that '
+                        'environment variable is set, else /usr/sdk/include)')
 
     p.add_argument('env_cfg', nargs='?', help='Environment config file')
     p.add_argument('sym_cfgs', nargs='*', metavar='sym_cfg',

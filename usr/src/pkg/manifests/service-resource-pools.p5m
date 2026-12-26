@@ -23,6 +23,7 @@
 # Copyright (c) 2010, Oracle and/or its affiliates. All rights reserved.
 # Copyright 2012 Nexenta Systems, Inc. All rights reserved.
 # Copyright 2019 OmniOS Community Edition (OmniOSce) Association.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 set name=pkg.fmri value=pkg:/service/resource-pools@$(PKGVERS)
@@ -41,8 +42,6 @@ file path=lib/svc/method/svc-pools mode=0555 variant.opensolaris.zone=global
 dir  path=usr group=sys
 dir  path=usr/bin
 file path=usr/bin/poolstat mode=0555
-dir  path=usr/include
-file path=usr/include/pool.h
 dir  path=usr/kernel group=sys
 dir  path=usr/kernel/drv group=sys
 dir  path=usr/kernel/drv/$(ARCH64) group=sys

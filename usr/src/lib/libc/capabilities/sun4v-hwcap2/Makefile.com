@@ -21,6 +21,7 @@
 
 #
 # Copyright (c) 2010, Oracle and/or its affiliates. All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 TRG_PLATFORM =	sun4v
@@ -34,7 +35,7 @@ include		$(SRC)/lib/Makefile.lib
 
 IFLAGS =	-I$(SRC)/uts/$(GEN_PLATFORM) \
 		-I$(ROOT)/usr/platform/sun4v/include \
-		-I$(ROOT)/usr/include/v9
+		-I$(ROOT)/usr/sdk/include/v9
 
 AS_CPPFLAGS +=	-D__STDC__ -D_ASM -DPIC -D_REENTRANT -D$(MACH) $(IFLAGS) \
 		-DNIAGARA2_IMPL

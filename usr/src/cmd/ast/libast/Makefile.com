@@ -24,6 +24,7 @@
 #
 # Copyright (c) 2019, Joyent, Inc.
 # Copyright 2021 OmniOS Community Edition (OmniOSce) Association.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
 SHELL= /usr/bin/ksh93
 
@@ -66,7 +67,7 @@ CPPFLAGS= \
 	-I$(ASTSRC)/sfio \
 	-I$(ASTSRC)/misc \
 	-I$(ASTSRC)/string \
-	-I$(ROOT)/usr/include \
+	-I$(ROOT)/usr/sdk/include \
 	'-DCONF_LIBSUFFIX=".so"' \
 	'-DCONF_LIBPREFIX="lib"' \
 	-DERROR_CATALOG=\""libast"\" \

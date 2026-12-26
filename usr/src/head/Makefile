@@ -25,6 +25,7 @@
 # Copyright 2013 Garrett D'Amore <garrett@damore.org>
 # Copyright 2015 Igor Kozhukhov <ikozhukhov@gmail.com>
 # Copyright 2017 Nexenta Systems, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 # include global definitions
@@ -290,9 +291,9 @@ RPCSVC_GEN_HDRS = \
 	ufs_prot.h	\
 	nfs_acl.h
 
-SYMHDRERRNO = $(ROOT)/usr/include/iso/errno_iso.h
-SYMHDRFLOAT = $(ROOT)/usr/include/iso/float_iso.h
-SYMHDRISO646 = $(ROOT)/usr/include/iso/iso646_iso.h
+SYMHDRERRNO = $(ROOT)/usr/sdk/include/iso/errno_iso.h
+SYMHDRFLOAT = $(ROOT)/usr/sdk/include/iso/float_iso.h
+SYMHDRISO646 = $(ROOT)/usr/sdk/include/iso/iso646_iso.h
 
 RPCGENFLAGS = -C -h
 rpcsvc/rwall.h :=	RPCGENFLAGS += -M
@@ -314,18 +315,18 @@ RPCSVCHDRS= $(RPCSVC_SRC_HDRS) $(RPCSVC_GEN_HDRS)
 
 PROTOHDRS=   dumprestore.h routed.h ripngd.h rwhod.h timed.h
 
-ROOTHDRS= $(HDRS:%=$(ROOT)/usr/include/%)  \
-	$(KRB5HDRS:%=$(ROOT)/usr/include/kerberosv5/%)  \
-	$(ISOHDRS:%=$(ROOT)/usr/include/iso/%)  \
-	$(ARPAHDRS:%=$(ROOT)/usr/include/arpa/%)  \
-	$(AUDIOHDRS:%=$(ROOT)/usr/include/audio/%)  \
-	$(UUIDHDRS:%=$(ROOT)/usr/include/uuid/%)  \
-	$(RPCSVCHDRS:%=$(ROOT)/usr/include/rpcsvc/%)  \
-	$(RPCSVCPROTS:%=$(ROOT)/usr/include/rpcsvc/%)  \
-	$(PROTOHDRS:%=$(ROOT)/usr/include/protocols/%)
+ROOTHDRS= $(HDRS:%=$(ROOT)/usr/sdk/include/%)  \
+	$(KRB5HDRS:%=$(ROOT)/usr/sdk/include/kerberosv5/%)  \
+	$(ISOHDRS:%=$(ROOT)/usr/sdk/include/iso/%)  \
+	$(ARPAHDRS:%=$(ROOT)/usr/sdk/include/arpa/%)  \
+	$(AUDIOHDRS:%=$(ROOT)/usr/sdk/include/audio/%)  \
+	$(UUIDHDRS:%=$(ROOT)/usr/sdk/include/uuid/%)  \
+	$(RPCSVCHDRS:%=$(ROOT)/usr/sdk/include/rpcsvc/%)  \
+	$(RPCSVCPROTS:%=$(ROOT)/usr/sdk/include/rpcsvc/%)  \
+	$(PROTOHDRS:%=$(ROOT)/usr/sdk/include/protocols/%)
 
 DIRS= iso arpa audio rpcsvc protocols security uuid kerberosv5
-ROOTDIRS= $(DIRS:%=$(ROOT)/usr/include/%)
+ROOTDIRS= $(DIRS:%=$(ROOT)/usr/sdk/include/%)
 
 # check files really don't exist
 #
@@ -382,31 +383,31 @@ assert.check	:= HDRCHK_TAIL = 2>&1 | grep -v "header guard" | true
 
 # install rules
 
-$(ROOT)/usr/include/security/%: security/%
+$(ROOT)/usr/sdk/include/security/%: security/%
 	$(INS.file)
 
-$(ROOT)/usr/include/protocols/%: protocols/%
+$(ROOT)/usr/sdk/include/protocols/%: protocols/%
 	$(INS.file)
 
-$(ROOT)/usr/include/rpcsvc/%: rpcsvc/%
+$(ROOT)/usr/sdk/include/rpcsvc/%: rpcsvc/%
 	$(INS.file)
 
-$(ROOT)/usr/include/kerberosv5/%: kerberosv5/%
+$(ROOT)/usr/sdk/include/kerberosv5/%: kerberosv5/%
 	$(INS.file)
 
-$(ROOT)/usr/include/arpa/%: arpa/%
+$(ROOT)/usr/sdk/include/arpa/%: arpa/%
 	$(INS.file)
 
-$(ROOT)/usr/include/audio/%: audio/%
+$(ROOT)/usr/sdk/include/audio/%: audio/%
 	$(INS.file)
 
-$(ROOT)/usr/include/iso/%: iso/%
+$(ROOT)/usr/sdk/include/iso/%: iso/%
 	$(INS.file)
 
-$(ROOT)/usr/include/uuid/%: uuid/%
+$(ROOT)/usr/sdk/include/uuid/%: uuid/%
 	$(INS.file)
 
-$(ROOT)/usr/include/%: %
+$(ROOT)/usr/sdk/include/%: %
 	$(INS.file)
 
 .KEEP_STATE:

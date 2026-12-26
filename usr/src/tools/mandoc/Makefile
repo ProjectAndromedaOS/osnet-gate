@@ -12,6 +12,7 @@
 #
 # Copyright 2017 Nexenta Systems, Inc.
 # Copyright 2018 Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 CMDDIR=		$(SRC)/cmd/mandoc
@@ -21,6 +22,7 @@ include		$(SRC)/tools/Makefile.tools
 include		$(CMDDIR)/Makefile.common
 
 CPPFLAGS +=	-_gcc=-nostdinc
+CPPFLAGS +=	-I/usr/sdk/include
 CPPFLAGS +=	-I$(NATIVE_ADJUNCT)/include
 LDFLAGS +=	-L$(NATIVE_ADJUNCT)/lib -R$(NATIVE_ADJUNCT)/lib
 

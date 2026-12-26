@@ -23,6 +23,7 @@
 # Use is subject to license terms.
 #
 # Copyright 2013 Nexenta Systems, Inc.  All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 include $(SRC)/lib/Makefile.lib
@@ -30,7 +31,7 @@ include $(SRC)/lib/Makefile.lib
 HDRS=		libmlrpc.h ndr.h ndrtypes.ndl rpcpdu.ndl
 HDRDIR=		common
 
-ROOTHDRDIR=	$(ROOT)/usr/include/libmlrpc
+ROOTHDRDIR=	$(ROOT)/usr/sdk/include/libmlrpc
 ROOTHDRS= $(HDRS:%=$(ROOTHDRDIR)/%)
 
 # ISA targets

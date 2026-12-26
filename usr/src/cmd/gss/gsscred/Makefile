@@ -23,10 +23,11 @@
 # Use is subject to license terms.
 #
 # Copyright (c) 2018, Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
 SBINPROG = gsscred
 
-INCDIRS = -I. -I$(ROOT)/usr/include
+INCDIRS = -I. -I$(ROOT)/usr/sdk/include
 
 LIBPATH = -L$(ROOT)/usr/lib
 

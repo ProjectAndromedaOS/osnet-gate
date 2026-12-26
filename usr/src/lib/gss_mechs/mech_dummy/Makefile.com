@@ -23,6 +23,7 @@
 # Use is subject to license terms.
 #
 # Copyright (c) 2018, Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
 #
 # The mech_dummy shared object contains all the functionality needed to
@@ -39,7 +40,7 @@ include $(SRC)/lib/Makefile.lib
 MAPFILES =
 
 CPPFLAGS +=	-I../../libgss -I$(SRC)/uts/common/gssapi/include \
-		-I$(ROOT)/usr/include/gssapi
+		-I$(ROOT)/usr/sdk/include/gssapi
 
 CERRWARN +=	-_gcc=-Wno-parentheses
 CERRWARN +=	$(CNOWARN_UNINIT)

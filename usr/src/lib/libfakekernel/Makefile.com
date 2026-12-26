@@ -12,6 +12,7 @@
 #
 # Copyright 2020 Tintri by DDN, Inc. All rights reserved.
 # Copyright 2017 RackTop Systems.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 LIBRARY =	libfakekernel.a
@@ -61,7 +62,7 @@ CFLAGS +=	$(CCVERBOSE)
 CPPFLAGS.first += -I../common
 CPPFLAGS= $(CPPFLAGS.first)
 
-INCS += -I$(SRC)/uts/common -I $(SRC)/common -I$(ROOT)/usr/include
+INCS += -I$(SRC)/uts/common -I $(SRC)/common -I$(ROOT)/usr/sdk/include
 
 CPPFLAGS += $(INCS) -D_REENTRANT -D_FAKE_KERNEL
 CPPFLAGS += -D_FILE_OFFSET_BITS=64

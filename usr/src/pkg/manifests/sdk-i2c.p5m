@@ -1,0 +1,36 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+#
+# Copyright 2026 Oxide Computer Company
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
+#
+
+set name=pkg.fmri value=pkg:/sdk/i2c@$(PKGVERS)
+set name=pkg.summary value="Header files for I2C Framework and Utilities"
+set name=pkg.description value="C header files for system/i2c"
+set name=info.classification value=org.opensolaris.category.2008:System/Hardware
+set name=org.opensolaris.noincorp value=true
+set name=variant.arch value=$(ARCH)
+dir  path=usr group=sys
+dir  path=usr/sdk
+dir  path=usr/sdk/include
+file path=usr/sdk/include/libi2c.h mode=0644
+dir  path=usr/sdk/include/sys
+dir  path=usr/sdk/include/sys/gpio
+file path=usr/sdk/include/sys/gpio/ltc4306.h mode=0644
+file path=usr/sdk/include/sys/gpio/pca953x.h mode=0644
+dir  path=usr/sdk/include/sys/i2c
+file path=usr/sdk/include/sys/i2c/controller.h mode=0644
+file path=usr/sdk/include/sys/i2c/i2c.h mode=0644
+file path=usr/sdk/include/sys/i2c/ioctl.h mode=0644
+file path=usr/sdk/include/sys/i2c/mux.h mode=0644
+license lic_CDDL license=lic_CDDL

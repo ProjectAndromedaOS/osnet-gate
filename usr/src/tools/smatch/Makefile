@@ -9,6 +9,7 @@
 # http://www.illumos.org/license/CDDL.
 #
 # Copyright 2020 Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 #
@@ -54,6 +55,7 @@ LDFLAGS += $(NATIVE_LIBS:%=$(ZASSERTDEFLIB)=%)
 
 CPPFLAGS += -nostdinc
 CPPFLAGS += -Isrc/
+CPPFLAGS += -I/usr/sdk/include
 CPPFLAGS += -I$(NATIVE_ADJUNCT)/include
 
 # no install.bin

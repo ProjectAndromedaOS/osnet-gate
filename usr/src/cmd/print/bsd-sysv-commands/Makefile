@@ -23,6 +23,7 @@
 # Use is subject to license terms.
 #
 # Copyright (c) 2018, Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
 include		../Makefile.sp
 
@@ -58,7 +59,7 @@ LIBLP	=	$(LPLIB)/lp/liblp.a
 CFLAGS +=	$(CCVERBOSE)
 CPPFLAGS +=	-I.
 CPPFLAGS +=	-I../../../lib/print/libpapi-common/common
-CPPFLAGS +=	-I$(ROOT)/usr/include
+CPPFLAGS +=	-I$(ROOT)/usr/sdk/include
 CPPFLAGS +=	-I../../lp/include
 LDLIBS +=	$(LIBLP) $(LDSTACKPROTECT) -lpapi -lc
 in.lpd:=	CFLAGS +=	-DSOLARIS_PRIVATE_POST_0_9

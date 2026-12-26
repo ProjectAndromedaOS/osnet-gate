@@ -21,6 +21,7 @@
 #
 # Copyright 2006 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 include ../Makefile.lib
@@ -41,9 +42,9 @@ all clean clobber install: $(SUBDIRS)
 HDRS=		rsmapi.h
 SYSHDRS=	rsmndi.h
 
-ROOTHDRDIR=	$(ROOT)/usr/include
+ROOTHDRDIR=	$(ROOT)/usr/sdk/include
 ROOTHDRS=	$(HDRS:%=$(ROOTHDRDIR)/%)
-ROOTSYSHDRDIR=	$(ROOT)/usr/include/sys/rsm
+ROOTSYSHDRDIR=	$(ROOT)/usr/sdk/include/sys/rsm
 ROOTSYSHDRS=	$(SYSHDRS:%=$(ROOTSYSHDRDIR)/%)
 
 # install rules for install_h target

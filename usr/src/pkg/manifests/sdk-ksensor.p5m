@@ -1,0 +1,28 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+#
+# Copyright 2020 Oxide Computer Company
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
+#
+
+set name=pkg.fmri value=pkg:/sdk/ksensor@$(PKGVERS)
+set name=pkg.summary value="Header files for Kernel Sensor Framework"
+set name=pkg.description value="C header files for system/ksensor"
+set name=info.classification value=org.opensolaris.category.2008:System/Hardware
+set name=org.opensolaris.noincorp value=true
+set name=variant.arch value=$(ARCH)
+dir  path=usr group=sys
+dir  path=usr/sdk
+dir  path=usr/sdk/include
+dir  path=usr/sdk/include/sys
+file path=usr/sdk/include/sys/sensors.h mode=0644
+license lic_CDDL license=lic_CDDL

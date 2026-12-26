@@ -22,6 +22,7 @@
 #
 # Copyright 2008 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 include		../../Makefile.master
@@ -49,7 +50,7 @@ all clean clobber install package: $(SUBDIRS)
 
 # definitions for install_h target
 HDRS=		maillock.h libmail.h s_string.h
-ROOTHDRDIR=	$(ROOT)/usr/include
+ROOTHDRDIR=	$(ROOT)/usr/sdk/include
 ROOTHDRS=	$(HDRS:%=$(ROOTHDRDIR)/%)
 
 # install rule for install_h target

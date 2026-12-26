@@ -22,6 +22,7 @@
 #
 # Copyright (c) 2010, Oracle and/or its affiliates. All rights reserved.
 # Copyright 2018 Nexenta Systems, Inc.  All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 include ../../../Makefile.master
@@ -36,7 +37,7 @@ HDRS=	\
 	wintypes.h
 
 
-ROOTDIR= $(ROOT)/usr/include/smb
+ROOTDIR= $(ROOT)/usr/sdk/include/smb
 ROOTHDRS= $(HDRS:%=$(ROOTDIR)/%)
 CHECKHDRS= $(HDRS:%.h=%.check)
 
