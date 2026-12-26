@@ -1,0 +1,96 @@
+#!/bin/sh
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+#
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
+#
+
+#
+# Command line of build.sh: options, -V assignments and operations.  An
+# invalid command line exits with status 2 and a diagnostic before
+# anything runs or is written.
+#
+
+. "$(dirname "$0")/mk-test.shlib"
+mt_init
+
+# rejected DESC TEXT ARG...: build.sh ARG... exits with status 2, prints
+# TEXT and the help hint, runs no make and writes nothing.
+rejected() {
+	rj_d=$1 rj_t=$2
+	shift 2
+	rj_s=$(mt_snap)
+	mt_bsc "$@"
+	if [ "$rc" = 2 ] && mt_output "$rj_t" && mt_output '-h" for help.' &&
+	    [ ! -s "$MT_LOG/calls" ] && [ "$(mt_snap)" = "$rj_s" ]; then
+		mt_pass "$rj_d"
+	else
+		mt_fail "$rj_d" "status $rc, expected 2 with: $rj_t"
+	fi
+}
+
+mt_bs -h
+mt_check "-h prints the help to the standard output and exits 0" \
+    test "$rc" = 0 -a ! -s "$MT_LOG/err" -a \
+    "$(head -1 "$MT_LOG/out" | cut -c1-15)" = "Usage: build.sh"
+mt_check "the help lists the operations and the exit statuses" \
+    test "$(grep -cE '^  (tools|build|install|publish|test|analyze|clean|cleandir)\[?' \
+    "$MT_LOG/out")" = 8 -a -n "$(grep -E '^  3  An operation is not available' \
+    "$MT_LOG/out")"
+mt_bs
+mt_status "no operation" 2 "no operation given"
+rejected "unknown option" "unknown option -x" -x publish
+rejected "option without its argument" "option -O requires an argument" -O
+rejected "options after the first operation are operations" \
+    'unknown operation "-N"' publish -N 1
+
+rejected "-V with an empty name" "-V =x: not var=value" -V =x publish
+rejected "-V with a name that starts with a digit" "-V 1X=y: not var=value" \
+    -V 1X=y publish
+rejected "-V with an invalid name" "-V A-B=x: invalid variable name" \
+    -V A-B=x publish
+for n in FOO MACHINE_ARCH LLVM_HOST_TRIPLE MAKEOBJDIRPREFIX MAKECONF \
+    GATE_ROOT BUILD_ID BUILDINFO KERNEL_RELEASE TARGET_TRIPLE NATIVE_BUILD \
+    HOST_LAUNCHER HOST_OSTYPE _GATE_OBJDIR_; do
+	rejected "-V $n: not a public parameter" \
+	    "-V $n: not a public configuration variable" -V "$n=x" publish
+done
+for n in VERSION BUILD MKRELEASE; do
+	rejected "-V $n: set only in mk.conf" "-V $n: $n is set only in mk.conf" \
+	    -V "$n=1" publish
+done
+rejected "-V value with \$" "-V HOST_CFLAGS: the value may not contain" \
+    -V 'HOST_CFLAGS=$(X)' publish
+rejected "-V value with a newline" "-V HOST_CFLAGS: the value contains a newline" \
+    -V "HOST_CFLAGS=a
+b" publish
+mt_bsc -V HOST_CFLAGS publish
+mt_status "-V NAME without a value is accepted for an optional parameter" 3
+
+rejected "unknown operation" 'unknown operation "frobnicate"' frobnicate
+rejected "publish takes no directory" "publish takes no directory" publish=x
+rejected "operation with an empty directory" "build=: empty directory" build=
+for d in /usr/src/cmd ../cmd ./cmd cmd/ cmd//readlink cmd/./readlink \
+    cmd/../cmd . .. cmd/readlink/.; do
+	rejected "build=$d: not a plain relative path" \
+	    "build=$d: the path must be relative to $MT_SRC" "build=$d"
+done
+rejected "directory with an unsupported character" \
+    "build=cmd/a b: the path may contain only letters" "build=cmd/a b"
+rejected "nonexistent directory" "build=cmd/nonexistent: $MT_SRC/cmd/nonexistent: no such directory" \
+    build=cmd/nonexistent
+rejected "tools= is relative to usr/src/tools" \
+    "tools=cmd: $MT_SRC/tools/cmd: no such directory" tools=cmd
+rejected "a syntax error anywhere rejects the whole command line" \
+    'unknown operation "frobnicate"' publish build=share/mk/sdk frobnicate
+
+mt_done

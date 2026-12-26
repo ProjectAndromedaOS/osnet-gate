@@ -27,25 +27,10 @@
 # sunos.target.mk: target toolchain, for code built for MACHINE_ARCH and
 # installed into DESTDIR.  Host tools use sunos.host.mk instead.
 #
-# Defined here:
-#   TARGET_CC, TARGET_CXX, TARGET_AR, TARGET_RANLIB
-#                       clang, clang++, llvm-ar and llvm-ranlib: those of
-#                       the installed SDK in a native build, those of
-#                       TOOLDIR in a cross-build.
-#   TARGET_FLAGS        --target=${TARGET_TRIPLE}
-#   TARGET_OPTFLAGS     -O2
-#   TARGET_DBGFLAGS     -g when MKDEBUG=yes
-#   TARGET_UNAVAILABLE  why target code cannot be built, or empty.  While
-#                       it is set, build.sh refuses build=DIR and
-#                       install=DIR of a component that includes this file
-#                       before it takes a build number.
-#   target-check        prerequisite of every rule that produces target
-#                       code; fails while TARGET_UNAVAILABLE is set.
-#
-# A native build requires the SDK toolchain.  A cross-build has no target
-# sysroot with the C runtime and libraries of the target, so
-# TARGET_UNAVAILABLE is always set for it: target code is never built
-# against the host headers and libraries.
+# TARGET_UNAVAILABLE is the reason target code cannot be built, or empty.
+# While it is set, build.sh refuses build=DIR and install=DIR of a
+# component that includes this file, and target-check, a prerequisite of
+# every rule that produces target code, fails.
 #
 
 .if !defined(_SUNOS_TARGET_MK_)

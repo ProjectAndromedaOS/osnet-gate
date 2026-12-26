@@ -49,7 +49,7 @@ Writes OUT_DIR/components.json (the whole graph), OUT_DIR/closure.txt
 (the closure in link order) and OUT_DIR/unresolved.tsv.
 With -l, also writes OUT_DIR/compiler.mk (the default, -o compiler) or
 OUT_DIR/toolchain.mk (-o toolchain), the bmake component description read
-by the rules of usr/src/tools/mk (llvm.build.mk), from the closure,
+by the rules of usr/src/tools/llvm (llvm.build.mk), from the closure,
 DESC_DIR/tablegen.mk and the other DESC_DIR/*.mk, whose components are
 not repeated (DESC_DIR is usr/src/tools/llvm/components); it replaces
 DESC_DIR/compiler.mk or DESC_DIR/toolchain.mk after review.
@@ -68,7 +68,7 @@ import tblgen_rules as tr
 # Configuration policy: the values the Andromeda host compiler uses for
 # CMake options and platform variables that decide source selection.
 # Platform variables describe a generic POSIX host; host-specific
-# selections are made by usr/src/tools/mk/llvm.config.mk, not here.
+# selections are made by usr/src/tools/llvm/llvm.config.mk, not here.
 CONFIG = {
 	"UNIX": "ON", "APPLE": "", "WIN32": "", "CYGWIN": "", "MSVC": "",
 	"MINGW": "", "XCODE": "", "MSVC_IDE": "", "CMAKE_SYSTEM_NAME": "",
@@ -599,7 +599,7 @@ LISTS_HEADER = """\
 # description (components/NAME.mk, used by the TableGen bootstrap) are not
 # repeated here; the generator checks that their sources match the CMake
 # declaration.  The variables are documented in the rules files of
-# usr/src/tools/mk: llvm.compile.mk, llvm.prog.mk and llvm.headers.mk.
+# usr/src/tools/llvm: llvm.compile.mk, llvm.prog.mk and llvm.headers.mk.
 # Paths: ${LLVM_SRC} is the LLVM source tree, ${GENDIR} the generated
 # directory.
 """
@@ -617,7 +617,7 @@ TOOLCHAIN_HEADER = """\
 # description) holds are not repeated here; the generator checks that
 # their sources match the CMake declaration.  GROUP names the make target
 # that builds a product (see the tools README); the variables are
-# documented in the rules files of usr/src/tools/mk: llvm.compile.mk and
+# documented in the rules files of usr/src/tools/llvm: llvm.compile.mk and
 # llvm.prog.mk.  Paths: ${LLVM_SRC} is the LLVM source tree, ${GENDIR}
 # the generated directory.
 """

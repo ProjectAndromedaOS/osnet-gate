@@ -31,7 +31,7 @@
 # description (components/NAME.mk, used by the TableGen bootstrap) are not
 # repeated here; the generator checks that their sources match the CMake
 # declaration.  The variables are documented in the rules files of
-# usr/src/tools/mk: llvm.compile.mk, llvm.prog.mk and llvm.headers.mk.
+# usr/src/tools/llvm: llvm.compile.mk, llvm.prog.mk and llvm.headers.mk.
 # Paths: ${LLVM_SRC} is the LLVM source tree, ${GENDIR} the generated
 # directory.
 

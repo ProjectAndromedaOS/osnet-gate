@@ -24,20 +24,13 @@
 #
 
 #
-# libcxx.config.mk: the configuration of libc++, generated into
-# ${.OBJDIR}/include by the components that compile with the libc++
-# headers (lib/libcxx and lib/libcxxabi), after <sunos.obj.mk>:
-#   __config_site        libcxx/include/__config_site.in, configured as
-#                        configure_file(@ONLY) of libcxx/include/
-#                        CMakeLists.txt does, with LIBCXX_CONFIG_SITE
-#   __assertion_handler  a copy of the default assertion handler,
-#                        libcxx/vendor/llvm/default_assertion_handler.in
-# LIBCXX_CONFIG_SITE holds the values of libcxx/CMakeLists.txt for the
-# Andromeda platform: its defaults (ABI version 1, namespace __1, no
-# time zone database, hardening "none", assertion semantic
-# "hardening_dependent", the std_thread PSTL backend) and the POSIX
-# threads API.  The ABI is a property of the platform: nothing here is
-# configured by mk.conf.
+# libcxx.config.mk: __config_site and __assertion_handler of libc++,
+# generated into ${.OBJDIR}/include for the components that compile with
+# the libc++ headers.
+#
+# LIBCXX_CONFIG_SITE holds the defaults of libcxx/CMakeLists.txt and the
+# POSIX threads API.  The ABI is a property of the platform: nothing here
+# is configured by mk.conf.
 #
 
 LLVM_SRC:=	${_SRC_TOP_}/contrib/llvm

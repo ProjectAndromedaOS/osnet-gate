@@ -1,0 +1,103 @@
+#!/bin/sh
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+#
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
+#
+
+#
+# Native and cross-build policy.  A SunOS host builds natively with the
+# make of the installed SDK, /usr/sdk/bin/make, for its own architecture;
+# any other host cross-builds with TOOLDIR/bin/nbmake.  The host is
+# simulated with uname(1).
+#
+
+. "$(dirname "$0")/mk-test.shlib"
+mt_init
+W=$MT_WORK
+SDK_MAKE=/usr/sdk/bin/make
+printf '.include <sunos.own.mk>\n' > "$W/own.mk"
+mkdir "$W/sunos"
+cat > "$W/sunos/uname" <<'EOF'
+#!/bin/sh
+case $* in
+-s)	echo SunOS ;;
+-r)	echo 5.11 ;;
+-m)	echo i86pc ;;
+*)	exec /usr/bin/uname "$@" ;;
+esac
+EOF
+chmod 755 "$W/sunos/uname"
+
+# Availability is decided before the make is looked for: an operation
+# that is not available in a native build gives status 3 with or without
+# the SDK.
+MT_BSPATH=$W/sunos:$MT_PATH
+for t in "tools:not available in a native build" \
+    "tools=make:not available in a native build" \
+    "tools=llvm:not available in a native build" \
+    "test=tools/llvm:not available in a native build" \
+    "clean:not available in a native build; use clean=dir" \
+    "cleandir:not available in a native build; use cleandir=dir" \
+    "clean=tools/make:not supported by the nbmake bootstrap" \
+    "build:not available for the entire target; use build=dir" \
+    "publish:not available: usr/src/pkg is not built with BSD make"; do
+	op=${t%%:*}
+	s=$(mt_snap)
+	mt_bsc "$op"
+	mt_check "native $op is not available: status 3, nothing run or written" \
+	    test "$rc" = 3 -a ! -s "$MT_LOG/calls" -a "$(mt_snap)" = "$s" -a \
+	    -n "$(grep -F "$op: ${t#*:}" "$MT_LOG/err")" -a \
+	    -z "$(grep -F "$SDK_MAKE" "$MT_LOG/err")"
+done
+for op in build=share/mk/sdk install=share/mk/sdk clean=share/mk/sdk \
+    cleandir=share/mk/sdk; do
+	if [ -e "$SDK_MAKE" ]; then
+		mt_skip "native $op without the SDK" "$SDK_MAKE exists"
+		continue
+	fi
+	s=$(mt_snap)
+	mt_bsc "$op"
+	mt_check "native $op without the SDK: status 1, nothing run or written" \
+	    test "$rc" = 1 -a ! -s "$MT_LOG/calls" -a "$(mt_snap)" = "$s" -a \
+	    -n "$(grep -F "$SDK_MAKE is missing: a native build requires the installed Andromeda SDK" \
+	    "$MT_LOG/err")"
+done
+MT_BSPATH=
+mt_bsc tools=make
+mt_check "a host other than SunOS cross-builds with TOOLDIR/bin/nbmake" \
+    test "$rc" = 0 -a "$(mt_ncalls make)" = 1 -a \
+    -z "$(mt_calls nbmake | grep -v -F "nbmake|$MT_NB|")" -a \
+    -n "$(grep -F 'cross-build, objects' "$MT_LOG/out")"
+
+mt_mk "$W/cwd" "$MT_NB" -f "$W/own.mk" -V '${NATIVE_BUILD}' -V '${TOOL_MAKE}'
+mt_value "cross-build: NATIVE_BUILD=no, TOOL_MAKE=TOOLDIR/bin/nbmake" "no
+$MT_NB"
+mt_mk "$W/cwd" NATIVE_BUILD=yes "$MT_NB" -f "$W/own.mk" -V '${NATIVE_BUILD}'
+mt_value "NATIVE_BUILD in the environment is ignored" no
+mt_mk "$W/cwd" "$MT_NB" -f "$W/own.mk" NATIVE_BUILD=no -V '${NATIVE_BUILD}'
+mt_status "NATIVE_BUILD cannot be set" 1 \
+    "NATIVE_BUILD is derived from the build host and cannot be set"
+mt_mk "$W/cwd" PATH="$W/sunos:$MT_PATH" "$MT_NB" -f "$W/own.mk" \
+    HOST_MACHINE=sun4v HOST_MACHINE_ARCH=sparc64 -V '${NATIVE_BUILD}'
+mt_status "a native build is for the host architecture only" 1 \
+    "a native build on SunOS-5.11-sparc64 builds for its own architecture sparc64, not MACHINE_ARCH=x86_64"
+if [ -e "$SDK_MAKE" ]; then
+	mt_skip "a native build requires the make of the SDK" "$SDK_MAKE exists"
+else
+	mt_mk "$W/cwd" PATH="$W/sunos:$MT_PATH" "$MT_NB" -f "$W/own.mk" \
+	    HOST_MACHINE=i86pc HOST_MACHINE_ARCH=x86_64 -V '${NATIVE_BUILD}'
+	mt_status "a native build requires the make of the SDK" 1 \
+	    "$SDK_MAKE does not exist: a native build needs the installed Andromeda SDK (developer/build/make)"
+fi
+
+mt_done

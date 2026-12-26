@@ -1,0 +1,116 @@
+#!/bin/sh
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+#
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
+#
+
+#
+# Directory parameters.  A directory is made absolute and physical up to
+# its longest existing prefix; it must not be the root, lie inside the
+# gate or contain it, and the object, tool, installation and package
+# directories must not overlap.  Validation creates nothing.
+#
+
+. "$(dirname "$0")/mk-test.shlib"
+mt_init
+W=$MT_WORK
+D=$W/d
+mkdir -p "$D/real" "$D/x"
+: > "$D/afile"
+ln -s real "$D/link"
+ln -s missing "$D/dangling"
+ln -s afile "$D/filelink"
+ln -s "$MT_SRC" "$D/intogate"
+
+# rejected DESC TEXT ARG...: status 2 with TEXT before the bootstrap, and
+# nothing written.
+rejected() {
+	rj_d=$1 rj_t=$2
+	shift 2
+	rj_s=$(mt_snap)
+	mt_bsc "$@" publish
+	if [ "$rc" = 2 ] && mt_output "$rj_t" && [ ! -s "$MT_LOG/calls" ] &&
+	    [ "$(mt_snap)" = "$rj_s" ]; then
+		mt_pass "$rj_d"
+	else
+		mt_fail "$rj_d" "status $rc, expected 2 with: $rj_t"
+	fi
+}
+
+rejected "an existing file" "$D/afile is not a directory" -T "$D/afile"
+rejected "a path below a file" "$D/afile is not a directory" -T "$D/afile/sub"
+rejected "a symbolic link to a file" "$D/filelink is not a directory" \
+    -P "$D/filelink"
+rejected "a dangling symbolic link" \
+    "$D/dangling is a symbolic link to a missing directory" -D "$D/dangling"
+rejected "a path below a dangling symbolic link" \
+    "$D/dangling is a symbolic link to a missing directory" -D "$D/dangling/sub"
+for p in new/../x new/./x new//x; do
+	rejected "nonexistent part $p" \
+	    "the nonexistent part of the path has ., .. or empty components" \
+	    -T "$D/$p"
+done
+rejected "the root directory" "-T: TOOLDIR=/: the root directory is not allowed" \
+    -T /
+rejected "CCACHE_DIR=/" "the root directory is not allowed" -V CCACHE_DIR=/
+rejected "the gate" "$MT_GATE lies inside the gate" -O "$MT_GATE"
+rejected "a path inside the gate" "$MT_SRC/proto lies inside the gate" \
+    -D "$MT_SRC/proto"
+rejected "a symbolic link into the gate" "$MT_SRC/proto lies inside the gate" \
+    -D "$D/intogate/proto"
+rejected "a directory that contains the gate" \
+    "${MT_GATE%/*} contains the gate $MT_GATE" -O "${MT_GATE%/*}"
+rejected "a blank in the path" "the path may contain only letters" -T "$D/a b"
+rejected "a colon in the path" "the path may contain only letters" -T "$D/a:b"
+rejected "a relative -V directory" \
+    "-V: TOOLDIR=rel: not an absolute path (-O, -T, -D and -P accept relative paths)" \
+    -V TOOLDIR=rel
+rejected "a CCACHE_DIR without its parent" \
+    "CCACHE_DIR=$D/none/cache: neither it nor its parent directory exists" \
+    -V MKCCACHE=yes -V "CCACHE_DIR=$D/none/cache"
+
+# Overlap.
+rejected "TOOLDIR=DESTDIR" "TOOLDIR=$D/t and DESTDIR=$D/t must be distinct" \
+    -T "$D/t" -D "$D/t"
+rejected "DESTDIR inside TOOLDIR" "must be distinct and not nested" \
+    -T "$D/t" -D "$D/t/d"
+rejected "PKGARCHIVE containing TOOLDIR" "must be distinct and not nested" \
+    -T "$D/t/p" -P "$D/t"
+rejected "TOOLDIR=MAKEOBJDIR" "TOOLDIR=$D/o overlaps the object directories" \
+    -O "$D/o" -T "$D/o"
+rejected "TOOLDIR inside MAKEOBJDIR/usr" \
+    "TOOLDIR=$D/o/usr overlaps the object directories" -O "$D/o" -T "$D/o/usr"
+rejected "DESTDIR below MAKEOBJDIR/usr" "overlaps the object directories" \
+    -O "$D/o" -D "$D/o/usr/x"
+rejected "MAKEOBJDIR inside PKGARCHIVE" "PKGARCHIVE=$D/p overlaps" \
+    -O "$D/p/o" -P "$D/p"
+
+# Accepted directories, as make receives them.
+s=$(mt_snap)
+mt_bsc -O "$D/o" -T "$D/o/tooldir" -D "$D/o/destdir" -P "$D/o/packages" \
+    -V MKCCACHE=yes -V "CCACHE_DIR=$D/cache" publish
+mt_status "the directories may lie in MAKEOBJDIR outside usr" 3
+mt_check "validation creates no directory" test "$(mt_snap)" = "$s"
+MT_CWD=$D/x
+mt_bsc -O "$D/link/obj/deep" -T "$D/link/tools" -D dest/// -P ../x/pkg \
+    tools=make
+MT_CWD=
+mt_check "the directories reach make absolute and physical" \
+    test "$rc" = 0 -a \
+    "$(mt_env 2 MAKEOBJDIR)" = "\${.CURDIR:S,^$MT_GATE,$D/real/obj/deep,}" -a \
+    "$(mt_env 2 TOOLDIR)" = "$D/real/tools" -a \
+    "$(mt_env 2 DESTDIR)" = "$D/x/dest" -a "$(mt_env 2 PKGARCHIVE)" = "$D/x/pkg"
+mt_check "the build record is written in the physical object directory" \
+    test -f "$D/real/obj/deep/buildinfo" -a ! -e "$D/x/dest" -a ! -e "$D/x/pkg"
+
+mt_done

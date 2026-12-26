@@ -26,15 +26,13 @@
 #
 # sys.mk: system makefile of the OS/NET build, read before every makefile.
 #
-# The make bootstrap (usr/src/tools/make) compiles this directory into
-# nbmake as its default system makefile directory; in a native build,
-# build.sh passes it to the SDK make with -m.  The shared makefiles,
-# sunos.*.mk, are in the same directory.
+# The make bootstrap compiles this directory into nbmake as its default
+# system makefile directory; in a native build, build.sh passes it to the
+# SDK make with -m.
 #
 # No suffix rules, implicit rules or tool variables are defined: the
 # build descriptions state every rule and tool explicitly, so that the
-# system makefiles of the host and of the SDK cannot affect them.  The
-# configuration comes from build.sh, in the environment (sunos.own.mk).
+# system makefiles of the host and of the SDK cannot affect them.
 #
 
 .SUFFIXES:

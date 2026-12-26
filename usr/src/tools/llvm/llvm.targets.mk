@@ -26,41 +26,18 @@
 #
 # llvm.targets.mk: the public targets of the LLVM host build.
 #
-# Required inputs: the outputs of the other rules files (PRODUCTS.C,
-# PROG.C, TABLES.G, RESOURCE_HEADERS, LLVM_CONFIG_PRODUCTS, INSTALL_FILES,
-# the CLEANFILES lists), the GROUP.C of the descriptions and
-# COMPONENTS.compiler.
+# clean removes the build products only; the host checks, the records and
+# the configuration headers stay.  It first requires OBJDIR/config/vars,
+# so it never runs on a directory this build did not set up.
 #
-# Targets (all phony):
-#   all            bootstrap and compiler (the default)
-#   config         the host checks, the build record and the
-#                  configuration headers (llvm.config.mk); every other
-#                  target depends on it
-#   bootstrap      tblgen and tables
-#   bootstrap-min  llvm-min-tblgen;  tables-min: the tables it generates
-#   llvm-tblgen clang-tblgen   the generators;  tblgen: all three
-#   tables-llvm tables-clang tables   the tables of llvm-tblgen, of
-#                  clang-tblgen, of every generator
-#   compiler       the programs (with their aliases) and the resource
-#                  headers of COMPONENTS.compiler: clang, clang++, ...
-#   C              for each component C with a GROUP: its products
-#   G              for each GROUP G (lld, utilities): its products; a
-#                  group named after its only component is that target
-#   toolchain      bootstrap, compiler and every group
-#   install        the toolchain installed into TOOLDIR: its programs,
-#                  their aliases and the resource headers
-#                  (llvm.install.mk)
-#   clean          removes the build products only: objects, dependency
-#                  files, archives, stamps, TableGen outputs, executables,
-#                  aliases and resource headers; the host checks, the
-#                  records and the configuration headers stay.  It first
-#                  requires OBJDIR/config/vars, so it never runs on a
-#                  directory this build did not set up.  No other target
-#                  removes anything.
-#   obj, print-objdir   sunos.obj.mk
-#
-# The descriptions, the rules files and the options are read at every
-# run: a change takes effect without any separate configuration step.
+# test runs the suites of tests/ on OBJDIR and TOOLDIR, which must hold a
+# built and installed toolchain; it builds nothing.  The toolchain suite
+# runs before the compiler suite, which relinks programs of OBJDIR that
+# the toolchain suite requires to match their installed copies.  The
+# suites read the "--- target ---" lines of verbosity 2, and take the
+# configuration from the environment without the make state and the
+# BUILDINFO of this make.  Their work directories are below a new
+# directory in TMPDIR.  After a signal, no further suite runs.
 #
 
 all: config bootstrap compiler
@@ -113,6 +90,26 @@ clean:
 	cd ${OBJDIR} && rm -rf obj lib tblgen
 	rm -f ${CLEANFILES}
 
+test:
+	@for f in ${OBJDIR}/config/vars ${OBJDIR}/config/build \
+	    ${INSTALL_FILES}; do \
+		[ -e "$$f" ] || { echo "test: $$f does not exist: the" \
+		    "suites need a built and installed toolchain" \
+		    "(build.sh tools=llvm)" >&2; exit 1; }; \
+	done
+	@trap 'exit 129' HUP; trap 'exit 130' INT; trap 'exit 143' TERM; \
+	w=`mktemp -d "$${TMPDIR:-/tmp}/llvm-tests.XXXXXX"` || exit 1; \
+	echo "test: work directories in $$w"; \
+	unset MAKEFLAGS MAKELEVEL BUILDINFO; \
+	NBM_FLAGS=MAKEVERBOSE=2; export NBM_FLAGS; \
+	t=${LLVM_TOOLS}/tests j="-j ${MAKE_JOBS}" st=0; \
+	${HOST_SH} $$t/run-tests.sh $$j -p $$w/policy || st=1; \
+	${HOST_SH} $$t/toolchain-tests.sh $$j ${OBJDIR} $$w/toolchain || st=1; \
+	${HOST_SH} $$t/compiler-tests.sh $$j ${OBJDIR} $$w/compiler || st=1; \
+	${HOST_SH} $$t/run-tests.sh $$j -r ${OBJDIR} $$w/build-system || \
+	    st=1; \
+	exit $$st
+
 .PHONY: all config bootstrap bootstrap-min tables-min llvm-tblgen \
     clang-tblgen tblgen tables-llvm tables-clang tables compiler toolchain \
-    install clean ${_GROUPS:O:u} ${_PHONY_COMPONENTS}
+    install clean test ${_GROUPS:O:u} ${_PHONY_COMPONENTS}

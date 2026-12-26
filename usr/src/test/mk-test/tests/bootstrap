@@ -1,0 +1,202 @@
+#!/bin/sh
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+#
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
+#
+
+#
+# The input checks of the nbmake bootstrap, usr/src/tools/make, run by
+# the make(1) of the host: the inputs target checks the inputs and
+# records them in host.in without compiling.  For all and install, the
+# make that the description runs (MAKE) is a mock that records its
+# arguments, so that nothing is compiled.  The host machine is simulated
+# with uname(1).
+#
+
+. "$(dirname "$0")/mk-test.shlib"
+mt_init
+W=$MT_WORK
+BOOT=$MT_SRC/tools/make
+O=$W/bo
+if [ -z "$MT_PMAKE" ]; then
+	mt_skip "the input checks of the nbmake bootstrap" "no make(1) in PATH"
+	mt_done
+fi
+
+mkdir "$W/host" "$W/boot"
+cat > "$W/host/uname" <<EOF
+#!/bin/sh
+case \$* in
+-m)	cat $W/machine ;;
+*)	exec /usr/bin/uname "\$@" ;;
+esac
+EOF
+cat > "$W/boot/make" <<EOF
+#!/bin/sh
+{ for a; do printf '<%s>' "\$a"; done; echo; } >> $MT_LOG/boot
+for a; do
+	[ "\$a" = probes ] || continue
+	mkdir -p probe
+	for p in poll setenv strerror vsnprintf setpgid setrlimit regex nowarn; do
+		: > probe/\$p
+	done
+done
+EOF
+chmod 755 "$W/host/uname" "$W/boot/make"
+echo x86_64 > "$W/machine"
+printf '#!/bin/sh\n' > "$W/a,sh"
+chmod 755 "$W/a,sh"
+: > "$W/noexec"
+
+# boot DIR TARGET [NAME=value ...]: make TARGET in DIR with the
+# environment that build.sh gives it (MAKEOBJDIR O, TOOLDIR W/bt), but
+# for the names in BO_OMIT, and the assignments; MAKE is the mock.  Sets
+# rc.
+boot() {
+	bo_d=$1 bo_t=$2
+	shift 2
+	bo_e=
+	for bo_a in "MAKEOBJDIR=$O" "TOOLDIR=$W/bt" HOST_CC=cc HOST_CFLAGS= \
+	    HOST_LDFLAGS= HOST_SH=/bin/sh; do
+		case " ${BO_OMIT:-} " in
+		*" ${bo_a%%=*} "*) ;;
+		*)	bo_e="$bo_e $bo_a" ;;
+		esac
+	done
+	rm -f "$MT_LOG/boot"
+	(cd "$bo_d" && env -i PATH="$W/host:$MT_PATH" HOME="$W/home" $bo_e \
+	    "$@" "$MT_PMAKE" MAKE="$W/boot/make" "$bo_t") \
+	    > "$MT_LOG/out" 2> "$MT_LOG/err"
+	rc=$?
+}
+# record LINE...: host.in holds the lines.
+record() {
+	test "$(cat "$O/host.in" 2>/dev/null)" = "$(printf '%s\n' "$@")"
+}
+# refused DESC TEXT [NAME=value ...]: inputs is refused with TEXT and
+# writes nothing.
+refused() {
+	rf_d=$1 rf_t=$2
+	shift 2
+	rm -rf "$O"
+	boot "$BOOT" inputs "$@"
+	mt_check "$rf_d is refused" test "$rc" != 0 -a ! -e "$O" -a \
+	    ! -s "$MT_LOG/boot" -a \
+	    -n "$(grep -F "tools/make: $rf_t" "$MT_LOG/err")"
+}
+
+boot "$BOOT" inputs
+mt_check "inputs records the host inputs in host.in" test "$rc" = 0 &&
+    record HOST_CC=cc HOST_CFLAGS=-O2 HOST_LDFLAGS= HOST_SH=/bin/sh \
+    MACHINE=x86_64 MACHINE_ARCH=x86_64 "SHAREMK=$MT_SRC/share/mk"
+mt_check "inputs writes only host.in and runs no make" \
+    test "$(ls -A "$O")" = host.in -a ! -e "$MT_LOG/boot"
+i=$(ls -li "$O/host.in")
+boot "$BOOT" inputs
+mt_check "unchanged inputs keep host.in" \
+    test "$rc" = 0 -a "$(ls -li "$O/host.in")" = "$i"
+boot "$BOOT" inputs HOST_CFLAGS=-O1
+mt_check "a changed input rewrites host.in" test "$rc" = 0 &&
+    grep -qx 'HOST_CFLAGS=-O1' "$O/host.in"
+rm -rf "$O"
+boot "$BOOT" inputs "HOST_CC=cc -m64" "HOST_CFLAGS=-O2 -DX='a b'" \
+    HOST_LDFLAGS=-L/x
+mt_check "values are recorded as given, with their blanks and quotes" \
+    test "$rc" = 0 && record "HOST_CC=cc -m64" "HOST_CFLAGS=-O2 -DX='a b'" \
+    HOST_LDFLAGS=-L/x HOST_SH=/bin/sh MACHINE=x86_64 MACHINE_ARCH=x86_64 \
+    "SHAREMK=$MT_SRC/share/mk"
+rm -rf "$O"
+BO_OMIT="TOOLDIR HOST_CC HOST_CFLAGS HOST_LDFLAGS HOST_SH"
+boot "$BOOT" inputs
+BO_OMIT=
+mt_check "the defaults: HOST_CC cc, HOST_CFLAGS -O2, HOST_SH /bin/sh" \
+    test "$rc" = 0 && record HOST_CC=cc HOST_CFLAGS=-O2 HOST_LDFLAGS= \
+    HOST_SH=/bin/sh MACHINE=x86_64 MACHINE_ARCH=x86_64 \
+    "SHAREMK=$MT_SRC/share/mk"
+
+for m in x86_64:x86_64 amd64:x86_64 i86pc:x86_64 i386:i386 i486:i386 \
+    i586:i386 i686:i386 aarch64:aarch64 arm64:aarch64; do
+	echo "${m%:*}" > "$W/machine"
+	rm -rf "$O"
+	boot "$BOOT" inputs
+	mt_check "host machine ${m%:*}: MACHINE_ARCH ${m#*:}" \
+	    test "$rc" = 0 -a -n "$(grep -x "MACHINE=${m%:*}" "$O/host.in")" \
+	    -a -n "$(grep -x "MACHINE_ARCH=${m#*:}" "$O/host.in")"
+done
+for m in sparc64 riscv64 i786 x86-64 ppc; do
+	echo "$m" > "$W/machine"
+	refused "the host machine $m" \
+	    "no MACHINE_ARCH is known for the host machine $m"
+done
+echo x86_64 > "$W/machine"
+
+BO_OMIT=MAKEOBJDIR
+refused "a missing MAKEOBJDIR" "no object directory: set MAKEOBJDIR"
+BO_OMIT=
+refused "an empty MAKEOBJDIR" "no object directory: set MAKEOBJDIR" \
+    MAKEOBJDIR=
+refused "a make(1) expression as MAKEOBJDIR" \
+    "MAKEOBJDIR is a make(1) expression; the POSIX bootstrap needs the directory itself" \
+    "MAKEOBJDIR=\${.CURDIR:S,^$MT_GATE,$W/obj,}"
+refused "a missing HOST_SH" "HOST_SH=$W/nosh is not executable" \
+    "HOST_SH=$W/nosh"
+refused "a HOST_SH that is not executable" \
+    "HOST_SH=$W/noexec is not executable" "HOST_SH=$W/noexec"
+refused "a HOST_SH with an unsupported character" \
+    "unsupported character in HOST_SH" "HOST_SH=$W/a,sh"
+rm -rf "$O"
+(cd "$W/cwd" && env -i PATH="$W/host:$MT_PATH" MAKEOBJDIR="$O" \
+    "$MT_PMAKE" -f "$BOOT/Makefile" inputs) > "$MT_LOG/out" 2> "$MT_LOG/err"
+rc=$?
+mt_check "the description runs only in usr/src/tools/make" \
+    test "$rc" != 0 -a ! -e "$O" -a \
+    -n "$(grep -F 'tools/make: run make in usr/src/tools/make' "$MT_LOG/err")"
+
+# The directories are checked by build.sh (directories), not here.
+rm -rf "$O"
+boot "$BOOT" inputs "MAKEOBJDIR=$W/a,b"
+mt_check "the characters of MAKEOBJDIR are left to build.sh" \
+    test "$rc" = 0 -a -f "$W/a,b/host.in"
+boot "$BOOT" inputs "TOOLDIR=$O/t"
+mt_check "the nesting of TOOLDIR and MAKEOBJDIR is left to build.sh" \
+    test "$rc" = 0
+
+# all and install: the build from host.in.
+rm -rf "$O"
+BO_OMIT=TOOLDIR
+boot "$BOOT" install
+BO_OMIT=
+mt_check "install without TOOLDIR is refused before any make" \
+    test "$rc" != 0 -a ! -e "$MT_LOG/boot" -a ! -e "$O/Makefile.boot" -a \
+    -n "$(grep -F 'tools/make: TOOLDIR is required for install' "$MT_LOG/err")"
+rm -rf "$O"
+boot "$BOOT" install "HOST_CFLAGS=-O2 -g"
+B=$MT_SRC/tools/make/bmake.boot.mk
+H=$(cd "$MT_SRC/contrib/bmake" && echo *.h)
+mt_check "install runs the probes with the values of host.in" \
+    test "$rc" = 0 -a "$(sed -n 1p "$MT_LOG/boot")" = \
+    "<-f><Makefile.boot><-f><$B><BOOTMK=$B><HOST_CC=cc><HOST_CFLAGS=-O2 -g><HOST_LDFLAGS=><probes>"
+mt_check "install builds and installs with the values of host.in" \
+    test "$(sed -n 2p "$MT_LOG/boot")" = \
+    "<-f><Makefile.boot><-f><$B><BOOTMK=$B><CC=cc><CFLAGS=-O2 -g><MACHINE=x86_64><MACHINE_ARCH=x86_64><EXTRA_CFLAGS=-DDEFSHELL_CUSTOM=\\\"/bin/sh\\\" -DMAKE_MACHINE_ARCH=\\\"x86_64\\\" -D_PATH_DEFSYSPATH=\\\"$MT_SRC/share/mk\\\"><EXTRA_LIBS= ><HDRS=$H><TOOLDIR=$W/bt><install>"
+mt_check "the sources are symbolic links into usr/src/contrib/bmake" \
+    test -h "$O/Makefile.boot" -a \
+    "$(ls -ld "$O/Makefile.boot" | sed 's/.* -> //')" = \
+    "$MT_SRC/contrib/bmake/Makefile.boot"
+mt_check "host.cfg records the Makefile.boot variables" \
+    test -n "$(grep -x 'MACHINE_ARCH=x86_64' "$O/host.cfg")"
+boot "$BOOT" all
+mt_check "all builds bmake without installing it" \
+    test "$rc" = 0 -a "$(sed -n 2p "$MT_LOG/boot" | sed 's/.*<//')" = "bmake>"
+
+mt_done

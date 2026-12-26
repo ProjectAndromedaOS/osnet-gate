@@ -28,7 +28,7 @@
 # usr/src/contrib/llvm/andromeda/scripts/tblgen_rules.py; regenerate and
 # review on every LLVM upgrade.  One rule per output: TBLGEN_RULES names
 # the output relative to ${GENDIR} (CMake binary layout) and the TG_
-# variables of that name describe it; see usr/src/tools/mk/llvm.tablegen.mk.
+# variables of that name describe it; see usr/src/tools/llvm/llvm.tablegen.mk.
 
 TBLGEN_RULES+=	tools/clang/include/clang/AST/Attrs.inc
 TG_CMAKELISTS.tools/clang/include/clang/AST/Attrs.inc=	clang/include/clang/AST/CMakeLists.txt

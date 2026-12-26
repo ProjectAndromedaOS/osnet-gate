@@ -34,7 +34,7 @@
 # USRSRC, WORK and LOG, and sources lib.sh.
 #
 
-# -- maintained-file policy (ARCHITECTURAL_POLICY.md sections 11, 12) -------
+# -- maintained-file policy ------------------------------------------------
 CP='Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>'
 AND=$SRC/andromeda
 # Authored files: everything here except checksum lists.
@@ -116,8 +116,8 @@ d='[:space:];&|()`"'
 cmd="python[0-9.]*|perl|cmake|ctest|autoconf|autoheader|autoreconf"
 cmd="$cmd|automake|aclocal|libtoolize|glibtool|libtool|[^$d]*/configure"
 re="(^|[$d])($cmd)([$d]|\$)|[^[:space:]]\\.(py|pl)([$d]|\$)"
-py=$(for f in "$TOOLS/Makefile" "$TOOLSMK"/* "$BMTOOLS"/Makefile \
-    "$USRSRC"/share/mk/*; do
+py=$(for f in "$TOOLS/Makefile" "$TOOLS"/*.mk "$TOOLS"/*.awk "$TOOLSMK"/* \
+    "$BMTOOLS"/Makefile "$BMTOOLS"/*.mk "$USRSRC"/share/mk/*; do
 	sed '/^[[:space:]]*#/d' "$f" | grep -Eq "$re" && echo "$f"
 done)
 # Negative control: the search finds a command.

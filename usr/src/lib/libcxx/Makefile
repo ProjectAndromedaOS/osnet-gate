@@ -24,24 +24,6 @@
 #
 
 #
-# usr/src/lib/libcxx: libc++, the C++ standard library, from
-# usr/src/contrib/llvm/libcxx (the sources and flags of its CMake build:
-# ABI version 1, POSIX threads, filesystem, random device, localization,
-# libc++abi as the ABI library, which provides operator new and delete).
-# Installs:
-#   /usr/lib/amd64/libc++.so.1        system/library/c++-runtime
-#   /usr/sdk/lib/amd64/libc++.a       developer/library/c++-runtime
-#   /usr/sdk/include/c++/v1           developer/library/c++-runtime
-#     the headers of libcxx/include/CMakeLists.txt ("files"), the
-#     generated __config_site and __assertion_handler (libcxx.config.mk)
-#     and module.modulemap (module.modulemap.in, configured as
-#     libcxx/include/CMakeLists.txt does)
-# Not installed: the include-what-you-use mapping libcxx.imp (generated
-# by a Python program of libcxx/utils) and the experimental library
-# libc++experimental.a.
-#
-#   build.sh build=lib/libcxx install=lib/libcxx
-#
 # Built after lib/libcxxabi is installed (libc++.so.1 depends on
 # libc++abi.so.1 of DESTDIR).
 #

@@ -26,15 +26,6 @@
 #
 # llvm.lib.mk: static archives (host libraries).
 #
-# Required inputs: LLVM_COMPONENTS; KIND.C and OBJS.C (llvm.compile.mk) of
-# each component C.
-# Outputs:
-#   LIB.C            OBJDIR/lib/libC.a, for each C of KIND "library"
-#   LIB_CLEANFILES   every archive
-#   rules: LIB.C from OBJS.C, created afresh with ARFLAGS (llvm.config.mk
-#   checks for deterministic "q" archives) and indexed with RANLIBFLAGS
-#
-# Non-obvious decisions:
 # - The archive is removed and recreated, never updated: "r" would let a
 #   member replace another one of the same name (clangCodeGen has two
 #   ARM.o), and a recreated archive holds exactly the current objects.

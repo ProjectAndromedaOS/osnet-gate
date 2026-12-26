@@ -40,21 +40,6 @@ export LC_ALL
 progname=build.sh
 start_pwd=$(pwd -P) || exit 1
 
-PUBLIC_VARS='VERSION BUILD MKRELEASE MACHINE
-MAKEOBJDIR TOOLDIR DESTDIR PKGARCHIVE
-MKDIAGNOSTIC MKDEBUG MKSMBPRINTING MKTESTS
-HOST_CC HOST_CXX HOST_CPPFLAGS HOST_CFLAGS HOST_CXXFLAGS
-HOST_LDFLAGS HOST_LIBS HOST_AR HOST_RANLIB HOST_SH
-MAKE_JOBS MAKEVERBOSE MKCCACHE CCACHE_DIR PKGPUBLISHER'
-MKCONF_ONLY='VERSION BUILD MKRELEASE'
-DIR_VARS='MAKEOBJDIR TOOLDIR DESTDIR PKGARCHIVE CCACHE_DIR'
-EMPTY_VARS='HOST_CPPFLAGS HOST_CFLAGS HOST_CXXFLAGS HOST_LDFLAGS HOST_LIBS
-CCACHE_DIR'
-nl='
-'
-blank=" $(printf '\t')"
-
-# die exits with status 1, usage with status 2.
 verbose=2
 say() {
 	printf '%s: %s\n' "$progname" "$*" >&2
@@ -155,8 +140,9 @@ case $GATE_ROOT in
 esac
 for f in build.sh usr/src/share/mk/sys.mk usr/src/share/mk/sunos.own.mk \
     usr/src/share/mk/sunos.obj.mk usr/src/share/mk/sunos.host.mk \
-    usr/src/tools/make/Makefile usr/src/tools/mk/bmake.boot.mk \
-    usr/src/contrib/bmake/Makefile.boot usr/src/contrib/CONTRIB; do
+    usr/src/tools/make/Makefile usr/src/tools/make/bmake.boot.mk \
+    usr/src/share/mk/buildconf.sh usr/src/contrib/bmake/Makefile.boot \
+    usr/src/contrib/CONTRIB; do
 	[ -f "$GATE_ROOT/$f" ] ||
 	    die "$GATE_ROOT is not an OS/NET source tree: $f is missing"
 done
@@ -167,91 +153,12 @@ elif [ ! -r "$MKCONF" ]; then
 	die "the build configuration $MKCONF is not readable"
 fi
 USRSRC=$GATE_ROOT/usr/src
-
-inlist() {
-	case " $(echo $2) " in
-	*" $1 "*) return 0 ;;
-	esac
-	return 1
-}
-
-# abspath WHAT PATH: PATH made absolute and physical up to its longest
-# existing prefix; the nonexistent remainder may not contain ., .. or
-# empty components.  WHAT identifies PATH in diagnostics.
-abspath() {
-	ap_n=$1 ap_p=$2
-	case $ap_p in
-	/*)	;;
-	*)	ap_p=$start_pwd/$ap_p ;;
-	esac
-	while :; do
-		case $ap_p in
-		*/)	ap_p=${ap_p%/} ;;
-		*)	break ;;
-		esac
-	done
-	ap_d=$ap_p ap_rest=
-	while [ -n "$ap_d" ] && [ ! -d "$ap_d" ]; do
-		if [ -e "$ap_d" ]; then
-			usage "$ap_n: $ap_d is not a directory"
-		elif [ -h "$ap_d" ]; then
-			usage "$ap_n: $ap_d is a symbolic link to a missing" \
-			    "directory"
-		fi
-		ap_rest=/${ap_d##*/}$ap_rest
-		ap_d=${ap_d%/*}
-	done
-	[ -n "$ap_d" ] || ap_d=/
-	case $ap_rest/ in
-	*/./*|*/../*|*//*)
-		usage "$ap_n: the nonexistent part of the path has ., .. or" \
-		    "empty components"
-		;;
-	esac
-	ap_d=$(cd -- "$ap_d" && pwd -P) || die "$ap_n: cannot resolve $ap_d"
-	[ "$ap_d" != / ] || ap_d=
-	ap_p=$ap_d$ap_rest
-	case $ap_p in
-	*[!A-Za-z0-9_./+-]*)
-		usage "$ap_n: $ap_p: the path may contain only letters," \
-		    "digits and _ . / + -"
-		;;
-	esac
-	case $ap_p/ in
-	/)	usage "$ap_n: the root directory is not allowed" ;;
-	"$GATE_ROOT"/*)
-		usage "$ap_n: $ap_p lies inside the gate $GATE_ROOT" ;;
-	esac
-	case $GATE_ROOT/ in
-	"$ap_p"/*)
-		usage "$ap_n: $ap_p contains the gate $GATE_ROOT" ;;
-	esac
-	printf '%s\n' "$ap_p"
-}
-
-# within A B: A is B or lies below B.
-within() {
-	case $1/ in
-	"$2"/*)	return 0 ;;
-	esac
-	return 1
-}
+. "$USRSRC/share/mk/buildconf.sh"
 
 # objdirexpr DIR: the MAKEOBJDIR expression from which make selects the
 # object directory at startup: GATE_ROOT/X maps to DIR/X.
 objdirexpr() {
 	printf '%s\n' "\${.CURDIR:S,^$GATE_ROOT,$1,}"
-}
-
-ovnames=
-# option NAME VALUE ORIGIN: an option sets NAME to VALUE.
-option() {
-	inlist "$1" "$PUBLIC_VARS" ||
-	    usage "-V $1: not a public configuration variable (see mk.conf)"
-	! inlist "$1" "$MKCONF_ONLY" ||
-	    usage "-V $1: $1 is set only in mk.conf"
-	eval "ov_$1=\$2 ovsrc_$1=\$3"
-	ovnames="$ovnames $1"
 }
 
 while getopts ':O:T:D:P:m:j:N:V:h' opt; do
@@ -300,7 +207,7 @@ checkcomp() {
 	[ -d "$2/$3" ] || usage "$1=$3: $2/$3: no such directory"
 }
 ops=
-sysbuild=no	# an operation builds the system
+sysbuild=no
 for a in "$@"; do
 	case $a in
 	*=*)	op=${a%%=*} comp=${a#*=} ;;
@@ -333,173 +240,9 @@ $n
 	esac
 done
 
-# readconf FILE: set cf_NAME from the assignments of FILE.  A line is
-# blank, a comment or NAME=value; the value is taken literally.
-readconf() {
-	rc_n=0
-	while IFS= read -r rc_l || [ -n "$rc_l" ]; do
-		rc_n=$((rc_n + 1))
-		rc_w=$1:$rc_n
-		case $rc_l in
-		*[![:print:]$blank]*)
-			usage "$rc_w: the line contains a character other" \
-			    "than printable ASCII and tab"
-			;;
-		esac
-		case ${rc_l#"${rc_l%%[!$blank]*}"} in
-		''|'#'*) continue ;;
-		esac
-		case $rc_l in
-		[A-Za-z_]*=*) ;;
-		*)	usage "$rc_w: not an assignment NAME=value" ;;
-		esac
-		rc_k=${rc_l%%=*} rc_v=${rc_l#*=}
-		case $rc_k in
-		*[$blank])
-			usage "$rc_w: blank before \"=\"" ;;
-		*[!A-Za-z0-9_]*)
-			usage "$rc_w: $rc_k=: not an assignment NAME=value" ;;
-		esac
-		inlist "$rc_k" "$PUBLIC_VARS" ||
-		    usage "$rc_w: $rc_k is not a public configuration variable"
-		eval "rc_p=\${ln_$rc_k:-}"
-		[ -z "$rc_p" ] ||
-		    usage "$rc_w: $rc_k is already assigned at line $rc_p"
-		rc_v=${rc_v#"${rc_v%%[!$blank]*}"}
-		rc_v=${rc_v%"${rc_v##*[!$blank]}"}
-		case $rc_v in
-		*'$'*|*'#'*)
-			usage "$rc_w: $rc_k: the value may not contain" \
-			    "\"\$\" or \"#\""
-			;;
-		*'\')
-			usage "$rc_w: $rc_k: the value may not end with" \
-			    "\"\\\"" ;;
-		esac
-		eval "cf_$rc_k=\$rc_v ln_$rc_k=\$rc_n src_$rc_k=\$rc_w"
-	done < "$1"
-}
-
-# validate NAME: check cf_NAME and make a directory physical.
-validate() {
-	eval "vd_v=\$cf_$1 vd_s=\$src_$1"
-	vd_w="$vd_s: $1=$vd_v"
-	case $vd_v in
-	*[!$blank]*) ;;
-	*)	! inlist "$1" "$EMPTY_VARS" || return 0
-		[ "$vd_s" != default ] || usage "$1 is not set in $MKCONF"
-		usage "$vd_s: $1 is empty"
-		;;
-	esac
-	if inlist "$1" "$DIR_VARS"; then
-		case $vd_v in
-		/*)	;;
-		*)	case $vd_s in
-			-[OTDP]) ;;
-			*)	usage "$vd_w: not an absolute path (-O, -T," \
-				    "-D and -P accept relative paths)" ;;
-			esac ;;
-		esac
-		vd_v=$(abspath "$vd_w" "$vd_v") || exit 2
-		eval "cf_$1=\$vd_v"
-		return 0
-	fi
-	case $1 in
-	VERSION)
-		case $vd_v in
-		[0-9][0-9][0-9][0-9].[0-9]) ;;
-		*)	usage "$vd_w: not an operating system version YYYY.N" \
-			    "(a four-digit year and a minor version digit)" ;;
-		esac ;;
-	BUILD|MAKE_JOBS)
-		case $vd_v in
-		0*|*[!0-9]*)
-			usage "$vd_w: not a positive decimal integer without" \
-			    "leading zeros" ;;
-		esac ;;
-	MKRELEASE|MKDIAGNOSTIC|MKDEBUG|MKSMBPRINTING|MKTESTS|MKCCACHE)
-		case $vd_v in
-		yes|no)	;;
-		*)	usage "$vd_w: must be yes or no" ;;
-		esac ;;
-	MAKEVERBOSE)
-		case $vd_v in
-		[0-4])	;;
-		*)	usage "$vd_w: must be 0, 1, 2, 3 or 4" ;;
-		esac ;;
-	MACHINE)
-		case $vd_v in
-		*[!A-Za-z0-9_.+-]*) usage "$vd_w: not a machine name" ;;
-		esac ;;
-	PKGPUBLISHER)
-		case $vd_v in
-		[!A-Za-z0-9]*|*[!-A-Za-z0-9.]*)
-			usage "$vd_w: not an IPS publisher name (letters," \
-			    "digits, \"-\" and \".\", beginning with a letter" \
-			    "or digit)" ;;
-		esac ;;
-	HOST_SH)
-		case $vd_v in
-		/*)	;;
-		*)	usage "$vd_w: not an absolute path" ;;
-		esac ;;
-	esac
-}
-
-# The configuration: the defaults, mk.conf, then the options.
-cf_VERSION= cf_BUILD= cf_MKRELEASE=no cf_MACHINE=amd64
-cf_MAKEOBJDIR=$GATE_ROOT.obj cf_TOOLDIR= cf_DESTDIR= cf_PKGARCHIVE=
-cf_MKDIAGNOSTIC=yes cf_MKDEBUG=yes cf_MKSMBPRINTING=yes cf_MKTESTS=yes
-cf_HOST_CC=cc cf_HOST_CXX=c++ cf_HOST_CPPFLAGS= cf_HOST_CFLAGS=
-cf_HOST_CXXFLAGS= cf_HOST_LDFLAGS= cf_HOST_LIBS= cf_HOST_AR=ar
-cf_HOST_RANLIB=ranlib cf_HOST_SH=/bin/sh cf_MAKE_JOBS=1 cf_MAKEVERBOSE=2
-cf_MKCCACHE=no cf_CCACHE_DIR= cf_PKGPUBLISHER=andromeda
-for n in $PUBLIC_VARS; do
-	eval "src_$n=default"
-done
-readconf "$MKCONF"
-for n in $ovnames; do
-	eval "cf_$n=\$ov_$n src_$n=\$ovsrc_$n"
-done
-
-validate MACHINE
-validate MAKEOBJDIR
-[ "$src_TOOLDIR" != default ] || cf_TOOLDIR=$cf_MAKEOBJDIR/tooldir
-[ "$src_DESTDIR" != default ] || cf_DESTDIR=$cf_MAKEOBJDIR/destdir.$cf_MACHINE
-[ "$src_PKGARCHIVE" != default ] ||
-    cf_PKGARCHIVE=$cf_MAKEOBJDIR/packages.$cf_MACHINE
-for n in $PUBLIC_VARS; do
-	case $n in
-	MACHINE|MAKEOBJDIR) ;;
-	*)	validate "$n" ;;
-	esac
-done
-if [ "$cf_MKCCACHE" = yes ] && [ -n "$cf_CCACHE_DIR" ] &&
-    [ ! -d "$cf_CCACHE_DIR" ]; then
-	p=${cf_CCACHE_DIR%/*}
-	[ -d "${p:-/}" ] ||
-	    usage "$src_CCACHE_DIR: CCACHE_DIR=$cf_CCACHE_DIR: neither it" \
-	    "nor its parent directory exists"
-fi
-for a in TOOLDIR DESTDIR PKGARCHIVE; do
-	eval "pa=\$cf_$a"
-	if within "$pa" "$cf_MAKEOBJDIR/usr" || [ "$pa" = "$cf_MAKEOBJDIR" ] ||
-	    within "$cf_MAKEOBJDIR" "$pa"; then
-		usage "$a=$pa overlaps the object directories" \
-		    "($cf_MAKEOBJDIR)"
-	fi
-	for b in TOOLDIR DESTDIR PKGARCHIVE; do
-		[ "$a" != "$b" ] || continue
-		eval "pb=\$cf_$b"
-		! within "$pa" "$pb" ||
-		    usage "$a=$pa and $b=$pb must be distinct and not nested"
-	done
-done
+configure
 verbose=$cf_MAKEVERBOSE
 
-# run CMD ARG...: CMD with the build environment: PATH, HOME, TMPDIR,
-# LC_ALL, TZ and the configuration.  MAKEOBJDIR is given as the
-# expression from which make selects the object directory.
 run() {
 	for rn_v in $PUBLIC_VARS; do
 		if [ "$rn_v" = MAKEOBJDIR ]; then
@@ -518,20 +261,6 @@ case $(uname -s) in
 SunOS)	native=yes ;;
 *)	native=no ;;
 esac
-# The SDK make reads /usr/sdk/share/mk unless given -m; nbmake has
-# usr/src/share/mk built in.
-if [ "$native" = yes ]; then
-	[ -f "$SDK_MAKE" ] && [ -x "$SDK_MAKE" ] ||
-	    die "$SDK_MAKE is missing: a native build requires the" \
-	    "installed Andromeda SDK (developer/build/make)"
-	NBMAKE=$SDK_MAKE
-	MAKESYS=$USRSRC/share/mk
-else
-	POSIX_MAKE=$(command -v make) ||
-	    die "make(1) not found in PATH; a cross-build requires it"
-	NBMAKE=$cf_TOOLDIR/bin/nbmake
-	MAKESYS=
-fi
 
 # bsdcomp DIR: DIR is built with BSD make: its Makefile includes the
 # shared makefiles.
@@ -582,8 +311,14 @@ available() {
 			return 3
 		fi ;;
 	build|install|test|analyze)
-		case $av_c in
-		tools|tools/*)
+		case $av_op/$av_c in
+		test/tools|test/tools/*)
+			if [ "$native" = yes ]; then
+				unavailable "$av_op=$av_c: not available in a" \
+				    "native build"
+				return 3
+			fi ;;
+		*/tools|*/tools/*)
 			unavailable "$av_op=$av_c: host tools are built by the" \
 			    "tools operation"
 			return 3 ;;
@@ -601,9 +336,9 @@ available() {
 			unavailable "install: installing the entire target" \
 			    "into $cf_DESTDIR is not available; use install=dir"
 			return 3 ;;
-		test/*)
-			unavailable "test: not available: no component has" \
-			    "a test suite"
+		test/)
+			unavailable "test: not available for the entire" \
+			    "target; use test=dir"
 			return 3 ;;
 		analyze/*)
 			av_bin=$cf_TOOLDIR/bin
@@ -622,18 +357,23 @@ available() {
 }
 # buildable OP [DIR]: as available, for what make evaluates: whether
 # build=DIR and install=DIR can build target code (TARGET_UNAVAILABLE of
-# sunos.target.mk).  Evaluating it writes nothing.
+# sunos.target.mk), and whether DIR has the test target of test=DIR.
+# Evaluating it writes nothing.
 buildable() {
 	case $1/${2:-} in
-	build/?*|install/?*) ;;
+	build/?*|install/?*) bu_v='${TARGET_UNAVAILABLE:U}' ;;
+	test/?*) bu_v='${.ALLTARGETS:Mtest}' ;;
 	*)	return 0 ;;
 	esac
 	if ! bu_u=$(cd "$USRSRC/$2" && run "$NBMAKE" ${MAKESYS:+-m} \
-	    ${MAKESYS:+"$MAKESYS"} -V '${TARGET_UNAVAILABLE:U}' print-objdir)
+	    ${MAKESYS:+"$MAKESYS"} -V "$bu_v" print-objdir)
 	then
 		say "$1=$2: usr/src/$2/Makefile cannot be evaluated (see above)"
 		return 2
-	elif [ -n "$bu_u" ]; then
+	elif [ "$1" = test ] && [ -z "$bu_u" ]; then
+		unavailable "$1=$2: usr/src/$2 has no test suite"
+		return 3
+	elif [ "$1" != test ] && [ -n "$bu_u" ]; then
 		unavailable "$1=$2: target code cannot be built: $bu_u"
 		return 3
 	fi
@@ -654,6 +394,21 @@ checkops() {
 }
 checkops available
 
+# The SDK make reads /usr/sdk/share/mk unless given -m; nbmake has
+# usr/src/share/mk built in.
+if [ "$native" = yes ]; then
+	[ -f "$SDK_MAKE" ] && [ -x "$SDK_MAKE" ] ||
+	    die "$SDK_MAKE is missing: a native build requires the" \
+	    "installed Andromeda SDK (developer/build/make)"
+	NBMAKE=$SDK_MAKE
+	MAKESYS=$USRSRC/share/mk
+else
+	POSIX_MAKE=$(command -v make) ||
+	    die "make(1) not found in PATH; a cross-build requires it"
+	NBMAKE=$cf_TOOLDIR/bin/nbmake
+	MAKESYS=
+fi
+
 # A signal ends build.sh with status 128 + its number once the running
 # command has ended.
 trap 'exit 129' HUP
@@ -662,9 +417,8 @@ trap 'exit 143' TERM
 
 msg "gate $GATE_ROOT, configuration $MKCONF"
 
-# A cross-build installs TOOLDIR/bin/nbmake, or keeps it when it is
-# current.  The POSIX make cannot evaluate the MAKEOBJDIR expression and
-# is given the object directory of usr/src/tools/make itself.
+# The POSIX make cannot evaluate the MAKEOBJDIR expression and is given
+# the object directory of usr/src/tools/make itself.
 if [ "$native" = yes ]; then
 	msg "native build: the make of the installed SDK, $SDK_MAKE"
 else
@@ -727,7 +481,6 @@ if [ -f "$BUILDINFO" ]; then
 	    "$cf_MACHINE $cf_MACHINE_ARCH"
 fi
 
-# Repeated and failed invocations keep the build identifier.
 BUILD_KIND=none BUILD_ID=
 if [ "$sysbuild" = yes ]; then
 	BUILD_KIND=development
@@ -769,7 +522,6 @@ EOF
 }
 metadata | update "$BUILDINFO" || die "cannot write $BUILDINFO"
 
-# The record of a system build, named by the identity of its artifacts.
 BUILDREC=
 if [ -n "$BUILD_ID" ]; then
 	BUILDREC=$OBJROOT/builds/$BUILD_ID
@@ -797,7 +549,6 @@ fi
 run_buildinfo=${BUILDREC:+$BUILDREC/buildinfo}
 run_buildinfo=${run_buildinfo:-$BUILDINFO}
 
-# nbm DIR ARG...: make ARG... in DIR.
 nbm() {
 	nbm_d=$1
 	shift
@@ -881,6 +632,11 @@ op_install() {	# DIR
 	return "$in_st"
 }
 
+op_test() {	# DIR
+	msg "test=$1: test"
+	nbm "$USRSRC/$1" test || return 1
+}
+
 op_clean() {	# OP [DIR]
 	cl_op=$1
 	if [ -n "${2:-}" ]; then
@@ -910,6 +666,7 @@ for a in $ops; do
 	tools)		op_tools "$comp" ;;
 	build)		op_build "$comp" ;;
 	install)	op_install "$comp" ;;
+	test)		op_test "$comp" ;;
 	clean|cleandir)	op_clean "$op" "$comp" ;;
 	*)		available "$op" "$comp" ;;
 	esac

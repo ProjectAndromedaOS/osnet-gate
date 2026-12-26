@@ -23,20 +23,6 @@
 # Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
-#
-# usr/src/cmd/readlink: readlink(1), the native command, from
-# readlink.c of this directory (FreeBSD readlink; provenance, licence and
-# the Andromeda modification in IMPORT).  Installed as
-# ${DESTDIR}/usr/bin/readlink with its manual page
-# ${DESTDIR}/usr/share/man/man1/readlink.1 (from usr/src/man/man1),
-# delivered by system/core-os.
-#
-#   build.sh build=cmd/readlink install=cmd/readlink
-#
-# Target construction is not available yet (sunos.target.mk): build.sh
-# refuses both operations, and this description fails with the reason.
-#
-
 .include <sunos.obj.mk>
 
 PROG=		readlink

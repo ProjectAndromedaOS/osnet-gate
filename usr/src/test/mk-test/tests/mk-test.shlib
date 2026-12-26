@@ -1,0 +1,399 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+#
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
+#
+
+#
+# Common functions of the build infrastructure tests.  A test sources
+# this file, calls mt_init, makes its checks and ends with mt_done.
+#
+# Each test works in its own directory, MT_WORK, below TMPDIR, and removes
+# it on exit.  build.sh runs in the gate with every directory in MT_WORK
+# and a PATH that starts with MT_WORK/bin, which holds:
+#   - for each command that compiles, links, installs a toolchain or uses
+#     Git or the network, a command that records its use and fails;
+#     any record fails the test;
+#   - make, a mock of the nbmake bootstrap that installs
+#     TOOLDIR/bin/nbmake: the BSD make found in PATH as bmake, run with
+#     the system makefiles of the gate;
+#   - on a SunOS host, uname, which prints Linux for -s: the tests see a
+#     cross-build host, and those of native builds simulate SunOS.
+# The mocks record every run in MT_WORK/log/calls, one line per run, and
+# its environment in MT_WORK/log/env.N, N being the line number.
+#
+# A check whose commands need a missing prerequisite (the BSD make, or
+# bash or ksh to run it) is reported as skipped, with the reason, instead
+# of passed or failed; the commands record the reason in MT_WORK/log/skip.
+# The reason holds for every check until the next command of mt_bs, mt_mk
+# or mt_conf.  A test of which every check was skipped exits with status 4.
+#
+
+MT_NPASS=0
+MT_NFAIL=0
+MT_NSKIP=0
+MT_PROHIBITED='cc c++ cpp gcc g++ clang clang++ ld ld.lld lld ar ranlib
+llvm-ar llvm-ranlib ccache cmake ninja git sudo curl wget'
+
+mt_abort() {
+	echo "$MT_NAME: $*" >&2
+	exit 1
+}
+
+mt_init() {
+	MT_NAME=${0##*/}
+	case $0 in
+	*/*)	mi_d=${0%/*} ;;
+	*)	mi_d=. ;;
+	esac
+	MT_GATE=$(cd "$mi_d/../../../../.." && pwd -P) ||
+	    mt_abort "cannot locate the gate"
+	MT_SRC=$MT_GATE/usr/src
+	[ -f "$MT_GATE/build.sh" ] && [ -f "$MT_SRC/share/mk/sunos.own.mk" ] ||
+	    mt_abort "$MT_GATE is not an OS/NET source tree"
+	MT_BMAKE=$(command -v bmake) || MT_BMAKE=
+	MT_XSH=$(command -v bash || command -v ksh93 || command -v ksh) ||
+	    MT_XSH=
+	MT_PMAKE=$(command -v make) || MT_PMAKE=
+	MT_NOMAKE=
+	[ -n "$MT_XSH" ] || MT_NOMAKE="no bash or ksh in PATH to run bmake"
+	[ -n "$MT_BMAKE" ] || MT_NOMAKE="no BSD make (bmake) in PATH"
+	MT_WORK=$(mktemp -d "${TMPDIR:-/tmp}/mk-test.XXXXXX") &&
+	    MT_WORK=$(cd "$MT_WORK" && pwd -P) ||
+	    mt_abort "cannot create a work directory"
+	trap 'rm -rf "$MT_WORK"' 0
+	trap 'exit 1' 1 2 15
+	case $MT_WORK in
+	*[!A-Za-z0-9_./+-]*)
+		mt_abort "$MT_WORK: TMPDIR must contain only letters, digits" \
+		    "and _ . / + -" ;;
+	esac
+	MT_LOG=$MT_WORK/log
+	mkdir "$MT_LOG" "$MT_WORK/bin" "$MT_WORK/home" "$MT_WORK/tmp" \
+	    "$MT_WORK/cwd" || mt_abort "cannot populate $MT_WORK"
+	: > "$MT_LOG/start"
+	MT_GATEOBJ=$(ls -ldi "$MT_GATE.obj" 2>&1)
+	MT_PATH=$MT_WORK/bin:/usr/bin:/bin:/usr/sbin:/sbin
+	MT_NB=$MT_WORK/tools/bin/nbmake
+
+	if [ "$(uname -s)" = SunOS ]; then
+		echo "NOTE: SunOS host: the cross-build host is simulated"
+		cat > "$MT_WORK/bin/uname" <<'EOF'
+#!/bin/sh
+case $* in
+-s)	echo Linux ;;
+*)	exec /usr/bin/uname "$@" ;;
+esac
+EOF
+	fi
+
+	for c in $MT_PROHIBITED; do
+		cat > "$MT_WORK/bin/$c" <<EOF
+#!/bin/sh
+echo "$c \$*" >> $MT_LOG/violations
+exit 97
+EOF
+	done
+
+	cat > "$MT_LOG/nbmake" <<EOF
+#!${MT_XSH:-/bin/sh}
+w=$MT_LOG
+{ printf 'nbmake|%s|%s|' "\$0" "\$(pwd -P)"
+for a; do printf '<%s>' "\$a"; done; echo; } >> \$w/calls
+env > \$w/env.\$((\$(wc -l < \$w/calls)))
+if [ -n "$MT_NOMAKE" ]; then
+	echo "$MT_NOMAKE" >> \$w/skip
+	exit 1
+fi
+if [ -f \$w/nbmake.fail ]; then
+	t=\$(cat \$w/nbmake.fail)
+	for a; do [ "\$a" != "\$t" ] || exit 1; done
+fi
+if [ -f \$w/nbmake.signal ]; then
+	read s t < \$w/nbmake.signal
+	for a; do
+		[ "\$a" = "\$t" ] || continue
+		rm -f \$w/nbmake.signal
+		kill -\$s \$(cat \$w/build.pid)
+		sleep 1
+		: > \$w/ended
+	done
+fi
+exec -a "\$0" $MT_BMAKE -m $MT_SRC/share/mk "\$@"
+EOF
+
+	cat > "$MT_WORK/bin/make" <<EOF
+#!/bin/sh
+w=$MT_LOG
+echo "make|\$(pwd -P)|\$*" >> \$w/calls
+env > \$w/env.\$((\$(wc -l < \$w/calls)))
+bad() {
+	echo "make (\$(pwd -P)) \$*: \$1" >> \$w/violations
+	exit 1
+}
+[ "\$(pwd -P)" = $MT_SRC/tools/make ] || bad "not the bootstrap"
+[ "\$*" = install ] || bad "not the bootstrap"
+case \${TOOLDIR:-} in
+$MT_WORK/*) ;;
+*)	bad "TOOLDIR=\${TOOLDIR:-} is outside $MT_WORK" ;;
+esac
+echo "mk-test: nbmake bootstrap"
+if [ -f \$w/make.signal ]; then
+	kill -\$(cat \$w/make.signal) \$(cat \$w/build.pid)
+	sleep 1
+	: > \$w/ended
+fi
+[ ! -f \$w/make.status ] || exit \$(cat \$w/make.status)
+mkdir -p "\$TOOLDIR/bin" || exit 1
+[ -f "\$TOOLDIR/bin/nbmake" ] || cp \$w/nbmake "\$TOOLDIR/bin/nbmake"
+EOF
+	chmod 755 "$MT_WORK"/bin/* "$MT_LOG/nbmake"
+
+	# The configuration that every run of build.sh by mt_bsc gives in
+	# options: everything but VERSION, BUILD and MKRELEASE.
+	MT_OPTS="-O $MT_WORK/obj -T $MT_WORK/tools -D $MT_WORK/dest
+	    -P $MT_WORK/pkg -m amd64 -j 1 -N 1 -V MKDIAGNOSTIC=yes
+	    -V MKDEBUG=yes -V MKSMBPRINTING=yes -V MKTESTS=yes -V HOST_CC=cc
+	    -V HOST_CXX=c++ -V HOST_CPPFLAGS -V HOST_CFLAGS -V HOST_CXXFLAGS
+	    -V HOST_LDFLAGS -V HOST_LIBS -V HOST_AR=ar -V HOST_RANLIB=ranlib
+	    -V HOST_SH=/bin/sh -V MKCCACHE=no -V CCACHE_DIR
+	    -V PKGPUBLISHER=andromeda"
+}
+
+# mt_needmake: the BSD make can run; otherwise the reason is recorded.
+mt_needmake() {
+	mt_newcmd
+	[ -n "$MT_NOMAKE" ] || return 0
+	echo "$MT_NOMAKE" >> "$MT_LOG/skip"
+	return 1
+}
+
+# mt_skip DESC REASON: report one check as skipped.
+mt_skip() {
+	MT_NSKIP=$((MT_NSKIP + 1))
+	printf 'SKIP: %s (%s)\n' "$1" "$2"
+}
+
+# mt_skipped DESC: the commands of the check recorded a missing
+# prerequisite; it is reported as skipped.
+mt_skipped() {
+	[ -f "$MT_LOG/skip" ] || return 1
+	mt_skip "$1" "$(sort -u "$MT_LOG/skip" | paste -s -d ';' -)"
+	: > "$MT_LOG/skip.done"
+}
+
+# mt_newcmd: a command starts; a reason that a check reported ends.
+mt_newcmd() {
+	[ ! -f "$MT_LOG/skip.done" ] || rm -f "$MT_LOG/skip" "$MT_LOG/skip.done"
+}
+
+# mt_pass DESC, mt_fail DESC [DETAIL]: report one check.
+mt_pass() {
+	! mt_skipped "$1" || return 0
+	MT_NPASS=$((MT_NPASS + 1))
+	printf 'PASS: %s\n' "$1"
+}
+mt_fail() {
+	! mt_skipped "$1" || return 0
+	MT_NFAIL=$((MT_NFAIL + 1))
+	printf 'FAIL: %s\n' "$1"
+	[ $# -lt 2 ] || printf '      %s\n' "$2"
+	for mf_f in out err; do
+		[ -s "$MT_LOG/$mf_f" ] || continue
+		printf '      last std%s:\n' "$mf_f"
+		tail -n 8 "$MT_LOG/$mf_f" | sed 's/^/      | /'
+	done
+}
+
+# mt_check DESC CMD...: CMD succeeds.
+mt_check() {
+	mc_d=$1
+	shift
+	if "$@"; then
+		mt_pass "$mc_d"
+	else
+		mt_fail "$mc_d"
+	fi
+}
+
+# mt_status DESC STATUS [TEXT]: the last command exited with STATUS and
+# its output contains TEXT.
+mt_status() {
+	if [ "$rc" != "$2" ]; then
+		mt_fail "$1" "exit status $rc, expected $2"
+	elif [ $# -ge 3 ] && ! cat "$MT_LOG/out" "$MT_LOG/err" |
+	    grep -qF -- "$3"; then
+		mt_fail "$1" "the output does not contain: $3"
+	else
+		mt_pass "$1"
+	fi
+}
+
+# mt_output TEXT: the output of the last command contains TEXT.
+mt_output() {
+	cat "$MT_LOG/out" "$MT_LOG/err" | grep -qF -- "$1"
+}
+
+# mt_bs ARG...: build.sh ARG... in MT_CWD (default MT_WORK/cwd).  Its
+# environment is PATH (MT_BSPATH, default MT_PATH), MT_HOMEENV (default
+# HOME and TMPDIR in MT_WORK) and the assignments MT_ENV.  Sets rc.
+mt_bs() {
+	mt_newcmd
+	rm -f "$MT_LOG/calls" "$MT_LOG"/env.* "$MT_LOG/ended"
+	(cd "${MT_CWD:-$MT_WORK/cwd}" &&
+	    sh -c 'echo $$ > "$0"; exec "$@"' "$MT_LOG/build.pid" \
+	    env -i PATH="${MT_BSPATH:-$MT_PATH}" \
+	    ${MT_HOMEENV-HOME=$MT_WORK/home TMPDIR=$MT_WORK/tmp} ${MT_ENV:-} \
+	    sh "$MT_GATE/build.sh" "$@") > "$MT_LOG/out" 2> "$MT_LOG/err"
+	rc=$?
+}
+
+# mt_bsc ARG...: mt_bs with the configuration of MT_OPTS, then ARG...
+mt_bsc() {
+	mt_bs $MT_OPTS "$@"
+}
+
+# mt_calls KIND: the runs of KIND (make or nbmake) recorded since the
+# last mt_bs.
+mt_calls() {
+	grep "^$1|" "$MT_LOG/calls" 2>/dev/null
+}
+mt_ncalls() {
+	mt_calls "$1" | wc -l | tr -d ' '
+}
+
+# mt_env N NAME: the value of NAME in the environment of run N.
+mt_env() {
+	sed -n "s/^$2=//p" "$MT_LOG/env.$1"
+}
+
+# mt_conf FILE [NAME[=VALUE] ...]: the configuration of build.sh
+# (usr/src/share/mk/buildconf.sh) from the configuration file FILE and the
+# options -V NAME=VALUE, in an environment of PATH and the assignments
+# MT_ENV.  Prints NAME=value and NAME@origin for each public variable.
+# Sets rc.
+mt_conf() {
+	mt_newcmd
+	(cd "$MT_WORK/cwd" && env -i PATH="$MT_PATH" ${MT_ENV:-} sh -c '
+	GATE_ROOT=$1 MKCONF=$2 start_pwd=$(pwd -P)
+	shift 2
+	say() { printf "%s: %s\n" build.sh "$*" >&2; }
+	die() { say "$*"; exit 1; }
+	usage() { [ $# -eq 0 ] || say "$*"; exit 2; }
+	. "$GATE_ROOT/usr/src/share/mk/buildconf.sh"
+	for a; do
+		case $a in
+		*=*)	option "${a%%=*}" "${a#*=}" -V ;;
+		*)	option "$a" "" -V ;;
+		esac
+	done
+	configure
+	for n in $PUBLIC_VARS; do
+		eval "printf \"%s=%s\n%s@%s\n\" \$n \"\$cf_$n\" \$n \"\$src_$n\""
+	done' mt_conf "$MT_GATE" "$@") > "$MT_LOG/out" 2> "$MT_LOG/err"
+	rc=$?
+}
+
+# mt_mkconf NAME: the value assigned to NAME in mk.conf; fails if mk.conf
+# does not assign it.
+mt_mkconf() {
+	grep -q "^$1=" "$MT_GATE/mk.conf" || return 1
+	sed -n "s/^$1=[[:blank:]]*//p" "$MT_GATE/mk.conf" |
+	    sed 's/[[:blank:]]*$//'
+}
+
+# mt_buildid VERSION BUILD MKRELEASE: the expected build identifier.
+mt_buildid() {
+	mb_y=${1%.*}
+	mb_m=$(echo "${1#*.}" | tr 0123456789 ABCDEFGHJK)
+	mb_s=H
+	[ "$3" != yes ] || mb_s=R
+	printf '%s%s%s%s\n' "${mb_y#??}" "$mb_m" "$2" "$mb_s"
+}
+
+# mt_defaults: the environment of a build.sh make, one NAME=value per
+# word, without the names in MT_OMIT.
+mt_defaults() {
+	for md_a in PATH=$MT_PATH HOME=$MT_WORK/home TMPDIR=$MT_WORK/tmp \
+	    LC_ALL=C TZ=UTC0 VERSION=2027.2 BUILD=12 MKRELEASE=no \
+	    MACHINE=amd64 "MAKEOBJDIR=\${.CURDIR:S,^$MT_GATE,$MT_WORK/obj,}" \
+	    TOOLDIR=$MT_WORK/tools DESTDIR=$MT_WORK/dest \
+	    PKGARCHIVE=$MT_WORK/pkg MKDIAGNOSTIC=yes MKDEBUG=yes \
+	    MKSMBPRINTING=yes MKTESTS=yes HOST_CC=cc HOST_CXX=c++ \
+	    HOST_CPPFLAGS= HOST_CFLAGS= HOST_CXXFLAGS= HOST_LDFLAGS= \
+	    HOST_LIBS= HOST_AR=ar HOST_RANLIB=ranlib HOST_SH=/bin/sh \
+	    MAKE_JOBS=1 MAKEVERBOSE=2 MKCCACHE=no CCACHE_DIR= \
+	    PKGPUBLISHER=andromeda; do
+		case " $MT_OMIT " in
+		*" ${md_a%%=*} "*) ;;
+		*)	printf '%s\n' "$md_a" ;;
+		esac
+	done
+}
+
+# mt_mk DIR [NAME=value ...] MAKE ARG...: MAKE ARG... in DIR with the
+# environment of mt_defaults and the assignments.  MT_NB, the BSD make
+# installed as TOOLDIR/bin/nbmake, is created when needed.  Sets rc.
+mt_mk() {
+	mm_d=$1
+	shift
+	if [ ! -f "$MT_NB" ]; then
+		mkdir -p "${MT_NB%/*}" && cp "$MT_LOG/nbmake" "$MT_NB" ||
+		    mt_abort "cannot create $MT_NB"
+	fi
+	mt_newcmd
+	rm -f "$MT_LOG/calls" "$MT_LOG"/env.*
+	(cd "$mm_d" && env -i $(mt_defaults) "$@") \
+	    > "$MT_LOG/out" 2> "$MT_LOG/err"
+	rc=$?
+}
+
+# mt_value DESC EXPECTED: the last command succeeded and printed
+# EXPECTED.
+mt_value() {
+	if [ "$rc" != 0 ]; then
+		mt_fail "$1" "exit status $rc, expected 0"
+	elif [ "$(cat "$MT_LOG/out")" != "$2" ]; then
+		mt_fail "$1" "printed [$(cat "$MT_LOG/out" | tr '\n' '|')]," \
+		    "expected [$(printf '%s' "$2" | tr '\n' '|')]"
+	else
+		mt_pass "$1"
+	fi
+}
+
+# mt_snap: the directories below MT_WORK, except the logs, and their other
+# files with inode, mode, size and time.
+mt_snap() {
+	find "$MT_WORK" -path "$MT_LOG" -prune -o -type d -print -o \
+	    -exec ls -ldi {} + | sort
+}
+
+mt_done() {
+	if [ -s "$MT_LOG/violations" ]; then
+		mt_fail "no prohibited command was run" \
+		    "$(tr '\n' ';' < "$MT_LOG/violations")"
+	fi
+	md_g=$(find "$MT_GATE" "$MT_GATE/usr/src" -maxdepth 1 \
+	    -newer "$MT_LOG/start" -print; find "$MT_SRC/share" \
+	    "$MT_SRC/tools" "$MT_SRC/cmd/readlink" "$MT_SRC/test/mk-test" \
+	    -newer "$MT_LOG/start" -print)
+	if [ -n "$md_g" ] || [ "$(ls -ldi "$MT_GATE.obj" 2>&1)" != \
+	    "$MT_GATEOBJ" ]; then
+		mt_fail "nothing was written in the gate or $MT_GATE.obj" \
+		    "$(echo $md_g)"
+	fi
+	printf '%s: %d passed, %d failed, %d skipped\n' "$MT_NAME" "$MT_NPASS" \
+	    "$MT_NFAIL" "$MT_NSKIP"
+	[ "$MT_NFAIL" -eq 0 ] || exit 1
+	[ "$MT_NPASS" -gt 0 ] || [ "$MT_NSKIP" -eq 0 ] || exit 4
+	exit 0
+}

@@ -53,7 +53,7 @@
 # tools/clang/X, lld/X -> tools/lld/X); includes is a ';'-separated list.
 # OUT.mk is the bmake description of the rules, sorted, without
 # timestamps (usr/src/tools/llvm/components/tablegen.mk; the variables
-# are documented in usr/src/tools/mk/llvm.tablegen.mk): write_mk()
+# are documented in usr/src/tools/llvm/llvm.tablegen.mk): write_mk()
 # writes it and read_mk() reads it back into records.
 #
 
@@ -506,7 +506,7 @@ HEADER = """\
 # usr/src/contrib/llvm/andromeda/scripts/tblgen_rules.py; regenerate and
 # review on every LLVM upgrade.  One rule per output: TBLGEN_RULES names
 # the output relative to ${GENDIR} (CMake binary layout) and the TG_
-# variables of that name describe it; see usr/src/tools/mk/llvm.tablegen.mk.
+# variables of that name describe it; see usr/src/tools/llvm/llvm.tablegen.mk.
 """
 
 # Record fields and their description variables (TG_<FIELD>.<output>).

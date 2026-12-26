@@ -25,36 +25,20 @@
 
 # Import record for usr/src/cmd/readlink (readlink(1))
 #
-# FreeBSD has no standalone readlink: usr.bin/stat/stat.c is installed as
-# stat, readlink and mountpoint (hard links, usr.bin/stat/Makefile) and
-# selects its mode from the program name; readlink.1 is an MLINK of
-# stat.1.  Andromeda imports the readlink mode only, as a native command:
-#   readlink.c  derived from stat.c: the readlink mode (options -f -n, the
-#               "%Y" and "%R" formats, the newline and exit-status rules)
-#               without the stat and mountpoint modes, which need
-#               FreeBSD-only interfaces (fhstat, fdevname_r, SPECNAMELEN,
-#               fflagstostr, st_birthtime, st_flags, st_gen, statfs,
-#               SEEK_HOLE listing); with no operand the descriptor of
-#               standard input is examined as "(stdin)" (fdevname_r is
-#               FreeBSD-only), and a failed realpath(3C) prints nothing
-#               (upstream leaves the buffer as realpath left it); the
-#               code follows illumos style(7) (cstyle), as the other
-#               commands imported from the BSDs do
-#   readlink.1  usr/src/man/man1/readlink.1, derived from stat.1: the
-#               readlink parts only, with illumos manual sections
-# The modifications are the patches readlink.c.patch and readlink.1.patch
-# of this directory: applied to the upstream files below (SHA-256), they
-# yield the maintained files exactly.  To verify:
+# FreeBSD installs usr.bin/stat/stat.c as stat, readlink and mountpoint
+# and selects the mode from the program name.  Only the readlink mode is
+# imported; the stat and mountpoint modes need FreeBSD-only interfaces.
+#   readlink.c  derived from stat.c; with no operand the standard input
+#               is examined as "(stdin)", and a failed realpath(3C)
+#               prints nothing
+#   readlink.1  usr/src/man/man1/readlink.1, derived from stat.1
+# readlink.c.patch and readlink.1.patch, applied to the upstream files
+# below, yield the maintained files exactly.  To verify:
 #   patch -s -o /tmp/readlink.c UPSTREAM/stat.c < readlink.c.patch &&
 #       cmp /tmp/readlink.c readlink.c
 #   patch -s -o /tmp/readlink.1 UPSTREAM/stat.1 < readlink.1.patch &&
 #       cmp /tmp/readlink.1 ../../man/man1/readlink.1
 # Licence: BSD-2-Clause (THIRDPARTYLICENSE), kept in both files.
-# Dependencies: POSIX and libc only (getopt, lstat, fstat, readlink,
-# realpath, getprogname, err.h); no FreeBSD library is imported.
-# Build: usr/src/cmd/readlink/Makefile (target, ${DESTDIR}/usr/bin/readlink
-# and ${DESTDIR}/usr/share/man/man1/readlink.1), from readlink.c of this
-# directory.
 project=FreeBSD src usr.bin/stat (readlink mode)
 repository=https://git.freebsd.org/src.git
 branch=main

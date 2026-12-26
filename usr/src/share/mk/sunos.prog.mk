@@ -41,20 +41,9 @@
 #             /usr/share/man, /usr/sdk/share/man for an SDK component)
 #   MANDEPS   prerequisites of the generated manual pages (optional)
 #
-# Targets:
-#   all (default)  the program and the generated manual pages
-#   install        all, then installs the program (mode 0555) and the
-#                  manual pages (mode 0444) into DESTDIR
-#   man            the generated manual pages only; needs no target
-#                  toolchain
-#   install-man    installs the manual pages only
-#   clean          removes the objects, dependency files and program
-#
-# Sources are compiled with ${TARGET_CC}, TARGET_FLAGS, TARGET_OPTFLAGS,
-# TARGET_DBGFLAGS, -std=gnu99 and CPPFLAGS.  prog.rec in the object
-# directory records these values and is rewritten only when they change;
-# every object depends on it.  The modes are those of the IPS manifests;
-# the packages set the ownership.
+# prog.rec in the object directory records the compiler and flags and is
+# rewritten only when they change; every object depends on it.  The modes
+# are those of the IPS manifests; the packages set the ownership.
 #
 
 .if !defined(_SUNOS_PROG_MK_)
@@ -114,7 +103,6 @@ ${DESTDIR}${BINDIR}/${PROG}: ${_P_PROG}
 	cp ${_P_PROG} ${.TARGET}.tmp && chmod 555 ${.TARGET}.tmp && \
 	    mv -f ${.TARGET}.tmp ${.TARGET}
 
-# Manual pages.
 .for m in ${MAN:U}
 _P_MANINST+=	${DESTDIR}${MANDIR}/man${m:E}/${m:T}
 .if ${m:M${_P_OBJDIR}/*} != ""

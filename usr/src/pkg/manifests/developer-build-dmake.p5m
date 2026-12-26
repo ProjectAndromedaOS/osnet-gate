@@ -11,11 +11,6 @@
 
 # Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
-#
-# developer/build/dmake: the historical make (dmake, usr/src/cmd/dmake),
-# which delivered make(1) as developer/build/make until BSD make became
-# the make of Andromeda.  It is retired from the build and obsolete.
-#
 set name=pkg.fmri value=pkg:/developer/build/dmake@$(PKGVERS)
 set name=pkg.obsolete value=true
 set name=variant.arch value=$(ARCH)

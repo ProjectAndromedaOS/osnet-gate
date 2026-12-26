@@ -1,0 +1,113 @@
+#!/bin/sh
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+#
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
+#
+
+#
+# Operation availability and dispatch.  An operation that is not available
+# makes build.sh exit with status 3 before any operation runs: before the
+# bootstrap when it is known without make, after it when only make knows.
+# Operations run in the order given; the first failure stops them.
+#
+
+. "$(dirname "$0")/mk-test.shlib"
+mt_init
+W=$MT_WORK
+O=$W/obj/usr/src/share/mk/sdk
+TRIPLE=x86_64-unknown-andromeda
+
+# unavailable TEXT OP...: status 3 with TEXT before the bootstrap, and
+# nothing written.
+unavailable() {
+	un_t=$1
+	shift
+	un_s=$(mt_snap)
+	mt_bsc "$@"
+	if [ "$rc" = 3 ] && mt_output "$un_t" && [ ! -s "$MT_LOG/calls" ] &&
+	    [ "$(mt_snap)" = "$un_s" ]; then
+		mt_pass "$* is not available"
+	else
+		mt_fail "$* is not available" "status $rc, expected 3 with: $un_t"
+	fi
+}
+
+unavailable "build: not available for the entire target; use build=dir" build
+unavailable "install: installing the entire target into $W/dest is not available; use install=dir" \
+    install
+unavailable "test: not available for the entire target; use test=dir" test
+unavailable "test=tools/make: usr/src/tools/make is not built with BSD make" \
+    test=tools/make
+unavailable "test=tools: usr/src/tools is not built with BSD make" test=tools
+unavailable "analyze: not available: no target component to analyze with $W/tools/bin/clang --analyze" \
+    analyze
+unavailable "analyze: not available: no target component" analyze=share/mk/sdk
+unavailable "publish: not available: usr/src/pkg is not built with BSD make (PKGARCHIVE=$W/pkg, PKGPUBLISHER=andromeda)" \
+    publish
+for op in build install analyze; do
+	unavailable "$op=tools/llvm: host tools are built by the tools operation" \
+	    "$op=tools/llvm"
+done
+unavailable "build=tools: host tools are built by the tools operation" build=tools
+unavailable "tools=tools/ctf: usr/src/tools/ctf is not built with BSD make" tools=ctf
+for op in build install clean cleandir; do
+	unavailable "$op=cmd/cat: usr/src/cmd/cat is not built with BSD make" \
+	    "$op=cmd/cat"
+done
+for op in clean cleandir; do
+	unavailable "$op=tools/make: not supported by the nbmake bootstrap" \
+	    "$op=tools/make"
+done
+unavailable "publish: rejected (status 3); no operation was run" \
+    tools=make build=share/mk/sdk publish
+
+for op in build install; do
+	mt_bsc build=share/mk/sdk "$op=cmd/readlink"
+	mt_check "$op=cmd/readlink: target code is not available after the bootstrap, nothing is built" \
+	    test "$rc" = 3 -a "$(mt_ncalls make)" = 1 -a ! -e "$O" -a \
+	    ! -e "$W/obj/buildinfo" -a -n "$(grep -F \
+	    "$op=cmd/readlink: target code cannot be built: a cross-build for $TRIPLE needs the target sysroot" \
+	    "$MT_LOG/err")"
+done
+mt_bsc build=share/mk/sdk test=share/mk/sdk
+mt_check "test=share/mk/sdk: a directory without a test target is not available after the bootstrap, nothing is built" \
+    test "$rc" = 3 -a "$(mt_ncalls make)" = 1 -a ! -e "$O" -a \
+    ! -e "$W/obj/buildinfo" -a -z "$(mt_calls nbmake | grep -F '<test>')" -a \
+    -n "$(grep -F "test=share/mk/sdk: usr/src/share/mk/sdk has no test suite" \
+    "$MT_LOG/err")"
+
+mt_bsc install=share/mk/sdk tools=make
+mt_check "the first failure stops the operations" \
+    test "$rc" = 1 -a -n "$(grep -F 'install=share/mk/sdk: failed (status 1)' \
+    "$MT_LOG/err")" -a -z "$(grep -F 'tools=make: started' "$MT_LOG/out")"
+mt_bsc clean=share/mk/sdk cleandir=share/mk/sdk
+mt_check "clean and cleandir of a directory without objects are skipped" \
+    test "$rc" = 0 -a "$(grep -c "no object directory $O; skipped" \
+    "$MT_LOG/out")" = 2
+mt_bsc tools=make build=share/mk/sdk install=share/mk/sdk
+mt_check "the operations run in the order given" \
+    test "$rc" = 0 -a "$(sed -n 's/^===> \([^ ]*\): started .*/\1/p' \
+    "$MT_LOG/out" | tr '\n' ' ')" = \
+    "tools=make build=share/mk/sdk install=share/mk/sdk "
+mt_bsc clean=share/mk/sdk
+mt_check "clean=share/mk/sdk runs make clean and keeps the object directory" \
+    test "$rc" = 0 -a -d "$O" -a -n "$(mt_calls nbmake | grep -F '<clean>')"
+mt_bsc cleandir=share/mk/sdk
+mt_check "cleandir=share/mk/sdk removes the object directory" \
+    test "$rc" = 0 -a ! -e "$O"
+mt_bsc clean cleandir clean=tools/llvm
+mt_check "clean, cleandir and clean=tools/llvm without host tool objects are skipped" \
+    test "$rc" = 0 -a "$(grep -c "no object directory $W/obj/usr/src/tools/llvm; skipped" \
+    "$MT_LOG/out")" = 3 -a -z "$(mt_calls nbmake | grep -F -e '<clean>' -e '<cleandir>')"
+
+mt_done

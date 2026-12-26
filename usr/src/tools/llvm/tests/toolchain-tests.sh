@@ -119,7 +119,7 @@ bad=$(for t in all bootstrap compiler lld utilities toolchain \
 done)
 check "tt-documented-targets" \
     "the documented targets exist and are up to date" none "$bad"
-# Products removed from the import (M01-LLVM-E): no target, no rule.
+# Products removed from the import: no target, no rule.
 bad=$(for t in analysis format clang-format clang-tidy \
     clang-apply-replacements clang-tidy-confusable-chars-gen \
     clang-include-cleaner clang-query scan-build scan-view; do

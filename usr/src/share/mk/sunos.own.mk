@@ -30,38 +30,6 @@
 # sunos.obj.mk.  The configuration comes from the environment, which
 # build.sh sets from mk.conf; a make without it is refused.
 #
-# Defined here:
-#   GATE_ROOT          the gate root, two directories above _SRC_TOP_.
-#   _SRC_TOP_          the source tree, usr/src.
-#   _GATE_OBJDIR_      the object directory of the gate root, which holds
-#                      the build metadata: the configured MAKEOBJDIR.
-#   MACHINE_ARCH       the processor architecture of MACHINE: x86_64.
-#   TARGET_TRIPLE      the LLVM target triple of MACHINE, which
-#                      sunos.target.mk passes to the target compiler.
-#   TARGET_DATA_MODEL  LP64.
-#   KERNEL_RELEASE     the SunOS kernel release, 6.0, independent of
-#                      VERSION.
-#   VERSION_YEAR, VERSION_MINOR
-#                      the year and the minor version of VERSION.
-#   BUILD_ID           the build identifier (see below), made of
-#                      BUILD_ID_YEAR, BUILD_ID_MINOR, BUILD and
-#                      BUILD_ID_SUFFIX.
-#   UTS_RELEASE, UTS_VERSION
-#                      the release and version fields of the UTS
-#                      identification.
-#   PKGVERS            the IPS version of the system packages, made of
-#                      PKGVERS_COMPONENT, PKGVERS_BUILTON and
-#                      PKGVERS_BRANCH.
-#   _SDK_BINDIR_       /usr/sdk/bin, the commands of the installed SDK.
-#   _TOOL_PREFIX       prefix of the host tools in ${TOOLDIR}/bin (nb).
-#   TOOL_MAKE          the make that runs the build: ${_SDK_BINDIR_}/make
-#                      in a native build, ${TOOLDIR}/bin/nbmake otherwise.
-#                      A build run by another make is refused.  A native
-#                      build targets the host architecture only.
-#
-# BUILDINFO, the build record, comes from build.sh on the command line;
-# a value from the environment or a makefile is refused.
-#
 
 .if !defined(_SUNOS_OWN_MK_)
 _SUNOS_OWN_MK_=	1
@@ -74,8 +42,7 @@ _GATE_ROOT_:=	${_SRC_TOP_:H:H}
 .endif
 GATE_ROOT:=	${_GATE_ROOT_}
 
-# The configuration of build.sh.  MACHINE is not checked: make(1) always
-# defines it.
+# MACHINE is not checked: make(1) always defines it.
 .for v in VERSION BUILD MKRELEASE MAKEOBJDIR TOOLDIR DESTDIR PKGARCHIVE \
     MKDIAGNOSTIC MKDEBUG MKSMBPRINTING MKTESTS HOST_CC HOST_CXX \
     HOST_CPPFLAGS HOST_CFLAGS HOST_CXXFLAGS HOST_LDFLAGS HOST_LIBS HOST_AR \
@@ -141,7 +108,6 @@ UTS_RELEASE=		${KERNEL_RELEASE}
 PKGVERS_BUILTON=	${KERNEL_RELEASE}
 PKGVERS=	${PKGVERS_COMPONENT},${PKGVERS_BUILTON}-${PKGVERS_BRANCH}
 
-# The target, selected by MACHINE: amd64 (x86_64, LP64) only.
 .if ${MACHINE:U} == "amd64"
 MACHINE_ARCH=		x86_64
 TARGET_TRIPLE=		x86_64-unknown-andromeda
@@ -150,8 +116,6 @@ TARGET_DATA_MODEL=	LP64
 .error MACHINE=${MACHINE:U} is not a supported target (supported: amd64)
 .endif
 
-# Metadata comes from build.sh on the command line, never from the
-# environment.
 .if defined(BUILDINFO) && empty(.MAKEOVERRIDES:MBUILDINFO)
 .error BUILDINFO comes from the environment or a makefile; the build\
     metadata is established by build.sh
@@ -168,7 +132,6 @@ _GATE_OBJDIR_:=	${MAKEOBJDIR}
 
 .include <sunos.host.mk>
 
-# Verbosity.
 .if ${MAKEVERBOSE} < 2
 .SILENT:
 .endif
@@ -179,7 +142,6 @@ _GATE_OBJDIR_:=	${MAKEOBJDIR}
 .MAKEFLAGS:	-dx
 .endif
 
-# The make of the build.
 _SDK_BINDIR_=	/usr/sdk/bin
 _TOOL_PREFIX=	nb
 .if ${NATIVE_BUILD} == "yes"

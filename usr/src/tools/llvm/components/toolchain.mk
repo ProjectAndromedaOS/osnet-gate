@@ -36,7 +36,7 @@
 # description) holds are not repeated here; the generator checks that
 # their sources match the CMake declaration.  GROUP names the make target
 # that builds a product (see the tools README); the variables are
-# documented in the rules files of usr/src/tools/mk: llvm.compile.mk and
+# documented in the rules files of usr/src/tools/llvm: llvm.compile.mk and
 # llvm.prog.mk.  Paths: ${LLVM_SRC} is the LLVM source tree, ${GENDIR}
 # the generated directory.
 

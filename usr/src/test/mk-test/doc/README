@@ -1,0 +1,95 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+#
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
+#
+
+Build Infrastructure Tests
+
+The mk-test suite verifies build.sh, mk.conf, the shared makefiles of
+usr/src/share/mk, the input checks of the nbmake bootstrap and the
+host-dependent definitions and the test target of the LLVM host build.
+It runs in the source tree and builds nothing.
+
+1. Running the Tests
+
+	usr/src/test/mk-test/cmd/mk-test.sh [run(1) options]
+
+The wrapper runs runfiles/default.run with run(1) of
+usr/src/test/test-runner.  run(1) prints the result of each test and a
+summary, writes the output of each test to its log directory
+(/var/tmp/test_results unless -o is given) and exits with status 0 if
+every test passed.  A single test can be run directly:
+
+	usr/src/test/mk-test/tests/identity
+
+Each test prints PASS, FAIL or SKIP for each of its checks, with the
+diagnostic of a failure or the reason for a skip, and exits with status 0
+if no check failed, or 4 (reported as SKIP by run(1)) if every check was
+skipped.
+
+Requirements: python3 for run(1).  A check is skipped, with the reason,
+when it needs what is missing:
+
+  - a BSD make in PATH as bmake, and bash or ksh to run it, for the checks
+    that run the nbmake bootstrap mock or evaluate makefiles;
+  - make(1) in PATH, for the bootstrap test.
+
+The other checks run without them.  The tests of cross-builds need a
+host other than SunOS: on a SunOS host, uname -s prints Linux to the
+tests, and the cross-build host is simulated.  The tests of native builds
+always simulate a SunOS host with uname(1), and the checks of a native
+build without the SDK are skipped where /usr/sdk/bin/make exists; no test
+runs the make of the SDK.
+
+2. Isolation
+
+Each test works in a new directory below TMPDIR and removes it on exit.
+build.sh reads mk.conf of the gate, which is not modified; every other
+parameter is given as an option, and every directory is in the work
+directory.  In PATH:
+
+  - the compilers, linkers, archivers, ccache, cmake, ninja, git, sudo,
+    curl and wget are replaced by commands that record their use, and any
+    use fails the test;
+  - make is a mock of the nbmake bootstrap.  It records its run and
+    installs TOOLDIR/bin/nbmake: the BSD make found as bmake, run with the
+    system makefiles of usr/src/share/mk.
+
+The bootstrap test runs the make(1) of the host on usr/src/tools/make
+with a mock of the make it starts, and the llvm test gives the LLVM
+host build a mock preprocessor and runs its test target with a mock
+HOST_SH, which records the suites instead of running them.
+
+Every run of either make is recorded with its arguments and environment.
+A test also fails if a file of the gate, or the default object directory
+next to it, changed while it ran.
+
+3. Tests
+
+  arguments      command line: options, -V, operations, help, usage
+  configuration  mk.conf syntax and parameters, parameter validation,
+                 the configuration parser of build.sh
+  precedence     defaults, mk.conf and options
+  environment    environment isolation and propagation, quoting
+  directories    directory validation, normalization and overlap
+  machine        host and target architecture
+  native         native and cross-build policy
+  tools          bootstrap, make selection, ccache
+  bootstrap      input checks of the nbmake bootstrap
+  version        version and build identifier
+  macros         sys.mk, sunos.own.mk, sunos.obj.mk, sunos.target.mk
+  llvm           host definitions, glibc check and test target of the
+                 LLVM host build
+  operations     availability, dispatch, clean and cleandir
+  identity       build identity protection and incremental builds
+  interruption   failure and interruption handling

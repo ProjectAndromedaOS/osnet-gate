@@ -24,20 +24,8 @@
 #
 
 #
-# usr/src/lib/libcxxabi: libc++abi, the Itanium C++ ABI library of the
-# C++ runtime (exceptions, RTTI, operator new and delete), from
-# usr/src/contrib/llvm/libcxxabi (the sources and flags of its CMake
-# build, with exceptions, POSIX threads and LLVM libunwind).  Installs:
-#   /usr/lib/amd64/libc++abi.so.1             system/library/c++-runtime
-#   /usr/sdk/lib/amd64/libc++abi.a            developer/library/c++-runtime
-#   /usr/sdk/include/c++/v1/cxxabi.h and
-#   __cxxabi_config.h                         developer/library/c++-runtime
-# The libc++ headers it compiles with are those of the source tree and
-# the configuration of libcxx.config.mk.  libc has no
-# __cxa_thread_atexit_impl: cxa_thread_atexit.cpp uses its own
-# implementation (HAVE___CXA_THREAD_ATEXIT_IMPL is not defined).
-#
-#   build.sh build=lib/libcxxabi install=lib/libcxxabi
+# libc has no __cxa_thread_atexit_impl: cxa_thread_atexit.cpp uses its
+# own implementation (HAVE___CXA_THREAD_ATEXIT_IMPL is not defined).
 #
 # Built after lib/libunwind is installed (libc++abi.so.1 depends on
 # libunwind.so.1 of DESTDIR), and installed before lib/libcxx is built.

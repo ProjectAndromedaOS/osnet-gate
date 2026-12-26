@@ -1,0 +1,286 @@
+#!/bin/sh
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+#
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
+#
+
+#
+# The host-dependent definitions of the LLVM host build (llvm.defs.mk,
+# llvm.config.mk), evaluated without compiling, and its test target.  On
+# Linux hosts the glibc check runs the host preprocessor; it is a mock
+# here, which prints the lines of W/pp.out, and the host type is given as
+# HOST_OSTYPE.
+#
+
+. "$(dirname "$0")/mk-test.shlib"
+mt_init
+W=$MT_WORK
+LLVM=$MT_SRC/tools/llvm
+OBJ=$W/obj/usr/src/tools/llvm
+PROBE=$OBJ/config/probe/glibc
+PP=$W/pp/cc
+LINUX=HOST_OSTYPE=Linux-6.1-x86_64
+STDC='-D__STDC_CONSTANT_MACROS -D__STDC_FORMAT_MACROS -D__STDC_LIMIT_MACROS'
+INPUTS='HOST_OSTYPE HOST_CC HOST_CXX HOST_CPPFLAGS HOST_CFLAGS HOST_CXXFLAGS HOST_LDFLAGS HOST_LIBS HOST_AR HOST_RANLIB PROBE_DEFS LLVM_BUILD_TYPE LLVM_TARGETS LLVM_DEFAULT_TARGET_TRIPLE LLVM_ZLIB LLVM_ZSTD'
+
+mkdir "$W/pp"
+cat > "$PP" <<EOF
+#!/bin/sh
+{ for a; do printf '<%s>' "\$a"; done; echo; } >> $MT_LOG/pp
+cat > $MT_LOG/pp.in
+[ ! -f $W/pp.status ] || exit \$(cat $W/pp.status)
+cat $W/pp.out
+EOF
+chmod 755 "$PP"
+: > "$W/pp.out"
+cat > "$W/defs.mk" <<EOF
+_SRC_TOP_=	$MT_SRC
+LLVM_TOOLS=	$LLVM
+.include "$LLVM/llvm.defs.mk"
+EOF
+mkdir "$W/linux"
+cat > "$W/linux/uname" <<'EOF'
+#!/bin/sh
+case $* in
+-s)	echo Linux ;;
+-r)	echo 6.1.0 ;;
+*)	exec /usr/bin/uname "$@" ;;
+esac
+EOF
+chmod 755 "$W/linux/uname"
+
+# Evaluation and the operations that do not compile.
+mt_mk "$LLVM" "$MT_NB" "$LINUX" "HOST_CC=$PP" obj
+mt_check "tools/llvm obj on a Linux host does not run the preprocessor" \
+    test "$rc" = 0 -a ! -e "$MT_LOG/pp" -a -d "$OBJ"
+mt_mk "$LLVM" "$MT_NB" "$LINUX" "HOST_CC=$PP" -V '${PROBE_DEFS}' \
+    -V '${DEFS}' print-objdir
+mt_value "tools/llvm macros on a Linux host, before the glibc check: no definitions, no preprocessor" \
+    "
+$STDC"
+mt_check "the evaluation does not run the preprocessor" test ! -e "$MT_LOG/pp"
+mkdir -p "$OBJ/config" "$OBJ/obj"
+: > "$OBJ/config/vars"
+mt_mk "$LLVM" "$MT_NB" "$LINUX" "HOST_CC=$PP" clean
+mt_check "tools/llvm clean on a Linux host does not run the preprocessor" \
+    test "$rc" = 0 -a ! -e "$MT_LOG/pp" -a ! -e "$OBJ/obj"
+mt_mk "$LLVM" "$MT_NB" "$LINUX" "HOST_CC=$PP" cleandir
+mt_check "tools/llvm cleandir on a Linux host does not run the preprocessor" \
+    test "$rc" = 0 -a ! -e "$MT_LOG/pp" -a ! -e "$OBJ"
+MT_BSPATH=$W/linux:$MT_PATH
+mt_bsc clean=tools/llvm cleandir=tools/llvm
+MT_BSPATH=
+mt_check "build.sh clean=tools/llvm cleandir=tools/llvm on a Linux host runs no compiler or preprocessor" \
+    test "$rc" = 0 -a ! -s "$MT_LOG/violations" -a \
+    -n "$(mt_calls nbmake | grep -F "|$LLVM|")"
+mt_mk "$LLVM" "$MT_NB" obj
+
+# The definitions of each host type, read without a check.
+mt_mk "$W/cwd" "$MT_NB" -f "$W/defs.mk" HOST_OSTYPE=Darwin-25.0-aarch64 \
+    -V '${PROBE_DEFS}' -V '${DEFS}' -V '${SUNOS_LIBS}'
+mt_value "Darwin: no host definitions" "
+$STDC"
+mt_mk "$W/cwd" "$MT_NB" -f "$W/defs.mk" HOST_OSTYPE=SunOS-5.11-x86_64 \
+    -V '${PROBE_DEFS}' -V '${DEFS}' -V '${SUNOS_LIBS}'
+mt_value "SunOS: a 64-bit off_t, the Solaris headers and libraries" \
+    "-D_FILE_OFFSET_BITS=64
+-D_FILE_OFFSET_BITS=64 $STDC -I$MT_SRC/contrib/llvm/llvm/include/llvm/Support/Solaris
+-lkstat -lsocket"
+
+# The glibc check: one per Linux host, before every other check.
+mt_mk "$LLVM" "$MT_NB" "$LINUX" -V '${_CONFIG_INPUTS:M*}' -V '${_PRE}'
+mt_value "Linux: PROBE_DEFS is a check, not an input, and every check depends on it" \
+    "$(echo $INPUTS | sed 's/ PROBE_DEFS//')
+$OBJ/config/inputs $LLVM/llvm.config.mk $PROBE"
+for os in Darwin-25.0-aarch64 FreeBSD-14.1-x86_64; do
+	mt_mk "$LLVM" "$MT_NB" "HOST_OSTYPE=$os" -V '${_CONFIG_INPUTS:M*}' \
+	    -V '${_PRE}'
+	mt_value "$os: PROBE_DEFS is an input, and there is no glibc check" \
+	    "$INPUTS
+$OBJ/config/inputs $LLVM/llvm.config.mk"
+done
+mt_mk "$LLVM" "$MT_NB" HOST_OSTYPE=Darwin-25.0-aarch64 "HOST_CC=$PP" "$PROBE"
+mt_check "Darwin: the glibc check does not exist" \
+    test "$rc" != 0 -a ! -e "$PROBE" -a ! -e "$MT_LOG/pp"
+
+# check OUTPUT DEFINITIONS DESC: the glibc check of a preprocessor that
+# prints OUTPUT gives PROBE_DEFS=DEFINITIONS.
+check() {
+	printf '%s' "$1" > "$W/pp.out"
+	rm -f "$PROBE" "$MT_LOG/pp"
+	mt_mk "$LLVM" "$MT_NB" "$LINUX" "HOST_CC=$PP" HOST_CPPFLAGS=-DMT "$PROBE"
+	mt_check "$3: the check runs the preprocessor once" \
+	    test "$rc" = 0 -a "$(cat "$MT_LOG/pp" 2>/dev/null)" = "<-DMT><-E><->"
+	mt_check "$3: PROBE_DEFS=$2" test "$(cat "$PROBE")" = "$2"
+	mt_mk "$LLVM" "$MT_NB" "$LINUX" "HOST_CC=$PP" HOST_CPPFLAGS=-DMT \
+	    -V '${PROBE_DEFS}' -V '${DEFS}' -V '${CPPFLAGS_BASE:M*}'
+	mt_value "$3: the definitions come first, with the flags" "$2
+$(echo $2 $STDC)
+-I$OBJ/gen/include -I$MT_SRC/contrib/llvm/llvm/include $(echo $2 $STDC) -DMT"
+}
+check 'IS_GLIBC
+IS_LP64
+' -D_GNU_SOURCE "64-bit glibc"
+check 'IS_GLIBC
+' "-D_GNU_SOURCE -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64" "32-bit glibc"
+check 'IS_LP64
+' "" "64-bit C library other than glibc"
+check '' "" "32-bit C library other than glibc"
+check '# 1 "<stdin>"
+X IS_LP64
+IS_GLIBC_2
+IS_GLIBC
+' "-D_GNU_SOURCE -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64" \
+    "other output lines"
+mt_check "the preprocessor reads the glibc and LP64 tests" \
+    test -n "$(grep -x '#ifdef __GLIBC__' "$MT_LOG/pp.in")" -a \
+    -n "$(grep -x '#if defined(__LP64__) || defined(_LP64)' "$MT_LOG/pp.in")" \
+    -a -n "$(grep -x '#include <stdio.h>' "$MT_LOG/pp.in")"
+echo 1 > "$W/pp.status"
+check 'IS_GLIBC
+' "" "a failing preprocessor"
+rm -f "$W/pp.status"
+
+printf 'IS_GLIBC\nIS_LP64\n' > "$W/pp.out"
+mt_mk "$LLVM" "$MT_NB" "$LINUX" "HOST_CC=$PP" HOST_CPPFLAGS=-DMT "$PROBE"
+rm -f "$MT_LOG/pp"
+i=$(ls -li "$PROBE")
+mt_mk "$LLVM" "$MT_NB" "$LINUX" "HOST_CC=$PP" HOST_CPPFLAGS=-DMT "$PROBE"
+mt_check "unchanged inputs: the check does not run again" \
+    test "$rc" = 0 -a ! -e "$MT_LOG/pp" -a "$(ls -li "$PROBE")" = "$i"
+mt_mk "$LLVM" "$MT_NB" "$LINUX" "HOST_CC=$PP" HOST_CPPFLAGS=-DMT2 "$PROBE"
+mt_check "changed inputs: the check runs again" \
+    test "$rc" = 0 -a "$(cat "$MT_LOG/pp" 2>/dev/null)" = "<-DMT2><-E><->"
+mt_check "the input record holds no PROBE_DEFS on a Linux host" \
+    test -z "$(grep PROBE_DEFS "$OBJ/config/inputs")" -a \
+    -n "$(grep -F ' HOST_CPPFLAGS=-DMT2 ' "$OBJ/config/inputs")"
+
+# build.sh test=tools/llvm.  The suites run through HOST_SH, here a mock
+# that records each suite with its arguments and environment and runs
+# nothing.  It fails for the suite named in W/suite.fail; for the suite in
+# W/suite.signal ("SIGNAL NAME") it sends SIGNAL to its caller and to
+# build.sh, and ends as the suites do after a signal.
+SH=$W/suite.sh
+TESTS=$LLVM/tests
+cat > "$SH" <<EOF
+#!/bin/sh
+w=$MT_LOG
+s=\${1##*/}
+{ printf 'suite|%s|' "\$1"; shift; for a; do printf '<%s>' "\$a"; done
+echo; } >> \$w/calls
+env > \$w/env.\$((\$(wc -l < \$w/calls)))
+if [ -f $W/suite.signal ]; then
+	read sig t < $W/suite.signal
+	if [ "\$s" = "\$t" ]; then
+		kill -\$sig \$PPID \$(cat \$w/build.pid)
+		exit 130
+	fi
+fi
+[ "\$s" != "\$(cat $W/suite.fail 2>/dev/null)" ] || exit 1
+EOF
+chmod 755 "$SH"
+# suites: the suites of the last build.sh, as NAME <ARG>...
+suites() {
+	mt_calls suite | sed "s,^suite|$TESTS/,,; s,|, ,"
+}
+works() {
+	ls "$W/tmp" | grep '^llvm-tests\.'
+}
+built() {
+	mt_calls nbmake | grep -F -e '<obj>' -e '<all>' -e '<config>' \
+	    -e '<toolchain>' -e '<install>'
+}
+
+mt_bsc -V "HOST_SH=$SH" test=tools/llvm
+mt_check "test=tools/llvm without a built toolchain: status 1, no suite, nothing built" \
+    test "$rc" = 1 -a -z "$(mt_calls suite)" -a -z "$(works)" -a \
+    -z "$(built)"
+mt_check "the missing prerequisite is reported" mt_output \
+    "test: $OBJ/config/vars does not exist: the suites need a built and installed toolchain (build.sh tools=llvm)"
+mt_bsc -O "$W/o-none" -V "HOST_SH=$SH" test=tools/llvm
+mt_check "test=tools/llvm without an object directory: status 1, no suite, nothing created" \
+    test "$rc" = 1 -a -z "$(mt_calls suite)" -a -z "$(works)" -a \
+    ! -e "$W/o-none/usr" -a -n "$(grep -F \
+    "object directory $W/o-none/usr/src/tools/llvm does not exist" \
+    "$MT_LOG/err")"
+
+# A built and installed toolchain, as the test target sees it.
+mt_mk "$LLVM" "$MT_NB" -V '${INSTALL_FILES}' print-objdir
+INST=$(cat "$MT_LOG/out")
+mt_check "the installed files are below TOOLDIR" test "$rc" = 0 -a \
+    -n "$INST" -a -z "$(printf '%s\n' $INST | grep -v "^$W/tools/")"
+for f in "$OBJ/config/vars" "$OBJ/config/build" $INST; do
+	mkdir -p "${f%/*}" && : > "$f"
+done
+last=${INST##* }
+rm "$last"
+mt_bsc -V "HOST_SH=$SH" test=tools/llvm
+: > "$last"
+mt_check "test=tools/llvm with an installed file missing: status 1, no suite" \
+    test "$rc" = 1 -a -z "$(mt_calls suite)" -a -z "$(works)"
+mt_check "the missing installed file is reported" mt_output \
+    "test: $last does not exist"
+
+s=$(mt_snap)
+mt_bsc -V "HOST_SH=$SH" -j 3 test=tools/llvm
+D=$W/tmp/$(works)
+mt_check "test=tools/llvm runs make test in usr/src/tools/llvm with MAKE_JOBS and BUILDINFO" \
+    test "$rc" = 0 -a "$(mt_calls nbmake | grep -F '<test>')" = \
+    "nbmake|$MT_NB|$LLVM|<-j><3><BUILDINFO=$W/obj/buildinfo><test>"
+mt_check "test=tools/llvm builds and installs nothing" test -z "$(built)"
+mt_check "the suites run in order, with -j MAKE_JOBS, on OBJDIR, in new work directories" \
+    test "$(suites)" = "run-tests.sh <-j><3><-p><$D/policy>
+toolchain-tests.sh <-j><3><$OBJ><$D/toolchain>
+compiler-tests.sh <-j><3><$OBJ><$D/compiler>
+run-tests.sh <-j><3><-r><$OBJ><$D/build-system>"
+bad=
+for f in $(mt_calls suite | cut -d'|' -f2); do
+	[ -f "$f" ] || bad="$bad $f"
+done
+mt_check "the suites are the entry points of usr/src/tools/llvm/tests${bad:+ (not:$bad)}" \
+    test -z "$bad"
+mt_check "the work directories are below a new, empty directory of TMPDIR, which is reported" \
+    test -d "$D" -a -z "$(ls -A "$D")" -a \
+    -n "$(grep -xF "test: work directories in $D" "$MT_LOG/out")"
+mt_check "nothing else is written" test "$(mt_snap | grep -vxF "$D")" = "$s"
+bad=
+for n in $(grep -n '^suite|' "$MT_LOG/calls" | cut -d: -f1); do
+	for v in MAKEFLAGS MFLAGS MAKELEVEL BUILDINFO; do
+		! grep -q "^$v=" "$MT_LOG/env.$n" || bad="$bad $n:$v"
+	done
+	for nv in NBM_FLAGS=MAKEVERBOSE=2 MAKEVERBOSE=1 MAKE_JOBS=3 \
+	    "VERSION=$(mt_mkconf VERSION)" "TOOLDIR=$W/tools" \
+	    "MAKEOBJDIR=\${.CURDIR:S,^$MT_GATE,$W/obj,}" "TMPDIR=$W/tmp"; do
+		[ "$(mt_env "$n" "${nv%%=*}")" = "${nv#*=}" ] ||
+		    bad="$bad $n:${nv%%=*}"
+	done
+done
+mt_check "the suites get the configuration and verbosity 2 for their makes, without the make state and BUILDINFO${bad:+ (not:$bad)}" \
+    test -z "$bad"
+
+echo toolchain-tests.sh > "$W/suite.fail"
+mt_bsc -V "HOST_SH=$SH" test=tools/llvm
+rm "$W/suite.fail"
+mt_check "a failed suite: the other suites run, then status 1" \
+    test "$rc" = 1 -a "$(mt_ncalls suite)" = 4 -a -n "$(grep -F \
+    'test=tools/llvm: failed (status 1)' "$MT_LOG/err")"
+for ss in HUP:129 INT:130 TERM:143; do
+	echo "${ss%:*} toolchain-tests.sh" > "$W/suite.signal"
+	mt_bsc -V "HOST_SH=$SH" test=tools/llvm
+	rm "$W/suite.signal"
+	mt_check "SIG${ss%:*} during a suite: no further suite, status ${ss#*:}" \
+	    test "$rc" = "${ss#*:}" -a "$(suites | cut -d' ' -f1 | tr '\n' ' ')" = \
+	    "run-tests.sh toolchain-tests.sh "
+done
+
+mt_done

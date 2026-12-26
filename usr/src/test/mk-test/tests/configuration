@@ -1,0 +1,298 @@
+#!/bin/sh
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+#
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
+#
+
+#
+# The build configuration: the syntax and the parameters of mk.conf, and
+# the validation of each parameter value.  publish is never available, so
+# a valid configuration exits with status 3 and an invalid one with
+# status 2, both before the bootstrap.  The parser and the validation of
+# build.sh are also checked on configuration files of the test.
+#
+
+. "$(dirname "$0")/mk-test.shlib"
+mt_init
+
+PARAMS='VERSION BUILD MKRELEASE MACHINE MAKEOBJDIR TOOLDIR DESTDIR
+PKGARCHIVE MKDIAGNOSTIC MKDEBUG MKSMBPRINTING MKTESTS HOST_CC HOST_CXX
+HOST_CPPFLAGS HOST_CFLAGS HOST_CXXFLAGS HOST_LDFLAGS HOST_LIBS HOST_AR
+HOST_RANLIB HOST_SH MAKE_JOBS MAKEVERBOSE MKCCACHE CCACHE_DIR PKGPUBLISHER'
+CONF=$MT_GATE/mk.conf
+T=$(printf '\t')
+
+# mk.conf.
+bad=$(grep -n -v -E "^([[:blank:]]*(#.*)?|[A-Za-z_][A-Za-z0-9_]*=[^\$#]*)\$" \
+    "$CONF" | cut -d: -f1 | tr '\n' ' ')
+mt_check "every line of mk.conf is blank, a comment or NAME=value${bad:+ (not: $bad)}" \
+    test -z "$bad"
+bad=$(LC_ALL=C grep -n "[^[:print:]$T]" "$CONF" | cut -d: -f1 | tr '\n' ' ')
+mt_check "mk.conf contains only printable ASCII and tabs${bad:+ (not: $bad)}" \
+    test -z "$bad"
+bad=
+for n in $(sed -n 's/^\([A-Za-z_][A-Za-z0-9_]*\)=.*/\1/p' "$CONF"); do
+	case " $(echo $PARAMS) " in
+	*" $n "*) ;;
+	*)	bad="$bad $n" ;;
+	esac
+done
+mt_check "mk.conf assigns only public parameters${bad:+ (not:$bad)}" test -z "$bad"
+bad=
+for n in $PARAMS; do
+	[ "$(grep -c -E "^#?$n=" "$CONF")" = 1 ] || bad="$bad $n"
+done
+mt_check "mk.conf documents each public parameter once, assigned or as a commented example${bad:+ (not:$bad)}" \
+    test -z "$bad"
+for n in VERSION BUILD MKRELEASE; do
+	if mt_mkconf "$n" > /dev/null; then
+		mt_pass "mk.conf assigns $n"
+	else
+		mt_fail "mk.conf assigns $n"
+	fi
+done
+mt_check "VERSION in mk.conf is a four-digit year and a minor version digit" \
+    test -n "$(mt_mkconf VERSION | grep -x '[0-9][0-9][0-9][0-9]\.[0-9]')"
+mt_check "BUILD in mk.conf is a positive integer without leading zeros" \
+    test -n "$(mt_mkconf BUILD | grep -x '[1-9][0-9]*')"
+mt_check "MKRELEASE in mk.conf is yes or no" \
+    test -n "$(mt_mkconf MKRELEASE | grep -x -E 'yes|no')"
+mt_bs publish
+mt_status "build.sh accepts mk.conf as it is" 3 "publish: not available"
+
+# valid NAME VALUE..., invalid NAME VALUE...: -V NAME=VALUE is accepted,
+# or rejected with status 2 and a diagnostic.
+valid() {
+	vl_n=$1
+	shift
+	for vl_v; do
+		mt_bsc -V "$vl_n=$vl_v" publish
+		mt_status "$vl_n=$vl_v is valid" 3
+	done
+}
+invalid() {
+	iv_n=$1
+	shift
+	for iv_v; do
+		mt_bsc -V "$iv_n=$iv_v" publish
+		if [ -z "$(echo $iv_v)" ]; then
+			mt_status "$iv_n=$iv_v is invalid" 2 "-V: $iv_n is empty"
+		else
+			mt_status "$iv_n=$iv_v is invalid" 2 "-V: $iv_n=$iv_v"
+		fi
+	done
+}
+for n in MKDIAGNOSTIC MKDEBUG MKSMBPRINTING MKTESTS MKCCACHE; do
+	valid "$n" yes no
+	invalid "$n" YES No 1 y '' ' '
+done
+valid MAKE_JOBS 1 9 64 1000
+invalid MAKE_JOBS 0 01 -1 x 1.5 '1 2' '' ' '
+valid MAKEVERBOSE 0 1 2 3 4
+invalid MAKEVERBOSE 5 -1 01 x ''
+valid MACHINE amd64 sparc a.b_c+d-e
+invalid MACHINE a/b 'a b' 'a;b' 'a*b' 'a:b' "a'b" ''
+valid PKGPUBLISHER andromeda a 1x a.b-c A-1.b
+invalid PKGPUBLISHER -x .x 'a b' a_b a/b ''
+valid HOST_SH /bin/sh /nonexistent/sh
+invalid HOST_SH sh bin/sh ./sh ''
+valid HOST_CC cc /usr/bin/cc 'cc -m64'
+invalid HOST_CC '' ' '
+for n in HOST_CXX HOST_AR HOST_RANLIB; do
+	invalid "$n" ''
+done
+for n in HOST_CPPFLAGS HOST_CFLAGS HOST_CXXFLAGS HOST_LDFLAGS HOST_LIBS \
+    CCACHE_DIR; do
+	mt_bsc -V "$n=" publish
+	mt_status "$n may be empty" 3
+done
+for o in "-j 0" "-j x" "-N 5" "-m a/b"; do
+	mt_bsc $o publish
+	mt_status "option $o is validated as its parameter" 2 "${o% *}: "
+done
+
+# The parser and the validation of build.sh, on configuration files of
+# the test: the configuration of usr/src/share/mk/buildconf.sh.
+F=$MT_WORK/mk.conf
+G=$MT_GATE.obj
+
+# conf LINE...: F holds the lines.
+conf() {
+	printf '%s\n' "$@" > "$F"
+}
+# refused DESC LINE TEXT: the configuration file VERSION, BUILD, LINE is
+# refused with status 2 and the diagnostic "F:3: TEXT".
+refused() {
+	conf VERSION=2027.2 BUILD=12 "$2"
+	mt_conf "$F"
+	mt_status "$1 is refused" 2 "build.sh: $F:3: $3"
+}
+# without NAME: F without the assignment of NAME.
+without() {
+	grep -v "^$1=" "$F" > "$F.new" && mv "$F.new" "$F"
+}
+# has NAME=VALUE ORIGIN: the last mt_conf set NAME=VALUE from ORIGIN.
+has() {
+	grep -qxF -- "$1" "$MT_LOG/out" &&
+	    grep -qxF -- "${1%%=*}@$2" "$MT_LOG/out"
+}
+
+conf VERSION=2027.2 BUILD=12
+mt_conf "$F"
+bad=
+for v in MKRELEASE=no MACHINE=amd64 MKDIAGNOSTIC=yes MKDEBUG=yes \
+    MKSMBPRINTING=yes MKTESTS=yes HOST_CC=cc HOST_CXX=c++ HOST_CPPFLAGS= \
+    HOST_CFLAGS= HOST_CXXFLAGS= HOST_LDFLAGS= HOST_LIBS= HOST_AR=ar \
+    HOST_RANLIB=ranlib HOST_SH=/bin/sh MAKE_JOBS=1 MAKEVERBOSE=2 \
+    MKCCACHE=no CCACHE_DIR= PKGPUBLISHER=andromeda MAKEOBJDIR=$G \
+    TOOLDIR=$G/tooldir DESTDIR=$G/destdir.amd64 \
+    PKGARCHIVE=$G/packages.amd64; do
+	has "$v" default || bad="$bad $v"
+done
+mt_check "the defaults of the parameters that the file does not set${bad:+ (not:$bad)}" \
+    test "$rc" = 0 -a -z "$bad"
+mt_check "VERSION and BUILD come from the file, with their lines" \
+    has VERSION=2027.2 "$F:1"
+mt_check "BUILD records its line" has BUILD=12 "$F:2"
+conf MACHINE=sparc VERSION=2027.2 BUILD=12
+mt_conf "$F"
+mt_check "the directory defaults follow MACHINE" \
+    has DESTDIR=$G/destdir.sparc default
+for n in VERSION BUILD; do
+	conf VERSION=2027.2 BUILD=12
+	without "$n"
+	mt_conf "$F"
+	mt_status "a file without $n is refused" 2 "$n is not set in $F"
+done
+conf '' "$T" '# comment' "  $T# indented comment" VERSION=2027.2 \
+    BUILD=12 '#MKDEBUG=no'
+mt_conf "$F"
+mt_check "blank, comment and commented-out lines are ignored" \
+    has VERSION=2027.2 "$F:5"
+mt_check "a commented-out assignment sets nothing" has MKDEBUG=yes default
+printf 'VERSION=2027.2\nBUILD=13' > "$F"
+mt_conf "$F"
+mt_check "the last line needs no newline" has BUILD=13 "$F:2"
+conf VERSION=2027.2 BUILD=12 "HOST_CFLAGS= $T -O2  -g $T " "HOST_LIBS="
+mt_conf "$F"
+mt_check "a value is trimmed of its leading and trailing blanks only" \
+    has "HOST_CFLAGS=-O2  -g" "$F:3"
+mt_check "an empty value is taken as given" has HOST_LIBS= "$F:4"
+
+refused "a blank before =" "MKDEBUG =no" 'blank before "="'
+refused "a tab before =" "MKDEBUG${T}=no" 'blank before "="'
+for op in '+=' '?=' ':=' '!='; do
+	refused "the assignment operator $op" "MKDEBUG${op}no" \
+	    "MKDEBUG${op%=}=: not an assignment NAME=value"
+done
+for l in '.include <bsd.own.mk>' '.if 1' '.endif' 'include mk.conf' \
+    'MKDEBUG' '=no' '1MKDEBUG=no'; do
+	refused "the line \"$l\"" "$l" "not an assignment NAME=value"
+done
+refused "an exported assignment" "export MKDEBUG=no" \
+    "export MKDEBUG=: not an assignment NAME=value"
+refused "an indented assignment" "  MKDEBUG=no" \
+    "not an assignment NAME=value"
+refused "a tab-indented assignment" "${T}MKDEBUG=no" \
+    "not an assignment NAME=value"
+refused "a parameter that is not public" "MAKEFLAGS=-j2" \
+    "MAKEFLAGS is not a public configuration variable"
+refused "a parameter in lower case" "mkdebug=no" \
+    "mkdebug is not a public configuration variable"
+refused "a second assignment" "BUILD=12" "BUILD is already assigned at line 2"
+conf '# c' VERSION=2027.2 '' BUILD=12 MKDEBUG=no '' BUILD=13
+mt_conf "$F"
+mt_status "a duplicate names both lines" 2 \
+    "$F:7: BUILD is already assigned at line 4"
+refused "a value with \$" 'HOST_CFLAGS=-I$HOME' \
+    'HOST_CFLAGS: the value may not contain "$" or "#"'
+refused "a value with \${}" 'HOST_CFLAGS=${X}' \
+    'HOST_CFLAGS: the value may not contain "$" or "#"'
+refused "a trailing comment" 'MKDEBUG=no # no debug' \
+    'MKDEBUG: the value may not contain "$" or "#"'
+refused "a value with #" 'PKGPUBLISHER=a#b' \
+    'PKGPUBLISHER: the value may not contain "$" or "#"'
+refused "a trailing backslash" 'HOST_CFLAGS=-O2 \' \
+    'HOST_CFLAGS: the value may not end with "\"'
+refused "a trailing backslash before blanks" "HOST_CFLAGS=-O2 \\ $T" \
+    'HOST_CFLAGS: the value may not end with "\"'
+for c in "$(printf '\303\250')" "$(printf '\r')" "$(printf '\033')" \
+    "$(printf '\177')"; do
+	refused "the byte $(printf '%s' "$c" | od -An -to1 | tr -d ' ')" \
+	    "PKGPUBLISHER=a${c}b" \
+	    "the line contains a character other than printable ASCII and tab"
+done
+refused "a non-ASCII comment" "# $(printf '\303\250')" \
+    "the line contains a character other than printable ASCII and tab"
+refused "a relative directory" "MAKEOBJDIR=obj" \
+    "MAKEOBJDIR=obj: not an absolute path (-O, -T, -D and -P accept relative paths)"
+refused "an empty required value" "HOST_CC=" "HOST_CC is empty"
+
+# VERSION, BUILD and MKRELEASE: set only in the file.
+for v in VERSION=2026.0 VERSION=2099.9 BUILD=1 BUILD=999 MKRELEASE=yes \
+    MKRELEASE=no; do
+	conf VERSION=2027.2 BUILD=12
+	without "${v%%=*}"
+	echo "$v" >> "$F"
+	mt_conf "$F"
+	mt_check "$v from the file" has "$v" "$F:$(grep -c '' "$F")"
+done
+for v in VERSION=2027 VERSION=2027.10 VERSION=27.2 VERSION=2027.2a \
+    VERSION=2027-2 BUILD=0 BUILD=012 BUILD=-1 BUILD=1.5 BUILD=x \
+    MKRELEASE=YES MKRELEASE=1 MKRELEASE=; do
+	conf VERSION=2027.2 BUILD=12
+	without "${v%%=*}"
+	echo "$v" >> "$F"
+	mt_conf "$F"
+	mt_status "$v in the file is refused" 2 \
+	    "$F:$(grep -c "" "$F"): ${v%%=*}"
+done
+conf VERSION=2027.2 BUILD=12
+for v in VERSION=2027.3 BUILD=13 MKRELEASE=yes; do
+	mt_conf "$F" "$v"
+	mt_status "-V $v is refused" 2 "-V ${v%%=*}: ${v%%=*} is set only in mk.conf"
+done
+
+# Precedence: an option replaces the value of the file and its origin.
+conf VERSION=2027.2 BUILD=12 MAKE_JOBS=4 HOST_CFLAGS=-O2
+mt_conf "$F" MAKE_JOBS=8 HOST_CFLAGS
+mt_check "an option replaces a value of the file" has MAKE_JOBS=8 -V
+mt_check "an empty option replaces a value of the file" has HOST_CFLAGS= -V
+mt_conf "$F" MAKE_JOBS=0
+mt_status "an invalid option is refused with its origin" 2 \
+    "-V: MAKE_JOBS=0: not a positive decimal integer without leading zeros"
+conf VERSION=2027.2 BUILD=12 MAKE_JOBS=0
+mt_conf "$F" MAKE_JOBS=8
+mt_check "an invalid value of the file that an option replaces is not checked" \
+    has MAKE_JOBS=8 -V
+
+# The environment does not reach the state of the parser, even through
+# the names of its variables.
+conf '# c' VERSION=2027.2 BUILD=12 MKDEBUG=no
+mt_conf "$F" MAKE_JOBS=4
+cp "$MT_LOG/out" "$MT_WORK/conf.out"
+MT_ENV="PUBLIC_VARS=MKDEBUG MKCONF_ONLY=MAKE_JOBS DIR_VARS=MACHINE
+EMPTY_VARS=HOST_CC ovnames=HOST_CC rc_p=1 rc_n=9 vd_s=default"
+for n in $(sed -n 's/@.*//p' "$MT_WORK/conf.out"); do
+	MT_ENV="$MT_ENV ln_$n=1 src_$n=x ov_$n=x ovsrc_$n=-V cf_$n=x"
+done
+mt_conf "$F" MAKE_JOBS=4
+mt_check "variables of the environment named like those of the parser change nothing" \
+    test "$rc" = 0 -a "$(cat "$MT_LOG/out")" = "$(cat "$MT_WORK/conf.out")"
+conf VERSION=2027.2 BUILD=12 BUILD=13
+mt_conf "$F"
+mt_status "with those variables, a second assignment is refused" 2 \
+    "$F:3: BUILD is already assigned at line 2"
+MT_ENV=
+
+mt_done

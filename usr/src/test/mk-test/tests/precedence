@@ -1,0 +1,98 @@
+#!/bin/sh
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+#
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
+#
+
+#
+# Defaults and precedence: an option overrides mk.conf, mk.conf overrides
+# the default, and the last of repeated options applies.  TOOLDIR,
+# DESTDIR and PKGARCHIVE default to directories of MAKEOBJDIR, which
+# defaults to the gate path with the .obj suffix.
+#
+
+. "$(dirname "$0")/mk-test.shlib"
+mt_init
+W=$MT_WORK
+
+mt_bsc -V PKGPUBLISHER=first -V PKGPUBLISHER=last publish
+mt_status "the last -V of a parameter applies" 3 "PKGPUBLISHER=last)"
+mt_bsc -P "$W/p1" -V "PKGARCHIVE=$W/p2" publish
+mt_status "the last of -P and -V PKGARCHIVE applies (-V)" 3 "PKGARCHIVE=$W/p2,"
+mt_bsc -V "PKGARCHIVE=$W/p2" -P "$W/p1" publish
+mt_status "the last of -V PKGARCHIVE and -P applies (-P)" 3 "PKGARCHIVE=$W/p1,"
+mt_bsc -j 5 -V MAKE_JOBS=7 tools=make
+mt_check "the last of -j and -V MAKE_JOBS applies (-V)" \
+    test "$rc" = 0 -a "$(mt_env 2 MAKE_JOBS)" = 7
+mt_bsc -V MAKE_JOBS=7 -j 5 tools=make
+mt_check "the last of -V MAKE_JOBS and -j applies (-j)" \
+    test "$rc" = 0 -a "$(mt_env 2 MAKE_JOBS)" = 5
+
+p=$(mt_mkconf PKGPUBLISHER) || p=andromeda
+mt_bs -O "$W/obj" publish
+mt_status "PKGPUBLISHER comes from mk.conf without an option" 3 "PKGPUBLISHER=$p)"
+mt_bs -O "$W/obj" -V PKGPUBLISHER=opt publish
+mt_status "-V PKGPUBLISHER overrides mk.conf" 3 "PKGPUBLISHER=opt)"
+
+# Every parameter that mk.conf assigns, but the directories, reaches make
+# with the value of mk.conf.
+mt_bs -O "$W/obj" -T "$W/tools" -D "$W/dest" -P "$W/pkg" tools=make
+bad=
+for n in VERSION BUILD MKRELEASE MACHINE MKDIAGNOSTIC MKDEBUG MKSMBPRINTING \
+    MKTESTS HOST_CC HOST_CXX HOST_CPPFLAGS HOST_CFLAGS HOST_CXXFLAGS \
+    HOST_LDFLAGS HOST_LIBS HOST_AR HOST_RANLIB HOST_SH MAKE_JOBS MAKEVERBOSE \
+    MKCCACHE PKGPUBLISHER; do
+	v=$(mt_mkconf "$n") || continue
+	[ "$(mt_env 2 "$n")" = "$v" ] || bad="$bad $n"
+done
+mt_check "the values of mk.conf reach make${bad:+ (not:$bad)}" \
+    test "$rc" = 0 -a -z "$bad"
+
+# expect NAME DEFAULT: the value of NAME when the options do not set it.
+expect() {
+	if v=$(mt_mkconf "$1"); then
+		printf '%s\n' "$v"
+	else
+		printf '%s\n' "$2"
+	fi
+}
+mt_bs -O "$W/obj" publish
+mt_status "PKGARCHIVE defaults to packages.MACHINE in MAKEOBJDIR" 3 \
+    "PKGARCHIVE=$(expect PKGARCHIVE "$W/obj/packages.amd64"),"
+mt_bs -O "$W/obj" -m sparc publish
+mt_status "the default PKGARCHIVE follows MACHINE" 3 \
+    "PKGARCHIVE=$(expect PKGARCHIVE "$W/obj/packages.sparc"),"
+mt_bs -O "$W/obj" -T "$W/tools" install
+mt_status "DESTDIR defaults to destdir.MACHINE in MAKEOBJDIR" 3 \
+    "into $(expect DESTDIR "$W/obj/destdir.amd64") is not available"
+mt_bs -O "$W/obj" analyze
+mt_status "TOOLDIR defaults to tooldir in MAKEOBJDIR" 3 \
+    "$(expect TOOLDIR "$W/obj/tooldir")/bin/clang --analyze"
+if mt_mkconf MAKEOBJDIR > /dev/null || mt_mkconf TOOLDIR > /dev/null; then
+	echo "NOTE: mk.conf sets MAKEOBJDIR or TOOLDIR; the default" \
+	    "MAKEOBJDIR is not observable"
+else
+	mt_bs analyze
+	mt_status "MAKEOBJDIR defaults to the gate path with the .obj suffix" 3 \
+	    "$MT_GATE.obj/tooldir/bin/clang --analyze"
+fi
+mt_bs -O "$W/obj" -m amd64 -T "$W/tools" -P "$W/pkg" tools=make
+mt_check "the default DESTDIR reaches make" \
+    test "$rc" = 0 -a "$(mt_env 2 DESTDIR)" = \
+    "$(expect DESTDIR "$W/obj/destdir.amd64")"
+mt_bsc tools=make
+mt_check "an option directory reaches make" \
+    test "$rc" = 0 -a "$(mt_env 2 TOOLDIR)" = "$W/tools" -a \
+    "$(mt_env 2 DESTDIR)" = "$W/dest"
+
+mt_done

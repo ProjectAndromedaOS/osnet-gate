@@ -34,10 +34,6 @@
 #                llvm.tablegen.mk)
 #   RESDIR       the resource include directory (llvm.defs.mk): clang finds
 #                it at ../lib/clang/MAJOR/include from its executable
-# Outputs:
-#   RESOURCE_HEADERS  every copied header
-#   rules: RESDIR/H from DIR.C/H; RESDIR/H from GENDIR/tools/clang/lib/
-#   Headers/H (CMake copy_header_to_output_dir)
 #
 
 .for c in ${LLVM_COMPONENTS}

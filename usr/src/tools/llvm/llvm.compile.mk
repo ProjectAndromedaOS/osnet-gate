@@ -51,15 +51,7 @@
 #   OBJECTS.C     object components linked into C (program)
 #   LIBS.C        archives linked into C, in link order (program); for a
 #                 library, the libraries it is linked with
-# Outputs:
-#   OBJS.C        the objects of C
-#   CPPFLAGS_ALL.C  the preprocessor flags of C
-#   READY_TABLES.C  the TableGen outputs the objects of C are ordered
-#                 after (see below)
-#   rules: OBJDIR/obj/<source without .cpp or .c>.o for each source
-#   (OBJDIR/obj/gen/... for GSRCS) and the flag record of each component
 #
-# Non-obvious decisions:
 # - Flag records.  OBJDIR/config/flags/C holds the effective flags of C
 #   and is rewritten only when they change; the objects of C depend on it,
 #   so a flag change rebuilds the objects of that component alone.  The

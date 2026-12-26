@@ -1,0 +1,102 @@
+#!/bin/sh
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+#
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
+#
+
+#
+# Version and build identifier.  VERSION=YYYY.N and BUILD=B give the build
+# identifier YY, the minor version as a letter of ABCDEFGHJK, B, and H for
+# a development build or R for a release.  The kernel release is 6.0.  A
+# development build has UTS version BUILD_ID and package version
+# 0.B,6.0-0.B; a release has VERSION and VERSION,6.0-VERSION.B.
+#
+
+. "$(dirname "$0")/mk-test.shlib"
+mt_init
+W=$MT_WORK
+printf '.include <sunos.own.mk>\n' > "$W/own.mk"
+
+# derive VERSION BUILD MKRELEASE: the derived version attributes.
+derive() {
+	mt_mk "$W/cwd" "VERSION=$1" "BUILD=$2" "MKRELEASE=$3" "$MT_NB" \
+	    -f "$W/own.mk" -V '${BUILD_ID} ${UTS_RELEASE} ${UTS_VERSION}' \
+	    -V '${PKGVERS} ${PKGVERS_COMPONENT} ${PKGVERS_BUILTON}' \
+	    -V '${PKGVERS_BRANCH} ${KERNEL_RELEASE} ${VERSION_YEAR}' \
+	    -V '${VERSION_MINOR}'
+}
+# check VERSION BUILD BUILD_ID: the attributes of a development build and
+# of a release.
+check() {
+	derive "$1" "$2" no
+	mt_value "VERSION=$1 BUILD=$2, development build" \
+	    "${3}H 6.0 ${3}H
+0.$2,6.0-0.$2 0.$2 6.0
+0.$2 6.0 ${1%.*}
+${1#*.}"
+	derive "$1" "$2" yes
+	mt_value "VERSION=$1 BUILD=$2, release" \
+	    "${3}R 6.0 $1
+$1,6.0-$1.$2 $1 6.0
+$1.$2 6.0 ${1%.*}
+${1#*.}"
+}
+for m in 0:A 1:B 2:C 3:D 4:E 5:F 6:G 7:H 8:J 9:K; do
+	check "2027.${m%:*}" 1 "27${m#*:}1"
+done
+for b in 1 9 10 99 100 999 1000 9999 10000 123456; do
+	check 2027.2 "$b" "27C$b"
+done
+for y in 2000:00 2001:01 2009:09 2027:27 2099:99 2100:00 1999:99 0001:01; do
+	check "${y%:*}.3" 7 "${y#*:}D7"
+done
+
+# The record of a build, from mk.conf.
+v=$(mt_mkconf VERSION) b=$(mt_mkconf BUILD) r=$(mt_mkconf MKRELEASE)
+id=$(mt_buildid "$v" "$b" "$r")
+kind=development
+[ "$r" = no ] || kind=release
+record() {	# BUILD_KIND
+	cat <<EOF
+OS_NAME=Andromeda
+KERNEL_NAME=SunOS
+BUILD_KIND=$1
+VERSION=$v
+BUILD=$b
+MKRELEASE=$r
+BUILD_ID=$id
+MACHINE=amd64
+MACHINE_ARCH=x86_64
+TARGET_TRIPLE=x86_64-unknown-andromeda
+TARGET_DATA_MODEL=LP64
+MKDIAGNOSTIC=yes
+MKDEBUG=no
+MKSMBPRINTING=yes
+MKTESTS=no
+PKGPUBLISHER=test-1.a
+EOF
+}
+mt_bsc -V MKDEBUG=no -V MKTESTS=no -V PKGPUBLISHER=test-1.a tools=make
+mt_check "without a system build, the record has BUILD_KIND=none" \
+    test "$rc" = 0 -a "$(cat "$W/obj/buildinfo")" = "$(record none)" -a \
+    ! -e "$W/obj/builds"
+mt_status "the build identifier is reported" 0 \
+    "Andromeda $v build $id (no system build) for amd64 x86_64"
+mt_bsc -V MKDEBUG=no -V MKTESTS=no -V PKGPUBLISHER=test-1.a build=share/mk/sdk
+mt_check "a system build records BUILD_KIND=$kind in buildinfo and builds/$id" \
+    test "$rc" = 0 -a "$(cat "$W/obj/buildinfo")" = "$(record "$kind")" -a \
+    "$(cat "$W/obj/builds/$id/buildinfo")" = "$(record "$kind")"
+mt_status "the system build is reported" 0 \
+    "Andromeda $v build $id ($kind build) for amd64 x86_64"
+
+mt_done

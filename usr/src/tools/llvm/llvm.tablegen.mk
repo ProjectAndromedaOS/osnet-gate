@@ -42,18 +42,7 @@
 #                        name the components' NEEDS refer to)
 #   TG_LINE.R            the line of the declaration (documentation)
 #   DAGISEL_FLAGS        added to -gen-dag-isel (llvm.defs.mk)
-# Outputs:
-#   TBLGEN_STAMP.R       OBJDIR/tblgen/R.stamp, the stamp of rule R
-#   TBLGEN_FILES.R       the outputs of rule R: R and, for
-#                        -gen-register-info, the four files below
-#   TBLGEN_OUTPUTS.T     the outputs of CMake target T
-#   TABLES.G             the outputs of generator G
-#   TBLGEN_STAMPS        the stamp of every rule
-#   TBLGEN_CLEANFILES    every output
-#   rules: OBJDIR/tblgen/R.stamp runs the generator; every output of the
-#   rule depends on it, without commands of its own
 #
-# Non-obvious decisions:
 # - The stamp is the real target.  TableGen rewrites an output only when
 #   its content changes (--write-if-changed), so the consumers of a table
 #   that is regenerated identically are not rebuilt.
@@ -78,7 +67,7 @@
 #
 
 TBLGEN_DESCRIPTION=	${LLVM_TOOLS}/components/tablegen.mk \
-			${TOOLS_MK}/llvm.tablegen.mk
+			${LLVM_TOOLS}/llvm.tablegen.mk
 
 _TGREGINFO=	Enums Header MCDesc TargetDesc
 .for r in ${TBLGEN_RULES}
@@ -112,7 +101,7 @@ ${TBLGEN_STAMP.${r}}: ${TG_TD.${r}} ${LLVM_BINDIR}/${TG_GEN.${r}} \
 	${LLVM_BINDIR}/${TG_GEN.${r}} ${_TGARGS.${r}} ${_TGINC.${r}} \
 	    ${TG_TD.${r}} --write-if-changed -o ${GENDIR}/${r} \
 	    -d ${.TARGET}.d.tmp
-	${AWK} -v stamp=${.TARGET} -f ${TOOLS_MK}/tblgen-dep.awk \
+	${AWK} -v stamp=${.TARGET} -f ${LLVM_TOOLS}/tblgen-dep.awk \
 	    ${.TARGET}.d.tmp > ${.TARGET}.d
 	rm -f ${.TARGET}.d.tmp
 	touch ${.TARGET}

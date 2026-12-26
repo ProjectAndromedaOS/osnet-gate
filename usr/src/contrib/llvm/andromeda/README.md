@@ -75,9 +75,8 @@ It excludes upstream test suites, documentation and unrelated projects. It
 also excludes the LLD backends other than ELF (COFF, MinGW, Mach-O and
 WebAssembly) and the WindowsManifest library that only the COFF linker uses.
 The development tools named in `DEV_TOOLS` (all of `clang-tools-extra`,
-`clang-format`, `scan-build` and `scan-view`) are excluded by owner
-decision, together with the libraries only they needed. OpenMP is not
-imported until it is built.
+`clang-format`, `scan-build` and `scan-view`) are excluded, together
+with the libraries only they needed. OpenMP is not imported.
 
 A file found missing during compilation is restored singly, through
 `FORCE_RETAIN` in `scripts/select.py`, with a recorded justification. An

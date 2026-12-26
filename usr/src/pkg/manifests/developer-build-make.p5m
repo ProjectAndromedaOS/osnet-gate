@@ -12,12 +12,6 @@
 # Copyright 2015, Richard Lowe.
 # Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
-#
-# developer/build/make: BSD make, the make(1) of Andromeda, in the SDK.
-# The executable is make; bmake is an alias.  Its system makefiles are
-# the developer/build/make/macros package.  The historical make (dmake)
-# is retired: developer/build/dmake.
-#
 set name=pkg.fmri value=pkg:/developer/build/make@$(PKGVERS)
 set name=pkg.summary value="BSD make(1) build tool"
 set name=pkg.description \

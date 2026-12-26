@@ -24,12 +24,9 @@
 #
 
 #
-# Installs the public system makefiles of the SDK make, SDK_MK, into
-# /usr/sdk/share/mk, its default system makefile directory (package
-# developer/build/make/macros), with mode 0444.  The makefiles of
-# usr/src/share/mk itself are internal to the OS/NET build.
-#
-#   build.sh build=share/mk/sdk install=share/mk/sdk
+# /usr/sdk/share/mk is the default system makefile directory of the SDK
+# make.  The makefiles of usr/src/share/mk are internal to the OS/NET
+# build.
 #
 
 .include <sunos.obj.mk>

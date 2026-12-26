@@ -1,0 +1,78 @@
+#!/bin/sh
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+#
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
+#
+
+#
+# Failure and interruption.  A failed make stops build.sh with status 1;
+# SIGHUP, SIGINT and SIGTERM stop it with status 128 plus the signal
+# number once the running command has ended.  The remaining operations do
+# not run, an interrupted or failed build stays incomplete and is not
+# installed, and the next build completes.  The signal is sent to
+# build.sh alone by the mock of the running make.
+#
+
+. "$(dirname "$0")/mk-test.shlib"
+mt_init
+W=$MT_WORK
+O=$W/obj/usr/src/share/mk/sdk
+BI=$O/.build-identity
+
+status() {
+	sed -n 's/^STATUS=//p' "$BI"
+}
+
+for ss in HUP:129 INT:130 TERM:143; do
+	s=${ss%:*} st=${ss#*:}
+	echo "$s all" > "$MT_LOG/nbmake.signal"
+	mt_bsc build=share/mk/sdk install=share/mk/sdk
+	mt_check "SIG$s during a build: status $st after the make has ended, build incomplete, install not run" \
+	    test "$rc" = "$st" -a -f "$MT_LOG/ended" -a "$(status)" = incomplete -a \
+	    ! -e "$W/dest" -a -z "$(grep -F 'install=share/mk/sdk: started' "$MT_LOG/out")"
+	mt_bsc install=share/mk/sdk
+	mt_status "SIG$s: the interrupted build is not installed" 1 "is incomplete"
+	mt_bsc build=share/mk/sdk
+	mt_check "SIG$s: the next build completes" \
+	    test "$rc" = 0 -a "$(status)" = complete
+done
+for ss in HUP:129 INT:130 TERM:143; do
+	s=${ss%:*} st=${ss#*:}
+	echo "$s" > "$MT_LOG/make.signal"
+	mt_bsc -O "$W/o-$s" tools=make
+	rm "$MT_LOG/make.signal"
+	mt_check "SIG$s during the bootstrap: status $st after it has ended, no other make, no build record" \
+	    test "$rc" = "$st" -a -f "$MT_LOG/ended" -a "$(mt_ncalls nbmake)" = 0 -a \
+	    ! -e "$W/o-$s/buildinfo"
+done
+
+echo all > "$MT_LOG/nbmake.fail"
+mt_bsc build=share/mk/sdk install=share/mk/sdk
+rm "$MT_LOG/nbmake.fail"
+mt_check "a failed build: status 1, build incomplete, install not run" \
+    test "$rc" = 1 -a "$(status)" = incomplete -a ! -e "$W/dest" -a \
+    -n "$(grep -F 'build=share/mk/sdk: failed (status 1)' "$MT_LOG/err")" -a \
+    -n "$(grep -F 'the remaining operations were not run' "$MT_LOG/err")"
+mt_bsc install=share/mk/sdk
+mt_status "the failed build is not installed" 1 "is incomplete"
+mt_bsc build=share/mk/sdk install=share/mk/sdk
+mt_check "after the failure, build and install complete" \
+    test "$rc" = 0 -a "$(status)" = complete -a -f "$W/dest/usr/sdk/share/mk/sys.mk"
+
+echo obj > "$MT_LOG/nbmake.fail"
+mt_bsc -O "$W/o-obj" build=share/mk/sdk
+rm "$MT_LOG/nbmake.fail"
+mt_check "a failed obj: status 1, no build identity" \
+    test "$rc" = 1 -a ! -e "$W/o-obj/usr/src/share/mk/sdk/.build-identity"
+
+mt_done

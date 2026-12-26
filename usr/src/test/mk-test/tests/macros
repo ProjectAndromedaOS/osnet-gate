@@ -1,0 +1,147 @@
+#!/bin/sh
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+#
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
+#
+
+#
+# The shared makefiles of usr/src/share/mk, evaluated by the BSD make
+# with the environment that build.sh gives it: sys.mk, sunos.own.mk,
+# sunos.obj.mk (on usr/src/share/mk/sdk) and sunos.target.mk.
+#
+
+. "$(dirname "$0")/mk-test.shlib"
+mt_init
+W=$MT_WORK
+SDK=$MT_SRC/share/mk/sdk
+O=$W/obj/usr/src/share/mk/sdk
+: > "$W/empty.mk"
+printf '.include <sunos.own.mk>\n' > "$W/own.mk"
+printf '.include <sunos.target.mk>\n' > "$W/target.mk"
+printf '.include <sunos.own.mk>\nt:\n\techo loud\n\t@echo quiet\n' > "$W/v.mk"
+
+# sys.mk.
+mt_mk "$W/cwd" "$MT_NB" -f "$W/empty.mk" -V '${.SUFFIXES}' \
+    -V '${CC:U-} ${CFLAGS:U-} ${LD:U-} ${AR:U-} ${CPP:U-} ${YACC:U-}'
+mt_value "sys.mk defines no suffix and no tool variable" "
+- - - - - -"
+
+# sunos.own.mk: the configuration.
+for v in VERSION BUILD MKRELEASE MAKEOBJDIR TOOLDIR DESTDIR PKGARCHIVE \
+    MKDIAGNOSTIC MKDEBUG MKSMBPRINTING MKTESTS HOST_CC HOST_CXX \
+    HOST_CPPFLAGS HOST_CFLAGS HOST_CXXFLAGS HOST_LDFLAGS HOST_LIBS HOST_AR \
+    HOST_RANLIB HOST_SH MAKE_JOBS MAKEVERBOSE MKCCACHE CCACHE_DIR \
+    PKGPUBLISHER; do
+	MT_OMIT=$v
+	mt_mk "$W/cwd" "$MT_NB" -f "$W/own.mk" -V '${BUILD_ID}'
+	mt_status "a make without $v is refused" 1 \
+	    "$v is not set: the build runs with the configuration that build.sh exports"
+done
+MT_OMIT=
+(cd "$W/cwd" && env -i PATH="$MT_PATH" "$MT_NB" -f "$W/own.mk" -V '${BUILD_ID}') \
+    > "$MT_LOG/out" 2> "$MT_LOG/err"
+rc=$?
+mt_status "a make without the configuration of build.sh is refused" 1 \
+    "VERSION is not set"
+mt_mk "$W/cwd" "$MT_NB" -f "$W/own.mk" -V '${GATE_ROOT}' -V '${_SRC_TOP_}' \
+    -V '${_GATE_OBJDIR_}'
+mt_value "GATE_ROOT and _SRC_TOP_ are those of the makefiles; MAKEOBJDIR maps the gate root" \
+    "$MT_GATE
+$MT_SRC
+$W/obj"
+mt_mk "$W/cwd" "MAKEOBJDIR=$W/plain" "$MT_NB" -f "$W/own.mk" -V '${_GATE_OBJDIR_}'
+mt_value "a MAKEOBJDIR directory is the object directory of the gate root" "$W/plain"
+ln -s "$MT_GATE" "$W/gatelink"
+mt_mk "$W/cwd" "$MT_NB" -f "$W/own.mk" "GATE_ROOT=$W/gatelink" -V '${GATE_ROOT}'
+mt_status "GATE_ROOT may name the gate through a symbolic link" 0
+mt_mk "$W/cwd" "$MT_NB" -f "$W/own.mk" "GATE_ROOT=$W" -V '${GATE_ROOT}'
+mt_status "a GATE_ROOT of another tree is refused" 1 \
+    "GATE_ROOT=$W is not the gate of these makefiles ($MT_GATE)"
+mt_mk "$W/cwd" "GATE_ROOT=$W" "$MT_NB" -f "$W/own.mk" -V '${GATE_ROOT}'
+mt_status "a GATE_ROOT of another tree in the environment is refused" 1 \
+    "is not the gate of these makefiles"
+
+# sunos.own.mk: BUILDINFO comes from the command line only.
+mt_mk "$W/cwd" "$MT_NB" -f "$W/own.mk" BUILDINFO=/b -V '${BUILDINFO}'
+mt_value "BUILDINFO on the command line is accepted" /b
+mt_mk "$W/cwd" BUILDINFO=/b "$MT_NB" -f "$W/own.mk" -V '${BUILDINFO}'
+mt_status "BUILDINFO in the environment is refused" 1 \
+    "BUILDINFO comes from the environment or a makefile"
+printf 'BUILDINFO=/b\n.include <sunos.own.mk>\n' > "$W/bi.mk"
+mt_mk "$W/cwd" "$MT_NB" -f "$W/bi.mk" -V '${BUILDINFO}'
+mt_status "BUILDINFO from a makefile is refused" 1 \
+    "BUILDINFO comes from the environment or a makefile"
+
+# sunos.own.mk: verbosity, with -j as build.sh runs make.
+for nv in "0:loud quiet" "1:loud quiet" "2:echo loud loud quiet" \
+    "3:echo loud loud echo quiet quiet"; do
+	mt_mk "$W/cwd" "MAKEVERBOSE=${nv%%:*}" "$MT_NB" -j 1 -f "$W/v.mk" t
+	mt_check "MAKEVERBOSE=${nv%%:*} prints: ${nv#*:}" \
+	    test "$rc" = 0 -a "$(echo $(grep -v '^[-+]' "$MT_LOG/out"))" = "${nv#*:}"
+done
+mt_mk "$W/cwd" MAKEVERBOSE=4 "$MT_NB" -j 1 -f "$W/v.mk" t
+mt_check "MAKEVERBOSE=4 also traces the shell" \
+    test "$rc" = 0 -a -n "$(grep -F '+ echo loud' "$MT_LOG/out" "$MT_LOG/err")"
+
+# sunos.obj.mk.
+mt_mk "$SDK" "$MT_NB" print-objdir
+mt_value "the object directory of GATE_ROOT/X is X below MAKEOBJDIR" "$O"
+mt_mk "$SDK" "$MT_NB" all
+mt_status "a target other than obj fails while the object directory is missing" 1 \
+    "object directory $O does not exist (or is not writable): the obj target creates it"
+mt_check "it creates nothing" test ! -e "$W/obj"
+mt_mk "$SDK" "$MT_NB" obj
+mt_check "obj creates the object directory and its marker" \
+    test "$rc" = 0 -a -f "$O/.objdir" -a "$(cat "$MT_LOG/out")" = " objdir  $O"
+mt_mk "$SDK" "$MT_NB" all
+mt_status "make runs in the object directory" 0
+mt_mk "$SDK" "$MT_NB" "MAKEOBJDIR=$W/alt" print-objdir
+mt_value "a command-line MAKEOBJDIR is the object directory" "$W/alt"
+mt_mk "$SDK" "$MT_NB" MAKEOBJDIR=rel print-objdir
+mt_status "a relative object directory is refused" 1 \
+    "object directory rel is not an absolute path"
+mt_mk "$SDK" "$MT_NB" "MAKEOBJDIR=$MT_SRC" print-objdir
+mt_status "an object directory inside the gate is refused" 1 \
+    "object directory $MT_SRC is inside the gate $MT_GATE"
+mt_mk "$SDK" "MAKEOBJDIR=\${.CURDIR:S,^$MT_GATE,$MT_GATE/x,}" "$MT_NB" print-objdir
+mt_status "a MAKEOBJDIR that maps into the gate is refused" 1 \
+    "object directory $MT_GATE/x/usr/src/share/mk/sdk is inside the gate"
+mt_mk "$SDK" "DESTDIR=$O/d" "$MT_NB" cleandir
+mt_check "cleandir keeps an object directory that contains DESTDIR" \
+    test "$rc" != 0 -a -d "$O" -a -n "$(grep -F "$O/d is inside $O: nothing is removed" \
+    "$MT_LOG/err")"
+rm -f "$O/.objdir"
+mt_mk "$SDK" "$MT_NB" cleandir
+mt_check "cleandir keeps an object directory without the marker" \
+    test "$rc" != 0 -a -d "$O" -a -n "$(grep -F "$O was not created by the obj target" \
+    "$MT_LOG/err")"
+[ ! -d "$O" ] || : > "$O/.objdir"
+mt_mk "$SDK" "$MT_NB" cleandir
+mt_check "cleandir removes the object directory" test "$rc" = 0 -a ! -e "$O"
+
+# sunos.target.mk in a cross-build.
+mt_mk "$W/cwd" "$MT_NB" -f "$W/target.mk" \
+    -V '${TARGET_CC} ${TARGET_CXX} ${TARGET_AR} ${TARGET_RANLIB}' \
+    -V '${TARGET_FLAGS} ${TARGET_OPTFLAGS} ${TARGET_DBGFLAGS}' \
+    -V '${TARGET_UNAVAILABLE}'
+mt_value "the target toolchain is in TOOLDIR; target code is unavailable" \
+    "$W/tools/bin/clang $W/tools/bin/clang++ $W/tools/bin/llvm-ar $W/tools/bin/llvm-ranlib
+--target=x86_64-unknown-andromeda -O2 -g
+a cross-build for x86_64-unknown-andromeda needs the target sysroot and runtime, which do not exist yet"
+mt_mk "$W/cwd" MKDEBUG=no "$MT_NB" -f "$W/target.mk" -V '${TARGET_DBGFLAGS}'
+mt_value "MKDEBUG=no: no -g" ""
+mt_mk "$W/cwd" "$MT_NB" -f "$W/target.mk" target-check
+mt_status "target-check fails while target code is unavailable" 1 \
+    "target construction is not available"
+
+mt_done

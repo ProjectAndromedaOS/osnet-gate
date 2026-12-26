@@ -25,33 +25,17 @@
 
 #
 # sunos.host.mk: host toolchain, for programs that run on the build host.
-# Included by sunos.own.mk.
 #
-# HOST_CC, HOST_CXX, HOST_CPPFLAGS, HOST_CFLAGS, HOST_CXXFLAGS,
-# HOST_LDFLAGS, HOST_LIBS, HOST_AR, HOST_RANLIB, HOST_SH, MKCCACHE and
-# CCACHE_DIR are public variables, documented in mk.conf.
+# HOST_LAUNCHER prefixes host compilations only, never links or archives,
+# and is not recorded, so a change does not invalidate objects.
 #
-# Derived here:
-#   HOST_LAUNCHER      absolute path of ccache when MKCCACHE=yes, else
-#                      empty.  It prefixes host compilations only, never
-#                      links or archives, and is not recorded, so a change
-#                      does not invalidate objects.  A command-line value
-#                      is used as given.
-#   HOST_MACHINE, HOST_MACHINE_ARCH
-#                      the host machine and architecture compiled into
-#                      this make, for instance arm64 and aarch64.  uname -p
-#                      is not used: POSIX does not specify it.
-#   HOST_OSTYPE        OS-RELEASE-ARCH of the build host, from uname -s,
-#                      uname -r and HOST_MACHINE_ARCH, for instance
-#                      Darwin-27.2.0-aarch64.
-#   NATIVE_BUILD       yes on a SunOS host, which is taken to be an
-#                      Andromeda build host (uname -o prints illumos and
-#                      cannot tell them apart), no otherwise.  A native
-#                      build uses the make and the toolchain of the
-#                      installed SDK, never TOOLDIR.  It cannot be set.
-# HOST_MACHINE, HOST_MACHINE_ARCH and HOST_OSTYPE are computed once and
-# passed to sub-makes on their command line; values from the environment
-# are ignored.
+# HOST_MACHINE and HOST_MACHINE_ARCH are the defaults compiled into make;
+# uname -p is not used: POSIX does not specify it.  They and HOST_OSTYPE
+# are computed once and passed to sub-makes on their command line; values
+# from the environment are ignored.
+#
+# A SunOS host is taken to be an Andromeda build host: uname -o prints
+# illumos and cannot tell them apart.
 #
 
 .if !defined(_SUNOS_HOST_MK_)
@@ -76,9 +60,6 @@ HOST_LAUNCHER=
 .endif
 .endif
 
-# The host machine and architecture are the defaults compiled into this
-# make, read from a make started without MACHINE, MACHINE_ARCH and
-# MAKEFLAGS in its environment and without makefiles.
 .if empty(.MAKEOVERRIDES:MHOST_MACHINE) || \
     empty(.MAKEOVERRIDES:MHOST_MACHINE_ARCH)
 _HOST_MA!=	unset MACHINE MACHINE_ARCH MAKEFLAGS; \

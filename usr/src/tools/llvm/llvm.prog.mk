@@ -33,16 +33,7 @@
 #   LIBS.C       library components linked in, in link order
 #   LINKS.C      aliases: names of symbolic links to the executable
 #   GROUP.C      the public target that builds C (llvm.targets.mk)
-# Outputs:
-#   PROG.C       LLVM_BINDIR/EXE.C
-#   PRODUCTS.C   PROG.C and its aliases
-#   PROG_CLEANFILES  every executable and alias
-#   rules: PROG.C linked with HOST_CXX from OBJS.C, the objects of
-#   OBJECTS.C and the archives of LIBS.C, then HOST_LIBS and SYSLIBS (the
-#   libraries found by the host checks, llvm.config.mk); each alias
-#   LLVM_BINDIR/L -> EXE.C
 #
-# Non-obvious decisions:
 # - The executable is linked to PROG.C.tmp and renamed, so an interrupted
 #   link never leaves a truncated program that looks up to date.
 # - Aliases are relative symbolic links, not copies: one executable,

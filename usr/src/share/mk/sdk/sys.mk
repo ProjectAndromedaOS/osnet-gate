@@ -24,32 +24,13 @@
 #
 
 #
-# sys.mk: system makefile of make(1) in the Andromeda SDK, read before
-# every makefile from /usr/sdk/share/mk.
+# sys.mk: system makefile of make(1) in the Andromeda SDK.
 #
-# It provides the default rules of POSIX make(1) with the SDK toolchain,
-# so that C and C++ programs, objects and archives, and lex and yacc
-# sources, build without rules of their own.  Every variable is assigned
-# with ?=: values from the command line, the environment or the makefile
-# take precedence.
-#
-# Variables:
-#   CC CFLAGS          C compiler, /usr/sdk/bin/clang, and its flags
-#                      (default -O2)
-#   CXX CXXFLAGS       C++ compiler, /usr/sdk/bin/clang++, and its flags
-#                      (default ${CFLAGS})
-#   CPP CPPFLAGS       preprocessor, /usr/sdk/bin/clang-cpp; CPPFLAGS are
-#                      passed to every compilation
-#   AFLAGS             flags for .s and .S sources, assembled by ${CC}
-#   LD LDFLAGS LDLIBS  link-editor, /usr/bin/ld; flags and libraries of
-#                      a program link
-#   AR ARFLAGS         archiver, /usr/sdk/bin/llvm-ar, and its flags
-#                      (default -rv)
-#   LEX LFLAGS         lex(1), found in PATH, and its flags
-#   YACC YFLAGS        yacc(1), found in PATH, and its flags
-#
-# It refers to no directory of the OS/NET source tree or of a build, so
-# that it works on any Andromeda system with the SDK.
+# It provides the default rules of POSIX make(1) with the SDK toolchain.
+# Every variable is assigned with ?=: values from the command line, the
+# environment or the makefile take precedence.  It refers to no directory
+# of the OS/NET source tree or of a build, so that it works on any
+# Andromeda system with the SDK.
 #
 
 .SUFFIXES:
@@ -72,7 +53,6 @@ LFLAGS?=
 YACC?=		yacc
 YFLAGS?=
 
-# Programs from a single source.
 .c:
 	${CC} ${CFLAGS} ${CPPFLAGS} ${LDFLAGS} -o ${.TARGET} ${.IMPSRC} \
 	    ${LDLIBS}
@@ -84,7 +64,6 @@ YFLAGS?=
 	cp ${.IMPSRC} ${.TARGET}
 	chmod a+x ${.TARGET}
 
-# Objects.
 .c.o:
 	${CC} ${CFLAGS} ${CPPFLAGS} -c ${.IMPSRC}
 .cc.o .cpp.o .cxx.o .C.o:
@@ -92,13 +71,11 @@ YFLAGS?=
 .s.o .S.o:
 	${CC} ${AFLAGS} ${CPPFLAGS} -c ${.IMPSRC}
 
-# Archive members.
 .c.a:
 	${CC} ${CFLAGS} ${CPPFLAGS} -c ${.IMPSRC}
 	${AR} ${ARFLAGS} ${.TARGET} ${.PREFIX}.o
 	rm -f ${.PREFIX}.o
 
-# lex and yacc.
 .l.c:
 	${LEX} ${LFLAGS} ${.IMPSRC}
 	mv lex.yy.c ${.TARGET}

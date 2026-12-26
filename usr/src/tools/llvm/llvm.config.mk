@@ -27,22 +27,18 @@
 # llvm.config.mk: host checks and configuration files of the LLVM host
 # build, as BSD make rules.
 #
-# Included by llvm.build.mk after the component descriptions.  It replaces
-# nothing of LLVM's CMake at run time: the values below are those LLVM's
-# CMake (llvm/cmake/config-ix.cmake, llvm/CMakeLists.txt,
-# clang/CMakeLists.txt, lld/CMakeLists.txt) derives for this
-# configuration, written as checks and policy of this file.  Only host
-# properties are checked; target properties are owner options
-# (llvm.defs.mk).
+# The values are those LLVM's CMake (llvm/cmake/config-ix.cmake,
+# llvm/CMakeLists.txt, clang/CMakeLists.txt, lld/CMakeLists.txt) derives
+# for this configuration.  Only host properties are checked; target
+# properties are set in llvm.defs.mk.
 #
 # Files, below OBJDIR/config (CFG):
-#   inputs        the input record: every owner option and host value the
+#   inputs        the input record: every option and host value the
 #                 checks and the build record depend on (_CONFIG_INPUTS),
 #                 one line.  It is compared with the current values when
 #                 the description is read and rewritten only when they
-#                 differ, so a changed option in mk.conf, the environment
-#                 or the command line is seen at the next run, and an
-#                 unchanged one costs nothing.
+#                 differ, so a changed input is seen at the next run, and
+#                 an unchanged one costs nothing.
 #   probe/NAME    the result of check NAME (NAME=VALUE lines, or a value);
 #                 probe/NAME.t.c, NAME.t.log: its program and log.  Every
 #                 check depends on the input record and on this file.
@@ -69,8 +65,6 @@
 #                 it changes; the files are outputs of the stamp, as
 #                 TableGen outputs are (llvm.tablegen.mk), and a missing
 #                 one makes the stamp run again.
-# Outputs (variables): LLVM_CONFIG_FILES; ARFLAGS, RANLIBFLAGS and
-# SYSLIBS, read from the build record when a command uses them.
 #
 # A check of a required facility (working C and C++17 compilers that meet
 # LLVM's minimums, dependency output, an archiver that keeps same-named
@@ -85,6 +79,10 @@ _CONFIG_INPUTS=	HOST_OSTYPE HOST_CC HOST_CXX HOST_CPPFLAGS HOST_CFLAGS \
 		HOST_CXXFLAGS HOST_LDFLAGS HOST_LIBS HOST_AR HOST_RANLIB \
 		PROBE_DEFS LLVM_BUILD_TYPE LLVM_TARGETS \
 		LLVM_DEFAULT_TARGET_TRIPLE LLVM_ZLIB LLVM_ZSTD
+# On Linux hosts PROBE_DEFS is the result of a check, not an input.
+.if !empty(HOST_OSTYPE:MLinux-*)
+_CONFIG_INPUTS:=	${_CONFIG_INPUTS:NPROBE_DEFS}
+.endif
 _INPUTREC=	${_CONFIG_INPUTS:@v@${v}=${${v}}@}
 _INPUTREC_OLD!=	cat ${_CFG}/inputs 2>/dev/null || true
 .if ${_INPUTREC:hash} != ${_INPUTREC_OLD:hash}
@@ -98,7 +96,33 @@ ${_CFG}/inputs:
 
 # --- host checks -------------------------------------------------------
 
-_PRE=		${_CFG}/inputs ${TOOLS_MK}/llvm.config.mk
+_PRE=		${_CFG}/inputs ${LLVM_TOOLS}/llvm.config.mk
+# glibc is told apart by its own macro, with the preprocessor: the
+# result is PROBE_DEFS (llvm.defs.mk) on Linux hosts, which every other
+# check uses.
+.if !empty(HOST_OSTYPE:MLinux-*)
+${_PROBE}/glibc: ${_PRE}
+	@mkdir -p ${_PROBE}; \
+	r=`{ printf '\043include <stdio.h>\n\043ifdef __GLIBC__\n'; \
+	    printf 'IS_GLIBC\n\043endif\n'; \
+	    printf '\043if defined(__LP64__) || defined(_LP64)\n'; \
+	    printf 'IS_LP64\n\043endif\n'; } | \
+	    ${HOST_CC} ${HOST_CPPFLAGS} -E - 2>/dev/null | \
+	    grep '^IS_' || true`; \
+	r=" "`echo $$r`" "; d=; \
+	case $$r in \
+	*" IS_GLIBC "*) \
+		d=-D_GNU_SOURCE; \
+		case $$r in \
+		*" IS_LP64 "*) ;; \
+		*) d="$$d -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64";; \
+		esac;; \
+	esac; \
+	printf '%s\n' "$$d" > ${.TARGET}.tmp; \
+	mv ${.TARGET}.tmp ${.TARGET}
+_PRE+=		${_PROBE}/glibc
+.endif
+
 # Shell functions of the check commands: try_cc and try_cxx compile and
 # link $t.c or $t.cpp ($t: the check's program) with the given extra
 # arguments into $t, the log in $t.log; put writes the result lines.

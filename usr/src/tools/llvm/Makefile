@@ -24,19 +24,9 @@
 #
 
 #
-# usr/src/tools/llvm/Makefile: the LLVM host toolchain (LLVM, Clang,
-# LLD and the LLVM utilities for the build host), built with BSD make.
-#
-# This is the entry point: the build is described by this file, the
-# shared makefiles of usr/src/share/mk, the host-tool rules files of
-# usr/src/tools/mk (llvm.*.mk) and the component descriptions of
-# components/.  No configure step, no
-# generated makefile and no other build system takes part.  build.sh
-# runs it (build.sh tools=llvm) with the make that usr/src/tools/make
-# installs.
-#
-# The targets are listed in ../mk/llvm.targets.mk; README.md describes the
-# build, the options and the object directory.
+# usr/src/tools/llvm/Makefile: the LLVM host toolchain (LLVM, Clang, LLD
+# and the LLVM utilities for the build host).  README.md describes the
+# build.
 #
 
 .include <sunos.obj.mk>
@@ -52,4 +42,4 @@
 LLVM_TOOLS:=	${.PARSEDIR:tA}
 TOOLS_MK:=	${_SRC_TOP_}/tools/mk
 
-.include "${TOOLS_MK}/llvm.build.mk"
+.include "${LLVM_TOOLS}/llvm.build.mk"

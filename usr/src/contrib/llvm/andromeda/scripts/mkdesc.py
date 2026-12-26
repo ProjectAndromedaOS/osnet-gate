@@ -27,7 +27,7 @@
 
 The LLVM build of usr/src/tools/llvm reads its components from
 usr/src/tools/llvm/components/*.mk, plain bmake(1) variable assignments
-(the variables are documented in the rules files of usr/src/tools/mk:
+(the variables are documented in the rules files of usr/src/tools/llvm:
 llvm.compile.mk, llvm.lib.mk, llvm.prog.mk, llvm.headers.mk and
 llvm.tablegen.mk).  components.py and tblgen_rules.py write them
 with assign(); they read the other descriptions back with parse().  Paths

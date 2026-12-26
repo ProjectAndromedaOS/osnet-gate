@@ -47,10 +47,6 @@
 # before and after.  REFOBJDIR, an object directory of the maintained tree
 # (the primary build), is only read: its generated files must equal those
 # of WORKDIR/obj-b.
-# The bmake bootstrap (usr/src/tools/make) is qualified on its own, not
-# here; the build's refusal of another make and its handling of the
-# object directory and configuration variables are checks of the build
-# description, not of this suite.
 #
 # The maintained-file policy checks (copyright and licence lines, patches,
 # the derived descriptions, no Python in the build, 80 columns) are in
@@ -503,7 +499,7 @@ check "rt-resumed-build-no-op" "after the resumed build, nothing to do" \
 # A changed rules file reruns the host checks and the records, which keep
 # their content: nothing is rebuilt.
 mark
-touch "$C/tools/mk/llvm.config.mk"
+touch "$CT/llvm.config.mk"
 mk "$B" config-rules-touched.log bootstrap
 r=$?
 check "rt-changed-configure-stale-configuration" \

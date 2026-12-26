@@ -26,29 +26,12 @@
 #
 # llvm.install.mk: installation of the host toolchain into TOOLDIR.
 #
-# Required inputs: LLVM_COMPONENTS, COMPONENTS.compiler and, for each
-# component C, KIND.C, GROUP.C, PROG.C and LINKS.C (llvm.prog.mk);
-# RESOURCE_HEADERS and RESDIR (llvm.headers.mk, llvm.defs.mk); TOOLDIR
-# (sunos.own.mk).
-# Outputs:
-#   INSTALL_FILES  every installed file and link
-#   rules: TOOLDIR/bin/E from PROG.C (E: its file name) for each program
-#   of the toolchain, that is each program of COMPONENTS.compiler and
-#   each component with a GROUP; TOOLDIR/bin/L -> E for each alias L;
-#   TOOLDIR/lib/clang/MAJOR/include/H from RESDIR/H for each resource
-#   header
-#
-# Non-obvious decisions:
-# - The layout below TOOLDIR is LLVM's installation layout: bin/ and the
-#   resource directory lib/clang/MAJOR, which clang finds from the
-#   directory of its executable, so the installed clang uses the
-#   installed headers.  The programs keep their LLVM names.  The TableGen
-#   generators are tools of this build only and are not installed.
-# - A file is copied to a temporary name and renamed, so an interrupted
-#   installation never leaves a truncated file that looks up to date; it
-#   is installed again when the built file is newer.  Aliases are relative
-#   symbolic links, as in LLVM_BINDIR.
-# - Nothing is ever removed from TOOLDIR; clean does not touch it.
+# The layout below TOOLDIR is LLVM's installation layout: bin/ and the
+# resource directory lib/clang/MAJOR, which clang finds from the directory
+# of its executable.  The TableGen generators are not installed.  A file
+# is copied to a temporary name and renamed, so an interrupted
+# installation never leaves a truncated file that looks up to date.
+# Nothing is ever removed from TOOLDIR.
 #
 
 _INST_BIN=	${TOOLDIR}/bin

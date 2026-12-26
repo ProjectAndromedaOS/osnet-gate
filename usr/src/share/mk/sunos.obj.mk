@@ -30,17 +30,9 @@
 # MAKEOBJDIR.  make(1) selects .OBJDIR at startup from MAKEOBJDIR, an
 # expression of .CURDIR or a directory, and changes to it only if it
 # exists; build.sh exports ${.CURDIR:S,^GATE_ROOT,OBJ,}, OBJ being the
-# configured MAKEOBJDIR.  This file computes the object
-# directory and refuses a make that runs in another directory, so that the
-# two cannot diverge.  Object directories inside the gate are refused.
-#
-# Targets:
-#   obj           creates the object directory and its marker, .objdir.
-#   cleandir      removes the object directory if it holds .objdir and
-#                 contains none of TOOLDIR, DESTDIR, PKGARCHIVE and
-#                 CCACHE_DIR.
-#   print-objdir  prints the object directory.
-# Any other target fails while the object directory does not exist.
+# configured MAKEOBJDIR.  This file computes the object directory and
+# refuses a make that runs in another directory, so that the two cannot
+# diverge.
 #
 
 .if !defined(_SUNOS_OBJ_MK_)

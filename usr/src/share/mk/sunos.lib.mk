@@ -52,15 +52,6 @@
 #   GENINCS      generated headers: absolute paths in the object
 #                directory, installed by name into INCSDIR (optional)
 #
-# Targets:
-#   all (default)     the shared library, the archive and the generated
-#                     headers
-#   install           all, then installs the shared library (mode 0755),
-#                     the archive and the headers (mode 0444) into DESTDIR
-#   includes          the generated headers only
-#   install-includes  installs the headers only
-#   clean             removes the objects, dependency files and libraries
-#
 # One set of position-independent objects makes both libraries.  The
 # shared library is linked by ${TARGET_CC} with -nodefaultlibs and
 # -z defs: the startup objects come from the driver, the libraries only
@@ -156,7 +147,6 @@ ${DESTDIR}${SDKLIBDIR}/lib${LIB}.a: ${_L_ARLIB}
 	cp ${_L_ARLIB} ${.TARGET}.tmp && chmod 444 ${.TARGET}.tmp && \
 	    mv -f ${.TARGET}.tmp ${.TARGET}
 
-# Headers.
 .for h in ${INCS:U}
 _L_INCINST+=	${DESTDIR}${INCSDIR}/${h}
 ${DESTDIR}${INCSDIR}/${h}: ${INCSRC}/${h}

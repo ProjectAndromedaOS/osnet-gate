@@ -1,0 +1,100 @@
+#!/bin/sh
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+#
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
+#
+
+#
+# Host and target architecture selection.  build.sh checks only the
+# syntax of MACHINE; sunos.own.mk decides whether it is supported (amd64,
+# that is x86_64-unknown-andromeda, LP64) right after the bootstrap.  The
+# host machine is the default compiled into make; one object directory
+# holds the objects of one target.
+#
+
+. "$(dirname "$0")/mk-test.shlib"
+mt_init
+W=$MT_WORK
+printf '.include <sunos.own.mk>\n' > "$W/own.mk"
+
+mt_bsc tools=make
+bi=$W/obj/buildinfo
+mt_check "MACHINE=amd64 is x86_64, x86_64-unknown-andromeda and LP64" \
+    test "$rc" = 0 -a "$(grep -E '^(MACHINE|MACHINE_ARCH|TARGET_TRIPLE|TARGET_DATA_MODEL)=' \
+    "$bi" | tr '\n' ' ')" = \
+    "MACHINE=amd64 MACHINE_ARCH=x86_64 TARGET_TRIPLE=x86_64-unknown-andromeda TARGET_DATA_MODEL=LP64 "
+
+for m in sparc i386 i86pc x86_64 AMD64 arm64 aarch64 amd64.x amd64_; do
+	mt_bsc -O "$W/om" -m "$m" tools=make
+	mt_check "MACHINE=$m is refused by sunos.own.mk after the bootstrap, with nothing written" \
+	    test "$rc" = 2 -a "$(mt_ncalls make)" = 1 -a ! -e "$W/om" -a \
+	    -n "$(grep -F "MACHINE=$m is not a supported target (supported: amd64)" \
+	    "$MT_LOG/err")"
+done
+for m in 'a b' 'a/b' 'a;b'; do
+	mt_bsc -O "$W/om" -m "$m" tools=make
+	mt_check "MACHINE=$m is refused by build.sh before the bootstrap" \
+	    test "$rc" = 2 -a ! -s "$MT_LOG/calls" -a ! -e "$W/om"
+done
+
+printf 'MACHINE=sparc\nMACHINE_ARCH=sparc64\n' > "$bi"
+mt_bsc tools=make
+mt_status "an object directory of another target is refused" 2 \
+    "$W/obj holds objects for MACHINE/MACHINE_ARCH sparc sparc64 : use another object directory (-O) for amd64 x86_64"
+mt_check "its build record is kept" \
+    test "$(cat "$bi")" = "$(printf 'MACHINE=sparc\nMACHINE_ARCH=sparc64')"
+
+# The host.
+hm=
+! mt_needmake ||
+    hm=$(cd "$W/cwd" && env -i "$MT_BMAKE" -r -f /dev/null -V MACHINE -V MACHINE_ARCH)
+mt_mk "$W/cwd" MACHINE_ARCH=sparc64 "$MT_NB" -f "$W/own.mk" \
+    -V '${HOST_MACHINE}' -V '${HOST_MACHINE_ARCH}'
+mt_value "the host machine is the default of make, not MACHINE or MACHINE_ARCH" "$hm"
+mt_mk "$W/cwd" "$MT_NB" -f "$W/own.mk" HOST_MACHINE=m HOST_MACHINE_ARCH=a \
+    -V '${HOST_MACHINE}' -V '${HOST_MACHINE_ARCH}'
+mt_value "a command-line host machine is used as given" "m
+a"
+mt_mk "$W/cwd" "$MT_NB" -f "$W/own.mk" "HOST_MACHINE=a b" -V '${HOST_MACHINE}'
+mt_status "an invalid host machine is refused" 1 "HOST_MACHINE=a b is not a machine name"
+mt_mk "$W/cwd" "$MT_NB" -f "$W/own.mk" HOST_MACHINE_ARCH= -V '${HOST_MACHINE}'
+mt_status "an empty host architecture is refused" 1 \
+    "HOST_MACHINE_ARCH= is not a machine name"
+MT_OMIT=MACHINE
+mt_mk "$W/cwd" "$MT_NB" -f "$W/own.mk" -V '${MACHINE_ARCH}'
+MT_OMIT=
+mt_status "without MACHINE, the default of make is not a target" 1 \
+    "MACHINE=$(echo "$hm" | head -1) is not a supported target"
+
+mkdir "$W/linux"
+cat > "$W/linux/uname" <<'EOF'
+#!/bin/sh
+case $* in
+-s)	echo Linux ;;
+-r)	echo '6.1.0 (custom build) rc1' ;;
+*)	exec /usr/bin/uname "$@" ;;
+esac
+EOF
+chmod 755 "$W/linux/uname"
+a=$(echo "$hm" | tail -1)
+mt_mk "$W/cwd" PATH="$W/linux:$MT_PATH" HOST_OSTYPE=X "$MT_NB" -f "$W/own.mk" \
+    -V '${HOST_OSTYPE}' -V '${NATIVE_BUILD}'
+o=$(head -1 "$MT_LOG/out")
+mt_check "HOST_OSTYPE is one word OS-RELEASE-ARCH from uname, not the environment ($o)" \
+    test "$rc" = 0 -a "$(wc -l < "$MT_LOG/out" | tr -d ' ')" = 2 -a \
+    "$(tail -1 "$MT_LOG/out")" = no -a "${o#Linux-6.1.0}" != "$o" -a \
+    "${o%-$a}" != "$o" -a "$(echo $o)" = "$o"
+mt_mk "$W/cwd" "$MT_NB" -f "$W/own.mk" HOST_OSTYPE=X-1-y -V '${HOST_OSTYPE}'
+mt_value "a command-line HOST_OSTYPE is used as given" X-1-y
+
+mt_done

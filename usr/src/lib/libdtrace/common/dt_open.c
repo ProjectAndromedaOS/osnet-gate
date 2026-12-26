@@ -690,9 +690,6 @@ const dtrace_pattr_t _dtrace_prvdesc = {
 { DTRACE_STABILITY_UNSTABLE, DTRACE_STABILITY_UNSTABLE, DTRACE_CLASS_COMMON },
 };
 
-/*
- * The preprocessor of dtrace -C is the Clang preprocessor of the SDK.
- */
 const char *_dtrace_defcpp = "/usr/sdk/bin/clang-cpp"; /* default cpp */
 const char *_dtrace_defld = "/usr/ccs/bin/ld";   /* default ld(1) to invoke */
 

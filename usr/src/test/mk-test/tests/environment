@@ -1,0 +1,127 @@
+#!/bin/sh
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+#
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
+#
+
+#
+# Environment isolation and propagation.  The environment of build.sh does
+# not affect the configuration; every make runs with PATH, HOME, TMPDIR,
+# LC_ALL=C, TZ=UTC0 and the configuration only, whose values arrive
+# unchanged.  The build record, BUILDINFO, is given on the make command
+# line.
+#
+
+. "$(dirname "$0")/mk-test.shlib"
+mt_init
+W=$MT_WORK
+PARAMS='VERSION BUILD MKRELEASE MACHINE MAKEOBJDIR TOOLDIR DESTDIR
+PKGARCHIVE MKDIAGNOSTIC MKDEBUG MKSMBPRINTING MKTESTS HOST_CC HOST_CXX
+HOST_CPPFLAGS HOST_CFLAGS HOST_CXXFLAGS HOST_LDFLAGS HOST_LIBS HOST_AR
+HOST_RANLIB HOST_SH MAKE_JOBS MAKEVERBOSE MKCCACHE CCACHE_DIR PKGPUBLISHER'
+EXPR="\${.CURDIR:S,^$MT_GATE,$W/obj,}"
+
+# names N: the variable names of the environment of run N, without those
+# that the shell of the mocks adds.
+names() {
+	sed -n 's/^\([A-Za-z_][A-Za-z0-9_]*\)=.*/\1/p' "$MT_LOG/env.$1" |
+	    grep -v -x -E 'PWD|OLDPWD|SHLVL|_' | sort | tr '\n' ' '
+}
+expected=$(printf '%s\n' PATH HOME TMPDIR LC_ALL TZ $PARAMS | sort | tr '\n' ' ')
+
+MT_ENV="VERSION=1999.9 BUILD=9 MKRELEASE=yes MACHINE=sparc HOST_CFLAGS=-DX
+MAKEOBJDIR=/x TOOLDIR=/x MAKEFLAGS=-n MFLAGS=-n MAKELEVEL=5 MAKESYSPATH=/x
+MAKEOBJDIRPREFIX=/x MACHINE_ARCH=sparc LLVM_HOST_TRIPLE=x GATE_ROOT=/x
+BUILDINFO=/x MAKECONF=/x AMBIENT=x LC_ALL=fr_FR.UTF-8 TZ=Europe/Rome"
+mt_bsc tools=make
+MT_ENV=
+mt_status "build.sh runs with any environment" 0
+noted=$(sed -n 's/^build.sh: note: \(.*\) in the environment is ignored$/\1/p' \
+    "$MT_LOG/err" | sort | tr '\n' ' ')
+mt_check "the public and make variables of the environment are noted as ignored ($noted)" \
+    test "$noted" = "$(printf '%s\n' VERSION BUILD MKRELEASE MACHINE \
+    HOST_CFLAGS MAKEOBJDIR TOOLDIR MAKEFLAGS MFLAGS MAKELEVEL MAKESYSPATH \
+    MAKEOBJDIRPREFIX MACHINE_ARCH LLVM_HOST_TRIPLE GATE_ROOT | sort |
+    tr '\n' ' ')"
+mt_check "the bootstrap runs with exactly PATH, HOME, TMPDIR, LC_ALL, TZ and the configuration" \
+    test "$(names 1)" = "$expected"
+mt_check "make runs with exactly PATH, HOME, TMPDIR, LC_ALL, TZ and the configuration" \
+    test "$(names 2)" = "$expected"
+bad=
+for nv in "VERSION=$(mt_mkconf VERSION)" "BUILD=$(mt_mkconf BUILD)" \
+    "MKRELEASE=$(mt_mkconf MKRELEASE)" MACHINE=amd64 HOST_CFLAGS= \
+    "MAKEOBJDIR=$EXPR" "TOOLDIR=$W/tools" LC_ALL=C TZ=UTC0 \
+    "PATH=$MT_PATH" "HOME=$W/home" "TMPDIR=$W/tmp"; do
+	[ "$(mt_env 2 "${nv%%=*}")" = "${nv#*=}" ] || bad="$bad ${nv%%=*}"
+done
+mt_check "make gets the configuration, not the environment${bad:+ (not:$bad)}" \
+    test -z "$bad"
+mt_check "the bootstrap gets the object directory of usr/src/tools/make" \
+    test "$(mt_env 1 MAKEOBJDIR)" = "$W/obj/usr/src/tools/make" -a \
+    "$(mt_env 1 TOOLDIR)" = "$W/tools"
+
+MT_ENV="ln_VERSION=1 ln_BUILD=1 src_HOST_CC=x cf_HOST_CC=x ov_MAKE_JOBS=9
+ovsrc_MAKE_JOBS=-V ovnames=MAKE_JOBS PUBLIC_VARS=VERSION"
+mt_bsc tools=make
+MT_ENV=
+mt_check "variables named like those of the configuration parser do not affect it" \
+    test "$rc" = 0 -a "$(names 2)" = "$expected" -a \
+    "$(mt_env 2 HOST_CC)" = cc -a "$(mt_env 2 MAKE_JOBS)" = 1
+
+MT_HOMEENV=
+mt_bsc tools=make
+mt_check "without HOME and TMPDIR: HOME=/ and no TMPDIR" \
+    test "$rc" = 0 -a "$(mt_env 2 HOME)" = / -a \
+    -z "$(grep '^TMPDIR=' "$MT_LOG/env.2")"
+unset MT_HOMEENV
+
+# Blanks, quotes, backslashes and shell syntax are passed literally.
+v="-DQ='a  b' -DR=\"c d\" -DS=\\x \`touch $W/cwd/x\` ;|&<>*?[]"
+mt_bsc -V "HOST_CFLAGS=$v" -V "HOST_LDFLAGS=-L/a b" tools=make
+mt_check "a value with blanks, quotes, backslashes and shell syntax reaches the bootstrap and make unchanged" \
+    test "$rc" = 0 -a "$(mt_env 1 HOST_CFLAGS)" = "$v" -a \
+    "$(mt_env 2 HOST_CFLAGS)" = "$v" -a "$(mt_env 2 HOST_LDFLAGS)" = "-L/a b"
+mt_check "the value is not evaluated" test ! -e "$W/cwd/x"
+printf '.include <sunos.own.mk>\n' > "$W/own.mk"
+mt_mk "$W/cwd" "HOST_CFLAGS=$v" "$MT_NB" -f "$W/own.mk" -V '${HOST_CFLAGS}'
+mt_value "make sees the value of the environment unchanged" "$v"
+
+mt_bsc build=share/mk/sdk
+id=$(mt_buildid "$(mt_mkconf VERSION)" "$(mt_mkconf BUILD)" \
+    "$(mt_mkconf MKRELEASE)")
+q=$(mt_calls nbmake | head -1)
+mt_check "the configuration query has no BUILDINFO" \
+    test "$rc" = 0 -a -n "$q" -a -z "$(echo "$q" | grep BUILDINFO)"
+for t in obj all; do
+	mt_check "the component make of $t gets BUILDINFO on its command line" \
+	    test -n "$(mt_calls nbmake | grep -F "|$MT_SRC/share/mk/sdk|" |
+	    grep -F "<BUILDINFO=$W/obj/builds/$id/buildinfo><$t>")"
+done
+# The makes that build.sh starts, not those that make starts, have no
+# MAKELEVEL.
+bad=
+n=0
+while IFS= read -r l; do
+	n=$((n + 1))
+	case $l in
+	nbmake\|*)
+		grep -q '^MAKELEVEL=' "$MT_LOG/env.$n" ||
+		    ! grep -q '^BUILDINFO=' "$MT_LOG/env.$n" || bad="$bad $n" ;;
+	esac
+done < "$MT_LOG/calls"
+mt_check "no make started by build.sh has BUILDINFO in its environment${bad:+ (runs:$bad)}" \
+    test -z "$bad"
+mt_check "no make gets a configuration parameter on its command line" \
+    test -z "$(mt_calls nbmake | grep -E "<($(echo $PARAMS | tr ' ' '|'))=")"
+
+mt_done

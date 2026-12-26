@@ -67,10 +67,6 @@ The Clang Static Analyzer is part of the compiler (`clang --analyze`).
 `clang-tools-extra` (clang-tidy, clang-include-cleaner), `clang-format`,
 `scan-build` and `scan-view` are not imported.
 
-None of them replaces a tool of the OS/NET build: the native linker and
-the native binary utilities are unchanged and still used, and no target
-area is built with this toolchain yet.
-
 ## Use
 
 The public entry point is `build.sh` in the root of the gate, with the
@@ -119,22 +115,22 @@ uses:
   arguments unchanged; enabling or disabling it rebuilds nothing.
 - `CCACHE_DIR` (default: empty): the cache directory of `ccache`
 
-The version attributes (`VERSION`, `BUILD`, `MKRELEASE` and the values
-derived from them) and the build record are not inputs of the LLVM
-build: no rule reads them and no configuration record holds them, so a
-change of version invalidates nothing here.
-
-and by the LLVM policy of `../mk/llvm.defs.mk`, which is not public
+and by the LLVM policy of `llvm.defs.mk`, which is not public
 configuration (`mk.conf` does not set it, `build.sh -V` refuses it):
 
-- `LLVM_BUILD_TYPE` (`release`: `-O2 -DNDEBUG`; `debug`, `-O0 -g` with
-  assertions, exists for qualification)
+- `LLVM_BUILD_TYPE` (`release`: `-O2 -DNDEBUG`; `debug`: `-O0 -g` with
+  assertions)
 - `LLVM_TARGETS` (`X86 AArch64 AMDGPU`): code-generation targets
 - `LLVM_DEFAULT_TARGET_TRIPLE` (`x86_64-unknown-andromeda`): the default
   target, the Andromeda target of the downstream LLVM and Clang support
 - `LLVM_ZLIB`, `LLVM_ZSTD` (`no`): optional dependencies; never enabled.
   libxml2 and libedit are not used by any retained component; LLVM 23 has
   no terminfo dependency.
+
+The version attributes (`VERSION`, `BUILD`, `MKRELEASE` and the values
+derived from them) and the build record are not inputs of the LLVM
+build: no rule reads them and no configuration record holds them, so a
+change of version invalidates nothing here.
 
 Nothing is written below `usr/src`. The object directory holds:
 
@@ -147,7 +143,7 @@ Nothing is written below `usr/src`. The object directory holds:
 
 ### Host configuration
 
-The host is checked by the rules of `../mk/llvm.config.mk`, which compile,
+The host is checked by the rules of `llvm.config.mk`, which compile,
 and where needed link and run, a test program for each property. Each
 check writes its result to `config/probe/NAME` and its program and
 commands to `config/probe/NAME.t.c` and `NAME.t.log`. Besides the checks of
@@ -166,6 +162,11 @@ commands to `config/probe/NAME.t.c` and `NAME.t.log`. Besides the checks of
   `llvm/cmake/config.guess` prints it, on macOS, FreeBSD, Linux (x86_64
   and aarch64) and SunOS hosts. It cannot be set, and another host is
   refused. It describes the host that runs the tools, never the target.
+- on Linux hosts, whether the C library is glibc, with the preprocessor
+  only (`config/probe/glibc`, checked first): the definitions of a glibc
+  host (`-D_GNU_SOURCE`, and a 64-bit `off_t` on 32-bit hosts) are used by
+  every other check and every compilation. The makefiles are read, and
+  the targets that do not build run, without the check.
 
 The configuration is recorded in three files, each rewritten only when
 its content changes:
@@ -194,7 +195,7 @@ host's linker. `VCSRevision.h` and `VCSVersion.inc` carry no revision
 On SunOS hosts the rules apply those of LLVM's CMake: checks and objects
 use `-D_FILE_OFFSET_BITS=64`, objects see
 `llvm/include/llvm/Support/Solaris`, programs link `-lkstat -lsocket`,
-and SPARC hosts use `-O`. These rules are untested.
+and SPARC hosts use `-O`.
 
 Parallelism is bmake's own `-j`. The rules are correct at any
 parallelism: every ordering constraint is an explicit prerequisite.
@@ -219,10 +220,7 @@ objects, program or headers), `DIR.C`, `SRCS.C`, `NEEDS.C`, `LIBS.C`, ...;
 document them. A TableGen rule is a set of `TG_*.R` variables for its
 output `R` (`llvm.tablegen.mk`).
 
-`usr/src/tools/mk` (`TOOLS_MK`), the macro directory of the host tools,
-holds how it is built: the rules files, each documenting its inputs,
-optional inputs, defaults, outputs and non-obvious decisions (this
-directory keeps the entry point, the descriptions and the tests):
+The rules files:
 
 - `llvm.build.mk`: reads the descriptions and the rules (included by
   `Makefile`, the entry point);
@@ -315,10 +313,10 @@ scripts that regenerate the generated descriptions, never by the build.
 
 - `Makefile`: the entry point (BSD make)
 - `components/`: the build description (see above)
-- `../mk/llvm.*.mk`: the bmake rules (see above)
+- `llvm.*.mk`: the bmake rules (see above)
 - `../mk/configure-file.awk`: CMake `configure_file` subset (with `@ONLY`) for
   the `*.cmake` and `*.in` templates
-- `../mk/tblgen-dep.awk`: converts TableGen dependency files to stamp
+- `tblgen-dep.awk`: converts TableGen dependency files to stamp
   dependencies
 - `tests/`: the qualification suites (below)
 
@@ -371,6 +369,16 @@ are resolved first.
 - `lib.sh`, `describe.mk`, `cleanup.sh`, `policy.sh` and `ordercheck.awk`
   are their helpers.
 
+    ./build.sh tools=llvm test=tools/llvm
+
+`test=tools/llvm` runs `run-tests.sh -p`, `toolchain-tests.sh`,
+`compiler-tests.sh` and `run-tests.sh -r`, in this order, on the object
+directory and `TOOLDIR` of the build, with `-j MAKE_JOBS`. It builds
+nothing and refuses to run unless the toolchain is built and installed,
+which `tools=llvm` before it does. The work directories are below a new
+directory in `TMPDIR`, whose name it prints. It fails when a suite
+fails. It is not available in a native build.
+
 Each check prints `PASS`, `FAIL` or `NOT_RUN` with a stable identity; the
 suites also write `WORKDIR/log/results` ("ID STATUS") and keep the
 snapshots of the maintained trees they started from (`WORKDIR/*-before`),
@@ -408,5 +416,3 @@ of the same features: `.for`, `.if`, `.dinclude`, `.-include`, the
 itself is bootstrapped with a POSIX make and sh. The recipes use POSIX
 `sh`, `awk`, `sed`, `grep`, `tr`, `cmp` and `uname`. Paths must not
 contain whitespace or make-special characters; the rules check this.
-
-Tested hosts are listed in the milestone report. Others are untested.

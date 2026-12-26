@@ -29,8 +29,7 @@
 # Every value below is reproduced by running scripts/reduce.sh without
 # --apply on the archive named in UPSTREAM and hashing its outputs.
 #
-# Ratified composition (M01-LLVM-B, amended by the M01-LLVM-C and
-# M01-LLVM-E owner decisions): LLVM core and the libraries reachable from
+# Composition: LLVM core and the libraries reachable from
 # the roots in scripts/closure-roots for the code-generation targets below;
 # Clang (with the Static Analyzer) and the LLVM utilities in that closure;
 # LLD with the ELF backend only; the runtime sources named by the closure.
@@ -51,9 +50,9 @@ select_sha256=7c9683dcd68772af796c1098a48d8a3079b25c7b462a9c79888bf72abcbb7227
 reduce_sha256=3bc849f564ac67080011e3ddb78a715af01f1eac8ba136ebf5692ea945040383
 apply_patches_sha256=f2675f30e886b11786c45e6a305086a67031290ca3e3d5929c5710e4e18c4d84
 closure_roots_sha256=e53b4990c51b19794e90616a8ead5215d823931583159909c48e7f7988f9021b
-tblgen_rules_sha256=4fe325790ea347290884cfd45f69d40af925f6383923f0f7ee5980970829a3c1
-components_sha256=93165caee77ac43db8a047b671c1723a81091abb53cd9406b85c94bdcab10735
-mkdesc_sha256=65dd099a22a2b614d9916f5b1abce28c0a0a65c58dd5facc26272efa427b9faf
+tblgen_rules_sha256=588b2953fdc6f874804241816347496c431356017a2bdab6f121e3ccc0439940
+components_sha256=5afe48a8be34f559fcef451f6846dba1f8cc8d283d79c7b51f4102aabdbdc4e1
+mkdesc_sha256=2109d626d8886f4f042fc135a3603ab894f859a66c21d0fdc8355ba1727b4cba
 #
 # Outputs of the procedure (reduce.sh OUTDIR).
 cmake_closure_sha256=d09f896fab5655ba19c0128c58b8ae92c8fb979a3897417255f42528d6e6b263

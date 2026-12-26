@@ -1,0 +1,120 @@
+#!/bin/sh
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+#
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
+#
+
+#
+# Build identity and incremental behaviour, on usr/src/share/mk/sdk.  A
+# build records its identifier, its build record and its status in
+# .build-identity in the object directory; install installs only the
+# artifacts of a complete build with the configured identifier and an
+# intact record.  A repeated build changes nothing but .build-identity.
+#
+
+. "$(dirname "$0")/mk-test.shlib"
+mt_init
+W=$MT_WORK
+SDK=$MT_SRC/share/mk/sdk
+O=$W/obj/usr/src/share/mk/sdk
+BI=$O/.build-identity
+F=$W/dest/usr/sdk/share/mk/sys.mk
+id=$(mt_buildid "$(mt_mkconf VERSION)" "$(mt_mkconf BUILD)" \
+    "$(mt_mkconf MKRELEASE)")
+REC=$W/obj/builds/$id/buildinfo
+
+# changed OLD NEW: the regular files whose entry differs.
+changed() {
+	printf '%s\n' "$1" > "$MT_LOG/snap.old"
+	printf '%s\n' "$2" > "$MT_LOG/snap.new"
+	/usr/bin/diff "$MT_LOG/snap.old" "$MT_LOG/snap.new" |
+	    sed -n 's,^[<>] *[0-9]* -.* \(/.*\)$,\1,p' | sort -u | tr '\n' ' '
+}
+# objects: the object directory and the record of the build.
+objects() {
+	find "$O" "$REC" -exec ls -ldi {} + 2>/dev/null | sort
+}
+# refused DESC TEXT: install is refused with TEXT; nothing is installed,
+# the objects are unchanged and the next operation does not run.
+refused() {
+	rf_s=$(objects)
+	mt_bsc install=share/mk/sdk tools=make
+	if [ "$rc" = 1 ] && mt_output "$2" && mt_output "nothing was installed" &&
+	    [ ! -e "$W/dest" ] && [ "$(objects)" = "$rf_s" ] &&
+	    ! mt_output "tools=make: started"; then
+		mt_pass "$1"
+	else
+		mt_fail "$1" "status $rc, expected 1 with: $2"
+	fi
+}
+
+refused "install without a build is refused" \
+    "install=share/mk/sdk: $O records no build identity (run build=share/mk/sdk first)"
+mt_bsc build=share/mk/sdk
+mt_check "build records the identifier, the record and the status complete" \
+    test "$rc" = 0 -a -f "$O/.objdir" -a "$(cat "$BI")" = \
+    "$(printf 'BUILD_ID=%s\nBUILDINFO=%s\nSTATUS=complete' "$id" "$REC")"
+
+sed 's/^STATUS=.*/STATUS=incomplete/' "$BI" > "$BI.new" && mv "$BI.new" "$BI"
+refused "install of an incomplete build is refused" \
+    "the build $id of $O is incomplete"
+sed -e 's/^STATUS=.*/STATUS=complete/' -e 's/^BUILD_ID=.*/BUILD_ID=99Z9H/' \
+    "$BI" > "$BI.new" && mv "$BI.new" "$BI"
+refused "install of another build is refused" \
+    "the artifacts of $O were built as 99Z9H, not as the configured build $id (run build=share/mk/sdk)"
+sed 's/^BUILD_ID=.*/BUILD_ID=/' "$BI" > "$BI.new" && mv "$BI.new" "$BI"
+refused "install of an unidentified build is refused" \
+    "were built as an unidentified build, not as the configured build $id"
+sed "s/^BUILD_ID=.*/BUILD_ID=$id/" "$BI" > "$BI.new" && mv "$BI.new" "$BI"
+mv "$REC" "$REC.saved"
+refused "install without the build record is refused" \
+    "the record $REC of build $id is missing or names another build"
+sed 's/^BUILD_ID=.*/BUILD_ID=99Z9H/' "$REC.saved" > "$REC"
+refused "install with the record of another build is refused" \
+    "the record $REC of build $id is missing or names another build"
+mv "$REC.saved" "$REC"
+
+mt_bsc install=share/mk/sdk
+mt_check "install installs the artifacts with mode 0444" \
+    test "$rc" = 0 -a -f "$F" -a "$(ls -l "$F" | cut -c1-10)" = "-r--r--r--"
+mt_check "the installed file is the maintained one" cmp -s "$SDK/sys.mk" "$F"
+mt_check "install runs make with the record of the build" \
+    test -n "$(mt_calls nbmake | grep -F "<BUILDINFO=$REC><install>")"
+
+# A run identical to the previous one.
+mt_bsc build=share/mk/sdk install=share/mk/sdk
+s=$(mt_snap)
+mt_bsc build=share/mk/sdk install=share/mk/sdk
+c=$(changed "$s" "$(mt_snap)")
+mt_check "a repeated build and install change only .build-identity ($c)" \
+    test "$rc" = 0 -a "$c" = "$BI "
+mt_bsc tools=make
+s=$(mt_snap)
+mt_bsc -j 3 -N 0 tools=make
+mt_check "a run that changes only MAKE_JOBS and MAKEVERBOSE changes nothing" \
+    test "$rc" = 0 -a "$(mt_snap)" = "$s"
+s=$(mt_snap)
+mt_bsc -V MKDEBUG=no tools=make
+c=$(changed "$s" "$(mt_snap)")
+mt_check "a recorded parameter rewrites only the build record ($c)" \
+    test "$rc" = 0 -a "$c" = "$W/obj/buildinfo " -a \
+    -n "$(grep -x MKDEBUG=no "$W/obj/buildinfo")"
+mt_bsc -V MKDEBUG=no build=share/mk/sdk
+s=$(mt_snap)
+mt_bsc build=share/mk/sdk
+c=$(changed "$s" "$(mt_snap)")
+mt_check "a build with another recorded parameter updates both records ($c)" \
+    test "$rc" = 0 -a "$c" = "$(printf '%s\n' "$BI" "$REC" "$W/obj/buildinfo" |
+    sort | tr '\n' ' ')" -a -n "$(grep -x MKDEBUG=yes "$REC")"
+
+mt_done

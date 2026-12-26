@@ -25,56 +25,24 @@
 #
 
 #
-# rst2man.sh: converts an LLVM command guide page, reStructuredText for
-# Sphinx (llvm/docs/CommandGuide/*.rst, clang/docs/CommandGuide/*.rst),
-# into a section 1 manual page in man(7) format, for mandoc(1).
+# rst2man.sh: convert an LLVM command guide (reStructuredText for Sphinx)
+# into a section 1 manual page in man(7) format.
 #
 # Usage: rst2man.sh [-a awk] -r root -v version -d date -o output input
 #   input    the .rst document, below root
-#   root     the LLVM source tree (usr/src/contrib/llvm); the header of the
-#            page names the document by its path relative to it
+#   root     the LLVM source tree; the page header names the document by
+#            its path relative to it
 #   version  the LLVM release, for the .TH line
-#   date     the .TH date (the build passes the date of the imported
-#            release, so that the page does not depend on the build time)
-#   output   the manual page; written as output.tmp, then renamed, so an
-#            interrupted conversion never leaves a partial page
+#   date     the .TH date
+#   output   the manual page; written as output.tmp, then renamed
 #   awk      the POSIX awk to run (default: awk)
 #
-# Part of the native LLVM build (usr/src/cmd/llvm, whose llvm.man.mk runs
-# it): POSIX sh, sed and awk only.  It is not a general
-# reStructuredText processor: it converts the constructs that the
-# documents of the LLVM distribution use, and stops with an error naming
-# the line of anything else, so that no content is dropped silently.
+# It is not a general reStructuredText processor: it converts the
+# constructs that the LLVM command guides use, and stops with an error
+# naming the line of anything else, so that no content is dropped
+# silently.
 #
-# Supported, with their rendering:
-#   document title "NAME - DESCRIPTION"    .TH, NAME section
-#   section titles (underlined; levels in order of appearance)
-#                                          level 1 .SH (upper case),
-#                                          deeper levels .SS
-#   paragraphs                             .PP, text filled by roff
-#   bullet lists (-, *, +), nested         .IP \(bu
-#   definition lists                       .TP term
-#   block quotes                           .RS 4 ... .RE
-#   line blocks (| text)                   one output line each (.br)
-#   simple tables (=== ===)                tbl(1): .TS ... .TE
-#   literal blocks (text:: and ::)         .nf ... .fi, indented
-#   directives: program (sets nothing visible), option and envvar
-#     (.TP with the bold signature), code-block (literal), note and
-#     warning (a bold label and the indented content); hyperlink targets
-#     (.. _name: and .. _name: url) and comments are not printed
-#   inline: ``literal`` and **strong** in bold, *emphasis* and `default
-#     role` in italics; roles :program: :option: :envvar: :c:func:
-#     :c:data: :cpp:func: in bold, :manpage:`name(N)` as \fBname\fP(N),
-#     :doc: and :ref: as their title (a :ref: without a title is
-#     resolved to the title of the section its label precedes),
-#     hyperlink references `text <url>`_ as "text <url>" for an absolute
-#     URL and as the text otherwise, `name`_ as name; backslash escapes
-# roff: backslashes become \e, hyphens \-, a line starting with . or '
-# gets \&.  Tabs are expanded to columns of eight; trailing blanks are
-# removed (sed) before the conversion.
-#
-# Exit status: 0 success, 1 an error (the message names the input line;
-# no output file is left), 2 usage.
+# Exit status: 0 success, 1 an error (no output file is left), 2 usage.
 #
 
 progname=rst2man.sh

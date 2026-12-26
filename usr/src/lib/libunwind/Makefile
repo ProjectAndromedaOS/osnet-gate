@@ -24,19 +24,6 @@
 #
 
 #
-# usr/src/lib/libunwind: LLVM libunwind, the unwinder of the C++ runtime,
-# from usr/src/contrib/llvm/libunwind (the sources and flags of its
-# CMake build, for the native ELF target: DWARF unwinding located with
-# dl_iterate_phdr(3C)).  Installs:
-#   /usr/lib/amd64/libunwind.so.1       system/library/c++-runtime
-#   /usr/sdk/lib/amd64/libunwind.a      developer/library/c++-runtime
-#   /usr/sdk/include/unwind.h and the other public headers of
-#   libunwind/include/CMakeLists.txt    developer/library/c++-runtime
-# The one public unwind.h of the SDK is this one (the resource unwind.h
-# of clang is not distributed, usr/src/cmd/llvm/Makefile).
-#
-#   build.sh build=lib/libunwind install=lib/libunwind
-#
 # Built and installed before lib/libcxxabi, which links with it.
 #
 

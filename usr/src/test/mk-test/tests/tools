@@ -1,0 +1,128 @@
+#!/bin/sh
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+#
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
+#
+
+#
+# Tool selection and bootstrap policy of a cross-build.  build.sh runs
+# the nbmake bootstrap, "make install" in usr/src/tools/make, once before
+# any other make; every later make is TOOLDIR/bin/nbmake, which has the
+# system makefiles built in, and sunos.own.mk refuses any other make.
+# MKCCACHE=yes selects ccache from PATH as HOST_LAUNCHER.
+#
+
+. "$(dirname "$0")/mk-test.shlib"
+mt_init
+W=$MT_WORK
+printf '.include <sunos.own.mk>\n' > "$W/own.mk"
+
+mt_bsc -T "$W/t2" tools=make
+mt_check "the bootstrap runs once, as make install in usr/src/tools/make" \
+    test "$rc" = 0 -a "$(mt_calls make)" = "make|$MT_SRC/tools/make|install"
+mt_check "the bootstrap runs before any other make" \
+    test "$(head -1 "$MT_LOG/calls" | cut -d'|' -f1)" = make
+mt_check "every other make is TOOLDIR/bin/nbmake" \
+    test "$(mt_ncalls nbmake)" -gt 0 -a \
+    -z "$(mt_calls nbmake | grep -v -F "nbmake|$W/t2/bin/nbmake|")"
+mt_check "nbmake gets no system makefile directory" \
+    test -z "$(mt_calls nbmake | grep -F '<-m>')"
+mt_status "tools=make reports the bootstrapped nbmake" 0 \
+    "tools=make: $W/t2/bin/nbmake is current"
+mt_bsc -T "$W/t2" tools=make
+mt_check "a repeated build runs the bootstrap again, which keeps nbmake" \
+    test "$rc" = 0 -a "$(mt_ncalls make)" = 1
+
+mt_bsc -N 1 tools=make
+mt_check "the output of the bootstrap is hidden below verbosity 2" \
+    test "$rc" = 0 -a -z "$(grep -F 'mk-test: nbmake bootstrap' "$MT_LOG/out")"
+mt_bsc -N 2 tools=make
+mt_check "the output of the bootstrap is shown at verbosity 2" \
+    test "$rc" = 0 -a -n "$(grep -F 'mk-test: nbmake bootstrap' "$MT_LOG/out")"
+
+echo 1 > "$MT_LOG/make.status"
+mt_bsc -O "$W/o3" -T "$W/t3" tools=make
+rm "$MT_LOG/make.status"
+mt_check "a failed bootstrap: status 1, no other make, no build record" \
+    test "$rc" = 1 -a "$(mt_ncalls nbmake)" = 0 -a ! -e "$W/o3/buildinfo" -a \
+    -n "$(grep -F 'nbmake bootstrap failed' "$MT_LOG/err")"
+
+mkdir "$W/nomake"
+for f in /usr/bin/* /bin/*; do
+	[ "${f##*/}" = make ] || [ -e "$W/nomake/${f##*/}" ] ||
+	    ln -s "$f" "$W/nomake/${f##*/}"
+done
+MT_BSPATH=$W/nomake
+mt_bsc -O "$W/o5" -T "$W/t5" tools=make
+MT_BSPATH=
+mt_check "a cross-build without make in PATH: status 1 before anything" \
+    test "$rc" = 1 -a ! -s "$MT_LOG/calls" -a ! -e "$W/o5" -a ! -e "$W/t5" -a \
+    -n "$(grep -F 'make(1) not found in PATH' "$MT_LOG/err")"
+MT_BSPATH=$W/nomake
+for op in build publish test; do
+	mt_bsc -O "$W/o5" -T "$W/t5" "$op"
+	mt_check "$op without make in PATH: not available (status 3), nothing run or written" \
+	    test "$rc" = 3 -a ! -s "$MT_LOG/calls" -a ! -e "$W/o5" -a \
+	    ! -e "$W/t5" -a -n "$(grep -F "$op: not available" "$MT_LOG/err")" -a \
+	    -z "$(grep -F 'make(1) not found' "$MT_LOG/err")"
+done
+MT_BSPATH=
+
+# The make that sunos.own.mk accepts.
+mt_mk "$W/cwd" "$MT_NB" -f "$W/own.mk" -V '${TOOL_MAKE}'
+mt_value "TOOL_MAKE is TOOLDIR/bin/nbmake" "$MT_NB"
+mkdir "$W/other"
+cp "$MT_NB" "$W/other/nbmake"
+mt_mk "$W/cwd" "$W/other/nbmake" -f "$W/own.mk" -V '${TOOL_MAKE}'
+mt_status "another make is refused" 1 \
+    "this build runs with $MT_NB, not $W/other/nbmake"
+ln -s "$MT_NB" "$W/other/link"
+mt_mk "$W/cwd" "$W/other/link" -f "$W/own.mk" -V '${TOOL_MAKE}'
+mt_value "a symbolic link to TOOL_MAKE is accepted" "$MT_NB"
+mt_mk "$W/tools/bin" ./nbmake -f "$W/own.mk" -V '${TOOL_MAKE}'
+mt_value "a relative path to TOOL_MAKE is accepted" "$MT_NB"
+mt_mk "$W/cwd" TOOLDIR="$W/t4" "$MT_NB" -f "$W/own.mk" -V '${TOOL_MAKE}'
+mt_status "a missing TOOL_MAKE is refused" 1 \
+    "$W/t4/bin/nbmake does not exist: build.sh builds it (usr/src/tools/make)"
+
+# HOST_LAUNCHER.
+mt_mk "$W/cwd" "$MT_NB" -f "$W/own.mk" -V '${HOST_LAUNCHER}'
+mt_value "MKCCACHE=no: no launcher" ""
+mt_mk "$W/cwd" HOST_LAUNCHER=/x "$MT_NB" -f "$W/own.mk" -V '${HOST_LAUNCHER}'
+mt_value "HOST_LAUNCHER in the environment is ignored" ""
+mt_mk "$W/cwd" MKCCACHE=yes "$MT_NB" -f "$W/own.mk" -V '${HOST_LAUNCHER}'
+mt_value "MKCCACHE=yes: ccache from PATH" "$W/bin/ccache"
+if (PATH=/usr/bin:/bin command -v ccache > /dev/null); then
+	echo "NOTE: /usr/bin or /bin has ccache; a missing ccache is not tested"
+else
+	mt_mk "$W/cwd" MKCCACHE=yes PATH=/usr/bin:/bin "$MT_NB" -f "$W/own.mk" \
+	    -V '${HOST_LAUNCHER}'
+	mt_status "MKCCACHE=yes without ccache is refused" 1 \
+	    "MKCCACHE=yes, but no ccache is found in PATH"
+fi
+mt_mk "$W/cwd" "$MT_NB" -f "$W/own.mk" HOST_LAUNCHER=ccache -V '${HOST_LAUNCHER}'
+mt_status "a relative command-line HOST_LAUNCHER is refused" 1 \
+    "HOST_LAUNCHER=ccache is not an absolute path"
+mt_mk "$W/cwd" "$MT_NB" -f "$W/own.mk" HOST_LAUNCHER=/nonexistent \
+    -V '${HOST_LAUNCHER}'
+mt_status "a missing command-line HOST_LAUNCHER is refused" 1 \
+    "HOST_LAUNCHER=/nonexistent does not exist"
+mt_mk "$W/cwd" MKCCACHE=yes "$MT_NB" -f "$W/own.mk" \
+    "HOST_LAUNCHER=$W/bin/ccache" -V '${HOST_LAUNCHER}'
+mt_value "a command-line HOST_LAUNCHER is used as given" "$W/bin/ccache"
+mt_bsc -V MKCCACHE=yes -V "CCACHE_DIR=$W/cache" tools=make
+mt_check "build.sh with MKCCACHE=yes selects ccache without running it" \
+    test "$rc" = 0 -a "$(mt_env 2 MKCCACHE)" = yes -a \
+    "$(mt_env 2 CCACHE_DIR)" = "$W/cache"
+
+mt_done

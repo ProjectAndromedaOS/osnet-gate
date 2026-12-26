@@ -30,7 +30,7 @@
 #
 # DESCRIPTION is the output of tests/describe.mk for an object directory.
 # The objects of a component C are ordered after the TableGen outputs
-# READY_TABLES.C (T records, tools/mk/llvm.compile.mk); the compiler
+# READY_TABLES.C (T records, llvm.compile.mk); the compiler
 # dependency files of a finished build (OBJ.d) name the tables each
 # object really includes.  Every table that an object includes must be
 # among the tables its component is ordered after: otherwise a parallel
