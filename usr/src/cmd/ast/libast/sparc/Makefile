@@ -24,6 +24,7 @@
 # Use is subject to license terms.
 #
 # Copyright 2021 OmniOS Community Edition (OmniOSce) Association.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 # Platform-specific config
@@ -39,4 +40,4 @@ include ../Makefile.com
 # (and on 32bit it is close to the barrier)
 sparc_C_PICFLAGS = $(C_BIGPICFLAGS)
 
-install: all $(ROOTLIBS) $(ROOTLINKS)
+install: all $(ROOTLIBS) $(ROOTSDKLINKS)

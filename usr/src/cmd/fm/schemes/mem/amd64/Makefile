@@ -22,13 +22,15 @@
 #
 # Copyright 2008 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 include ../Makefile.com
 include $(SRC)/Makefile.master.64
 include ../../Makefile.targ
 
-LDLIBS += -L$(ROOTLIB)/fm/$(MACH64) -lfmd_agent -ltopo
+LDLIBS += -L$(ROOT)/usr/sdk/lib/fm/$(MACH64) -L$(ROOTLIB)/fm/$(MACH64) \
+	-lfmd_agent -ltopo
 LDFLAGS += -R/usr/lib/fm/$(MACH64)
 
 install: all $(ROOTPROG64)

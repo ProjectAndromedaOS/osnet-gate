@@ -9,6 +9,7 @@
 # http://www.illumos.org/license/CDDL.
 #
 # Copyright 2026 Argo Technology East
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 include ../Makefile.com
@@ -18,4 +19,4 @@ LIBS = $(DYNLIB)
 
 all: $(LIBS)
 
-install: all $(ROOTLIBS64) $(ROOTLINKS64) $(ROOTCOMPATLINKS64)
+install: all $(ROOTLIBS64) $(ROOTSDKLINKS64) $(ROOTCOMPATLINKS64)

@@ -66,13 +66,9 @@ file path=usr/demo/comstar/bin/svc-stmfproxy mode=0555
 file path=usr/demo/comstar/stmfproxy.xml mode=0444
 dir  path=usr/lib
 dir  path=usr/lib/$(ARCH64)
-link path=usr/lib/$(ARCH64)/libstmf.so target=libstmf.so.1
 file path=usr/lib/$(ARCH64)/libstmf.so.1
-link path=usr/lib/$(ARCH64)/libstmfproxy.so target=libstmfproxy.so.1
 file path=usr/lib/$(ARCH64)/libstmfproxy.so.1
-link path=usr/lib/libstmf.so target=libstmf.so.1
 file path=usr/lib/libstmf.so.1
-link path=usr/lib/libstmfproxy.so target=libstmfproxy.so.1
 file path=usr/lib/libstmfproxy.so.1
 dir  path=usr/lib/mdb group=sys
 dir  path=usr/lib/mdb/kvm group=sys

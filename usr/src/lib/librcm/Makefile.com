@@ -21,6 +21,7 @@
 #
 # Copyright 2008 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 LIBRARY=	librcm.a
@@ -31,6 +32,10 @@ include ../../Makefile.lib
 
 # install this library in the root filesystem
 include ../../Makefile.rootfs
+
+# libdevinfo dlopen()s /usr/lib/librcm.so.
+COMPATLINKS +=	usr/lib/$(LIBLINKS)
+COMPATLINKS64 +=	usr/lib/$(MACH64)/$(LIBLINKS)
 
 LIBS =		$(DYNLIB)
 LDLIBS +=	-lc -lnvpair

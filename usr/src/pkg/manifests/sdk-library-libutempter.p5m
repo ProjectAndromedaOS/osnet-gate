@@ -15,8 +15,9 @@
 
 set name=pkg.fmri value=pkg:/sdk/library/libutempter@$(PKGVERS)
 set name=pkg.summary \
-    value="Header files for Interface to record user sessions in utmpx database"
-set name=pkg.description value="C header files for system/library/libutempter"
+    value="Development files for Interface to record user sessions in utmpx database"
+set name=pkg.description \
+    value="C header files and development links for system/library/libutempter"
 set name=info.classification \
     value=org.opensolaris.category.2008:System/Libraries
 set name=org.opensolaris.noincorp value=true
@@ -25,5 +26,10 @@ dir  path=usr group=sys
 dir  path=usr/sdk
 dir  path=usr/sdk/include
 file path=usr/sdk/include/utempter.h
+dir  path=usr/sdk/lib
+dir  path=usr/sdk/lib/$(ARCH64)
+link path=usr/sdk/lib/$(ARCH64)/libutempter.so \
+    target=../../../lib/$(ARCH64)/libutempter.so.1
+link path=usr/sdk/lib/libutempter.so target=../../lib/libutempter.so.1
 license usr/src/lib/libutempter/THIRDPARTYLICENSE \
     license=usr/src/lib/libutempter/THIRDPARTYLICENSE

@@ -24,6 +24,7 @@
 # Use is subject to license terms.
 #
 # Copyright 2021 OmniOS Community Edition (OmniOSce) Association.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 # Platform-specific config
@@ -32,4 +33,4 @@ DLLPLATFORMCPPFLAGS= '-DHOSTTYPE="sol$(RELEASE_MINOR).i386"'
 
 include ../Makefile.com
 
-install: all $(ROOTLIBS) $(ROOTLINKS)
+install: all $(ROOTLIBS) $(ROOTSDKLINKS)

@@ -23,6 +23,7 @@
 # Use is subject to license terms.
 #
 # Copyright (c) 2018, Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
 MODULE = fabric-xlate
 CLASS = common
@@ -35,8 +36,8 @@ CPPFLAGS += -I$(SRC)/uts/sun4v/io/px
 INCDIRS = $(SRC)/uts/common
 CFLAGS += -I$(INCDIRS)
 
-LDFLAGS += -L$(ROOT)/usr/lib/fm -R/usr/lib/fm
-LDLIBS += -luutil -lxml2 -L$(ROOTLIB)/fm -ltopo
+LDFLAGS += -L$(ROOT)/usr/sdk/lib/fm -L$(ROOT)/usr/lib/fm -R/usr/lib/fm
+LDLIBS += -luutil -lxml2 -L$(ROOT)/usr/sdk/lib/fm -L$(ROOTLIB)/fm -ltopo
 NATIVE_LIBS += libxml2.so
 
 CERRWARN += -_gcc=-Wno-parentheses

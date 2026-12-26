@@ -11,9 +11,11 @@
 
 #
 # Copyright 2017 Nexenta Systems, Inc.  All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
-MACH_LDLIBS +=	-L$(ROOT)/usr/lib/smbfs/$(MACH64)
+MACH_LDLIBS +=	-L$(ROOT)/usr/sdk/lib/smbfs/$(MACH64) \
+	-L$(ROOT)/usr/lib/smbfs/$(MACH64)
 
 include ../Makefile.com
 include ../../../Makefile.lib.64
@@ -21,4 +23,4 @@ include ../../../Makefile.lib.64
 DYNFLAGS +=	-R/usr/lib/smbfs/$(MACH64)
 sparcv9_C_PICFLAGS= $(sparcv9_C_BIGPICFLAGS)
 
-install: all $(ROOTLIBS64) $(ROOTLINKS64)
+install: all $(ROOTLIBS64) $(ROOTSDKLINKS64)

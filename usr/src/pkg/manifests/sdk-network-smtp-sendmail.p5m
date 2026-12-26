@@ -28,9 +28,9 @@
 
 set name=pkg.fmri \
     value=pkg:/sdk/network/smtp/sendmail@8.14.4,$(PKGVERS_BUILTON)-$(PKGVERS_BRANCH)
-set name=pkg.summary value="Header files for Sendmail"
+set name=pkg.summary value="Development files for Sendmail"
 set name=pkg.description \
-    value="C header files for service/network/smtp/sendmail"
+    value="C header files and development links for service/network/smtp/sendmail"
 set name=info.classification value=org.opensolaris.category.2008:System/Core
 set name=org.opensolaris.noincorp value=true
 set name=variant.arch value=$(ARCH)
@@ -41,6 +41,8 @@ dir  path=usr/sdk/include/libmilter
 file path=usr/sdk/include/libmilter/README
 file path=usr/sdk/include/libmilter/mfapi.h
 file path=usr/sdk/include/libmilter/mfdef.h
+dir  path=usr/sdk/lib
+link path=usr/sdk/lib/libmilter.so target=../../lib/libmilter.so.1
 license cr_Sun license=cr_Sun
 license lic_CDDL license=lic_CDDL
 license usr/src/cmd/sendmail/THIRDPARTYLICENSE \

@@ -24,6 +24,7 @@
 #
 # Copyright 2019 Nexenta by DDN, Inc.  All rights reserved.
 # Copyright (c) 2018, Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 PROG=	smbadm
@@ -35,7 +36,7 @@ include ../Makefile.smbsrv.defs
 
 OBJS=	smbadm.o smbinfo.o
 
-LDLIBS += -L$(ROOT)/usr/lib/smbsrv -lsmb -lsmbns \
+LDLIBS += -L$(ROOT)/usr/sdk/lib/smbsrv -L$(ROOT)/usr/lib/smbsrv -lsmb -lsmbns \
 		 -lsecdb -lofmt -lcmdutils -lumem
 LDFLAGS += -R/usr/lib/smbsrv
 

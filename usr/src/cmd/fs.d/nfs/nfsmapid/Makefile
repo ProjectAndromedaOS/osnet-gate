@@ -23,6 +23,7 @@
 # Use is subject to license terms.
 #
 # Copyright 2020 Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
 
 FSTYPE	  =	nfs
@@ -32,7 +33,7 @@ ATTMK	  =	$(TYPEPROG)
 
 include		../../Makefile.fstype
 
-LDLIBS   +=	-L$(ROOT)/usr/lib/nfs -R/usr/lib/nfs
+LDLIBS   +=	-L$(ROOT)/usr/sdk/lib/nfs -L$(ROOT)/usr/lib/nfs -R/usr/lib/nfs
 $(TYPEPROG) := LDLIBS += -lnsl -lmapid -ldtrace -lidmap
 COMMON    =	nfs_resolve.o
 SRCS	  =	nfsmapid.c ../lib/nfs_resolve.c nfsmapid_server.c

@@ -23,6 +23,7 @@
 # Copyright (c) 2008, 2010, Oracle and/or its affiliates. All rights reserved.
 #
 # Copyright 2019 Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 SRCS = $(OBJECTS:%.o=../common/%.c)
@@ -38,12 +39,15 @@ SMOFF += all_func_returns
 
 ROOTLIBDIR = $(ROOTSCSILIBDIR)
 ROOTLIBDIR64 = $(ROOTSCSILIBDIR)/$(MACH64)
+ROOTSDKLIBDIR = $(ROOTSDKSCSILIBDIR)
+SDKLINKPATH = ../../../lib/scsi/
+SDKLINKPATH64 = ../../../../lib/scsi/$(MACH64)/
 
 DYNFLAGS32 += -R$(SCSILIBDIR)
 DYNFLAGS64 += -R$(SCSILIBDIR)/$(MACH64)
 
-LDLIBS32 += -L$(ROOTSCSILIBDIR)
-LDLIBS64 += -L$(ROOTSCSILIBDIR)/$(MACH64)
+LDLIBS32 += -L$(ROOTSDKSCSILIBDIR) -L$(ROOTSCSILIBDIR)
+LDLIBS64 += -L$(ROOTSDKSCSILIBDIR)/$(MACH64) -L$(ROOTSCSILIBDIR)/$(MACH64)
 
 LDLIBS += \
 	-lnvpair \

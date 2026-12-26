@@ -28,9 +28,9 @@
 
 set name=pkg.fmri value=pkg:/sdk/library/storage/libmpapi@$(PKGVERS)
 set name=pkg.summary \
-    value="Header files for SNIA Multipath Management API Common Library"
+    value="Development files for SNIA Multipath Management API Common Library"
 set name=pkg.description \
-    value="C header files for system/library/storage/libmpapi"
+    value="C header files and development links for system/library/storage/libmpapi"
 set name=info.classification \
     value=org.opensolaris.category.2008:System/Libraries
 set name=org.opensolaris.noincorp value=true
@@ -40,6 +40,11 @@ dir  path=usr/sdk
 dir  path=usr/sdk/include
 file path=usr/sdk/include/mpapi-sun.h
 file path=usr/sdk/include/mpapi.h
+dir  path=usr/sdk/lib
+dir  path=usr/sdk/lib/$(ARCH64)
+link path=usr/sdk/lib/$(ARCH64)/libMPAPI.so \
+    target=../../../../lib/$(ARCH64)/libMPAPI.so.1
+link path=usr/sdk/lib/libMPAPI.so target=../../../lib/libMPAPI.so.1
 license cr_Sun license=cr_Sun
 license lic_CDDL license=lic_CDDL
 license usr/src/lib/mpapi/libmpapi/THIRDPARTYLICENSE \

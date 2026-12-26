@@ -22,6 +22,7 @@
 #
 # Copyright 2004 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 # ident	"%Z%%M%	%I%	%E% SMI"
 #
@@ -31,7 +32,7 @@ include ../../Makefile.lib.64
 
 GSSMECH_DIR_V9 = $(ROOT)/usr/lib/amd64/gss
 
-install: all $(GSSMECH_DIR_V9) $(ROOTLIBS64) $(ROOTLINKS64)
+install: all $(GSSMECH_DIR_V9) $(ROOTLIBS64) $(ROOTLINKS64) $(ROOTSDKLINKS64)
 
 $(GSSMECH_DIR_V9):
 	$(INS.dir)

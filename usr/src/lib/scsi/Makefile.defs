@@ -27,6 +27,7 @@
 
 SCSILIBDIR = /usr/lib/scsi
 ROOTSCSILIBDIR = $(ROOT)/usr/lib/scsi
+ROOTSDKSCSILIBDIR = $(ROOT)/usr/sdk/lib/scsi
 SCSIHDRDIR = /usr/sdk/include/scsi
 ROOTSCSIHDRDIR = $(ROOT)/usr/sdk/include/scsi
 

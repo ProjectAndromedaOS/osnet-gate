@@ -23,6 +23,7 @@
 # Makefile for Kerberos client-install utility.
 #
 # Copyright (c) 2018, Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
 PROG=		ksetpw \
 		kdyndns \
@@ -73,8 +74,10 @@ ksmb:=		LDFLAGS += -R/usr/lib/smbsrv
 kconf:=		LDFLAGS += $(KRUNPATH)
 
 KS_LDLIBS =	$(LDLIBS) $(KMECHLIB)
-KD_LDLIBS =	$(LDLIBS) -L$(ROOT)/usr/lib/smbsrv -lsmbns
-KSMB_LDLIBS =	$(LDLIBS) -L$(ROOT)/usr/lib/smbsrv -lsmb
+KD_LDLIBS =	$(LDLIBS) -L$(ROOT)/usr/sdk/lib/smbsrv \
+	-L$(ROOT)/usr/lib/smbsrv -lsmbns
+KSMB_LDLIBS =	$(LDLIBS) -L$(ROOT)/usr/sdk/lib/smbsrv \
+	-L$(ROOT)/usr/lib/smbsrv -lsmb
 KC_LDLIBS =	$(LDLIBS) $(KMECHLIB)
 
 .KEEP_STATE:

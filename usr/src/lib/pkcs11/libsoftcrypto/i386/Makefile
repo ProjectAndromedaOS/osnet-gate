@@ -23,6 +23,7 @@
 # Copyright (c) 2008, 2010, Oracle and/or its affiliates. All rights reserved.
 #
 # Copyright (c) 2018, Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
 LIBRARY =	libsoftcrypto.a
 VERS =		.1
@@ -61,6 +62,6 @@ EXTPICS =	../capabilities/intel/i386/pics/symcap.o
 
 all:		$(LIBS)
 
-install:	all $(ROOTLIBS) $(ROOTLINKS)
+install:	all $(ROOTLIBS) $(ROOTSDKLINKS)
 
 include		../Makefile.targ

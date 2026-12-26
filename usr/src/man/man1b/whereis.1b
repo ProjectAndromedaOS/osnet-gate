@@ -25,7 +25,7 @@ program in a list of standard places:
 .sp
 .in +2
 .nf
-\fBetc
+\fB/etc
 /sbin
 /usr/bin
 /usr/ccs/bin

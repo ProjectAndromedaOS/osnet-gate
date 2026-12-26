@@ -1,0 +1,538 @@
+#!/bin/sh
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+#
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
+#
+
+#
+# Shared library development links.  The linker name of a library, its
+# unversioned name, is a development link: it is installed in usr/sdk/lib,
+# in the hierarchy of the library below lib or usr/lib, in the proto area
+# and on the system, and delivered only by the packages of the sdk/
+# namespace.  The unversioned names that the runtime linker, dlopen() and
+# plugin loaders open stay with the runtime libraries.  The build of the
+# target searches usr/sdk/lib of the proto area before lib and usr/lib,
+# which still resolve the dependencies of the libraries it links.
+#
+
+. "$(dirname "$0")/mk-test.shlib"
+mt_init
+W=$MT_WORK
+M=$MT_SRC/pkg/manifests
+L=$MT_SRC/lib
+
+# One line per path action of every manifest:
+# MANIFEST FMRI TYPE PATH ATTRIBUTES (macro prefixes removed).
+for f in "$M"/*.p5m; do
+	awk -v m="${f##*/}" '
+	{ l = l $0 }
+	/\\$/ { sub(/\\$/, "", l); next }
+	{
+		gsub(/[ \t]+/, " ", l)
+		sub(/^(\$\([A-Za-z0-9_]+\))+/, "", l)
+		if (l ~ /^set name=pkg\.fmri value=/) {
+			fmri = l
+			sub(/^set name=pkg\.fmri value=pkg:\//, "", fmri)
+			sub(/@.*/, "", fmri)
+		}
+		if (l ~ /^(dir|file|link|hardlink) /) {
+			t = l; sub(/ .*/, "", t)
+			p = l; sub(/^.* path=/, "", p); sub(/ .*/, "", p)
+			a = l; sub(/^[a-z]+ /, "", a)
+			act[++n] = t " " p " " a
+		}
+		l = ""
+	}
+	END { for (i = 1; i <= n; i++) print m, fmri, act[i] }
+	' "$f"
+done > "$W/actions"
+mt_check "the manifests have path actions" test -s "$W/actions"
+
+# The unversioned shared object names kept outside usr/sdk/lib, with the
+# reason:
+#   K  opened at run time (dlopen(), System.load(), configuration files)
+#      and linked against: kept, with a development link in usr/sdk/lib
+#   P  plugin, JNI library or alias name opened at run time
+#   B  plugin whose unversioned name has no known consumer (BLOCKED)
+#   A  NIS and LDAP component (Project Anubis)
+#   X  linked against only by LDAP components (Project Anubis)
+#   O  library of the build tools (onbld)
+# and the directories whose unversioned names are all kept: iconv modules,
+# PAM, crypt, PKCS#11 and audit modules, cfgadm plugins, the SCCS-era
+# /usr/ccs/lib names and the UCB and XPG4 libraries (Project Anubis).
+RDIRS='usr/lib/iconv usr/lib/security usr/lib/cfgadm
+    usr/platform/i86pc/lib/cfgadm usr/ccs/lib usr/ucblib usr/xpg4/lib'
+cat > "$W/retained" <<'EOT'
+K lib/$(ARCH64)/libc_db.so
+K lib/$(ARCH64)/libc.so
+K lib/$(ARCH64)/libcontract.so
+K lib/$(ARCH64)/libmpscsi_vhci.so
+K lib/$(ARCH64)/librcm.so
+K lib/$(ARCH64)/libthread_db.so
+K lib/$(ARCH64)/libumem.so
+K lib/$(ARCH64)/libzfs.so
+K lib/libc_db.so
+K lib/libc.so
+K lib/libcontract.so
+K lib/libmpscsi_vhci.so
+K lib/librcm.so
+K lib/libthread_db.so
+K lib/libumem.so
+K lib/libzfs.so
+O opt/onbld/lib/$(ARCH)/libctf.so
+B usr/lib/$(ARCH64)/gss/dh1024-0.so
+B usr/lib/$(ARCH64)/gss/dh640-0.so
+B usr/lib/$(ARCH64)/gss/mech_dh.so
+P usr/lib/$(ARCH64)/gss/mech_krb5.so
+P usr/lib/$(ARCH64)/libadt_jni.so
+K usr/lib/$(ARCH64)/libbrand.so
+K usr/lib/$(ARCH64)/libc_db.so
+K usr/lib/$(ARCH64)/libc.so
+K usr/lib/$(ARCH64)/libcontract.so
+B usr/lib/$(ARCH64)/libdtrace_jni.so
+K usr/lib/$(ARCH64)/libgss.so
+K usr/lib/$(ARCH64)/libHBAAPI.so
+A usr/lib/$(ARCH64)/libldap.so
+K usr/lib/$(ARCH64)/libpkcs11.so
+K usr/lib/$(ARCH64)/libpool.so
+K usr/lib/$(ARCH64)/libproject.so
+K usr/lib/$(ARCH64)/librcm.so
+A usr/lib/$(ARCH64)/libsldap.so
+K usr/lib/$(ARCH64)/libslp.so
+K usr/lib/$(ARCH64)/libSMHBAAPI.so
+K usr/lib/$(ARCH64)/libsun_sas.so
+K usr/lib/$(ARCH64)/libthread_db.so
+K usr/lib/$(ARCH64)/libumem.so
+B usr/lib/$(ARCH64)/libzfs_jni.so
+K usr/lib/$(ARCH64)/libzfs.so
+K usr/lib/$(ARCH64)/libzonecfg.so
+K usr/lib/$(ARCH64)/libzpool.so
+B usr/lib/$(ARCH64)/rpcsec.so
+P usr/lib/$(ARCH64)/straddr.so
+K usr/lib/fm/$(ARCH64)/libtopo.so
+K usr/lib/fm/libtopo.so
+P usr/lib/fwflash/identify/sgen.so
+B usr/lib/gss/dh1024-0.so
+B usr/lib/gss/dh640-0.so
+B usr/lib/gss/mech_dh.so
+P usr/lib/gss/mech_krb5.so
+P usr/lib/krb5/db2.so
+A usr/lib/krb5/kldap.so
+X usr/lib/krb5/libkadm5srv.so
+A usr/lib/krb5/libkdb_ldap.so
+X usr/lib/krb5/libkdb.so
+P usr/lib/krb5/plugins/preauth/pkinit.so
+P usr/lib/libadt_jni.so
+K usr/lib/libbrand.so
+K usr/lib/libc_db.so
+K usr/lib/libc.so
+K usr/lib/libcontract.so
+B usr/lib/libdtrace_jni.so
+K usr/lib/libgss.so
+K usr/lib/libHBAAPI.so
+A usr/lib/libldap.so
+A usr/lib/libnisdb.so
+K usr/lib/libpkcs11.so
+K usr/lib/libpool.so
+K usr/lib/libproject.so
+K usr/lib/librcm.so
+A usr/lib/libsldap.so
+K usr/lib/libslp.so
+K usr/lib/libSMHBAAPI.so
+K usr/lib/libsun_sas.so
+K usr/lib/libthread_db.so
+K usr/lib/libumem.so
+B usr/lib/libzfs_jni.so
+K usr/lib/libzfs.so
+K usr/lib/libzonecfg.so
+K usr/lib/libzpool.so
+B usr/lib/picl/plugins/libpicldevtree.so
+B usr/lib/picl/plugins/libpiclevent.so
+B usr/lib/picl/plugins/libpiclfrutree.so
+B usr/lib/picl/plugins/libpiclmemcfg.so
+P usr/lib/pool/libjkstat.so
+P usr/lib/pool/libjlgrp.so
+P usr/lib/pool/libjpool.so
+P usr/lib/pool/libjsyslog.so
+P usr/lib/print/psm-http.so
+P usr/lib/print/psm-ipp.so
+P usr/lib/print/psm-lpd.so
+P usr/lib/print/psm-lpsched.so
+P usr/lib/print/psm-rfc-1179.so
+P usr/lib/reparse/$(ARCH64)/libnfs_basic.so
+P usr/lib/reparse/libnfs_basic.so
+P usr/lib/reparse/libreparse_smb.so
+B usr/lib/rpcsec.so
+P usr/lib/scsi/plugins/ses/vendor/$(ARCH64)/LSILOGIC-SASX28-A.1.so
+P usr/lib/scsi/plugins/ses/vendor/$(ARCH64)/SUN-Storage-J4200.so
+P usr/lib/scsi/plugins/ses/vendor/LSILOGIC-SASX28-A.1.so
+P usr/lib/scsi/plugins/ses/vendor/SUN-Storage-J4200.so
+P usr/lib/straddr.so
+P usr/lib/varpd/$(ARCH64)/libvarpd_direct.so
+P usr/lib/varpd/$(ARCH64)/libvarpd_files.so
+P usr/lib/varpd/libvarpd_direct.so
+P usr/lib/varpd/libvarpd_files.so
+EOT
+
+# SDK path of a runtime path: lib/X and usr/lib/X become usr/sdk/lib/X.
+mt_sdk() {
+	sed -e 's,^usr/lib/,usr/sdk/lib/,' -e 's,^lib/,usr/sdk/lib/,'
+}
+
+# The links of the manifests, resolved: PATH TARGET OBJECT, where OBJECT is
+# the delivered object reached through the links.
+awk '
+function norm(p,	n, a, i, k, o, s) {
+	n = split(p, a, "/")
+	k = 0
+	for (i = 1; i <= n; i++) {
+		if (a[i] == "" || a[i] == ".")
+			continue
+		if (a[i] == "..") {
+			if (k > 0)
+				k--
+			continue
+		}
+		o[++k] = a[i]
+	}
+	s = ""
+	for (i = 1; i <= k; i++)
+		s = s (i > 1 ? "/" : "") o[i]
+	return s
+}
+function dir(p) { sub(/\/[^\/]*$/, "", p); return p }
+{
+	type[$4] = $3
+	if ($3 == "link") {
+		t = $0; sub(/^.* target=/, "", t); sub(/ .*/, "", t)
+		tgt[$4] = t
+	}
+}
+END {
+	for (p in tgt) {
+		q = norm(dir(p) "/" tgt[p])
+		for (h = 0; h < 8 && type[q] == "link"; h++)
+			q = norm(dir(q) "/" tgt[q])
+		print p, tgt[p], (type[q] == "file" ? q : "-")
+	}
+}' "$W/actions" | sort > "$W/links"
+awk '$1 ~ /^usr\/sdk\/lib\/.*\.so$/' "$W/links" > "$W/sdklinks"
+mt_check "the manifests deliver development links in usr/sdk/lib" \
+    test -s "$W/sdklinks"
+
+# Classification.
+mt_unversioned() {
+	awk '$1 ~ /\.so$/ && $1 !~ /^usr\/sdk\// { print $1 }' "$W/links" |
+	    while read mu_p; do
+		for mu_d in $RDIRS; do
+			case $mu_p in
+			"$mu_d"/*) continue 2 ;;
+			esac
+		done
+		echo "$mu_p"
+	done
+}
+awk '{ print $2 }' "$W/retained" | sort > "$W/retained.p"
+mt_check "every unversioned shared object name outside usr/sdk is a kept runtime name" \
+    test -z "$(mt_unversioned | sort | comm -23 - "$W/retained.p")"
+mt_check "every kept runtime name is delivered as a link" \
+    test -z "$(awk '{ print $1 }' "$W/links" | comm -13 - "$W/retained.p")"
+
+# Each name kept for the runtime and linked against also has a
+# development link, to the same object.
+mt_kept() {
+	awk '$1 == "K" { print $2 }' "$W/retained" | while read mk_p; do
+		mk_s=$(echo "$mk_p" | mt_sdk)
+		mk_o=$(awk -v p="$mk_p" '$1 == p { print $3 }' "$W/links")
+		mk_so=$(awk -v p="$mk_s" '$1 == p { print $3 }' "$W/links")
+		[ -n "$mk_o" ] && [ "$mk_o" != - ] && [ "$mk_o" = "$mk_so" ] ||
+		    echo "$mk_p"
+	done
+}
+mt_check "every kept name that is linked against has a development link to its object" \
+    test -z "$(mt_kept)"
+awk '{ print $1 }' "$W/sdklinks" > "$W/sdkpaths"
+mt_check "plugins, aliases and Anubis names have no development link" \
+    test -z "$(awk '$1 != "K" { print $2 }' "$W/retained" | mt_sdk | sort |
+    comm -12 - "$W/sdkpaths")"
+
+# Destinations and package ownership.
+# The compiler delivers its resource directory, usr/sdk/lib/clang.
+mt_check "usr/sdk/lib is delivered only by sdk/ packages and the compiler" \
+    test -z "$(awk '$4 ~ /^usr\/sdk\/lib(\/|$)/ && $2 !~ /^sdk\// &&
+    !($2 == "developer/llvm/clang" && ($4 ~ /^usr\/sdk\/lib\/clang(\/|$)/ ||
+    ($3 == "dir" && $4 == "usr/sdk/lib")))' "$W/actions")"
+mt_check "the links of usr/sdk/lib are development links or gcrt1.o" \
+    test -z "$(awk '$1 ~ /^usr\/sdk\/lib\// && $1 !~ /\.so$/ &&
+    $1 !~ /\/gcrt1\.o$/' "$W/links")"
+mt_check "no development link is delivered twice" \
+    test -z "$(awk '$3 == "link" && $4 ~ /^usr\/sdk\/lib\// { print $4 }' \
+    "$W/actions" | sort | uniq -d)"
+mt_sdkpkgs() {
+	awk '$3 == "link" && $4 ~ /^usr\/sdk\/lib\/.*\.so$/ { print $1 }' \
+	    "$W/actions" | sort -u
+}
+mt_check "the packages of the development links are outside the incorporation" \
+    test -z "$(for f in $(mt_sdkpkgs); do grep -Fqx \
+    'set name=org.opensolaris.noincorp value=true' "$M/$f" || echo $f; done)"
+mt_check "no package depends on a package of development links" \
+    test -z "$(for f in $(mt_sdkpkgs); do fm=$(awk -v m=$f \
+    '$1 == m { print $2; exit }' "$W/actions"); grep -l -E \
+    "^depend .*fmri=(pkg:/)?$fm([@ ]|\$)" "$M"/*.p5m; done)"
+
+# Resolution and ABI.
+mt_check "every development link resolves to a delivered shared object outside the SDK" \
+    test -z "$(awk '$3 == "-" || $3 ~ /^usr\/sdk\// ||
+    $3 !~ /\.so\.[0-9][0-9.]*$/' "$W/sdklinks")"
+mt_mirror() {
+	awk '
+	function dir(p) { sub(/\/[^\/]*$/, "", p); return p }
+	{
+		s = dir($1); sub(/^usr\/sdk\/lib/, "", s)
+		o = dir($3); sub(/^(usr\/)?lib/, "", o)
+		if (s != o)
+			print
+	}' "$W/sdklinks"
+}
+mt_check "each development link mirrors the directory and ABI of its object" \
+    test -z "$(mt_mirror)"
+mt_check "each development link targets its object through a relative path" \
+    test -z "$(awk '$2 ~ /^\// || $2 !~ /^\.\.\// ||
+    $2 !~ /\.so\.[0-9][0-9.]*$/' "$W/sdklinks")"
+
+# The proto area: the build rules.
+mt_check "Makefile.lib installs the linker names in usr/sdk/lib and usr/sdk/lib/MACH64" \
+    test -n "$(grep -Fx 'ROOTSDKLIBDIR=		$(ROOT)/usr/sdk/lib' "$L/Makefile.lib")" -a \
+    -n "$(grep -Fx 'ROOTSDKLIBDIR64=	$(ROOTSDKLIBDIR)/$(MACH64)' "$L/Makefile.lib")" -a \
+    -n "$(grep -Fx 'ROOTSDKLINKS=		$(ROOTSDKLIBDIR)/$(LIBLINKS)' "$L/Makefile.lib")" -a \
+    -n "$(grep -Fx 'ROOTSDKLINKS64=		$(ROOTSDKLIBDIR64)/$(LIBLINKS)' "$L/Makefile.lib")" -a \
+    -n "$(grep -Fx 'SDKLINKPATH=		../../lib/' "$L/Makefile.lib")" -a \
+    -n "$(grep -Fx 'SDKLINKPATH64=		../../../lib/$(MACH64)/' "$L/Makefile.lib")" -a \
+    -n "$(grep -Fx 'INS.sdklink=	-$(RM) $@; $(SYMLINK) $(SDKLINKPATH)$(LIBLINKS)$(VERS) $@' "$L/Makefile.lib")" -a \
+    -n "$(grep -Fx 'INS.sdklink64=	-$(RM) $@; $(SYMLINK) $(SDKLINKPATH64)$(LIBLINKS)$(VERS) $@' "$L/Makefile.lib")"
+mt_check "a library installed in /lib has its development link lead to /lib" \
+    test -n "$(grep -Fx 'SDKLINKPATH=	../../../lib/' "$L/Makefile.rootfs")" -a \
+    -n "$(grep -Fx 'SDKLINKPATH64=	../../../../lib/$(MACH64)/' "$L/Makefile.rootfs")"
+mt_check "Makefile.rootfs links only the shared object into /usr/lib" \
+    test -n "$(grep -Fx 'COMPATLINKS=	usr/lib/$(DYNLIB)' "$L/Makefile.rootfs")" -a \
+    -n "$(grep -Fx 'COMPATLINKS64=	usr/lib/$(MACH64)/$(DYNLIB)' "$L/Makefile.rootfs")" -a \
+    -z "$(grep -E '^COMPATLINKS(64)?[[:space:]]*\+?=.*LIBLINKS' "$L/Makefile.rootfs")"
+for t in "$L/Makefile.targ" "$L/Makefile.mach" \
+    "$MT_SRC/cmd/sgs/lex/Makefile.targ" "$MT_SRC/cmd/sgs/yacc/Makefile.targ"; do
+	mt_check "${t#$MT_SRC/} installs the development links from the shared objects" \
+	    test "$(grep -E -A1 \
+	    '^\$\(ROOTSDKLIBDIR(64)?\)/\$\(LIBLINKS\):[[:space:]]+\$\(ROOTLIBDIR(64)?\)/\$\(LIBLINKS\)\$\(VERS\)$' \
+	    "$t" | grep -c -E '^	\$\(INS\.sdklink(64)?\)$')" = 2
+done
+mt_check "the 32-bit and 64-bit makefiles install the development links of their ABI" \
+    test -z "$(find "$MT_SRC/lib" "$MT_SRC/cmd" -name Makefile \
+    \( -path '*/i386/*' -o -path '*/sparc/*' \) -exec grep -l \
+    'ROOTSDKLINKS64' {} + ; find "$MT_SRC/lib" "$MT_SRC/cmd" -name Makefile \
+    \( -path '*/amd64/*' -o -path '*/sparcv9/*' \) -exec grep -l -E \
+    'ROOTSDKLINKS(CCC)?\)' {} +)"
+
+# A library installed in a subdirectory sets the SDK directory that mirrors
+# it: SDKLINKPATH leads from ROOTSDKLIBDIR to lib/DIR or usr/lib/DIR, and
+# SDKLINKPATH64 from ROOTSDKLIBDIR/MACH64 to the same directory/MACH64.
+mt_families() {
+	grep -l -E '^ROOTSDKLIBDIR[[:space:]]*=' $(find "$MT_SRC/lib" \
+	    "$MT_SRC/cmd" -name 'Makefile.*') | grep -v -F -x "$L/Makefile.lib" |
+	    while read mf_f; do
+		mf_d=$(sed -n 's/^ROOTSDKLIBDIR[[:space:]]*=[[:space:]]*//p' "$mf_f")
+		[ "$mf_d" != '$(ROOTSDKSCSILIBDIR)' ] ||
+		    mf_d=$(sed -n 's/^ROOTSDKSCSILIBDIR[[:space:]]*=[[:space:]]*//p' \
+		    "$MT_SRC/lib/scsi/Makefile.defs")
+		mf_p=$(sed -n 's/^SDKLINKPATH[[:space:]]*=[[:space:]]*//p' "$mf_f")
+		mf_p64=$(sed -n 's/^SDKLINKPATH64[[:space:]]*=[[:space:]]*//p' "$mf_f")
+		mf_s=${mf_d#'$(ROOT)/usr/sdk/lib/'}
+		mf_r=$(echo "usr/sdk/lib/$mf_s/$mf_p" | awk -F/ '{
+			k = 0
+			for (i = 1; i <= NF; i++) {
+				if ($i == "") continue
+				if ($i == "..") { k--; continue }
+				o[++k] = $i
+			}
+			s = ""
+			for (i = 1; i <= k; i++) s = s o[i] "/"
+			print s
+		}')
+		case $mf_r in
+		"lib/$mf_s/"|"usr/lib/$mf_s/") ;;
+		*) echo "$mf_f: $mf_p" ; continue ;;
+		esac
+		[ -z "$(find "${mf_f%/*}" -path '*/amd64/Makefile')" ] &&
+		    [ -z "$mf_p64" ] && continue
+		[ "$mf_p64" = "../$mf_p\$(MACH64)/" ] || echo "$mf_f: $mf_p64"
+	done
+}
+mt_check "the libraries of a subdirectory mirror it in usr/sdk/lib" \
+    test -z "$(mt_families)" -a "$(grep -l -E '^ROOTSDKLIBDIR[[:space:]]*=' \
+    $(find "$MT_SRC/lib" -name 'Makefile.*') | wc -l)" -ge 10
+
+# Every directory of a development link is created in the proto area.
+mt_sdkdirs() {
+	{ awk '{ print $1 }' "$W/sdklinks"
+	  awk '!/^#/ && $1 ~ /^usr\/sdk\/lib\// { print $1 }' \
+	      "$MT_GATE/exception_lists/packaging"; } |
+	    sed -e 's,/[^/]*\.so$,,' -e 's,\$(ARCH64),$(MACH64),' \
+	    -e 's,/amd64$,/$(MACH64),' | sort -u | while read sd_d; do
+		grep -Fqx "	/$sd_d \\" "$MT_SRC/Targetdirs" || echo "$sd_d"
+	done
+}
+mt_check "Targetdirs creates every directory of a development link" \
+    test -z "$(mt_sdkdirs)"
+
+# Components of Project Anubis keep their links and search paths.
+mt_check "NIS and LDAP libraries keep their unversioned names" \
+    test -z "$(for d in libsldap libldap5 libnisdb pam_modules/ldap \
+    krb5/plugins/kdb/ldap krb5/plugins/kdb/ldap/libkdb_ldap krb5/kdb \
+    krb5/kadm5/srv; do grep -l ROOTSDKLINKS "$L/$d"/*/Makefile \
+    2>/dev/null; done)"
+mt_check "kdb5_ldap_util links libkadm5srv and libkdb from usr/lib/krb5" \
+    test -n "$(grep -F -e '-L $(KRB5LIB) -lkadm5srv -lkdb' \
+    "$MT_SRC/cmd/krb5/ldap_util/Makefile")" -a \
+    -z "$(grep -F KRB5SDKLIB "$MT_SRC/cmd/krb5/ldap_util/Makefile")"
+
+# Search paths: the target build searches usr/sdk/lib of each proto area
+# first; lib and usr/lib still resolve the dependencies of what it links.
+TS=$MT_SRC/tools/scripts
+mt_check "ws searches usr/sdk/lib of each proto area first" \
+    test -n "$(grep -Fx '	ENVLDLIBS1="-L$ROOT/usr/sdk/lib -L$ROOT/lib -L$ROOT/usr/lib"' "$TS/ws.sh")" -a \
+    -n "$(grep -Fx '		ENVLDLIBS2="-L$PROTO2/usr/sdk/lib -L$PROTO2/lib"' "$TS/ws.sh")" -a \
+    -n "$(grep -Fx '		ENVLDLIBS2="$ENVLDLIBS2 -L$PROTO2/usr/lib"' "$TS/ws.sh")" -a \
+    -n "$(grep -Fx '			ENVLDLIBS3="-L$PROTO3/usr/sdk/lib -L$PROTO3/lib"' "$TS/ws.sh")" -a \
+    -n "$(grep -Fx '			ENVLDLIBS3="$ENVLDLIBS3 -L$PROTO3/usr/lib"' "$TS/ws.sh")" -a \
+    -n "$(grep -Fx '	ENVLDLIBS3="$ENVLDLIBS3 -Y P,$TERMPROTO/usr/sdk/lib:$TERMPROTO/lib"' "$TS/ws.sh")" -a \
+    -n "$(grep -Fx '	ENVLDLIBS3="$ENVLDLIBS3:$TERMPROTO/usr/lib"' "$TS/ws.sh")"
+mt_check "nightly and bldenv search usr/sdk/lib of the proto area first" \
+    test -n "$(grep -Fx '	echo "-L$1/usr/sdk/lib -L$1/lib -L$1/usr/lib"' "$TS/nightly")" -a \
+    -n "$(grep -Fx 'ENVLDLIBS1="-L$ROOT/usr/sdk/lib -L$ROOT/lib -L$ROOT/usr/lib"' "$TS/bldenv")" -a \
+    -z "$(grep -E 'ENVLDLIBS[123]="-L\$[A-Z0-9]+/lib' "$TS/ws.sh" "$TS/bldenv")"
+mt_check "the 64-bit search paths are those of the proto areas below MACH64" \
+    test -n "$(grep -Fx 'LDLIBS64 =	$(ENVLDLIBS1:%=%/$(MACH64)) \' \
+    "$MT_SRC/Makefile.master")"
+
+# Consumers of the libraries of a subdirectory search its SDK directory
+# before the runtime one, which resolves their dependencies.
+mt_subdirs() {
+	find "$MT_SRC" -path "$MT_SRC/contrib" -prune -o -name 'Makefile*' \
+	    -type f -print | xargs awk '
+	{ l = l $0 }
+	/\\$/ { sub(/\\$/, " ", l); next }
+	{
+		if (l !~ /^[[:space:]]*LINTFLAGS/ &&
+		    match(l, /-(Wl,)?L[[:space:]]*\$\((ROOT|ROOTLIB|ROOTLIBDIR)\)(\/usr\/lib)?\/(fm|scsi|smbfs|smbsrv|vscan|nfs)/)) {
+			f = substr(l, RSTART, RLENGTH); sub(/^.*\//, "", f)
+			if (index(l, "/usr/sdk/lib/" f) == 0)
+				print FILENAME ": " l
+		}
+		l = ""
+	}'
+}
+mt_check "the consumers of a subdirectory search its development links" \
+    test -z "$(mt_subdirs)"
+mt_check "the consumers of the SCSI libraries search their development links" \
+    test -z "$(grep -r -E -e '-L\$\(ROOTSCSILIBDIR\)' "$MT_SRC/lib" |
+    grep -v -F 'ROOTSDKSCSILIBDIR')"
+K5=$MT_SRC/cmd/krb5
+mt_check "the Kerberos consumers find libkadm5clnt, libss, libdyn and libdb2 in the SDK" \
+    test -n "$(grep -Fx 'KRB5SDKLIB=	$(KRB5DIR)/sdk/lib/krb5' "$MT_SRC/cmd/Makefile.cmd")" -a \
+    -n "$(grep -Fx 'KCLNTLIB = $(ROOT)$(KERBSDKLIBDIR)/libkadm5clnt.so' \
+    "$L/gss_mechs/mech_krb5/Makefile.mech_krb5")" -a \
+    -n "$(grep -F '$(ROOT)$(KERBSDKLIBDIR)/libss.so' "$K5/kadmin/ktutil/Makefile")" -a \
+    "$(grep -c -F -e '-L$(KRB5SDKLIB)' "$K5/kadmin/cli/Makefile" \
+    "$K5/kproplog/Makefile" "$K5/slave/Makefile" | awk -F: '{ s += $2 } END { print s }')" = 4 -a \
+    -n "$(grep -F '$(ROOTSDKLIBDIR)/libdyn.so' "$L/krb5/kadm5/srv/i386/Makefile")" -a \
+    -n "$(grep -F -e '-L $(ROOTSDKLIBDIR) -L $(ROOTLIBDIR) -ldb2' \
+    "$L/krb5/plugins/kdb/db2/Makefile.com")" -a \
+    "$(grep -l -F 'KERBSDKLIBDIR' "$L"/pam_modules/krb5*/*/Makefile | wc -l)" -eq 8
+mt_check "pkg-config and krb5-config name the development links" \
+    test -n "$(grep -Fx 'PCLIBDIR = sdk/lib' "$L/Makefile.lib")" -a \
+    -n "$(grep -Fx 'PCLIBDIR64 = sdk/lib/$(MACH64)' "$L/Makefile.lib")" -a \
+    -n "$(grep -Fx 'libdir=${exec_prefix}/sdk/lib' "$K5/krb5-config/krb5-config.sh")"
+
+# The BSD make libraries install no linker name.
+mt_check "share/mk installs no unversioned shared object name" \
+    test -z "$(grep -v '^#' "$MT_SRC/share/mk/sunos.lib.mk" |
+    grep -E 'lib\$\{LIB\}\.so([^.]|$)')" -a \
+    -n "$(grep -Fx '_L_SONAME=	lib${LIB}.so.${SHLIB_MAJOR}' \
+    "$MT_SRC/share/mk/sunos.lib.mk")"
+
+# The packaging exceptions of the proto area.
+cat > "$W/exc.expected" <<'EOT'
+usr/lib/amd64/gss/libmech_krb5.so
+usr/lib/amd64/libraidcfg.so
+usr/lib/amd64/libstanddisasm.so
+usr/lib/amd64/libstandsaveargs.so
+usr/lib/devfsadm/linkmod/SUNW_zut_link.so
+usr/lib/fs/autofs/amd64/libshare_autofs.so
+usr/lib/fs/autofs/libshare_autofs.so
+usr/lib/fs/nfs/amd64/libshare_nfs.so
+usr/lib/fs/nfs/libshare_nfs.so
+usr/lib/fs/smb/amd64/libshare_smb.so
+usr/lib/fs/smb/libshare_smb.so
+usr/lib/fs/smbfs/amd64/libshare_smbfs.so
+usr/lib/fs/smbfs/libshare_smbfs.so
+usr/lib/gss/libmech_krb5.so
+usr/lib/libraidcfg.so
+usr/lib/libstanddisasm.so
+usr/lib/mdb/proc/amd64/libfknsmb.so
+usr/lib/mdb/proc/amd64/libfksmbfs.so
+usr/lib/mdb/proc/amd64/libfksmbsrv.so
+usr/lib/mdb/proc/amd64/libmlsvc.so
+usr/lib/mdb/proc/libfknsmb.so
+usr/lib/mdb/proc/libfksmbfs.so
+usr/lib/mdb/proc/libfksmbsrv.so
+usr/lib/mdb/proc/mdb_test.so
+usr/lib/reparse/amd64/libreparse_smb.so
+EOT
+EX=$MT_GATE/exception_lists/packaging
+mt_check "the proto-only unversioned names outside usr/sdk/lib are plugins, modules and standalone objects" \
+    test "$(awk '!/^#/ && $1 ~ /^(usr\/)?lib\/.*\.so$/ { print $1 }' "$EX" |
+    sort)" = "$(cat "$W/exc.expected")"
+mt_check "the proto-only development links are not delivered" \
+    test -z "$(awk '!/^#/ && $1 ~ /^usr\/sdk\/lib\// { print $1 }' "$EX" |
+    sed 's,/amd64/,/$(ARCH64)/,; s,/amd64$,/$(ARCH64),' | sort |
+    comm -12 - "$(awk '{ print $4 }' "$W/actions" | sort -u > "$W/paths"; \
+    echo "$W/paths")")"
+
+# Documentation.
+mt_check "filesystem(7) describes usr/sdk/lib" \
+    test -n "$(grep -Fx '\fB\fB/usr/sdk/lib\fR\fR' "$MT_SRC/man/man7/filesystem.7")" -a \
+    -n "$(grep -F 'shared library development links' "$MT_SRC/man/man7/filesystem.7")"
+mt_mannames() {
+	awk '{ n = $1; sub(/^.*\//, "", n); print n }' "$W/sdklinks" | sort -u |
+	    comm -23 - "$(awk '{ n = $2; sub(/^.*\//, "", n); print n }' \
+	    "$W/retained" | sort -u > "$W/rn"; echo "$W/rn")" > "$W/mn"
+	grep -r -n -E '(/usr)?/lib/([^ /\\]+/)*lib[A-Za-z0-9_+-]+\.so([^.A-Za-z0-9_]|$)' \
+	    "$MT_SRC/man" | grep -v -F -e '/usr/sdk/lib/' -e '/usr/xpg4/' \
+	    -e '/man1/mdb.1:' | while IFS= read -r mm_l; do
+		for mm_n in $(cat "$W/mn"); do
+			case $mm_l in
+			*/"$mm_n"|*/"$mm_n"[!.A-Za-z0-9_]*) echo "$mm_l" ;;
+			esac
+		done
+	done
+}
+mt_check "the manuals name the shared objects of the relocated links" \
+    test -z "$(mt_mannames)"
+mt_check "the compiler describes usr/sdk/lib as startup objects and link-time libraries" \
+    test -n "$(grep -Fx '//   SYSROOT/usr/sdk/lib/ARCHDIR      startup objects and link-time libraries' \
+    "$MT_SRC/contrib/llvm/clang/lib/Driver/ToolChains/Andromeda.cpp")" -a \
+    -n "$(grep -Fx '+//   SYSROOT/usr/sdk/lib/ARCHDIR      startup objects and link-time libraries' \
+    "$MT_SRC/contrib/llvm/andromeda/patches/clang/0002-clang-andromeda-toolchain.patch")"
+mt_check "README.Makefiles installs the development link of its example" \
+    test "$(grep -c -E '^		install: all \$\(ROOTLIBS(64)?\) \$\(ROOTSDKLINKS(64)?\)$' \
+    "$L/README.Makefiles")" = 4
+
+mt_done

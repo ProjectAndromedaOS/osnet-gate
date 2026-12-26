@@ -20,13 +20,14 @@
 #
 #
 # Copyright (c) 2010, Oracle and/or its affiliates. All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 include ../Makefile.com
 
-install: all $(ROOTLIBS) $(ROOTLINKS)
+install: all $(ROOTLIBS) $(ROOTSDKLINKS)
 
-MACH_LDLIBS = -L$(ROOT)/usr/lib/fm
+MACH_LDLIBS = -L$(ROOT)/usr/sdk/lib/fm -L$(ROOT)/usr/lib/fm
 
 DYNFLAGS += -R/usr/lib/fm
 

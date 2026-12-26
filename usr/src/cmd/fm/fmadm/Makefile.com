@@ -21,6 +21,7 @@
 #
 # Copyright 2009 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 .KEEP_STATE:
@@ -42,7 +43,7 @@ ROOTPROG = $(ROOTUSRSBIN)/$(PROG)
 $(NOT_RELEASE_BUILD)CPPFLAGS += -DDEBUG
 CPPFLAGS += -I. -I../common
 CFLAGS += $(CTF_FLAGS) $(CCVERBOSE)
-LDLIBS += -L$(ROOT)/usr/lib/fm -lfmd_adm -lfmd_msg
+LDLIBS += -L$(ROOT)/usr/sdk/lib/fm -L$(ROOT)/usr/lib/fm -lfmd_adm -lfmd_msg
 LDLIBS += -lnvpair -ltopo
 LDFLAGS += -R/usr/lib/fm
 LINTFLAGS += -mnu

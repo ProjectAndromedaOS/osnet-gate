@@ -23,6 +23,7 @@
 # Copyright (c) 2010, Oracle and/or its affiliates. All rights reserved.
 #
 # Copyright (c) 2018, Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
 LIBRARY = libsmp.a
 VERS = .1
@@ -53,6 +54,9 @@ LDLIBS += \
 LIBS =		$(DYNLIB)
 ROOTLIBDIR =	$(ROOTSCSILIBDIR)
 ROOTLIBDIR64 =	$(ROOTSCSILIBDIR)/$(MACH64)
+ROOTSDKLIBDIR =	$(ROOTSDKSCSILIBDIR)
+SDKLINKPATH =	../../../lib/scsi/
+SDKLINKPATH64 =	../../../../lib/scsi/$(MACH64)/
 
 CLEANFILES += \
 	../common/smp_errno.c

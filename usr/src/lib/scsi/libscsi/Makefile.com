@@ -22,6 +22,7 @@
 #
 # Copyright 2008 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 LIBRARY = libscsi.a
@@ -50,6 +51,9 @@ LDLIBS += \
 LIBS =		$(DYNLIB)
 ROOTLIBDIR =	$(ROOTSCSILIBDIR)
 ROOTLIBDIR64 =	$(ROOTSCSILIBDIR)/$(MACH64)
+ROOTSDKLIBDIR =	$(ROOTSDKSCSILIBDIR)
+SDKLINKPATH =	../../../lib/scsi/
+SDKLINKPATH64 =	../../../../lib/scsi/$(MACH64)/
 
 CLEANFILES += \
 	../common/scsi_errno.c

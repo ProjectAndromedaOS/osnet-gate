@@ -22,6 +22,7 @@
 #Copyright (c) 2010, Oracle and/or its affiliates. All rights reserved.
 #
 # Copyright (c) 2018, Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
 MODULE = ses-log-transport
 CLASS = common
@@ -31,7 +32,7 @@ include ../../Makefile.plugin
 
 CFLAGS += $(INCS)
 LINTFLAGS += $(INCS)
-LDLIBS += -L$(ROOTLIB)/fm -ltopo -lseslog
+LDLIBS += -L$(ROOT)/usr/sdk/lib/fm -L$(ROOTLIB)/fm -ltopo -lseslog
 LDFLAGS += -R/usr/lib/fm
 
 # not linted

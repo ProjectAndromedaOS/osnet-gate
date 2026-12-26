@@ -1,6 +1,7 @@
 #
 # Copyright 2008 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 # Makefile.mech_krb5, global definitions for dealing with Kerberos V5
 # plug in.
@@ -21,8 +22,10 @@ KMECHLIB64 = $(ROOT)/$(KLIBDIR64)/mech_krb5.so
 # KADM5 client library
 KERBLIBDIR = /usr/lib/krb5
 KERBLIBDIR64 = /usr/lib/krb5/$(MACH64)
-KCLNTLIB = $(ROOT)$(KERBLIBDIR)/libkadm5clnt.so
-KCLNTLIB64 = $(ROOT)$(KERBLIBDIR64)/libkadm5clnt.so
+KERBSDKLIBDIR = /usr/sdk/lib/krb5
+KERBSDKLIBDIR64 = /usr/sdk/lib/krb5/$(MACH64)
+KCLNTLIB = $(ROOT)$(KERBSDKLIBDIR)/libkadm5clnt.so
+KCLNTLIB64 = $(ROOT)$(KERBSDKLIBDIR64)/libkadm5clnt.so
 
 # Run-time library seach path
 KRUNPATH = -R$(KLIBDIR)

@@ -24,6 +24,7 @@
 # Use is subject to license terms.
 #
 # Copyright 2024 Oxide Computer Company
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
 include ../Makefile.com
 
@@ -32,4 +33,4 @@ pics/zfs_fletcher_intel.o := CTFCVTFLAGS += -m
 pics/zfs_fletcher_sse.o := CTFCVTFLAGS += -m
 CTFMRGFLAGS += -m
 
-install: all $(ROOTLIBS) $(ROOTLINKS) $(ROOTCOMPATLINKS)
+install: all $(ROOTLIBS) $(ROOTLINKS) $(ROOTSDKLINKS) $(ROOTCOMPATLINKS)

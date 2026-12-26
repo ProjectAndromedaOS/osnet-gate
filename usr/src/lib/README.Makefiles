@@ -368,6 +368,14 @@ The third section typically consists of the following macros:
 	  $(ROOT)/usr/lib/$(MACH64) ($(ROOT)/lib/$(MACH64) if you included
 	  Makefile.rootfs), you usually do not need to set this.
 
+	ROOTSDKLIBDIR, SDKLINKPATH, SDKLINKPATH64 (if you set ROOTLIBDIR)
+
+	  Set ROOTSDKLIBDIR to the directory below $(ROOT)/usr/sdk/lib that
+	  mirrors ROOTLIBDIR, and SDKLINKPATH and SDKLINKPATH64 to the
+	  relative paths from ROOTSDKLIBDIR and ROOTSDKLIBDIR64 to ROOTLIBDIR
+	  and ROOTLIBDIR64, each ending in a slash, so that the development
+	  link of your library refers to its shared object.
+
 	SRCDIR
 
 	  Set to the directory containing your library's source files, such
@@ -443,8 +451,8 @@ The third section typically consists of the following macros:
 	  this library.  Each should also have a target-specific assignment to
 	  COMPATLINKTARGET stating what the target of each link should be
 
-          COMPATLINKS= usr/lib/libfoo.so
-          $(ROOT)/usr/lib/libfoo.so := COMPATLINKTARGET= libbar.so
+          COMPATLINKS= usr/lib/libfoo.so.1
+          $(ROOT)/usr/lib/libfoo.so.1 := COMPATLINKTARGET= libbar.so.1
 
 	COMPATLINKS64 (if necessary)
 
@@ -531,27 +539,34 @@ Makefiles for libinetutil:
 
 		include ../Makefile.com
 
-		install: all $(ROOTLIBS) $(ROOTLINKS)
+		install: all $(ROOTLIBS) $(ROOTSDKLINKS)
 
 	sparcv9/Makefile:
 
 		include ../Makefile.com
 		include ../../Makefile.lib.64
 
-		install: all $(ROOTLIBS64) $(ROOTLINKS64)
+		install: all $(ROOTLIBS64) $(ROOTSDKLINKS64)
 
 	i386/Makefile:
 
 		include ../Makefile.com
 
-		install: all $(ROOTLIBS) $(ROOTLINKS)
+		install: all $(ROOTLIBS) $(ROOTSDKLINKS)
 
 	amd64/Makefile:
 
 		include ../Makefile.com
 		include ../../Makefile.lib.64
 
-		install: all $(ROOTLIBS64) $(ROOTLINKS64)
+		install: all $(ROOTLIBS64) $(ROOTSDKLINKS64)
+
+$(ROOTSDKLINKS) and $(ROOTSDKLINKS64) install the linker name of the library
+(libinetutil.so), a development link to its shared object, in
+$(ROOT)/usr/sdk/lib and $(ROOT)/usr/sdk/lib/$(MACH64).  A library or plugin
+whose unversioned name is opened at run time, for instance by dlopen(),
+installs that name in ROOTLIBDIR with $(ROOTLINKS) and $(ROOTLINKS64), in
+place of or in addition to its development link.
 
 If you included Makefile.rootfs to install your library into /lib, you should
 also add $(ROOTCOMPATLINKS) and $(ROOTCOMPATLINKS64) to your install: target

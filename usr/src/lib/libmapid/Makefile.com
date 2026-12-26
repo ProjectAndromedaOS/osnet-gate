@@ -22,6 +22,7 @@
 # Copyright (c) 2006, 2010, Oracle and/or its affiliates. All rights reserved.
 #
 # Copyright (c) 2018, Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
 LIBRARY =	libmapid.a
 VERS	=	.1
@@ -40,6 +41,8 @@ LIBS	=	$(DYNLIB)
 # binaries in /usr/lib/nfs, so define it as such.
 #
 ROOTLIBDIR   =	$(ROOT)/usr/lib/nfs
+ROOTSDKLIBDIR =	$(ROOT)/usr/sdk/lib/nfs
+SDKLINKPATH  =	../../../lib/nfs/
 
 #
 # SRCS is defined to be $(OBJECTS:%.o=$(SRCDIR)/%.c)

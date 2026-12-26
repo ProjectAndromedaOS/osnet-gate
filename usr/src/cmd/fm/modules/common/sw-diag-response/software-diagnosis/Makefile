@@ -20,6 +20,7 @@
 #
 #
 # Copyright (c) 2010, Oracle and/or its affiliates. All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 MODULE = software-diagnosis
@@ -47,7 +48,7 @@ include ../../../Makefile.plugin
 
 CFLAGS += $(INCS)
 LINTFLAGS += $(INCS)
-LDLIBS += -L$(ROOTLIB)/fm -ltopo -luutil -luuid -lkstat
+LDLIBS += -L$(ROOT)/usr/sdk/lib/fm -L$(ROOTLIB)/fm -ltopo -luutil -luuid -lkstat
 LDFLAGS += -R/usr/lib/fm
 CERRWARN += -_gcc=-Wno-parentheses
 CERRWARN += $(CNOWARN_UNINIT)

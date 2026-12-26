@@ -23,6 +23,7 @@
 # Copyright (c) 2010, Oracle and/or its affiliates. All rights reserved.
 # Copyright 2012 Nexenta Systems, Inc. All rights reserved.
 # Copyright 2019 OmniOS Community Edition (OmniOSce) Association.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 set name=pkg.fmri value=pkg:/service/hal@$(PKGVERS)
@@ -101,10 +102,8 @@ file path=lib/svc/method/svc-network-discovery mode=0555 \
 dir  path=usr group=sys
 dir  path=usr/lib
 dir  path=usr/lib/$(ARCH64)
-link path=usr/lib/$(ARCH64)/libhal-storage.so target=./libhal-storage.so.1.0.0
 link path=usr/lib/$(ARCH64)/libhal-storage.so.1 target=./libhal-storage.so.1.0.0
 file path=usr/lib/$(ARCH64)/libhal-storage.so.1.0.0
-link path=usr/lib/$(ARCH64)/libhal.so target=./libhal.so.1.0.0
 link path=usr/lib/$(ARCH64)/libhal.so.1 target=./libhal.so.1.0.0
 file path=usr/lib/$(ARCH64)/libhal.so.1.0.0
 dir  path=usr/lib/$(ARCH64)/pkgconfig group=other
@@ -146,10 +145,8 @@ file path=usr/lib/hal/sunos/hal-system-power-hibernate-sunos mode=0555
 file path=usr/lib/hal/sunos/hal-system-power-reboot-sunos mode=0555
 file path=usr/lib/hal/sunos/hal-system-power-shutdown-sunos mode=0555
 file path=usr/lib/hal/sunos/hal-system-power-suspend-sunos mode=0555
-link path=usr/lib/libhal-storage.so target=./libhal-storage.so.1.0.0
 link path=usr/lib/libhal-storage.so.1 target=./libhal-storage.so.1.0.0
 file path=usr/lib/libhal-storage.so.1.0.0
-link path=usr/lib/libhal.so target=./libhal.so.1.0.0
 link path=usr/lib/libhal.so.1 target=./libhal.so.1.0.0
 file path=usr/lib/libhal.so.1.0.0
 dir  path=usr/lib/pkgconfig group=other

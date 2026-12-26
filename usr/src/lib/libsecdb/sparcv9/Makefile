@@ -22,6 +22,7 @@
 #
 # Copyright (c) 1998, 2001 by Sun Microsystems, Inc.
 # All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 # lib/libsecdb/sparcv9/Makefile
 #
@@ -34,4 +35,4 @@ include ../../Makefile.lib.64
 
 .KEEP_STATE:
 
-install: all $(ROOTLIBS64) $(ROOTLINKS64) $(ROOTCOMPATLINKS64)
+install: all $(ROOTLIBS64) $(ROOTSDKLINKS64) $(ROOTCOMPATLINKS64)

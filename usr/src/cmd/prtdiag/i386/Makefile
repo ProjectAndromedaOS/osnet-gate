@@ -23,6 +23,7 @@
 # Use is subject to license terms.
 #
 # Copyright 2015 Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 SRCDIR		= ..
@@ -30,7 +31,8 @@ SRCDIR		= ..
 include $(SRCDIR)/Makefile.com
 
 OBJS += smbios.o
-LDLIBS += -lsmbios -lnvpair -lpcidb -L$(ROOT)/usr/lib/fm -ltopo
+LDLIBS += -lsmbios -lnvpair -lpcidb -L$(ROOT)/usr/sdk/lib/fm \
+	-L$(ROOT)/usr/lib/fm -ltopo
 LDFLAGS += -R/usr/lib/fm
 
 .KEEP_STATE:

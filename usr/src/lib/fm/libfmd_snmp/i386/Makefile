@@ -21,12 +21,13 @@
 #
 # Copyright 2006 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
-MACH_LDLIBS = -L$(ROOT)/usr/lib/fm
+MACH_LDLIBS = -L$(ROOT)/usr/sdk/lib/fm -L$(ROOT)/usr/lib/fm
 
 include ../Makefile.com
 
 DYNFLAGS += -R/usr/lib/fm
 
-install: all $(ROOTLIBS) $(ROOTLINKS)
+install: all $(ROOTLIBS) $(ROOTSDKLINKS)

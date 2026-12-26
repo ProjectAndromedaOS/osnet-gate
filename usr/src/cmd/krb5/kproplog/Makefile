@@ -3,6 +3,7 @@
 # Use is subject to license terms.
 #
 # Copyright (c) 2018, Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
 PROG		=	kproplog
 
@@ -27,7 +28,8 @@ POFILE	= kproplog.po
 POFILES	= generic.po
 
 LDFLAGS		+=	-R$(KRB5RUNPATH) $(KRUNPATH)
-LDLIBS		+=	-L$(KRB5LIB) $(KLIB) -lnsl -lkdb -lkadm5clnt
+LDLIBS		+=	-L$(KRB5SDKLIB) -L$(KRB5LIB) $(KLIB) -lnsl -lkdb \
+			-lkadm5clnt
 
 CPPFLAGS	+=	-I. -I$(SRC)/lib/krb5 \
 			-I$(KRB5IPROPDIR) \

@@ -19,13 +19,14 @@
 # CDDL HEADER END
 #
 # Copyright (c) 2010, Oracle and/or its affiliates. All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
-MACH_LDLIBS = -L$(ROOT)/usr/lib/fm/$(MACH64)
+MACH_LDLIBS = -L$(ROOT)/usr/sdk/lib/fm/$(MACH64) -L$(ROOT)/usr/lib/fm/$(MACH64)
 
 include ../Makefile.com
 include ../../../Makefile.lib.64
 
 DYNFLAGS += -R/usr/lib/fm/$(MACH64)
 
-install: all $(ROOTLIBS64) $(ROOTLINKS64)
+install: all $(ROOTLIBS64) $(ROOTSDKLINKS64)

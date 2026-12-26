@@ -21,6 +21,7 @@
 
 #
 # Copyright (c) 2008, 2010, Oracle and/or its affiliates. All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 LIBRARY =	libsoftcrypto.a
@@ -58,6 +59,6 @@ EXTPICS =	../capabilities/sun4u/sparcv9/pics/symcap.o \
 
 all:		$(LIBS)
 
-install:	all $(ROOTLIBS64) $(ROOTLINKS64)
+install:	all $(ROOTLIBS64) $(ROOTSDKLINKS64)
 
 include		../Makefile.targ

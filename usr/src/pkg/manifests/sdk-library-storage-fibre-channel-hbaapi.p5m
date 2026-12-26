@@ -26,9 +26,9 @@
 
 set name=pkg.fmri value=pkg:/sdk/library/storage/fibre-channel/hbaapi@$(PKGVERS)
 set name=pkg.summary \
-    value="Header files for Common Fibre Channel HBA API Library"
+    value="Development files for Common Fibre Channel HBA API Library"
 set name=pkg.description \
-    value="C header files for system/library/storage/fibre-channel/hbaapi"
+    value="C header files and development links for system/library/storage/fibre-channel/hbaapi"
 set name=info.classification \
     value=org.opensolaris.category.2008:System/Libraries
 set name=org.opensolaris.noincorp value=true
@@ -37,6 +37,11 @@ dir  path=usr group=sys
 dir  path=usr/sdk
 dir  path=usr/sdk/include
 file path=usr/sdk/include/hbaapi.h
+dir  path=usr/sdk/lib
+dir  path=usr/sdk/lib/$(ARCH64)
+link path=usr/sdk/lib/$(ARCH64)/libHBAAPI.so \
+    target=../../../lib/$(ARCH64)/libHBAAPI.so.1
+link path=usr/sdk/lib/libHBAAPI.so target=../../lib/libHBAAPI.so.1
 license cr_Sun license=cr_Sun
 license lic_CDDL license=lic_CDDL
 license usr/src/lib/hbaapi/THIRDPARTYLICENSE \

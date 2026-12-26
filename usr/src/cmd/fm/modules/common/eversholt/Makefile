@@ -26,6 +26,7 @@
 # eft.so (the eversholt DE)
 #
 # Copyright (c) 2018, Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
 .KEEP_STATE:
 
@@ -56,7 +57,7 @@ escparse.o := CERRWARN += -_gcc=-Wno-unused-label
 SMATCH=off
 
 $(PROG) := LDFLAGS += -R/usr/lib/fm
-$(PROG) := LDLIBS += -L$(ROOTLIB)/fm -ltopo
+$(PROG) := LDLIBS += -L$(ROOT)/usr/sdk/lib/fm -L$(ROOTLIB)/fm -ltopo
 
 CLEANFILES += y.tab.h y.tab.c
 

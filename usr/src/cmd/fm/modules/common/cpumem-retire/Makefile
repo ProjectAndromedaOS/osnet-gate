@@ -23,6 +23,7 @@
 # Use is subject to license terms.
 #
 # Copyright 2022 Garrett D'Amore
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 MODULE = cpumem-retire
@@ -43,4 +44,4 @@ INCDIRS = .
 CPPFLAGS += $(INCDIRS:%=-I%) -DCMA_VERSION='$(CMA_VERSION)'
 
 LDFLAGS += -R/usr/lib/fm
-LDLIBS += -L$(ROOTLIB)/fm -lfmd_agent
+LDLIBS += -L$(ROOT)/usr/sdk/lib/fm -L$(ROOTLIB)/fm -lfmd_agent

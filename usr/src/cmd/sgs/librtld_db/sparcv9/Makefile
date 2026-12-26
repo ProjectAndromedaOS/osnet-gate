@@ -22,6 +22,7 @@
 #
 # Copyright (c) 1997, 2010, Oracle and/or its affiliates. All rights reserved.
 # Copyright 2019 OmniOS Community Edition (OmniOSce) Association.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 COMOBJS64 =	rd_elf64.o
@@ -39,7 +40,7 @@ CONVLIBDIR =	$(CONVLIBDIR64)
 
 all:		$(DYNLIB)
 
-install:	all $(ROOTLIBS64) $(ROOTLINKS64) $(ROOTCOMPATLINKS64)
+install:	all $(ROOTLIBS64) $(ROOTSDKLINKS64) $(ROOTCOMPATLINKS64)
 
 pics/plt32_resolution.o: ../sparc/plt32_resolution.c
 		$(COMPILE.c) -D_ELF32 $(PICFLAGS) -o $@ \

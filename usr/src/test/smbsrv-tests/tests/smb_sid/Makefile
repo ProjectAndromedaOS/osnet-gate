@@ -12,6 +12,7 @@
 #
 # Copyright (c) 2012, 2016 by Delphix. All rights reserved.
 # Copyright 2022 Tintri by DDN, Inc. All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 include $(SRC)/cmd/Makefile.cmd
 include $(SRC)/test/Makefile.com
@@ -19,7 +20,8 @@ include $(SRC)/test/Makefile.com
 PROG = large_sids_lib large_sids_kern
 KERN_OBJS = smb_sid.o
 
-large_sids_lib := LDLIBS += -L$(ROOT)/usr/lib/smbsrv -lsmb
+large_sids_lib := LDLIBS += -L$(ROOT)/usr/sdk/lib/smbsrv \
+	-L$(ROOT)/usr/lib/smbsrv -lsmb
 large_sids_lib := LDFLAGS += -R/usr/lib/smbsrv
 large_sids_kern := LDLIBS64 += -lfakekernel
 

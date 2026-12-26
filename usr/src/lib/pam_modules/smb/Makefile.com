@@ -24,6 +24,7 @@
 # Use is subject to license terms.
 #
 # Copyright 2016 RackTop Systems.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 LIBRARY=	pam_smb_passwd.a
@@ -33,8 +34,9 @@ OBJECTS=	smb_passwd.o
 include		../../Makefile.pam_modules
 
 # These are in LDLIBS32/64 so they come before -lsmb
-LDLIBS32 += -L$(ROOT)/usr/lib/smbsrv
-LDLIBS64 += -L$(ROOT)/usr/lib/smbsrv/$(MACH64)
+LDLIBS32 += -L$(ROOT)/usr/sdk/lib/smbsrv -L$(ROOT)/usr/lib/smbsrv
+LDLIBS64 += -L$(ROOT)/usr/sdk/lib/smbsrv/$(MACH64) \
+	-L$(ROOT)/usr/lib/smbsrv/$(MACH64)
 
 LDLIBS		+= -lsmb -lpam -lc
 

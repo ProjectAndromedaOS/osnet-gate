@@ -22,6 +22,7 @@
 #
 # Copyright 2006 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 LIBRARY=	libmilter.a
@@ -57,7 +58,7 @@ LDLIBS +=	-lc -lsocket -lnsl
 
 all:		$(LIBS)
 
-install:	all .WAIT $(ROOTLIBS) $(ROOTLINKS)
+install:	all .WAIT $(ROOTLIBS) $(ROOTSDKLINKS)
 
 lint:
 

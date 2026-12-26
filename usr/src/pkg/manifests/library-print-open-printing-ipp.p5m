@@ -22,6 +22,7 @@
 #
 # Copyright (c) 2010, Oracle and/or its affiliates. All rights reserved.
 # Copyright 2012 Nexenta Systems, Inc. All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 set name=pkg.fmri value=pkg:/library/print/open-printing/ipp@$(PKGVERS)
@@ -33,7 +34,6 @@ set name=variant.arch value=$(ARCH)
 dir  path=usr group=sys
 dir  path=usr/lib
 dir  path=usr/lib/print group=lp
-link path=usr/lib/print/libhttp-core.so target=./libhttp-core.so.1
 file path=usr/lib/print/libhttp-core.so.1
 link path=usr/lib/print/psm-http.so target=./psm-ipp.so
 link path=usr/lib/print/psm-ipp.so target=./psm-ipp.so.1

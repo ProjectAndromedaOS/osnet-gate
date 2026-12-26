@@ -15,8 +15,9 @@
 #
 
 set name=pkg.fmri value=pkg:/sdk/gpio@$(PKGVERS)
-set name=pkg.summary value="Header files for GPIO Framework and Utilities"
-set name=pkg.description value="C header files for system/gpio"
+set name=pkg.summary value="Development files for GPIO Framework and Utilities"
+set name=pkg.description \
+    value="C header files and development links for system/gpio"
 set name=info.classification value=org.opensolaris.category.2008:System/Hardware
 set name=org.opensolaris.noincorp value=true
 set name=variant.arch value=$(ARCH)
@@ -30,4 +31,9 @@ file path=usr/sdk/include/sys/gpio/dpio.h mode=0644
 file path=usr/sdk/include/sys/gpio/kgpio.h mode=0644
 file path=usr/sdk/include/sys/gpio/kgpio_attr.h mode=0644
 file path=usr/sdk/include/sys/gpio/kgpio_provider.h mode=0644
+dir  path=usr/sdk/lib
+dir  path=usr/sdk/lib/$(ARCH64)
+link path=usr/sdk/lib/$(ARCH64)/libxpio.so \
+    target=../../../lib/$(ARCH64)/libxpio.so.1
+link path=usr/sdk/lib/libxpio.so target=../../lib/libxpio.so.1
 license lic_CDDL license=lic_CDDL

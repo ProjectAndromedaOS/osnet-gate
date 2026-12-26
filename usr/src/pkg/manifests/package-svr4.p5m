@@ -22,6 +22,7 @@
 #
 # Copyright (c) 2010, Oracle and/or its affiliates. All rights reserved.
 # Copyright 2012 OmniTI Computer Consulting, Inc.  All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 set name=pkg.fmri value=pkg:/package/svr4@$(PKGVERS)
@@ -48,7 +49,6 @@ dir  path=usr/lib
 dir  path=usr/lib/$(ARCH64)
 file path=usr/lib/$(ARCH64)/libinstzones.so.1
 file path=usr/lib/libinstzones.so.1
-link path=usr/lib/libpkg.so target=./libpkg.so.1
 file path=usr/lib/libpkg.so.1
 dir  path=usr/sadm
 dir  path=usr/sadm/install

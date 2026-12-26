@@ -85,7 +85,6 @@ mt_check "only c-runtime delivers startup objects, and only in usr/sdk/lib" \
     test -z "$(mt_objects | awk -v m=$CRT '
     $1 != m || $2 != "sdk/library/c-runtime" { print; next }
     $4 ~ /^usr\/sdk\/lib\// { next }
-    $4 ~ /^usr\/ccs\/lib\// && $3 == "link" { next }
     { print }')"
 mt_check "no startup object is delivered twice" \
     test -z "$(mt_objects | awk '{ print $4 }' | sort | uniq -d)"
@@ -133,6 +132,8 @@ mt_check "lib/crt builds the startup objects of the package" \
     "$(echo $OBJS | tr ' ' '\n' | sort | tr '\n' ' ')" -a \
     -n "$(grep -Fx '$(INTEL_BLD)ROOTOBJECTS += $(ROOTLIB)/gcrt1.o' "$C")" -a \
     -n "$(grep -Fx '$(INTEL_BLD)ROOTOBJECTS64 += $(ROOTLIB64)/gcrt1.o' "$C")"
+mt_check "lib/crt installs no compatibility links" \
+    test -z "$(grep -E 'COMPATLINK|usr/ccs' "$C" "$MT_SRC"/lib/crt/*/Makefile)"
 mt_check "Targetdirs creates usr/sdk/lib and usr/sdk/lib/MACH64" \
     test -n "$(grep -Fx '	/usr/sdk/lib \' "$MT_SRC/Targetdirs")" -a \
     -n "$(grep -Fx '	/usr/sdk/lib/$(MACH64) \' "$MT_SRC/Targetdirs")"

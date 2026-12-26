@@ -20,6 +20,7 @@
 #
 #
 # Copyright (c) 2009, 2010, Oracle and/or its affiliates. All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 MODULE = ext-event-transport
@@ -36,5 +37,6 @@ include ../../Makefile.plugin
 
 CFLAGS += $(INCS)
 LINTFLAGS += $(INCS)
-LDLIBS += -L$(ROOTLIB)/fm -lsysevent -lfmevent -ltopo -luuid -lscf -lc
+LDLIBS += -L$(ROOT)/usr/sdk/lib/fm -L$(ROOTLIB)/fm -lsysevent -lfmevent -ltopo \
+	-luuid -lscf -lc
 LDFLAGS += -R/usr/lib/fm

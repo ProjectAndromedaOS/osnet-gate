@@ -22,6 +22,7 @@
 #
 # Copyright 2008 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 .KEEP_STATE:
@@ -40,7 +41,7 @@ $(NOT_RELEASE_BUILD)CPPFLAGS += -DDEBUG
 CPPFLAGS += -I. -I../common
 CFLAGS += $(CTF_FLAGS) $(CCVERBOSE)
 CERRWARN += -_gcc=-Wno-unused-variable
-LDLIBS += -L$(ROOT)/usr/lib/scsi -lses -lnvpair
+LDLIBS += -L$(ROOT)/usr/sdk/lib/scsi -L$(ROOT)/usr/lib/scsi -lses -lnvpair
 LDFLAGS += -R/usr/lib/scsi
 
 all: $(PROG)

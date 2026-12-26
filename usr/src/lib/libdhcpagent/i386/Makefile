@@ -24,8 +24,9 @@
 # All rights reserved.
 #
 # Copyright 2019 OmniOS Community Edition (OmniOSce) Association.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 include ../Makefile.com
 
-install: all $(ROOTLIBS) $(ROOTLINKS) $(ROOTCOMPATLINKS)
+install: all $(ROOTLIBS) $(ROOTSDKLINKS) $(ROOTCOMPATLINKS)

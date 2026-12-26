@@ -21,6 +21,7 @@
 #
 # Copyright 2008 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 # ident	"%Z%%M%	%I%	%E% SMI"
 #
@@ -29,7 +30,8 @@ include ../Makefile.com
 
 LDLIBS +=	-lpam -lc
 
-DYNFLAGS +=	-L$(ROOT_KLIBDIR) -L$(ROOT)/$(KERBLIBDIR) \
+DYNFLAGS +=	-L$(ROOT_KLIBDIR) -L$(ROOT)/$(KERBSDKLIBDIR) \
+		-L$(ROOT)/$(KERBLIBDIR) \
 		$(KRUNPATH) $(KERBRUNPATH) -lkadm5clnt -lmech_krb5
 
 install: all $(ROOTLIBS) $(ROOTLINKS)

@@ -46,13 +46,11 @@ link path=etc/lib/libdl.so.1 target=../../lib/libdl.so.1
 dir  path=lib
 dir  path=lib/$(ARCH64)
 file path=lib/$(ARCH64)/ld.so.1
-link path=lib/$(ARCH64)/libdl.so target=libdl.so.1
 file path=lib/$(ARCH64)/libdl.so.1
 file path=lib/$(ARCH64)/libld.so.4
 file path=lib/$(ARCH64)/liblddbg.so.4
 file path=lib/$(ARCH64)/librtld.so.1
 file path=lib/ld.so.1
-link path=lib/libdl.so target=libdl.so.1
 file path=lib/libdl.so.1
 file path=lib/libld.so.4
 file path=lib/liblddbg.so.4
@@ -70,7 +68,6 @@ dir  path=usr/lib
 dir  path=usr/lib/$(ARCH64)
 link path=usr/lib/$(ARCH64)/ld.so.1 target=../../../lib/$(ARCH64)/ld.so.1
 file path=usr/lib/$(ARCH64)/libcrle.so.1
-link path=usr/lib/$(ARCH64)/libdl.so target=../../../lib/$(ARCH64)/libdl.so.1
 link path=usr/lib/$(ARCH64)/libdl.so.1 target=../../../lib/$(ARCH64)/libdl.so.1
 link path=usr/lib/$(ARCH64)/liblddbg.so.4 \
     target=../../../lib/$(ARCH64)/liblddbg.so.4
@@ -78,7 +75,6 @@ link path=usr/lib/$(ARCH64)/librtld.so.1 \
     target=../../../lib/$(ARCH64)/librtld.so.1
 link path=usr/lib/ld.so.1 target=../../lib/ld.so.1
 file path=usr/lib/libcrle.so.1
-link path=usr/lib/libdl.so target=../../lib/libdl.so.1
 link path=usr/lib/libdl.so.1 target=../../lib/libdl.so.1
 link path=usr/lib/liblddbg.so.4 target=../../lib/liblddbg.so.4
 link path=usr/lib/librtld.so.1 target=../../lib/librtld.so.1

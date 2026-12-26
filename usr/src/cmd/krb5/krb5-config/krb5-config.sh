@@ -36,7 +36,7 @@ version_string="Solaris Kerberos (based on MIT Kerberos 5 release 1.6.3)"
 prefix=/usr
 exec_prefix=${prefix}
 includedir=${prefix}/sdk/include/kerberosv5
-libdir=${exec_prefix}/lib
+libdir=${exec_prefix}/sdk/lib
 
 # Defaults for program
 library=krb5

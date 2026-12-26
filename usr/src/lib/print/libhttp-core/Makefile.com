@@ -23,6 +23,7 @@
 # Use is subject to license terms.
 #
 # Copyright (c) 2018, Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
 LIBRARY =		libhttp-core.a
 VERS =			.1
@@ -36,6 +37,8 @@ SRCDIR =	../common
 
 ROOTLIBDIR=	$(ROOT)/usr/lib/print
 ROOTLIBDIR64=	$(ROOT)/usr/lib/print/$(MACH)
+ROOTSDKLIBDIR=	$(ROOT)/usr/sdk/lib/print
+SDKLINKPATH=	../../../lib/print/
 
 LIBS =			$(DYNLIB)
 

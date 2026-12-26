@@ -116,7 +116,7 @@ LDLIBS += \
 	-lumem \
 	-lnvpair \
 	-luutil \
-	-L $(ROOT)/usr/lib/smbsrv \
+	-L $(ROOT)/usr/sdk/lib/smbsrv -L $(ROOT)/usr/lib/smbsrv \
 	-lsmb
 
 rpc_svc.o := CFLAGS += $(RPC_MSGOUT_OPT)

@@ -24,6 +24,7 @@
 # Copyright 2012 Nexenta Systems, Inc. All rights reserved.
 # Copyright 2019 OmniOS Community Edition (OmniOSce) Association.
 # Copyright 2019 Peter Tribble.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 set name=pkg.fmri value=pkg:/service/picl@$(PKGVERS)
@@ -40,13 +41,9 @@ file path=lib/svc/manifest/system/picl.xml group=sys mode=0444 \
 dir  path=usr group=sys
 dir  path=usr/lib
 dir  path=usr/lib/$(ARCH64)
-link path=usr/lib/$(ARCH64)/libpicl.so target=./libpicl.so.1
 file path=usr/lib/$(ARCH64)/libpicl.so.1
-link path=usr/lib/libpicl.so target=./libpicl.so.1
 file path=usr/lib/libpicl.so.1
-link path=usr/lib/libpicld_pluginutil.so target=./libpicld_pluginutil.so.1
 file path=usr/lib/libpicld_pluginutil.so.1
-link path=usr/lib/libpicltree.so target=./libpicltree.so.1
 file path=usr/lib/libpicltree.so.1
 dir  path=usr/lib/picl group=sys
 file path=usr/lib/picl/picld mode=0555

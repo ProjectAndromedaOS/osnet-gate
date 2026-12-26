@@ -21,6 +21,7 @@
 
 #
 # Copyright (c) 2010, Oracle and/or its affiliates. All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 set name=pkg.fmri \
@@ -34,9 +35,7 @@ dir  path=etc group=sys
 dir  path=usr group=sys
 dir  path=usr/lib
 dir  path=usr/lib/$(ARCH64)
-link path=usr/lib/$(ARCH64)/libsun_fc.so target=libsun_fc.so.1
 file path=usr/lib/$(ARCH64)/libsun_fc.so.1
-link path=usr/lib/libsun_fc.so target=libsun_fc.so.1
 file path=usr/lib/libsun_fc.so.1
 legacy pkg=SUNWfchba desc="SNIA HBA library for Sun Fibre Channel adapters" \
     name="Sun Fibre Channel Host Bus Adapter Library"

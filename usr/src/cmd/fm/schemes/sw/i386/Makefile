@@ -21,13 +21,14 @@
 
 #
 # Copyright (c) 2010, Oracle and/or its affiliates. All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 include ../Makefile.com
 include ../../Makefile.targ
 
 LDLIBS += -ltopo
-LDFLAGS += -L$(ROOT)/usr/lib/fm -R/usr/lib/fm
+LDFLAGS += -L$(ROOT)/usr/sdk/lib/fm -L$(ROOT)/usr/lib/fm -R/usr/lib/fm
 LINTFLAGS += -L$(ROOT)/usr/lib/fm
 
 install: all $(ROOTPROG)

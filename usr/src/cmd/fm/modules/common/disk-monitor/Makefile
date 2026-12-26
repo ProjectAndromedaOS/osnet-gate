@@ -23,6 +23,7 @@
 # Use is subject to license terms.
 #
 # Copyright (c) 2018, Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
 MODULE = disk-monitor
 CLASS = common
@@ -34,7 +35,7 @@ include ../../Makefile.plugin
 LINTFLAGS += -I. -I$(SRC)/lib/fm/topo/modules/common/disk -L$(ROOT)/usr/lib/fm
 CFLAGS += -I. -I$(SRC)/lib/fm/topo/modules/common/disk
 LDLIBS += -lsysevent -lnvpair -lsmbios -lcfgadm -ltopo -luutil -lipmi
-LDFLAGS += -L$(ROOT)/usr/lib/fm -R/usr/lib/fm
+LDFLAGS += -L$(ROOT)/usr/sdk/lib/fm -L$(ROOT)/usr/lib/fm -R/usr/lib/fm
 CERRWARN += $(CNOWARN_UNINIT)
 
 # not linted

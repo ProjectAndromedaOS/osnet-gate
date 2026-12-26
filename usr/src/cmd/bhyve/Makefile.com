@@ -15,6 +15,7 @@
 # Copyright 2020 Oxide Computer Company
 # Copyright 2024 OmniOS Community Edition (OmniOSce) Association.
 # Copyright 2026 Hans Rosenfeld
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 PROG =		bhyve
@@ -119,7 +120,8 @@ $(PROG) := LDLIBS += \
 	-lz
 NATIVE_LIBS += libz.so libcrypto.so
 $(PROG) := LDFLAGS += $(ZASLR)
-$(PROG) := LDFLAGS += -Wl,-L$(ROOT)/usr/lib/scsi/$(MACH64)
+$(PROG) := LDFLAGS += -Wl,-L$(ROOT)/usr/sdk/lib/scsi/$(MACH64) \
+	-Wl,-L$(ROOT)/usr/lib/scsi/$(MACH64)
 $(PROG) := LDFLAGS += -Wl,-R/usr/lib/scsi/$(MACH64)
 
 OBJS =		$(BHYVE_OBJS:%=pics/%)

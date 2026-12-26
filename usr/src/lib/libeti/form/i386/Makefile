@@ -20,11 +20,12 @@
 #
 #
 # Copyright (c) 1997, 2010, Oracle and/or its affiliates. All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 include ../Makefile.com
 
 .KEEP_STATE:
 
-install: all $(ROOTLIBS) $(ROOTLINKS) $(DYNLINKLIB) \
+install: all $(ROOTLIBS) $(ROOTSDKLINKS) $(DYNLINKLIB) \
 	$(ROOTCOMPATLINKS)

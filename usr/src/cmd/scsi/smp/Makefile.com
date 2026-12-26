@@ -21,6 +21,7 @@
 
 #
 # Copyright (c) 2010, Oracle and/or its affiliates. All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 .KEEP_STATE:
@@ -38,7 +39,7 @@ ROOTPROG = $(ROOTLIBSCSI)/$(PROG)
 $(NOT_RELEASE_BUILD)CPPFLAGS += -DDEBUG
 CPPFLAGS += -I. -I../common
 CFLAGS += $(CTF_FLAGS) $(CCVERBOSE)
-LDLIBS += -L$(ROOT)/usr/lib/scsi -lsmp
+LDLIBS += -L$(ROOT)/usr/sdk/lib/scsi -L$(ROOT)/usr/lib/scsi -lsmp
 LDFLAGS += -R/usr/lib/scsi
 
 CERRWARN += -_gcc=-Wno-unused-variable

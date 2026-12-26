@@ -15,8 +15,9 @@
 #
 
 set name=pkg.fmri value=pkg:/sdk/i2c@$(PKGVERS)
-set name=pkg.summary value="Header files for I2C Framework and Utilities"
-set name=pkg.description value="C header files for system/i2c"
+set name=pkg.summary value="Development files for I2C Framework and Utilities"
+set name=pkg.description \
+    value="C header files and development links for system/i2c"
 set name=info.classification value=org.opensolaris.category.2008:System/Hardware
 set name=org.opensolaris.noincorp value=true
 set name=variant.arch value=$(ARCH)
@@ -33,4 +34,9 @@ file path=usr/sdk/include/sys/i2c/controller.h mode=0644
 file path=usr/sdk/include/sys/i2c/i2c.h mode=0644
 file path=usr/sdk/include/sys/i2c/ioctl.h mode=0644
 file path=usr/sdk/include/sys/i2c/mux.h mode=0644
+dir  path=usr/sdk/lib
+dir  path=usr/sdk/lib/$(ARCH64)
+link path=usr/sdk/lib/$(ARCH64)/libi2c.so \
+    target=../../../lib/$(ARCH64)/libi2c.so.1
+link path=usr/sdk/lib/libi2c.so target=../../lib/libi2c.so.1
 license lic_CDDL license=lic_CDDL

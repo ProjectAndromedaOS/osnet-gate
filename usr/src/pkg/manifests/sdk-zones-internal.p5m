@@ -37,16 +37,25 @@ dir  path=usr/lib
 dir  path=usr/lib/$(ARCH64)
 link path=usr/lib/$(ARCH64)/libbrand.so target=./libbrand.so.1
 link path=usr/lib/$(ARCH64)/libzonecfg.so target=./libzonecfg.so.1
-link path=usr/lib/$(ARCH64)/libzonestat.so target=./libzonestat.so.1
 link path=usr/lib/libbrand.so target=./libbrand.so.1
 link path=usr/lib/libzonecfg.so target=./libzonecfg.so.1
-link path=usr/lib/libzonestat.so target=./libzonestat.so.1
 dir  path=usr/sdk
 dir  path=usr/sdk/include
 file path=usr/sdk/include/libbrand.h
 file path=usr/sdk/include/libuutil.h
 file path=usr/sdk/include/libzonecfg.h
 file path=usr/sdk/include/zonestat_impl.h
+dir  path=usr/sdk/lib
+dir  path=usr/sdk/lib/$(ARCH64)
+link path=usr/sdk/lib/$(ARCH64)/libbrand.so \
+    target=../../../lib/$(ARCH64)/libbrand.so.1
+link path=usr/sdk/lib/$(ARCH64)/libzonecfg.so \
+    target=../../../lib/$(ARCH64)/libzonecfg.so.1
+link path=usr/sdk/lib/$(ARCH64)/libzonestat.so \
+    target=../../../lib/$(ARCH64)/libzonestat.so.1
+link path=usr/sdk/lib/libbrand.so target=../../lib/libbrand.so.1
+link path=usr/sdk/lib/libzonecfg.so target=../../lib/libzonecfg.so.1
+link path=usr/sdk/lib/libzonestat.so target=../../lib/libzonestat.so.1
 legacy pkg=SUNWzoneint desc="Solaris Zones internal files" \
     name="Solaris Zones Internal Files" version=11.11,REV=2009.10.13
 license cr_Sun license=cr_Sun

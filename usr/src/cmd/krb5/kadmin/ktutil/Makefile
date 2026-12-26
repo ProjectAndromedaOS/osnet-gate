@@ -3,6 +3,7 @@
 # Use is subject to license terms.
 #
 # Copyright (c) 2018, Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
 PROG= ktutil
 
@@ -32,7 +33,7 @@ CERRWARN += -_gcc=-Wno-unused-function
 SMATCH=off
 
 LDFLAGS += $(KRUNPATH) $(KERBRUNPATH)
-LDLIBS += $(KMECHLIB) $(ROOT)$(KERBLIBDIR)/libss.so
+LDLIBS += $(KMECHLIB) $(ROOT)$(KERBSDKLIBDIR)/libss.so
 
 .KEEP_STATE:
 

@@ -207,7 +207,7 @@ mt_check "the tests of the installed headers read usr/sdk/include" \
     -z "$(grep -F '/usr/include/' "$P")"
 
 # whereis(1B) searches the installed headers.  The list of its manual is
-# that of the source; the manual spells /etc as etc.
+# that of the source.
 WS=$MT_SRC/ucbcmd/whereis/whereis.c
 WM=$MT_SRC/man/man1b/whereis.1b
 mt_check "whereis searches usr/sdk/include, not usr/include" \
@@ -217,8 +217,8 @@ mt_check "whereis searches usr/sdk/include, not usr/include" \
     -z "$(grep -E '^/usr/include' "$WM")"
 mt_check "the binary directories of whereis(1B) are those of whereis" \
     test "$(sed -n '/^static char \*bindirs\[\] = {$/,/^};$/p' "$WS" |
-    sed -n 's/^	"\/\(.*\)",$/\1/p')" = "$(sed -n \
-    '/^\\fBetc$/,/^\/usr\/etc\\fR$/p' "$WM" | sed -e 's/^\\fB//' \
-    -e 's/\\fR$//' -e 's/^\///')"
+    sed -n 's/^	"\(\/.*\)",$/\1/p')" = "$(sed -n \
+    '/^\\fB\/etc$/,/^\/usr\/etc\\fR$/p' "$WM" | sed -e 's/^\\fB//' \
+    -e 's/\\fR$//')"
 
 mt_done

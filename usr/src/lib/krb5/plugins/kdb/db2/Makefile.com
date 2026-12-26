@@ -23,6 +23,7 @@
 # Use is subject to license terms.
 #
 # Copyright (c) 2018, Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
 LIBRARY= db2.a
 VERS= .1
@@ -74,7 +75,8 @@ CERRWARN +=	$(CNOWARN_UNINIT)
 SMATCH=off
 
 DYNFLAGS +=	$(KRUNPATH) $(KERBRUNPATH) $(KMECHLIB)
-LDLIBS +=	-L $(ROOTLIBDIR) -ldb2 -lkdb -lkadm5srv -lc -lnsl
+LDLIBS +=	-L $(ROOTSDKLIBDIR) -L $(ROOTLIBDIR) -ldb2 -lkdb -lkadm5srv \
+		-lc -lnsl
 
 .KEEP_STATE:
 

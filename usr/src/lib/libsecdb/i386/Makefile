@@ -22,6 +22,7 @@
 #
 # Copyright (c) 1999, 2001 by Sun Microsystems, Inc.
 # All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 include	../Makefile.com
@@ -29,4 +30,4 @@ include	../Makefile.com
 .KEEP_STATE:
 
 
-install: all $(ROOTLIBS) $(ROOTLINKS) $(ROOTCOMPATLINKS)
+install: all $(ROOTLIBS) $(ROOTSDKLINKS) $(ROOTCOMPATLINKS)

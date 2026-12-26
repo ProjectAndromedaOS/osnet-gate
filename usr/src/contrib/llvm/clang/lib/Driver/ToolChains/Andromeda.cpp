@@ -11,7 +11,7 @@
 // The Andromeda SDK (SYSROOT is empty natively, or --sysroot):
 //   SYSROOT/usr/sdk/include          system headers
 //   SYSROOT/usr/sdk/include/c++/v1   libc++ headers
-//   SYSROOT/usr/sdk/lib/ARCHDIR      startup objects and static libraries
+//   SYSROOT/usr/sdk/lib/ARCHDIR      startup objects and link-time libraries
 // The program interpreter is the runtime linker, /usr/lib/ARCHDIR/ld.so.1.
 //
 // Application model: the libraries of the system interfaces (libc, libm,

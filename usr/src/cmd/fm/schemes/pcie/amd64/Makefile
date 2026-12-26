@@ -11,12 +11,13 @@
 
 #
 # Copyright 2023 Oxide Computer Company
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 include ../../Makefile.com
 include $(SRC)/Makefile.master.64
 
-LDLIBS += -L$(ROOTLIB)/fm/$(MACH64) -ltopo
+LDLIBS += -L$(ROOT)/usr/sdk/lib/fm/$(MACH64) -L$(ROOTLIB)/fm/$(MACH64) -ltopo
 LDFLAGS += -R/usr/lib/fm/$(MACH64)
 
 include ../../Makefile.targ

@@ -37,13 +37,17 @@ ROOTSMBHDRS=	$(HDRS:%=$(ROOTSMBHDRDIR)/%)
 
 ROOTLIBDIR =	$(ROOT)/usr/lib/smbsrv
 ROOTLIBDIR64 =	$(ROOT)/usr/lib/smbsrv/$(MACH64)
+ROOTSDKLIBDIR =	$(ROOT)/usr/sdk/lib/smbsrv
+SDKLINKPATH =	../../../lib/smbsrv/
+SDKLINKPATH64 =	../../../../lib/smbsrv/$(MACH64)/
 
 SRCDIR=		../common
 NDLDIR=		$(ROOT)/usr/sdk/include/smbsrv/ndl
 LIBS=		$(DYNLIB)
 CSTD =       $(CSTD_GNU99)
 CPPFLAGS +=	-I$(SRCDIR) -I.
-LDLIBS32 +=	-L$(ROOT)/usr/lib/smbsrv
-LDLIBS64 +=	-L$(ROOT)/usr/lib/smbsrv/$(MACH64)
+LDLIBS32 +=	-L$(ROOT)/usr/sdk/lib/smbsrv -L$(ROOT)/usr/lib/smbsrv
+LDLIBS64 +=	-L$(ROOT)/usr/sdk/lib/smbsrv/$(MACH64) \
+	-L$(ROOT)/usr/lib/smbsrv/$(MACH64)
 
 CLEANFILES += $(OBJECTS:%_ndr.o=%_ndr.c)

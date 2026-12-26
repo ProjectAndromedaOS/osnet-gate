@@ -23,6 +23,7 @@
 # Use is subject to license terms.
 #
 # Copyright 2019 OmniOS Community Edition (OmniOSce) Association.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 DEFLIST=	-DELF
@@ -38,7 +39,8 @@ all_lib:	$(LIBS)
 
 install:	all $(ROOTPROG) $(ROOTYACCPAR) $(ROOTCCSBINLINK)
 
-install_lib:	all_lib $(ROOTLIBS) $(ROOTLINKS) $(DYNLINKLIB) $(ROOTCOMPATLINKS)
+install_lib:	all_lib $(ROOTLIBS) $(ROOTSDKLINKS) $(DYNLINKLIB) \
+	$(ROOTCOMPATLINKS)
 		$(RM) $(ROOTCCSBIN)/yaccpar
 		$(SYMLINK) ../../share/lib/ccs/yaccpar $(ROOTCCSBIN)/yaccpar
 

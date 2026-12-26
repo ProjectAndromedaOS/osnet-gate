@@ -22,6 +22,7 @@
 #
 # Copyright 2004 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 # This Makefile is only to produce 64-bit yacc shared library liby.so.1
@@ -37,7 +38,7 @@ POFILE=
 
 all_lib: $(LIBS)
 
-install_lib: all_lib $(ROOTLIBS64) $(ROOTLINKS64) $(ROOTCOMPATLINKS64)
+install_lib: all_lib $(ROOTLIBS64) $(ROOTSDKLINKS64) $(ROOTCOMPATLINKS64)
 
 include ../Makefile.targ
 include ../../../Makefile.targ

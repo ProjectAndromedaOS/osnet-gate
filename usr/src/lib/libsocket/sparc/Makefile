@@ -22,10 +22,11 @@
 #
 # Copyright (c) 1997-2001 by Sun Microsystems, Inc.
 # All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 include ../Makefile.com
 
 all: $(LIBS)
 
-install: all $(ROOTLIBS) $(ROOTLINKS) $(ROOTCOMPATLINKS)
+install: all $(ROOTLIBS) $(ROOTSDKLINKS) $(ROOTCOMPATLINKS)

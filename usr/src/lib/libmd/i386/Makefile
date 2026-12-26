@@ -22,6 +22,7 @@
 #
 # Copyright (c) 2006, 2010, Oracle and/or its affiliates. All rights reserved.
 # Copyright 2013 Saso Kiselkov. All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 LIBRARY =	libmd.a
@@ -38,7 +39,7 @@ include		../Makefile.com
 
 all:		$(LIBS)
 
-install:	all $(ROOTLIBS) $(ROOTLINKS) $(ROOTCOMPATLINKS)
+install:	all $(ROOTLIBS) $(ROOTSDKLINKS) $(ROOTCOMPATLINKS)
 
 
 include		../Makefile.targ

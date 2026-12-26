@@ -22,6 +22,7 @@
 #
 # Copyright 2006 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 .KEEP_STATE:
@@ -52,7 +53,8 @@ CERRWARN += -_gcc=-Wno-switch
 CERRWARN += $(CNOWARN_UNINIT)
 CERRWARN += -_gcc=-Wno-type-limits
 CERRWARN += -_gcc=-Wno-unused-variable
-LDLIBS += -L$(ROOT)/usr/lib/fm -lfmd_log -lsysevent -lnvpair -lumem
+LDLIBS += -L$(ROOT)/usr/sdk/lib/fm -L$(ROOT)/usr/lib/fm -lfmd_log -lsysevent \
+	-lnvpair -lumem
 LDFLAGS += -R/usr/lib/fm
 STRIPFLAG =
 

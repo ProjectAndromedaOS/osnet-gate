@@ -21,6 +21,7 @@
 
 #
 # Copyright (c) 2010, Oracle and/or its affiliates. All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 set name=pkg.fmri value=pkg:/service/storage/virus-scan@$(PKGVERS)
@@ -45,7 +46,6 @@ dir  path=usr/lib/devfsadm group=sys
 dir  path=usr/lib/devfsadm/linkmod group=sys
 file path=usr/lib/devfsadm/linkmod/SUNW_vscan_link.so group=sys
 dir  path=usr/lib/vscan
-link path=usr/lib/vscan/libvscan.so target=libvscan.so.1
 file path=usr/lib/vscan/libvscan.so.1
 file path=usr/lib/vscan/vscand mode=0555
 dir  path=usr/sbin

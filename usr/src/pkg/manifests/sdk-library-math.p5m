@@ -16,8 +16,9 @@
 #
 
 set name=pkg.fmri value=pkg:/sdk/library/math@$(PKGVERS)
-set name=pkg.summary value="Header files for Math Libraries"
-set name=pkg.description value="C header files for system/library/math"
+set name=pkg.summary value="Development files for Math Libraries"
+set name=pkg.description \
+    value="C header files and development links for system/library/math"
 set name=info.classification \
     value=org.opensolaris.category.2008:System/Libraries
 set name=org.opensolaris.noincorp value=true
@@ -35,3 +36,11 @@ file path=usr/sdk/include/math.h
 dir  path=usr/sdk/include/sys
 file path=usr/sdk/include/sys/ieeefp.h
 file path=usr/sdk/include/tgmath.h
+dir  path=usr/sdk/lib
+dir  path=usr/sdk/lib/$(ARCH64)
+link path=usr/sdk/lib/$(ARCH64)/libm.so \
+    target=../../../../lib/$(ARCH64)/libm.so.2
+link path=usr/sdk/lib/$(ARCH64)/libmvec.so \
+    target=../../../../lib/$(ARCH64)/libmvec.so.1
+link path=usr/sdk/lib/libm.so target=../../../lib/libm.so.2
+link path=usr/sdk/lib/libmvec.so target=../../../lib/libmvec.so.1

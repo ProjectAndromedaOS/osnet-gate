@@ -43,12 +43,10 @@ dir  path=usr/bin
 file path=usr/bin/dns-sd mode=0555
 dir  path=usr/lib
 dir  path=usr/lib/$(ARCH64)
-link path=usr/lib/$(ARCH64)/libdns_sd.so target=libdns_sd.so.1
 file path=usr/lib/$(ARCH64)/libdns_sd.so.1
 file path=usr/lib/$(ARCH64)/nss_mdns.so.1
 dir  path=usr/lib/inet
 file path=usr/lib/inet/mdnsd mode=0555
-link path=usr/lib/libdns_sd.so target=libdns_sd.so.1
 file path=usr/lib/libdns_sd.so.1
 file path=usr/lib/nss_mdns.so.1
 dir  path=usr/share

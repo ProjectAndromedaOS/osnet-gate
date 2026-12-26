@@ -13,6 +13,7 @@
 # Copyright (c) 2018, Joyent, Inc.
 # Copyright 2026 Oxide Computer Company
 # Copyright 2022 Tintri by DDN, Inc. All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 
@@ -47,7 +48,8 @@ include $(SRC)/common/hexdump/Makefile.com
 
 CPPFLAGS +=	-I$(SRC)/uts/common/io/nvme -I$(SRC)/common/nvme
 LDLIBS +=	-ldevinfo -lofmt -lcmdutils -lnvme
-LDLIBS +=	-L$(ROOT)/usr/lib/fm/64 -R/usr/lib/fm/64 -ltopo
+LDLIBS +=	-L$(ROOT)/usr/sdk/lib/fm/$(MACH64) -L$(ROOT)/usr/lib/fm/64 \
+	-R/usr/lib/fm/64 -ltopo
 CSTD=	$(CSTD_GNU99)
 CTF_MODE= link
 

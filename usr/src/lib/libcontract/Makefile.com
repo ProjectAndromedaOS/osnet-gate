@@ -21,6 +21,7 @@
 #
 # Copyright 2007 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 LIBRARY = libcontract.a
@@ -37,6 +38,10 @@ OBJECTS = \
 # include library definition
 include ../../Makefile.lib
 include ../../Makefile.rootfs
+
+# libinstzones dlopen()s libcontract.so.
+COMPATLINKS +=	usr/lib/$(LIBLINKS)
+COMPATLINKS64 +=	usr/lib/$(MACH64)/$(LIBLINKS)
 
 LIBS =		$(DYNLIB)
 SRCDIR =	../common

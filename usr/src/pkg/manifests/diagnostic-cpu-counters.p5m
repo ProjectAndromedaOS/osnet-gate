@@ -133,13 +133,9 @@ $(i386_ONLY)link path=usr/kernel/pcbe/amd64/pcbe.GenuineIntel.6.95 \
     target=pcbe.GenuineIntel.6.15
 dir  path=usr/lib
 dir  path=usr/lib/$(ARCH64)
-link path=usr/lib/$(ARCH64)/libcpc.so target=./libcpc.so.1
 file path=usr/lib/$(ARCH64)/libcpc.so.1
-link path=usr/lib/$(ARCH64)/libpctx.so target=./libpctx.so.1
 file path=usr/lib/$(ARCH64)/libpctx.so.1
-link path=usr/lib/libcpc.so target=./libcpc.so.1
 file path=usr/lib/libcpc.so.1
-link path=usr/lib/libpctx.so target=./libpctx.so.1
 file path=usr/lib/libpctx.so.1
 dir  path=usr/sbin
 file path=usr/sbin/cpustat mode=0555

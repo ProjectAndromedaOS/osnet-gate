@@ -21,6 +21,7 @@
 #
 # Copyright 2008 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 #
@@ -55,5 +56,5 @@ pics/pics_mp.o:
 
 all: $(LIBS) $(OLIBRARY)
 
-install: all $(ROOTLIBS) $(ROOTLINKS) $(ROOTLIBDIR)/$(OLIBRARY) \
+install: all $(ROOTLIBS) $(ROOTSDKLINKS) $(ROOTLIBDIR)/$(OLIBRARY) \
 	$(ROOTCOMPATLINKS)

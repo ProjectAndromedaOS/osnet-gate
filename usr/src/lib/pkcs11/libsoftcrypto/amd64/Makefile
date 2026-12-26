@@ -23,6 +23,7 @@
 # Copyright (c) 2008, 2010, Oracle and/or its affiliates. All rights reserved.
 # Copyright 2017 Jason King
 # Copyright (c) 2019, Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 LIBRARY =	libsoftcrypto.a
@@ -77,7 +78,7 @@ LDLIBS +=	-lcryptoutil -lc
 
 all:		$(LIBS)
 
-install:	all $(ROOTLIBS64) $(ROOTLINKS64)
+install:	all $(ROOTLIBS64) $(ROOTSDKLINKS64)
 
 pics/%.o: $(AES_DIR)/$(MACH64)/%.c
 		$(COMPILE.c) $(AES_FLAGS) -o $@ $<

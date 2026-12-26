@@ -11,6 +11,7 @@
 
 #
 # Copyright (c) 2013, Joyent, Inc. All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 MODULE = disk-lights
@@ -21,4 +22,4 @@ include ../../Makefile.plugin
 
 LINTFLAGS += -L$(ROOT)/usr/lib/fm
 LDLIBS += -ltopo
-LDFLAGS += -L$(ROOT)/usr/lib/fm -R/usr/lib/fm
+LDFLAGS += -L$(ROOT)/usr/sdk/lib/fm -L$(ROOT)/usr/lib/fm -R/usr/lib/fm

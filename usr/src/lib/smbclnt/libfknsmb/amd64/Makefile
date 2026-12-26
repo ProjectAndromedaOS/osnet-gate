@@ -11,11 +11,13 @@
 
 #
 # Copyright 2017 Nexenta Systems, Inc.  All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
-MACH_LDLIBS +=	-L$(ROOT)/usr/lib/smbfs/$(MACH64)
+MACH_LDLIBS +=	-L$(ROOT)/usr/sdk/lib/smbfs/$(MACH64) \
+	-L$(ROOT)/usr/lib/smbfs/$(MACH64)
 
 include ../Makefile.com
 include ../../../Makefile.lib.64
 
-install: all $(ROOTLIBS64) $(ROOTLINKS64)
+install: all $(ROOTLIBS64) $(ROOTSDKLINKS64)

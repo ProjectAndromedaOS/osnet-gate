@@ -23,6 +23,7 @@
 # Copyright (c) 2010, Oracle and/or its affiliates. All rights reserved.
 # Copyright 2012 Nexenta Systems, Inc. All rights reserved.
 # Copyright 2014 Garrett D'Amore <garrett@damore.org>
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 set name=pkg.fmri value=pkg:/system/security/kerberos-5@$(PKGVERS)
@@ -63,9 +64,7 @@ file path=usr/lib/krb5/kpropd mode=0555
 file path=usr/lib/krb5/krb5kdc mode=0500
 file path=usr/lib/krb5/ksetpw mode=0555
 file path=usr/lib/krb5/ksmb mode=0555
-link path=usr/lib/krb5/libdb2.so target=libdb2.so.1
 file path=usr/lib/krb5/libdb2.so.1
-link path=usr/lib/krb5/libdyn.so target=libdyn.so.1
 file path=usr/lib/krb5/libdyn.so.1
 link path=usr/lib/krb5/libkadm5srv.so target=libkadm5srv.so.1
 file path=usr/lib/krb5/libkadm5srv.so.1

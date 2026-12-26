@@ -35,6 +35,11 @@ dir  path=usr group=sys
 dir  path=usr/sdk
 dir  path=usr/sdk/include
 file path=usr/sdk/include/libdiskmgt.h
+dir  path=usr/sdk/lib
+dir  path=usr/sdk/lib/$(ARCH64)
+link path=usr/sdk/lib/$(ARCH64)/libdiskmgt.so \
+    target=../../../lib/$(ARCH64)/libdiskmgt.so.1
+link path=usr/sdk/lib/libdiskmgt.so target=../../lib/libdiskmgt.so.1
 legacy pkg=SUNWldskint desc="libdiskmgt private header file pkg" \
     name="libdiskmgt private header file pkg"
 license cr_Sun license=cr_Sun

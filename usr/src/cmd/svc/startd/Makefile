@@ -24,6 +24,7 @@
 # Copyright 2016 Toomas Soome <tsoome@me.com>
 # Copyright (c) 2018, Joyent, Inc.
 # Copyright 2021 OmniOS Community Edition (OmniOSce) Association.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 PROG = svc.startd
@@ -100,14 +101,14 @@ LDLIBS += \
 	-luutil
 
 #
-# While svc.startd only searches for libfmevent, which is in
-# $(ROOT)/lib/fm, when resolving dependencies it needs to know to search
-# for those in $(ROOT)/usr/lib/fm. However, we don't need a runpath
+# While svc.startd only searches for libfmevent, whose linker name is in
+# $(ROOT)/usr/sdk/lib/fm, when resolving dependencies it needs to know to
+# search for those in $(ROOT)/usr/lib/fm. However, we don't need a runpath
 # because libfmevent has that properly set already, but it doesn't help
 # us during the build.
 #
 LDLIBS_i386 +=	-lbe
-LDLIBS +=	$(LDLIBS_$(MACH)) -L$(ROOT)/lib/fm -lfmevent \
+LDLIBS +=	$(LDLIBS_$(MACH)) -L$(ROOT)/usr/sdk/lib/fm -lfmevent \
 		-L$(ROOT)/usr/lib/fm
 LDFLAGS +=	-R/lib/fm
 

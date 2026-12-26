@@ -22,21 +22,23 @@
 #
 # Copyright 2003 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
 # To install libraries in the root filesystem (/lib),
 # include this Makefile right after Makefile.lib
 
 ROOTLIBDIR=	$(ROOTFS_LIBDIR)
 ROOTLIBDIR64=	$(ROOTFS_LIBDIR64)
+SDKLINKPATH=	../../../lib/
+SDKLINKPATH64=	../../../../lib/$(MACH64)/
 
 
 # By default, libraries installed in /lib get a symbolic link added in
-# /usr/lib for both the shared object and the compilation link.
-COMPATLINKS=	usr/lib/$(DYNLIB) \
-		usr/lib/$(LIBLINKS)
+# /usr/lib for the shared object.  A library whose unversioned name is
+# opened at run time adds usr/lib/$(LIBLINKS) to COMPATLINKS as well.
+COMPATLINKS=	usr/lib/$(DYNLIB)
 
-COMPATLINKS64=	usr/lib/$(MACH64)/$(DYNLIB) \
-		usr/lib/$(MACH64)/$(LIBLINKS)
+COMPATLINKS64=	usr/lib/$(MACH64)/$(DYNLIB)
 
 $(ROOT)/usr/lib/$(DYNLIB) := COMPATLINKTARGET=../../lib/$(DYNLIB)
 $(ROOT)/usr/lib/$(LIBLINKS) := COMPATLINKTARGET=../../lib/$(DYNLIB)

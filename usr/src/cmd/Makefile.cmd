@@ -21,6 +21,7 @@
 #
 # Copyright (c) 1989, 2010, Oracle and/or its affiliates. All rights reserved.
 # Copyright 2026 OmniOS Community Edition (OmniOSce) Association.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 # Definitions common to command source.
 #
@@ -38,6 +39,7 @@ KRB5DIR=	$(ROOT)/usr
 KRB5BIN=	$(KRB5DIR)/bin
 KRB5SBIN=	$(KRB5DIR)/sbin
 KRB5LIB=	$(KRB5DIR)/lib/krb5
+KRB5SDKLIB=	$(KRB5DIR)/sdk/lib/krb5
 KRB5RUNPATH=	/usr/lib/krb5
 GSSRUNPATH=	/usr/lib/gss
 

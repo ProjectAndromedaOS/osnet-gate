@@ -27,9 +27,9 @@
 
 set name=pkg.fmri value=pkg:/sdk/network/load-balancer/ilb@$(PKGVERS)
 set name=pkg.summary \
-    value="Header files for Integrated IP layer 3/4 load balancer for Solaris"
+    value="Development files for Integrated IP layer 3/4 load balancer for Solaris"
 set name=pkg.description \
-    value="C header files for service/network/load-balancer/ilb"
+    value="C header files and development links for service/network/load-balancer/ilb"
 set name=info.classification \
     value="org.opensolaris.category.2008:System/Administration and Configuration"
 set name=org.opensolaris.noincorp value=true
@@ -38,5 +38,10 @@ dir  path=usr group=sys
 dir  path=usr/sdk
 dir  path=usr/sdk/include
 file path=usr/sdk/include/libilb.h
+dir  path=usr/sdk/lib
+dir  path=usr/sdk/lib/$(ARCH64)
+link path=usr/sdk/lib/$(ARCH64)/libilb.so \
+    target=../../../lib/$(ARCH64)/libilb.so.1
+link path=usr/sdk/lib/libilb.so target=../../lib/libilb.so.1
 license cr_Sun license=cr_Sun
 license lic_CDDL license=lic_CDDL

@@ -26,8 +26,10 @@
 #
 
 set name=pkg.fmri value=pkg:/sdk/library/libfcoe@$(PKGVERS)
-set name=pkg.summary value="Header files for Sun FCoE Port Management Library"
-set name=pkg.description value="C header files for system/library/libfcoe"
+set name=pkg.summary \
+    value="Development files for Sun FCoE Port Management Library"
+set name=pkg.description \
+    value="C header files and development links for system/library/libfcoe"
 set name=info.classification value=org.opensolaris.category.2008:Drivers/Storage
 set name=org.opensolaris.noincorp value=true
 set name=variant.arch value=$(ARCH)
@@ -35,5 +37,10 @@ dir  path=usr group=sys
 dir  path=usr/sdk
 dir  path=usr/sdk/include
 file path=usr/sdk/include/libfcoe.h
+dir  path=usr/sdk/lib
+dir  path=usr/sdk/lib/$(ARCH64)
+link path=usr/sdk/lib/$(ARCH64)/libfcoe.so \
+    target=../../../lib/$(ARCH64)/libfcoe.so.1
+link path=usr/sdk/lib/libfcoe.so target=../../lib/libfcoe.so.1
 license cr_Sun license=cr_Sun
 license lic_CDDL license=lic_CDDL

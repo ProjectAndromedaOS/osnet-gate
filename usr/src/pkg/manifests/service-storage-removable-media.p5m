@@ -23,6 +23,7 @@
 # Copyright (c) 2010, Oracle and/or its affiliates. All rights reserved.
 # Copyright 2013 Garrett D'Amore <garrett@damore.org>
 # Copyright 2019 OmniOS Community Edition (OmniOSce) Association.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 set name=pkg.fmri value=pkg:/service/storage/removable-media@$(PKGVERS)
@@ -40,9 +41,7 @@ file path=lib/svc/manifest/network/rpc/smserver.xml group=sys mode=0444
 dir  path=usr group=sys
 dir  path=usr/lib
 dir  path=usr/lib/$(ARCH64)
-link path=usr/lib/$(ARCH64)/libsmedia.so target=./libsmedia.so.1
 file path=usr/lib/$(ARCH64)/libsmedia.so.1
-link path=usr/lib/libsmedia.so target=./libsmedia.so.1
 file path=usr/lib/libsmedia.so.1
 dir  path=usr/lib/smedia
 dir  path=usr/lib/smedia/$(ARCH64)

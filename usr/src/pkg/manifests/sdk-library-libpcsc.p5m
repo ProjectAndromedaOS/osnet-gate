@@ -17,8 +17,9 @@
 
 set name=pkg.fmri value=pkg:/sdk/library/libpcsc@$(PKGVERS)
 set name=pkg.summary \
-    value="Header files for PC/SC compatible library for Smart Card access"
-set name=pkg.description value="C header files for system/library/libpcsc"
+    value="Development files for PC/SC compatible library for Smart Card access"
+set name=pkg.description \
+    value="C header files and development links for system/library/libpcsc"
 set name=info.classification \
     value=org.opensolaris.category.2008:System/Libraries
 set name=org.opensolaris.noincorp value=true
@@ -28,3 +29,8 @@ dir  path=usr/sdk
 dir  path=usr/sdk/include
 file path=usr/sdk/include/winscard.h
 file path=usr/sdk/include/wintypes.h
+dir  path=usr/sdk/lib
+dir  path=usr/sdk/lib/$(ARCH64)
+link path=usr/sdk/lib/$(ARCH64)/libpcsc.so \
+    target=../../../lib/$(ARCH64)/libpcsc.so.1
+link path=usr/sdk/lib/libpcsc.so target=../../lib/libpcsc.so.1

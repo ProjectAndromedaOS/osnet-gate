@@ -21,6 +21,7 @@
 #
 # Copyright 2006 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 ASFLAGS += $(AS_PICFLAGS) -D_ASM
@@ -39,5 +40,5 @@ pics/%.o: $(SRC)/common/dis/i386/%.c
 	$(COMPILE.c) -o $@ $<
 	$(POST_PROCESS_O)
 
-install yydebug: all $(ROOTLIBS64) $(ROOTLINKS64) \
+install yydebug: all $(ROOTLIBS64) $(ROOTSDKLINKS64) \
 	$(ROOTDLIBS) $(ROOTDOBJS64)

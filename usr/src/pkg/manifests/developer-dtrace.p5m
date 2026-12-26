@@ -139,7 +139,6 @@ file path=usr/demo/dtrace/xterm.d
 file path=usr/demo/dtrace/xwork.d
 dir  path=usr/lib
 dir  path=usr/lib/$(ARCH64)
-link path=usr/lib/$(ARCH64)/libdtrace.so target=libdtrace.so.1
 file path=usr/lib/$(ARCH64)/libdtrace.so.1
 link path=usr/lib/$(ARCH64)/libdtrace_jni.so target=libdtrace_jni.so.1
 file path=usr/lib/$(ARCH64)/libdtrace_jni.so.1
@@ -171,7 +170,6 @@ file path=usr/lib/dtrace/sysevent.d mode=0444
 file path=usr/lib/dtrace/tcp.d mode=0444
 file path=usr/lib/dtrace/udp.d mode=0444
 file path=usr/lib/dtrace/unistd.d mode=0444
-link path=usr/lib/libdtrace.so target=libdtrace.so.1
 file path=usr/lib/libdtrace.so.1
 link path=usr/lib/libdtrace_jni.so target=libdtrace_jni.so.1
 file path=usr/lib/libdtrace_jni.so.1

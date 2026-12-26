@@ -38,6 +38,9 @@ ROOTSMBHDRS=	$(HDRS:%=$(ROOTSMBHDRDIR)/%)
 
 ROOTLIBDIR =	$(ROOT)/usr/lib/smbfs
 ROOTLIBDIR64 =	$(ROOT)/usr/lib/smbfs/$(MACH64)
+ROOTSDKLIBDIR =	$(ROOT)/usr/sdk/lib/smbfs
+SDKLINKPATH =	../../../lib/smbfs/
+SDKLINKPATH64 =	../../../../lib/smbfs/$(MACH64)/
 
 SRCDIR=		../common
 LIBS=		$(DYNLIB)
@@ -45,7 +48,8 @@ LIBS=		$(DYNLIB)
 CSTD =		$(CSTD_GNU99)
 
 CPPFLAGS +=	-I$(SRCDIR) -I.
-LDLIBS32 +=	-L$(ROOT)/usr/lib/smbfs
-LDLIBS64 +=	-L$(ROOT)/usr/lib/smbfs/$(MACH64)
+LDLIBS32 +=	-L$(ROOT)/usr/sdk/lib/smbfs -L$(ROOT)/usr/lib/smbfs
+LDLIBS64 +=	-L$(ROOT)/usr/sdk/lib/smbfs/$(MACH64) \
+	-L$(ROOT)/usr/lib/smbfs/$(MACH64)
 
 CLEANFILES += $(OBJECTS:%_ndr.o=%_ndr.c)

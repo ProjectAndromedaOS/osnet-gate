@@ -24,6 +24,7 @@
 # Copyright (c) 2011, 2017 by Delphix. All rights reserved.
 # Copyright 2020 Joyent, Inc.
 # Copyright 2024 Oxide Computer Company
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 LIBRARY= libzfs.a
@@ -69,6 +70,10 @@ include ../../Makefile.lib
 
 # libzfs must be installed in the root filesystem for mount(8)
 include ../../Makefile.rootfs
+
+# df, quota, rpc.rquotad and libdiskmgt dlopen() libzfs.so.
+COMPATLINKS +=	usr/lib/$(LIBLINKS)
+COMPATLINKS64 +=	usr/lib/$(MACH64)/$(LIBLINKS)
 
 LIBS=	$(DYNLIB)
 

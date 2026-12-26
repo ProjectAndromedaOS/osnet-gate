@@ -35,6 +35,14 @@ dir  path=usr/sdk
 dir  path=usr/sdk/include
 file path=usr/sdk/include/picl.h
 file path=usr/sdk/include/picltree.h
+dir  path=usr/sdk/lib
+dir  path=usr/sdk/lib/$(ARCH64)
+link path=usr/sdk/lib/$(ARCH64)/libpicl.so \
+    target=../../../lib/$(ARCH64)/libpicl.so.1
+link path=usr/sdk/lib/libpicl.so target=../../lib/libpicl.so.1
+link path=usr/sdk/lib/libpicld_pluginutil.so \
+    target=../../lib/libpicld_pluginutil.so.1
+link path=usr/sdk/lib/libpicltree.so target=../../lib/libpicltree.so.1
 legacy pkg=SUNWpiclh desc="PICL Header Files" name="PICL Header Files (Usr)"
 license cr_Sun license=cr_Sun
 license lic_CDDL license=lic_CDDL

@@ -23,6 +23,7 @@
 #
 # Copyright 2020 Joyent, Inc.
 # Copyright 2020 Oxide Computer Company
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 include $(SRC)/lib/Makefile.lib
 
@@ -71,8 +72,10 @@ $(UFM_LIB):=	MAPFILES += ../common/mapfile-vers-plus
 
 $(HERMON_LIB):=	LDLIBS += -lc
 $(TAVOR_LIB):=	LDLIBS += -lc
-$(SES_LIB):=	LDLIBS += -L$(ROOT)/usr/lib/scsi -lscsi -lses -lnvpair -lc
-$(SD_LIB):=	LDLIBS += -L$(ROOT)/usr/lib/scsi -lscsi -lumem -lc
+$(SES_LIB):=	LDLIBS += -L$(ROOT)/usr/sdk/lib/scsi -L$(ROOT)/usr/lib/scsi \
+	-lscsi -lses -lnvpair -lc
+$(SD_LIB):=	LDLIBS += -L$(ROOT)/usr/sdk/lib/scsi -L$(ROOT)/usr/lib/scsi \
+	-lscsi -lumem -lc
 $(UFM_LIB):=	LDLIBS += -lpcidb -lnvpair -lc
 
 $(SES_LIB):=	DYNFLAGS += -R/usr/lib/scsi

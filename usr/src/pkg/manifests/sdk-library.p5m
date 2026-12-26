@@ -1,0 +1,403 @@
+#
+# CDDL HEADER START
+#
+# The contents of this file are subject to the terms of the
+# Common Development and Distribution License (the "License").
+# You may not use this file except in compliance with the License.
+#
+# You can obtain a copy of the license at usr/src/OPENSOLARIS.LICENSE
+# or http://www.opensolaris.org/os/licensing.
+# See the License for the specific language governing permissions
+# and limitations under the License.
+#
+# When distributing Covered Code, include this CDDL HEADER in each
+# file and include the License file at usr/src/OPENSOLARIS.LICENSE.
+# If applicable, add the following below this CDDL HEADER, with the
+# fields enclosed by brackets "[]" replaced with your own identifying
+# information: Portions Copyright [yyyy] [name of copyright owner]
+#
+# CDDL HEADER END
+#
+
+#
+# Copyright (c) 2010, Oracle and/or its affiliates. All rights reserved.
+# Copyright 2012 OmniTI Computer Consulting, Inc.  All rights reserved.
+# Copyright (c) 2013 Gary Mills
+# Copyright 2017 Nexenta Systems, Inc.
+# Copyright 2017 RackTop Systems.
+# Copyright 2018, Joyent, Inc.
+# Copyright 2021 OmniOS Community Edition (OmniOSce) Association.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
+#
+
+set name=pkg.fmri value=pkg:/sdk/library@$(PKGVERS)
+set name=pkg.summary value="Development files for Core Solaris, (Shared Libs)"
+set name=pkg.description \
+    value="Shared library development links for system/library"
+set name=info.classification value=org.opensolaris.category.2008:System/Core
+set name=org.opensolaris.noincorp value=true
+set name=variant.arch value=$(ARCH)
+dir  path=usr group=sys
+dir  path=usr/sdk
+dir  path=usr/sdk/lib
+dir  path=usr/sdk/lib/$(ARCH64)
+link path=usr/sdk/lib/$(ARCH64)/libadm.so \
+    target=../../../../lib/$(ARCH64)/libadm.so.1
+link path=usr/sdk/lib/$(ARCH64)/libads.so \
+    target=../../../lib/$(ARCH64)/libads.so.1
+link path=usr/sdk/lib/$(ARCH64)/libadutils.so \
+    target=../../../lib/$(ARCH64)/libadutils.so.1
+link path=usr/sdk/lib/$(ARCH64)/libaio.so \
+    target=../../../../lib/$(ARCH64)/libaio.so.1
+link path=usr/sdk/lib/$(ARCH64)/libavl.so \
+    target=../../../../lib/$(ARCH64)/libavl.so.1
+link path=usr/sdk/lib/$(ARCH64)/libbsdmalloc.so \
+    target=../../../lib/$(ARCH64)/libbsdmalloc.so.1
+link path=usr/sdk/lib/$(ARCH64)/libbsm.so \
+    target=../../../../lib/$(ARCH64)/libbsm.so.1
+link path=usr/sdk/lib/$(ARCH64)/libc.so \
+    target=../../../../lib/$(ARCH64)/libc.so.1
+link path=usr/sdk/lib/$(ARCH64)/libc_db.so \
+    target=../../../../lib/$(ARCH64)/libc_db.so.1
+link path=usr/sdk/lib/$(ARCH64)/libcfgadm.so \
+    target=../../../lib/$(ARCH64)/libcfgadm.so.1
+link path=usr/sdk/lib/$(ARCH64)/libcommputil.so \
+    target=../../../lib/$(ARCH64)/libcommputil.so.1
+link path=usr/sdk/lib/$(ARCH64)/libcontract.so \
+    target=../../../../lib/$(ARCH64)/libcontract.so.1
+link path=usr/sdk/lib/$(ARCH64)/libcrypt.so \
+    target=../../../lib/$(ARCH64)/libcrypt.so.1
+link path=usr/sdk/lib/$(ARCH64)/libcrypt_d.so \
+    target=../../../lib/$(ARCH64)/libcrypt.so.1
+link path=usr/sdk/lib/$(ARCH64)/libcrypt_i.so \
+    target=../../../lib/$(ARCH64)/libcrypt.so.1
+link path=usr/sdk/lib/$(ARCH64)/libcryptoutil.so \
+    target=../../../../lib/$(ARCH64)/libcryptoutil.so.1
+link path=usr/sdk/lib/$(ARCH64)/libctf.so \
+    target=../../../../lib/$(ARCH64)/libctf.so.1
+link path=usr/sdk/lib/$(ARCH64)/libcurses.so \
+    target=../../../../lib/$(ARCH64)/libcurses.so.1
+link path=usr/sdk/lib/$(ARCH64)/libdevice.so \
+    target=../../../../lib/$(ARCH64)/libdevice.so.1
+link path=usr/sdk/lib/$(ARCH64)/libdevid.so \
+    target=../../../../lib/$(ARCH64)/libdevid.so.1
+link path=usr/sdk/lib/$(ARCH64)/libdevinfo.so \
+    target=../../../../lib/$(ARCH64)/libdevinfo.so.1
+link path=usr/sdk/lib/$(ARCH64)/libdisasm.so \
+    target=../../../lib/$(ARCH64)/libdisasm.so.1
+link path=usr/sdk/lib/$(ARCH64)/libdladm.so \
+    target=../../../../lib/$(ARCH64)/libdladm.so.1
+link path=usr/sdk/lib/$(ARCH64)/libdlpi.so \
+    target=../../../../lib/$(ARCH64)/libdlpi.so.1
+link path=usr/sdk/lib/$(ARCH64)/libdoor.so \
+    target=../../../../lib/$(ARCH64)/libdoor.so.1
+link path=usr/sdk/lib/$(ARCH64)/libefi.so \
+    target=../../../../lib/$(ARCH64)/libefi.so.1
+$(i386_ONLY)link path=usr/sdk/lib/$(ARCH64)/libefivar.so \
+    target=../../../../lib/$(ARCH64)/libefivar.so.1
+link path=usr/sdk/lib/$(ARCH64)/libelf.so \
+    target=../../../../lib/$(ARCH64)/libelf.so.1
+link path=usr/sdk/lib/$(ARCH64)/libexacct.so \
+    target=../../../lib/$(ARCH64)/libexacct.so.1
+$(i386_ONLY)link path=usr/sdk/lib/$(ARCH64)/libfdisk.so \
+    target=../../../../lib/$(ARCH64)/libfdisk.so.1
+link path=usr/sdk/lib/$(ARCH64)/libform.so \
+    target=../../../lib/$(ARCH64)/libform.so.1
+link path=usr/sdk/lib/$(ARCH64)/libfstyp.so \
+    target=../../../lib/$(ARCH64)/libfstyp.so.1
+link path=usr/sdk/lib/$(ARCH64)/libgen.so \
+    target=../../../../lib/$(ARCH64)/libgen.so.1
+link path=usr/sdk/lib/$(ARCH64)/libhotplug.so \
+    target=../../../lib/$(ARCH64)/libhotplug.so.1
+link path=usr/sdk/lib/$(ARCH64)/libidmap.so \
+    target=../../../lib/$(ARCH64)/libidmap.so.1
+link path=usr/sdk/lib/$(ARCH64)/libintl.so \
+    target=../../../../lib/$(ARCH64)/libintl.so.1
+link path=usr/sdk/lib/$(ARCH64)/libipmi.so \
+    target=../../../lib/$(ARCH64)/libipmi.so.1
+link path=usr/sdk/lib/$(ARCH64)/libipmp.so \
+    target=../../../../lib/$(ARCH64)/libipmp.so.1
+link path=usr/sdk/lib/$(ARCH64)/libipp.so \
+    target=../../../lib/$(ARCH64)/libipp.so.1
+link path=usr/sdk/lib/$(ARCH64)/libkmf.so \
+    target=../../../../lib/$(ARCH64)/libkmf.so.1
+link path=usr/sdk/lib/$(ARCH64)/libkmfberder.so \
+    target=../../../../lib/$(ARCH64)/libkmfberder.so.1
+link path=usr/sdk/lib/$(ARCH64)/libkstat.so \
+    target=../../../../lib/$(ARCH64)/libkstat.so.1
+link path=usr/sdk/lib/$(ARCH64)/libkvm.so \
+    target=../../../lib/$(ARCH64)/libkvm.so.1
+link path=usr/sdk/lib/$(ARCH64)/libl.so target=../../../lib/$(ARCH64)/libl.so.1
+link path=usr/sdk/lib/$(ARCH64)/liblgrp.so \
+    target=../../../lib/$(ARCH64)/liblgrp.so.1
+link path=usr/sdk/lib/$(ARCH64)/liblm.so \
+    target=../../../lib/$(ARCH64)/liblm.so.1
+link path=usr/sdk/lib/$(ARCH64)/libmail.so \
+    target=../../../lib/$(ARCH64)/libmail.so.1
+link path=usr/sdk/lib/$(ARCH64)/libmalloc.so \
+    target=../../../lib/$(ARCH64)/libmalloc.so.1
+link path=usr/sdk/lib/$(ARCH64)/libmapmalloc.so \
+    target=../../../lib/$(ARCH64)/libmapmalloc.so.1
+link path=usr/sdk/lib/$(ARCH64)/libmd.so \
+    target=../../../../lib/$(ARCH64)/libmd.so.1
+link path=usr/sdk/lib/$(ARCH64)/libmd5.so \
+    target=../../../../lib/$(ARCH64)/libmd5.so.1
+link path=usr/sdk/lib/$(ARCH64)/libmenu.so \
+    target=../../../lib/$(ARCH64)/libmenu.so.1
+link path=usr/sdk/lib/$(ARCH64)/libmp.so \
+    target=../../../../lib/$(ARCH64)/libmp.so.2
+link path=usr/sdk/lib/$(ARCH64)/libmtmalloc.so \
+    target=../../../lib/$(ARCH64)/libmtmalloc.so.1
+link path=usr/sdk/lib/$(ARCH64)/libnls.so \
+    target=../../../lib/$(ARCH64)/libnls.so.1
+link path=usr/sdk/lib/$(ARCH64)/libnsl.so \
+    target=../../../../lib/$(ARCH64)/libnsl.so.1
+link path=usr/sdk/lib/$(ARCH64)/libnvpair.so \
+    target=../../../../lib/$(ARCH64)/libnvpair.so.1
+link path=usr/sdk/lib/$(ARCH64)/libnwam.so \
+    target=../../../../lib/$(ARCH64)/libnwam.so.1
+link path=usr/sdk/lib/$(ARCH64)/libofmt.so \
+    target=../../../../lib/$(ARCH64)/libofmt.so.1
+link path=usr/sdk/lib/$(ARCH64)/libpam.so \
+    target=../../../../lib/$(ARCH64)/libpam.so.1
+link path=usr/sdk/lib/$(ARCH64)/libpanel.so \
+    target=../../../lib/$(ARCH64)/libpanel.so.1
+link path=usr/sdk/lib/$(ARCH64)/libpkcs11.so \
+    target=../../../lib/$(ARCH64)/libpkcs11.so.1
+link path=usr/sdk/lib/$(ARCH64)/libposix4.so \
+    target=../../../../lib/$(ARCH64)/librt.so.1
+link path=usr/sdk/lib/$(ARCH64)/libproc.so \
+    target=../../../../lib/$(ARCH64)/libproc.so.1
+link path=usr/sdk/lib/$(ARCH64)/libproject.so \
+    target=../../../lib/$(ARCH64)/libproject.so.1
+link path=usr/sdk/lib/$(ARCH64)/libpthread.so \
+    target=../../../../lib/$(ARCH64)/libpthread.so.1
+link path=usr/sdk/lib/$(ARCH64)/librcm.so \
+    target=../../../../lib/$(ARCH64)/librcm.so.1
+link path=usr/sdk/lib/$(ARCH64)/libreparse.so \
+    target=../../../lib/$(ARCH64)/libreparse.so.1
+link path=usr/sdk/lib/$(ARCH64)/libresolv.so \
+    target=../../../../lib/$(ARCH64)/libresolv.so.2
+link path=usr/sdk/lib/$(ARCH64)/librestart.so \
+    target=../../../../lib/$(ARCH64)/librestart.so.1
+link path=usr/sdk/lib/$(ARCH64)/librpcsvc.so \
+    target=../../../../lib/$(ARCH64)/librpcsvc.so.1
+link path=usr/sdk/lib/$(ARCH64)/librt.so \
+    target=../../../../lib/$(ARCH64)/librt.so.1
+link path=usr/sdk/lib/$(ARCH64)/librtld_db.so \
+    target=../../../../lib/$(ARCH64)/librtld_db.so.1
+link path=usr/sdk/lib/$(ARCH64)/libscf.so \
+    target=../../../../lib/$(ARCH64)/libscf.so.1
+link path=usr/sdk/lib/$(ARCH64)/libsched.so \
+    target=../../../lib/$(ARCH64)/libsched.so.1
+link path=usr/sdk/lib/$(ARCH64)/libsctp.so \
+    target=../../../lib/$(ARCH64)/libsctp.so.1
+link path=usr/sdk/lib/$(ARCH64)/libsec.so \
+    target=../../../../lib/$(ARCH64)/libsec.so.1
+link path=usr/sdk/lib/$(ARCH64)/libsecdb.so \
+    target=../../../../lib/$(ARCH64)/libsecdb.so.1
+link path=usr/sdk/lib/$(ARCH64)/libsendfile.so \
+    target=../../../../lib/$(ARCH64)/libsendfile.so.1
+link path=usr/sdk/lib/$(ARCH64)/libsip.so \
+    target=../../../lib/$(ARCH64)/libsip.so.1
+link path=usr/sdk/lib/$(ARCH64)/libsmbios.so \
+    target=../../../lib/$(ARCH64)/libsmbios.so.1
+link path=usr/sdk/lib/$(ARCH64)/libsocket.so \
+    target=../../../../lib/$(ARCH64)/libsocket.so.1
+link path=usr/sdk/lib/$(ARCH64)/libsoftcrypto.so \
+    target=../../../lib/$(ARCH64)/libsoftcrypto.so.1
+link path=usr/sdk/lib/$(ARCH64)/libsysevent.so \
+    target=../../../../lib/$(ARCH64)/libsysevent.so.1
+link path=usr/sdk/lib/$(ARCH64)/libtermcap.so \
+    target=../../../../lib/$(ARCH64)/libtermcap.so.1
+link path=usr/sdk/lib/$(ARCH64)/libtermlib.so \
+    target=../../../../lib/$(ARCH64)/libcurses.so.1
+link path=usr/sdk/lib/$(ARCH64)/libthread.so \
+    target=../../../../lib/$(ARCH64)/libthread.so.1
+link path=usr/sdk/lib/$(ARCH64)/libthread_db.so \
+    target=../../../../lib/$(ARCH64)/libc_db.so.1
+link path=usr/sdk/lib/$(ARCH64)/libtsnet.so \
+    target=../../../../lib/$(ARCH64)/libtsnet.so.1
+link path=usr/sdk/lib/$(ARCH64)/libtsol.so \
+    target=../../../../lib/$(ARCH64)/libtsol.so.2
+link path=usr/sdk/lib/$(ARCH64)/libumem.so \
+    target=../../../../lib/$(ARCH64)/libumem.so.1
+link path=usr/sdk/lib/$(ARCH64)/libuuid.so \
+    target=../../../../lib/$(ARCH64)/libuuid.so.1
+link path=usr/sdk/lib/$(ARCH64)/libuutil.so \
+    target=../../../../lib/$(ARCH64)/libuutil.so.1
+link path=usr/sdk/lib/$(ARCH64)/libvolmgt.so \
+    target=../../../lib/$(ARCH64)/libvolmgt.so.1
+link path=usr/sdk/lib/$(ARCH64)/libw.so \
+    target=../../../../lib/$(ARCH64)/libw.so.1
+link path=usr/sdk/lib/$(ARCH64)/libwrap.so \
+    target=../../../lib/$(ARCH64)/libwrap.so.1.0
+link path=usr/sdk/lib/$(ARCH64)/libxnet.so \
+    target=../../../../lib/$(ARCH64)/libxnet.so.1
+link path=usr/sdk/lib/$(ARCH64)/liby.so target=../../../lib/$(ARCH64)/liby.so.1
+link path=usr/sdk/lib/$(ARCH64)/libzoneinfo.so \
+    target=../../../lib/$(ARCH64)/libzoneinfo.so.1
+link path=usr/sdk/lib/libadm.so target=../../../lib/libadm.so.1
+link path=usr/sdk/lib/libads.so target=../../lib/libads.so.1
+link path=usr/sdk/lib/libadutils.so target=../../lib/libadutils.so.1
+link path=usr/sdk/lib/libaio.so target=../../../lib/libaio.so.1
+link path=usr/sdk/lib/libavl.so target=../../../lib/libavl.so.1
+link path=usr/sdk/lib/libbsdmalloc.so target=../../lib/libbsdmalloc.so.1
+link path=usr/sdk/lib/libbsm.so target=../../../lib/libbsm.so.1
+link path=usr/sdk/lib/libc.so target=../../../lib/libc.so.1
+link path=usr/sdk/lib/libc_db.so target=../../../lib/libc_db.so.1
+link path=usr/sdk/lib/libcfgadm.so target=../../lib/libcfgadm.so.1
+link path=usr/sdk/lib/libcommputil.so target=../../lib/libcommputil.so.1
+link path=usr/sdk/lib/libcontract.so target=../../../lib/libcontract.so.1
+link path=usr/sdk/lib/libcrypt.so target=../../lib/libcrypt.so.1
+link path=usr/sdk/lib/libcrypt_d.so target=../../lib/libcrypt.so.1
+link path=usr/sdk/lib/libcrypt_i.so target=../../lib/libcrypt.so.1
+link path=usr/sdk/lib/libcryptoutil.so target=../../../lib/libcryptoutil.so.1
+link path=usr/sdk/lib/libctf.so target=../../../lib/libctf.so.1
+link path=usr/sdk/lib/libcurses.so target=../../../lib/libcurses.so.1
+link path=usr/sdk/lib/libdevice.so target=../../../lib/libdevice.so.1
+link path=usr/sdk/lib/libdevid.so target=../../../lib/libdevid.so.1
+link path=usr/sdk/lib/libdevinfo.so target=../../../lib/libdevinfo.so.1
+link path=usr/sdk/lib/libdisasm.so target=../../lib/libdisasm.so.1
+link path=usr/sdk/lib/libdladm.so target=../../../lib/libdladm.so.1
+link path=usr/sdk/lib/libdlpi.so target=../../../lib/libdlpi.so.1
+link path=usr/sdk/lib/libdoor.so target=../../../lib/libdoor.so.1
+link path=usr/sdk/lib/libefi.so target=../../../lib/libefi.so.1
+link path=usr/sdk/lib/libelf.so target=../../../lib/libelf.so.1
+link path=usr/sdk/lib/libelfsign.so target=../../../lib/libelfsign.so.1
+link path=usr/sdk/lib/libexacct.so target=../../lib/libexacct.so.1
+$(i386_ONLY)link path=usr/sdk/lib/libfdisk.so target=../../../lib/libfdisk.so.1
+link path=usr/sdk/lib/libform.so target=../../lib/libform.so.1
+link path=usr/sdk/lib/libfstyp.so target=../../lib/libfstyp.so.1
+link path=usr/sdk/lib/libgen.so target=../../../lib/libgen.so.1
+link path=usr/sdk/lib/libhotplug.so target=../../lib/libhotplug.so.1
+link path=usr/sdk/lib/libidmap.so target=../../lib/libidmap.so.1
+link path=usr/sdk/lib/libintl.so target=../../../lib/libintl.so.1
+link path=usr/sdk/lib/libipmi.so target=../../lib/libipmi.so.1
+link path=usr/sdk/lib/libipmp.so target=../../../lib/libipmp.so.1
+link path=usr/sdk/lib/libipp.so target=../../lib/libipp.so.1
+link path=usr/sdk/lib/libkmf.so target=../../../lib/libkmf.so.1
+link path=usr/sdk/lib/libkmfberder.so target=../../../lib/libkmfberder.so.1
+link path=usr/sdk/lib/libkstat.so target=../../../lib/libkstat.so.1
+link path=usr/sdk/lib/libkvm.so target=../../lib/libkvm.so.1
+link path=usr/sdk/lib/libl.so target=../../lib/libl.so.1
+link path=usr/sdk/lib/liblgrp.so target=../../lib/liblgrp.so.1
+link path=usr/sdk/lib/liblm.so target=../../lib/liblm.so.1
+link path=usr/sdk/lib/libmail.so target=../../lib/libmail.so.1
+link path=usr/sdk/lib/libmalloc.so target=../../lib/libmalloc.so.1
+link path=usr/sdk/lib/libmapmalloc.so target=../../lib/libmapmalloc.so.1
+link path=usr/sdk/lib/libmd.so target=../../../lib/libmd.so.1
+link path=usr/sdk/lib/libmd5.so target=../../../lib/libmd5.so.1
+link path=usr/sdk/lib/libmenu.so target=../../lib/libmenu.so.1
+link path=usr/sdk/lib/libmp.so target=../../../lib/libmp.so.2
+link path=usr/sdk/lib/libmtmalloc.so target=../../lib/libmtmalloc.so.1
+link path=usr/sdk/lib/libnls.so target=../../lib/libnls.so.1
+link path=usr/sdk/lib/libnsl.so target=../../../lib/libnsl.so.1
+link path=usr/sdk/lib/libnvpair.so target=../../../lib/libnvpair.so.1
+link path=usr/sdk/lib/libnwam.so target=../../../lib/libnwam.so.1
+link path=usr/sdk/lib/libofmt.so target=../../../lib/libofmt.so.1
+link path=usr/sdk/lib/libpam.so target=../../../lib/libpam.so.1
+link path=usr/sdk/lib/libpanel.so target=../../lib/libpanel.so.1
+link path=usr/sdk/lib/libpkcs11.so target=../../lib/libpkcs11.so.1
+link path=usr/sdk/lib/libposix4.so target=../../../lib/librt.so.1
+link path=usr/sdk/lib/libproc.so target=../../../lib/libproc.so.1
+link path=usr/sdk/lib/libproject.so target=../../lib/libproject.so.1
+link path=usr/sdk/lib/libpthread.so target=../../../lib/libpthread.so.1
+link path=usr/sdk/lib/librcm.so target=../../../lib/librcm.so.1
+link path=usr/sdk/lib/libreparse.so target=../../lib/libreparse.so.1
+link path=usr/sdk/lib/libresolv.so target=../../../lib/libresolv.so.2
+link path=usr/sdk/lib/librpcsvc.so target=../../../lib/librpcsvc.so.1
+link path=usr/sdk/lib/librt.so target=../../../lib/librt.so.1
+link path=usr/sdk/lib/librtld_db.so target=../../../lib/librtld_db.so.1
+link path=usr/sdk/lib/libscf.so target=../../../lib/libscf.so.1
+link path=usr/sdk/lib/libsched.so target=../../lib/libsched.so.1
+link path=usr/sdk/lib/libsctp.so target=../../lib/libsctp.so.1
+link path=usr/sdk/lib/libsec.so target=../../../lib/libsec.so.1
+link path=usr/sdk/lib/libsecdb.so target=../../../lib/libsecdb.so.1
+link path=usr/sdk/lib/libsendfile.so target=../../../lib/libsendfile.so.1
+link path=usr/sdk/lib/libsip.so target=../../lib/libsip.so.1
+link path=usr/sdk/lib/libsmbios.so target=../../lib/libsmbios.so.1
+link path=usr/sdk/lib/libsocket.so target=../../../lib/libsocket.so.1
+link path=usr/sdk/lib/libsoftcrypto.so target=../../lib/libsoftcrypto.so.1
+link path=usr/sdk/lib/libsysevent.so target=../../../lib/libsysevent.so.1
+link path=usr/sdk/lib/libtermcap.so target=../../../lib/libtermcap.so.1
+link path=usr/sdk/lib/libtermlib.so target=../../../lib/libcurses.so.1
+link path=usr/sdk/lib/libthread.so target=../../../lib/libthread.so.1
+link path=usr/sdk/lib/libthread_db.so target=../../../lib/libc_db.so.1
+link path=usr/sdk/lib/libtsnet.so target=../../../lib/libtsnet.so.1
+link path=usr/sdk/lib/libtsol.so target=../../../lib/libtsol.so.2
+link path=usr/sdk/lib/libumem.so target=../../../lib/libumem.so.1
+link path=usr/sdk/lib/libuuid.so target=../../../lib/libuuid.so.1
+link path=usr/sdk/lib/libvolmgt.so target=../../lib/libvolmgt.so.1
+link path=usr/sdk/lib/libw.so target=../../../lib/libw.so.1
+link path=usr/sdk/lib/libwrap.so target=../../lib/libwrap.so.1.0
+link path=usr/sdk/lib/libxnet.so target=../../../lib/libxnet.so.1
+link path=usr/sdk/lib/liby.so target=../../lib/liby.so.1
+link path=usr/sdk/lib/libzoneinfo.so target=../../lib/libzoneinfo.so.1
+dir  path=usr/sdk/lib/scsi
+dir  path=usr/sdk/lib/scsi/$(ARCH64)
+link path=usr/sdk/lib/scsi/$(ARCH64)/libscsi.so \
+    target=../../../../lib/scsi/$(ARCH64)/libscsi.so.1
+link path=usr/sdk/lib/scsi/$(ARCH64)/libses.so \
+    target=../../../../lib/scsi/$(ARCH64)/libses.so.1
+link path=usr/sdk/lib/scsi/$(ARCH64)/libsmp.so \
+    target=../../../../lib/scsi/$(ARCH64)/libsmp.so.1
+link path=usr/sdk/lib/scsi/libscsi.so target=../../../lib/scsi/libscsi.so.1
+link path=usr/sdk/lib/scsi/libses.so target=../../../lib/scsi/libses.so.1
+link path=usr/sdk/lib/scsi/libsmp.so target=../../../lib/scsi/libsmp.so.1
+license cr_Sun license=cr_Sun
+license lic_CDDL license=lic_CDDL
+license usr/src/cmd/tcpd/THIRDPARTYLICENSE \
+    license=usr/src/cmd/tcpd/THIRDPARTYLICENSE
+license usr/src/common/crypto/THIRDPARTYLICENSE.cryptogams \
+    license=usr/src/common/crypto/THIRDPARTYLICENSE.cryptogams
+license usr/src/common/crypto/aes/amd64/THIRDPARTYLICENSE.gladman \
+    license=usr/src/common/crypto/aes/amd64/THIRDPARTYLICENSE.gladman
+license usr/src/common/crypto/aes/amd64/THIRDPARTYLICENSE.openssl \
+    license=usr/src/common/crypto/aes/amd64/THIRDPARTYLICENSE.openssl
+license usr/src/common/crypto/ecc/THIRDPARTYLICENSE \
+    license=usr/src/common/crypto/ecc/THIRDPARTYLICENSE
+license usr/src/common/crypto/md5/amd64/THIRDPARTYLICENSE \
+    license=usr/src/common/crypto/md5/amd64/THIRDPARTYLICENSE
+license usr/src/common/crypto/sha1/amd64/THIRDPARTYLICENSE.sha1-ni \
+    license=usr/src/common/crypto/sha1/amd64/THIRDPARTYLICENSE.sha1-ni
+license usr/src/common/crypto/sha2/amd64/THIRDPARTYLICENSE.sha256-ni \
+    license=usr/src/common/crypto/sha2/amd64/THIRDPARTYLICENSE.sha256-ni
+license usr/src/common/crypto/skein/THIRDPARTYLICENSE \
+    license=usr/src/common/crypto/skein/THIRDPARTYLICENSE
+license usr/src/common/mpi/THIRDPARTYLICENSE \
+    license=usr/src/common/mpi/THIRDPARTYLICENSE
+license usr/src/common/util/THIRDPARTYLICENSE.multi3 \
+    license=usr/src/common/util/THIRDPARTYLICENSE.multi3
+license usr/src/common/util/THIRDPARTYLICENSE.uiuc \
+    license=usr/src/common/util/THIRDPARTYLICENSE.uiuc
+license usr/src/lib/libbsdmalloc/THIRDPARTYLICENSE \
+    license=usr/src/lib/libbsdmalloc/THIRDPARTYLICENSE
+license usr/src/lib/libc/THIRDPARTYLICENSE \
+    license=usr/src/lib/libc/THIRDPARTYLICENSE
+license usr/src/lib/libdwarf/THIRDPARTYLICENSE \
+    license=usr/src/lib/libdwarf/THIRDPARTYLICENSE
+license usr/src/lib/libinetutil/common/THIRDPARTYLICENSE \
+    license=usr/src/lib/libinetutil/common/THIRDPARTYLICENSE
+license usr/src/lib/libkmf/THIRDPARTYLICENSE \
+    license=usr/src/lib/libkmf/THIRDPARTYLICENSE
+license usr/src/lib/libldap5/THIRDPARTYLICENSE \
+    license=usr/src/lib/libldap5/THIRDPARTYLICENSE
+license usr/src/lib/libmp/common/THIRDPARTYLICENSE \
+    license=usr/src/lib/libmp/common/THIRDPARTYLICENSE
+license usr/src/lib/libresolv/THIRDPARTYLICENSE \
+    license=usr/src/lib/libresolv/THIRDPARTYLICENSE
+license usr/src/lib/libresolv2/THIRDPARTYLICENSE \
+    license=usr/src/lib/libresolv2/THIRDPARTYLICENSE
+license usr/src/lib/pam_modules/authtok_check/THIRDPARTYLICENSE \
+    license=usr/src/lib/pam_modules/authtok_check/THIRDPARTYLICENSE
+license usr/src/lib/passwdutil/THIRDPARTYLICENSE \
+    license=usr/src/lib/passwdutil/THIRDPARTYLICENSE
+license usr/src/lib/pkcs11/pkcs11_tpm/THIRDPARTYLICENSE \
+    license=usr/src/lib/pkcs11/pkcs11_tpm/THIRDPARTYLICENSE
+license usr/src/man/man3c/THIRDPARTYLICENSE.arc4random \
+    license=usr/src/man/man3c/THIRDPARTYLICENSE.arc4random
+license usr/src/man/man3c/THIRDPARTYLICENSE.getentropy \
+    license=usr/src/man/man3c/THIRDPARTYLICENSE.getentropy
+license usr/src/uts/common/sys/THIRDPARTYLICENSE.unicode \
+    license=usr/src/uts/common/sys/THIRDPARTYLICENSE.unicode

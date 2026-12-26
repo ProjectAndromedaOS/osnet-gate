@@ -21,6 +21,7 @@
 
 #
 # Copyright (c) 1994, 2010, Oracle and/or its affiliates. All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 include		../Makefile.com
@@ -29,7 +30,7 @@ SGSMSGTARG +=	$(SGSMSG32)
 
 .KEEP_STATE:
 
-install:	all .WAIT $(ROOTLIBS) $(ROOTLINKS) \
+install:	all .WAIT $(ROOTLIBS) $(ROOTSDKLINKS) \
 		.WAIT $(ROOTDEMODIRS) .WAIT $(ROOTDEMOFILES) $(ROOTCOMPATLINKS)
 
 include		../Makefile.targ

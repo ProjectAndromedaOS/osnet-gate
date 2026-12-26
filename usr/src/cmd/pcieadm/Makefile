@@ -11,6 +11,7 @@
 
 #
 # Copyright 2026 Oxide Computer Company
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 PROG= pcieadm
@@ -23,7 +24,8 @@ CFLAGS += $(CCVERBOSE)
 CSTD = $(CSTD_GNU17)
 CPPFLAGS += -I$(SRC)/uts/common/io/pciex
 LDLIBS += -ldevinfo -lpcidb -lofmt
-LDLIBS += -L$(ROOT)/usr/lib/fm/64 -R/usr/lib/fm/64 -ltopo
+LDLIBS += -L$(ROOT)/usr/sdk/lib/fm/$(MACH64) -L$(ROOT)/usr/lib/fm/64 \
+	-R/usr/lib/fm/64 -ltopo
 OBJS = \
 	pcieadm.o \
 	pcieadm_bar.o \

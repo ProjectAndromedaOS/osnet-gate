@@ -23,6 +23,7 @@
 # Use is subject to license terms.
 #
 # Copyright (c) 2018, Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
 LIBRARY= libvscan.a
 VERS= .1
@@ -36,6 +37,8 @@ SRCDIR =	../common
 
 # Reset the Makefile.lib macro ROOTLIBDIR to refer to usr/lib/vscan
 ROOTLIBDIR = $(ROOT)/usr/lib/vscan
+ROOTSDKLIBDIR = $(ROOT)/usr/sdk/lib/vscan
+SDKLINKPATH = ../../../lib/vscan/
 
 LDLIBS += -lc -lscf -lsecdb -lm
 CFLAGS += $(CCVERBOSE)

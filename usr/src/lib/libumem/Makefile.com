@@ -23,6 +23,7 @@
 # Use is subject to license terms.
 #
 # Copyright 2019 Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 #
@@ -166,7 +167,8 @@ $(STANDLIBRARY) := STACKPROTECT = none
 pics/umem.o := SMOFF += index_overflow
 objs/umem.o := SMOFF += index_overflow
 
-INSTALL_DEPS_library =	$(ROOTLINKS) $(ROOTLIBS) $(ROOTCOMPATLINKS)
+INSTALL_DEPS_library =	$(ROOTLINKS) $(ROOTSDKLINKS) $(ROOTLIBS) \
+	$(ROOTCOMPATLINKS)
 
 DYNFLAGS +=     $(ZINTERPOSE)
 

@@ -11,6 +11,7 @@
 
 #
 # Copyright 2011 Nexenta Systems, Inc.  All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 TARGET_ARCH=	i386
@@ -23,6 +24,6 @@ include ../Makefile.com
 CFLAGS		+= -_gcc=-ffloat-store
 $(OBJS_M9XSSE)	:= CFLAGS += -xarch=sse2
 
-install:	all $(ROOTLIBS) $(ROOTLINKS) $(ROOTCOMPATLINKS)
+install:	all $(ROOTLIBS) $(ROOTSDKLINKS) $(ROOTCOMPATLINKS)
 
 include ../Makefile.targ

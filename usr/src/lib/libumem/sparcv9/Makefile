@@ -22,6 +22,7 @@
 #
 # Copyright 2004 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 ISASRCDIR=../sparc
@@ -31,7 +32,7 @@ include ../../Makefile.lib.64
 
 TYPES=library standalone
 
-INSTALL_DEPS_library = $(ROOTLINKS64) $(ROOTLIBS64) \
+INSTALL_DEPS_library = $(ROOTLINKS64) $(ROOTSDKLINKS64) $(ROOTLIBS64) \
 	$(ROOTCOMPATLINKS64)
 
 include ../Makefile.targ

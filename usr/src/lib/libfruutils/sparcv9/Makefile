@@ -22,6 +22,7 @@
 #
 # Copyright (c) 1999-2000 by Sun Microsystems, Inc.
 # All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 include ../Makefile.com
@@ -39,6 +40,6 @@ $(LIBLINKS):    FRC
 $(ROOTLIBDIR64):
 	$(INS.dir)
 
-install: all $(ROOTLIBS64) $(ROOTLINKS64)
+install: all $(ROOTLIBS64) $(ROOTSDKLINKS64)
 
 FRC:

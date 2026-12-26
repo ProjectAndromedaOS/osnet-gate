@@ -30,8 +30,9 @@
 
 set name=pkg.fmri value=pkg:/sdk/fault-management@$(PKGVERS)
 set name=pkg.summary \
-    value="Header files for Fault Management Daemon and Utilities"
-set name=pkg.description value="C header files for service/fault-management"
+    value="Development files for Fault Management Daemon and Utilities"
+set name=pkg.description \
+    value="C header files and development links for service/fault-management"
 set name=info.classification \
     value="org.opensolaris.category.2008:System/Administration and Configuration"
 set name=org.opensolaris.noincorp value=true
@@ -58,5 +59,67 @@ file path=usr/sdk/include/fm/topo_list.h
 file path=usr/sdk/include/fm/topo_method.h
 file path=usr/sdk/include/fm/topo_mod.h
 file path=usr/sdk/include/fm/topo_pcie.h
+dir  path=usr/sdk/lib
+dir  path=usr/sdk/lib/fm
+dir  path=usr/sdk/lib/fm/$(ARCH64)
+link path=usr/sdk/lib/fm/$(ARCH64)/libdiagcode.so \
+    target=../../../../lib/fm/$(ARCH64)/libdiagcode.so.1 \
+    variant.opensolaris.zone=__NODEFAULT
+link path=usr/sdk/lib/fm/$(ARCH64)/libdiskstatus.so \
+    target=../../../../lib/fm/$(ARCH64)/libdiskstatus.so.1 \
+    variant.opensolaris.zone=__NODEFAULT
+link path=usr/sdk/lib/fm/$(ARCH64)/libfmd_adm.so \
+    target=../../../../lib/fm/$(ARCH64)/libfmd_adm.so.1 \
+    variant.opensolaris.zone=__NODEFAULT
+link path=usr/sdk/lib/fm/$(ARCH64)/libfmd_agent.so \
+    target=../../../../lib/fm/$(ARCH64)/libfmd_agent.so.1 \
+    variant.opensolaris.zone=__NODEFAULT
+link path=usr/sdk/lib/fm/$(ARCH64)/libfmd_log.so \
+    target=../../../../lib/fm/$(ARCH64)/libfmd_log.so.1 \
+    variant.opensolaris.zone=__NODEFAULT
+link path=usr/sdk/lib/fm/$(ARCH64)/libfmd_msg.so \
+    target=../../../../lib/fm/$(ARCH64)/libfmd_msg.so.1 \
+    variant.opensolaris.zone=__NODEFAULT
+link path=usr/sdk/lib/fm/$(ARCH64)/libfmd_snmp.so \
+    target=../../../../lib/fm/$(ARCH64)/libfmd_snmp.so.1 \
+    variant.opensolaris.zone=__NODEFAULT
+link path=usr/sdk/lib/fm/$(ARCH64)/libfmevent.so \
+    target=../../../../../lib/fm/$(ARCH64)/libfmevent.so.1 \
+    variant.opensolaris.zone=__NODEFAULT
+link path=usr/sdk/lib/fm/$(ARCH64)/libfmnotify.so \
+    target=../../../../lib/fm/$(ARCH64)/libfmnotify.so.1 \
+    variant.opensolaris.zone=__NODEFAULT
+link path=usr/sdk/lib/fm/$(ARCH64)/libseslog.so \
+    target=../../../../lib/fm/$(ARCH64)/libseslog.so.1
+link path=usr/sdk/lib/fm/$(ARCH64)/libtopo.so \
+    target=../../../../lib/fm/$(ARCH64)/libtopo.so.1 \
+    variant.opensolaris.zone=__NODEFAULT
+link path=usr/sdk/lib/fm/libdiagcode.so \
+    target=../../../lib/fm/libdiagcode.so.1 \
+    variant.opensolaris.zone=__NODEFAULT
+link path=usr/sdk/lib/fm/libdiskstatus.so \
+    target=../../../lib/fm/libdiskstatus.so.1 \
+    variant.opensolaris.zone=__NODEFAULT
+link path=usr/sdk/lib/fm/libfmd_adm.so target=../../../lib/fm/libfmd_adm.so.1 \
+    variant.opensolaris.zone=__NODEFAULT
+link path=usr/sdk/lib/fm/libfmd_agent.so \
+    target=../../../lib/fm/libfmd_agent.so.1 \
+    variant.opensolaris.zone=__NODEFAULT
+link path=usr/sdk/lib/fm/libfmd_log.so target=../../../lib/fm/libfmd_log.so.1 \
+    variant.opensolaris.zone=__NODEFAULT
+link path=usr/sdk/lib/fm/libfmd_msg.so target=../../../lib/fm/libfmd_msg.so.1 \
+    variant.opensolaris.zone=__NODEFAULT
+link path=usr/sdk/lib/fm/libfmd_snmp.so \
+    target=../../../lib/fm/libfmd_snmp.so.1 \
+    variant.opensolaris.zone=__NODEFAULT
+link path=usr/sdk/lib/fm/libfmevent.so \
+    target=../../../../lib/fm/libfmevent.so.1 \
+    variant.opensolaris.zone=__NODEFAULT
+link path=usr/sdk/lib/fm/libfmnotify.so \
+    target=../../../lib/fm/libfmnotify.so.1 \
+    variant.opensolaris.zone=__NODEFAULT
+link path=usr/sdk/lib/fm/libseslog.so target=../../../lib/fm/libseslog.so.1
+link path=usr/sdk/lib/fm/libtopo.so target=../../../lib/fm/libtopo.so.1 \
+    variant.opensolaris.zone=__NODEFAULT
 license cr_Sun license=cr_Sun
 license lic_CDDL license=lic_CDDL

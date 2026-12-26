@@ -11,6 +11,7 @@
 
 #
 # Copyright 2016 Nexenta Systems, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 PROG=		diskinfo
@@ -24,7 +25,8 @@ CSTD=	$(CSTD_GNU99)
 
 CPPFLAGS +=	-I$(SRC)/lib/fm/topo
 
-LDLIBS +=	-L$(ROOT)/usr/lib/fm -R/usr/lib/fm -ldiskmgt -lnvpair -ltopo
+LDLIBS +=	-L$(ROOT)/usr/sdk/lib/fm -L$(ROOT)/usr/lib/fm -R/usr/lib/fm \
+	-ldiskmgt -lnvpair -ltopo
 
 .KEEP_STATE:
 

@@ -11,6 +11,7 @@
 
 #
 # Copyright 2011 Nexenta Systems, Inc.  All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 TARGET_ARCH=	sparc
@@ -25,6 +26,6 @@ include ../Makefile.com
 CHIP		= ultra
 SRCS		= $(SRCS_mvec)
 
-install:	all $(ROOTLIBS) $(ROOTLINKS) $(ROOTCOMPATLINKS)
+install:	all $(ROOTLIBS) $(ROOTSDKLINKS) $(ROOTCOMPATLINKS)
 
 include $(SRC)/lib/Makefile.targ

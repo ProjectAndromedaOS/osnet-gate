@@ -28,8 +28,10 @@
 
 set name=pkg.fmri \
     value=pkg:/sdk/libtecla@1.6.0,$(PKGVERS_BUILTON)-$(PKGVERS_BRANCH)
-set name=pkg.summary value="Header files for Tecla command-line editing library"
-set name=pkg.description value="C header files for library/libtecla"
+set name=pkg.summary \
+    value="Development files for Tecla command-line editing library"
+set name=pkg.description \
+    value="C header files and development links for library/libtecla"
 set name=info.classification \
     value=org.opensolaris.category.2008:System/Libraries
 set name=org.opensolaris.noincorp value=true
@@ -38,5 +40,10 @@ dir  path=usr group=sys
 dir  path=usr/sdk
 dir  path=usr/sdk/include
 file path=usr/sdk/include/libtecla.h
+dir  path=usr/sdk/lib
+dir  path=usr/sdk/lib/$(ARCH64)
+link path=usr/sdk/lib/$(ARCH64)/libtecla.so \
+    target=../../../lib/$(ARCH64)/libtecla.so.1
+link path=usr/sdk/lib/libtecla.so target=../../lib/libtecla.so.1
 license usr/src/lib/libtecla/THIRDPARTYLICENSE \
     license=usr/src/lib/libtecla/THIRDPARTYLICENSE

@@ -22,6 +22,7 @@
 #
 # Copyright (c) 2010, Oracle and/or its affiliates. All rights reserved.
 # Copyright 2011 Nexenta Systems, Inc. All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 set name=pkg.fmri value=pkg:/print/lp@$(PKGVERS)
@@ -67,7 +68,6 @@ file path=usr/bin/lpset group=lp mode=4511
 file path=usr/bin/lptest group=lp mode=0555
 dir  path=usr/lib
 link path=usr/lib/accept target=../sbin/accept
-link path=usr/lib/libprint.so target=./libprint.so.2
 file path=usr/lib/libprint.so.2
 dir  path=usr/lib/lp group=lp
 dir  path=usr/lib/lp/bin group=lp

@@ -22,6 +22,7 @@
 #
 # Copyright (c) 2000-2001 by Sun Microsystems, Inc.
 # All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 # lib/libfru/libfrureg/sparcv9/Makefile
 #
@@ -43,6 +44,6 @@ $(LIBLINKS):    FRC
 $(ROOTLIBDIR64):
 	$(INS.dir)
 
-install: all $(ROOTLIBS64) $(ROOTLINKS64)
+install: all $(ROOTLIBS64) $(ROOTSDKLINKS64)
 
 FRC:

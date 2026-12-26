@@ -23,6 +23,7 @@
 # Use is subject to license terms.
 #
 # Copyright (c) 2018, Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
 PROG = vscand
 SRCS =	vs_main.c	\
@@ -38,7 +39,8 @@ POFILES = $(SRCS:.c=.po)
 include ../../Makefile.cmd
 
 DEFS = -I.
-LDLIBS += -lsecdb -lumem -lbsm -lnsl -lsocket -lc -L$(ROOT)/usr/lib/vscan -lvscan
+LDLIBS += -lsecdb -lumem -lbsm -lnsl -lsocket -lc -L$(ROOT)/usr/sdk/lib/vscan \
+	-L$(ROOT)/usr/lib/vscan -lvscan
 LDFLAGS += -R/usr/lib/vscan
 CFLAGS += $(DEFS)
 CFLAGS += $(CCVERBOSE)

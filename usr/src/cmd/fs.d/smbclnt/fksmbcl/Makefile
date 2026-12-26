@@ -22,6 +22,7 @@
 # Copyright (c) 2007, 2010, Oracle and/or its affiliates. All rights reserved.
 # Copyright 2017 Nexenta Systems, Inc.  All rights reserved.
 # Copyright 2019, Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 PROG=	fksmbcl
@@ -79,7 +80,7 @@ CFLAGS64 += $(CCVERBOSE)
 
 LDFLAGS += $(ZNOLAZYLOAD)
 LDFLAGS += -R/usr/lib/smbfs
-LDLIBS += -L$(ROOT)/usr/lib/smbfs
+LDLIBS += -L$(ROOT)/usr/sdk/lib/smbfs -L$(ROOT)/usr/lib/smbfs
 LDLIBS += -lsmbfs -lfksmbfs -lfknsmb
 LDLIBS += -lsocket
 

@@ -25,6 +25,7 @@
 # Use is subject to license terms.
 # Copyright 2019 OmniOS Community Edition (OmniOSce) Association.
 # Copyright 2026 Oxide Computer Company
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 LIBBASENAME=	libc
@@ -47,6 +48,10 @@ ROOTVARIANTDIR64=	$(ROOTLIB64)/libc
 # include common library definitions
 include ../Makefile.lib
 include ../Makefile.rootfs
+
+# nscd dlopen()s libc.so.
+COMPATLINKS +=		usr/lib/$(LIBLINKS)
+COMPATLINKS64 +=	usr/lib/$(MACH64)/$(LIBLINKS)
 
 #
 # on some architectures, we build multiple libc variants
@@ -179,9 +184,11 @@ install:	all			\
 
 $(BUILD64)install: inslib64 $(ROOTCOMPATLINKS64)
 
-inslib32:	$(ROOTFS_LIBS) $(ROOTFS_LINKS) $(ROOTVARIANTLIBS)
+inslib32:	$(ROOTFS_LIBS) $(ROOTFS_LINKS) $(ROOTSDKLINKS) \
+		$(ROOTVARIANTLIBS)
 
-inslib64:	$(ROOTFS_LIBS64) $(ROOTFS_LINKS64) $(ROOTVARIANTLIBS64)
+inslib64:	$(ROOTFS_LIBS64) $(ROOTFS_LINKS64) $(ROOTSDKLINKS64) \
+		$(ROOTVARIANTLIBS64)
 
 install_h: all_h $(ROOTHDRS)
 

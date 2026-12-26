@@ -21,6 +21,7 @@
 # Copyright (c) 1999, 2010, Oracle and/or its affiliates. All rights reserved.
 #
 # Copyright (c) 2018, Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 # This make file will build mech_krb5.so.1. This shared object
 # contains all the functionality needed to support the Kereros V5 GSS-API
@@ -229,7 +230,9 @@ K5LIBLINK=$(LIBRARY:%.a=lib%.so)
 
 # override default text domain
 TEXT_DOMAIN= SUNW_OST_NETRPC
-INS.liblink2=	-$(RM) $@; $(SYMLINK) gss/$(LIBLINKPATH)$(LIBLINKS) $@
+INS.k5mechlink=	-$(RM) $@; $(SYMLINK) ../../lib/gss/$(LIBLINKS)$(VERS) $@
+INS.k5mechlink64= -$(RM) $@; \
+	$(SYMLINK) ../../../lib/$(MACH64)/gss/$(LIBLINKS)$(VERS) $@
 
 CPPFLAGS += -I$(REL_PATH)/libgss -I../include  \
 		-I$(SRC)/uts/common/gssapi \
@@ -274,8 +277,8 @@ LIBS = $(DYNLIB) $(K5LIBLINK)
 ROOTLIBDIR=	$(ROOT)/usr/lib/gss
 ROOTLIBDIR64=	$(ROOT)/usr/lib/$(MACH64)/gss
 
-K5MECHLINK=	$(K5LIBLINK:%=$(ROOT)/usr/lib/%)
-K5MECHLINK64=	$(K5LIBLINK:%=$(ROOT)/usr/lib/$(MACH64)/%)
+K5MECHLINK=	$(K5LIBLINK:%=$(ROOTSDKLIBDIR)/%)
+K5MECHLINK64=	$(K5LIBLINK:%=$(ROOTSDKLIBDIR64)/%)
 
 ROOTLIBS=	$(LIBS:%=$(ROOTLIBDIR)/%) $(K5MECHLINK)
 ROOTLIBS64=	$(LIBS:%=$(ROOTLIBDIR64)/%) $(K5MECHLINK64)
@@ -295,13 +298,13 @@ $(ROOTLIBDIR)/$(K5LIBLINK):	$(ROOTLIBDIR)/$(LIBLINKS)$(VERS)
 $(ROOTLIBDIR64)/$(K5LIBLINK):	$(ROOTLIBDIR64)/$(LIBLINKS)$(VERS)
 	$(INS.liblink)
 
-# create libmech_krb5 link in ROOT/usr/lib
+# create libmech_krb5 link in $ROOT/usr/sdk/lib
 $(K5MECHLINK):	$(ROOTLIBDIR)/$(LIBLINKS)$(VERS)
-	$(INS.liblink2)
+	$(INS.k5mechlink)
 
-# create libmech_krb5 link in ROOT/usr/lib/$(MACH64)
+# create libmech_krb5 link in $ROOT/usr/sdk/lib/$(MACH64)
 $(K5MECHLINK64):	$(ROOTLIBDIR64)/$(LIBLINKS)$(VERS)
-	$(INS.liblink2)
+	$(INS.k5mechlink64)
 
 LDLIBS += -lgss -lsocket -lresolv -lc -lpkcs11 -lnsl -lkstat
 # -z ignore causes linker to ignore unneeded dependencies.  This is

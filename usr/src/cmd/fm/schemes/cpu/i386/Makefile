@@ -22,13 +22,14 @@
 #
 # Copyright 2007 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 include ../../Makefile.com
 
 SRCS = cpu.c
 LDLIBS += -lkstat \
-	-L$(ROOTLIB)/fm -ltopo
+	-L$(ROOT)/usr/sdk/lib/fm -L$(ROOTLIB)/fm -ltopo
 LDFLAGS += -R/usr/lib/fm
 
 CERRWARN += -_gcc=-Wno-parentheses

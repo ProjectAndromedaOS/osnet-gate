@@ -344,21 +344,23 @@ if [[ -n "$PROTO1" ]]; then	# first proto area specifed
 	ROOT=$PROTO1
 	ENVCPPFLAGS1=-I$ROOT/usr/sdk/include
 	export ENVCPPFLAGS1
-	ENVLDLIBS1="-L$ROOT/lib -L$ROOT/usr/lib"
+	ENVLDLIBS1="-L$ROOT/usr/sdk/lib -L$ROOT/lib -L$ROOT/usr/lib"
 	export ENVLDLIBS1
 
 	PROTO2=`check_proto $PROTO2`
 	if [[ -n "$PROTO2" ]]; then	# second proto area specifed
 		ENVCPPFLAGS2=-I$PROTO2/usr/sdk/include
 		export ENVCPPFLAGS2
-		ENVLDLIBS2="-L$PROTO2/lib -L$PROTO2/usr/lib"
+		ENVLDLIBS2="-L$PROTO2/usr/sdk/lib -L$PROTO2/lib"
+		ENVLDLIBS2="$ENVLDLIBS2 -L$PROTO2/usr/lib"
 		export ENVLDLIBS2
 
 		PROTO3=`check_proto $PROTO3`
 		if [[ -n "$PROTO3" ]]; then	# third proto area specifed
 			ENVCPPFLAGS3=-I$PROTO3/usr/sdk/include
 			export ENVCPPFLAGS3
-			ENVLDLIBS3="-L$PROTO3/lib -L$PROTO3/usr/lib"
+			ENVLDLIBS3="-L$PROTO3/usr/sdk/lib -L$PROTO3/lib"
+			ENVLDLIBS3="$ENVLDLIBS3 -L$PROTO3/usr/lib"
 			export ENVLDLIBS3
 		fi
 	fi
@@ -370,7 +372,8 @@ if [[ -n "$TERMPROTO" ]]; then	# fallback area specifed
 	TERMPROTO=`check_proto $TERMPROTO`
 	ENVCPPFLAGS4="-Y I,$TERMPROTO/usr/sdk/include"
 	export ENVCPPFLAGS4
-	ENVLDLIBS3="$ENVLDLIBS3 -Y P,$TERMPROTO/lib:$TERMPROTO/usr/lib"
+	ENVLDLIBS3="$ENVLDLIBS3 -Y P,$TERMPROTO/usr/sdk/lib:$TERMPROTO/lib"
+	ENVLDLIBS3="$ENVLDLIBS3:$TERMPROTO/usr/lib"
 	export ENVLDLIBS3
 fi
 

@@ -147,7 +147,7 @@ function run_hook {
 
 # Return library search directive as function of given root.
 function myldlibs {
-	echo "-L$1/lib -L$1/usr/lib"
+	echo "-L$1/usr/sdk/lib -L$1/lib -L$1/usr/lib"
 }
 
 # Return header search directive as function of given root.

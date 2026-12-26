@@ -23,6 +23,7 @@
 # Use is subject to license terms.
 #
 # Copyright (c) 2019, Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
 LIBRARY = libc_db.a
 VERS = .1
@@ -35,6 +36,10 @@ OBJECTS = $(CRTI) $(CMNOBJS) $(CRTN)
 
 include	../../Makefile.lib
 include ../../Makefile.rootfs
+
+# mdb dlopen()s libc_db.so.
+COMPATLINKS +=	usr/lib/$(LIBLINKS)
+COMPATLINKS64 +=	usr/lib/$(MACH64)/$(LIBLINKS)
 
 LIBS = $(DYNLIB)
 

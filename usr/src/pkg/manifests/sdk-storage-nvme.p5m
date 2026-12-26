@@ -21,8 +21,9 @@
 #
 
 set name=pkg.fmri value=pkg:/sdk/storage/nvme@$(PKGVERS)
-set name=pkg.summary value="Header files for NVMe driver"
-set name=pkg.description value="C header files for driver/storage/nvme"
+set name=pkg.summary value="Development files for NVMe driver"
+set name=pkg.description \
+    value="C header files and development links for driver/storage/nvme"
 set name=info.classification value=org.opensolaris.category.2008:System/Hardware
 set name=org.opensolaris.noincorp value=true
 set name=variant.arch value=i386
@@ -51,4 +52,9 @@ file path=usr/sdk/include/sys/nvme/wdc.h
 file path=usr/sdk/include/sys/nvme/wdc_sn65x.h
 file path=usr/sdk/include/sys/nvme/wdc_sn840.h
 file path=usr/sdk/include/sys/nvme/wdc_sn861.h
+dir  path=usr/sdk/lib
+dir  path=usr/sdk/lib/$(ARCH64)
+link path=usr/sdk/lib/$(ARCH64)/libnvme.so \
+    target=../../../lib/$(ARCH64)/libnvme.so.1
+link path=usr/sdk/lib/libnvme.so target=../../lib/libnvme.so.1
 license lic_CDDL license=lic_CDDL

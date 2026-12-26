@@ -21,6 +21,7 @@
 #
 # Copyright (c) 2008, 2010, Oracle and/or its affiliates. All rights reserved.
 # Copyright (c) 2018, Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 MODULE = ses
@@ -34,8 +35,9 @@ include ../../../Makefile.plugin
 
 CPPFLAGS += -I../../disk
 
-LDLIBS_ELF32 += -L$(ROOTLIBDIR)/scsi
-LDLIBS_ELF64 += -L$(ROOTLIBDIR)/scsi/$(MACH64)
+LDLIBS_ELF32 += -L$(ROOT)/usr/sdk/lib/scsi -L$(ROOTLIBDIR)/scsi
+LDLIBS_ELF64 += -L$(ROOT)/usr/sdk/lib/scsi/$(MACH64) \
+	-L$(ROOTLIBDIR)/scsi/$(MACH64)
 LDFLAGS_ELF32 += -R/usr/lib/scsi
 LDFLAGS_ELF64 += -R/usr/lib/scsi/$(MACH64)
 LDLIBS += -lses -ldevinfo -ldevid -ldiskstatus -lcontract -lsysevent -ldiskmgt

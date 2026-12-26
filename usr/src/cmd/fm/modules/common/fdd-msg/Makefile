@@ -21,6 +21,7 @@
 #
 # Copyright (c) 2009, 2010, Oracle and/or its affiliates. All rights reserved.
 # Copyright 2022 Garrett D'Amore
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 MODULE = fdd-msg
@@ -29,7 +30,8 @@ SRCS = fdd_msg.c
 
 include ../../Makefile.plugin
 
-LDLIBS_i386 = -L$(ROOT)/usr/lib/fm -lipmi -lumem -lfmd_agent
+LDLIBS_i386 = -L$(ROOT)/usr/sdk/lib/fm -L$(ROOT)/usr/lib/fm -lipmi -lumem \
+	-lfmd_agent
 LDFLAGS_i386 = -R/usr/lib/fm
 LDLIBS += $(LDLIBS_$(MACH))
 LDFLAGS += $(LDFLAGS_$(MACH))

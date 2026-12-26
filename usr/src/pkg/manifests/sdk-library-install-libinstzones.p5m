@@ -33,13 +33,14 @@ set name=info.classification \
 set name=org.opensolaris.noincorp value=true
 set name=variant.arch value=$(ARCH)
 dir  path=usr group=sys
-dir  path=usr/lib
-dir  path=usr/lib/$(ARCH64)
-link path=usr/lib/$(ARCH64)/libinstzones.so target=./libinstzones.so.1
-link path=usr/lib/libinstzones.so target=./libinstzones.so.1
 dir  path=usr/sdk
 dir  path=usr/sdk/include
 file path=usr/sdk/include/instzones_api.h
+dir  path=usr/sdk/lib
+dir  path=usr/sdk/lib/$(ARCH64)
+link path=usr/sdk/lib/$(ARCH64)/libinstzones.so \
+    target=../../../lib/$(ARCH64)/libinstzones.so.1
+link path=usr/sdk/lib/libinstzones.so target=../../lib/libinstzones.so.1
 legacy pkg=SUNWinstallint desc="Solaris Install internal files" \
     name="Solaris Install Internal Files"
 license cr_Sun license=cr_Sun

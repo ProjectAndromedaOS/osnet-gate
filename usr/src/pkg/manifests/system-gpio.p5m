@@ -26,12 +26,10 @@ file path=kernel/drv/$(ARCH64)/kgpio group=sys
 file path=kernel/drv/kgpio.conf group=sys
 dir  path=usr/lib
 dir  path=usr/lib/$(ARCH64)
-link path=usr/lib/$(ARCH64)/libxpio.so target=./libxpio.so.1
 file path=usr/lib/$(ARCH64)/libxpio.so.1
 dir  path=usr/lib/devfsadm group=sys
 dir  path=usr/lib/devfsadm/linkmod group=sys
 file path=usr/lib/devfsadm/linkmod/SUNW_dpio_link.so group=sys
-link path=usr/lib/libxpio.so target=./libxpio.so.1
 file path=usr/lib/libxpio.so.1
 dir  path=usr/sbin
 file path=usr/sbin/gpioadm mode=0555

@@ -24,6 +24,7 @@
 #
 # Copyright (c) 2018, Joyent, Inc.
 # Copyright 2025 Hans Rosenfeld
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
 .KEEP_STATE:
 .SUFFIXES:
@@ -41,7 +42,7 @@ include $(SRC)/cmd/stat/Makefile.stat
 $(NOT_RELEASE_BUILD)CPPFLAGS += -DDEBUG
 CPPFLAGS += -I. -I../common
 CFLAGS += $(CTF_FLAGS) $(CCVERBOSE)
-LDLIBS += -L$(ROOT)/usr/lib/fm -lfmd_adm
+LDLIBS += -L$(ROOT)/usr/sdk/lib/fm -L$(ROOT)/usr/lib/fm -lfmd_adm
 LDFLAGS += -R/usr/lib/fm
 
 SMOFF += signed

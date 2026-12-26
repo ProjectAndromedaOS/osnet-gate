@@ -22,6 +22,7 @@
 # Copyright 2009 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
 # Copyright 2026 Oxide Computer Company
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 .KEEP_STATE:
@@ -78,8 +79,8 @@ ELFCLASS = 32
 LDFLAGS_ELF32 = -R/usr/lib/fm
 LDFLAGS_ELF64 = -R/usr/lib/fm/64
 LDFLAGS += $(ZIGNORE) -Wl,-M$(APIMAP) $(LDFLAGS_ELF$(ELFCLASS))
-LDLIBS_ELF32 = -L$(ROOTLIBDIR)/fm
-LDLIBS_ELF64 = -L$(ROOTLIBDIR)/fm/64
+LDLIBS_ELF32 = -L$(ROOT)/usr/sdk/lib/fm -L$(ROOTLIBDIR)/fm
+LDLIBS_ELF64 = -L$(ROOT)/usr/sdk/lib/fm/$(MACH64) -L$(ROOTLIBDIR)/fm/64
 LDLIBS += $(LDLIBS_ELF$(ELFCLASS)) -ltopo -lnvpair -lc
 
 all: $(PROG)

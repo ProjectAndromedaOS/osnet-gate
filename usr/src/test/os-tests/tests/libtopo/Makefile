@@ -11,6 +11,7 @@
 
 #
 # Copyright 2020 Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 include $(SRC)/Makefile.master
@@ -29,7 +30,7 @@ XML =	digraph-test-in.xml \
 include $(SRC)/cmd/Makefile.cmd
 include $(SRC)/test/Makefile.com
 
-LDLIBS += -L$(ROOT)/usr/lib/fm -ltopo -R/usr/lib/fm
+LDLIBS += -L$(ROOT)/usr/sdk/lib/fm -L$(ROOT)/usr/lib/fm -ltopo -R/usr/lib/fm
 CFLAGS += -I$(SRC)/lib/fm/topo/libtopo/
 CSTD= $(CSTD_GNU99)
 

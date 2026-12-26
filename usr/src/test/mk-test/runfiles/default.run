@@ -38,5 +38,6 @@ tests = [
 	'identity',
 	'interruption',
 	'headers',
-	'startup'
+	'startup',
+	'links'
 	]

@@ -20,6 +20,7 @@
 #
 #
 # Copyright (c) 2009, 2010, Oracle and/or its affiliates. All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 LIBRARY = libfmevent.a
@@ -45,6 +46,9 @@ ROOTFMHDRS   = $(FMHDRS:%=$(ROOTFMHDRDIR)/%)
 
 ROOTLIBDIR=     $(ROOTFS_LIBDIR)/fm
 ROOTLIBDIR64=   $(ROOTFS_LIBDIR)/fm/$(MACH64)
+ROOTSDKLIBDIR=	$(ROOT)/usr/sdk/lib/fm
+SDKLINKPATH=	../../../../lib/fm/
+SDKLINKPATH64=	../../../../../lib/fm/$(MACH64)/
 
 SRCS = $(LIBSRCS:%.c=../common/%.c)
 LIBS = $(DYNLIB)
@@ -67,27 +71,21 @@ FMLIBDIR=usr/lib/fm
 $(BUILD64)FMLIBDIR64=usr/lib/fm/$(MACH64)
 
 $(DYNLIB) := LDLIBS += -lumem -lnvpair -luutil -lsysevent \
-	-L$(ROOT)/$(FMLIBDIR) -ltopo -lc
+	-L$(ROOTSDKLIBDIR) -L$(ROOT)/$(FMLIBDIR) -ltopo -lc
 
 $(BUILD64)$(DYNLIB) := LDLIBS64 += -lumem -lnvpair -luutil -lsysevent \
-	-L$(ROOT)/$(FMLIBDIR64) -ltopo -lc
+	-L$(ROOTSDKLIBDIR64) -L$(ROOT)/$(FMLIBDIR64) -ltopo -lc
 
 
 CLEANFILES += ../common/fmev_errstring.c
 
-COMPATLINKS =	usr/lib/fm/$(DYNLIB) \
-		usr/lib/fm/$(LIBLINKS)
+COMPATLINKS =	usr/lib/fm/$(DYNLIB)
 
-COMPATLINKS64 =	usr/lib/fm/$(MACH64)/$(DYNLIB) \
-		usr/lib/fm/$(MACH64)/$(LIBLINKS)
+COMPATLINKS64 =	usr/lib/fm/$(MACH64)/$(DYNLIB)
 
 $(ROOT)/usr/lib/fm/libfmevent.so.1 := \
 	COMPATLINKTARGET=../../../lib/fm/libfmevent.so.1
-$(ROOT)/usr/lib/fm/libfmevent.so := \
-	COMPATLINKTARGET=../../../lib/fm/libfmevent.so.1
 $(ROOT)/usr/lib/fm/$(MACH64)/libfmevent.so.1:= \
-	COMPATLINKTARGET=../../../../lib/fm/$(MACH64)/libfmevent.so.1
-$(ROOT)/usr/lib/fm/$(MACH64)/libfmevent.so:= \
 	COMPATLINKTARGET=../../../../lib/fm/$(MACH64)/libfmevent.so.1
 
 .KEEP_STATE:

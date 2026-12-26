@@ -63,7 +63,7 @@ usr/sdk/include/sys/lofi_impl.h
 #
 # Private/Internal libraries of the Cryptographic Framework.
 #
-lib/libkcfd.so
+usr/sdk/lib/libkcfd.so
 usr/sdk/include/libelfsign.h
 
 #
@@ -115,8 +115,8 @@ usr/sdk/include/sys/vnic_impl.h
 usr/sdk/include/ipadm_ipmgmt.h
 usr/sdk/include/ipadm_ndpd.h
 usr/sdk/include/libipadm.h
-lib/libipadm.so
-lib/amd64/libipadm.so		i386
+usr/sdk/lib/libipadm.so
+usr/sdk/lib/amd64/libipadm.so		i386
 #
 # Private libsocket header file
 #
@@ -129,8 +129,8 @@ usr/sdk/include/libsocket_priv.h
 usr/sdk/include/errfp.h
 usr/sdk/include/ikedoor.h
 usr/sdk/include/ipsec_util.h
-usr/lib/libipsecutil.so
-usr/lib/amd64/libipsecutil.so		i386
+usr/sdk/lib/libipsecutil.so
+usr/sdk/lib/amd64/libipsecutil.so		i386
 #
 usr/sdk/include/inet/ip_impl.h
 usr/sdk/include/inet/ip_ndp.h
@@ -189,10 +189,10 @@ usr/sdk/include/sys/kmdb.h
 # as dhcpagent, dhcpinfo, ifconfig, and netstat.  These are not interfaces
 # for customer use, so the files are excluded from packaging.
 #
-lib/libdhcpagent.so
-lib/amd64/libdhcpagent.so		i386
-lib/libdhcputil.so
-lib/amd64/libdhcputil.so		i386
+usr/sdk/lib/libdhcpagent.so
+usr/sdk/lib/amd64/libdhcpagent.so		i386
+usr/sdk/lib/libdhcputil.so
+usr/sdk/lib/amd64/libdhcputil.so		i386
 usr/sdk/include/dhcp_hostconf.h
 usr/sdk/include/dhcp_impl.h
 usr/sdk/include/dhcp_inittab.h
@@ -201,10 +201,6 @@ usr/sdk/include/dhcp_symbol_common.h
 usr/sdk/include/dhcpagent_ipc.h
 usr/sdk/include/dhcpagent_util.h
 usr/sdk/include/dhcpmsg.h
-usr/lib/libdhcpagent.so
-usr/lib/amd64/libdhcpagent.so		i386
-usr/lib/libdhcputil.so
-usr/lib/amd64/libdhcputil.so		i386
 #
 # Don't ship header files private to libipmp and in.mpathd
 #
@@ -215,19 +211,17 @@ usr/sdk/include/ipmp_query_impl.h
 # the shared object is shipped.
 #
 usr/sdk/include/inetsvc.h
-usr/lib/libinetsvc.so
+usr/sdk/lib/libinetsvc.so
 #
 # These files are installed in the proto area by the build of libinetutil,
 # a general purpose library for the benefit of internet utilities. Only
 # the shared object is shipped.
 #
-lib/libinetutil.so
-lib/amd64/libinetutil.so		i386
+usr/sdk/lib/libinetutil.so
+usr/sdk/lib/amd64/libinetutil.so		i386
 usr/sdk/include/libinetutil.h
 usr/sdk/include/netinet/inetutil.h
 usr/sdk/include/ofmt.h
-usr/lib/libinetutil.so
-usr/lib/amd64/libinetutil.so		i386
 #
 # Miscellaneous kernel interfaces or kernel<->user interfaces that are
 # consolidation private and we do not want to export at this time.
@@ -264,8 +258,8 @@ etc/sfw
 usr/sdk/include/gssapi/gssapi_krb5.h
 usr/lib/gss/libmech_krb5.so
 usr/lib/amd64/gss/libmech_krb5.so	i386
-usr/lib/libmech_krb5.so
-usr/lib/amd64/libmech_krb5.so		i386
+usr/sdk/lib/libmech_krb5.so
+usr/sdk/lib/amd64/libmech_krb5.so		i386
 #
 # Private net80211 headers
 #
@@ -304,17 +298,15 @@ usr/sdk/include/sys/ucred.h
 #
 # Private and/or platform-specific smf(5) files
 #
-lib/librestart.so
+usr/sdk/lib/librestart.so
 usr/sdk/include/libcontract_priv.h
 usr/sdk/include/librestart_priv.h
 usr/sdk/include/librestart.h
-usr/lib/librestart.so
 #
 # Private libuutil files
 #
-lib/libuutil.so
+usr/sdk/lib/libuutil.so
 usr/sdk/include/libuutil_impl.h
-usr/lib/libuutil.so
 #
 # Private KCF header files
 #
@@ -327,29 +319,27 @@ usr/sdk/include/sys/crypto/sched_impl.h
 # by the build of libcmdutils (Command Utilities Library).
 # libcmdutils contains interfaces which are all private interfaces.
 #
-lib/libcmdutils.so
-lib/amd64/libcmdutils.so		i386
+usr/sdk/lib/libcmdutils.so
+usr/sdk/lib/amd64/libcmdutils.so		i386
 usr/sdk/include/libcmdutils.h
-usr/lib/libcmdutils.so
-usr/lib/amd64/libcmdutils.so		i386
 #
 # Private librename
 #
-usr/lib/librename.so
-usr/lib/amd64/librename.so		i386
+usr/sdk/lib/librename.so
+usr/sdk/lib/amd64/librename.so		i386
 usr/sdk/include/librename.h
 #
 # Private libidspace
 #
-usr/lib/libidspace.so
-usr/lib/amd64/libidspace.so		i386
+usr/sdk/lib/libidspace.so
+usr/sdk/lib/amd64/libidspace.so		i386
 usr/sdk/include/libidspace.h
 #
 # VXLAN
 #
 usr/sdk/include/sys/vxlan.h
-lib/libvarpd.so
-lib/amd64/libvarpd.so
+usr/sdk/lib/libvarpd.so
+usr/sdk/lib/amd64/libvarpd.so
 #
 # Overlay
 #
@@ -398,10 +388,6 @@ usr/sdk/include/sys/scsi/adapters/mpapi_scsi_vhci.h
 usr/lib/libstanddisasm.so
 usr/lib/amd64/libstanddisasm.so		i386
 #
-# TSol: tsol doesn't ship lint source, and tsnet isn't for customers at all.
-#
-lib/libtsnet.so
-#
 # nss interfaces shared between libnsl and other ON libraries.
 #
 usr/sdk/include/nss.h
@@ -409,23 +395,23 @@ usr/sdk/include/nss.h
 # AT&T AST (ksh93) files which are currently needed only to build OS/Net
 # (msgcc&co.)
 # libast
-usr/lib/libast.so
-usr/lib/amd64/libast.so			i386
+usr/sdk/lib/libast.so
+usr/sdk/lib/amd64/libast.so			i386
 # libdll
-usr/lib/libdll.so
-usr/lib/amd64/libdll.so			i386
+usr/sdk/lib/libdll.so
+usr/sdk/lib/amd64/libdll.so			i386
 # libpp (a helper library needed by AST's msgcc)
-usr/lib/libpp.so
+usr/sdk/lib/libpp.so
 usr/lib/locale/C/LC_MESSAGES/libpp
 # libcmd
-usr/lib/libcmd.so
-usr/lib/amd64/libcmd.so			i386
+usr/sdk/lib/libcmd.so
+usr/sdk/lib/amd64/libcmd.so			i386
 # libshell
-usr/lib/libshell.so
-usr/lib/amd64/libshell.so		i386
+usr/sdk/lib/libshell.so
+usr/sdk/lib/amd64/libshell.so		i386
 # libsum
-usr/lib/libsum.so
-usr/lib/amd64/libsum.so			i386
+usr/sdk/lib/libsum.so
+usr/sdk/lib/amd64/libsum.so			i386
 #
 # These files are used by the iSCSI Target and the iSCSI Initiator
 #
@@ -444,8 +430,8 @@ usr/sdk/include/sys/iscsit/radius_protocol.h
 #
 # libshare is private.
 #
-usr/lib/libshare.so
-usr/lib/amd64/libshare.so		i386
+usr/sdk/lib/libshare.so
+usr/sdk/lib/amd64/libshare.so		i386
 usr/lib/fs/autofs/libshare_autofs.so
 usr/lib/fs/autofs/amd64/libshare_autofs.so		i386
 usr/lib/fs/nfs/libshare_nfs.so
@@ -478,7 +464,7 @@ usr/sdk/include/sys/ilstr.h
 # SQLite is private, used by SMF (svc.configd), idmapd and libsmb.
 #
 usr/sdk/include/sqlite-sys
-lib/libsqlite-sys.so
+usr/sdk/lib/libsqlite-sys.so
 #
 # Private/Internal kiconv header files. Do not ship.
 #
@@ -526,11 +512,9 @@ usr/sdk/include/smbsrv
 #
 # Private/Internal files for libfakekernel. Do not ship.
 #
-lib/amd64/libfakekernel.so			i386
-lib/libfakekernel.so
+usr/sdk/lib/amd64/libfakekernel.so			i386
+usr/sdk/lib/libfakekernel.so
 usr/sdk/include/libfakekernel
-usr/lib/libfakekernel.so
-usr/lib/amd64/libfakekernel.so			i386
 #
 # Private/Internal libraries of smbsrv. Do not ship.
 #
@@ -539,17 +523,19 @@ usr/lib/mdb/proc/amd64/libfksmbsrv.so		i386
 usr/lib/mdb/proc/amd64/libmlsvc.so		i386
 usr/lib/smbsrv/bind-helper
 usr/lib/smbsrv/fksmbd
-usr/lib/smbsrv/libfksmbsrv.so
+usr/sdk/lib/smbsrv
+usr/sdk/lib/smbsrv/amd64			i386
+usr/sdk/lib/smbsrv/libfksmbsrv.so
 usr/lib/smbsrv/libfksmbsrv.so.1
-usr/lib/smbsrv/amd64/libfksmbsrv.so		i386
+usr/sdk/lib/smbsrv/amd64/libfksmbsrv.so		i386
 usr/lib/smbsrv/amd64/libfksmbsrv.so.1		i386
-usr/lib/smbsrv/libmlsvc.so
-usr/lib/smbsrv/amd64/libmlsvc.so		i386
+usr/sdk/lib/smbsrv/libmlsvc.so
+usr/sdk/lib/smbsrv/amd64/libmlsvc.so		i386
 usr/lib/smbsrv/amd64/libmlsvc.so.1		i386
-usr/lib/smbsrv/libsmb.so
-usr/lib/smbsrv/amd64/libsmb.so			i386
-usr/lib/smbsrv/libsmbns.so
-usr/lib/smbsrv/amd64/libsmbns.so		i386
+usr/sdk/lib/smbsrv/libsmb.so
+usr/sdk/lib/smbsrv/amd64/libsmb.so			i386
+usr/sdk/lib/smbsrv/libsmbns.so
+usr/sdk/lib/smbsrv/amd64/libsmbns.so		i386
 usr/lib/smbsrv/amd64/libsmbns.so.1		i386
 usr/lib/smbsrv/nvlprint
 usr/lib/smbsrv/test-decrypt
@@ -579,15 +565,15 @@ usr/sdk/include/sys/sdcard
 # libmlrpc is private (SMB client and server)
 #
 usr/sdk/include/libmlrpc
-usr/lib/libmlrpc.so
-usr/lib/amd64/libmlrpc.so		i386
+usr/sdk/lib/libmlrpc.so
+usr/sdk/lib/amd64/libmlrpc.so		i386
 usr/lib/amd64/libmlrpc.so.2		i386
 #
 # libsmbfs is private (SMB client and server)
 #
 usr/sdk/include/netsmb
-usr/lib/libsmbfs.so
-usr/lib/amd64/libsmbfs.so		i386
+usr/sdk/lib/libsmbfs.so
+usr/sdk/lib/amd64/libsmbfs.so		i386
 #
 # debug & test program for smbfs (private)
 #
@@ -599,9 +585,11 @@ usr/lib/mdb/proc/amd64/libfknsmb.so	i386
 usr/lib/mdb/proc/amd64/libfksmbfs.so	i386
 usr/lib/smbfs/amd64			i386
 usr/lib/smbfs/fksmbcl
-usr/lib/smbfs/libfknsmb.so
+usr/sdk/lib/smbfs
+usr/sdk/lib/smbfs/amd64			i386
+usr/sdk/lib/smbfs/libfknsmb.so
 usr/lib/smbfs/libfknsmb.so.1
-usr/lib/smbfs/libfksmbfs.so
+usr/sdk/lib/smbfs/libfksmbfs.so
 usr/lib/smbfs/libfksmbfs.so.1
 #
 # FC related files
@@ -646,7 +634,7 @@ usr/sdk/include/directory.h
 usr/sdk/include/stp_bpdu.h
 usr/sdk/include/stp_in.h
 usr/sdk/include/stp_vectors.h
-usr/lib/librstp.so
+usr/sdk/lib/librstp.so
 #
 # Private nvfru API
 #
@@ -655,8 +643,8 @@ usr/sdk/include/nvfru.h
 # vrrp
 #
 usr/sdk/include/libvrrpadm.h
-usr/lib/libvrrpadm.so
-usr/lib/amd64/libvrrpadm.so		i386
+usr/sdk/lib/libvrrpadm.so
+usr/sdk/lib/amd64/libvrrpadm.so		i386
 
 #
 # These are only used during the -t tools build
@@ -711,15 +699,15 @@ usr/sdk/include/libbe_priv.h
 # libsaveargs is private
 #
 usr/sdk/include/saveargs.h			i386
-usr/lib/amd64/libsaveargs.so		i386
+usr/sdk/lib/amd64/libsaveargs.so		i386
 usr/lib/amd64/libstandsaveargs.so	i386
 
 #
 # libpcidb is private
 #
 usr/sdk/include/pcidb.h
-usr/lib/amd64/libpcidb.so		i386
-usr/lib/libpcidb.so
+usr/sdk/lib/amd64/libpcidb.so		i386
+usr/sdk/lib/libpcidb.so
 
 #
 # private nvme header file
@@ -734,33 +722,33 @@ usr/bin/test-getdc
 # libficl-sys is private
 #
 usr/sdk/include/ficllocal.h
-usr/lib/amd64/libficl-sys.so		i386
-usr/lib/libficl-sys.so
+usr/sdk/lib/amd64/libficl-sys.so		i386
+usr/sdk/lib/libficl-sys.so
 
 #
 # libsff is private
 #
 usr/sdk/include/libsff.h
-usr/lib/amd64/libsff.so			i386
-usr/lib/libsff.so
+usr/sdk/lib/amd64/libsff.so			i386
+usr/sdk/lib/libsff.so
 
 #
 # private bhyve files
 #
-lib/amd64/libvmm.so			i386
-lib/amd64/libvmmapi.so			i386
+usr/sdk/lib/amd64/libvmm.so			i386
+usr/sdk/lib/amd64/libvmmapi.so			i386
 usr/sdk/include/libppt.h			i386
 usr/sdk/include/libvmm.h			i386
 usr/sdk/include/vmmapi.h			i386
-usr/lib/amd64/libppt.so			i386
-usr/lib/libppt.so			i386
+usr/sdk/lib/amd64/libppt.so			i386
+usr/sdk/lib/libppt.so			i386
 
 #
 # libcustr is private
 #
 usr/sdk/include/libcustr.h
-lib/amd64/libcustr.so		i386
-lib/libcustr.so
+usr/sdk/lib/amd64/libcustr.so		i386
+usr/sdk/lib/libcustr.so
 
 #
 # smatch is delivered and used only with the source tree
@@ -776,16 +764,14 @@ opt/onbld/bin/check-gitignore
 #
 # libdwarf is private for the moment
 #
-lib/amd64/libdwarf.so			i386
-lib/libdwarf.so
-usr/lib/amd64/libdwarf.so		i386
-usr/lib/libdwarf.so
+usr/sdk/lib/amd64/libdwarf.so			i386
+usr/sdk/lib/libdwarf.so
 
 #
 # lib9p is private
 #
 usr/sdk/include/lib9p.h
-usr/lib/amd64/lib9p.so			i386
+usr/sdk/lib/amd64/lib9p.so			i386
 
 #
 # We're not quite ready to ship ctfconvert and ctfmerge
@@ -797,8 +783,8 @@ usr/bin/ctfmerge
 # libjedec is private
 #
 usr/sdk/include/libjedec.h
-usr/lib/amd64/libjedec.so	i386
-usr/lib/libjedec.so
+usr/sdk/lib/amd64/libjedec.so	i386
+usr/sdk/lib/libjedec.so
 
 #
 # the tools copy of the link-editor is not delivered
@@ -906,7 +892,7 @@ usr/kernel/drv/pshot.conf
 usr/kernel/drv/ufmtest.conf
 usr/kernel/drv/vmm_drv_test.conf
 usr/kernel/misc/ktest
-usr/lib/amd64/libktest.so
+usr/sdk/lib/amd64/libktest.so
 usr/lib/amd64/libktest.so.1
 usr/lib/devfsadm/linkmod/SUNW_zut_link.so
 usr/lib/locale/zz_AA.UTF-8

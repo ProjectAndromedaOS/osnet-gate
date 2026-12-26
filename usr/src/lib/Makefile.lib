@@ -105,8 +105,8 @@ ROOTLIBPCDIR=	$(ROOT)/usr/lib/pkgconfig
 ROOTLIBPCDIR64=	$(ROOT)/usr/lib/$(MACH64)/pkgconfig
 ROOTLIBPC=	$(PCFILE:%=$(ROOTLIBPCDIR)/%)
 ROOTLIBPC64=	$(PCFILE:%=$(ROOTLIBPCDIR64)/%)
-PCLIBDIR = lib
-PCLIBDIR64 = lib/$(MACH64)
+PCLIBDIR = sdk/lib
+PCLIBDIR64 = sdk/lib/$(MACH64)
 ROOTFS_LIBS=	$(DYNLIB:%=$(ROOTFS_LIBDIR)/%)
 ROOTFS_LIBS64=	$(DYNLIB:%=$(ROOTFS_LIBDIR64)/%)
 ROOTLINKS=	$(ROOTLIBDIR)/$(LIBLINKS)
@@ -117,6 +117,23 @@ ROOTLINKSCCC=	$(ROOTLIBDIR)/$(LIBLINKSCCC)
 ROOTLINKSCCC64=	$(ROOTLIBDIR64)/$(LIBLINKSCCC)
 ROOTFS_LINKSCCC=	$(ROOTFS_LIBDIR)/$(LIBLINKSCCC)
 ROOTFS_LINKSCCC64=	$(ROOTFS_LIBDIR64)/$(LIBLINKSCCC)
+
+#
+# The linker name of a library is a development link, installed in the SDK
+# by ROOTSDKLINKS.  ROOTSDKLIBDIR mirrors ROOTLIBDIR below usr/sdk/lib, and
+# SDKLINKPATH leads from ROOTSDKLIBDIR to ROOTLIBDIR; a library installed
+# elsewhere sets all three.  ROOTLINKS installs the unversioned name in
+# ROOTLIBDIR instead, for libraries and plugins whose consumers open it at
+# run time.
+#
+ROOTSDKLIBDIR=		$(ROOT)/usr/sdk/lib
+ROOTSDKLIBDIR64=	$(ROOTSDKLIBDIR)/$(MACH64)
+ROOTSDKLINKS=		$(ROOTSDKLIBDIR)/$(LIBLINKS)
+ROOTSDKLINKS64=		$(ROOTSDKLIBDIR64)/$(LIBLINKS)
+ROOTSDKLINKSCCC=	$(ROOTSDKLIBDIR)/$(LIBLINKSCCC)
+ROOTSDKLINKSCCC64=	$(ROOTSDKLIBDIR64)/$(LIBLINKSCCC)
+SDKLINKPATH=		../../lib/
+SDKLINKPATH64=		../../../lib/$(MACH64)/
 
 # Demo rules
 DEMOFILES=
@@ -170,6 +187,12 @@ INS.liblinkccc=	-$(RM) $@; $(SYMLINK) $(LIBLINKPATH)$(LIBLINKSCCC)$(VERS) $@
 # default 64-bit dynamic library symlink
 INS.liblink64=	-$(RM) $@; $(SYMLINK) $(LIBLINKPATH)$(LIBLINKS)$(VERS) $@
 INS.liblinkccc64= -$(RM) $@; $(SYMLINK) $(LIBLINKPATH)$(LIBLINKSCCC)$(VERS) $@
+
+# SDK development links
+INS.sdklink=	-$(RM) $@; $(SYMLINK) $(SDKLINKPATH)$(LIBLINKS)$(VERS) $@
+INS.sdklinkccc=	-$(RM) $@; $(SYMLINK) $(SDKLINKPATH)$(LIBLINKSCCC)$(VERS) $@
+INS.sdklink64=	-$(RM) $@; $(SYMLINK) $(SDKLINKPATH64)$(LIBLINKS)$(VERS) $@
+INS.sdklinkccc64= -$(RM) $@; $(SYMLINK) $(SDKLINKPATH64)$(LIBLINKSCCC)$(VERS) $@
 
 #
 # Default to adding stack protection to all libraries.

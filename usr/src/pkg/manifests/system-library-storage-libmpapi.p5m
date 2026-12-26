@@ -37,9 +37,7 @@ dir  path=etc group=sys
 file path=etc/mpapi.conf original_name=SUNWmpapi:etc/mpapi.conf preserve=true
 dir  path=lib
 dir  path=lib/$(ARCH64)
-link path=lib/$(ARCH64)/libMPAPI.so target=libMPAPI.so.1
 file path=lib/$(ARCH64)/libMPAPI.so.1
-link path=lib/libMPAPI.so target=libMPAPI.so.1
 file path=lib/libMPAPI.so.1
 dir  path=usr group=sys
 dir  path=usr/share/man

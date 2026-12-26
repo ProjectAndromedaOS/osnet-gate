@@ -3,6 +3,7 @@
 # Use is subject to license terms.
 #
 # Copyright (c) 2018, Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
 PROG1=kprop
 PROG2=kpropd
@@ -69,7 +70,7 @@ SMATCH=off
 LDFLAGS +=	$(KRUNPATH) $(KERBRUNPATH)
 LDLIBS +=	-lmech_krb5 -lsocket
 $(PROG1) :=	LDLIBS += -L$(KRB5LIB) -lkadm5srv
-$(PROG2) :=	LDLIBS += -L$(KRB5LIB) -lnsl -lkdb -lkadm5clnt
+$(PROG2) :=	LDLIBS += -L$(KRB5SDKLIB) -L$(KRB5LIB) -lnsl -lkdb -lkadm5clnt
 
 .KEEP_STATE:
 

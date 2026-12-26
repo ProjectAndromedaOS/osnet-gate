@@ -22,6 +22,7 @@
 #
 # Copyright (c) 2000-2001 by Sun Microsystems, Inc.
 # All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 include ../Makefile.obj
@@ -29,7 +30,7 @@ include ../Makefile.flag
 LDLIBS += -L$(SRC)/lib/libfruutils/$(MACH) -lfruutils
 LDLIBS += -L$(SRC)/lib/libfru/libfrureg/$(MACH) -lfrureg
 
-install: all $(ROOTLIBDIR) $(ROOTLINKSCCC)
+install: all $(ROOTLIBDIR) $(ROOTSDKLINKSCCC)
 
 $(ROOTLIBDIR):
 	$(INS.dir)

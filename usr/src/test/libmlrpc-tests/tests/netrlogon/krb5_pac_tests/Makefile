@@ -11,6 +11,7 @@
 
 #
 # Copyright 2020 Tintri by DDN, Inc. All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 include $(SRC)/Makefile.master
@@ -24,6 +25,6 @@ BINFILES = krb5_pac.bin
 include ../../Makefile.com
 
 LDFLAGS += -R/usr/lib/smbsrv
-LDLIBS += -L$(ROOT)/usr/lib/smbsrv
+LDLIBS += -L$(ROOT)/usr/sdk/lib/smbsrv -L$(ROOT)/usr/lib/smbsrv
 LDLIBS += -lmlsvc -lsmb
 CPPFLAGS += -Dsyslog=smb_syslog

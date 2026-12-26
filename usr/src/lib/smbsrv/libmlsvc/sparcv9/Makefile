@@ -21,9 +21,11 @@
 #
 # Copyright 2007 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
-MACH_LDLIBS +=	-L$(ROOT)/usr/lib/smbsrv/$(MACH64)
+MACH_LDLIBS +=	-L$(ROOT)/usr/sdk/lib/smbsrv/$(MACH64) \
+	-L$(ROOT)/usr/lib/smbsrv/$(MACH64)
 
 include ../Makefile.com
 include ../../../Makefile.lib.64
@@ -35,4 +37,4 @@ sparcv9_C_PICFLAGS =	$(sparcv9_C_BIGPICFLAGS)
 
 DYNFLAGS +=	-R/usr/lib/smbsrv/$(MACH64)
 
-install: all $(ROOTLIBS64) $(ROOTLINKS64)
+install: all $(ROOTLIBS64) $(ROOTSDKLINKS64)

@@ -3,6 +3,7 @@
 # Use is subject to license terms.
 #
 # Copyright (c) 2018, Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
 PROG= kadmin kadmin.local
 SHFILES= k5srvutil
@@ -44,10 +45,10 @@ SMATCH=off
 SHAREDLIBS = -lmech_krb5 -lss
 
 CLLIBS = $(LDLIBS) $(KRUNPATH) $(KERBRUNPATH) \
-	-L$(ROOT_KLIBDIR) -L$(KRB5LIB) $(SHAREDLIBS) -lkadm5clnt
+	-L$(ROOT_KLIBDIR) -L$(KRB5SDKLIB) -L$(KRB5LIB) $(SHAREDLIBS) -lkadm5clnt
 
 SRVLIBS = $(LDLIBS) $(KRUNPATH) $(KERBRUNPATH) \
-	-L$(ROOT_KLIBDIR) -L$(KRB5LIB) $(SHAREDLIBS) -lkadm5srv
+	-L$(ROOT_KLIBDIR) -L$(KRB5SDKLIB) -L$(KRB5LIB) $(SHAREDLIBS) -lkadm5srv
 
 kadmin.local:=	DEFS += -D_KADMIN_LOCAL_
 

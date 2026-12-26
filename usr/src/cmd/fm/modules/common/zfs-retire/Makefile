@@ -21,6 +21,7 @@
 #
 # Copyright 2009 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 MODULE = zfs-retire
@@ -29,5 +30,5 @@ SRCS = zfs_retire.c
 
 include ../../Makefile.plugin
 
-LDLIBS += -lzfs -L$(ROOTLIB)/fm -ltopo
+LDLIBS += -lzfs -L$(ROOT)/usr/sdk/lib/fm -L$(ROOTLIB)/fm -ltopo
 LDFLAGS += -R/usr/lib/fm

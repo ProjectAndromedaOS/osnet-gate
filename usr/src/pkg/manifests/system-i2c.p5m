@@ -36,9 +36,7 @@ file path=kernel/drv/$(ARCH64)/tmp43x
 file path=kernel/drv/$(ARCH64)/ts511x
 dir  path=usr/lib
 dir  path=usr/lib/$(ARCH64)
-link path=usr/lib/$(ARCH64)/libi2c.so target=./libi2c.so.1
 file path=usr/lib/$(ARCH64)/libi2c.so.1
-link path=usr/lib/libi2c.so target=./libi2c.so.1
 file path=usr/lib/libi2c.so.1
 dir  path=usr/sbin
 file path=usr/sbin/i2cadm mode=0555

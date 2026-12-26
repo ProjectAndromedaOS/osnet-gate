@@ -322,6 +322,14 @@ DIRS= \
 	/usr/sdk/include/sys/crypto \
 	/usr/sdk/include/tsol \
 	/usr/sdk/lib \
+	/usr/sdk/lib/fm \
+	/usr/sdk/lib/krb5 \
+	/usr/sdk/lib/nfs \
+	/usr/sdk/lib/print \
+	/usr/sdk/lib/scsi \
+	/usr/sdk/lib/smbfs \
+	/usr/sdk/lib/smbsrv \
+	/usr/sdk/lib/vscan \
 	/usr/share  \
 	/usr/share/applications \
 	/usr/share/audio \
@@ -467,6 +475,11 @@ DIRS64= \
 	/usr/lib/varpd/$(MACH64) \
 	/usr/sbin/$(MACH64) \
 	/usr/sdk/lib/$(MACH64) \
+	/usr/sdk/lib/fm/$(MACH64) \
+	/usr/sdk/lib/krb5/$(MACH64) \
+	/usr/sdk/lib/scsi/$(MACH64) \
+	/usr/sdk/lib/smbfs/$(MACH64) \
+	/usr/sdk/lib/smbsrv/$(MACH64) \
 	/usr/ucb/$(MACH64) \
 	/usr/ucblib/$(MACH64) \
 	/usr/xpg4/lib/$(MACH64) \

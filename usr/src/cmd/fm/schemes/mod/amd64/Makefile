@@ -22,6 +22,7 @@
 #
 # Copyright 2008 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 # ident	"%Z%%M%	%I%	%E% SMI"
 #
@@ -30,7 +31,7 @@ include ../../Makefile.com
 include $(SRC)/Makefile.master.64
 
 LDLIBS += \
-	-L$(ROOTLIB)/fm/$(MACH64) -ltopo
+	-L$(ROOT)/usr/sdk/lib/fm/$(MACH64) -L$(ROOTLIB)/fm/$(MACH64) -ltopo
 LDFLAGS += -R/usr/lib/fm/$(MACH64)
 
 

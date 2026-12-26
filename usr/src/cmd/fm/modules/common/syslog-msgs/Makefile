@@ -20,6 +20,7 @@
 #
 #
 # Copyright (c) 2004, 2010, Oracle and/or its affiliates. All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 MODULE = syslog-msgs
@@ -28,6 +29,6 @@ SRCS = syslog.c
 
 include ../../Makefile.plugin
 
-LDFLAGS += -L $(ROOT)/usr/lib/fm  -R/usr/lib/fm
+LDFLAGS += -L $(ROOT)/usr/sdk/lib/fm -L $(ROOT)/usr/lib/fm  -R/usr/lib/fm
 LINTFLAGS += -L$(ROOT)/usr/lib/fm
 LDLIBS += -lfmd_msg -lscf

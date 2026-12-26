@@ -20,6 +20,7 @@
 #
 #
 # Copyright (c) 1999, 2010, Oracle and/or its affiliates. All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 LIBRARY =	libthread.a
@@ -34,14 +35,16 @@ COMPATLINKS +=	usr/lib/lwp/libthread.so.1 \
 		lib/libthread_db.so.1 \
 		lib/libthread_db.so \
 		usr/lib/libthread_db.so.1 \
-		usr/lib/libthread_db.so
+		usr/lib/libthread_db.so \
+		usr/sdk/lib/libthread_db.so
 
 COMPATLINKS64 +=	usr/lib/lwp/$(MACH64)/libthread.so.1 \
 			usr/lib/lwp/$(MACH64)/libthread_db.so.1 \
 			lib/$(MACH64)/libthread_db.so.1 \
 			lib/$(MACH64)/libthread_db.so \
 			usr/lib/$(MACH64)/libthread_db.so.1 \
-			usr/lib/$(MACH64)/libthread_db.so
+			usr/lib/$(MACH64)/libthread_db.so \
+			usr/sdk/lib/$(MACH64)/libthread_db.so
 
 $(ROOT)/usr/lib/lwp/libthread.so.1 := COMPATLINKTARGET=../libthread.so.1
 $(ROOT)/usr/lib/lwp/libthread_db.so.1 := COMPATLINKTARGET=../libthread_db.so.1
@@ -59,3 +62,7 @@ $(ROOT)/usr/lib/$(MACH64)/libthread_db.so.1:= \
 	COMPATLINKTARGET=../../../lib/$(MACH64)/libc_db.so.1
 $(ROOT)/usr/lib/$(MACH64)/libthread_db.so:= \
 	COMPATLINKTARGET=../../../lib/$(MACH64)/libc_db.so.1
+$(ROOT)/usr/sdk/lib/libthread_db.so := \
+	COMPATLINKTARGET=../../../lib/libc_db.so.1
+$(ROOT)/usr/sdk/lib/$(MACH64)/libthread_db.so:= \
+	COMPATLINKTARGET=../../../../lib/$(MACH64)/libc_db.so.1

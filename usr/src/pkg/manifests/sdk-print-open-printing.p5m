@@ -26,8 +26,9 @@
 
 set name=pkg.fmri value=pkg:/sdk/print/open-printing@$(PKGVERS)
 set name=pkg.summary \
-    value="Header files for Free Standards Group Open Printing API"
-set name=pkg.description value="C header files for library/print/open-printing"
+    value="Development files for Free Standards Group Open Printing API"
+set name=pkg.description \
+    value="C header files and development links for library/print/open-printing"
 set name=info.classification value=org.opensolaris.category.2008:System/Printing
 set name=org.opensolaris.noincorp value=true
 set name=variant.arch value=$(ARCH)
@@ -35,5 +36,8 @@ dir  path=usr group=sys
 dir  path=usr/sdk
 dir  path=usr/sdk/include
 file path=usr/sdk/include/papi.h
+dir  path=usr/sdk/lib
+link path=usr/sdk/lib/libpapi-common.so target=../../lib/libpapi-common.so.0
+link path=usr/sdk/lib/libpapi.so target=../../lib/libpapi.so.0
 license cr_Sun license=cr_Sun
 license lic_CDDL license=lic_CDDL

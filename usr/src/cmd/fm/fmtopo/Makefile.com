@@ -25,6 +25,7 @@
 # Use is subject to license terms.
 #
 # Copyright (c) 2018, Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
 .KEEP_STATE:
 .SUFFIXES:
@@ -41,7 +42,7 @@ ROOTPROG = $(ROOTLIBFMD)/$(PROG)
 $(NOT_RELEASE_BUILD)CPPFLAGS += -DDEBUG
 CPPFLAGS += -I. -I../common
 CFLAGS += $(CTF_FLAGS) $(CCVERBOSE)
-LDLIBS += -L$(ROOT)/usr/lib/fm -ltopo -lnvpair
+LDLIBS += -L$(ROOT)/usr/sdk/lib/fm -L$(ROOT)/usr/lib/fm -ltopo -lnvpair
 LDFLAGS += -R/usr/lib/fm
 LINTFLAGS += -mnu
 

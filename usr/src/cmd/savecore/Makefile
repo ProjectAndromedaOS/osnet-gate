@@ -23,6 +23,7 @@
 # Copyright (c) 1998, 2010, Oracle and/or its affiliates. All rights reserved.
 # Copyright (c) 2018, Joyent, Inc.
 # Copyright 2024 Oxide Computer Company
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 PROG= savecore
@@ -37,7 +38,8 @@ CSTD = $(CSTD_GNU99)
 CFLAGS += $(CCVERBOSE)
 CPPFLAGS += -DBZ_NO_STDIO -I$(SRC)/common -I$(SRC)/uts/common
 
-LDLIBS += -L$(ROOT)/usr/lib/fm/64 -lfmevent -lnvpair
+LDLIBS += -L$(ROOT)/usr/sdk/lib/fm/$(MACH64) -L$(ROOT)/usr/lib/fm/64 -lfmevent \
+	-lnvpair
 LDFLAGS += -R/usr/lib/fm/64
 
 

@@ -21,6 +21,7 @@
 #
 # Copyright 2006 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 ASFLAGS += -D_ASM $(AS_BIGPICFLAGS)
@@ -28,5 +29,5 @@ ASFLAGS += -D_ASM $(AS_BIGPICFLAGS)
 include ../Makefile.com
 
 
-install yydebug: all $(ROOTLIBS) $(ROOTLINKS) \
+install yydebug: all $(ROOTLIBS) $(ROOTSDKLINKS) \
 	$(ROOTDLIBS) $(ROOTDOBJS)

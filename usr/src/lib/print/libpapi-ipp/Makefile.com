@@ -23,6 +23,7 @@
 # Use is subject to license terms.
 #
 # Copyright (c) 2018, Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
 LIBRARY =		psm-ipp.a
 VERS =			.1
@@ -57,7 +58,8 @@ SMATCH=off
 
 MAPFILES =	$(SRCDIR)/mapfile
 
-LDLIBS +=	-L$(ROOTLIBDIR) -R/usr/lib/print -lhttp-core -lmd
+LDLIBS +=	-L$(ROOT)/usr/sdk/lib/print -L$(ROOTLIBDIR) -R/usr/lib/print \
+		-lhttp-core -lmd
 LDLIBS +=	-lipp-core -lc
 
 .KEEP_STATE:

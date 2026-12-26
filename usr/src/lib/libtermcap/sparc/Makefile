@@ -11,11 +11,12 @@
 
 #
 # Copyright 2011 Nexenta Systems, Inc.  All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 include		$(SRC)/lib/Makefile.filter.com
 include		../Makefile.com
 
-install:	$(ROOTLIBS) $(ROOTLINKS) $(ROOTCOMPATLINKS)
+install:	$(ROOTLIBS) $(ROOTSDKLINKS) $(ROOTCOMPATLINKS)
 
 include		$(SRC)/lib/Makefile.filter.targ

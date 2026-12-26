@@ -21,6 +21,7 @@
 #
 # Copyright 2009 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 include		$(SRC)/lib/Makefile.filter.com
@@ -29,7 +30,7 @@ include		$(SRC)/lib/Makefile.lib.64
 
 DYNFLAGS +=	-F /usr/lib/$(MACH64)/ld.so.1
 
-install:	all $(ROOTLIBDIR64) .WAIT $(ROOTLIBS64) $(ROOTLINKS64) \
+install:	all $(ROOTLIBDIR64) .WAIT $(ROOTLIBS64) $(ROOTSDKLINKS64) \
 	$(ROOTCOMPATLINKS64)
 
 include		$(SRC)/lib/Makefile.filter.targ
