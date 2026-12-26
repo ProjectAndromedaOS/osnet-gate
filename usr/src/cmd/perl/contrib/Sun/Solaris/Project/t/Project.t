@@ -1,5 +1,6 @@
 #
 # Copyright (c) 2000, 2005 Oracle and/or its affiliates. All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 #
@@ -160,14 +161,14 @@ pass();
 
 start("Check the constants.");
 my ($fh, $line, $n1, $n2, $n3, $s);
-open($fh, "</usr/include/project.h") || fatal($!);
+open($fh, "</usr/sdk/include/project.h") || fatal($!);
 while (defined($line = <$fh>)) {
 	$n1 = $1 if ($line =~ /#define\s+PROJNAME_MAX\s+(\d+)/);
 	$n2 = $1 if ($line =~ /#define\s+PROJECT_BUFSZ\s+(\d+)/);
 	$s = $1 if ($line =~ /#define\s+PROJF_PATH\s+"([^"]+)"/);
 }
 close($fh);
-open($fh, "</usr/include/sys/param.h") || fatal($!);
+open($fh, "</usr/sdk/include/sys/param.h") || fatal($!);
 while (defined($line = <$fh>)) {
 	$n3 = $1 if ($line =~ /#define\s+MAXUID\s+(\d+)/);
 }

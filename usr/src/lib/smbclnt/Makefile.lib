@@ -23,6 +23,7 @@
 # Use is subject to license terms.
 #
 # Copyright 2017 Nexenta Systems, Inc.  All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 #
@@ -31,7 +32,7 @@
 
 # We reset the Makefile.lib macros ROOTLIBDIR to refer to usr/lib/smbfs.
 # For 64 bit, we reset ROOTLIBDIR64 to refer to usr/lib/smbfs/$(MACH64).
-# Install the userland library header files under /usr/include/netsmb
+# Install the userland library header files under /usr/sdk/include/netsmb
 ROOTSMBHDRDIR=	$(ROOTHDRDIR)/netsmb
 ROOTSMBHDRS=	$(HDRS:%=$(ROOTSMBHDRDIR)/%)
 

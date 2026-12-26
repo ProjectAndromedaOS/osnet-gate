@@ -182,7 +182,8 @@ mt_check "install without TOOLDIR is refused before any make" \
 rm -rf "$O"
 boot "$BOOT" install "HOST_CFLAGS=-O2 -g"
 B=$MT_SRC/tools/make/bmake.boot.mk
-H=$(cd "$MT_SRC/contrib/bmake" && echo *.h)
+# The bootstrap lists the headers in the C locale.
+H=$(LC_ALL=C; export LC_ALL; cd "$MT_SRC/contrib/bmake" && echo *.h)
 mt_check "install runs the probes with the values of host.in" \
     test "$rc" = 0 -a "$(sed -n 1p "$MT_LOG/boot")" = \
     "<-f><Makefile.boot><-f><$B><BOOTMK=$B><HOST_CC=cc><HOST_CFLAGS=-O2 -g><HOST_LDFLAGS=><probes>"

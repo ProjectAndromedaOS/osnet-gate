@@ -27,7 +27,7 @@
 #
 # uts/common/rpcsvc/Makefile
 #	This makefile installs system header files that go into
-#	/usr/include/rpcsvc.
+#	/usr/sdk/include/rpcsvc.
 #
 # include global definitions
 include ../../../Makefile.master

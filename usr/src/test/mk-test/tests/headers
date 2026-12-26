@@ -19,7 +19,8 @@
 # usr/sdk/include, in the proto area and on the system, and delivered only
 # by the packages of the sdk/ namespace.  The build of the target searches
 # the proto area, the native tools and the compiler search the installed
-# SDK.
+# SDK.  DTrace does not require the SDK, but preprocesses with its
+# compiler.
 #
 
 . "$(dirname "$0")/mk-test.shlib"
@@ -187,5 +188,22 @@ mt_check "pkg-config and krb5-config name usr/sdk/include" \
     wc -l | tr -d ' ')" = 4 -a -n "$(grep -Fx \
     'includedir=${prefix}/sdk/include/kerberosv5' \
     "$MT_SRC/cmd/krb5/krb5-config/krb5-config.sh")"
+
+# DTrace runs without the SDK; dtrace -C preprocesses with the compiler of
+# the SDK, which searches the installed headers.
+mt_check "DTrace uses the SDK preprocessor and does not require the SDK" \
+    test -n "$(grep -F '_dtrace_defcpp = "/usr/sdk/bin/clang-cpp";' \
+    "$MT_SRC/lib/libdtrace/common/dt_open.c")" -a -n "$(awk \
+    '$1 == "developer-llvm-clang.p5m" && $3 == "link" &&
+    $4 == "usr/sdk/bin/clang-cpp"' "$W/actions")" -a -z "$(grep -E \
+    '^depend .*fmri=(pkg:/)?(sdk/|developer/llvm)' \
+    "$M/developer-dtrace.p5m")"
+
+P=$MT_SRC/cmd/perl/contrib/Sun/Solaris/Project/t/Project.t
+mt_check "the tests of the installed headers read usr/sdk/include" \
+    test -n "$(grep -Fx 'files=/usr/sdk/include/sys/*.h' \
+    "$MT_SRC/cmd/dtrace/test/tst/common/misc/tst.include.ksh")" -a \
+    "$(grep -c '"</usr/sdk/include/' "$P")" = 2 -a \
+    -z "$(grep -F '/usr/include/' "$P")"
 
 mt_done

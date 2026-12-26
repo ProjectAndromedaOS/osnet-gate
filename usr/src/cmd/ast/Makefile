@@ -11,14 +11,15 @@
 
 #
 # Copyright 2021 OmniOS Community Edition (OmniOSce) Association.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
-# Note that these AST components deliver installed headers to /usr/include/ast/
-# but nothing else in gate depends on these to build, and serveral of them are
-# auto-generated. The install_h target is deliberately not wired into
-# 'cmdheaders' in usr/src/Makefile as that would significantly increase the
-# time taken to run the 'setup' target. Instead, sub-components automatically
-# install header files as part of the 'install' target.
+# Note that these AST components deliver installed headers to
+# /usr/sdk/include/ast/ but nothing else in gate depends on these to build, and
+# serveral of them are auto-generated. The install_h target is deliberately not
+# wired into 'cmdheaders' in usr/src/Makefile as that would significantly
+# increase the time taken to run the 'setup' target. Instead, sub-components
+# automatically install header files as part of the 'install' target.
 
 include $(SRC)/Makefile.master
 

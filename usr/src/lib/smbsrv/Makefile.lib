@@ -30,7 +30,8 @@
 
 # We reset the Makefile.lib macros ROOTLIBDIR to refer to usr/lib/smbsrv.
 # For 64 bit, we reset ROOTLIBDIR64 to refer to usr/lib/smbsrv/$(MACH64).
-# We also install the userland library header files under /usr/include/smbsrv.
+# We also install the userland library header files under
+# /usr/sdk/include/smbsrv.
 ROOTSMBHDRDIR=	$(ROOTHDRDIR)/smbsrv
 ROOTSMBHDRS=	$(HDRS:%=$(ROOTSMBHDRDIR)/%)
 

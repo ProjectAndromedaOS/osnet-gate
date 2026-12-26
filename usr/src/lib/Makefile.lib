@@ -62,7 +62,7 @@ MAPFILES =	$(MAPFILEDIR)/mapfile-vers
 #
 # If HDRDIR is left unset, then it's possible for the $(ROOTHDRDIR)/%
 # install rule in lib/Makefile.targ to generate false matches if there
-# are any common directory names between / and /usr/include (`xfn' is
+# are any common directory names between / and /usr/sdk/include (`xfn' is
 # one common example).  To prevent this, we set HDRDIR to a directory
 # name that will almost surely not exist on the build machine.
 #

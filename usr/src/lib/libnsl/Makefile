@@ -21,6 +21,7 @@
 #
 # Copyright 2009 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 #
 
@@ -59,7 +60,7 @@ CLEANFILES += $(DERIVED_FILES)
 # include library definitions
 include ../Makefile.lib
 
-# header file delivered to /usr/include; internal to ON build process
+# header file delivered to /usr/sdk/include; internal to ON build process
 HDRS =		nss.h
 HDRDIR =	nss
 
