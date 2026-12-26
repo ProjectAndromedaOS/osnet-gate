@@ -81,6 +81,29 @@ mt_check "AMD64 demo sources remain packaged" \
     grep -Fxq 'file path=usr/demo/librtld_db/amd64/regs.c' \
     "$MT_SRC/pkg/manifests/source-demo-system.p5m"
 
+for dir in sparc sfmmu sun sun4 sun4u sun4v; do
+	mt_check "the $dir kernel build entry point is absent" \
+	    test ! -f "$MT_SRC/uts/$dir/Makefile" -a \
+	    ! -f "$MT_SRC/uts/$dir/Makefile.files"
+done
+
+for file in cmd/fm/modules/common/fabric-xlate/fx_epkt.c \
+    cmd/fm/eversholt/files/common/pciexrc.esc; do
+	mt_check "$file uses the common PCIe error packet definitions" \
+	    grep -Fxq '#include <sys/fm/io/pcie_epkt.h>' "$MT_SRC/$file"
+done
+mt_check "the PCIe error packet header supplies the descriptor encoding" \
+    grep -Eq '^#define[[:space:]]+BLOCK_PORT[[:space:]]+0x5$' \
+    "$MT_SRC/uts/common/sys/fm/io/pcie_epkt.h"
+mt_check "the PCIe root-complex rules remain packaged" \
+    grep -Fxq 'file path=usr/lib/fm/eft/pciexrc.eft mode=0444' \
+    "$MT_SRC/pkg/manifests/service-fault-management.p5m"
+mt_check "bootadm retains the AMD64 archive path" \
+    grep -Fq '%s%s%s/amd64%s' "$MT_SRC/cmd/boot/bootadm/bootadm.c"
+mt_check "bootadm accepts i86pc as an explicit platform" \
+    grep -Fq 'if (strcmp(bam_platform, "i86pc") != 0)' \
+    "$MT_SRC/cmd/boot/bootadm/bootadm.c"
+
 mt_check "CardBus uses the retained kernel include paths" \
     grep -Eq '^INC_PATH[[:space:]]*\+=[[:space:]]*-I\$\(UTSBASE\)/i86pc$' \
     "$MT_SRC/uts/intel/cardbus/Makefile"

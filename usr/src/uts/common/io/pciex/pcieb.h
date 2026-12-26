@@ -19,6 +19,7 @@
  * CDDL HEADER END
  */
 /*
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  * Copyright (c) 2005, 2010, Oracle and/or its affiliates. All rights reserved.
  */
 
@@ -184,11 +185,6 @@ extern int	pcishpc_uninit(dev_info_t *dip);
 extern int	pcishpc_intr(dev_info_t *dip);
 #endif /* defined(__i386) || defined(__amd64) */
 
-#ifdef PX_PLX
-extern void	pcieb_attach_plx_workarounds(pcieb_devstate_t *pcieb);
-extern int	pcieb_init_plx_workarounds(pcieb_devstate_t *pcieb,
-    dev_info_t *child);
-#endif /* PX_PLX */
 
 #ifdef	__cplusplus
 }

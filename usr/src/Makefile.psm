@@ -19,6 +19,7 @@
 # CDDL HEADER END
 #
 #
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 # Copyright 2009 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
 #
@@ -168,16 +169,6 @@ USR_PSM_MOD_DIRS_32	+= $(USR_PSM_EXEC_DIR_32) $(USR_PSM_FS_DIR_32)
 USR_PSM_MOD_DIRS_32	+= $(USR_PSM_SCHED_DIR_32) $(USR_PSM_STRMOD_DIR_32)
 USR_PSM_MOD_DIRS_32	+= $(USR_PSM_SYS_DIR_32) $(USR_PSM_MISC_DIR_32)
 USR_PSM_MOD_DIRS_32	+= $(USR_PSM_DACF_DIR_32)
-
-#
-# UltraSparc III crypto modules
-#
-ROOT_US3_DIR		= $(ROOT_PLAT_DIR)/sun4u-us3
-ROOT_US3_MOD_DIR	= $(ROOT_US3_DIR)/kernel
-ROOT_US3_CRYPTO_DIR_32	= $(ROOT_US3_MOD_DIR)/crypto
-ROOT_US3_CRYPTO_DIR_64	= $(ROOT_US3_MOD_DIR)/crypto/$(SUBDIR64)
-ROOT_US3_CRYPTO_DIR	= $(ROOT_US3_CRYPTO_DIR_$(CLASS))
-ROOT_US3_CRYPTO_LINK	= $(ROOT_US3_CRYPTO_DIR_64:$(ROOT_PLAT_DIR)%=../../../..%)
 
 ROOT_BOOT_PSM_KERN_DIR	= $(ROOT)/boot/platform/$(PLATFORM)/kernel
 

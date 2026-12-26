@@ -19,6 +19,7 @@
 # CDDL HEADER END
 #
 #
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 # Copyright (c) 1995, 2010, Oracle and/or its affiliates. All rights reserved.
 # Copyright 2019 OmniOS Community Edition (OmniOSce) Association.
 #
@@ -50,7 +51,6 @@ BLTFILES=	$(BLTDEFS) $(BLTDATA)
 
 SGSMSGCOM=	../common/librtld_db.msg
 SGSMSGINTEL=	../common/librtld_db.intel.msg
-SGSMSGSPARCV9=	../common/librtld_db.sparcv9.msg
 SGSMSGTARG=	$(SGSMSGCOM)
 SGSMSGALL=	$(SGSMSGCOM)
 SGSMSGFLAGS +=	-h $(BLTDEFS) -d $(BLTDATA)

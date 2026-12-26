@@ -19,6 +19,7 @@
 #
 # CDDL HEADER END
 #
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 # Copyright 2004 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
 #
@@ -51,9 +52,6 @@ LDLIBS +=	-L../devtree
 LDLIBS +=	-L../memcfg
 LDLIBS +=	-L$(ROOT)/usr/lib/picl/plugins
 LDLIBS +=	-lc -lpicltree -lpicld_pluginutil
-$(SPARC_BLD)LDLIBS +=	-R/usr/platform/\$$PLATFORM/lib/picl/plugins
-$(SPARC_BLD)LDLIBS +=	-R/usr/platform/sun4u/lib/picl/plugins
-$(SPARC_BLD)LDLIBS +=	-R/usr/lib/picl/plugins
 
 .KEEP_STATE:
 

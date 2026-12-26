@@ -19,6 +19,7 @@
 # CDDL HEADER END
 #
 #
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 # Copyright 2008 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
 #
@@ -40,7 +41,6 @@ MAPFILES =
 
 CPPFLAGS +=	-I.. \
 		-I$(SRC)/lib/libfru/include \
-		-I$(SRC)/cmd/picl/plugins/sun4u/frudata \
 		-I$(SRC)/lib/libpicl \
 		-I$(SRC)/lib/libfruutils \
 		-I$(SRC)/cmd/picl/plugins/inc

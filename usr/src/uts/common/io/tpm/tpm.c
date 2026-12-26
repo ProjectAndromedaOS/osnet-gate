@@ -20,6 +20,7 @@
  */
 
 /*
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  * Copyright 2009 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
  * Copyright 2021 Jason King
@@ -45,11 +46,6 @@
 #include <sys/stat.h>		/* defines S_IFCHR */
 
 #include <sys/byteorder.h>	/* for ntohs, ntohl, htons, htonl */
-
-#ifdef sun4v
-#include <sys/hypervisor_api.h>
-#include <sys/hsvc.h>
-#endif
 
 #include <tss/platform.h>	/* from SUNWtss */
 #include <tss/tpm.h>		/* from SUNWtss */
@@ -218,7 +214,6 @@ static struct modlinkage tpm_ml = {
 	NULL
 };
 
-
 #ifdef KCF_TPM_RNG_PROVIDER
 
 #define	IDENT_TPMRNG	"TPM Random Number Generator"
@@ -309,42 +304,6 @@ static void *statep = NULL;
 /*
  * TPM accessor functions
  */
-#ifdef sun4v
-
-extern uint64_t
-hcall_tpm_get(uint64_t, uint64_t, uint64_t, uint64_t *);
-
-extern uint64_t
-hcall_tpm_put(uint64_t, uint64_t, uint64_t, uint64_t);
-
-static inline uint8_t
-tpm_get8(tpm_state_t *tpm, unsigned long offset)
-{
-	uint64_t value;
-
-	ASSERT(tpm != NULL);
-	(void) hcall_tpm_get(tpm->locality, offset, sizeof (uint8_t), &value);
-	return ((uint8_t)value);
-}
-
-static inline uint32_t
-tpm_get32(tpm_state_t *tpm, unsigned long offset)
-{
-	uint64_t value;
-
-	ASSERT(tpm != NULL);
-	(void) hcall_tpm_get(tpm->locality, offset, sizeof (uint32_t), &value);
-	return ((uint32_t)value);
-}
-
-static inline void
-tpm_put8(tpm_state_t *tpm, unsigned long offset, uint8_t value)
-{
-	ASSERT(tpm != NULL);
-	(void) hcall_tpm_put(tpm->locality, offset, sizeof (uint8_t), value);
-}
-
-#else
 
 static inline uint8_t
 tpm_get8(tpm_state_t *tpm, unsigned long offset)
@@ -373,8 +332,6 @@ tpm_put8(tpm_state_t *tpm, unsigned long offset, uint8_t value)
 	    (uint8_t *)(TPM_LOCALITY_OFFSET(tpm->locality) |
 	    (uintptr_t)tpm->addr + offset), value);
 }
-
-#endif /* sun4v */
 
 /*
  * TPM commands to get the TPM's properties, e.g.,timeout
@@ -1368,13 +1325,6 @@ tpm_resume(tpm_state_t *tpm)
 	return (DDI_SUCCESS);
 }
 
-#ifdef sun4v
-static uint64_t hsvc_tpm_minor = 0;
-static hsvc_info_t hsvc_tpm = {
-	HSVC_REV_1, NULL, HSVC_GROUP_TPM, 1, 0, NULL
-};
-#endif
-
 /*
  * Sun DDI/DDK entry points
  */
@@ -1383,9 +1333,7 @@ tpm_attach(dev_info_t *dip, ddi_attach_cmd_t cmd)
 {
 	int ret;
 	int instance;
-#ifndef sun4v
 	int idx, nregs;
-#endif
 	tpm_state_t *tpm = NULL;
 
 	ASSERT(dip != NULL);
@@ -1439,15 +1387,6 @@ tpm_attach(dev_info_t *dip, ddi_attach_cmd_t cmd)
 	/* Zeroize the flag, which is used to keep track of what is allocated */
 	tpm->flags = 0;
 
-#ifdef sun4v
-	ret = hsvc_register(&hsvc_tpm, &hsvc_tpm_minor);
-	if (ret != 0) {
-		cmn_err(CE_WARN, "!%s: failed to register with "
-		    "hypervisor: 0x%0x", __func__, ret);
-		goto FAIL;
-	}
-	tpm->flags |= TPM_HSVC_REGISTERED;
-#else
 	tpm->accattr.devacc_attr_version = DDI_DEVICE_ATTR_V0;
 	tpm->accattr.devacc_attr_endian_flags = DDI_NEVERSWAP_ACC;
 	tpm->accattr.devacc_attr_dataorder = DDI_STRICTORDER_ACC;
@@ -1487,7 +1426,6 @@ tpm_attach(dev_info_t *dip, ddi_attach_cmd_t cmd)
 		goto FAIL;
 	}
 	tpm->flags |= TPM_DIDREGSMAP;
-#endif
 	/* Enable TPM device according to the TIS specification */
 	ret = tis_init(tpm);
 	if (ret != DDI_SUCCESS) {
@@ -1574,12 +1512,6 @@ tpm_cleanup(dev_info_t *dip, tpm_state_t *tpm)
 	(void) tpmrng_unregister(tpm);
 #endif
 
-#ifdef sun4v
-	if (tpm->flags & TPM_HSVC_REGISTERED) {
-		(void) hsvc_unregister(&hsvc_tpm);
-		tpm->flags &= ~(TPM_HSVC_REGISTERED);
-	}
-#endif
 	if (tpm->flags & TPM_DID_MUTEX) {
 		mutex_destroy(&tpm->dev_lock);
 		mutex_destroy(&tpm->pm_mutex);

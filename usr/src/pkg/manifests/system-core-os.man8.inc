@@ -169,7 +169,6 @@ file path=usr/share/man/man8/tcpkey.8
 link path=usr/share/man/man8/telinit.8 target=init.8
 file path=usr/share/man/man8/tic.8
 file path=usr/share/man/man8/tpmadm.8
-file path=usr/share/man/man8/trapstat.8
 file path=usr/share/man/man8/ttyadm.8
 file path=usr/share/man/man8/ttymon.8
 file path=usr/share/man/man8/tzreload.8

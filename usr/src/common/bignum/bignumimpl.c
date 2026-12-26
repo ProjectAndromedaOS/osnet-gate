@@ -20,6 +20,7 @@
  */
 
 /*
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  * Copyright (c) 2003, 2010, Oracle and/or its affiliates. All rights reserved.
  */
 
@@ -27,13 +28,7 @@
  * Configuration guide
  * -------------------
  *
- * There are 4 preprocessor symbols used to configure the bignum
- * implementation.  This file contains no logic to configure based on
- * processor; we leave that to the Makefiles to specify.
- *
- * USE_FLOATING_POINT
- *   Meaning: There is support for a fast floating-point implementation of
- *   Montgomery multiply.
+ * The Makefiles select processor-specific options for bignum.
  *
  * PSR_MUL
  *   Meaning: There are processor-specific versions of the low level
@@ -47,11 +42,7 @@
  *   On x86, there are multiple implementations for different hardware
  *   capabilities, such as MMX, SSE2, etc.  Tests are made at run-time, when
  *   a function is first used.  So, the support functions are called through
- *   a function pointer.  There is no need for that on Sparc, because there
- *   is only one implementation; support functions are called directly.
- *   Later, if there were some new VIS instruction, or something, and a
- *   run-time test were needed, rather than variant kernel modules and
- *   libraries, then HWCAP would be defined for Sparc, as well.
+ *   a function pointer.
  *
  * UMUL64
  *   Meaning: It is safe to use generic C code that assumes the existence
@@ -61,13 +52,11 @@
  *
  */
 
-
 #include <sys/types.h>
 #include "bignum.h"
 
 #ifdef	_KERNEL
 #include <sys/ddi.h>
-#include <sys/mdesc.h>
 #include <sys/crypto/common.h>
 
 #include <sys/kmem.h>
@@ -90,13 +79,11 @@
 #endif  /* _KERNEL */
 #endif  /* __amd64 */
 
-
 #ifdef	_LP64 /* truncate 64-bit size_t to 32-bits */
 #define	UI32(ui)	((uint32_t)ui)
 #else /* size_t already 32-bits */
 #define	UI32(ui)	(ui)
 #endif
-
 
 #ifdef	_KERNEL
 #define	big_malloc(size)	kmem_alloc(size, KM_NOSLEEP)
@@ -149,7 +136,6 @@ big_malloc(size_t size)
 
 #define	big_realloc(x, y, z) realloc((x), (z))
 
-
 /*
  * printbignum()
  * Print a BIGNUM type to stdout.
@@ -179,7 +165,6 @@ printbignum(char *aname, BIGNUM *a)
 
 #endif	/* _KERNEL */
 
-
 #ifdef  __amd64
 /*
  * Return 1 if executing on Intel, otherwise 0 (e.g., AMD64).
@@ -207,7 +192,6 @@ bignum_on_intel(void)
 	return (cached_result);
 }
 #endif  /* __amd64 */
-
 
 /*
  * big_init()
@@ -239,7 +223,6 @@ big_init(BIGNUM *number, int size)
 	number->malloced = 1;
 	return (BIG_OK);
 }
-
 
 /*
  * big_init1()
@@ -282,7 +265,6 @@ big_init1(BIGNUM *number, int size, BIG_CHUNK_TYPE *buf, int bufsize)
 	return (BIG_OK);
 }
 
-
 /*
  * big_finish()
  * Free memory, if any, allocated by big_init() or big_init1().
@@ -295,7 +277,6 @@ big_finish(BIGNUM *number)
 		number->malloced = 0;
 	}
 }
-
 
 /*
  * bn->size should be at least
@@ -338,7 +319,6 @@ bytestring2bignum(BIGNUM *bn, uchar_t *kn, size_t len)
 		bn->len --;
 	}
 }
-
 
 /*
  * copies the least significant len bytes if
@@ -386,7 +366,6 @@ bignum2bytestring(uchar_t *kn, BIGNUM *bn, size_t len)
 	}
 }
 
-
 int
 big_bitlength(BIGNUM *a)
 {
@@ -406,7 +385,6 @@ big_bitlength(BIGNUM *a)
 
 	return (l * BIG_CHUNK_SIZE + b);
 }
-
 
 /*
  * big_copy()
@@ -450,7 +428,6 @@ big_copy(BIGNUM *dest, BIGNUM *src)
 	return (BIG_OK);
 }
 
-
 /*
  * big_extend()
  * Allocate memory to extend BIGNUM number to size bignum chunks,
@@ -487,7 +464,6 @@ big_extend(BIGNUM *number, int size)
 	return (BIG_OK);
 }
 
-
 /* returns 1 if n == 0 */
 int
 big_is_zero(BIGNUM *n)
@@ -502,7 +478,6 @@ big_is_zero(BIGNUM *n)
 	}
 	return (result);
 }
-
 
 BIG_ERR_CODE
 big_add_abs(BIGNUM *result, BIGNUM *aa, BIGNUM *bb)
@@ -560,7 +535,6 @@ big_add_abs(BIGNUM *result, BIGNUM *aa, BIGNUM *bb)
 	return (BIG_OK);
 }
 
-
 /* caller must make sure that result has at least len words allocated */
 void
 big_sub_vec(BIG_CHUNK_TYPE *r, BIG_CHUNK_TYPE *a, BIG_CHUNK_TYPE *b, int len)
@@ -579,7 +553,6 @@ big_sub_vec(BIG_CHUNK_TYPE *r, BIG_CHUNK_TYPE *a, BIG_CHUNK_TYPE *b, int len)
 		}
 	}
 }
-
 
 /* result=aa-bb  it is assumed that aa>=bb */
 BIG_ERR_CODE
@@ -632,7 +605,6 @@ big_sub_pos(BIGNUM *result, BIGNUM *aa, BIGNUM *bb)
 	}
 }
 
-
 /* returns -1 if |aa|<|bb|, 0 if |aa|==|bb| 1 if |aa|>|bb| */
 int
 big_cmp_abs(BIGNUM *aa, BIGNUM *bb)
@@ -664,7 +636,6 @@ big_cmp_abs(BIGNUM *aa, BIGNUM *bb)
 
 	return (0);
 }
-
 
 BIG_ERR_CODE
 big_sub(BIGNUM *result, BIGNUM *aa, BIGNUM *bb)
@@ -709,7 +680,6 @@ big_sub(BIGNUM *result, BIGNUM *aa, BIGNUM *bb)
 	return (BIG_OK);
 }
 
-
 BIG_ERR_CODE
 big_add(BIGNUM *result, BIGNUM *aa, BIGNUM *bb)
 {
@@ -752,7 +722,6 @@ big_add(BIGNUM *result, BIGNUM *aa, BIGNUM *bb)
 	}
 	return (BIG_OK);
 }
-
 
 /* result = aa/2 */
 BIG_ERR_CODE
@@ -823,7 +792,6 @@ big_double(BIGNUM *result, BIGNUM *aa)
 	return (BIG_OK);
 }
 
-
 /*
  * returns aa mod b, aa must be nonneg, b must be a max
  * (BIG_CHUNK_SIZE / 2)-bit integer
@@ -847,7 +815,6 @@ big_modhalf_pos(BIGNUM *aa, uint32_t b)
 
 	return ((uint32_t)rem);
 }
-
 
 /*
  * result = aa - (2^BIG_CHUNK_SIZE)^lendiff * bb
@@ -877,7 +844,6 @@ big_sub_pos_high(BIGNUM *result, BIGNUM *aa, BIGNUM *bb)
 	result->len = aa->len;
 }
 
-
 /*
  * returns 1, 0, or -1 depending on whether |aa| > , ==, or <
  *					(2^BIG_CHUNK_SIZE)^lendiff * |bb|
@@ -896,7 +862,6 @@ big_cmp_abs_high(BIGNUM *aa, BIGNUM *bb)
 	aa1.value = aa->value + lendiff;
 	return (big_cmp_abs(&aa1, bb));
 }
-
 
 /*
  * result = aa * b where b is a max. (BIG_CHUNK_SIZE / 2)-bit positive integer.
@@ -925,7 +890,6 @@ big_mulhalf_low(BIGNUM *result, BIGNUM *aa, BIG_CHUNK_TYPE b)
 	result->len = aa->len + 1;
 	result->sign = aa->sign;
 }
-
 
 /*
  * result = aa * b * 2^(BIG_CHUNK_SIZE / 2) where b is a max.
@@ -957,7 +921,6 @@ big_mulhalf_high(BIGNUM *result, BIGNUM *aa, BIG_CHUNK_TYPE b)
 	result->sign = aa->sign;
 }
 
-
 /* it is assumed that result->size is big enough */
 void
 big_shiftleft(BIGNUM *result, BIGNUM *aa, int offs)
@@ -986,7 +949,6 @@ big_shiftleft(BIGNUM *result, BIGNUM *aa, int offs)
 	result->sign = aa->sign;
 }
 
-
 /* it is assumed that result->size is big enough */
 void
 big_shiftright(BIGNUM *result, BIGNUM *aa, int offs)
@@ -1010,7 +972,6 @@ big_shiftright(BIGNUM *result, BIGNUM *aa, int offs)
 	result->value[result->len - 1] = cy;
 	result->sign = aa->sign;
 }
-
 
 /*
  * result = aa/bb   remainder = aa mod bb
@@ -1167,7 +1128,6 @@ ret1:
 	big_finish(&bblow);
 	return (err);
 }
-
 
 /*
  * If there is no processor-specific integer implementation of
@@ -1427,7 +1387,6 @@ big_mul_add_vec(BIG_CHUNK_TYPE *r, BIG_CHUNK_TYPE *a, int len,
 	return (retcy);
 }
 
-
 /*
  * r = a * digit, r and a are vectors of length len
  * returns the carry digit
@@ -1458,13 +1417,11 @@ big_sqr_vec(BIG_CHUNK_TYPE *r, BIG_CHUNK_TYPE *a, int len)
 
 #endif /* BIG_CHUNK_SIZE == 32/64 */
 
-
 #else /* ! UMUL64 */
 
 #if (BIG_CHUNK_SIZE != 32)
 #error "Don't use 64-bit chunks without defining UMUL64"
 #endif
-
 
 /*
  * r = r + a * digit, r and a are vectors of length len
@@ -1498,7 +1455,6 @@ big_mul_add_vec(uint32_t *r, uint32_t *a, int len, uint32_t digit)
 
 	return (retcy);
 }
-
 
 /*
  * r = a * digit, r and a are vectors of length len
@@ -1541,9 +1497,7 @@ big_mul_vec(BIG_CHUNK_TYPE *r, BIG_CHUNK_TYPE *a, int alen,
 		r[alen + i] = big_mul_add_vec(r + i, a, alen, b[i]);
 }
 
-
 #endif /* ! PSR_MUL */
-
 
 /*
  * result = aa * bb  result->value should be big enough to hold the result
@@ -1652,7 +1606,6 @@ big_mul(BIGNUM *result, BIGNUM *aa, BIGNUM *bb)
 	return (err);
 }
 
-
 /*
  * big_mont_mul()
  * Montgomery multiplication.
@@ -1758,7 +1711,6 @@ big_mont_mul(BIGNUM *ret, BIGNUM *a, BIGNUM *b, BIGNUM *n, BIG_CHUNK_TYPE n0)
 	return (BIG_OK);
 }
 
-
 BIG_CHUNK_TYPE
 big_n0(BIG_CHUNK_TYPE n)
 {
@@ -1779,7 +1731,6 @@ big_n0(BIG_CHUNK_TYPE n)
 
 	return (result);
 }
-
 
 int
 big_numbits(BIGNUM *n)
@@ -1802,7 +1753,6 @@ big_numbits(BIGNUM *n)
 	}
 	return (0);
 }
-
 
 /* caller must make sure that a < n */
 BIG_ERR_CODE
@@ -1834,7 +1784,6 @@ ret:
 	big_finish(&rr);
 	return (err);
 }
-
 
 /* caller must make sure that a < n */
 BIG_ERR_CODE
@@ -1876,12 +1825,7 @@ ret:
 	return (err);
 }
 
-
-#ifdef	USE_FLOATING_POINT
-#define	big_modexp_ncp_float	big_modexp_ncp_sw
-#else
 #define	big_modexp_ncp_int	big_modexp_ncp_sw
-#endif
 
 #define	MAX_EXP_BIT_GROUP_SIZE 6
 #define	APOWERS_MAX_SIZE (1 << (MAX_EXP_BIT_GROUP_SIZE - 1))
@@ -1908,7 +1852,6 @@ big_modexp_ncp_int(BIGNUM *result, BIGNUM *ma, BIGNUM *e, BIGNUM *n,
 		groupbits = MAX_EXP_BIT_GROUP_SIZE;
 		apowerssize = 1 << (groupbits - 1);
 	}
-
 
 	if ((err = big_init1(&tmp1, 2 * n->len + 1,
 	    tmp1value, arraysize(tmp1value))) != BIG_OK) {
@@ -2020,280 +1963,6 @@ ret:
 	return (err);
 }
 
-
-#ifdef USE_FLOATING_POINT
-
-#ifdef _KERNEL
-
-#include <sys/sysmacros.h>
-#include <sys/regset.h>
-#include <sys/fpu/fpusystm.h>
-
-/* the alignment for block stores to save fp registers */
-#define	FPR_ALIGN	(64)
-
-extern void big_savefp(kfpu_t *);
-extern void big_restorefp(kfpu_t *);
-
-#endif /* _KERNEL */
-
-/*
- * This version makes use of floating point for performance
- */
-static BIG_ERR_CODE
-big_modexp_ncp_float(BIGNUM *result, BIGNUM *ma, BIGNUM *e, BIGNUM *n,
-    BIGNUM *tmp, BIG_CHUNK_TYPE n0)
-{
-
-	int		i, j, k, l, m, p;
-	uint32_t	bit, bitind, bitcount, nlen;
-	double		dn0;
-	double		*dn, *dt, *d16r, *d32r;
-	uint32_t	*nint, *prod;
-	double		*apowers[APOWERS_MAX_SIZE];
-	uint32_t	nbits, groupbits, apowerssize;
-	BIG_ERR_CODE	err = BIG_OK;
-
-#ifdef _KERNEL
-	uint8_t fpua[sizeof (kfpu_t) + FPR_ALIGN];
-	kfpu_t *fpu;
-
-#ifdef DEBUG
-	if (!fpu_exists)
-		return (BIG_GENERAL_ERR);
-#endif
-
-	fpu =  (kfpu_t *)P2ROUNDUP((uintptr_t)fpua, FPR_ALIGN);
-	big_savefp(fpu);
-
-#endif /* _KERNEL */
-
-	nbits = big_numbits(e);
-	if (nbits < 50) {
-		groupbits = 1;
-		apowerssize = 1;
-	} else {
-		groupbits = MAX_EXP_BIT_GROUP_SIZE;
-		apowerssize = 1 << (groupbits - 1);
-	}
-
-	nlen = (BIG_CHUNK_SIZE / 32) * n->len;
-	dn0 = (double)(n0 & 0xffff);
-
-	dn = dt = d16r = d32r = NULL;
-	nint = prod = NULL;
-	for (i = 0; i < apowerssize; i++) {
-		apowers[i] = NULL;
-	}
-
-	if ((dn = big_malloc(nlen * sizeof (double))) == NULL) {
-		err = BIG_NO_MEM;
-		goto ret;
-	}
-	if ((dt = big_malloc((4 * nlen + 2) * sizeof (double))) == NULL) {
-		err = BIG_NO_MEM;
-		goto ret;
-	}
-	if ((nint = big_malloc(nlen * sizeof (uint32_t))) == NULL) {
-		err = BIG_NO_MEM;
-		goto ret;
-	}
-	if ((prod = big_malloc((nlen + 1) * sizeof (uint32_t))) == NULL) {
-		err = BIG_NO_MEM;
-		goto ret;
-	}
-	if ((d16r = big_malloc((2 * nlen + 1) * sizeof (double))) == NULL) {
-		err = BIG_NO_MEM;
-		goto ret;
-	}
-	if ((d32r = big_malloc(nlen * sizeof (double))) == NULL) {
-		err = BIG_NO_MEM;
-		goto ret;
-	}
-	for (i = 0; i < apowerssize; i++) {
-		if ((apowers[i] = big_malloc((2 * nlen + 1) *
-		    sizeof (double))) == NULL) {
-			err = BIG_NO_MEM;
-			goto ret;
-		}
-	}
-
-#if (BIG_CHUNK_SIZE == 32)
-	for (i = 0; i < ma->len; i++) {
-		nint[i] = ma->value[i];
-	}
-	for (; i < nlen; i++) {
-		nint[i] = 0;
-	}
-#else
-	for (i = 0; i < ma->len; i++) {
-		nint[2 * i] = (uint32_t)(ma->value[i] & 0xffffffffULL);
-		nint[2 * i + 1] = (uint32_t)(ma->value[i] >> 32);
-	}
-	for (i = ma->len * 2; i < nlen; i++) {
-		nint[i] = 0;
-	}
-#endif
-	conv_i32_to_d32_and_d16(d32r, apowers[0], nint, nlen);
-
-#if (BIG_CHUNK_SIZE == 32)
-	for (i = 0; i < n->len; i++) {
-		nint[i] = n->value[i];
-	}
-	for (; i < nlen; i++) {
-		nint[i] = 0;
-	}
-#else
-	for (i = 0; i < n->len; i++) {
-		nint[2 * i] = (uint32_t)(n->value[i] & 0xffffffffULL);
-		nint[2 * i + 1] = (uint32_t)(n->value[i] >> 32);
-	}
-	for (i = n->len * 2; i < nlen; i++) {
-		nint[i] = 0;
-	}
-#endif
-	conv_i32_to_d32(dn, nint, nlen);
-
-	mont_mulf_noconv(prod, d32r, apowers[0], dt, dn, nint, nlen, dn0);
-	conv_i32_to_d32(d32r, prod, nlen);
-	for (i = 1; i < apowerssize; i++) {
-		mont_mulf_noconv(prod, d32r, apowers[i - 1],
-		    dt, dn, nint, nlen, dn0);
-		conv_i32_to_d16(apowers[i], prod, nlen);
-	}
-
-#if (BIG_CHUNK_SIZE == 32)
-	for (i = 0; i < tmp->len; i++) {
-		prod[i] = tmp->value[i];
-	}
-	for (; i < nlen + 1; i++) {
-		prod[i] = 0;
-	}
-#else
-	for (i = 0; i < tmp->len; i++) {
-		prod[2 * i] = (uint32_t)(tmp->value[i] & 0xffffffffULL);
-		prod[2 * i + 1] = (uint32_t)(tmp->value[i] >> 32);
-	}
-	for (i = tmp->len * 2; i < nlen + 1; i++) {
-		prod[i] = 0;
-	}
-#endif
-
-	bitind = nbits % BIG_CHUNK_SIZE;
-	k = 0;
-	l = 0;
-	p = 0;
-	bitcount = 0;
-	for (i = nbits / BIG_CHUNK_SIZE; i >= 0; i--) {
-		for (j = bitind - 1; j >= 0; j--) {
-			bit = (e->value[i] >> j) & 1;
-			if ((bitcount == 0) && (bit == 0)) {
-				conv_i32_to_d32_and_d16(d32r, d16r,
-				    prod, nlen);
-				mont_mulf_noconv(prod, d32r, d16r,
-				    dt, dn, nint, nlen, dn0);
-			} else {
-				bitcount++;
-				p = p * 2 + bit;
-				if (bit == 1) {
-					k = k + l + 1;
-					l = 0;
-				} else {
-					l++;
-				}
-				if (bitcount == groupbits) {
-					for (m = 0; m < k; m++) {
-						conv_i32_to_d32_and_d16(d32r,
-						    d16r, prod, nlen);
-						mont_mulf_noconv(prod, d32r,
-						    d16r, dt, dn, nint,
-						    nlen, dn0);
-					}
-					conv_i32_to_d32(d32r, prod, nlen);
-					mont_mulf_noconv(prod, d32r,
-					    apowers[p >> (l + 1)],
-					    dt, dn, nint, nlen, dn0);
-					for (m = 0; m < l; m++) {
-						conv_i32_to_d32_and_d16(d32r,
-						    d16r, prod, nlen);
-						mont_mulf_noconv(prod, d32r,
-						    d16r, dt, dn, nint,
-						    nlen, dn0);
-					}
-					k = 0;
-					l = 0;
-					p = 0;
-					bitcount = 0;
-				}
-			}
-		}
-		bitind = BIG_CHUNK_SIZE;
-	}
-
-	for (m = 0; m < k; m++) {
-		conv_i32_to_d32_and_d16(d32r, d16r, prod, nlen);
-		mont_mulf_noconv(prod, d32r, d16r, dt, dn, nint, nlen, dn0);
-	}
-	if (p != 0) {
-		conv_i32_to_d32(d32r, prod, nlen);
-		mont_mulf_noconv(prod, d32r, apowers[p >> (l + 1)],
-		    dt, dn, nint, nlen, dn0);
-	}
-	for (m = 0; m < l; m++) {
-		conv_i32_to_d32_and_d16(d32r, d16r, prod, nlen);
-		mont_mulf_noconv(prod, d32r, d16r, dt, dn, nint, nlen, dn0);
-	}
-
-#if (BIG_CHUNK_SIZE == 32)
-	for (i = 0; i < nlen; i++) {
-		result->value[i] = prod[i];
-	}
-	for (i = nlen - 1; (i > 0) && (prod[i] == 0); i--)
-		;
-#else
-	for (i = 0; i < nlen / 2; i++) {
-		result->value[i] = (uint64_t)(prod[2 * i]) +
-		    (((uint64_t)(prod[2 * i + 1])) << 32);
-	}
-	for (i = nlen / 2 - 1; (i > 0) && (result->value[i] == 0); i--)
-		;
-#endif
-	result->len = i + 1;
-
-ret:
-	for (i = apowerssize - 1; i >= 0; i--) {
-		if (apowers[i] != NULL)
-			big_free(apowers[i], (2 * nlen + 1) * sizeof (double));
-	}
-	if (d32r != NULL) {
-		big_free(d32r, nlen * sizeof (double));
-	}
-	if (d16r != NULL) {
-		big_free(d16r, (2 * nlen + 1) * sizeof (double));
-	}
-	if (prod != NULL) {
-		big_free(prod, (nlen + 1) * sizeof (uint32_t));
-	}
-	if (nint != NULL) {
-		big_free(nint, nlen * sizeof (uint32_t));
-	}
-	if (dt != NULL) {
-		big_free(dt, (4 * nlen + 2) * sizeof (double));
-	}
-	if (dn != NULL) {
-		big_free(dn, nlen * sizeof (double));
-	}
-
-#ifdef _KERNEL
-	big_restorefp(fpu);
-#endif
-
-	return (err);
-}
-
-#endif /* USE_FLOATING_POINT */
-
-
 BIG_ERR_CODE
 big_modexp_ext(BIGNUM *result, BIGNUM *a, BIGNUM *e, BIGNUM *n, BIGNUM *n_rr,
     big_modexp_ncp_info_t *info)
@@ -2385,7 +2054,6 @@ big_modexp(BIGNUM *result, BIGNUM *a, BIGNUM *e, BIGNUM *n, BIGNUM *n_rr)
 {
 	return (big_modexp_ext(result, a, e, n, n_rr, NULL));
 }
-
 
 BIG_ERR_CODE
 big_modexp_crt_ext(BIGNUM *result, BIGNUM *a, BIGNUM *dmodpminus1,
@@ -2486,7 +2154,6 @@ ret1:
 	return (err);
 }
 
-
 BIG_ERR_CODE
 big_modexp_crt(BIGNUM *result, BIGNUM *a, BIGNUM *dmodpminus1,
     BIGNUM *dmodqminus1, BIGNUM *p, BIGNUM *q, BIGNUM *pinvmodq,
@@ -2495,7 +2162,6 @@ big_modexp_crt(BIGNUM *result, BIGNUM *a, BIGNUM *dmodpminus1,
 	return (big_modexp_crt_ext(result, a, dmodpminus1, dmodqminus1,
 	    p, q, pinvmodq, p_rr, q_rr, NULL));
 }
-
 
 static BIG_CHUNK_TYPE onearr[1] = {(BIG_CHUNK_TYPE)1};
 #if	!defined(NO_BIG_ONE)
@@ -2509,7 +2175,6 @@ BIGNUM big_Two = {1, 1, 1, 0, twoarr};
 
 static BIG_CHUNK_TYPE fourarr[1] = {(BIG_CHUNK_TYPE)4};
 static BIGNUM big_Four = {1, 1, 1, 0, fourarr};
-
 
 BIG_ERR_CODE
 big_sqrt_pos(BIGNUM *result, BIGNUM *n)
@@ -2602,7 +2267,6 @@ ret1:
 	return (err);
 }
 
-
 BIG_ERR_CODE
 big_Jacobi_pos(int *jac, BIGNUM *nn, BIGNUM *mm)
 {
@@ -2686,7 +2350,6 @@ ret1:
 
 	return (err);
 }
-
 
 BIG_ERR_CODE
 big_Lucas(BIGNUM *Lkminus1, BIGNUM *Lk, BIGNUM *p, BIGNUM *k, BIGNUM *n)
@@ -2784,7 +2447,6 @@ ret1:
 
 	return (err);
 }
-
 
 BIG_ERR_CODE
 big_isprime_pos_ext(BIGNUM *n, big_modexp_ncp_info_t *info)
@@ -2912,16 +2574,13 @@ ret1:
 	return (err);
 }
 
-
 BIG_ERR_CODE
 big_isprime_pos(BIGNUM *n)
 {
 	return (big_isprime_pos_ext(n, NULL));
 }
 
-
 #define	SIEVESIZE 1000
-
 
 BIG_ERR_CODE
 big_nextprime_pos_ext(BIGNUM *result, BIGNUM *n, big_modexp_ncp_info_t *info)
@@ -2979,19 +2638,16 @@ out:
 	return (BIG_OK);
 }
 
-
 BIG_ERR_CODE
 big_nextprime_pos(BIGNUM *result, BIGNUM *n)
 {
 	return (big_nextprime_pos_ext(result, n, NULL));
 }
 
-
 BIG_ERR_CODE
 big_nextprime_pos_slow(BIGNUM *result, BIGNUM *n)
 {
 	BIG_ERR_CODE err;
-
 
 	if ((err = big_copy(result, n)) != BIG_OK)
 		return (err);
@@ -3004,7 +2660,6 @@ big_nextprime_pos_slow(BIGNUM *result, BIGNUM *n)
 	}
 	return (BIG_OK);
 }
-
 
 /*
  * given m and e, computes the rest in the equation

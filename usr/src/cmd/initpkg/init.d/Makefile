@@ -20,6 +20,7 @@
 #
 
 #
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 # Copyright (c) 1990, 2010, Oracle and/or its affiliates. All rights reserved.
 # Copyright 2014 Garrett D'Amore <garrett@damore.org>
 # Copyright 2015 Nexenta Systems, Inc. All rights reserved.
@@ -27,7 +28,6 @@
 
 include		../../Makefile.cmd
 
-sparc_PROG=
 i386_PROG=
 
 PROG=		\

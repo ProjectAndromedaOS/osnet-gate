@@ -20,6 +20,7 @@
  */
 
 /*
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  * Copyright (c) 1987, 2010, Oracle and/or its affiliates. All rights reserved.
  * Copyright 2019 Toomas Soome <tsoome@me.com>
  * Copyright 2019 Joyent, Inc.
@@ -116,9 +117,6 @@
 #include <sys/console.h>
 #include <sys/promif.h>
 #include <sys/note.h>
-#ifdef _HAVE_TEM_FIRMWARE
-#include <sys/polled_io.h>
-#endif /* _HAVE_TEM_FIRMWARE */
 #include <sys/systm.h>
 #include <sys/ddi.h>
 #include <sys/sunddi.h>
@@ -154,9 +152,6 @@ _NOTE(SCHEME_PROTECTS_DATA("Unshared data", queue))
 
 struct wscons_state {
 	dev_t	wc_dev;			/* major/minor for this device */
-#ifdef _HAVE_TEM_FIRMWARE
-	int	wc_defer_output;	/* set if output device is "slow" */
-#endif /* _HAVE_TEM_FIRMWARE */
 	queue_t	*wc_kbdqueue;		/* "console keyboard" device queue */
 					/* below us */
 	cons_polledio_t		wc_polledio; /* polled I/O function pointers */
@@ -180,9 +175,6 @@ _NOTE(SCHEME_PROTECTS_DATA("D_MTPERMOD protected data", vt_dispinfo))
 _NOTE(SCHEME_PROTECTS_DATA("D_MTPERMOD protected data", winsize))
 _NOTE(SCHEME_PROTECTS_DATA("D_MTPERMOD protected data", vc_last_console))
 
-#ifdef _HAVE_TEM_FIRMWARE
-ssize_t wc_cons_wrtvec(promif_redir_arg_t arg, uchar_t *s, size_t n);
-#endif /* _HAVE_TEM_FIRMWARE */
 
 static int	wcopen(queue_t *, dev_t *, int, int, cred_t *);
 static int	wcclose(queue_t *, int, cred_t *);
@@ -257,9 +249,6 @@ DDI_DEFINE_STREAM_OPS(wc_ops, nulldev, nulldev, wc_attach, nodev, nodev,
 
 static void	wcreioctl(void *);
 static void	wcioctl(queue_t *, mblk_t *);
-#ifdef _HAVE_TEM_FIRMWARE
-static void	wcopoll(void *);
-#endif /* _HAVE_TEM_FIRMWARE */
 static void	wcrstrt(void *);
 static void	wc_open_kb_polledio(struct wscons_state *wc, queue_t *q,
 		    mblk_t *mp);
@@ -423,15 +412,6 @@ wc_init_polledio(void)
 	wscons.wc_polledio.cons_polledio_exit =
 	    wc_polled_exit;
 
-#ifdef _HAVE_TEM_FIRMWARE
-	/*
-	 * If we're talking directly to a framebuffer, we assume
-	 * that it's a "slow" device, so that rendering should
-	 * be deferred to a timeout or softcall so that we write
-	 * a bunch of characters at once.
-	 */
-	wscons.wc_defer_output = prom_stdout_is_framebuffer();
-#endif /* _HAVE_TEM_FIRMWARE */
 }
 
 /*ARGSUSED*/
@@ -554,9 +534,6 @@ wcuwsrv(queue_t *q)
 			continue;
 		}
 
-#ifdef _HAVE_TEM_FIRMWARE
-		if (consmode == CONS_KFB) {
-#endif /* _HAVE_TEM_FIRMWARE */
 			ptem = wc_get_screen_tem(pvc);
 
 			if (ptem == NULL) {
@@ -573,78 +550,6 @@ wcuwsrv(queue_t *q)
 				tem_write(ptem, nbp->b_rptr, cc, kcred);
 			}
 			freemsg(mp);
-#ifdef _HAVE_TEM_FIRMWARE
-			continue;
-		}
-
-		/* consmode = CONS_FW */
-		if (pvc->vc_minor != 0) {
-			freemsg(mp);
-			continue;
-		}
-
-		/*
-		 * Direct output to the frame buffer if this device
-		 * is not the "hardware" console.
-		 */
-		if (wscons.wc_defer_output) {
-			mutex_enter(&pvc->vc_state_lock);
-			pvc->vc_flags |= WCS_BUSY;
-			mutex_exit(&pvc->vc_state_lock);
-
-			pvc->vc_pendc = -1;
-
-			for (mblk_t *nbp = mp; nbp != NULL; nbp = nbp->b_cont) {
-				cc = nbp->b_wptr - nbp->b_rptr;
-
-				if (cc <= 0)
-					continue;
-
-				console_puts((const char *)nbp->b_rptr, cc);
-			}
-			freemsg(mp);
-			mutex_enter(&pvc->vc_state_lock);
-			pvc->vc_flags &= ~WCS_BUSY;
-			mutex_exit(&pvc->vc_state_lock);
-			continue;
-		}
-		for (boolean_t done = B_FALSE; done != B_TRUE; ) {
-			int c;
-
-			c = *mp->b_rptr++;
-			cc--;
-			if (prom_mayput((char)c) != 0) {
-
-				mutex_enter(&pvc->vc_state_lock);
-				pvc->vc_flags |= WCS_BUSY;
-				mutex_exit(&pvc->vc_state_lock);
-
-				pvc->vc_pendc = c;
-				if (pvc->vc_timeoutid != 0)
-					(void) quntimeout(q,
-					    pvc->vc_timeoutid);
-				pvc->vc_timeoutid = qtimeout(q, wcopoll,
-				    pvc, 1);
-				if (mp != NULL) {
-					/* not done with this message yet */
-					(void) putbq(q, mp);
-					return (0);
-				}
-				break;
-			}
-			while (cc <= 0) {
-				mblk_t *nbp = mp;
-				mp = mp->b_cont;
-				freeb(nbp);
-				if (mp == NULL) {
-					done = B_TRUE;
-					break;
-				}
-				/* LINTED E_PTRDIFF_OVERFLOW */
-				cc = mp->b_wptr - mp->b_rptr;
-			}
-		}
-#endif /* _HAVE_TEM_FIRMWARE */
 	}
 	return (0);
 }
@@ -978,20 +883,6 @@ wcioctl(queue_t *q, mblk_t *mp)
 		if (iocp->ioc_error != 0)
 			goto open_fail;
 
-#ifdef	_HAVE_TEM_FIRMWARE
-		if (prom_stdout_is_framebuffer()) {
-			/*
-			 * Drivers in the console stream may emit additional
-			 * messages before we are ready. This causes text
-			 * overwrite on the screen. So we set the redirection
-			 * here. It is safe because the ioctl in consconfig_dacf
-			 * will succeed and consmode will be set to CONS_KFB.
-			 */
-			prom_set_stdout_redirect(wc_cons_wrtvec,
-			    (promif_redir_arg_t)NULL);
-
-		}
-#endif	/* _HAVE_TEM_FIRMWARE */
 
 		tem_register_modechg_cb(wc_modechg_cb,
 		    (tem_modechg_cb_arg_t)&wscons);
@@ -1173,33 +1064,6 @@ nomem:
 	qreply(q, mp);
 }
 
-#ifdef _HAVE_TEM_FIRMWARE
-/* ARGSUSED */
-static void
-wcopoll(void *arg)
-{
-	vc_state_t *pvc = (vc_state_t *)arg;
-	queue_t *q;
-
-	q = pvc->vc_ttycommon.t_writeq;
-	pvc->vc_timeoutid = 0;
-
-	mutex_enter(&pvc->vc_state_lock);
-
-	/* See if we can continue output */
-	if ((pvc->vc_flags & WCS_BUSY) && pvc->vc_pendc != -1) {
-		if (prom_mayput((char)pvc->vc_pendc) == 0) {
-			pvc->vc_pendc = -1;
-			pvc->vc_flags &= ~WCS_BUSY;
-			if (!(pvc->vc_flags&(WCS_DELAY|WCS_STOPPED)))
-				qenable(q);
-		} else
-			pvc->vc_timeoutid = qtimeout(q, wcopoll, pvc, 1);
-	}
-
-	mutex_exit(&pvc->vc_state_lock);
-}
-#endif	/* _HAVE_TEM_FIRMWARE */
 
 /*
  * Restart output on the console after a timeout.
@@ -1385,37 +1249,6 @@ wclrput(queue_t *q, mblk_t *mp)
 	return (0);
 }
 
-#ifdef _HAVE_TEM_FIRMWARE
-/*
- *  This routine exists so that prom_write() can redirect writes
- *  to the framebuffer through the kernel terminal emulator, if
- *  that configuration is selected during consconfig.
- *  When the kernel terminal emulator is enabled, consconfig_dacf
- *  sets up the PROM output redirect vector to enter this function.
- *  During panic the console will already be powered up as part of
- *  calling into the prom_*() layer.
- */
-/* ARGSUSED */
-ssize_t
-wc_cons_wrtvec(promif_redir_arg_t arg, uchar_t *s, size_t n)
-{
-	vc_state_t *pvc;
-
-	pvc = vt_minor2vc(VT_ACTIVE);
-
-	if (pvc->vc_tem == NULL)
-		return (0);
-
-	ASSERT(consmode == CONS_KFB);
-
-	if (panicstr)
-		polled_io_cons_write(s, n);
-	else
-		(void) tem_write(pvc->vc_tem, s, n, kcred);
-
-	return (n);
-}
-#endif /* _HAVE_TEM_FIRMWARE */
 
 /*
  * These are for systems without OBP, and for devices that cannot be
@@ -1541,10 +1374,6 @@ wc_get_size(vc_state_t *pvc)
 
 	if (pvc->vc_tem != NULL)
 		tem_get_size(&r, &c, &x, &y);
-#ifdef _HAVE_TEM_FIRMWARE
-	else
-		console_get_size(&r, &c, &x, &y);
-#endif /* _HAVE_TEM_FIRMWARE */
 
 	mutex_enter(&pvc->vc_ttycommon.t_excl);
 	t->ws_col = c;

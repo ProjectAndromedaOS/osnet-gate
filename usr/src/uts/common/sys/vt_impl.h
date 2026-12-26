@@ -20,6 +20,7 @@
  */
 
 /*
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  * Copyright (c) 2008, 2010, Oracle and/or its affiliates. All rights reserved.
  */
 
@@ -76,9 +77,6 @@ typedef struct vc_state {
 
 	queue_t	*vc_wq;			/* write queue */
 
-#ifdef _HAVE_TEM_FIRMWARE
-	int	vc_pendc;		/* pending output character */
-#endif /* _HAVE_TEM_FIRMWARE */
 
 	/*
 	 * vc_state_lock is currently only used to protect vc_flags,

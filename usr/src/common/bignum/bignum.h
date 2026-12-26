@@ -20,6 +20,7 @@
  */
 
 /*
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  * Copyright (c) 2003, 2010, Oracle and/or its affiliates. All rights reserved.
  */
 
@@ -39,7 +40,6 @@ extern "C" {
 #else
 #define	BIGNUM_CHUNK_32
 #endif
-
 
 #define	BITSINBYTE	8
 
@@ -70,7 +70,6 @@ extern "C" {
 
 #define	BIGNUM_WORDSIZE	(BIG_CHUNK_SIZE / BITSINBYTE)  /* word size in bytes */
 #define	BIG_CHUNKS_FOR_160BITS	BITLEN2BIGNUMLEN(160)
-
 
 /*
  * leading 0's are permitted
@@ -103,7 +102,6 @@ typedef int BIG_ERR_CODE;
 #define	BIG_TEST_FAILED -6
 #define	BIG_BUFFER_TOO_SMALL -7
 
-
 #define	arraysize(x) (sizeof (x) / sizeof (x[0]))
 
 typedef BIG_ERR_CODE (*big_modexp_ncp_func_ptr)(BIGNUM *result,
@@ -115,17 +113,6 @@ typedef struct {
 	void			*ncp;
 	void 			*reqp;
 } big_modexp_ncp_info_t;
-
-
-#ifdef USE_FLOATING_POINT
-void conv_d16_to_i32(uint32_t *i32, double *d16, int64_t *tmp, int ilen);
-void conv_i32_to_d32(double *d32, uint32_t *i32, int len);
-void conv_i32_to_d16(double *d16, uint32_t *i32, int len);
-void conv_i32_to_d32_and_d16(double *d32, double *d16,
-    uint32_t *i32, int len);
-void mont_mulf_noconv(uint32_t *result, double *dm1, double *dm2, double *dt,
-    double *dn, uint32_t *nint, int nlen, double dn0);
-#endif /* USE_FLOATING_POINT */
 
 extern BIGNUM big_One;
 extern BIGNUM big_Two;
@@ -171,7 +158,6 @@ BIG_ERR_CODE big_mont_mul(BIGNUM *ret,
     BIGNUM *a, BIGNUM *b, BIGNUM *n, BIG_CHUNK_TYPE n0);
 int big_is_zero(BIGNUM *n);
 BIG_CHUNK_TYPE big_n0(BIG_CHUNK_TYPE n);
-
 
 #if defined(HWCAP)
 

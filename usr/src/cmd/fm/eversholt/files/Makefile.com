@@ -20,6 +20,7 @@
 #
 #
 # Copyright 2009 Sun Microsystems, Inc.  All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 # Use is subject to license terms.
 #
 
@@ -61,7 +62,9 @@ clean clobber:
 	$(USR_PLAT_EFT_FILES) $(ROOT_COMMON_EFT_FILES)
 
 ESCFLAGS= -D_ESC -I$(ROOT)/usr/include
-pciexrc.eft := ESCFLAGS += -I$(SRC)/uts/sun4v/io/px
+pciexrc.eft := ESCFLAGS += -I$(SRC)/uts/common
+
+pciexrc.eft: $(SRC)/uts/common/sys/fm/io/pcie_epkt.h
 
 %.eft: ../common/%.esc
 	$(ESC_ENV) $(ESC) $(ESCFLAGS) -o $@ $<

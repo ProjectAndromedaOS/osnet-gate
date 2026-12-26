@@ -19,6 +19,7 @@
  * CDDL HEADER END
  */
 /*
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  * Copyright 2008 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
  * Copyright 2011 Joyent, Inc.  All rights reserved.
@@ -60,33 +61,8 @@
 #include <sys/sysevent/eventdefs.h>
 #include <sys/sysevent/pwrctl.h>
 
-#if defined(__sparc)
-#include <sys/machsystm.h>
-#endif
-
-#ifdef	ACPI_POWER_BUTTON
-
 #include <sys/acpi/acpi.h>
 #include <sys/acpica.h>
-
-#else
-
-#include <sys/epic.h>
-/*
- * Some #defs that must be here as they differ for power.c
- * and epic.c
- */
-#define	EPIC_REGS_OFFSET	0x00
-#define	EPIC_REGS_LEN		0x82
-
-
-/*
- * This flag, which is set for platforms,  that have EPIC processor
- * to process power button interrupt, helps in executing platform
- * specific code.
- */
-static char 	hasEPIC = B_FALSE;
-#endif	/* ACPI_POWER_BUTTON */
 
 /*
  * Maximum number of clone minors that is allowed.  This value
@@ -138,9 +114,6 @@ static int power_open(dev_t *, int, int, cred_t *);
 static int power_close(dev_t, int, int, cred_t *);
 static int power_ioctl(dev_t, int, intptr_t, int, cred_t *, int *);
 static int power_chpoll(dev_t, short, int, short *, struct pollhead **);
-#ifndef	ACPI_POWER_BUTTON
-static uint_t power_high_intr(caddr_t);
-#endif
 static uint_t power_soft_intr(caddr_t);
 static uint_t power_issue_shutdown(caddr_t);
 static void power_timeout(caddr_t);
@@ -163,29 +136,16 @@ struct power_soft_state {
 	pollhead_t	pollhd;		/* poll head struct */
 	int		events;		/* bit map of occured events */
 	int		shutdown_pending; /* system shutdown in progress */
-#ifdef	ACPI_POWER_BUTTON
 	boolean_t	fixed_attached;	/* true means fixed is attached */
 	boolean_t	gpe_attached;	/* true means GPE is attached */
 	ACPI_HANDLE	button_obj;	/* handle to device power button */
-#else
-	ddi_acc_handle_t power_rhandle; /* power button register handle */
-	uint8_t		*power_btn_reg;	/* power button register address */
-	uint8_t		power_btn_bit;	/* power button register bit */
-	boolean_t	power_regs_mapped; /* flag to tell if regs mapped */
-	boolean_t	power_btn_ioctl; /* flag to specify ioctl request */
-#endif
 };
 
 static void power_gen_sysevent(struct power_soft_state *);
 
-#ifdef	ACPI_POWER_BUTTON
 static int power_attach_acpi(struct power_soft_state *softsp);
 static void power_detach_acpi(struct power_soft_state *softsp);
 static UINT32 power_acpi_fixed_event(void *ctx);
-#else
-static int power_setup_regs(struct power_soft_state *softsp);
-static void power_free_regs(struct power_soft_state *softsp);
-#endif	/* ACPI_POWER_BUTTON */
 
 /*
  * Configuration data structures
@@ -338,31 +298,7 @@ power_attach(dev_info_t *dip, ddi_attach_cmd_t cmd)
 	softsp = ddi_get_soft_state(power_state, power_inst);
 	softsp->dip = dip;
 
-#ifdef	ACPI_POWER_BUTTON
 	(void) power_attach_acpi(softsp);
-#else
-	if (power_setup_regs(softsp) != DDI_SUCCESS) {
-		cmn_err(CE_WARN, "power_attach: failed to setup registers");
-		goto error;
-	}
-
-	if (ddi_get_iblock_cookie(dip, 0,
-	    &softsp->high_iblock_cookie) != DDI_SUCCESS) {
-		cmn_err(CE_WARN, "power_attach: ddi_get_soft_iblock_cookie "
-		    "failed.");
-		goto error;
-	}
-	mutex_init(&softsp->power_intr_mutex, NULL, MUTEX_DRIVER,
-	    softsp->high_iblock_cookie);
-
-	if (ddi_add_intr(dip, 0, &softsp->high_iblock_cookie, NULL,
-	    power_high_intr, (caddr_t)softsp) != DDI_SUCCESS) {
-		cmn_err(CE_WARN, "power_attach: failed to add high-level "
-		    " interrupt handler.");
-		mutex_destroy(&softsp->power_intr_mutex);
-		goto error;
-	}
-#endif	/* ACPI_POWER_BUTTON */
 
 	if (ddi_get_soft_iblock_cookie(dip, DDI_SOFTINT_LOW,
 	    &softsp->soft_iblock_cookie) != DDI_SUCCESS) {
@@ -391,14 +327,10 @@ power_attach(dev_info_t *dip, ddi_attach_cmd_t cmd)
 	return (DDI_SUCCESS);
 
 error:
-#ifdef	ACPI_POWER_BUTTON
 	/*
 	 * detach ACPI power button
 	 */
 	power_detach_acpi(softsp);
-#else
-	power_free_regs(softsp);
-#endif	/* ACPI_POWER_BUTTON */
 	ddi_remove_minor_node(dip, "power_button");
 	ddi_soft_state_free(power_state, power_inst);
 	return (DDI_FAILURE);
@@ -421,112 +353,6 @@ power_detach(dev_info_t *dip, ddi_detach_cmd_t cmd)
 	return ((cmd == DDI_SUSPEND) ? DDI_SUCCESS :
 	    DDI_FAILURE);
 }
-
-
-#ifndef	ACPI_POWER_BUTTON
-/*
- * Handler for the high-level interrupt.
- */
-static uint_t
-power_high_intr(caddr_t arg)
-{
-	struct power_soft_state *softsp = (struct power_soft_state *)arg;
-	ddi_acc_handle_t hdl = softsp->power_rhandle;
-	uint8_t		reg;
-
-	hrtime_t tstamp;
-	static hrtime_t o_tstamp = 0;
-	static hrtime_t power_button_tstamp = 0;
-	static int power_button_cnt;
-
-	if (softsp->power_regs_mapped) {
-		mutex_enter(&softsp->power_intr_mutex);
-
-		/* Check if power button interrupt is delivered by EPIC HW */
-		if (hasEPIC) {
-			/* read isr - first issue command */
-			EPIC_WR(hdl, softsp->power_btn_reg,
-			    EPIC_ATOM_INTR_READ);
-			/* next, read the reg */
-			EPIC_RD(hdl, softsp->power_btn_reg, reg);
-
-			if (reg & EPIC_FIRE_INTERRUPT) {  /* PB pressed */
-				/* clear the interrupt */
-				EPIC_WR(hdl, softsp->power_btn_reg,
-				    EPIC_ATOM_INTR_CLEAR);
-			} else {
-				if (!softsp->power_btn_ioctl) {
-					mutex_exit(&softsp->power_intr_mutex);
-					return (DDI_INTR_CLAIMED);
-				}
-				softsp->power_btn_ioctl = B_FALSE;
-			}
-		} else {
-			reg = ddi_get8(hdl, softsp->power_btn_reg);
-			if (reg & softsp->power_btn_bit) {
-				reg &= softsp->power_btn_bit;
-				ddi_put8(hdl, softsp->power_btn_reg, reg);
-				(void) ddi_get8(hdl, softsp->power_btn_reg);
-			} else {
-				if (!softsp->power_btn_ioctl) {
-					mutex_exit(&softsp->power_intr_mutex);
-					return (DDI_INTR_CLAIMED);
-				}
-				softsp->power_btn_ioctl = B_FALSE;
-			}
-		}
-		mutex_exit(&softsp->power_intr_mutex);
-	}
-
-	tstamp = gethrtime();
-
-	/* need to deal with power button debounce */
-	if (o_tstamp && (tstamp - o_tstamp) < power_button_debounce) {
-		o_tstamp = tstamp;
-		return (DDI_INTR_CLAIMED);
-	}
-	o_tstamp = tstamp;
-
-	power_button_cnt++;
-
-	mutex_enter(&softsp->power_intr_mutex);
-	power_button_pressed++;
-	mutex_exit(&softsp->power_intr_mutex);
-
-	/*
-	 * If power button abort is enabled and power button was pressed
-	 * power_button_abort_presses times within power_button_abort_interval
-	 * then call abort_sequence_enter();
-	 */
-	if (power_button_abort_enable) {
-		if (power_button_abort_presses == 1 ||
-		    tstamp < (power_button_tstamp +
-		    power_button_abort_interval)) {
-			if (power_button_cnt == power_button_abort_presses) {
-				mutex_enter(&softsp->power_intr_mutex);
-				power_button_cancel += power_button_timeouts;
-				power_button_pressed = 0;
-				mutex_exit(&softsp->power_intr_mutex);
-				power_button_cnt = 0;
-				abort_sequence_enter("Power Button Abort");
-				return (DDI_INTR_CLAIMED);
-			}
-		} else {
-			power_button_cnt = 1;
-			power_button_tstamp = tstamp;
-		}
-	}
-
-	if (!power_button_enable)
-		return (DDI_INTR_CLAIMED);
-
-	/* post softint to issue timeout for power button action */
-	if (softsp->softintr_id != NULL)
-		ddi_trigger_softintr(softsp->softintr_id);
-
-	return (DDI_INTR_CLAIMED);
-}
-#endif	/* ifndef ACPI_POWER_BUTTON */
 
 /*
  * Handle the softints....
@@ -647,7 +473,6 @@ power_timeout(caddr_t arg)
 	mutex_exit(&softsp->power_intr_mutex);
 }
 
-#ifdef ACPI_POWER_BUTTON
 static void
 do_shutdown(void)
 {
@@ -669,7 +494,6 @@ do_shutdown(void)
 	 */
 	psignal(initpp, SIGPWR);
 }
-#endif
 
 static uint_t
 power_issue_shutdown(caddr_t arg)
@@ -720,12 +544,10 @@ power_gen_sysevent(struct power_soft_state *softsp)
 		return;
 	}
 
-#ifdef ACPI_POWER_BUTTON
 	/* Only control method power button has HID */
 	if (softsp->gpe_attached) {
 		(void) strlcpy(hid, "PNP0C0C", sizeof (hid));
 	}
-#endif
 
 	err = nvlist_add_string(attr_list, PWRCTL_DEV_HID, hid);
 	if (err != 0) {
@@ -889,16 +711,7 @@ power_ioctl(dev_t dev, int cmd, intptr_t arg, int mode, cred_t *cred_p,
 	 * This ioctl is used by the test suite.
 	 */
 	case PB_CREATE_BUTTON_EVENT:
-#ifdef	ACPI_POWER_BUTTON
 		(UINT32)power_acpi_fixed_event((void *)softsp);
-#else
-		if (softsp->power_regs_mapped) {
-			mutex_enter(&softsp->power_intr_mutex);
-			softsp->power_btn_ioctl = B_TRUE;
-			mutex_exit(&softsp->power_intr_mutex);
-		}
-		(void) power_high_intr((caddr_t)softsp);
-#endif	/* ACPI_POWER_BUTTON */
 		return (0);
 
 	default:
@@ -945,7 +758,6 @@ power_log_message(void)
 	mutex_exit(&softsp->power_mutex);
 }
 
-#ifdef	ACPI_POWER_BUTTON
 /*
  *
  */
@@ -1031,7 +843,6 @@ power_probe_fixed_button(struct power_soft_state *softsp)
 	return (0);
 }
 
-
 /*
  *
  */
@@ -1081,172 +892,3 @@ power_detach_acpi(struct power_soft_state *softsp)
 			    " Button handler");
 	}
 }
-
-#else
-/*
- * Code for platforms that have EPIC processor for processing power
- * button interrupts.
- */
-static int
-power_setup_epic_regs(dev_info_t *dip, struct power_soft_state *softsp)
-{
-	ddi_device_acc_attr_t	attr;
-	uint8_t *reg_base;
-
-	attr.devacc_attr_version = DDI_DEVICE_ATTR_V0;
-	attr.devacc_attr_endian_flags = DDI_STRUCTURE_LE_ACC;
-	attr.devacc_attr_dataorder = DDI_STRICTORDER_ACC;
-	if (ddi_regs_map_setup(dip, 0, (caddr_t *)&reg_base,
-	    EPIC_REGS_OFFSET, EPIC_REGS_LEN, &attr,
-	    &softsp->power_rhandle) != DDI_SUCCESS) {
-		return (DDI_FAILURE);
-	}
-
-	softsp->power_btn_reg = reg_base;
-	softsp->power_regs_mapped = B_TRUE;
-
-	/* Clear power button interrupt first */
-	EPIC_WR(softsp->power_rhandle, softsp->power_btn_reg,
-	    EPIC_ATOM_INTR_CLEAR);
-
-	/* Enable EPIC interrupt for power button single press event */
-	EPIC_WR(softsp->power_rhandle, softsp->power_btn_reg,
-	    EPIC_ATOM_INTR_ENABLE);
-
-	/*
-	 * At this point, EPIC interrupt processing is fully initialised.
-	 */
-	hasEPIC = B_TRUE;
-	return (DDI_SUCCESS);
-}
-
-/*
- *
- * power button register definitions for acpi register on m1535d
- */
-#define	M1535D_PWR_BTN_REG_01		0x1
-#define	M1535D_PWR_BTN_EVENT_FLAG	0x1
-
-static int
-power_setup_m1535_regs(dev_info_t *dip, struct power_soft_state *softsp)
-{
-	ddi_device_acc_attr_t	attr;
-	uint8_t *reg_base;
-
-	attr.devacc_attr_version = DDI_DEVICE_ATTR_V0;
-	attr.devacc_attr_endian_flags = DDI_STRUCTURE_LE_ACC;
-	attr.devacc_attr_dataorder = DDI_STRICTORDER_ACC;
-	if (ddi_regs_map_setup(dip, 0, (caddr_t *)&reg_base, 0, 0, &attr,
-	    &softsp->power_rhandle) != DDI_SUCCESS) {
-		return (DDI_FAILURE);
-	}
-	softsp->power_btn_reg = &reg_base[M1535D_PWR_BTN_REG_01];
-	softsp->power_btn_bit = M1535D_PWR_BTN_EVENT_FLAG;
-	softsp->power_regs_mapped = B_TRUE;
-	return (DDI_SUCCESS);
-}
-
-/*
- * MBC Fire/SSI Interrupt Status Register definitions
- */
-#define	FIRE_SSI_ISR			0x0
-#define	FIRE_SSI_INTR_ENA		0x8
-#define	FIRE_SSI_SHUTDOWN_REQ		0x4
-
-static int
-power_setup_mbc_regs(dev_info_t *dip, struct power_soft_state *softsp)
-{
-	ddi_device_acc_attr_t   attr;
-	uint8_t *reg_base;
-	ddi_acc_handle_t hdl;
-	uint8_t reg;
-
-	attr.devacc_attr_version = DDI_DEVICE_ATTR_V0;
-	attr.devacc_attr_endian_flags = DDI_STRUCTURE_LE_ACC;
-	attr.devacc_attr_dataorder = DDI_STRICTORDER_ACC;
-	if (ddi_regs_map_setup(dip, 0, (caddr_t *)&reg_base, 0, 0, &attr,
-	    &softsp->power_rhandle) != DDI_SUCCESS) {
-		return (DDI_FAILURE);
-	}
-	softsp->power_btn_reg = &reg_base[FIRE_SSI_ISR];
-	softsp->power_btn_bit = FIRE_SSI_SHUTDOWN_REQ;
-	hdl = softsp->power_rhandle;
-	/*
-	 * Clear MBC Fire Power Button interrupt, if set.
-	 */
-	reg = ddi_get8(hdl, softsp->power_btn_reg);
-	if (reg & softsp->power_btn_bit) {
-		reg &= softsp->power_btn_bit;
-		ddi_put8(hdl, softsp->power_btn_reg, reg);
-		(void) ddi_get8(hdl, softsp->power_btn_reg);
-	}
-	/*
-	 * Enable MBC Fire Power Button interrupt.
-	 */
-	reg = ddi_get8(hdl, &reg_base[FIRE_SSI_INTR_ENA]);
-	reg |= FIRE_SSI_SHUTDOWN_REQ;
-	ddi_put8(hdl, &reg_base[FIRE_SSI_INTR_ENA], reg);
-
-	softsp->power_regs_mapped = B_TRUE;
-
-	return (DDI_SUCCESS);
-}
-
-/*
- * Setup register map for the power button
- * NOTE:- we only map registers for platforms if
- * the OBP power device has any of the following
- * properties:
- *
- * a) Boston:  power-device-type set to "SUNW,mbc"
- * b) Seattle: power-device-type set to "SUNW,pic18lf65j10"
- * c) Chalupa: compatible set to "ali1535d+-power"
- *
- * Cases (a) and (b) are defined in FWARC 2005/687.
- * If none of the above conditions are true, then we
- * do not need to map in any registers, and this
- * function can simply return DDI_SUCCESS.
- */
-static int
-power_setup_regs(struct power_soft_state *softsp)
-{
-	char	*binding_name;
-	char	*power_type = NULL;
-	int	retval = DDI_SUCCESS;
-
-	softsp->power_regs_mapped = B_FALSE;
-	softsp->power_btn_ioctl = B_FALSE;
-	binding_name = ddi_binding_name(softsp->dip);
-	if (ddi_prop_lookup_string(DDI_DEV_T_ANY, softsp->dip,
-	    DDI_PROP_DONTPASS, POWER_DEVICE_TYPE,
-	    &power_type) == DDI_PROP_SUCCESS) {
-		if (strcmp(power_type, "SUNW,mbc") == 0) {
-			retval = power_setup_mbc_regs(softsp->dip, softsp);
-		} else if (strcmp(power_type, "SUNW,pic18lf65j10") == 0) {
-			retval = power_setup_epic_regs(softsp->dip, softsp);
-		} else {
-			cmn_err(CE_WARN, "unexpected power-device-type: %s\n",
-			    power_type);
-			retval = DDI_FAILURE;
-		}
-		ddi_prop_free(power_type);
-	} else if (strcmp(binding_name, "ali1535d+-power") == 0) {
-		retval = power_setup_m1535_regs(softsp->dip, softsp);
-	}
-
-	/*
-	 * If power-device-type does not exist AND the binding name is not
-	 * "ali1535d+-power", that means there is no additional HW and hence
-	 * no extra processing is necessary. In that case, retval should still
-	 * be set to its initial value of DDI_SUCCESS.
-	 */
-	return (retval);
-}
-
-static void
-power_free_regs(struct power_soft_state *softsp)
-{
-	if (softsp->power_regs_mapped)
-		ddi_regs_map_free(&softsp->power_rhandle);
-}
-#endif	/* ACPI_POWER_BUTTON */

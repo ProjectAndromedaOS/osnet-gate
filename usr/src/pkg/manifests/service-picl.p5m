@@ -20,6 +20,7 @@
 #
 
 #
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 # Copyright (c) 2010, Oracle and/or its affiliates. All rights reserved.
 # Copyright 2012 Nexenta Systems, Inc. All rights reserved.
 # Copyright 2019 OmniOS Community Edition (OmniOSce) Association.
@@ -57,8 +58,6 @@ link path=usr/lib/picl/plugins/libpiclevent.so target=./libpiclevent.so.1
 file path=usr/lib/picl/plugins/libpiclevent.so.1 group=sys
 link path=usr/lib/picl/plugins/libpiclfrutree.so target=./libpiclfrutree.so.1
 file path=usr/lib/picl/plugins/libpiclfrutree.so.1 group=sys
-link path=usr/lib/picl/plugins/libpiclmemcfg.so target=./libpiclmemcfg.so.1
-file path=usr/lib/picl/plugins/libpiclmemcfg.so.1 group=sys
 dir  path=usr/lib/sysevent
 dir  path=usr/lib/sysevent/modules
 file path=usr/lib/sysevent/modules/picl_slm.so

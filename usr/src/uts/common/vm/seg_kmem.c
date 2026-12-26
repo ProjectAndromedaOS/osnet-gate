@@ -19,6 +19,7 @@
  * CDDL HEADER END
  */
 /*
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  * Copyright (c) 1998, 2010, Oracle and/or its affiliates. All rights reserved.
  * Copyright 2019 Joyent, Inc.
  */
@@ -48,10 +49,6 @@
 #include <sys/bitmap.h>
 #include <sys/mem_cage.h>
 
-#ifdef __sparc
-#include <sys/ivintr.h>
-#include <sys/panic.h>
-#endif
 
 /*
  * seg_kmem is the primary kernel memory segment driver.  It
@@ -153,10 +150,6 @@ vmem_t *heap_lp_arena;
 static  vmem_t *kmem_lp_arena;
 static	segkmem_lpcb_t segkmem_lpcb;
 
-#ifdef __sparc
-static  uint_t	segkmem_lpshift = PAGESHIFT;
-static  vmem_t *segkmem_ppa_arena;
-#endif
 
 /*
  * We use "segkmem_kmemlp_max" to limit the total amount of physical memory
@@ -236,25 +229,10 @@ kernelheap_init(
 	size_t heap_size;
 	vmem_t *heaptext_parent;
 	size_t	heap_lp_size = 0;
-#ifdef __sparc
-	size_t kmem64_sz = kmem64_aligned_end - kmem64_base;
-#endif	/* __sparc */
 
 	kernelheap = heap_start;
 	ekernelheap = heap_end;
 
-#ifdef __sparc
-	heap_lp_size = (((uintptr_t)heap_end - (uintptr_t)heap_start) / 4);
-	/*
-	 * Bias heap_lp start address by kmem64_sz to reduce collisions
-	 * in 4M kernel TSB between kmem64 area and heap_lp
-	 */
-	kmem64_sz = P2ROUNDUP(kmem64_sz, MMU_PAGESIZE256M);
-	if (kmem64_sz <= heap_lp_size / 2)
-		heap_lp_size -= kmem64_sz;
-	heap_lp_base = ekernelheap - heap_lp_size;
-	heap_lp_end = heap_lp_base + heap_lp_size;
-#endif	/* __sparc */
 
 	/*
 	 * If this platform has a 'core' heap area, then the space for
@@ -268,12 +246,10 @@ kernelheap_init(
 		textbase = (uintptr_t)core_end - HEAPTEXT_SIZE;
 		core_size -= HEAPTEXT_SIZE;
 	}
-#ifndef __sparc
 	else {
 		ekernelheap -= HEAPTEXT_SIZE;
 		textbase = (uintptr_t)ekernelheap;
 	}
-#endif
 
 	heap_size = (uintptr_t)ekernelheap - (uintptr_t)kernelheap;
 	heap_arena = vmem_init("heap", kernelheap, heap_size, PAGESIZE,
@@ -306,29 +282,8 @@ kernelheap_init(
 	(void) vmem_xalloc(heap_arena, first_avail - kernelheap, PAGESIZE,
 	    0, 0, kernelheap, first_avail, VM_NOSLEEP | VM_BESTFIT | VM_PANIC);
 
-#ifdef __sparc
-	heap32_arena = vmem_create("heap32", (void *)SYSBASE32,
-	    SYSLIMIT32 - SYSBASE32 - HEAPTEXT_SIZE, PAGESIZE, NULL,
-	    NULL, NULL, 0, VM_SLEEP);
-	/*
-	 * Prom claims the physical and virtual resources used by panicbuf
-	 * and inter_vec_table. So reserve space for panicbuf, intr_vec_table,
-	 * reserved interrupt vector data structures from 32-bit heap.
-	 */
-	(void) vmem_xalloc(heap32_arena, PANICBUFSIZE, PAGESIZE, 0, 0,
-	    panicbuf, panicbuf + PANICBUFSIZE,
-	    VM_NOSLEEP | VM_BESTFIT | VM_PANIC);
-
-	(void) vmem_xalloc(heap32_arena, IVSIZE, PAGESIZE, 0, 0,
-	    intr_vec_table, (caddr_t)intr_vec_table + IVSIZE,
-	    VM_NOSLEEP | VM_BESTFIT | VM_PANIC);
-
-	textbase = SYSLIMIT32 - HEAPTEXT_SIZE;
-	heaptext_parent = NULL;
-#else	/* __sparc */
 	heap32_arena = heap_core_arena;
 	heaptext_parent = heap_core_arena;
-#endif	/* __sparc */
 
 	heaptext_arena = vmem_create("heaptext", (void *)textbase,
 	    HEAPTEXT_SIZE, PAGESIZE, NULL, NULL, heaptext_parent, 0, VM_SLEEP);
@@ -426,13 +381,8 @@ boot_alloc(void *inaddr, size_t size, uint_t align)
 		    "BOP_GONE");
 
 	size = ptob(btopr(size));
-#ifdef __sparc
-	if (bop_alloc_chunk(addr, size, align) != (caddr_t)addr)
-		panic("boot_alloc: bop_alloc_chunk failed");
-#else
 	if (BOP_ALLOC(bootops, addr, size, align) != addr)
 		panic("boot_alloc: BOP_ALLOC failed");
-#endif
 	boot_mapin((caddr_t)addr, size);
 	return (addr);
 }
@@ -651,10 +601,8 @@ segkmem_dump(struct seg *seg)
 	if (seg == &kvseg) {
 		vmem_walk(heap_arena, VMEM_ALLOC | VMEM_REENTRANT,
 		    segkmem_dump_range, seg->s_as);
-#ifndef __sparc
 		vmem_walk(heaptext_arena, VMEM_ALLOC | VMEM_REENTRANT,
 		    segkmem_dump_range, seg->s_as);
-#endif
 	} else if (seg == &kvseg_core) {
 		vmem_walk(heap_core_arena, VMEM_ALLOC | VMEM_REENTRANT,
 		    segkmem_dump_range, seg->s_as);
@@ -945,11 +893,9 @@ segkmem_alloc_vn(vmem_t *vmp, size_t size, int vmflag, struct vnode *vp)
 	ASSERT(vp != NULL);
 
 	if (kvseg.s_base == NULL) {
-#ifndef __sparc
 		if (bootops->bsys_alloc == NULL)
 			halt("Memory allocation between bop_alloc() and "
 			    "kmem_alloc().\n");
-#endif
 
 		/*
 		 * There's not a lot of memory to go around during boot,
@@ -1100,154 +1046,6 @@ kmem_freepages(void *addr, pgcnt_t npages)
 	kmem_free(addr, ptob(npages));
 }
 
-#ifdef __sparc
-/*
- * segkmem_page_create_large() allocates a large page to be used for the kmem
- * caches. If kpr is enabled we ask for a relocatable page unless requested
- * otherwise. If kpr is disabled we have to ask for a non-reloc page
- */
-static page_t *
-segkmem_page_create_large(void *addr, size_t size, int vmflag, void *arg)
-{
-	int pgflags;
-
-	pgflags = PG_EXCL;
-
-	if (segkmem_reloc == 0 || (vmflag & VM_NORELOC))
-		pgflags |= PG_NORELOC;
-	if (!(vmflag & VM_NOSLEEP))
-		pgflags |= PG_WAIT;
-	if (vmflag & VM_PUSHPAGE)
-		pgflags |= PG_PUSHPAGE;
-	if (vmflag & VM_NORMALPRI)
-		pgflags |= PG_NORMALPRI;
-
-	return (page_create_va_large(&kvp, (u_offset_t)(uintptr_t)addr, size,
-	    pgflags, &kvseg, addr, arg));
-}
-
-/*
- * Allocate a large page to back the virtual address range
- * [addr, addr + size).  If addr is NULL, allocate the virtual address
- * space as well.
- */
-static void *
-segkmem_xalloc_lp(vmem_t *vmp, void *inaddr, size_t size, int vmflag,
-    uint_t attr, page_t *(*page_create_func)(void *, size_t, int, void *),
-    void *pcarg)
-{
-	caddr_t addr = inaddr, pa;
-	size_t  lpsize = segkmem_lpsize;
-	pgcnt_t npages = btopr(size);
-	pgcnt_t nbpages = btop(lpsize);
-	pgcnt_t nlpages = size >> segkmem_lpshift;
-	size_t  ppasize = nbpages * sizeof (page_t *);
-	page_t *pp, *rootpp, **ppa, *pplist = NULL;
-	int i;
-
-	vmflag |= VM_NOSLEEP;
-
-	if (page_resv(npages, vmflag & VM_KMFLAGS) == 0) {
-		return (NULL);
-	}
-
-	/*
-	 * allocate an array we need for hat_memload_array.
-	 * we use a separate arena to avoid recursion.
-	 * we will not need this array when hat_memload_array learns pp++
-	 */
-	if ((ppa = vmem_alloc(segkmem_ppa_arena, ppasize, vmflag)) == NULL) {
-		goto fail_array_alloc;
-	}
-
-	if (inaddr == NULL && (addr = vmem_alloc(vmp, size, vmflag)) == NULL)
-		goto fail_vmem_alloc;
-
-	ASSERT(((uintptr_t)addr & (lpsize - 1)) == 0);
-
-	/* create all the pages */
-	for (pa = addr, i = 0; i < nlpages; i++, pa += lpsize) {
-		if ((pp = page_create_func(pa, lpsize, vmflag, pcarg)) == NULL)
-			goto fail_page_create;
-		page_list_concat(&pplist, &pp);
-	}
-
-	/* at this point we have all the resource to complete the request */
-	while ((rootpp = pplist) != NULL) {
-		for (i = 0; i < nbpages; i++) {
-			ASSERT(pplist != NULL);
-			pp = pplist;
-			page_sub(&pplist, pp);
-			ASSERT(page_iolock_assert(pp));
-			page_io_unlock(pp);
-			ppa[i] = pp;
-		}
-		/*
-		 * Load the locked entry. It's OK to preload the entry into the
-		 * TSB since we now support large mappings in the kernel TSB.
-		 */
-		hat_memload_array(kas.a_hat,
-		    (caddr_t)(uintptr_t)rootpp->p_offset, lpsize,
-		    ppa, (PROT_ALL & ~PROT_USER) | HAT_NOSYNC | attr,
-		    HAT_LOAD_LOCK);
-
-		for (--i; i >= 0; --i) {
-			ppa[i]->p_lckcnt = 1;
-			page_unlock(ppa[i]);
-		}
-	}
-
-	vmem_free(segkmem_ppa_arena, ppa, ppasize);
-	return (addr);
-
-fail_page_create:
-	while ((rootpp = pplist) != NULL) {
-		for (i = 0, pp = pplist; i < nbpages; i++, pp = pplist) {
-			ASSERT(pp != NULL);
-			page_sub(&pplist, pp);
-			ASSERT(page_iolock_assert(pp));
-			page_io_unlock(pp);
-		}
-		page_destroy_pages(rootpp);
-	}
-
-	if (inaddr == NULL)
-		vmem_free(vmp, addr, size);
-
-fail_vmem_alloc:
-	vmem_free(segkmem_ppa_arena, ppa, ppasize);
-
-fail_array_alloc:
-	page_unresv(npages);
-
-	return (NULL);
-}
-
-static void
-segkmem_free_one_lp(caddr_t addr, size_t size)
-{
-	page_t		*pp, *rootpp = NULL;
-	pgcnt_t		pgs_left = btopr(size);
-
-	ASSERT(size == segkmem_lpsize);
-
-	hat_unload(kas.a_hat, addr, size, HAT_UNLOAD_UNLOCK);
-
-	for (; pgs_left > 0; addr += PAGESIZE, pgs_left--) {
-		pp = page_lookup(&kvp, (u_offset_t)(uintptr_t)addr, SE_EXCL);
-		if (pp == NULL)
-			panic("segkmem_free_one_lp: page not found");
-		ASSERT(PAGE_EXCL(pp));
-		pp->p_lckcnt = 0;
-		if (rootpp == NULL)
-			rootpp = pp;
-	}
-	ASSERT(rootpp != NULL);
-	page_destroy_pages(rootpp);
-
-	/* page_unresv() is done by the caller */
-}
-#endif /* __sparc */
 
 /*
  * This function is called to import new spans into the vmem arenas like
@@ -1392,60 +1190,6 @@ segkmem_free_lp(vmem_t *vmp, void *inaddr, size_t size)
 	}
 }
 
-#ifdef __sparc
-/*
- * segkmem_alloc_lpi() imports virtual memory from large page heap arena
- * into kmem_lp arena. In the process it maps the imported segment with
- * large pages
- */
-static void *
-segkmem_alloc_lpi(vmem_t *vmp, size_t size, int vmflag)
-{
-	segkmem_lpcb_t *lpcb = &segkmem_lpcb;
-	void  *addr;
-
-	ASSERT(size != 0);
-	ASSERT(vmp == heap_lp_arena);
-
-	/* do not allow large page heap grow beyound limits */
-	if (vmem_size(vmp, VMEM_ALLOC) >= segkmem_kmemlp_max) {
-		lpcb->allocs_limited++;
-		return (NULL);
-	}
-
-	addr = segkmem_xalloc_lp(vmp, NULL, size, vmflag, 0,
-	    segkmem_page_create_large, NULL);
-	return (addr);
-}
-
-/*
- * segkmem_free_lpi() returns virtual memory back into large page heap arena
- * from kmem_lp arena. Beore doing this it unmaps the segment and frees
- * large pages used to map it.
- */
-static void
-segkmem_free_lpi(vmem_t *vmp, void *inaddr, size_t size)
-{
-	pgcnt_t		nlpages = size >> segkmem_lpshift;
-	size_t		lpsize = segkmem_lpsize;
-	caddr_t		addr = inaddr;
-	pgcnt_t		npages = btopr(size);
-	int		i;
-
-	ASSERT(vmp == heap_lp_arena);
-	ASSERT(IS_KMEM_VA_LARGEPAGE(addr));
-	ASSERT(((uintptr_t)inaddr & (lpsize - 1)) == 0);
-
-	for (i = 0; i < nlpages; i++) {
-		segkmem_free_one_lp(addr, lpsize);
-		addr += lpsize;
-	}
-
-	page_unresv(npages);
-
-	vmem_free(vmp, inaddr, size);
-}
-#endif /* __sparc */
 
 /*
  * This function is called at system boot time by kmem_init right after
@@ -1459,65 +1203,6 @@ segkmem_lpsetup()
 {
 	int use_large_pages = 0;
 
-#ifdef __sparc
-
-	size_t memtotal = physmem * PAGESIZE;
-
-	if (heap_lp_base == NULL) {
-		segkmem_lpsize = PAGESIZE;
-		return (0);
-	}
-
-	/* get a platform dependent value of large page size for kernel heap */
-	segkmem_lpsize = get_segkmem_lpsize(segkmem_lpsize);
-
-	if (segkmem_lpsize <= PAGESIZE) {
-		/*
-		 * put virtual space reserved for the large page kernel
-		 * back to the regular heap
-		 */
-		vmem_xfree(heap_arena, heap_lp_base,
-		    heap_lp_end - heap_lp_base);
-		heap_lp_base = NULL;
-		heap_lp_end = NULL;
-		segkmem_lpsize = PAGESIZE;
-		return (0);
-	}
-
-	/* set heap_lp quantum if necessary */
-	if (segkmem_heaplp_quantum == 0 || !ISP2(segkmem_heaplp_quantum) ||
-	    P2PHASE(segkmem_heaplp_quantum, segkmem_lpsize)) {
-		segkmem_heaplp_quantum = segkmem_lpsize;
-	}
-
-	/* set kmem_lp quantum if necessary */
-	if (segkmem_kmemlp_quantum == 0 || !ISP2(segkmem_kmemlp_quantum) ||
-	    segkmem_kmemlp_quantum > segkmem_heaplp_quantum) {
-		segkmem_kmemlp_quantum = segkmem_heaplp_quantum;
-	}
-
-	/* set total amount of memory allowed for large page kernel heap */
-	if (segkmem_kmemlp_max == 0) {
-		if (segkmem_kmemlp_pcnt == 0 || segkmem_kmemlp_pcnt > 100)
-			segkmem_kmemlp_pcnt = 12;
-		segkmem_kmemlp_max = (memtotal * segkmem_kmemlp_pcnt) / 100;
-	}
-	segkmem_kmemlp_max = P2ROUNDUP(segkmem_kmemlp_max,
-	    segkmem_heaplp_quantum);
-
-	/* fix lp kmem preallocation request if necesssary */
-	if (segkmem_kmemlp_min) {
-		segkmem_kmemlp_min = P2ROUNDUP(segkmem_kmemlp_min,
-		    segkmem_heaplp_quantum);
-		if (segkmem_kmemlp_min > segkmem_kmemlp_max)
-			segkmem_kmemlp_min = segkmem_kmemlp_max;
-	}
-
-	use_large_pages = 1;
-	segkmem_lpszc = page_szc(segkmem_lpsize);
-	segkmem_lpshift = page_get_shift(segkmem_lpszc);
-
-#endif
 	return (use_large_pages);
 }
 
@@ -1554,113 +1239,6 @@ segkmem_kvmm_init(void *base, size_t size)
 	    NULL, NULL, NULL, 0, VM_SLEEP);
 
 	ASSERT(kvmm_arena != NULL);
-}
-
-#elif defined(__sparc)
-
-static void *
-segkmem_alloc_ppa(vmem_t *vmp, size_t size, int vmflag)
-{
-	size_t ppaquantum = btopr(segkmem_lpsize) * sizeof (page_t *);
-	void   *addr;
-
-	if (ppaquantum <= PAGESIZE)
-		return (segkmem_alloc(vmp, size, vmflag));
-
-	ASSERT((size & (ppaquantum - 1)) == 0);
-
-	addr = vmem_xalloc(vmp, size, ppaquantum, 0, 0, NULL, NULL, vmflag);
-	if (addr != NULL && segkmem_xalloc(vmp, addr, size, vmflag, 0,
-	    segkmem_page_create, NULL) == NULL) {
-		vmem_xfree(vmp, addr, size);
-		addr = NULL;
-	}
-
-	return (addr);
-}
-
-static void
-segkmem_free_ppa(vmem_t *vmp, void *addr, size_t size)
-{
-	size_t ppaquantum = btopr(segkmem_lpsize) * sizeof (page_t *);
-
-	ASSERT(addr != NULL);
-
-	if (ppaquantum <= PAGESIZE) {
-		segkmem_free(vmp, addr, size);
-	} else {
-		segkmem_free(NULL, addr, size);
-		vmem_xfree(vmp, addr, size);
-	}
-}
-
-void
-segkmem_heap_lp_init()
-{
-	segkmem_lpcb_t *lpcb = &segkmem_lpcb;
-	size_t heap_lp_size = heap_lp_end - heap_lp_base;
-	size_t lpsize = segkmem_lpsize;
-	size_t ppaquantum;
-	void   *addr;
-
-	if (segkmem_lpsize <= PAGESIZE) {
-		ASSERT(heap_lp_base == NULL);
-		ASSERT(heap_lp_end == NULL);
-		return;
-	}
-
-	ASSERT(segkmem_heaplp_quantum >= lpsize);
-	ASSERT((segkmem_heaplp_quantum & (lpsize - 1)) == 0);
-	ASSERT(lpcb->lp_uselp == 0);
-	ASSERT(heap_lp_base != NULL);
-	ASSERT(heap_lp_end != NULL);
-	ASSERT(heap_lp_base < heap_lp_end);
-	ASSERT(heap_lp_arena == NULL);
-	ASSERT(((uintptr_t)heap_lp_base & (lpsize - 1)) == 0);
-	ASSERT(((uintptr_t)heap_lp_end & (lpsize - 1)) == 0);
-
-	/* create large page heap arena */
-	heap_lp_arena = vmem_create("heap_lp", heap_lp_base, heap_lp_size,
-	    segkmem_heaplp_quantum, NULL, NULL, NULL, 0, VM_SLEEP);
-
-	ASSERT(heap_lp_arena != NULL);
-
-	/* This arena caches memory already mapped by large pages */
-	kmem_lp_arena = vmem_create("kmem_lp", NULL, 0, segkmem_kmemlp_quantum,
-	    segkmem_alloc_lpi, segkmem_free_lpi, heap_lp_arena, 0, VM_SLEEP);
-
-	ASSERT(kmem_lp_arena != NULL);
-
-	mutex_init(&lpcb->lp_lock, NULL, MUTEX_DEFAULT, NULL);
-	cv_init(&lpcb->lp_cv, NULL, CV_DEFAULT, NULL);
-
-	/*
-	 * this arena is used for the array of page_t pointers necessary
-	 * to call hat_mem_load_array
-	 */
-	ppaquantum = btopr(lpsize) * sizeof (page_t *);
-	segkmem_ppa_arena = vmem_create("segkmem_ppa", NULL, 0, ppaquantum,
-	    segkmem_alloc_ppa, segkmem_free_ppa, heap_arena, ppaquantum,
-	    VM_SLEEP);
-
-	ASSERT(segkmem_ppa_arena != NULL);
-
-	/* prealloacate some memory for the lp kernel heap */
-	if (segkmem_kmemlp_min) {
-
-		ASSERT(P2PHASE(segkmem_kmemlp_min,
-		    segkmem_heaplp_quantum) == 0);
-
-		if ((addr = segkmem_alloc_lpi(heap_lp_arena,
-		    segkmem_kmemlp_min, VM_SLEEP)) != NULL) {
-
-			addr = vmem_add(kmem_lp_arena, addr,
-			    segkmem_kmemlp_min, VM_SLEEP);
-			ASSERT(addr != NULL);
-		}
-	}
-
-	lpcb->lp_uselp = 1;
 }
 
 #endif

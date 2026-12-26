@@ -19,6 +19,7 @@
  * CDDL HEADER END
  */
 /*
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  * Copyright 2014 Garrett D'Amore <garrett@damore.org>
  * Copyright (c) 1989, 2010, Oracle and/or its affiliates. All rights reserved.
  */
@@ -163,19 +164,7 @@ typedef long	lagreg_t;
 typedef int	lagreg_t;
 #endif
 
-struct _la_sparc_regs {
-	lagreg_t	lr_rego0;
-	lagreg_t	lr_rego1;
-	lagreg_t	lr_rego2;
-	lagreg_t	lr_rego3;
-	lagreg_t	lr_rego4;
-	lagreg_t	lr_rego5;
-	lagreg_t	lr_rego6;
-	lagreg_t	lr_rego7;
-};
-
 #if defined(_LP64)
-typedef struct _la_sparc_regs	La_sparcv9_regs;
 typedef struct {
 	lagreg_t	lr_rsp;
 	lagreg_t	lr_rbp;
@@ -187,7 +176,6 @@ typedef struct {
 	lagreg_t	lr_r9;	    /* arg6 */
 } La_amd64_regs;
 #else
-typedef struct _la_sparc_regs	La_sparcv8_regs;
 typedef struct {
 	lagreg_t	lr_esp;
 	lagreg_t	lr_ebp;
@@ -217,16 +205,11 @@ extern uintptr_t	la_amd64_pltenter(Elf64_Sym *, uint_t, uintptr_t *,
 				const char *);
 extern uintptr_t	la_symbind64(Elf64_Sym *, uint_t, uintptr_t *,
 				uintptr_t *, uint_t *, const char *);
-extern uintptr_t	la_sparcv9_pltenter(Elf64_Sym *, uint_t, uintptr_t *,
-				uintptr_t *, La_sparcv9_regs *,	uint_t *,
-				const char *);
 extern uintptr_t	la_pltexit64(Elf64_Sym *, uint_t, uintptr_t *,
 				uintptr_t *, uintptr_t, const char *);
 #else  /* !defined(_LP64) */
 extern uintptr_t	la_symbind32(Elf32_Sym *, uint_t, uintptr_t *,
 				uintptr_t *, uint_t *);
-extern uintptr_t	la_sparcv8_pltenter(Elf32_Sym *, uint_t, uintptr_t *,
-				uintptr_t *, La_sparcv8_regs *, uint_t *);
 extern uintptr_t	la_i86_pltenter(Elf32_Sym *, uint_t, uintptr_t *,
 				uintptr_t *, La_i86_regs *, uint_t *);
 extern uintptr_t	la_pltexit(Elf32_Sym *, uint_t, uintptr_t *,

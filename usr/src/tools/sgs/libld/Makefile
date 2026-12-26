@@ -20,6 +20,7 @@
 #
 
 #
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 # Copyright 2008 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
 #
@@ -41,7 +42,7 @@ LDLIBS =	-L../libconv -lconv -L$(ROOTONBLDLIBMACH64) -llddbg -lelf -lc
 NATIVE_LIBS +=	libc.so
 
 CPPFLAGS += -DUSE_LIBLD_MALLOC -I$(SRC)/lib/libc/inc \
-	    -I$(SRC)/uts/common/krtld -I$(SRC)/uts/sparc \
+	    -I$(SRC)/uts/common/krtld \
 	    -I$(SRC)/uts/common
 
 DYNFLAGS +=	$(VERSREF) '-Wl,-R$$ORIGIN'

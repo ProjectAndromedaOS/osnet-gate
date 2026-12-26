@@ -20,6 +20,7 @@
 #
 
 #
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 # Copyright (c) 1996, 2010, Oracle and/or its affiliates. All rights reserved.
 # Copyright 2016 RackTop Systems.
 # Copyright 2019 OmniOS Community Edition (OmniOSce) Association.
@@ -30,7 +31,6 @@
 
 
 i386_ARCH =	intel
-sparc_ARCH =	sparc
 
 ARCH =		$($(MACH)_ARCH)
 
@@ -63,8 +63,6 @@ CPPFLAGS =	-I. -I../common -I$(SGSHOME)/include -I$(SGSHOME)/include/$(MACH) \
 		$(CPPFLAGS.master) -I$(ELFCAP)
 
 # PICS64 is unique to our environment
-$(PICS64) :=	sparc_CFLAGS += $(C_PICFLAGS)
-$(PICS64) :=	sparcv9_CFLAGS += $(C_PICFLAGS)
 $(PICS64) :=	CPPFLAGS += -DPIC -D_REENTRANT
 
 LDFLAGS +=	$(ZIGNORE)

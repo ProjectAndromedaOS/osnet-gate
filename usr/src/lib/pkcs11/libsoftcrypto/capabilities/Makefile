@@ -20,13 +20,13 @@
 #
 
 #
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 # Copyright (c) 2010, Oracle and/or its affiliates. All rights reserved.
 #
 
 include		$(SRC)/lib/Makefile.lib
 
 # Each target directory is responsible for making a symbol capabilities object.
-$(SPARC_BLD)SUBDIRS =	sun4u sun4v
 $(INTEL_BLD)SUBDIRS =	intel
 
 all :=		TARGET= all

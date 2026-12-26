@@ -472,7 +472,6 @@ _MANFILES=	6to4relay.8		\
 		tic.8			\
 		tpmadm.8		\
 		traceroute.8		\
-		trapstat.8		\
 		ttyadm.8		\
 		ttymon.8		\
 		tunefs.8		\

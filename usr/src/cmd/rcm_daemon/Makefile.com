@@ -20,6 +20,7 @@
 #
 
 #
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 # Copyright (c) 1999, 2010, Oracle and/or its affiliates. All rights reserved.
 # Copyright 2016 Nexenta Systems, Inc.
 # Copyright 2020 Joyent, Inc.
@@ -64,7 +65,6 @@ COMMON_MOD_SRC = \
 
 COMMON_PERL_SCRIPT_SRC =
 
-sparc_PERL_SCRIPT_SRC = SUNW,vdevices.pl
 
 COMMON_SHELL_SCRIPT_SRC = SUNW,rdsv3u.sh
 

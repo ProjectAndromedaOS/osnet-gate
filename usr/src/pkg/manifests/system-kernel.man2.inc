@@ -10,6 +10,7 @@
 #
 
 #
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 # Copyright 2011, Richard Lowe
 # Copyright 2012 Nexenta Systems, Inc. All rights reserved.
 # Copyright 2013, OmniTI Computer Consulting, Inc.
@@ -22,7 +23,6 @@
 
 file path=usr/share/man/man2/Intro.2
 link path=usr/share/man/man2/_Exit.2 target=exit.2
-file path=usr/share/man/man2/__sparc_utrap_install.2
 link path=usr/share/man/man2/_exit.2 target=exit.2
 link path=usr/share/man/man2/_lwp_cond_broadcast.2 target=_lwp_cond_signal.2
 link path=usr/share/man/man2/_lwp_cond_reltimedwait.2 target=_lwp_cond_wait.2

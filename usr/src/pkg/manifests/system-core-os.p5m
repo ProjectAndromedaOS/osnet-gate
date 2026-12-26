@@ -1190,7 +1190,6 @@ file path=usr/sbin/sysdef group=sys mode=2555
 file path=usr/sbin/syslogd group=sys mode=0555
 file path=usr/sbin/tar mode=0555
 hardlink path=usr/sbin/tcpkey target=../../usr/sbin/ipseckey
-file path=usr/sbin/trapstat mode=0555
 file path=usr/sbin/ttyadm group=sys mode=0755
 link path=usr/sbin/tzreload target=../../sbin/tzreload
 link path=usr/sbin/uadmin target=../../sbin/uadmin

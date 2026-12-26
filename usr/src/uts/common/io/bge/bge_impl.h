@@ -20,6 +20,7 @@
  */
 
 /*
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  * Copyright (c) 2010-2013, by Broadcom, Inc.
  * All Rights Reserved.
  */
@@ -46,9 +47,6 @@ extern "C" {
 #include <sys/note.h>
 #include <sys/modctl.h>
 #include <sys/crc32.h>
-#ifdef	__sparcv9
-#include <v9/sys/membar.h>
-#endif	/* __sparcv9 */
 #include <sys/kstat.h>
 #include <sys/ethernet.h>
 #include <sys/errno.h>
@@ -1199,9 +1197,7 @@ int bge_chip_id_init(bge_t *bgep);
 void bge_chip_coalesce_update(bge_t *bgep);
 int bge_chip_start(bge_t *bgep, boolean_t reset_phy);
 void bge_chip_stop(bge_t *bgep, boolean_t fault);
-#ifndef __sparc
 void bge_chip_stop_nonblocking(bge_t *bgep);
-#endif
 #ifdef BGE_IPMI_ASF
 void bge_nic_put32(bge_t *bgep, bge_regno_t addr, uint32_t data);
 uint32_t bge_nic_read32(bge_t *bgep, bge_regno_t addr);

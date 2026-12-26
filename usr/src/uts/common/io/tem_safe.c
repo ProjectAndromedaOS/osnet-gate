@@ -20,6 +20,7 @@
  */
 
 /*
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  * Copyright 2008 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
  */
@@ -2583,10 +2584,8 @@ tem_safe_get_color(struct tem_vt_state *tem, text_color_t *fg,
 
 	if (tems.ts_pdepth == 8) {
 		/* 8-bit depth is using indexed colors. */
-#ifndef	_HAVE_TEM_FIRMWARE
 		fg->n = tems.ts_color_map(fg->n);
 		bg->n = tems.ts_color_map(bg->n);
-#endif
 		return;
 	}
 
@@ -2597,24 +2596,14 @@ tem_safe_get_color(struct tem_vt_state *tem, text_color_t *fg,
 		fg->n = rgb_to_color(&rgb_info,
 		    fg->rgb.a, fg->rgb.r, fg->rgb.g, fg->rgb.b);
 	} else {
-#ifdef _HAVE_TEM_FIRMWARE
-		if (tems.ts_pdepth == 24 || tems.ts_pdepth == 32)
-			fg->n = PIX4TO32(fg->n);
-#else
 		fg->n = rgb_color_map(&rgb_info, fg->n, tem->tvs_alpha);
-#endif
 	}
 
 	if (TEM_ATTR_ISSET(c->tc_char, TEM_ATTR_RGB_BG)) {
 		bg->n = rgb_to_color(&rgb_info,
 		    bg->rgb.a, bg->rgb.r, bg->rgb.g, bg->rgb.b);
 	} else {
-#ifdef _HAVE_TEM_FIRMWARE
-		if (tems.ts_pdepth == 24 || tems.ts_pdepth == 32)
-			bg->n = PIX4TO32(bg->n);
-#else
 		bg->n = rgb_color_map(&rgb_info, bg->n, tem->tvs_alpha);
-#endif
 	}
 }
 

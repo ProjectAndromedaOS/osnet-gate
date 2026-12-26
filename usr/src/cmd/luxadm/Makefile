@@ -19,6 +19,7 @@
 # CDDL HEADER END
 #
 #
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 # Copyright 2008 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
 #
@@ -27,9 +28,7 @@
 PROG = luxadm
 
 COBJS = adm.o fchba.o lux_util.o fabric_conf.o
-OBJS_sparc= g_adm.o diag.o fcalupdate.o hotplug.o qlgcupdate.o setboot.o
-OBJS_i386 = x86_adm.o errormsgs.o
-OBJS = $(OBJS_$(MACH)) $(COBJS)
+OBJS = x86_adm.o errormsgs.o $(COBJS)
 
 SRCS = $(OBJS:%.o=%.c)
 
@@ -44,9 +43,6 @@ CERRWARN +=	-_gcc=-Wno-address
 # not linted
 SMATCH=off
 
-sparc_LDLIBS = -la5k -lg_fc -ldevid -lkstat -ldevinfo
-i386_LDLIBS =
-LDLIBS += $($(MACH)_LDLIBS)
 LDLIBS += -lnvpair
 LDLIBS += -ldevice
 LDLIBS += -lHBAAPI
@@ -65,38 +61,13 @@ $(PROG): $(OBJS)
 	$(LINK.c) -o $@ $(OBJS) $(LDLIBS)
 	$(POST_PROCESS)
 
-GENCAT_PROG=a5k_g_fc_i18n_cat
-GENMSG_LUX=	$(PROG).msg
-LUXFIRMWARED=   $(ROOTLIB)/locale/C/LC_MESSAGES
-LUXIBFIRMWARE_sparc=  $(LUXFIRMWARED)/ibfirmware
-LUXIBFIRMWARE=  $(LUXIBFIRMWARE_$(MACH))
-LUXGENCAT_PROG_sparc= $(LUXFIRMWARED)/$(GENCAT_PROG)
-LUXGENCAT_PROG= $(LUXGENCAT_PROG_$(MACH))
-$(LUXIBFIRMWARE):= FILEMODE= 0644
-$(LUXGENCAT_PROG):= FILEMODE= 0644
-
-$(LUXFIRMWARED):
-	$(INS.dir)
-
-$(LUXIBFIRMWARE):       $(LUXFIRMWARED) ibfirmware
-	$(INS.file) ibfirmware
-
-$(GENMSG_LUX):		$(SRCS)
-	/usr/bin/genmsg -d -p '$(COMPILE.cpp)' -o $@ $(SRCS)
-
-$(GENCAT_PROG):		$(GENMSG_LUX)
-	/usr/bin/gencat $@ $(GENMSG_LUX)
-
-$(LUXGENCAT_PROG):      $(LUXFIRMWARED) $(GENCAT_PROG)
-	$(INS.file) $(GENCAT_PROG)
-
-install: all $(ROOTUSRSBINPROG) $(LUXIBFIRMWARE) $(LUXGENCAT_PROG)
+install: all $(ROOTUSRSBINPROG)
 
 $(POFILE): $(POFILES)
 	$(RM) $@
 	$(CAT) $(POFILES) > $@
 
 clean:
-	$(RM) $(OBJS) $(PROG) $(GENCAT_PROG) $(GENMSG_LUX)
+	$(RM) $(OBJS) $(PROG)
 
 include ../Makefile.targ

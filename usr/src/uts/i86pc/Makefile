@@ -19,6 +19,7 @@
 # CDDL HEADER END
 #
 #
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 # Copyright 2008 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
 #
@@ -96,7 +97,5 @@ include ../Makefile.targ
 # i86pc-related directories.
 #
 XRDIRS	= ../i86pc ../intel ../common
-
-XRPRUNE	= sun4u sun4
 
 include ../../Makefile.xref

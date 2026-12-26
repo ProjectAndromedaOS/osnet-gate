@@ -20,11 +20,12 @@
  */
 /*
  * Copyright (c) 2010, Oracle and/or its affiliates. All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #pragma dictionary "PCIEX"
 
-#include <px_err.h>
+#include <sys/fm/io/pcie_epkt.h>
 
 /*
  * generic root complex/root port diagnosis rules

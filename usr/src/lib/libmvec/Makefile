@@ -10,6 +10,7 @@
 #
 
 #
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 # Copyright 2011 Nexenta Systems, Inc.  All rights reserved.
 #
 
@@ -20,11 +21,9 @@ VERS=		.1
 include $(SRC)/lib/Makefile.lib
 
 COMPS_i386	= i386_hwcap1
-COMPS_sparc	= sparc_sparcv8plus+vis sparc_sparcv9+vis2
 COMPONENTS	= $(COMPS_$(MACH))
 
 COMPS_amd64	=
-COMPS_sparcv9	= sparcv9_sparcv9+vis sparcv9_sparcv9+vis2
 COMPONENTS64	= $(COMPS_$(MACH64))
 
 SUBDIRS		= $(MACH) $(COMPONENTS)

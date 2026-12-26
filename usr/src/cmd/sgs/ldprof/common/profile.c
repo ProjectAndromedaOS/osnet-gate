@@ -20,6 +20,7 @@
  */
 
 /*
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  * Copyright (c) 1992, 2010, Oracle and/or its affiliates. All rights reserved.
  */
 
@@ -616,16 +617,7 @@ plt_cg_interp(uint_t ndx, caddr_t from, caddr_t to)
 }
 
 /* ARGSUSED2 */
-#if	defined(__sparcv9)
-uintptr_t
-la_sparcv9_pltenter(Elf64_Sym *symp, uint_t symndx, uintptr_t *refcookie,
-	uintptr_t *defcookie, La_sparcv9_regs *regset, uint_t *sbflags,
-	const char *sym_name)
-#elif	defined(__sparc)
-uintptr_t
-la_sparcv8_pltenter(Elf32_Sym *symp, uint_t symndx, uintptr_t *refcookie,
-	uintptr_t *defcookie, La_sparcv8_regs *regset, uint_t *sbflags)
-#elif	defined(__amd64)
+#if	defined(__amd64)
 uintptr_t
 la_amd64_pltenter(Elf64_Sym *symp, uint_t symndx, uintptr_t *refcookie,
 	uintptr_t *defcookie, La_amd64_regs *regset, uint_t *sbflags,
@@ -645,13 +637,7 @@ la_i86_pltenter(Elf32_Sym *symp, uint_t symndx, uintptr_t *refcookie,
 	 */
 	if (profcookie == 0)
 		return (symp->st_value);
-#if defined(__sparc)
-	/*
-	 * The callers return address is currently stored in O7 (which
-	 * will become I7 when the window shift occurs).
-	 */
-	from = (caddr_t)regset->lr_rego7;
-#elif defined(__amd64)
+#if	defined(__amd64)
 	/*
 	 * The callers return address is on the top of the stack for amd64
 	 */

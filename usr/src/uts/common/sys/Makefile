@@ -20,6 +20,7 @@
 #
 
 #
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 # Copyright (c) 1989, 2010, Oracle and/or its affiliates. All rights reserved.
 # Copyright 2019 Joyent, Inc.
 # Copyright 2022 Garrett D'Amore
@@ -56,12 +57,6 @@ i386_HDRS=			\
 	nvme.h			\
 	pcic_reg.h		\
 	pcic_var.h
-
-
-sparc_HDRS=			\
-	mouse.h			\
-	scsi/targets/ssddef.h	\
-	$(MDESCHDRS)
 
 # Generated headers
 GENHDRS=			\
@@ -711,10 +706,6 @@ LOMHDRS=			\
 	lom_io.h		\
 	lombus.h
 
-MDESCHDRS=			\
-	mdesc.h			\
-	mdesc_impl.h
-
 CPUDRVHDRS=			\
 	cpudrv.h
 
@@ -846,9 +837,7 @@ FMIOHDRS=			\
 	ddi.h			\
 	disk.h			\
 	pci.h			\
-	scsi.h			\
-	sun4upci.h		\
-	opl_mc_fm.h
+	scsi.h
 
 FSHDRS=				\
 	autofs.h		\
@@ -1109,11 +1098,6 @@ I1394HDRS=		\
 	ixl1394.h	\
 	s1394_impl.h	\
 	t1394.h
-
-# "cmdk" headers used on sparc
-SDKTPHDRS=		\
-	dadkio.h	\
-	fdisk.h
 
 # "cmdk" headers used on i386
 DKTPHDRS=		\

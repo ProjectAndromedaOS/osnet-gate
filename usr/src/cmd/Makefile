@@ -425,7 +425,6 @@ COMMON_SUBDIRS=		\
 	touch		\
 	tput		\
 	tr		\
-	trapstat	\
 	troff		\
 	true		\
 	truss		\

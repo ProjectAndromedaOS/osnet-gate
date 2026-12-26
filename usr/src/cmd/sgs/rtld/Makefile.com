@@ -20,6 +20,7 @@
 #
 
 #
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 # Copyright (c) 1994, 2010, Oracle and/or its affiliates. All rights reserved.
 # Copyright (c) 2018, Joyent, Inc.
 # Copyright 2019 OmniOS Community Edition (OmniOSce) Association.
@@ -53,7 +54,6 @@ ELFCAP =	$(SRC)/common/elfcap
 
 PLAT_i386 =	intel/ia32
 PLAT_amd64 =	intel/amd64
-PLAT_sparc =	sparc
 PLAT = $(PLAT_$(BASEPLAT))
 
 # DTrace needs an executable data segment.
@@ -130,16 +130,12 @@ BLTFILES=	$(BLTDEFS) $(BLTDATA) $(BLTMESG)
 SGSMSGCOM=	../common/rtld.msg
 SGSMSG32=	../common/rtld.32.msg
 SGSMSG64=	../common/rtld.64.msg
-SGSMSGSPARC=	../common/rtld.sparc.msg
-SGSMSGSPARC32=	../common/rtld.sparc32.msg
-SGSMSGSPARC64=	../common/rtld.sparc64.msg
 SGSMSGINTEL=	../common/rtld.intel.msg
 SGSMSGINTEL32=	../common/rtld.intel32.msg
 SGSMSGINTEL64=	../common/rtld.intel64.msg
 SGSMSGCHK=	../common/rtld.chk.msg
 SGSMSGTARG=	$(SGSMSGCOM)
 SGSMSGALL=	$(SGSMSGCOM) $(SGSMSG32) $(SGSMSG64) \
-		$(SGSMSGSPARC) $(SGSMSGSPARC32) $(SGSMSGSPARC64) \
 		$(SGSMSGINTEL) $(SGSMSGINTEL32) $(SGSMSGINTEL64)
 
 SGSMSGFLAGS1=	$(SGSMSGFLAGS) -m $(BLTMESG)

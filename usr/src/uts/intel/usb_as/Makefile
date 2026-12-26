@@ -19,12 +19,12 @@
 # CDDL HEADER END
 #
 #
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 # Copyright 2009 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
 #
 # Copyright 2014 Garrett D'Amore <garrett@damore.org>
 #
-# uts/sparc/usb_as/Makefile
 #
 #	This makefile drives the production of the usb_as driver
 #	kernel module. Intel architecture dependent

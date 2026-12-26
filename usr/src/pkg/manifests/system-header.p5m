@@ -20,6 +20,7 @@
 #
 
 #
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 # Copyright (c) 2010, Oracle and/or its affiliates. All rights reserved.
 # Copyright (c) 2012 by Delphix. All rights reserved.
 # Copyright 2013 Saso Kiselkov. All rights reserved.
@@ -903,10 +904,8 @@ file path=usr/include/sys/fm/fs/zfs.h
 dir  path=usr/include/sys/fm/io
 file path=usr/include/sys/fm/io/ddi.h
 file path=usr/include/sys/fm/io/disk.h
-file path=usr/include/sys/fm/io/opl_mc_fm.h
 file path=usr/include/sys/fm/io/pci.h
 file path=usr/include/sys/fm/io/scsi.h
-file path=usr/include/sys/fm/io/sun4upci.h
 file path=usr/include/sys/fm/protocol.h
 file path=usr/include/sys/fm/util.h
 file path=usr/include/sys/fork.h

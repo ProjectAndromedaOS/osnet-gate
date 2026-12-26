@@ -1,4 +1,5 @@
 #
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 # Copyright 2005 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
 #
@@ -40,8 +41,6 @@
 @ MSG_PTH_LIBSE_64	"/lib/secure/64"
 @ MSG_PTH_USRLIBSE_64	"/usr/lib/secure/64"
 
-@ MSG_SYM_LAV8PLTENTER		"la_sparcv8_pltenter"
-@ MSG_SYM_LAV9PLTENTER		"la_sparcv9_pltenter"
 @ MSG_SYM_LAX86PLTENTER		"la_i86_pltenter"
 @ MSG_SYM_LAAMD64PLTENTER	"la_amd64_pltenter"
 

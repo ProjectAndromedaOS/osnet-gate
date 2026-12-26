@@ -10,6 +10,7 @@
 #
 
 #
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 # Copyright 2011, Richard Lowe
 # Copyright 2012 Nexenta Systems, Inc. All rights reserved.
 # Copyright 2023 Peter Tribble.
@@ -71,8 +72,6 @@ link path=usr/share/man/man3ext/la_objsearch.3ext target=rtld_audit.3ext
 link path=usr/share/man/man3ext/la_pltexit.3ext target=rtld_audit.3ext
 link path=usr/share/man/man3ext/la_pltexit64.3ext target=rtld_audit.3ext
 link path=usr/share/man/man3ext/la_preinit.3ext target=rtld_audit.3ext
-link path=usr/share/man/man3ext/la_sparcv8_pltenter.3ext target=rtld_audit.3ext
-link path=usr/share/man/man3ext/la_sparcv9_pltenter.3ext target=rtld_audit.3ext
 link path=usr/share/man/man3ext/la_symbind32.3ext target=rtld_audit.3ext
 link path=usr/share/man/man3ext/la_symbind64.3ext target=rtld_audit.3ext
 link path=usr/share/man/man3ext/la_version.3ext target=rtld_audit.3ext

@@ -20,6 +20,7 @@
  */
 
 /*
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  * Copyright 2008 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
  * Copyright (c) 2016 by Delphix. All rights reserved.
@@ -82,9 +83,6 @@
 #include <sys/pci_cfgspace.h>
 #endif
 
-#if defined(__sparc)
-#include <sys/pci/pci_nexus.h>
-#endif
 
 #include <sys/hotplug/hpcsvc.h>
 #include "cardbus/cardbus.h"
@@ -357,9 +355,6 @@ static cb_nexus_cb_t pcic_cbnexus_ops = {
 static int pcic_exca_powerctl(pcicdev_t *pcic, int socket, int powerlevel);
 static int pcic_cbus_powerctl(pcicdev_t *pcic, int socket);
 
-#if defined(__sparc)
-static int pcic_fault(enum pci_fault_ops op, void *arg);
-#endif
 
 
 /*
@@ -833,11 +828,6 @@ pcic_attach(dev_info_t *dip, ddi_attach_cmd_t cmd)
 		pcic->pc_bound = (uint32_t)~0;
 		pcic->pc_iobase = 0x1000;
 		pcic->pc_iobound = 0xefff;
-#elif defined(__sparc)
-		pcic->pc_base = 0x0;
-		pcic->pc_bound = (uint32_t)~0;
-		pcic->pc_iobase = 0x00000;
-		pcic->pc_iobound = 0xffff;
 #endif
 
 		/* usually need to get at config space so map first */
@@ -1063,11 +1053,7 @@ pcic_attach(dev_info_t *dip, ddi_attach_cmd_t cmd)
 	 */
 	if (pcic->pc_flags & PCF_PCIBUS) {
 		int iline;
-#if defined(__sparc)
-		iline = 0;
-#else
 		iline = cardbus_validate_iline(dip, pcic->cfg_handle);
-#endif
 
 		/* set flags and socket counts based on chip type */
 		switch (pcic->pc_type) {
@@ -6332,80 +6318,6 @@ pcic_cb_disable_intr(dev_info_t *dip)
 	mutex_exit(&pcic->pc_lock);
 }
 
-#if defined(__sparc)
-static int
-log_pci_cfg_err(ushort_t e, int bridge_secondary)
-{
-	int	nerr = 0;
-	if (e & PCI_STAT_PERROR) {
-		nerr++;
-		cmn_err(CE_CONT, "detected parity error.\n");
-	}
-	if (e & PCI_STAT_S_SYSERR) {
-		nerr++;
-		if (bridge_secondary)
-			cmn_err(CE_CONT, "received system error.\n");
-		else
-			cmn_err(CE_CONT, "signalled system error.\n");
-	}
-	if (e & PCI_STAT_R_MAST_AB) {
-		nerr++;
-		cmn_err(CE_CONT, "received master abort.\n");
-	}
-	if (e & PCI_STAT_R_TARG_AB)
-		cmn_err(CE_CONT, "received target abort.\n");
-	if (e & PCI_STAT_S_TARG_AB)
-		cmn_err(CE_CONT, "signalled target abort\n");
-	if (e & PCI_STAT_S_PERROR) {
-		nerr++;
-		cmn_err(CE_CONT, "signalled parity error\n");
-	}
-	return (nerr);
-}
-
-static int
-pcic_fault(enum pci_fault_ops op, void *arg)
-{
-	pcicdev_t *pcic = (pcicdev_t *)arg;
-	ushort_t pci_cfg_stat =
-	    pci_config_get16(pcic->cfg_handle, PCI_CONF_STAT);
-	ushort_t pci_cfg_sec_stat =
-	    pci_config_get16(pcic->cfg_handle, 0x16);
-	char	nm[24];
-	int	nerr = 0;
-
-	cardbus_dump_pci_config(pcic->dip);
-
-	switch (op) {
-	case FAULT_LOG:
-		(void) sprintf(nm, "%s-%d", ddi_driver_name(pcic->dip),
-		    ddi_get_instance(pcic->dip));
-
-		cmn_err(CE_WARN, "%s: PCIC fault log start:\n", nm);
-		cmn_err(CE_WARN, "%s: primary err (%x):\n", nm, pci_cfg_stat);
-		nerr += log_pci_cfg_err(pci_cfg_stat, 0);
-		cmn_err(CE_WARN, "%s: sec err (%x):\n", nm, pci_cfg_sec_stat);
-		nerr += log_pci_cfg_err(pci_cfg_sec_stat, 1);
-		cmn_err(CE_CONT, "%s: PCI fault log end.\n", nm);
-		return (nerr);
-	case FAULT_POKEFINI:
-	case FAULT_RESET:
-		pci_config_put16(pcic->cfg_handle,
-		    PCI_CONF_STAT, pci_cfg_stat);
-		pci_config_put16(pcic->cfg_handle, 0x16, pci_cfg_sec_stat);
-		break;
-	case FAULT_POKEFLT:
-		if (!(pci_cfg_stat & PCI_STAT_S_SYSERR))
-			return (1);
-		if (!(pci_cfg_sec_stat & PCI_STAT_R_MAST_AB))
-			return (1);
-		break;
-	default:
-		break;
-	}
-	return (DDI_SUCCESS);
-}
-#endif
 
 static void
 pcic_do_resume(pcicdev_t *pcic)

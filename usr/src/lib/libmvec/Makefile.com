@@ -10,6 +10,7 @@
 #
 
 #
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 # Copyright 2011 Nexenta Systems, Inc.  All rights reserved.
 #
 # Copyright (c) 2019, Joyent, Inc.
@@ -161,16 +162,12 @@ LIBS		= $(DYNLIB)
 SRCDIR		= ../common/
 DYNFLAGS	+= $(ZIGNORE)
 
-FLTRPATH_sparc		= $$ORIGIN/cpu/$$ISALIST/libmvec_isa.so.1
-FLTRPATH_sparcv9	= $$ORIGIN/../cpu/$$ISALIST/sparcv9/libmvec_isa.so.1
 FLTRPATH_i386		= $$ORIGIN/libmvec/$$HWCAP
 FLTRPATH		= $(FLTRPATH_$(TARGET_ARCH))
 
 SRCS_mvec_i386 = ../common/__vsqrtf.c
 
-SRCS_mvec_sparc = $(SRCS_mvec_i386)
 
-SRCS_mvec_sparcv9 = $(SRCS_mvec_i386)
 
 
 SRCS_mvec = \

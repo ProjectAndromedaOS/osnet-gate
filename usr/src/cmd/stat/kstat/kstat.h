@@ -19,6 +19,7 @@
  * CDDL HEADER END
  */
 /*
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  * Copyright 2006 Sun Microsystems, Inc.  All rights reserved.
  * Copyright 2013 David Hoeppner.  All rights reserved.
  * Copyright 2013 Nexenta Systems, Inc.  All rights reserved.
@@ -40,9 +41,6 @@
 #include <nfs/nfs.h>
 #include <nfs/nfs_clnt.h>
 
-#ifdef __sparc
-#include <vm/hat_sfmmu.h>
-#endif
 
 #define	KSTAT_DATA_HRTIME	(KSTAT_DATA_STRING + 1)
 
@@ -209,10 +207,6 @@ static void	save_ncstats(kstat_t *, ks_instance_t *);
 static void	save_sysinfo(kstat_t *, ks_instance_t *);
 static void	save_vminfo(kstat_t *, ks_instance_t *);
 static void	save_nfs(kstat_t *, ks_instance_t *);
-#ifdef __sparc
-static void	save_sfmmu_global_stat(kstat_t *, ks_instance_t *);
-static void	save_sfmmu_tsbsize_stat(kstat_t *, ks_instance_t *);
-#endif
 
 /* Named kstat readers */
 static void	save_named(kstat_t *, ks_instance_t *);
@@ -234,10 +228,6 @@ static struct {
 	{save_sysinfo,			"unix:sysinfo"},
 	{save_vminfo,			"unix:vminfo"},
 	{save_nfs,			"nfs:mntinfo"},
-#ifdef __sparc
-	{save_sfmmu_global_stat,	"unix:sfmmu_global_stat"},
-	{save_sfmmu_tsbsize_stat,	"unix:sfmmu_tsbsize_stat"},
-#endif
 	{NULL, NULL},
 };
 

@@ -20,6 +20,7 @@
  */
 
 /*
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  * Copyright (c) 1996, 2010, Oracle and/or its affiliates. All rights reserved.
  */
 #include <errno.h>
@@ -166,16 +167,7 @@ la_objopen(Link_map *lmp, Lmid_t lmid, uintptr_t *cookie)
 }
 
 /* ARGSUSED1 */
-#if	defined(__sparcv9)
-uintptr_t
-la_sparcv9_pltenter(Elf64_Sym *symp, uint_t symndx, uintptr_t *refcookie,
-	uintptr_t *defcookie, La_sparcv9_regs *regset, uint_t *sb_flags,
-	const char *sym_name)
-#elif	defined(__sparc)
-uintptr_t
-la_sparcv8_pltenter(Elf32_Sym *symp, uint_t symndx, uintptr_t *refcookie,
-	uintptr_t *defcookie, La_sparcv8_regs *regset, uint_t *sb_flags)
-#elif	defined(__amd64)
+#if	defined(__amd64)
 uintptr_t
 la_amd64_pltenter(Elf64_Sym *symp, uint_t symndx, uintptr_t *refcookie,
 	uintptr_t *defcookie, La_amd64_regs *regset, uint_t *sb_flags,

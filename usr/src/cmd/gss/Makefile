@@ -20,6 +20,7 @@
 # CDDL HEADER END
 #
 #
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 # Copyright (c) 1997 - 1998 by Sun Microsystems, Inc.
 # All rights reserved.
 #
@@ -38,7 +39,6 @@ COMMON_SUBDIRS=		\
 
 i386_SUBDIRS=
 
-sparc_SUBDIRS=
 
 #
 # commands that are messaged

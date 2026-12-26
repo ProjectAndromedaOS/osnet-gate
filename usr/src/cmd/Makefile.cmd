@@ -19,6 +19,7 @@
 # CDDL HEADER END
 #
 #
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 # Copyright (c) 1989, 2010, Oracle and/or its affiliates. All rights reserved.
 # Copyright 2026 OmniOS Community Edition (OmniOSce) Association.
 #
@@ -218,8 +219,6 @@ ROOTSVCNETWORKIPSEC=		$(ROOTSVCNETWORK)/ipsec
 ROOTSVCNETWORKSHARES=		$(ROOTSVCNETWORK)/shares
 ROOTSVCSMB=			$(ROOTSVCNETWORK)/smb
 ROOTSVCPLATFORM=		$(ROOTSVCMANIFEST)/platform
-ROOTSVCPLATFORMSUN4U=		$(ROOTSVCPLATFORM)/sun4u
-ROOTSVCPLATFORMSUN4V=		$(ROOTSVCPLATFORM)/sun4v
 ROOTSVCAPPLICATION=		$(ROOTSVCMANIFEST)/application
 ROOTSVCAPPLICATIONMANAGEMENT=	$(ROOTSVCAPPLICATION)/management
 ROOTSVCAPPLICATIONSECURITY=	$(ROOTSVCAPPLICATION)/security
@@ -436,12 +435,6 @@ $(ROOTSVCAPPLICATIONPRINT)/%: %
 $(ROOTSVCPLATFORM)/%: %
 	$(INS.file)
 
-$(ROOTSVCPLATFORMSUN4U)/%: %
-	$(INS.file)
-
-$(ROOTSVCPLATFORMSUN4V)/%: %
-	$(INS.file)
-
 # Install rule for gprof, yacc, and lex dependency files
 $(ROOTSHLIBCCS)/%: ../common/%
 	$(INS.file)
@@ -474,7 +467,6 @@ TEXT_DOMAIN= SUNW_OST_OSCMD
 CLOBBERFILES += $(XPG4) $(XPG6) $(DCFILE)
 
 # This flag is for programs which should not build a 32-bit binary
-sparc_64ONLY= $(POUND_SIGN)
 64ONLY=	 $($(MACH)_64ONLY)
 
 # For programs that are installed in the root filesystem,

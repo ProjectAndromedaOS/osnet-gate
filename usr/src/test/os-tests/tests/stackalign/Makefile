@@ -10,6 +10,7 @@
 #
 
 #
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 # Copyright 2020 Oxide Computer Company
 # Copyright 2021 Tintri by DDN, Inc. All rights reserved.
 #
@@ -21,7 +22,6 @@ PROGS64 = $(PROGS:%=%.64)
 
 OBJS = $(PROGS32:%=%.o) $(PROGS64:%=%.o)
 $(INTEL_BLD)OBJS += stack_i386.o stack_amd64.o
-$(SPARC_BLD)OBJS += stack_sparc.o stack_sparcv9.o
 
 ROOTOPTDIR = $(ROOT)/opt/os-tests/tests
 ROOTOPTSTACK = $(ROOTOPTDIR)/stackalign
@@ -33,7 +33,6 @@ ASFLAGS += -D_ASM
 ASFLAGS64 += -D_ASM
 CFLAGS += -D_REENTRANT
 $(INTEL_BLD)LDFLAGS += -Wl,-zinitarray=get_stack_at_init
-$(SPARC_BLD)LDFLAGS += -Wl,-zinitarray=get_stack_at_init
 
 .KEEP_STATE:
 

@@ -19,6 +19,7 @@
 # CDDL HEADER END
 #
 #
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 # Copyright 2009 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
 #
@@ -58,7 +59,7 @@ CLEANFILES=	$(MOD_OBJS)
 CLOBBERFILES += $(LIBLINKS)
 CLOBBERFILES += $(MODULES)
 
-CPPFLAGS +=	-I$(SRC)/lib/libsysevent -I$(SRC)/uts/sun
+CPPFLAGS +=	-I$(SRC)/lib/libsysevent
 
 CFLAGS +=	$(CCVERBOSE) $(C_PICFLAGS)
 CPPFLAGS +=	-D_REENTRANT

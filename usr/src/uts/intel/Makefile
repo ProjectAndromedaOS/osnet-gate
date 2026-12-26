@@ -20,6 +20,7 @@
 #
 # uts/intel/Makefile
 #
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 # Copyright (c) 1999, 2010, Oracle and/or its affiliates. All rights reserved.
 # Copyright 2015 Igor Kozhukhov <ikozhukhov@gmail.com>
 # Copyright 2026 OmniOS Community Edition (OmniOSce) Association.
@@ -64,10 +65,6 @@ clobber: clobber.targ
 
 #
 # Privilege constants
-#
-# NOTE: The rules for generating priv_const.c file are shared between all
-# processor architectures and and should be kept in sync. If they are changed in
-# this file make sure that sparc rules are updated as well.
 #
 PRIVS_C = $(SRC)/uts/common/os/priv_const.c
 

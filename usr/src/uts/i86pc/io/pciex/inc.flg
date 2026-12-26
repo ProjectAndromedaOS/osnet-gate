@@ -21,6 +21,7 @@
 #
 
 #
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 # Copyright 2010 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
 #
@@ -34,11 +35,6 @@
 # header files
 find_files "s.*.h"	\
 	usr/src/uts/common/sys		\
-	usr/src/uts/sparc/sys		\
-	usr/src/uts/sparc/v7/sys	\
-	usr/src/uts/sparc/v9/sys	\
-	usr/src/uts/sun/sys		\
-	usr/src/uts/sun4/sys		\
 	usr/src/uts/intel/sys		\
 	usr/src/uts/intel/ia32/sys	\
 	usr/src/uts/common/rpc		\

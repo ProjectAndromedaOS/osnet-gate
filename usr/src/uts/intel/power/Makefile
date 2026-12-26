@@ -20,6 +20,7 @@
 #
 #
 # uts/intel/power/Makefile
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 # Copyright 2007 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
 #
@@ -59,7 +60,6 @@ INSTALL_TARGET	= $(BINARY) $(ROOTMODULE) $(ROOT_CONFFILE)
 #
 # ACPI power button
 #
-CFLAGS += -DACPI_POWER_BUTTON
 
 LDFLAGS += -N misc/acpica
 

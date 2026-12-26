@@ -21,6 +21,7 @@
 #
 
 #
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 # Copyright 2004 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
 #
@@ -53,8 +54,6 @@ CFLAGS +=	$(CCVERBOSE) $(C_PICFLAGS)
 CPPFLAGS +=	-D_REENTRANT
 LDLIBS +=	-L$(SRC)/lib/libsysevent -L$(SRC)/lib/libpicltree/$(MACH)
 LDLIBS +=	-lc -lkstat -ldevinfo -lpicltree -lnvpair
-$(SPARC_BLD)LDLIBS +=	-R/usr/platform/\$$PLATFORM/lib/picl/plugins
-$(SPARC_BLD)LDLIBS +=	-R/usr/platform/sun4u/lib/picl/plugins
 
 .KEEP_STATE:
 

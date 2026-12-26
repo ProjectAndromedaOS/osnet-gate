@@ -19,6 +19,7 @@
 # CDDL HEADER END
 #
 #
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 # Copyright 2009 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
 #
@@ -33,8 +34,6 @@ COBJS=	add_definition.o analyze.o checkdev.o ctlr_scsi.o \
 	menu_partition.o misc.o modify_partition.o partition.o \
 	prompts.o startup.o menu_scsi.o auto_sense.o disk_generic.o \
 	menu_developer.o menu_fdisk.o
-
-OBJS_sparc=   init_csparc.o ctlr_ata.o
 
 OBJS_i386=    init_ci386.o ctlr_ata.o ix_altsctr.o
 
@@ -52,7 +51,6 @@ ROOTETCDATA= $(ROOTETC)/$(DATA)
 $(ROOTETCDATA) := FILEMODE = 0644
 
 LDLIBS_i386= -lfdisk
-LDLIBS_sparc=
 LDLIBS +=	-ladm -lefi -ldiskmgt -lnvpair -ldevid -ldevinfo $(LDLIBS_$(MACH))
 
 CPPFLAGS    += -D_EXTVTOC

@@ -19,6 +19,7 @@
  * CDDL HEADER END
  */
 /*
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  * Copyright 2009 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
  */
@@ -72,10 +73,6 @@
 #include <sys/fs/dv_node.h>
 #include <sys/sunldi_impl.h>
 
-#ifdef __sparc
-#include <sys/archsystm.h>	/* getpil/setpil */
-#include <sys/membar.h>		/* membar_sync */
-#endif
 
 /*
  * ndi property handling

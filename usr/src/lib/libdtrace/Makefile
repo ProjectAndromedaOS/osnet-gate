@@ -19,6 +19,7 @@
 # CDDL HEADER END
 #
 #
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 # Copyright 2009 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
 #
@@ -58,5 +59,5 @@ include ../Makefile.targ
 # Cross-reference customization: build the cross-reference only over the
 # source directories, and ignore Makefiles and machine-generated source.
 #
-XRDIRS = common i386 sparc sparcv9
+XRDIRS = common i386
 XRDEL = dt_lex.c dt_grammar.c Makefile*

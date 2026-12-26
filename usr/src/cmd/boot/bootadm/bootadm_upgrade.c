@@ -19,6 +19,7 @@
  * CDDL HEADER END
  */
 /*
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  * Copyright 2009 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
  * Copyright 2017 Toomas Soome <tsoome@me.com>
@@ -116,13 +117,6 @@ get_boot_cap(const char *osroot)
 	struct stat	sb;
 	int		error;
 	const char	*fcn = "get_boot_cap()";
-
-	if (is_sparc()) {
-		/* there is no non dboot sparc new-boot */
-		bam_direct = BAM_DIRECT_DBOOT;
-		BAM_DPRINTF(("%s: is sparc - always DBOOT\n", fcn));
-		return (BAM_SUCCESS);
-	}
 
 	/*
 	 * The install media can support both 64 and 32 bit boot

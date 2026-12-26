@@ -9,6 +9,7 @@
 .\" http://www.illumos.org/license/CDDL.
 .\"
 .\"
+.\" Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 .\" Copyright 2021 Toomas Soome <tsoome@me.com>
 .\"
 .Dd Oct 16, 2021
@@ -18,23 +19,6 @@
 .Nm installboot
 .Nd install bootloader in a disk partition
 .Sh SYNOPSIS
-.Ss SPARC
-.Nm
-.Op Fl fn
-.Op Fl F Sy zfs Ns | Ns Sy ufs Ns | Ns Sy hsfs
-.Op Fl u Ar verstr
-.Ar bootblk raw-device
-.Nm
-.Op Fl enV
-.Fl F Sy zfs
-.Fl i
-.Ar raw-device | Ar file
-.Nm
-.Op Fl n
-.Fl F Sy zfs
-.Fl M
-.Ar raw-device attach-raw-device
-.Ss x86
 .Nm
 .Op Fl fFmn
 .Op Fl b Ar boot_dir
@@ -54,14 +38,6 @@ The
 .Xr boot 8
 boot program is loaded from disk and is responsible of loading kernel and its
 support files from specific file system.
-.Pp
-The SPARC systems have one boot loader program file to be installed on the boot
-area of a disk slice.
-As the SPARC zfs boot loader is too large to fit into boot area at the start of
-the disk slice,
-.Nm
-command will split the zfs boot loader between disk slice boot area, and zfs
-pool boot area.
 .Pp
 The x86 BIOS systems have boot loader implemented as three stages:
 .Bl -tag -width Ds
@@ -161,13 +137,11 @@ You must use this option if OS is installed on an extended FDISK or an EFI/GPT
 partition.
 .It Fl f
 Suppresses interaction when overwriting the master boot sector on x86.
-Force update on SPARC.
 .It Fl n
 Dry run session.
 Will not write to disk.
 .It Fl F
-On SPARC, specify file system type.
-On x86, inhibit version check and enforce boot loader update.
+Inhibit version check and enforce boot loader update.
 .It Fl u Ar verstr
 Specify custom version string.
 Can be used to add version on non-versioned boot loader or change built in
@@ -186,8 +160,6 @@ The
 .Nm
 command accepts the following operands:
 .Bl -tag -width Ds
-.It Ar bootblk
-The name of the SPARC boot loader code.
 .It Ar stage1
 The name of the loader stage 1 file.
 .It Ar stage2
@@ -201,18 +173,10 @@ pool.
 .Bl -tag -width Ds
 .It Pa /boot
 Directory where x86 loader files reside.
-.It Pa /usr/platform/platform name/lib/fs
-Directory where SPARC boot loader files reside.
 .El
 .Sh EXAMPLES
 .Bl -tag -width Ds
-.It Sy Example 1 No Installing zfs boot loader on SPARC disk slice
-The following command installs zfs boot loader on SPARC system:
-.Bd -literal
-# installboot -F zfs /usr/platform/`uname -i`/lib/fs/zfs/bootblk \e
-  /dev/rdsk/c0t0d0s0
-.Ed
-.It Sy Example 2 No Installing boot loader on x86 system
+.It Sy Installing the boot loader
 The following command installs loader stage files and master boot record:
 .Bd -literal
 # installboot -m /boot/pmbr /boot/gptzfsboot /dev/rdsk/c0t0d0s0

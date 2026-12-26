@@ -10,6 +10,7 @@
 #
 
 #
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 # Copyright 2011, Richard Lowe
 # Copyright 2013, OmniTI Computer Consulting, Inc
 # Copyright 2013 Nexenta Systems, Inc.  All rights reserved.
@@ -24,7 +25,6 @@ include		$(SRC)/Makefile.master
 MANSECT=	2
 
 MANFILES=	Intro.2			\
-		__sparc_utrap_install.2 \
 		_lwp_cond_signal.2	\
 		_lwp_cond_wait.2	\
 		_lwp_info.2		\

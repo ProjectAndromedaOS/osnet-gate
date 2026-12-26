@@ -20,6 +20,7 @@
 #
 
 #
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 # Copyright (c) 1991, 2010, Oracle and/or its affiliates. All rights reserved.
 # Copyright (c) 2011, 2014 by Delphix. All rights reserved.
 # Copyright (c) 2013 by Saso Kiselkov. All rights reserved.
@@ -427,9 +428,6 @@ GENUNIX_OBJS +=	\
 #
 #	Stubs for the stand-alone linker/loader
 #
-sparc_GENSTUBS_OBJS =	\
-	kobj_stubs.o
-
 i386_GENSTUBS_OBJS =
 
 COMMON_GENSTUBS_OBJS =
@@ -1350,8 +1348,6 @@ amd64_ZFS_OBJS +=		\
 	vdev_raidz_math_sse2.o	\
 	vdev_raidz_math_ssse3.o
 
-sparcv9_ZFS_OBJS +=
-
 ZFS_COMMON_OBJS +=		\
 	$($(MACH64)_ZFS_OBJS)	\
 	abd.o			\
@@ -1676,8 +1672,6 @@ TEM_OBJS += tem.o tem_safe.o
 #
 i386_FONT	= 8x16
 i386_FONT_SRC= ter-u16b
-sparc_FONT	= 12x22
-sparc_FONT_SRC= Gallant19
 FONT=$($(MACH)_FONT)
 FONT_SRC=$($(MACH)_FONT_SRC)
 FONT_DIR= $(SRC)/data/consfonts
@@ -2095,7 +2089,7 @@ NXGE_OBJS =	nxge_mac.o nxge_ipp.o nxge_rxdma.o		\
 		nxge_hw.o nxge_fzc.o nxge_virtual.o		\
 		nxge_send.o nxge_classify.o nxge_fflp.o		\
 		nxge_fflp_hash.o nxge_ndd.o nxge_kstats.o	\
-		nxge_zcp.o nxge_fm.o nxge_espc.o nxge_hv.o	\
+		nxge_zcp.o nxge_fm.o nxge_espc.o	\
 		nxge_hio.o nxge_hio_guest.o nxge_intr.o
 
 NXGE_NPI_OBJS =	\
@@ -2103,9 +2097,6 @@ NXGE_NPI_OBJS =	\
 		npi_txdma.o npi_rxdma.o npi_txc.o		\
 		npi_zcp.o npi_espc.o npi_fflp.o			\
 		npi_vir.o
-
-NXGE_HCALL_OBJS =	\
-		nxge_hcall.o
 
 #
 # Virtio modules
@@ -2187,7 +2178,7 @@ MYRI10GE_OBJS =	myri10ge.o myri10ge_lro.o
 #
 NULLDRIVER_OBJS =	nulldriver.o
 
-TPM_OBJS =	tpm.o tpm_hcall.o
+TPM_OBJS =	tpm.o
 
 #
 # USB Fast ethernet drivers

@@ -19,6 +19,7 @@
  * CDDL HEADER END
  */
 /*
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  * Copyright 2009 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
  */
@@ -102,133 +103,6 @@ static picld_plugin_reg_t  my_reg_info = {
 static	int		picldevtree_debug = 0;
 
 static	conf_entries_t	*conf_name_class_map = NULL;
-static	builtin_map_t	sun4u_map[] = {
-	/* MAX_NAMEVAL_SIZE */
-	{ "SUNW,bpp", PICL_CLASS_PARALLEL},
-	{ "parallel", PICL_CLASS_PARALLEL},
-	{ "floppy", PICL_CLASS_FLOPPY},
-	{ "memory", PICL_CLASS_MEMORY},
-	{ "ebus", PICL_CLASS_EBUS},
-	{ "i2c", PICL_CLASS_I2C},
-	{ "usb", PICL_CLASS_USB},
-	{ "isa", PICL_CLASS_ISA},
-	{ "dma", PICL_CLASS_DMA},
-	{ "keyboard", PICL_CLASS_KEYBOARD},
-	{ "mouse", PICL_CLASS_MOUSE},
-	{ "fan-control", PICL_CLASS_FAN_CONTROL},
-	{ "sc", PICL_CLASS_SYSTEM_CONTROLLER},
-	{ "dimm", PICL_CLASS_SEEPROM},
-	{ "dimm-fru", PICL_CLASS_SEEPROM},
-	{ "cpu", PICL_CLASS_SEEPROM},
-	{ "cpu-fru", PICL_CLASS_SEEPROM},
-	{ "flashprom", PICL_CLASS_FLASHPROM},
-	{ "temperature", PICL_CLASS_TEMPERATURE_DEVICE},
-	{ "motherboard", PICL_CLASS_SEEPROM},
-	{ "motherboard-fru", PICL_CLASS_SEEPROM},
-	{ "motherboard-fru-prom", PICL_CLASS_SEEPROM},
-	{ "pmu", PICL_CLASS_PMU},
-	{ "sound", PICL_CLASS_SOUND},
-	{ "firewire", PICL_CLASS_FIREWIRE},
-	{ "i2c-at34c02", PICL_CLASS_SEEPROM},
-	{ "hardware-monitor", PICL_CLASS_HARDWARE_MONITOR},
-	{ "", ""}
-};
-static	builtin_map_t	i86pc_map[] = {
-	/* MAX_NAMEVAL_SIZE */
-	{ "cpus", PICL_CLASS_I86CPUS},
-	{ "cpu", PICL_CLASS_CPU},
-	{ "memory", PICL_CLASS_MEMORY},
-	{ "asy", PICL_CLASS_SERIAL},
-	{ "", ""}
-};
-static	pname_type_map_t	pname_type_map[] = {
-	{ "reg", PICL_PTYPE_BYTEARRAY},
-	{ "device_type", PICL_PTYPE_CHARSTRING},
-	{ "ranges", PICL_PTYPE_BYTEARRAY},
-	{ "status", PICL_PTYPE_CHARSTRING},
-	{ "compatible", PICL_PTYPE_CHARSTRING},
-	{ "interrupts", PICL_PTYPE_BYTEARRAY},
-	{ "model", PICL_PTYPE_CHARSTRING},
-	{ "address", PICL_PTYPE_BYTEARRAY},
-	{ "vendor-id", PICL_PTYPE_UNSIGNED_INT},
-	{ "device-id", PICL_PTYPE_UNSIGNED_INT},
-	{ "revision-id", PICL_PTYPE_UNSIGNED_INT},
-	{ "class-code", PICL_PTYPE_UNSIGNED_INT},
-	{ "min-grant", PICL_PTYPE_UNSIGNED_INT},
-	{ "max-latency", PICL_PTYPE_UNSIGNED_INT},
-	{ "devsel-speed", PICL_PTYPE_UNSIGNED_INT},
-	{ "subsystem-id", PICL_PTYPE_UNSIGNED_INT},
-	{ "subsystem-vendor-id", PICL_PTYPE_UNSIGNED_INT},
-	{ "assigned-addresses", PICL_PTYPE_BYTEARRAY},
-	{ "configuration#", PICL_PTYPE_UNSIGNED_INT},
-	{ "assigned-address", PICL_PTYPE_UNSIGNED_INT},
-	{ "#address-cells", PICL_PTYPE_UNSIGNED_INT},
-	{ "#size-cells", PICL_PTYPE_UNSIGNED_INT},
-	{ "clock-frequency", PICL_PTYPE_UNSIGNED_INT},
-	{ "scsi-initiator-id", PICL_PTYPE_UNSIGNED_INT},
-	{ "differential", PICL_PTYPE_UNSIGNED_INT},
-	{ "idprom", PICL_PTYPE_BYTEARRAY},
-	{ "bus-range", PICL_PTYPE_BYTEARRAY},
-	{ "alternate-reg", PICL_PTYPE_BYTEARRAY},
-	{ "power-consumption", PICL_PTYPE_BYTEARRAY},
-	{ "slot-names", PICL_PTYPE_BYTEARRAY},
-	{ "burst-sizes", PICL_PTYPE_UNSIGNED_INT},
-	{ "up-burst-sizes", PICL_PTYPE_UNSIGNED_INT},
-	{ "slot-address-bits", PICL_PTYPE_UNSIGNED_INT},
-	{ "eisa-slots", PICL_PTYPE_BYTEARRAY},
-	{ "dma", PICL_PTYPE_BYTEARRAY},
-	{ "slot-names-index", PICL_PTYPE_UNSIGNED_INT},
-	{ "pnp-csn", PICL_PTYPE_UNSIGNED_INT},
-	{ "pnp-data", PICL_PTYPE_BYTEARRAY},
-	{ "description", PICL_PTYPE_CHARSTRING},
-	{ "pnp-id", PICL_PTYPE_CHARSTRING},
-	{ "max-frame-size", PICL_PTYPE_UNSIGNED_INT},
-	{ "address-bits", PICL_PTYPE_UNSIGNED_INT},
-	{ "local-mac-address", PICL_PTYPE_BYTEARRAY},
-	{ "mac-address", PICL_PTYPE_BYTEARRAY},
-	{ "character-set", PICL_PTYPE_CHARSTRING},
-	{ "available", PICL_PTYPE_BYTEARRAY},
-	{ "port-wwn", PICL_PTYPE_BYTEARRAY},
-	{ "node-wwn", PICL_PTYPE_BYTEARRAY},
-	{ "width", PICL_PTYPE_UNSIGNED_INT},
-	{ "linebytes", PICL_PTYPE_UNSIGNED_INT},
-	{ "height", PICL_PTYPE_UNSIGNED_INT},
-	{ "banner-name", PICL_PTYPE_CHARSTRING},
-	{ "reset-reason", PICL_PTYPE_CHARSTRING},
-	{ "implementation#", PICL_PTYPE_UNSIGNED_INT},
-	{ "version#", PICL_PTYPE_UNSIGNED_INT},
-	{ "icache-size", PICL_PTYPE_UNSIGNED_INT},
-	{ "icache-line-size", PICL_PTYPE_UNSIGNED_INT},
-	{ "icache-associativity", PICL_PTYPE_UNSIGNED_INT},
-	{ "l1-icache-size", PICL_PTYPE_UNSIGNED_INT},
-	{ "l1-icache-line-size", PICL_PTYPE_UNSIGNED_INT},
-	{ "l1-icache-associativity", PICL_PTYPE_UNSIGNED_INT},
-	{ "#itlb-entries", PICL_PTYPE_UNSIGNED_INT},
-	{ "dcache-size", PICL_PTYPE_UNSIGNED_INT},
-	{ "dcache-line-size", PICL_PTYPE_UNSIGNED_INT},
-	{ "dcache-associativity", PICL_PTYPE_UNSIGNED_INT},
-	{ "l1-dcache-size", PICL_PTYPE_UNSIGNED_INT},
-	{ "l1-dcache-line-size", PICL_PTYPE_UNSIGNED_INT},
-	{ "l1-dcache-associativity", PICL_PTYPE_UNSIGNED_INT},
-	{ "#dtlb-entries", PICL_PTYPE_UNSIGNED_INT},
-	{ "ecache-size", PICL_PTYPE_UNSIGNED_INT},
-	{ "ecache-line-size", PICL_PTYPE_UNSIGNED_INT},
-	{ "ecache-associativity", PICL_PTYPE_UNSIGNED_INT},
-	{ "l2-cache-size", PICL_PTYPE_UNSIGNED_INT},
-	{ "l2-cache-line-size", PICL_PTYPE_UNSIGNED_INT},
-	{ "l2-cache-associativity", PICL_PTYPE_UNSIGNED_INT},
-	{ "l2-cache-sharing", PICL_PTYPE_BYTEARRAY},
-	{ "mask#", PICL_PTYPE_UNSIGNED_INT},
-	{ "manufacturer#", PICL_PTYPE_UNSIGNED_INT},
-	{ "sparc-version", PICL_PTYPE_UNSIGNED_INT},
-	{ "version", PICL_PTYPE_CHARSTRING},
-	{ "cpu-model", PICL_PTYPE_UNSIGNED_INT},
-	{ "memory-layout", PICL_PTYPE_BYTEARRAY},
-	{ "#interrupt-cells", PICL_PTYPE_UNSIGNED_INT},
-	{ "interrupt-map", PICL_PTYPE_BYTEARRAY},
-	{ "interrupt-map-mask", PICL_PTYPE_BYTEARRAY}
-};
-
 #define	PNAME_MAP_SIZE	sizeof (pname_type_map) / sizeof (pname_type_map_t)
 
 static	builtin_map_t	*builtin_map_ptr = NULL;
@@ -1870,25 +1744,11 @@ get_int_propval_by_name(picl_nodehdl_t	nodeh, char *pname, int *ival)
 }
 
 /*
- * This function returns the port ID (or CPU ID in the case of CMP cores)
- * of the specific CPU node handle.  If upa_portid exists, return its value.
- * Otherwise, return portid/cpuid.
+ * Read the CPU identifier from the devinfo node.
  */
 static int
 get_cpu_portid(picl_nodehdl_t modh, int *id)
 {
-	int	err;
-
-	if (strcmp(mach_name, "sun4u") == 0 ||
-	    strcmp(mach_name, "sun4v") == 0) {
-		err = get_int_propval_by_name(modh, OBP_PROP_UPA_PORTID, id);
-		if (err == PICL_SUCCESS)
-			return (err);
-		err = get_int_propval_by_name(modh, OBP_PROP_PORTID, id);
-		if (err == PICL_SUCCESS)
-			return (err);
-		return (get_int_propval_by_name(modh, OBP_PROP_CPUID, id));
-	}
 	if (strcmp(mach_name, "i86pc") == 0)
 		return (get_int_propval_by_name(modh, OBP_REG, id));
 
@@ -3547,13 +3407,7 @@ picldevtree_init(void)
 
 	(void) strcpy(mach_name, utsname.machine);
 
-	if (strcmp(mach_name, "sun4u") == 0) {
-		builtin_map_ptr = sun4u_map;
-		builtin_map_size = sizeof (sun4u_map) / sizeof (builtin_map_t);
-	} else if (strcmp(mach_name, "sun4v") == 0) {
-		builtin_map_ptr = sun4u_map;
-		builtin_map_size = sizeof (sun4u_map) / sizeof (builtin_map_t);
-	} else if (strcmp(mach_name, "i86pc") == 0) {
+	if (strcmp(mach_name, "i86pc") == 0) {
 		builtin_map_ptr = i86pc_map;
 		builtin_map_size = sizeof (i86pc_map) / sizeof (builtin_map_t);
 	} else {

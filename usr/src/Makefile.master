@@ -20,6 +20,7 @@
 #
 
 #
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 # Copyright (c) 1989, 2010, Oracle and/or its affiliates. All rights reserved.
 # Copyright (c) 2012 by Delphix. All rights reserved.
 # Copyright 2014 Garrett D'Amore <garrett@damore.org>
@@ -93,10 +94,8 @@ $(RELEASE_BUILD)NOT_RELEASE_BUILD=	$(POUND_SIGN)
 
 # SPARC_BLD is '#' for an Intel build.
 # INTEL_BLD is '#' for a Sparc build.
-SPARC_BLD_1=    $(MACH:i386=$(POUND_SIGN))
-SPARC_BLD=      $(SPARC_BLD_1:sparc=)
-INTEL_BLD_1=    $(MACH:sparc=$(POUND_SIGN))
-INTEL_BLD=      $(INTEL_BLD_1:i386=)
+SPARC_BLD=      $(POUND_SIGN)
+INTEL_BLD=
 
 # Allow build-time "configuration" to enable or disable some things.
 # The default is POUND_SIGN, meaning "not enabled". If the environment
@@ -191,7 +190,6 @@ PERL=		/usr/bin/perl
 PERL_VERSION=	5.10.0
 PERL_PKGVERS=	-510
 PERL_MACH=	i86pc
-$(SPARC_BLD)PERL_MACH=	sun4
 PERL_VARIANT=
 PERL_ARCH=	$(PERL_MACH)-solaris$(PERL_VARIANT)-64int
 PERL_ARCH64=	$(PERL_MACH)-solaris$(PERL_VARIANT)-64
@@ -307,13 +305,9 @@ INS.pyfile=	$(RM) $@; $(SED) \
 # Set BUILD64=# in the environment to disable 64-bit amd64
 # builds on i386 machines.
 
-MACH64_1=	$(MACH:sparc=sparcv9)
-MACH64=		$(MACH64_1:i386=amd64)
+MACH64=		$(MACH:i386=amd64)
+MACH32=		$(MACH:i386=i86)
 
-MACH32_1=	$(MACH:sparc=sparcv7)
-MACH32=		$(MACH32_1:i386=i86)
-
-sparc_BUILD64=
 i386_BUILD64=
 BUILD64=	$($(MACH)_BUILD64)
 
@@ -407,8 +401,6 @@ LDSTACKPROTECT= $(STACKPROTECT_LD_$(STACKPROTECT))
 #
 # compiler '-xarch' flag. This is here to centralize it and make it
 # overridable for testing.
-sparc_XARCH=	-m32
-sparcv9_XARCH=	-m64
 i386_XARCH=	-m32
 amd64_XARCH=	-m64 -Ui386 -U__i386
 
@@ -419,8 +411,6 @@ amd64_XARCH=	-m64 -Ui386 -U__i386
 #
 # XX64	future versions of gcc will make -mcmodel=kernel imply -mno-red-zone
 #
-sparc_STAND_FLAGS=	-_gcc=-ffreestanding
-sparcv9_STAND_FLAGS=	-_gcc=-ffreestanding
 # Disabling MMX also disables 3DNow, disabling SSE also disables all later
 # additions to SSE (SSE2, AVX ,etc.)
 NO_SIMD=		-_gcc=-mno-mmx -_gcc=-mno-sse
@@ -467,8 +457,6 @@ CSTD=		$(CSTD_GNU89)
 
 # In most places, assignments to these macros should be appended with +=
 # (CPPFLAGS.first allows values to be prepended to CPPFLAGS).
-sparc_CFLAGS=	$(sparc_XARCH)
-sparcv9_CFLAGS=	$(sparcv9_XARCH) $(CCVERBOSE)
 i386_CFLAGS=	$(i386_XARCH)
 amd64_CFLAGS=	$(amd64_XARCH)
 
@@ -479,8 +467,6 @@ ASFLAGS=		$($(MACH)_ASFLAGS)
 ASFLAGS64=		$($(MACH64)_ASFLAGS)
 
 #
-sparc_COPTFLAG=		-xO3
-sparcv9_COPTFLAG=	-xO3
 i386_COPTFLAG=		-O
 amd64_COPTFLAG=		-xO3
 
@@ -506,10 +492,8 @@ CCGDEBUG= -g $(DEBUGFORMAT)
 #
 # Flags used to build in debug mode for ctf generation.
 #
-CTF_FLAGS_sparc	= $(CCGDEBUG) $(CSTD)
 CTF_FLAGS_i386	= $(CCGDEBUG) $(CSTD)
 
-CTF_FLAGS_sparcv9	= $(CTF_FLAGS_sparc)
 CTF_FLAGS_amd64		= $(CTF_FLAGS_i386) $(SAVEARGS)
 
 CTF_FLAGS_32	= $(CTF_FLAGS_$(MACH))
@@ -625,13 +609,9 @@ BUILD.po= $(XGETTEXT) $(XGETFLAGS) -d $(<F) $<.i ;\
 #
 POFILE= $(PROG).po
 
-sparc_CCFLAGS=		$(sparc_XARCH) $(CCERRWARN)
-sparcv9_CCFLAGS=	$(sparcv9_XARCH) $(CCERRWARN)
 i386_CCFLAGS=		$(i386_XARCH) $(CCERRWARN)
 amd64_CCFLAGS=		$(amd64_XARCH) $(CCERRWARN)
 
-sparc_CCOPTFLAG=	-O
-sparcv9_CCOPTFLAG=	-O
 i386_CCOPTFLAG=		-O
 amd64_CCOPTFLAG=	-O
 
@@ -653,7 +633,6 @@ ELFWRAP_FLAGS64	=	-64
 # /usr/lib/ld.
 #
 MAPFILE.NED_i386 =	$(SRC)/common/mapfiles/common/map.noexdata
-MAPFILE.NED_sparc =
 MAPFILE.NED =		$(MAPFILE.NED_$(MACH))
 MAPFILE.PGA =		$(SRC)/common/mapfiles/common/map.pagealign
 MAPFILE.NES =		$(SRC)/common/mapfiles/common/map.noexstk
@@ -664,8 +643,6 @@ MAPFILE.LEX =		$(SRC)/common/mapfiles/common/map.lex.yy
 # Generated mapfiles that are compiler specific, and used throughout the
 # build.  These mapfiles are not delivered in /usr/lib/ld.
 #
-MAPFILE.NGB_sparc =	$(SRC)/common/mapfiles/gen/sparc_gcc_map.noexeglobs
-MAPFILE.NGB_sparcv9 =	$(SRC)/common/mapfiles/gen/sparcv9_gcc_map.noexeglobs
 MAPFILE.NGB_i386 =	$(SRC)/common/mapfiles/gen/i386_gcc_map.noexeglobs
 MAPFILE.NGB_amd64 =	$(SRC)/common/mapfiles/gen/amd64_gcc_map.noexeglobs
 MAPFILE.NGB =		$(MAPFILE.NGB_$(MACH))
@@ -855,15 +832,11 @@ CCMT=		-mt
 # Handle different PIC models on different ISAs
 # (May be overridden by lower-level Makefiles)
 
-sparc_C_PICFLAGS =	-fpic
-sparcv9_C_PICFLAGS =	-fpic
 i386_C_PICFLAGS =	-fpic
 amd64_C_PICFLAGS =	-fpic
 C_PICFLAGS =		$($(MACH)_C_PICFLAGS)
 C_PICFLAGS64 =		$($(MACH64)_C_PICFLAGS)
 
-sparc_C_BIGPICFLAGS =	-fPIC
-sparcv9_C_BIGPICFLAGS =	-fPIC
 i386_C_BIGPICFLAGS =	-fPIC
 amd64_C_BIGPICFLAGS =	-fPIC
 C_BIGPICFLAGS =		$($(MACH)_C_BIGPICFLAGS)
@@ -871,8 +844,6 @@ C_BIGPICFLAGS64 =	$($(MACH64)_C_BIGPICFLAGS)
 
 # CC requires there to be no space between '-K' and 'pic' or 'PIC'.
 # and does not support -f
-sparc_CC_PICFLAGS =	-_gcc=-fpic
-sparcv9_CC_PICFLAGS =	-_gcc=-fPIC
 i386_CC_PICFLAGS =	-_gcc=-fpic
 amd64_CC_PICFLAGS =	-_gcc=-fpic
 CC_PICFLAGS =		$($(MACH)_CC_PICFLAGS)

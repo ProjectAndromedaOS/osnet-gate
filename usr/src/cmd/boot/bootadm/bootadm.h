@@ -19,6 +19,7 @@
  * CDDL HEADER END
  */
 /*
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  * Copyright 2009 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
  *
@@ -212,7 +213,6 @@ extern int root_optional(char *osroot, char *menu_root);
 extern void unlink_line(menu_t *mp, line_t *lp);
 extern void line_free(line_t *lp);
 extern char *s_strdup(char *);
-extern int is_sparc(void);
 extern int is_pcfs(char *);
 extern int is_zfs(char *);
 extern int bootadm_digest(const char *, char **);

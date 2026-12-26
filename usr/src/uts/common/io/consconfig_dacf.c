@@ -20,6 +20,7 @@
  */
 
 /*
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  * Copyright 2010 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
  *
@@ -500,53 +501,6 @@ consconfig_kbd_abort_disable(ldi_handle_t lh)
 	return (err);
 }
 
-#ifdef _HAVE_TEM_FIRMWARE
-static int
-consconfig_tem_supported(cons_state_t *sp)
-{
-	dev_t			dev;
-	dev_info_t		*dip;
-	int			*int_array;
-	uint_t			nint;
-	int			rv = 0;
-
-	if (sp->cons_fb_path == NULL)
-		return (0);
-
-	if ((dev = ddi_pathname_to_dev_t(sp->cons_fb_path)) == NODEV)
-		return (0); /* warning printed later by common code */
-
-	/*
-	 * Here we hold the driver and check "tem-support" property.
-	 * We're doing this with e_ddi_hold_devi_by_dev and
-	 * ddi_prop_lookup_int_array without opening the driver since
-	 * some video cards that don't support the kernel terminal
-	 * emulator could hang or crash if opened too early during
-	 * boot.
-	 */
-	if ((dip = e_ddi_hold_devi_by_dev(dev, 0)) == NULL) {
-		cmn_err(CE_WARN, "consconfig: cannot hold fb dev %s",
-		    sp->cons_fb_path);
-		return (0);
-	}
-
-	/*
-	 * Check that the tem-support property exists AND that
-	 * it is equal to 1.
-	 */
-	if (ddi_prop_lookup_int_array(DDI_DEV_T_ANY, dip,
-	    DDI_PROP_DONTPASS, "tem-support", &int_array, &nint) ==
-	    DDI_SUCCESS) {
-		if (nint > 0)
-			rv = int_array[0] == 1;
-		ddi_prop_free(int_array);
-	}
-
-	ddi_release_devi(dip);
-
-	return (rv);
-}
-#endif /* _HAVE_TEM_FIRMWARE */
 
 /*
  * consconfig_get_polledio:
@@ -709,37 +663,8 @@ consconfig_state_init(void)
 	if (sp->cons_stdout_is_fb) {
 		sp->cons_fb_path = sp->cons_stdout_path;
 
-#ifdef _HAVE_TEM_FIRMWARE
-		sp->cons_tem_supported = consconfig_tem_supported(sp);
-
-		/*
-		 * Systems which offer a virtual console must use that
-		 * as a fallback whenever the fb doesn't support tem.
-		 * Such systems cannot render characters to the screen
-		 * using OBP.
-		 */
-		if (!sp->cons_tem_supported) {
-			char *path;
-
-			if (plat_virtual_console_path(&path) >= 0) {
-				sp->cons_stdin_is_kbd = 0;
-				sp->cons_stdout_is_fb = 0;
-				sp->cons_stdin_path = path;
-				sp->cons_stdout_path = path;
-				sp->cons_fb_path = plat_fbpath();
-
-				cmn_err(CE_WARN,
-				    "%s doesn't support terminal emulation "
-				    "mode; switching to virtual console.",
-				    sp->cons_fb_path);
-			}
-		}
-#endif /* _HAVE_TEM_FIRMWARE */
 	} else {
 		sp->cons_fb_path = plat_fbpath();
-#ifdef _HAVE_TEM_FIRMWARE
-		sp->cons_tem_supported = consconfig_tem_supported(sp);
-#endif /* _HAVE_TEM_FIRMWARE */
 	}
 
 	sp->cons_li = ldi_ident_from_anon();
@@ -914,15 +839,6 @@ cons_build_upper_layer(cons_state_t *sp)
 		return;
 	}
 
-#ifdef _HAVE_TEM_FIRMWARE
-	/*
-	 * If the underlying fb device doesn't support terminal emulation,
-	 * we don't want to open the wc device (below) because it depends
-	 * on features which aren't available (polled mode io).
-	 */
-	if (!sp->cons_tem_supported)
-		return;
-#endif /* _HAVE_TEM_FIRMWARE */
 
 	/* tell wc to open the frame buffer device */
 	wc_dev = sp->cons_wc_vp->v_rdev;

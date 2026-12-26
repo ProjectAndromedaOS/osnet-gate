@@ -20,6 +20,7 @@
  */
 
 /*
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  * Copyright 2008 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
  * Copyright 2026 RackTop Systems, Inc.
@@ -86,9 +87,6 @@
 #include <sys/sunddi.h>
 #include <sys/sunldi.h>
 #include <sys/tem_impl.h>
-#ifdef _HAVE_TEM_FIRMWARE
-#include <sys/promif.h>
-#endif /* _HAVE_TEM_FIRMWARE */
 #include <sys/consplat.h>
 #include <sys/kd.h>
 #include <sys/sysmacros.h>
@@ -992,14 +990,12 @@ tems_get_initial_color(tem_color_t *pcolor)
 
 	fg = DEFAULT_ANSI_FOREGROUND;
 	bg = DEFAULT_ANSI_BACKGROUND;
-#ifndef _HAVE_TEM_FIRMWARE
 	/*
 	 * _HAVE_TEM_FIRMWARE is defined on SPARC, at this time, the
 	 * plat_tem_get_colors() is implemented only on x86.
 	 */
 
 	plat_tem_get_colors(&fg, &bg);
-#endif
 	pcolor->fg_color.n = fg;
 	pcolor->bg_color.n = bg;
 
@@ -1009,25 +1005,6 @@ tems_get_initial_color(tem_color_t *pcolor)
 	if (inverse_screen)
 		flags |= TEM_ATTR_SCREEN_REVERSE;
 
-#ifdef _HAVE_TEM_FIRMWARE
-	if (flags != 0) {
-		/*
-		 * If either reverse flag is set, the screen is in
-		 * white-on-black mode.  We set the bold flag to
-		 * improve readability.
-		 */
-		flags |= TEM_ATTR_BOLD;
-	} else {
-		/*
-		 * Otherwise, the screen is in black-on-white mode.
-		 * The SPARC PROM console, which starts in this mode,
-		 * uses the bright white background colour so we
-		 * match it here.
-		 */
-		if (pcolor->bg_color.n == ANSI_COLOR_WHITE)
-			flags |= TEM_ATTR_BRIGHT_BG;
-	}
-#else
 	if (flags != 0) {
 		if (pcolor->fg_color.n == ANSI_COLOR_WHITE)
 			flags |= TEM_ATTR_BRIGHT_BG;
@@ -1041,7 +1018,6 @@ tems_get_initial_color(tem_color_t *pcolor)
 		if (pcolor->bg_color.n == ANSI_COLOR_WHITE)
 			flags |= TEM_ATTR_BRIGHT_BG;
 	}
-#endif
 
 	pcolor->a_flags = flags;
 }

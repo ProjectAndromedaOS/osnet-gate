@@ -19,6 +19,7 @@
 # CDDL HEADER END
 #
 #
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 # Copyright (c) 1992, 2010, Oracle and/or its affiliates. All rights reserved.
 #
 # Copyright (c) 2018, Joyent, Inc.
@@ -38,7 +39,6 @@ CPPFLAGS += -D_FILE_OFFSET_BITS=64
 SMATCH=off
 
 LDLIBS_i386= -lfdisk
-LDLIBS_sparc=
 LDLIBS += -ladm -lefi $(LDLIBS_$(MACH))
 
 i386_CFLAGS += -D_LARGEFILE64_SOURCE

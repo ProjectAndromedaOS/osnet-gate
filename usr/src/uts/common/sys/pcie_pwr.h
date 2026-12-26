@@ -19,6 +19,7 @@
  * CDDL HEADER END
  */
 /*
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  * Copyright 2009 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
  */
@@ -167,18 +168,6 @@ typedef struct pcie_pm {
 #define	pcie_pm_release		PX_MOD_NAME##_pcie_pm_release
 #endif /* PX_MOD_NAME */
 
-#if defined(PX_PLX)
-#define	pwr_common_setup	PX_PLX##_pwr_common_setup
-#define	pwr_common_teardown	PX_PLX##_pwr_common_teardown
-#define	pcie_bus_power		PX_PLX##_pcie_bus_power
-#define	pcie_power		PX_PLX##_pcie_power
-#define	pcie_pm_add_child	PX_PLX##_pcie_pm_add_child
-#define	pcie_pm_remove_child	PX_PLX##_pcie_pm_remove_child
-#define	pcie_pwr_suspend	PX_PLX##_pcie_pwr_suspend
-#define	pcie_pwr_resume		PX_PLX##_pcie_pwr_resume
-#define	pcie_pm_hold		PX_PLX##_pcie_pm_hold
-#define	pcie_pm_release		PX_PLX##_pcie_pm_release
-#endif /* PX_PLX */
 #endif /* lint */
 
 extern int pcie_plat_pwr_setup(dev_info_t *dip);

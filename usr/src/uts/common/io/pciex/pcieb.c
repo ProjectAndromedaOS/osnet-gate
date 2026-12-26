@@ -19,6 +19,7 @@
  * CDDL HEADER END
  */
 /*
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  * Copyright (c) 2005, 2010, Oracle and/or its affiliates. All rights reserved.
  */
 /*
@@ -169,9 +170,6 @@
 #include <sys/hotplug/pci/pcie_hp.h>
 #include "pcieb.h"
 #include "pcieb_ioctl.h"
-#ifdef PX_PLX
-#include <io/pciex/pcieb_plx.h>
-#endif /* PX_PLX */
 
 /*LINTLIBRARY*/
 
@@ -575,9 +573,6 @@ pcieb_attach(dev_info_t *devi, ddi_attach_cmd_t cmd)
 	if (PCIE_IS_PCI_BDG(bus_p))
 		pcieb_set_pci_perf_parameters(devi, config_handle);
 
-#ifdef PX_PLX
-	pcieb_attach_plx_workarounds(pcieb);
-#endif /* PX_PLX */
 
 	if (pcie_init(devi, NULL) != DDI_SUCCESS)
 		goto fail;
@@ -1010,13 +1005,6 @@ pcieb_initchild(dev_info_t *child)
 		goto cleanup;
 	}
 
-#ifdef PX_PLX
-	if (pcieb_init_plx_workarounds(pcieb, child) == DDI_FAILURE) {
-		result = DDI_FAILURE;
-		pcie_fini_dom(child);
-		goto cleanup;
-	}
-#endif /* PX_PLX */
 
 	result = DDI_SUCCESS;
 cleanup:
@@ -2060,15 +2048,6 @@ pcieb_id_props(pcieb_devstate_t *pcieb)
 	 * general case, look for an Expansion Slot Register and check its
 	 * first-in-chassis bit.
 	 */
-#ifdef	PX_PLX
-	uint16_t vendor_id = bus_p->bus_dev_ven_id & 0xFFFF;
-	uint16_t device_id = bus_p->bus_dev_ven_id >> 16;
-	if ((vendor_id == PXB_VENDOR_SUN) &&
-	    ((device_id == PXB_DEVICE_PLX_PCIX) ||
-	    (device_id == PXB_DEVICE_PLX_PCIE))) {
-		fic = 1;
-	}
-#endif	/* PX_PLX */
 	if ((fic == 0) && ((PCI_CAP_LOCATE(config_handle,
 	    PCI_CAP_ID_SLOT_ID, &cap_ptr)) != DDI_FAILURE)) {
 		uint8_t esr = PCI_CAP_GET8(config_handle, 0,

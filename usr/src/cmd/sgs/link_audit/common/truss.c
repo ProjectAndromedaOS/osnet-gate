@@ -20,6 +20,7 @@
  */
 
 /*
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  * Copyright (c) 1996, 2010, Oracle and/or its affiliates. All rights reserved.
  */
 #include <link.h>
@@ -59,12 +60,6 @@ static sigset_t		iset;
  *	 should be considered.
  */
 static char	*spec_sym[] = {
-#if	defined(__sparc)
-	".stret1",
-	".stret2",
-	".stret4",
-	".stret8",
-#endif
 	"__getcontext",
 	"_getcontext",
 	"_getsp",
@@ -223,16 +218,7 @@ la_symbind32(Elf32_Sym *symp, uint_t symndx, uintptr_t *refcook,
 }
 
 /* ARGSUSED1 */
-#if	defined(__sparcv9)
-uintptr_t
-la_sparcv9_pltenter(Elf64_Sym *symp, uint_t symndx, uintptr_t *refcookie,
-    uintptr_t *defcookie, La_sparcv9_regs *regset, uint_t *sb_flags,
-    const char *sym_name)
-#elif	defined(__sparc)
-uintptr_t
-la_sparcv8_pltenter(Elf32_Sym *symp, uint_t symndx, uintptr_t *refcookie,
-    uintptr_t *defcookie, La_sparcv8_regs *regset, uint_t *sb_flags)
-#elif   defined(__amd64)
+#if	defined(__amd64)
 uintptr_t
 la_amd64_pltenter(Elf64_Sym *symp, uint_t symndx, uintptr_t *refcookie,
     uintptr_t *defcookie, La_amd64_regs *regset, uint_t *sb_flags,

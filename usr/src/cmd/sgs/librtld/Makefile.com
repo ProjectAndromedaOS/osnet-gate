@@ -20,6 +20,7 @@
 #
 
 #
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 # Copyright 2010 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
 #
@@ -48,8 +49,7 @@ COMPATLINKS64 = usr/lib/$(MACH64)/$(DYNLIB)
 
 SRCDIR =	../common
 CPPFLAGS +=	-I../../rtld/common -I$(SRC)/lib/libc/inc \
-		-I$(SRC)/uts/common/krtld -I$(SRC)/common/sgsrtcid \
-		-I$(SRC)/uts/sparc
+		-I$(SRC)/uts/common/krtld -I$(SRC)/common/sgsrtcid
 DYNFLAGS +=	$(VERSREF) '-R$$ORIGIN'
 LDLIBS +=	$(CONVLIBDIR) -lconv $(ELFLIBDIR) -lelf -lc
 

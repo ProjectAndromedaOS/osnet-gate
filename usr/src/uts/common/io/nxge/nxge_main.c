@@ -19,6 +19,7 @@
  * CDDL HEADER END
  */
 /*
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  * Copyright (c) 2006, 2010, Oracle and/or its affiliates. All rights reserved.
  * Copyright 2016 OmniTI Computer Consulting, Inc. All rights reserved.
  */
@@ -160,27 +161,6 @@ uint32_t	nxge_replay_timeout = 0xc;
  */
 uint32_t	nxge_tx_serial_maxsleep = 1;
 
-#if	defined(sun4v)
-/*
- * Hypervisor N2/NIU services information.
- */
-/*
- * The following is the default API supported:
- * major 1 and minor 1.
- *
- * Please update the MAX_NIU_MAJORS,
- * MAX_NIU_MINORS, and minor number supported
- * when the newer Hypervior API interfaces
- * are added. Also, please update nxge_hsvc_register()
- * if needed.
- */
-static hsvc_info_t niu_hsvc = {
-	HSVC_REV_1, NULL, HSVC_GROUP_NIU, NIU_MAJOR_VER,
-	NIU_MINOR_VER, "nxge"
-};
-
-static int nxge_hsvc_register(p_nxge_t);
-#endif
 
 /*
  * Function Prototypes
@@ -264,10 +244,6 @@ static int nxge_init_common_dev(p_nxge_t);
 static void nxge_uninit_common_dev(p_nxge_t);
 extern int nxge_param_set_mac(p_nxge_t, queue_t *, mblk_t *,
     char *, caddr_t);
-#if defined(sun4v)
-extern nxge_status_t nxge_hio_rdc_enable(p_nxge_t nxgep);
-extern nxge_status_t nxge_hio_rdc_intr_arm(p_nxge_t nxge, boolean_t arm);
-#endif
 
 /*
  * The next declarations are for the GLDv3 interface.
@@ -632,11 +608,6 @@ nxge_attach(dev_info_t *dip, ddi_attach_cmd_t cmd)
 		nxge_set_pci_replay_timeout(nxgep);
 	}
 
-#if defined(sun4v)
-	/* This is required by nxge_hio_init(), which follows. */
-	if ((status = nxge_hsvc_register(nxgep)) != DDI_SUCCESS)
-		goto nxge_attach_fail4;
-#endif
 
 	if ((status = nxge_hio_init(nxgep)) != NXGE_OK) {
 		NXGE_ERROR_MSG((nxgep, NXGE_ERR_CTL,
@@ -822,20 +793,6 @@ nxge_attach(dev_info_t *dip, ddi_attach_cmd_t cmd)
 		goto nxge_attach_fail;
 	}
 
-#if defined(sun4v)
-	if (isLDOMguest(nxgep)) {
-		/* Find our VR & channel sets. */
-		status = nxge_hio_vr_add(nxgep);
-		if (status != DDI_SUCCESS) {
-			NXGE_ERROR_MSG((nxgep, NXGE_ERR_CTL,
-			    "nxge_hio_vr_add failed"));
-			(void) hsvc_unregister(&nxgep->niu_hsvc);
-			nxgep->niu_hsvc_available = B_FALSE;
-			goto nxge_attach_fail;
-		}
-		goto nxge_attach_exit;
-	}
-#endif
 
 	status = nxge_setup_dev(nxgep);
 	if (status != DDI_SUCCESS) {
@@ -1001,23 +958,12 @@ nxge_unattach(p_nxge_t nxgep)
 		nxge_niu_peu_reset(nxgep);
 	}
 
-#if	defined(sun4v)
-	if (isLDOMguest(nxgep)) {
-		(void) nxge_hio_vr_release(nxgep);
-	}
-#endif
 
 	if (nxgep->nxge_hw_p) {
 		nxge_uninit_common_dev(nxgep);
 		nxgep->nxge_hw_p = NULL;
 	}
 
-#if	defined(sun4v)
-	if (nxgep->niu_type == N2_NIU && nxgep->niu_hsvc_available == B_TRUE) {
-		(void) hsvc_unregister(&nxgep->niu_hsvc);
-		nxgep->niu_hsvc_available = B_FALSE;
-	}
-#endif
 	/*
 	 * Stop any further interrupts.
 	 */
@@ -1081,96 +1027,6 @@ nxge_unattach(p_nxge_t nxgep)
 	NXGE_DEBUG_MSG((NULL, DDI_CTL, "<== nxge_unattach"));
 }
 
-#if defined(sun4v)
-int
-nxge_hsvc_register(nxge_t *nxgep)
-{
-	nxge_status_t status;
-	int i, j;
-
-	NXGE_DEBUG_MSG((nxgep, DDI_CTL, "==> nxge_hsvc_register"));
-	if (nxgep->niu_type != N2_NIU) {
-		NXGE_DEBUG_MSG((nxgep, DDI_CTL, "<== nxge_hsvc_register"));
-		return (DDI_SUCCESS);
-	}
-
-	/*
-	 * Currently, the NIU Hypervisor API supports two major versions:
-	 * version 1 and 2.
-	 * If Hypervisor introduces a higher major or minor version,
-	 * please update NIU_MAJOR_HI and NIU_MINOR_HI accordingly.
-	 */
-	nxgep->niu_hsvc_available = B_FALSE;
-	bcopy(&niu_hsvc, &nxgep->niu_hsvc,
-	    sizeof (hsvc_info_t));
-
-	for (i = NIU_MAJOR_HI; i > 0; i--) {
-		nxgep->niu_hsvc.hsvc_major = i;
-		for (j = NIU_MINOR_HI; j >= 0; j--) {
-			nxgep->niu_hsvc.hsvc_minor = j;
-			NXGE_DEBUG_MSG((nxgep, DDI_CTL,
-			    "nxge_hsvc_register: %s: negotiating "
-			    "hypervisor services revision %d "
-			    "group: 0x%lx major: 0x%lx "
-			    "minor: 0x%lx",
-			    nxgep->niu_hsvc.hsvc_modname,
-			    nxgep->niu_hsvc.hsvc_rev,
-			    nxgep->niu_hsvc.hsvc_group,
-			    nxgep->niu_hsvc.hsvc_major,
-			    nxgep->niu_hsvc.hsvc_minor,
-			    nxgep->niu_min_ver));
-
-			if ((status = hsvc_register(&nxgep->niu_hsvc,
-			    &nxgep->niu_min_ver)) == 0) {
-				/* Use the supported minor */
-				nxgep->niu_hsvc.hsvc_minor = nxgep->niu_min_ver;
-				NXGE_DEBUG_MSG((nxgep, DDI_CTL,
-				    "nxge_hsvc_register: %s: negotiated "
-				    "hypervisor services revision %d "
-				    "group: 0x%lx major: 0x%lx "
-				    "minor: 0x%lx (niu_min_ver 0x%lx)",
-				    nxgep->niu_hsvc.hsvc_modname,
-				    nxgep->niu_hsvc.hsvc_rev,
-				    nxgep->niu_hsvc.hsvc_group,
-				    nxgep->niu_hsvc.hsvc_major,
-				    nxgep->niu_hsvc.hsvc_minor,
-				    nxgep->niu_min_ver));
-
-				nxgep->niu_hsvc_available = B_TRUE;
-				NXGE_DEBUG_MSG((nxgep, DDI_CTL,
-				    "<== nxge_hsvc_register: "
-				    "NIU Hypervisor service enabled"));
-				return (DDI_SUCCESS);
-			}
-
-			NXGE_DEBUG_MSG((nxgep, DDI_CTL,
-			    "nxge_hsvc_register: %s: negotiated failed - "
-			    "try lower major number "
-			    "hypervisor services revision %d "
-			    "group: 0x%lx major: 0x%lx minor: 0x%lx "
-			    "errno: %d",
-			    nxgep->niu_hsvc.hsvc_modname,
-			    nxgep->niu_hsvc.hsvc_rev,
-			    nxgep->niu_hsvc.hsvc_group,
-			    nxgep->niu_hsvc.hsvc_major,
-			    nxgep->niu_hsvc.hsvc_minor, status));
-		}
-	}
-
-	NXGE_ERROR_MSG((nxgep, NXGE_ERR_CTL,
-	    "nxge_hsvc_register: %s: cannot negotiate "
-	    "hypervisor services revision %d group: 0x%lx "
-	    "major: 0x%lx minor: 0x%lx errno: %d",
-	    niu_hsvc.hsvc_modname, niu_hsvc.hsvc_rev,
-	    niu_hsvc.hsvc_group, niu_hsvc.hsvc_major,
-	    niu_hsvc.hsvc_minor, status));
-
-	NXGE_DEBUG_MSG((nxgep, DDI_CTL,
-	    "<== nxge_hsvc_register: Register to NIU Hypervisor failed"));
-
-	return (DDI_FAILURE);
-}
-#endif
 
 static char n2_siu_name[] = "niu";
 
@@ -2323,19 +2179,6 @@ nxge_alloc_rx_mem_pool(p_nxge_t nxgep)
 	 * and little endian for control buffers (must use the ddi/dki mem alloc
 	 * function).
 	 */
-#if	defined(sun4v) && defined(NIU_LP_WORKAROUND)
-	if (nxgep->niu_type == N2_NIU) {
-		nxge_port_rbr_spare_size = 0;
-		if ((nxge_port_rbr_size > NXGE_NIU_CONTIG_RBR_MAX) ||
-		    (!ISP2(nxge_port_rbr_size))) {
-			nxge_port_rbr_size = NXGE_NIU_CONTIG_RBR_MAX;
-		}
-		if ((nxge_port_rcr_size > NXGE_NIU_CONTIG_RCR_MAX) ||
-		    (!ISP2(nxge_port_rcr_size))) {
-			nxge_port_rcr_size = NXGE_NIU_CONTIG_RCR_MAX;
-		}
-	}
-#endif
 
 	/*
 	 * Addresses of receive block ring, receive completion ring and the
@@ -2354,32 +2197,6 @@ nxge_alloc_rx_mem_pool(p_nxge_t nxgep)
 	    nxge_port_rcr_size,
 	    rx_cntl_alloc_size));
 
-#if	defined(sun4v) && defined(NIU_LP_WORKAROUND)
-	if (nxgep->niu_type == N2_NIU) {
-		uint32_t rx_buf_alloc_size = (nxgep->rx_default_block_size *
-		    (nxge_port_rbr_size + nxge_port_rbr_spare_size));
-
-		if (!ISP2(rx_buf_alloc_size)) {
-			NXGE_ERROR_MSG((nxgep, NXGE_ERR_CTL,
-			    "==> nxge_alloc_rx_mem_pool: "
-			    " must be power of 2"));
-			status |= (NXGE_ERROR | NXGE_DDI_FAILED);
-			goto nxge_alloc_rx_mem_pool_exit;
-		}
-
-		if (rx_buf_alloc_size > (1 << 22)) {
-			NXGE_ERROR_MSG((nxgep, NXGE_ERR_CTL,
-			    "==> nxge_alloc_rx_mem_pool: "
-			    " limit size to 4M"));
-			status |= (NXGE_ERROR | NXGE_DDI_FAILED);
-			goto nxge_alloc_rx_mem_pool_exit;
-		}
-
-		if (rx_cntl_alloc_size < 0x2000) {
-			rx_cntl_alloc_size = 0x2000;
-		}
-	}
-#endif
 	nxgep->nxge_port_rbr_size = nxge_port_rbr_size;
 	nxgep->nxge_port_rcr_size = nxge_port_rcr_size;
 	nxgep->nxge_port_rbr_spare_size = nxge_port_rbr_spare_size;
@@ -2844,26 +2661,6 @@ nxge_tdc_sizes(
 	cr_size = nxge_tx_ring_size * sizeof (tx_desc_t);
 	cr_size += sizeof (txdma_mailbox_t);
 
-#if	defined(sun4v) && defined(NIU_LP_WORKAROUND)
-	if (nxgep->niu_type == N2_NIU) {
-		if (!ISP2(tx_size)) {
-			NXGE_ERROR_MSG((nxgep, NXGE_ERR_CTL,
-			    "==> nxge_tdc_sizes: Tx size"
-			    " must be power of 2"));
-			return (NXGE_ERROR);
-		}
-
-		if (tx_size > (1 << 22)) {
-			NXGE_ERROR_MSG((nxgep, NXGE_ERR_CTL,
-			    "==> nxge_tdc_sizes: Tx size"
-			    " limited to 4M"));
-			return (NXGE_ERROR);
-		}
-
-		if (cr_size < 0x2000)
-			cr_size = 0x2000;
-	}
-#endif
 
 	sizes->threshhold = threshhold;
 	sizes->tx_size = tx_size;
@@ -3035,21 +2832,6 @@ nxge_alloc_tx_mem_pool(p_nxge_t nxgep)
 		nxge_tx_ring_size = TDC_DEFAULT_MAX;
 	}
 
-#if	defined(sun4v) && defined(NIU_LP_WORKAROUND)
-	/*
-	 * N2/NIU has limitation on the descriptor sizes (contiguous
-	 * memory allocation on data buffers to 4M (contig_mem_alloc)
-	 * and little endian for control buffers (must use the ddi/dki mem alloc
-	 * function). The transmit ring is limited to 8K (includes the
-	 * mailbox).
-	 */
-	if (nxgep->niu_type == N2_NIU) {
-		if ((nxge_tx_ring_size > NXGE_NIU_CONTIG_TX_MAX) ||
-		    (!ISP2(nxge_tx_ring_size))) {
-			nxge_tx_ring_size = NXGE_NIU_CONTIG_TX_MAX;
-		}
-	}
-#endif
 
 	nxgep->nxge_port_tx_ring_size = nxge_tx_ring_size;
 
@@ -3484,78 +3266,10 @@ nxge_dma_mem_alloc(p_nxge_t nxgep, dma_method_t method,
 		}
 		break;
 
-#if	defined(sun4v) && defined(NIU_LP_WORKAROUND)
-	case B_TRUE:
-		kaddrp = (caddr_t)contig_mem_alloc(length);
-		if (kaddrp == NULL) {
-			NXGE_ERROR_MSG((nxgep, NXGE_ERR_CTL,
-			    "nxge_dma_mem_alloc:contig_mem_alloc failed."));
-			ddi_dma_free_handle(&dma_p->dma_handle);
-			return (NXGE_ERROR | NXGE_DDI_FAILED);
-		}
-
-		dma_p->alength = length;
-		ddi_status = ddi_dma_addr_bind_handle(dma_p->dma_handle, NULL,
-		    kaddrp, dma_p->alength, xfer_flags, DDI_DMA_DONTWAIT, 0,
-		    &dma_p->dma_cookie, &dma_p->ncookies);
-		if (ddi_status != DDI_DMA_MAPPED) {
-			NXGE_ERROR_MSG((nxgep, NXGE_ERR_CTL,
-			    "nxge_dma_mem_alloc:di_dma_addr_bind failed "
-			    "(status 0x%x ncookies %d.)", ddi_status,
-			    dma_p->ncookies));
-
-			NXGE_DEBUG_MSG((nxgep, DMA_CTL,
-			    "==> nxge_dma_mem_alloc: (not mapped)"
-			    "length %lu (0x%x) "
-			    "free contig kaddrp $%p "
-			    "va_to_pa $%p",
-			    length, length,
-			    kaddrp,
-			    va_to_pa(kaddrp)));
-
-
-			contig_mem_free((void *)kaddrp, length);
-			ddi_dma_free_handle(&dma_p->dma_handle);
-
-			dma_p->dma_handle = NULL;
-			dma_p->acc_handle = NULL;
-			dma_p->alength = 0;
-			dma_p->kaddrp = NULL;
-
-			return (NXGE_ERROR | NXGE_DDI_FAILED);
-		}
-
-		if (dma_p->ncookies != 1 ||
-		    (dma_p->dma_cookie.dmac_laddress == 0)) {
-			NXGE_ERROR_MSG((nxgep, NXGE_ERR_CTL,
-			    "nxge_dma_mem_alloc:di_dma_addr_bind > 1 "
-			    "cookie or "
-			    "dmac_laddress is NULL $%p size %d "
-			    " (status 0x%x ncookies %d.)",
-			    ddi_status,
-			    dma_p->dma_cookie.dmac_laddress,
-			    dma_p->dma_cookie.dmac_size,
-			    dma_p->ncookies));
-
-			contig_mem_free((void *)kaddrp, length);
-			(void) ddi_dma_unbind_handle(dma_p->dma_handle);
-			ddi_dma_free_handle(&dma_p->dma_handle);
-
-			dma_p->alength = 0;
-			dma_p->dma_handle = NULL;
-			dma_p->acc_handle = NULL;
-			dma_p->kaddrp = NULL;
-
-			return (NXGE_ERROR | NXGE_DDI_FAILED);
-		}
-		break;
-
-#else
 	case B_TRUE:
 		NXGE_ERROR_MSG((nxgep, NXGE_ERR_CTL,
-		    "nxge_dma_mem_alloc: invalid alloc type for !sun4v"));
+		    "nxge_dma_mem_alloc: invalid allocation type"));
 		return (NXGE_ERROR | NXGE_DDI_FAILED);
-#endif
 	}
 
 	dma_p->kaddrp = kaddrp;
@@ -3568,13 +3282,6 @@ nxge_dma_mem_alloc(p_nxge_t nxgep, dma_method_t method,
 
 	NPI_DMA_ACC_HANDLE_SET(dma_p, dma_p->acc_handle);
 
-#if	defined(sun4v) && defined(NIU_LP_WORKAROUND)
-	dma_p->orig_ioaddr_pp =
-	    (unsigned char *)dma_p->dma_cookie.dmac_laddress;
-	dma_p->orig_alength = length;
-	dma_p->orig_kaddrp = kaddrp;
-	dma_p->orig_vatopa = (uint64_t)va_to_pa(kaddrp);
-#endif
 
 	NXGE_DEBUG_MSG((nxgep, DMA_CTL, "<== nxge_dma_mem_alloc: "
 	    "dma buffer allocated: dma_p $%p "
@@ -3615,26 +3322,6 @@ nxge_dma_mem_free(p_nxge_dma_common_t dma_p)
 		NPI_DMA_ACC_HANDLE_SET(dma_p, NULL);
 	}
 
-#if	defined(sun4v) && defined(NIU_LP_WORKAROUND)
-	if (dma_p->contig_alloc_type &&
-	    dma_p->orig_kaddrp && dma_p->orig_alength) {
-		NXGE_DEBUG_MSG((NULL, DMA_CTL, "nxge_dma_mem_free: "
-		    "kaddrp $%p (orig_kaddrp $%p)"
-		    "mem type %d ",
-		    "orig_alength %d "
-		    "alength 0x%x (%d)",
-		    dma_p->kaddrp,
-		    dma_p->orig_kaddrp,
-		    dma_p->contig_alloc_type,
-		    dma_p->orig_alength,
-		    dma_p->alength, dma_p->alength));
-
-		contig_mem_free(dma_p->orig_kaddrp, dma_p->orig_alength);
-		dma_p->orig_alength = 0;
-		dma_p->orig_kaddrp = NULL;
-		dma_p->contig_alloc_type = B_FALSE;
-	}
-#endif
 	dma_p->kaddrp = NULL;
 	dma_p->alength = 0;
 }
@@ -3674,31 +3361,6 @@ nxge_dma_free_rx_data_buf(p_nxge_dma_common_t dma_p)
 		return;
 	}
 
-#if	defined(sun4v) && defined(NIU_LP_WORKAROUND)
-	if (dma_p->contig_alloc_type &&
-	    dma_p->orig_kaddrp && dma_p->orig_alength) {
-		NXGE_DEBUG_MSG((NULL, DMA_CTL, "nxge_dma_free_rx_data_buf: "
-		    "kaddrp $%p (orig_kaddrp $%p)"
-		    "mem type %d ",
-		    "orig_alength %d "
-		    "alength 0x%x (%d)",
-		    dma_p->kaddrp,
-		    dma_p->orig_kaddrp,
-		    dma_p->contig_alloc_type,
-		    dma_p->orig_alength,
-		    dma_p->alength, dma_p->alength));
-
-		kaddr = (uint64_t)dma_p->orig_kaddrp;
-		buf_size = dma_p->orig_alength;
-		nxge_free_buf(CONTIG_MEM_ALLOC, kaddr, buf_size);
-		dma_p->orig_alength = 0;
-		dma_p->orig_kaddrp = NULL;
-		dma_p->contig_alloc_type = B_FALSE;
-		dma_p->kaddrp = NULL;
-		dma_p->alength = 0;
-		return;
-	}
-#endif
 
 	if (dma_p->kmem_alloc_type) {
 		NXGE_DEBUG_MSG((NULL, DMA_CTL,
@@ -3782,10 +3444,6 @@ nxge_m_start(void *arg)
 	if (!isLDOMguest(nxgep))
 		nxgep->nxge_timerid = nxge_start_timer(nxgep,
 		    nxge_check_hw_state, NXGE_CHECK_TIMER);
-#if defined(sun4v)
-	else
-		nxge_hio_start_timer(nxgep);
-#endif
 
 	nxgep->link_notify = B_TRUE;
 	nxgep->link_check_count = 0;
@@ -3812,25 +3470,6 @@ nxge_m_start(void *arg)
 		 */
 		nxge_intr_hw_enable(nxgep);
 	}
-#if defined(sun4v)
-	else {
-		/*
-		 * In guest domain we enable RDCs and their interrupts as
-		 * the last step.
-		 */
-		if (nxge_hio_rdc_enable(nxgep) != NXGE_OK) {
-			NXGE_ERROR_MSG((nxgep, NXGE_ERR_CTL,
-			    "<== nxge_m_start: enable of RDCs failed"));
-			return (EIO);
-		}
-
-		if (nxge_hio_rdc_intr_arm(nxgep, B_TRUE) != NXGE_OK) {
-			NXGE_ERROR_MSG((nxgep, NXGE_ERR_CTL,
-			    "<== nxge_m_start: intrs enable for RDCs failed"));
-			return (EIO);
-		}
-	}
-#endif
 	NXGE_DEBUG_MSG((nxgep, NXGE_CTL, "<== nxge_m_start"));
 	return (0);
 }
@@ -3886,11 +3525,6 @@ nxge_m_stop(void *arg)
 		 */
 		nxge_intr_hw_disable(nxgep);
 	}
-#if defined(sun4v)
-	else {
-		(void) nxge_hio_rdc_intr_arm(nxgep, B_FALSE);
-	}
-#endif
 
 	/*
 	 * Grab the global lock.
@@ -4468,33 +4102,6 @@ nxge_m_getcapab(void *arg, mac_capab_t cap, void *cap_data)
 		break;
 	}
 
-#if defined(sun4v)
-	case MAC_CAPAB_SHARES: {
-		mac_capab_share_t *mshares = (mac_capab_share_t *)cap_data;
-
-		/*
-		 * Only the service domain driver responds to
-		 * this capability request.
-		 */
-		mutex_enter(nxgep->genlock);
-		if (isLDOMservice(nxgep)) {
-			mshares->ms_snum = 3;
-			mshares->ms_handle = (void *)nxgep;
-			mshares->ms_salloc = nxge_hio_share_alloc;
-			mshares->ms_sfree = nxge_hio_share_free;
-			mshares->ms_sadd = nxge_hio_share_add_group;
-			mshares->ms_sremove = nxge_hio_share_rem_group;
-			mshares->ms_squery = nxge_hio_share_query;
-			mshares->ms_sbind = nxge_hio_share_bind;
-			mshares->ms_sunbind = nxge_hio_share_unbind;
-			mutex_exit(nxgep->genlock);
-		} else {
-			mutex_exit(nxgep->genlock);
-			return (B_FALSE);
-		}
-		break;
-	}
-#endif
 	default:
 		return (B_FALSE);
 	}
@@ -5612,13 +5219,6 @@ nxge_ring_get_htable_idx(p_nxge_t nxgep, mac_ring_type_t type, uint32_t channel)
 {
 	int	i;
 
-#if defined(sun4v)
-	if (isLDOMguest(nxgep)) {
-		return (nxge_hio_get_dc_htable_idx(nxgep,
-		    (type == MAC_RING_TYPE_TX) ? VP_BOUND_TX : VP_BOUND_RX,
-		    channel));
-	}
-#endif
 
 	ASSERT(nxgep->ldgvp != NULL);
 

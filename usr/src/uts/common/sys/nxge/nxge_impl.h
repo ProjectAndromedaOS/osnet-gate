@@ -19,6 +19,7 @@
  * CDDL HEADER END
  */
 /*
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  * Copyright 2010 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
  */
@@ -44,17 +45,6 @@ extern "C" {
 #define	NIU_MINOR_VER		1
 #define	NIU_MAJOR_VER_2		2
 
-#if defined(sun4v)
-
-/*
- * NIU HV API v1.0 definitions
- */
-#define	N2NIU_RX_LP_CONF		0x142
-#define	N2NIU_RX_LP_INFO		0x143
-#define	N2NIU_TX_LP_CONF		0x144
-#define	N2NIU_TX_LP_INFO		0x145
-
-#endif /* defined(sun4v) */
 
 #ifndef _ASM
 
@@ -96,11 +86,6 @@ extern "C" {
 #include 	<sys/mac_provider.h>
 #include	<sys/mac_ether.h>
 
-#if	defined(sun4v)
-#include	<sys/hypervisor_api.h>
-#include 	<sys/machsystm.h>
-#include 	<sys/hsvc.h>
-#endif
 
 #include 	<sys/dld.h>
 
@@ -244,13 +229,8 @@ typedef enum  {
 #ifdef TX_ONE_BUF
 #define	TX_BCOPY_MAX 1514
 #else
-#if	defined(sun4v) && defined(NIU_LP_WORKAROUND)
-#define	TX_BCOPY_MAX	4096
-#define	TX_BCOPY_SIZE	4096
-#else
 #define	TX_BCOPY_MAX	2048
 #define	TX_BCOPY_SIZE	2048
-#endif
 #endif
 
 #define	TX_STREAM_MIN 512
@@ -1086,110 +1066,6 @@ int nxge_get_nports(p_nxge_t);
 
 void nxge_free_buf(buf_alloc_type_t, uint64_t, uint32_t);
 
-#if defined(sun4v)
-
-uint64_t hv_niu_rx_logical_page_conf(uint64_t, uint64_t,
-	uint64_t, uint64_t);
-#pragma weak	hv_niu_rx_logical_page_conf
-
-uint64_t hv_niu_rx_logical_page_info(uint64_t, uint64_t,
-	uint64_t *, uint64_t *);
-#pragma weak	hv_niu_rx_logical_page_info
-
-uint64_t hv_niu_tx_logical_page_conf(uint64_t, uint64_t,
-	uint64_t, uint64_t);
-#pragma weak	hv_niu_tx_logical_page_conf
-
-uint64_t hv_niu_tx_logical_page_info(uint64_t, uint64_t,
-	uint64_t *, uint64_t *);
-#pragma weak	hv_niu_tx_logical_page_info
-
-uint64_t hv_niu_vr_assign(uint64_t vridx, uint64_t ldc_id, uint32_t *cookie);
-#pragma weak	hv_niu_vr_assign
-
-uint64_t hv_niu_vr_unassign(uint32_t cookie);
-#pragma weak	hv_niu_vr_unassign
-
-uint64_t hv_niu_vr_getinfo(uint32_t cookie, uint64_t *real_start,
-    uint64_t *size);
-#pragma weak	hv_niu_vr_getinfo
-
-uint64_t hv_niu_vr_get_rxmap(uint32_t cookie, uint64_t *dma_map);
-#pragma weak	hv_niu_vr_get_rxmap
-
-uint64_t hv_niu_vr_get_txmap(uint32_t cookie, uint64_t *dma_map);
-#pragma weak	hv_niu_vr_get_txmap
-
-uint64_t hv_niu_rx_dma_assign(uint32_t cookie, uint64_t chidx,
-    uint64_t *vchidx);
-#pragma weak	hv_niu_rx_dma_assign
-
-uint64_t hv_niu_rx_dma_unassign(uint32_t cookie, uint64_t chidx);
-#pragma weak	hv_niu_rx_dma_unassign
-
-uint64_t hv_niu_tx_dma_assign(uint32_t cookie, uint64_t chidx,
-    uint64_t *vchidx);
-#pragma weak	hv_niu_tx_dma_assign
-
-uint64_t hv_niu_tx_dma_unassign(uint32_t cookie, uint64_t chidx);
-#pragma weak	hv_niu_tx_dma_unassign
-
-uint64_t hv_niu_vrrx_logical_page_conf(uint32_t cookie, uint64_t chidx,
-    uint64_t pgidx, uint64_t raddr, uint64_t size);
-#pragma weak	hv_niu_vrrx_logical_page_conf
-
-uint64_t hv_niu_vrrx_logical_page_info(uint32_t cookie, uint64_t chidx,
-    uint64_t pgidx, uint64_t *raddr, uint64_t *size);
-#pragma weak	hv_niu_vrrx_logical_page_info
-
-uint64_t hv_niu_vrtx_logical_page_conf(uint32_t cookie, uint64_t chidx,
-    uint64_t pgidx, uint64_t raddr, uint64_t size);
-#pragma weak	hv_niu_vrtx_logical_page_conf
-
-uint64_t hv_niu_vrtx_logical_page_info(uint32_t cookie, uint64_t chidx,
-    uint64_t pgidx, uint64_t *raddr, uint64_t *size);
-#pragma weak	hv_niu_vrtx_logical_page_info
-
-uint64_t hv_niu_cfgh_rx_logical_page_conf(uint64_t, uint64_t, uint64_t,
-	uint64_t, uint64_t);
-#pragma weak	hv_niu_cfgh_rx_logical_page_conf
-
-uint64_t hv_niu_cfgh_rx_logical_page_info(uint64_t, uint64_t, uint64_t,
-	uint64_t *, uint64_t *);
-#pragma weak	hv_niu_cfgh_rx_logical_page_info
-
-uint64_t hv_niu_cfgh_tx_logical_page_conf(uint64_t, uint64_t, uint64_t,
-	uint64_t, uint64_t);
-#pragma weak	hv_niu_cfgh_tx_logical_page_conf
-
-uint64_t hv_niu_cfgh_tx_logical_page_info(uint64_t, uint64_t, uint64_t,
-	uint64_t *, uint64_t *);
-#pragma weak	hv_niu_cfgh_tx_logical_page_info
-
-uint64_t hv_niu_cfgh_vr_assign(uint64_t, uint64_t vridx, uint64_t ldc_id,
-	uint32_t *cookie);
-#pragma weak	hv_niu_cfgh_vr_assign
-
-//
-// NIU-specific interrupt API
-//
-uint64_t hv_niu_vrrx_getinfo(uint32_t cookie, uint64_t v_chidx,
-    uint64_t *group, uint64_t *logdev);
-#pragma weak	hv_niu_vrrx_getinfo
-
-uint64_t hv_niu_vrtx_getinfo(uint32_t cookie, uint64_t v_chidx,
-    uint64_t *group, uint64_t *logdev);
-#pragma weak	hv_niu_vrtx_getinfo
-
-uint64_t hv_niu_vrrx_to_logical_dev(uint32_t cookie, uint64_t v_chidx,
-    uint64_t *ldn);
-#pragma weak	hv_niu_vrrx_to_logical_dev
-
-uint64_t hv_niu_vrtx_to_logical_dev(uint32_t cookie, uint64_t v_chidx,
-    uint64_t *ldn);
-#pragma weak	hv_niu_vrtx_to_logical_dev
-
-#endif /* defined(sun4v) */
 
 #ifdef NXGE_DEBUG
 char *nxge_dump_packet(char *, int);

@@ -19,6 +19,7 @@
 # CDDL HEADER END
 #
 #
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 # Copyright (c) 1989, 2010, Oracle and/or its affiliates. All rights reserved.
 #
 # Copyright 2010 Nexenta Systems, Inc.  All rights reserved.
@@ -55,11 +56,9 @@ VAR1 =		hwcap1
 VAR2 =		hwcap2
 VAR3 =		hwcap3
 
-VARBLD_1=	$(MACH:sparc=sparc)
-VARBLD=		$(VARBLD_1:i386=)
+VARBLD=		$(MACH:i386=)
 
-VARBLD64_1=	$(MACH:sparc=sparcv9)
-VARBLD64=	$(VARBLD64_1:i386=)
+VARBLD64=		$(MACH:i386=)
 
 VAR1_DYNLIB =	$(LIBRARY:%.a=%_$(VAR1).so$(VERS))
 VAR1_BLDDIR =	$(MACH)_$(VAR1)/$(VARBLD)
@@ -72,16 +71,12 @@ VAR1_DYNLIB64 =	$(LIBRARY:%.a=%_$(VAR1).so$(VERS))
 VAR1_BLDDIR64 =	$(MACH)_$(VAR1)/$(VARBLD64)
 
 i386_VARIANTS=	$(VAR1) $(VAR2) $(VAR3)
-sparc_VARIANTS=
-sparcv9_VARIANTS=
 
 i386_COMP=
-sparc_COMP=	capabilities
 
 MACH_COMP=	$($(MACH)_COMP)
 
 i386_ETC=	$(MACH)/etc
-sparc_ETC=
 
 VARIANTS=	$($(MACH)_VARIANTS)
 VARIANT_SUBDIRS	= $(VARIANTS:%=$(MACH)_%/$(VARBLD))

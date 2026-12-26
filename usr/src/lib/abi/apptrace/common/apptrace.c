@@ -19,6 +19,7 @@
  * CDDL HEADER END
  */
 /*
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  * Copyright 2006 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
  */
@@ -119,9 +120,7 @@ int (*ABI_VSWPRINTF)(wchar_t *, size_t, const wchar_t *, va_list);
 int (*ABI_VWPRINTF)(const wchar_t *, va_list);
 int *(*__abi_real_errno)(void);
 
-#if defined(__sparcv9)
-static char const *libcpath		= "/lib/sparcv9/libc.so.1";
-#elif defined(__amd64)
+#if	defined(__amd64)
 static char const *libcpath		= "/lib/amd64/libc.so.1";
 #else
 static char const *libcpath		= "/lib/libc.so.1";
@@ -550,16 +549,7 @@ end:
 }
 
 /* ARGSUSED1 */
-#if	defined(__sparcv9)
-uintptr_t
-la_sparcv9_pltenter(Elf64_Sym *symp, uint_t symndx, uintptr_t *refcookie,
-	uintptr_t *defcookie, La_sparcv9_regs *regset, uint_t *sb_flags,
-	char const *sym_name)
-#elif	defined(__sparc)
-uintptr_t
-la_sparcv8_pltenter(Elf32_Sym *symp, uint_t symndx, uintptr_t *refcookie,
-	uintptr_t *defcookie, La_sparcv8_regs *regset, uint_t *sb_flags)
-#elif   defined(__amd64)
+#if	defined(__amd64)
 uintptr_t
 la_amd64_pltenter(Elf64_Sym *symp, uint_t symndx, uintptr_t *refcookie,
 	uintptr_t *defcookie, La_amd64_regs *regset, uint_t *sb_flags,

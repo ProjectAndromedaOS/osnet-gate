@@ -10,6 +10,7 @@
 #
 
 #
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 # Copyright 2011 Nexenta Systems, Inc.  All rights reserved.
 # Copyright (c) 2019, Joyent, Inc.
 #
@@ -36,13 +37,11 @@ CFLAGS64	+= -std=gnu89
 
 M4FLAGS		= -D__STDC__ -DPIC
 
-LDBLDIR_sparc	= Q
 LDBLDIR_i386	= LD
 LDBLDIR		= $(LDBLDIR_$(MACH))
 
 CFLAGS		+= $(C_PICFLAGS)
 CFLAGS64	+= $(C_PICFLAGS)
-sparc_CFLAGS	+= -Wa,-xarch=v8plus
 
 CPPFLAGS	+= -I$(LIBMSRC)/C \
 		-I$(LIBMSRC)/$(LDBLDIR) -I$(LIBMDIR)/$(TARGET_ARCH)/src
@@ -69,30 +68,21 @@ $(DYNLIB)	:= LDLIBS += -lc
 CLEANFILES	+= pics/*.s pics/*.S
 
 FPDEF_amd64	= -DARCH_amd64
-FPDEF_sparc	= -DCG89 -DARCH_v8plus -DFPADD_TRAPS_INCOMPLETE_ON_NAN
-FPDEF_sparcv9	= -DARCH_v9 -DFPADD_TRAPS_INCOMPLETE_ON_NAN
 FPDEF		= $(FPDEF_$(TARGET_ARCH))
 
 ASFLAGS		+= -D_ASM $(FPDEF)
 ASFLAGS64	+= -D_ASM $(FPDEF)
 
-XARCH_sparc	= v8plus
-XARCH_sparcv9	= v9
 XARCH_i386	= f80387
 XARCH_amd64	= amd64
 XARCH		= $(XARCH_$(TARGET_ARCH))
 
-ASOPT_sparc	= -xarch=$(XARCH) $(AS_PICFLAGS)
-ASOPT_sparcv9	= -xarch=$(XARCH) $(AS_PICFLAGS)
 ASOPT_i386	=
 ASOPT_amd64	= -xarch=$(XARCH) $(AS_PICFLAGS)
 ASOPT		= $(ASOPT_$(TARGET_ARCH))
 
 ASFLAGS		+= $(ASOPT)
 ASFLAGS64	+= $(ASOPT)
-
-CPPFLAGS_sparc = -DFPADD_TRAPS_INCOMPLETE_ON_NAN \
-	-DFDTOS_TRAPS_INCOMPLETE_IN_FNS_MODE
 
 CPPFLAGS	+= $(CPPFLAGS_$(MACH))
 ASFLAGS		+= $(CPPFLAGS)

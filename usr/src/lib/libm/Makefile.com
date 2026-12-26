@@ -10,6 +10,7 @@
 #
 
 #
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 # Copyright 2011 Nexenta Systems, Inc.  All rights reserved.
 #
 
@@ -30,14 +31,6 @@ m9xsseOBJS	= $(m9xsseOBJS_$(TARGET_ARCH))
 m9xOBJS_amd64	= \
 		__fex_sse.o \
 		feprec.o
-
-m9xOBJS_sparc	= \
-		lrint.o \
-		lrintf.o \
-		lrintl.o \
-		lround.o \
-		lroundf.o \
-		lroundl.o
 
 m9xOBJS_i386	= \
 		__fex_sse.o \
@@ -119,16 +112,6 @@ OBJS_M9XSSE	= $(m9xsseOBJS:%=pics/%)
 COBJS_i386	= \
 		__libx_errno.o
 
-COBJS_sparc	= \
-		$(COBJS_i386) \
-		_TBL_atan.o \
-		_TBL_exp2.o \
-		_TBL_log.o \
-		_TBL_log2.o \
-		_TBL_tan.o \
-		__tan.o \
-		__tanf.o
-
 #
 # atan2pi.o and sincospi.o is for internal use only
 #
@@ -151,8 +134,6 @@ COBJS_amd64 = \
 		remainder.o \
 		rint.o \
 		scalbn.o
-
-COBJS_sparcv9 = $(COBJS_amd64)
 
 COBJS		= \
 		$(COBJS_$(TARGET_ARCH)) \
@@ -213,16 +194,6 @@ COBJS		= \
 #
 # LSARC/2003/658 adds isnanl
 #
-QOBJS_sparc	= \
-		_TBL_atanl.o \
-		_TBL_expl.o \
-		_TBL_expm1l.o \
-		_TBL_logl.o \
-		finitel.o \
-		isnanl.o
-
-QOBJS_sparcv9	= $(QOBJS_sparc)
-
 QOBJS_amd64	= \
 		finitel.o \
 		isnanl.o
@@ -310,14 +281,6 @@ QOBJS		= \
 #
 # LSARC/2003/658 adds isnanf
 #
-ROBJS_sparc	= \
-		__cosf.o \
-		__sincosf.o \
-		__sinf.o \
-		isnanf.o
-
-ROBJS_sparcv9	= $(ROBJS_sparc)
-
 ROBJS_amd64	= \
 		isnanf.o \
 		__cosf.o \
@@ -390,7 +353,7 @@ ROBJS		= \
 # LSARC/2003/658 adds isnanf/isnanl
 #
 
-SOBJS_sparc	= \
+SOBJS_common	= \
 		copysign.o \
 		exp.o \
 		fabs.o \
@@ -408,7 +371,7 @@ SOBJS_i386	= \
 		finitel.o \
 		isnanf.o \
 		isnanl.o \
-		$(SOBJS_sparc)
+		$(SOBJS_common)
 
 SOBJS_amd64	= \
 		__swapFLAGS.o
@@ -578,32 +541,6 @@ SRCS_R_amd64 = \
 	../common/R/rintf.c \
 	../common/R/scalbnf.c
 
-# sparc + sparcv9
-SRCS_R_sparc = \
-	../common/R/__tanf.c \
-	../common/R/__cosf.c \
-	../common/R/__sincosf.c \
-	../common/R/__sinf.c \
-	../common/R/isnanf.c \
-	../common/R/acosf.c \
-	../common/R/asinf.c \
-	../common/R/atan2f.c \
-	../common/R/copysignf.c \
-	../common/R/exp10f.c \
-	../common/R/exp2f.c \
-	../common/R/expm1f.c \
-	../common/R/fabsf.c \
-	../common/R/fmodf.c \
-	../common/R/hypotf.c \
-	../common/R/ilogbf.c \
-	../common/R/log10f.c \
-	../common/R/log2f.c \
-	../common/R/nextafterf.c \
-	../common/R/powf.c \
-	../common/R/remainderf.c \
-	../common/R/rintf.c \
-	../common/R/scalbnf.c
-
 SRCS_R = \
 	$(SRCS_R_$(MACH)) \
 	$(SRCS_R_$(TARGET_ARCH)) \
@@ -709,9 +646,6 @@ SRCS_Q = \
 	../common/Q/tanhl.c \
 	../common/Q/tanl.c
 
-SRCS_Q_sparc = \
-	$(SRCS_Q)
-
 SRCS_complex = \
 	../common/complex/cabs.c \
 	../common/complex/cabsf.c \
@@ -809,35 +743,8 @@ SRCS_m9x_i386_amd64 = \
 	../common/m9x/trunc.c \
 	../common/m9x/truncl.c
 
-# sparc
-SRCS_m9x_sparc_sparc = \
-	../common/m9x/lrint.c \
-	../common/m9x/lrintf.c \
-	../common/m9x/lrintl.c \
-	../common/m9x/lround.c \
-	../common/m9x/lroundf.c \
-	../common/m9x/lroundl.c
-
-SRCS_m9x_sparc = \
-	../common/m9x/__fex_sparc.c \
-	../common/m9x/llrint.c \
-	../common/m9x/llrintf.c \
-	../common/m9x/llrintl.c \
-	../common/m9x/nexttowardl.c \
-	../common/m9x/remquo.c \
-	../common/m9x/remquof.c \
-	../common/m9x/remquol.c \
-	../common/m9x/round.c \
-	../common/m9x/roundl.c \
-	../common/m9x/scalbln.c \
-	../common/m9x/scalblnf.c \
-	../common/m9x/scalblnl.c \
-	../common/m9x/trunc.c \
-	../common/m9x/truncl.c
-
 SRCS_m9x = \
 	$(SRCS_m9x_$(MACH)) \
-	$(SRCS_m9x_sparc_$(TARGET_ARCH)) \
 	$(SRCS_m9x_i386_$(TARGET_ARCH)) \
 	../common/m9x/__fex_hdlr.c \
 	../common/m9x/__fex_sym.c \
@@ -884,49 +791,8 @@ SRCS_m9x = \
 	../common/m9x/tgammal.c \
 	../common/m9x/truncf.c
 
-SRCS_C_sparc = \
-	../common/C/__tan.c \
-	../common/C/_TBL_atan.c \
-	../common/C/_TBL_exp2.c \
-	../common/C/_TBL_log.c \
-	../common/C/_TBL_log2.c \
-	../common/C/_TBL_tan.c \
-	../common/C/acos.c \
-	../common/C/asin.c \
-	../common/C/atan.c \
-	../common/C/atan2.c \
-	../common/C/ceil.c \
-	../common/C/cos.c \
-	../common/C/exp.c \
-	../common/C/exp10.c \
-	../common/C/exp2.c \
-	../common/C/expm1.c \
-	../common/C/floor.c \
-	../common/C/fmod.c \
-	../common/C/hypot.c \
-	../common/C/ilogb.c \
-	../common/C/isnan.c \
-	../common/C/log.c \
-	../common/C/log10.c \
-	../common/C/log2.c \
-	../common/C/pow.c \
-	../common/C/remainder.c \
-	../common/C/rint.c \
-	../common/C/scalbn.c \
-	../common/C/sin.c \
-	../common/C/sincos.c \
-	../common/C/tan.c
-
 SRCS_i386_i386	= \
 	../common/C/__libx_errno.c
-
-SRCS_sparc_sparc = \
-	$(SRCS_i386_i386)
-
-SRCS_sparc_sparcv9 = \
-	../common/C/copysign.c \
-	../common/C/fabs.c \
-	../common/C/nextafter.c
 
 SRCS_i386_amd64 = \
 	../common/C/_TBL_atan.c \

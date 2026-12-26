@@ -1,4 +1,5 @@
 '\" te
+.\" Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 .\" Copyright (c) 2007, Sun Microsystems, Inc. All Rights Reserved
 .\" The contents of this file are subject to the terms of the Common Development and Distribution License (the "License").  You may not use this file except in compliance with the License.
 .\" You can obtain a copy of the license at usr/src/OPENSOLARIS.LICENSE or http://www.opensolaris.org/os/licensing.  See the License for the specific language governing permissions and limitations under the License.
@@ -66,16 +67,6 @@ current boot menu entries. The location of the boot menu list is
 Use the \fBlist-menu\fR subcommand to
 locate the boot menu. See the EXAMPLES section for typical output from
 the \fBlist-menu\fR option.
-.sp
-.LP
-Note that OpenBoot PROM (OBP)-based machines, such as SPARC systems, use
-PROM variables to set boot behavior and are managed by the \fBeeprom\fR(8)
-command.
-.sp
-.LP
-The \fBbootadm\fR command determines dynamically the options supported by the
-image to be managed, so that \fBbootadm\fR invoked on one platform can be used
-to manage diskless clients of a different platform type.
 .SH SUBCOMMANDS
 The \fBbootadm\fR command has the following subcommands:
 .sp
@@ -85,8 +76,8 @@ The \fBbootadm\fR command has the following subcommands:
 .ad
 .sp .6
 .RS 4n
-Updates current boot archive if required. Applies to both SPARC and x86
-platforms. The boot archive can be created in a number of different formats;
+Updates the current boot archive if required. The boot archive can be
+created in several formats;
 the default format is an IEEE/P1003 Data Interchange Standard cpio archive.
 The format is configured through the following service management facility
 (\fBsmf\fR(7)) property:
@@ -157,8 +148,7 @@ See \fBEXAMPLES\fR for how to change this value.
 .ad
 .sp .6
 .RS 4n
-Lists the files and directories to be included in the boot archive. Applies to
-both SPARC and x86 platforms.
+Lists the files and directories to be included in the boot archive.
 .RE
 
 .sp
@@ -171,9 +161,6 @@ both SPARC and x86 platforms.
 Applies platform specific method to install the system boot loader to the disks
 that are part of the selected ZFS pool (either specified with \fB-P\fR or
 the default).
-.sp
-On SPARC, the boot loader is installed in the boot area of the disk partition
-used by the ZFS pool.
 .sp
 On x86, disks are formatted using either \fBMBR Partitioning\fR (Master Boot
 Record) or using \fBGPT Partitioning\fR (GUID Partition Tables). The first
@@ -279,11 +266,8 @@ title name as values.
 .ad
 .sp .6
 .RS 4n
-The platform, or machine hardware class, of the client. The platform type can
-only be specified together with \fB-R\fR, and is generally useful only for
-managing a diskless client where the client is of a different platform class
-than the server. Platform must be one of \fBi86pc\fR, \fBsun4u\fR, or
-\fBsun4v\fR.
+Selects the client hardware class for the root specified with \fB-R\fR.
+The supported class is \fBi86pc\fR.
 .RE
 
 .sp

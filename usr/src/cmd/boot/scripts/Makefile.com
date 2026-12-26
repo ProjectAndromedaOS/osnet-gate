@@ -19,6 +19,7 @@
 # CDDL HEADER END
 #
 #
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 # Copyright 2007 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
 #
@@ -30,7 +31,6 @@
 MANIFEST= boot-archive-update.xml
 SVCMETHOD= boot-archive-update
 
-sparc_BOOTPROG=
 
 i386_BOOTPROG=			\
 	create_diskmap		\

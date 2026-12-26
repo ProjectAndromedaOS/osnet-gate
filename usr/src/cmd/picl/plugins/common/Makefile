@@ -22,13 +22,14 @@
 #
 #ident	"%Z%%M%	%I%	%E% SMI"
 #
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 # Copyright (c) 1999-2000 by Sun Microsystems, Inc.
 # All rights reserved.
 #
 # cmd/picl/plugins/common/Makefile
 #
 
-SUBDIRS=	piclevent .WAIT devtree .WAIT memcfg .WAIT frutree .WAIT
+SUBDIRS=	piclevent .WAIT devtree .WAIT frutree .WAIT
 
 all :=		TARGET= all
 install :=	TARGET= install

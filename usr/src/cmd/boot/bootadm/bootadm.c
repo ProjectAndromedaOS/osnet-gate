@@ -20,6 +20,7 @@
  */
 
 /*
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  * Copyright (c) 2005, 2010, Oracle and/or its affiliates. All rights reserved.
  * Copyright 2012 Milan Jurik. All rights reserved.
  * Copyright (c) 2015 by Delphix. All rights reserved.
@@ -323,8 +324,8 @@ static subcmd_defn_t inst_subcmds[] = {
 };
 
 #define	build_path(buf, len, root, prefix, suffix) \
-    snprintf((buf), (len), "%s%s%s%s%s", (root), (prefix), get_machine(), \
-    is_flag_on(IS_SPARC_TARGET) ? "" : "/amd64", (suffix))
+    snprintf((buf), (len), "%s%s%s/amd64%s", (root), (prefix), get_machine(), \
+    (suffix))
 
 /*
  * Directory specific flags:
@@ -364,13 +365,11 @@ typedef struct _dirinfo {
 /*
  * Update flags:
  * NEED_CACHE_DIR : cache directory is missing and needs to be created
- * IS_SPARC_TARGET : the target mountpoint is a SPARC environment
  * UPDATE_ERROR : an error occourred while traversing the list of files
  * RDONLY_FSCHK : the target filesystem is read-only
  * RAMDSK_FSCHK : the target filesystem is on a ramdisk
  */
 #define	NEED_CACHE_DIR		0x00000001
-#define	IS_SPARC_TARGET		0x00000002
 #define	UPDATE_ERROR		0x00000004
 #define	RDONLY_FSCHK		0x00000008
 #define	INVALIDATE_CACHE	0x00000010
@@ -383,13 +382,11 @@ typedef struct _dirinfo {
  * struct walk_arg :
  * update_flags: flags related to the current updating process
  * new_nvlp/old_nvlp: new and old list of archive-files / attributes pairs
- * sparcfile: list of file paths for mkisofs -path-list (SPARC only)
  */
 static struct {
 	int		update_flags;
 	nvlist_t	*new_nvlp;
 	nvlist_t	*old_nvlp;
-	FILE		*sparcfile;
 	dirinfo_t	dirinfo;
 } walk_arg;
 
@@ -786,12 +783,10 @@ parse_args_internal(int argc, char *argv[])
 		case 'p':
 			bam_alt_platform = 1;
 			bam_platform = optarg;
-			if ((strcmp(bam_platform, "i86pc") != 0) &&
-			    (strcmp(bam_platform, "sun4u") != 0) &&
-			    (strcmp(bam_platform, "sun4v") != 0)) {
+			if (strcmp(bam_platform, "i86pc") != 0) {
 				error = 1;
 				bam_error(_("invalid platform %s - must be "
-				    "one of sun4u, sun4v or i86pc\n"),
+				    "i86pc\n"),
 				    bam_platform);
 			}
 			break;
@@ -2221,20 +2216,9 @@ cmpstat(
 
 	struct safefile *safefilep;
 	FILE		*fp;
-	struct stat	sb;
 	regex_t re;
 
-	/*
-	 * On SPARC we create/update links too.
-	 */
-	if (flags != FTW_F && flags != FTW_D && (flags == FTW_SL &&
-	    !is_flag_on(IS_SPARC_TARGET)))
-		return (0);
-
-	/*
-	 * Ignore broken links
-	 */
-	if (flags == FTW_SL && stat(file, &sb) < 0)
+	if (flags == FTW_SL)
 		return (0);
 
 	/*
@@ -2285,30 +2269,12 @@ cmpstat(
 	}
 
 	/*
-	 * On SPARC we create a -path-list file for mkisofs
-	 */
-	if (is_flag_on(IS_SPARC_TARGET) && !bam_nowrite()) {
-		if (flags != FTW_D) {
-			char	*strip;
-
-			strip = (char *)file + strlen(rootbuf);
-			(void) fprintf(walk_arg.sparcfile, "/%s=%s\n", strip,
-			    file);
-		}
-	}
-
-	/*
 	 * We are transitioning from the old model to the dircache or the cache
 	 * directory was removed: create the entry without further checkings.
 	 */
 	if (is_flag_on(NEED_CACHE_DIR)) {
 		if (bam_verbose)
 			bam_print(_("    new     %s\n"), file);
-
-		if (is_flag_on(IS_SPARC_TARGET)) {
-			set_dir_flag(NEED_UPDATE);
-			return (0);
-		}
 
 		ret = update_dircache(file, flags);
 		if (ret == BAM_ERROR) {
@@ -2329,15 +2295,11 @@ cmpstat(
 		if (bam_smf_check)	/* ignore new during smf check */
 			return (0);
 
-		if (is_flag_on(IS_SPARC_TARGET)) {
-			set_dir_flag(NEED_UPDATE);
-		} else {
-			ret = update_dircache(file, flags);
-			if (ret == BAM_ERROR) {
-				bam_error(_("directory cache update "
-				    "failed for %s\n"), file);
-				return (-1);
-			}
+		ret = update_dircache(file, flags);
+		if (ret == BAM_ERROR) {
+			bam_error(_("directory cache update "
+			    "failed for %s\n"), file);
+			return (-1);
 		}
 
 		if (bam_verbose)
@@ -2345,13 +2307,6 @@ cmpstat(
 		return (0);
 	}
 
-	/*
-	 * If we got there, the file is already listed as to be included in the
-	 * iso image. We just need to know if we are going to rebuild it or not
-	 */
-	if (is_flag_on(IS_SPARC_TARGET) &&
-	    is_dir_flag_on(NEED_UPDATE) && !bam_nowrite())
-		return (0);
 	/*
 	 * File exists in old archive. Check if file has changed
 	 */
@@ -2380,15 +2335,11 @@ cmpstat(
 			}
 		}
 
-		if (is_flag_on(IS_SPARC_TARGET)) {
-			set_dir_flag(NEED_UPDATE);
-		} else {
-			ret = update_dircache(file, flags);
-			if (ret == BAM_ERROR) {
-				bam_error(_("directory cache update failed "
-				    "for %s\n"), file);
-				return (-1);
-			}
+		ret = update_dircache(file, flags);
+		if (ret == BAM_ERROR) {
+			bam_error(_("directory cache update failed "
+			    "for %s\n"), file);
+			return (-1);
 		}
 
 		/*
@@ -2593,9 +2544,6 @@ is_valid_archive(char *root)
 		return (BAM_SUCCESS);
 	}
 
-	if (is_flag_on(IS_SPARC_TARGET))
-		return (BAM_SUCCESS);
-
 	if (bam_extend && sb.st_size > BA_SIZE_MAX) {
 		if (bam_verbose && !bam_check)
 			bam_print(_("archive %s is bigger than %d bytes and "
@@ -2616,8 +2564,6 @@ is_valid_archive(char *root)
 static int
 check_flags_and_files(char *root)
 {
-
-	struct stat	sb;
 	int		ret;
 
 	/*
@@ -2631,42 +2577,15 @@ check_flags_and_files(char *root)
 		return (BAM_SUCCESS);
 
 	/*
-	 * check if cache directories exist on x86.
-	 * check (and always open) the cache file on SPARC.
+	 * Prepare the archive cache and update directories.
 	 */
-	if (is_sparc()) {
-		ret = snprintf(get_cachedir(),
-		    sizeof (get_cachedir()), "%s%s%s/%s", root,
-		    ARCHIVE_PREFIX, get_machine(), CACHEDIR_SUFFIX);
+	if (set_cache_dir(root) != 0)
+		return (BAM_ERROR);
 
-		if (ret >= sizeof (get_cachedir())) {
-			bam_error(_("unable to create path on mountpoint %s, "
-			    "path too long\n"), rootbuf);
-			return (BAM_ERROR);
-		}
+	set_dir_present();
 
-		if (stat(get_cachedir(), &sb) != 0) {
-			set_flag(NEED_CACHE_DIR);
-			set_dir_flag(NEED_UPDATE);
-		}
-
-		walk_arg.sparcfile = fopen(get_cachedir(), "w");
-		if (walk_arg.sparcfile == NULL) {
-			bam_error(_("failed to open file: %s: %s\n"),
-			    get_cachedir(), strerror(errno));
-			return (BAM_ERROR);
-		}
-
-		set_dir_present();
-	} else {
-		if (set_cache_dir(root) != 0)
-			return (BAM_ERROR);
-
-		set_dir_present();
-
-		if (set_update_dir(root) != 0)
-			return (BAM_ERROR);
-	}
+	if (set_update_dir(root) != 0)
+		return (BAM_ERROR);
 
 	/*
 	 * if force, create archive unconditionally
@@ -2907,12 +2826,8 @@ check4stale(char *root)
 			if (bam_verbose)
 				bam_print(_("    stale %s\n"), path);
 
-			if (is_flag_on(IS_SPARC_TARGET)) {
-				set_dir_flag(NEED_UPDATE);
-			} else {
-				if (has_cachedir())
-					delete_stale(file);
-			}
+			if (has_cachedir())
+				delete_stale(file);
 		}
 	}
 }
@@ -3042,11 +2957,8 @@ clear_walk_args(void)
 {
 	nvlist_free(walk_arg.old_nvlp);
 	nvlist_free(walk_arg.new_nvlp);
-	if (walk_arg.sparcfile)
-		(void) fclose(walk_arg.sparcfile);
 	walk_arg.old_nvlp = NULL;
 	walk_arg.new_nvlp = NULL;
-	walk_arg.sparcfile = NULL;
 }
 
 /*
@@ -3073,9 +2985,6 @@ update_required(char *root)
 	int		ret;
 
 	flistp->head = flistp->tail = NULL;
-
-	if (is_sparc())
-		set_flag(IS_SPARC_TARGET);
 
 	/*
 	 * Check if cache directories and archives are present
@@ -3141,8 +3050,6 @@ update_required(char *root)
 	}
 
 	if (walk_arg.new_nvlp == NULL) {
-		if (walk_arg.sparcfile != NULL)
-			(void) fclose(walk_arg.sparcfile);
 		bam_error(_("cannot create new stat data\n"));
 	}
 
@@ -3152,9 +3059,6 @@ update_required(char *root)
 		clear_walk_args();
 		return (0);
 	}
-
-	if (walk_arg.sparcfile != NULL)
-		(void) fclose(walk_arg.sparcfile);
 
 	return (1);
 }
@@ -3338,65 +3242,6 @@ use_mkisofs()
 }
 
 #define	MKISO_PARAMS	" -quiet -graft-points -dlrDJN -relaxed-filenames "
-
-static int
-create_sparc_archive(char *archive, char *tempname, char *bootblk, char *list)
-{
-	int		ret;
-	char		cmdline[3 * PATH_MAX + 64];
-	filelist_t	flist = {0};
-	const char	*func = "create_sparc_archive()";
-
-	if (access(bootblk, R_OK) == 1) {
-		bam_error(_("unable to access bootblk file : %s\n"), bootblk);
-		return (BAM_ERROR);
-	}
-
-	/*
-	 * Prepare mkisofs command line and execute it
-	 */
-	(void) snprintf(cmdline, sizeof (cmdline), "%s %s -G %s -o \"%s\" "
-	    "-path-list \"%s\" 2>&1", MKISOFS_PATH, MKISO_PARAMS, bootblk,
-	    tempname, list);
-
-	BAM_DPRINTF(("%s: executing: %s\n", func, cmdline));
-
-	ret = exec_cmd(cmdline, &flist);
-	if (ret != 0 || check_cmdline(flist) == BAM_ERROR) {
-		dump_errormsg(flist);
-		goto out_err;
-	}
-
-	filelist_free(&flist);
-
-	/*
-	 * Prepare dd command line to copy the bootblk on the new archive and
-	 * execute it
-	 */
-	(void) snprintf(cmdline, sizeof (cmdline), "%s if=\"%s\" of=\"%s\""
-	    " bs=1b oseek=1 count=15 conv=notrunc conv=sync 2>&1", DD_PATH_USR,
-	    bootblk, tempname);
-
-	BAM_DPRINTF(("%s: executing: %s\n", func, cmdline));
-
-	ret = exec_cmd(cmdline, &flist);
-	if (ret != 0 || check_cmdline(flist) == BAM_ERROR)
-		goto out_err;
-
-	filelist_free(&flist);
-
-	/* Did we get a valid archive ? */
-	if (check_archive(tempname) == BAM_ERROR)
-		return (BAM_ERROR);
-
-	return (do_archive_copy(tempname, archive));
-
-out_err:
-	filelist_free(&flist);
-	bam_error(_("boot-archive creation FAILED, command: '%s'\n"), cmdline);
-	(void) unlink(tempname);
-	return (BAM_ERROR);
-}
 
 static unsigned int
 from_733(unsigned char *s)
@@ -3654,7 +3499,6 @@ mkisofs_archive(char *root)
 	int		ret;
 	char		suffix[20];
 	char		temp[PATH_MAX];
-	char		bootblk[PATH_MAX];
 	char		boot_archive[PATH_MAX];
 
 	ret = snprintf(suffix, sizeof (suffix), "/archive-new-%d", getpid());
@@ -3675,52 +3519,40 @@ mkisofs_archive(char *root)
 	bam_print("updating %s (HSFS)\n",
 	    boot_archive[1] == '/' ? boot_archive + 1 : boot_archive);
 
-	if (is_flag_on(IS_SPARC_TARGET)) {
-		ret = snprintf(bootblk, sizeof (bootblk),
-		    "%s/platform/%s/lib/fs/hsfs/bootblk", root, get_machine());
-		if (ret >= sizeof (bootblk))
-			goto out_path_err;
-
-		ret = create_sparc_archive(boot_archive, temp, bootblk,
-		    get_cachedir());
-	} else {
-		if (!is_dir_flag_on(NO_EXTEND)) {
-			if (bam_verbose)
-				bam_print("Attempting to extend x86 archive: "
-				    "%s\n", boot_archive);
-
-			ret = extend_iso_archive(boot_archive, temp,
-			    get_updatedir());
-			if (ret == BAM_SUCCESS) {
-				if (bam_verbose)
-					bam_print("Successfully extended %s\n",
-					    boot_archive);
-
-				(void) rmdir_r(get_updatedir());
-				return (BAM_SUCCESS);
-			}
-		}
-		/*
-		 * The boot archive will be recreated from scratch. We get here
-		 * if at least one of these conditions is true:
-		 * - bootadm was called without the -e switch
-		 * - the archive (or the archive cache) doesn't exist
-		 * - archive size is bigger than BA_SIZE_MAX
-		 * - more than COUNT_MAX files need to be updated
-		 * - an error occourred either populating the /updates directory
-		 *   or extend_iso_archive() failed
-		 */
+	if (!is_dir_flag_on(NO_EXTEND)) {
 		if (bam_verbose)
-			bam_print("Unable to extend %s... rebuilding archive\n",
-			    boot_archive);
+			bam_print("Attempting to extend x86 archive: "
+			    "%s\n", boot_archive);
 
-		if (get_updatedir()[0] != '\0')
+		ret = extend_iso_archive(boot_archive, temp,
+		    get_updatedir());
+		if (ret == BAM_SUCCESS) {
+			if (bam_verbose)
+				bam_print("Successfully extended %s\n",
+				    boot_archive);
+
 			(void) rmdir_r(get_updatedir());
-
-
-		ret = create_x86_archive(boot_archive, temp,
-		    get_cachedir());
+			return (BAM_SUCCESS);
+		}
 	}
+	/*
+	 * The boot archive will be recreated from scratch. We get here
+	 * if at least one of these conditions is true:
+	 * - bootadm was called without the -e switch
+	 * - the archive (or the archive cache) doesn't exist
+	 * - archive size is bigger than BA_SIZE_MAX
+	 * - more than COUNT_MAX files need to be updated
+	 * - an error occourred either populating the /updates directory
+	 *   or extend_iso_archive() failed
+	 */
+	if (bam_verbose)
+		bam_print("Unable to extend %s... rebuilding archive\n",
+		    boot_archive);
+
+	if (get_updatedir()[0] != '\0')
+		(void) rmdir_r(get_updatedir());
+
+	ret = create_x86_archive(boot_archive, temp, get_cachedir());
 
 	if (digest_archive(boot_archive) == BAM_ERROR && bam_verbose)
 		bam_print("boot archive hashing failed\n");
@@ -10092,8 +9924,8 @@ s_strdup(char *str)
 }
 
 /*
- * Returns 1 if amd64 (or sparc, for syncing x86 diskless clients)
- * Returns 0 otherwise
+ * Returns 1 if the target uses amd64 modules.
+ * Returns 0 otherwise.
  */
 static int
 is_amd64(void)
@@ -10144,31 +9976,6 @@ get_machine(void)
 	}
 
 	return (mbuf);
-}
-
-int
-is_sparc(void)
-{
-	static int issparc = -1;
-	char mbuf[257];	/* from sysinfo(2) manpage */
-
-	if (issparc != -1)
-		return (issparc);
-
-	if (bam_alt_platform) {
-		if (strncmp(bam_platform, "sun4", 4) == 0) {
-			issparc = 1;
-		}
-	} else {
-		if (sysinfo(SI_ARCHITECTURE, mbuf, sizeof (mbuf)) > 0 &&
-		    strcmp(mbuf, "sparc") == 0) {
-			issparc = 1;
-		}
-	}
-	if (issparc == -1)
-		issparc = 0;
-
-	return (issparc);
 }
 
 static void

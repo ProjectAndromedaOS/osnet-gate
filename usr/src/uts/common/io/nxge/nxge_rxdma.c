@@ -20,6 +20,7 @@
  */
 
 /*
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  * Copyright 2010 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
  */
@@ -214,18 +215,6 @@ nxge_init_rxdma_channel(p_nxge_t nxge, int channel)
 		return (status);
 	}
 
-#if defined(sun4v)
-	if (isLDOMguest(nxge)) {
-		/* set rcr_ring */
-		p_rx_rcr_ring_t ring = nxge->rx_rcr_rings->rcr_rings[channel];
-
-		status = nxge_hio_rxdma_bind_intr(nxge, ring, channel);
-		if (status != NXGE_OK) {
-			nxge_unmap_rxdma(nxge, channel);
-			return (status);
-		}
-	}
-#endif
 
 	status = nxge_rxdma_hw_start(nxge, channel);
 	if (status != NXGE_OK) {
@@ -3120,45 +3109,6 @@ nxge_rx_err_evnts(p_nxge_t nxgep, int channel, rx_dma_ctl_stat_t cs)
  * Context:
  *	Any domain
  */
-#if defined(sun4v) && defined(NIU_LP_WORKAROUND)
-static void
-nxge_rdc_hvio_setup(
-	nxge_t *nxgep, int channel)
-{
-	nxge_dma_common_t	*dma_common;
-	nxge_dma_common_t	*dma_control;
-	rx_rbr_ring_t		*ring;
-
-	ring = nxgep->rx_rbr_rings->rbr_rings[channel];
-	dma_common = nxgep->rx_buf_pool_p->dma_buf_pool_p[channel];
-
-	ring->hv_set = B_FALSE;
-
-	ring->hv_rx_buf_base_ioaddr_pp = (uint64_t)
-	    dma_common->orig_ioaddr_pp;
-	ring->hv_rx_buf_ioaddr_size = (uint64_t)
-	    dma_common->orig_alength;
-
-	NXGE_DEBUG_MSG((nxgep, MEM2_CTL, "==> nxge_map_rxdma_channel: "
-	    "channel %d data buf base io $%lx ($%p) size 0x%lx (%ld 0x%lx)",
-	    channel, ring->hv_rx_buf_base_ioaddr_pp,
-	    dma_common->ioaddr_pp, ring->hv_rx_buf_ioaddr_size,
-	    dma_common->orig_alength, dma_common->orig_alength));
-
-	dma_control = nxgep->rx_cntl_pool_p->dma_buf_pool_p[channel];
-
-	ring->hv_rx_cntl_base_ioaddr_pp =
-	    (uint64_t)dma_control->orig_ioaddr_pp;
-	ring->hv_rx_cntl_ioaddr_size =
-	    (uint64_t)dma_control->orig_alength;
-
-	NXGE_DEBUG_MSG((nxgep, MEM2_CTL, "==> nxge_map_rxdma_channel: "
-	    "channel %d cntl base io $%p ($%p) size 0x%llx (%d 0x%x)",
-	    channel, ring->hv_rx_cntl_base_ioaddr_pp,
-	    dma_control->ioaddr_pp, ring->hv_rx_cntl_ioaddr_size,
-	    dma_control->orig_alength, dma_control->orig_alength));
-}
-#endif
 
 /*
  * nxge_map_rxdma
@@ -3240,10 +3190,6 @@ nxge_map_rxdma(p_nxge_t nxgep, int channel)
 	nxgep->rx_rcr_rings->rcr_rings[channel]->rdc_stats =
 	    &nxgep->statsp->rdc_stats[channel];
 
-#if	defined(sun4v) && defined(NIU_LP_WORKAROUND)
-	if (!isLDOMguest(nxgep))
-		nxge_rdc_hvio_setup(nxgep, channel);
-#endif
 
 	NXGE_DEBUG_MSG((nxgep, MEM2_CTL,
 	    "<== nxge_map_rxdma: (status 0x%x channel %d)", status, channel));
@@ -4198,10 +4144,6 @@ nxge_rxdma_start_channel(p_nxge_t nxgep, uint16_t channel,
 		    channel));
 	}
 
-#if defined(sun4v) && defined(NIU_LP_WORKAROUND)
-	if (isLDOMguest(nxgep))
-		(void) nxge_rdc_lp_conf(nxgep, channel);
-#endif
 
 	/*
 	 * Initialize the RXDMA channel specific FZC control
@@ -4894,9 +4836,6 @@ nxge_rxdma_databuf_free(p_rx_rbr_ring_t rbr_p)
 	NXGE_DEBUG_MSG((NULL, DMA_CTL, "<== nxge_rxdma_databuf_free"));
 }
 
-#if	defined(sun4v) && defined(NIU_LP_WORKAROUND)
-extern void contig_mem_free(void *, size_t);
-#endif
 
 void
 nxge_free_buf(buf_alloc_type_t alloc_type, uint64_t kaddr, uint32_t buf_size)
@@ -4918,14 +4857,6 @@ nxge_free_buf(buf_alloc_type_t alloc_type, uint64_t kaddr, uint32_t buf_size)
 		KMEM_FREE((void *)kaddr, buf_size);
 		break;
 
-#if	defined(sun4v) && defined(NIU_LP_WORKAROUND)
-	case CONTIG_MEM_ALLOC:
-		NXGE_DEBUG_MSG((NULL, DMA_CTL,
-		    "==> nxge_free_buf: freeing contig_mem kaddr $%p size %d",
-		    kaddr, buf_size));
-		contig_mem_free((void *)kaddr, buf_size);
-		break;
-#endif
 
 	default:
 		NXGE_ERROR_MSG((NULL, NXGE_ERR_CTL,

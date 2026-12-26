@@ -18,6 +18,7 @@
 #
 # CDDL HEADER END
 #
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 # Copyright 2016 Toomas Soome <tsoome@me.com>
 # Copyright (c) 2005, 2010, Oracle and/or its affiliates. All rights reserved.
 #
@@ -37,7 +38,6 @@ i386_SUBDIRS=		\
 	installgrub	\
 	symdef
 
-sparc_SUBDIRS=
 
 COMMON_LINTSUBDIRS=	\
 	bootadm		\
@@ -48,7 +48,6 @@ i386_LINTSUBDIRS=	\
 	installgrub	\
 	symdef
 
-sparc_LINTSUBDIRS=
 
 COMMON_MSGSUBDIRS=	\
 	bootadm		\
@@ -58,7 +57,6 @@ COMMON_MSGSUBDIRS=	\
 i386_MSGSUBDIRS=	\
 	installgrub
 
-sparc_MSGSUBDIRS=
 
 
 all:=		TARGET= all

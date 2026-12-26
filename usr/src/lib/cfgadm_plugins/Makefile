@@ -19,6 +19,7 @@
 # CDDL HEADER END
 #
 #
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 # Copyright (c) 1998, 2010, Oracle and/or its affiliates. All rights reserved.
 # Copyright 2019 Joyent, Inc.
 #
@@ -28,13 +29,12 @@
 include $(SRC)/Makefile.master
 
 COMMON_SUBDIRS= scsi pci usb ib fp shp sbd ccid
-sparc_SUBDIRS=	ac sysctrl
 
 i386_SUBDIRS= sata
 
 SUBDIRS= $(COMMON_SUBDIRS) $($(MACH)_SUBDIRS)
 
-ALL_SUBDIRS= $(COMMON_SUBDIRS) $(sparc_SUBDIRS) $(i386_SUBDIRS)
+ALL_SUBDIRS= $(COMMON_SUBDIRS) $(i386_SUBDIRS)
 
 MSGSUBDIRS= $(ALL_SUBDIRS)
 

@@ -20,6 +20,7 @@
  */
 
 /*
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  * Copyright 2010 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
  */
@@ -2162,49 +2163,6 @@ nxge_txdma_regs_dump(p_nxge_t nxgep, int channel)
  * Context:
  *	Service domain?
  */
-#if defined(sun4v) && defined(NIU_LP_WORKAROUND)
-static void
-nxge_tdc_hvio_setup(
-	nxge_t *nxgep, int channel)
-{
-	nxge_dma_common_t	*data;
-	nxge_dma_common_t	*control;
-	tx_ring_t		*ring;
-
-	ring = nxgep->tx_rings->rings[channel];
-	data = nxgep->tx_buf_pool_p->dma_buf_pool_p[channel];
-
-	ring->hv_set = B_FALSE;
-
-	ring->hv_tx_buf_base_ioaddr_pp =
-	    (uint64_t)data->orig_ioaddr_pp;
-	ring->hv_tx_buf_ioaddr_size =
-	    (uint64_t)data->orig_alength;
-
-	NXGE_DEBUG_MSG((nxgep, MEM3_CTL, "==> nxge_map_txdma_channel: "
-	    "hv data buf base io $%p size 0x%llx (%d) buf base io $%p "
-	    "orig vatopa base io $%p orig_len 0x%llx (%d)",
-	    ring->hv_tx_buf_base_ioaddr_pp,
-	    ring->hv_tx_buf_ioaddr_size, ring->hv_tx_buf_ioaddr_size,
-	    data->ioaddr_pp, data->orig_vatopa,
-	    data->orig_alength, data->orig_alength));
-
-	control = nxgep->tx_cntl_pool_p->dma_buf_pool_p[channel];
-
-	ring->hv_tx_cntl_base_ioaddr_pp =
-	    (uint64_t)control->orig_ioaddr_pp;
-	ring->hv_tx_cntl_ioaddr_size =
-	    (uint64_t)control->orig_alength;
-
-	NXGE_DEBUG_MSG((nxgep, MEM3_CTL, "==> nxge_map_txdma_channel: "
-	    "hv cntl base io $%p orig ioaddr_pp ($%p) "
-	    "orig vatopa ($%p) size 0x%llx (%d 0x%x)",
-	    ring->hv_tx_cntl_base_ioaddr_pp,
-	    control->orig_ioaddr_pp, control->orig_vatopa,
-	    ring->hv_tx_cntl_ioaddr_size,
-	    control->orig_alength, control->orig_alength));
-}
-#endif
 
 static nxge_status_t
 nxge_map_txdma(p_nxge_t nxgep, int channel)
@@ -2263,13 +2221,6 @@ nxge_map_txdma(p_nxge_t nxgep, int channel)
 	ring->index = (uint16_t)channel;
 	ring->tdc_stats = &nxgep->statsp->tdc_stats[channel];
 
-#if defined(sun4v) && defined(NIU_LP_WORKAROUND)
-	if (isLDOMguest(nxgep)) {
-		(void) nxge_tdc_lp_conf(nxgep, channel);
-	} else {
-		nxge_tdc_hvio_setup(nxgep, channel);
-	}
-#endif
 
 	NXGE_ERROR_MSG((nxgep, MEM3_CTL, "==> nxge_map_txdma: "
 	    "(status 0x%x channel %d)", status, channel));

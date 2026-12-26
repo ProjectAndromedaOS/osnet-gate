@@ -1,4 +1,5 @@
 /*
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  * Copyright 2009 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
  */
@@ -78,16 +79,7 @@
 
 static void Encode(uint8_t *, const uint32_t *, size_t);
 
-#if	defined(__sparc)
-
-#define	SHA1_TRANSFORM(ctx, in) \
-	SHA1Transform((ctx)->state[0], (ctx)->state[1], (ctx)->state[2], \
-		(ctx)->state[3], (ctx)->state[4], (ctx), (in))
-
-static void SHA1Transform(uint32_t, uint32_t, uint32_t, uint32_t, uint32_t,
-    SHA1_CTX *, const uint8_t [64]);
-
-#elif	defined(__amd64)
+#if  	defined(__amd64)
 
 #define	SHA1_TRANSFORM(ctx, in) sha1_block_data_order((ctx), (in), 1)
 #define	SHA1_TRANSFORM_BLOCKS(ctx, in, num) sha1_block_data_order((ctx), \
@@ -102,7 +94,6 @@ void sha1_block_data_order(SHA1_CTX *ctx, const void *inpp, size_t num_blocks);
 static void SHA1Transform(SHA1_CTX *, const uint8_t [64]);
 
 #endif
-
 
 static uint8_t PADDING[64] = { 0x80, /* all zeros */ };
 
@@ -137,204 +128,6 @@ SHA1Init(SHA1_CTX *ctx)
 	ctx->state[3] = 0x10325476U;
 	ctx->state[4] = 0xc3d2e1f0U;
 }
-
-#ifdef VIS_SHA1
-#ifdef _KERNEL
-
-#include <sys/regset.h>
-#include <sys/vis.h>
-#include <sys/fpu/fpusystm.h>
-
-/* the alignment for block stores to save fp registers */
-#define	VIS_ALIGN	(64)
-
-extern int sha1_savefp(kfpu_t *, int);
-extern void sha1_restorefp(kfpu_t *);
-
-uint32_t	vis_sha1_svfp_threshold = 128;
-
-#endif /* _KERNEL */
-
-/*
- * VIS SHA-1 consts.
- */
-static uint64_t VIS[] = {
-	0x8000000080000000ULL,
-	0x0002000200020002ULL,
-	0x5a8279996ed9eba1ULL,
-	0x8f1bbcdcca62c1d6ULL,
-	0x012389ab456789abULL};
-
-extern void SHA1TransformVIS(uint64_t *, uint32_t *, uint32_t *, uint64_t *);
-
-
-/*
- * SHA1Update()
- *
- * purpose: continues an sha1 digest operation, using the message block
- *          to update the context.
- *   input: SHA1_CTX *	: the context to update
- *          void *	: the message block
- *          size_t    : the length of the message block in bytes
- *  output: void
- */
-
-void
-SHA1Update(SHA1_CTX *ctx, const void *inptr, size_t input_len)
-{
-	size_t i, buf_index, buf_len;
-	uint64_t X0[40], input64[8];
-	const uint8_t *input = inptr;
-	uint32_t il;
-#ifdef _KERNEL
-	int usevis = 0;
-#else
-	int usevis = 1;
-#endif /* _KERNEL */
-
-	/* check for noop */
-	if (input_len == 0)
-		return;
-
-	/* compute number of bytes mod 64 */
-	buf_index = (ctx->count[1] >> 3) & 0x3F;
-
-	/*
-	 * Extract low 32 bits of input_len; when we adjust
-	 * count[0] we must fold in the carry from the
-	 * addition of the low bits along with the nonzero
-	 * upper bits (if any) from input_len.
-	 */
-	il = input_len & UINT32_MAX;
-	il = il << 3;
-
-	/* update number of bits */
-	if ((ctx->count[1] += il) < il)
-		ctx->count[0]++;
-
-	ctx->count[0] += (input_len >> 29);
-
-	buf_len = 64 - buf_index;
-
-	/* transform as many times as possible */
-	i = 0;
-	if (input_len >= buf_len) {
-#ifdef _KERNEL
-		kfpu_t *fpu;
-		if (fpu_exists) {
-			uint8_t fpua[sizeof (kfpu_t) + GSR_SIZE + VIS_ALIGN];
-			size_t len = (input_len + buf_index) & ~0x3f;
-			int svfp_ok;
-
-			fpu = (kfpu_t *)P2ROUNDUP((uintptr_t)fpua, 64);
-			svfp_ok = ((len >= vis_sha1_svfp_threshold) ? 1 : 0);
-			usevis = fpu_exists && sha1_savefp(fpu, svfp_ok);
-		} else {
-			usevis = 0;
-		}
-#endif /* _KERNEL */
-
-		/*
-		 * general optimization:
-		 *
-		 * only do initial bcopy() and SHA1Transform() if
-		 * buf_index != 0.  if buf_index == 0, we're just
-		 * wasting our time doing the bcopy() since there
-		 * wasn't any data left over from a previous call to
-		 * SHA1Update().
-		 */
-
-		if (buf_index) {
-			bcopy(input, &ctx->buf_un.buf8[buf_index], buf_len);
-			if (usevis) {
-				SHA1TransformVIS(X0,
-				    ctx->buf_un.buf32,
-				    &ctx->state[0], VIS);
-			} else {
-				SHA1_TRANSFORM(ctx, ctx->buf_un.buf8);
-			}
-			i = buf_len;
-		}
-
-		/*
-		 * VIS SHA-1: uses the VIS 1.0 instructions to accelerate
-		 * SHA-1 processing. This is achieved by "offloading" the
-		 * computation of the message schedule (MS) to the VIS units.
-		 * This allows the VIS computation of the message schedule
-		 * to be performed in parallel with the standard integer
-		 * processing of the remainder of the SHA-1 computation.
-		 * performance by up to around 1.37X, compared to an optimized
-		 * integer-only implementation.
-		 *
-		 * The VIS implementation of SHA1Transform has a different API
-		 * to the standard integer version:
-		 *
-		 * void SHA1TransformVIS(
-		 *	 uint64_t *, // Pointer to MS for ith block
-		 *	 uint32_t *, // Pointer to ith block of message data
-		 *	 uint32_t *, // Pointer to SHA state i.e ctx->state
-		 *	 uint64_t *, // Pointer to various VIS constants
-		 * )
-		 *
-		 * Note: the message data must by 4-byte aligned.
-		 *
-		 * Function requires VIS 1.0 support.
-		 *
-		 * Handling is provided to deal with arbitrary byte alingment
-		 * of the input data but the performance gains are reduced
-		 * for alignments other than 4-bytes.
-		 */
-		if (usevis) {
-			if (!IS_P2ALIGNED(&input[i], sizeof (uint32_t))) {
-				/*
-				 * Main processing loop - input misaligned
-				 */
-				for (; i + 63 < input_len; i += 64) {
-					bcopy(&input[i], input64, 64);
-					SHA1TransformVIS(X0,
-					    (uint32_t *)input64,
-					    &ctx->state[0], VIS);
-				}
-			} else {
-				/*
-				 * Main processing loop - input 8-byte aligned
-				 */
-				for (; i + 63 < input_len; i += 64) {
-					SHA1TransformVIS(X0,
-					    /* LINTED E_BAD_PTR_CAST_ALIGN */
-					    (uint32_t *)&input[i], /* CSTYLED */
-					    &ctx->state[0], VIS);
-				}
-
-			}
-#ifdef _KERNEL
-			sha1_restorefp(fpu);
-#endif /* _KERNEL */
-		} else {
-			for (; i + 63 < input_len; i += 64) {
-				SHA1_TRANSFORM(ctx, &input[i]);
-			}
-		}
-
-		/*
-		 * general optimization:
-		 *
-		 * if i and input_len are the same, return now instead
-		 * of calling bcopy(), since the bcopy() in this case
-		 * will be an expensive nop.
-		 */
-
-		if (input_len == i)
-			return;
-
-		buf_index = 0;
-	}
-
-	/* buffer remaining input */
-	bcopy(&input[i], &ctx->buf_un.buf8[buf_index], input_len - i);
-}
-
-#else /* VIS_SHA1 */
 
 void
 SHA1Update(SHA1_CTX *ctx, const void *inptr, size_t input_len)
@@ -419,8 +212,6 @@ SHA1Update(SHA1_CTX *ctx, const void *inptr, size_t input_len)
 	bcopy(&input[i], &ctx->buf_un.buf8[buf_index], input_len - i);
 }
 
-#endif /* VIS_SHA1 */
-
 /*
  * SHA1Final()
  *
@@ -454,7 +245,6 @@ SHA1Final(void *digest, SHA1_CTX *ctx)
 	/* zeroize sensitive information */
 	bzero(ctx, sizeof (*ctx));
 }
-
 
 #if !defined(__amd64)
 
@@ -509,152 +299,6 @@ typedef uint32_t sha1word;
 #define	W(n) w_ ## n
 #endif	/* !defined(W_ARRAY) */
 
-
-#if	defined(__sparc)
-
-/*
- * sparc register window optimization:
- *
- * `a', `b', `c', `d', and `e' are passed into SHA1Transform
- * explicitly since it increases the number of registers available to
- * the compiler.  under this scheme, these variables can be held in
- * %i0 - %i4, which leaves more local and out registers available.
- *
- * purpose: sha1 transformation -- updates the digest based on `block'
- *   input: uint32_t	: bytes  1 -  4 of the digest
- *          uint32_t	: bytes  5 -  8 of the digest
- *          uint32_t	: bytes  9 - 12 of the digest
- *          uint32_t	: bytes 12 - 16 of the digest
- *          uint32_t	: bytes 16 - 20 of the digest
- *          SHA1_CTX *	: the context to update
- *          uint8_t [64]: the block to use to update the digest
- *  output: void
- */
-
-void
-SHA1Transform(uint32_t a, uint32_t b, uint32_t c, uint32_t d, uint32_t e,
-    SHA1_CTX *ctx, const uint8_t blk[64])
-{
-	/*
-	 * sparc optimization:
-	 *
-	 * while it is somewhat counter-intuitive, on sparc, it is
-	 * more efficient to place all the constants used in this
-	 * function in an array and load the values out of the array
-	 * than to manually load the constants.  this is because
-	 * setting a register to a 32-bit value takes two ops in most
-	 * cases: a `sethi' and an `or', but loading a 32-bit value
-	 * from memory only takes one `ld' (or `lduw' on v9).  while
-	 * this increases memory usage, the compiler can find enough
-	 * other things to do while waiting to keep the pipeline does
-	 * not stall.  additionally, it is likely that many of these
-	 * constants are cached so that later accesses do not even go
-	 * out to the bus.
-	 *
-	 * this array is declared `static' to keep the compiler from
-	 * having to bcopy() this array onto the stack frame of
-	 * SHA1Transform() each time it is called -- which is
-	 * unacceptably expensive.
-	 *
-	 * the `const' is to ensure that callers are good citizens and
-	 * do not try to munge the array.  since these routines are
-	 * going to be called from inside multithreaded kernelland,
-	 * this is a good safety check. -- `sha1_consts' will end up in
-	 * .rodata.
-	 *
-	 * unfortunately, loading from an array in this manner hurts
-	 * performance under Intel.  So, there is a macro,
-	 * SHA1_CONST(), used in SHA1Transform(), that either expands to
-	 * a reference to this array, or to the actual constant,
-	 * depending on what platform this code is compiled for.
-	 */
-
-	static const uint32_t sha1_consts[] = {
-		SHA1_CONST_0, SHA1_CONST_1, SHA1_CONST_2, SHA1_CONST_3
-	};
-
-	/*
-	 * general optimization:
-	 *
-	 * use individual integers instead of using an array.  this is a
-	 * win, although the amount it wins by seems to vary quite a bit.
-	 */
-
-	uint32_t	w_0, w_1, w_2,  w_3,  w_4,  w_5,  w_6,  w_7;
-	uint32_t	w_8, w_9, w_10, w_11, w_12, w_13, w_14, w_15;
-
-	/*
-	 * sparc optimization:
-	 *
-	 * if `block' is already aligned on a 4-byte boundary, use
-	 * LOAD_BIG_32() directly.  otherwise, bcopy() into a
-	 * buffer that *is* aligned on a 4-byte boundary and then do
-	 * the LOAD_BIG_32() on that buffer.  benchmarks have shown
-	 * that using the bcopy() is better than loading the bytes
-	 * individually and doing the endian-swap by hand.
-	 *
-	 * even though it's quite tempting to assign to do:
-	 *
-	 * blk = bcopy(ctx->buf_un.buf32, blk, sizeof (ctx->buf_un.buf32));
-	 *
-	 * and only have one set of LOAD_BIG_32()'s, the compiler
-	 * *does not* like that, so please resist the urge.
-	 */
-
-	if ((uintptr_t)blk & 0x3) {		/* not 4-byte aligned? */
-		bcopy(blk, ctx->buf_un.buf32,  sizeof (ctx->buf_un.buf32));
-		w_15 = LOAD_BIG_32(ctx->buf_un.buf32 + 15);
-		w_14 = LOAD_BIG_32(ctx->buf_un.buf32 + 14);
-		w_13 = LOAD_BIG_32(ctx->buf_un.buf32 + 13);
-		w_12 = LOAD_BIG_32(ctx->buf_un.buf32 + 12);
-		w_11 = LOAD_BIG_32(ctx->buf_un.buf32 + 11);
-		w_10 = LOAD_BIG_32(ctx->buf_un.buf32 + 10);
-		w_9  = LOAD_BIG_32(ctx->buf_un.buf32 +  9);
-		w_8  = LOAD_BIG_32(ctx->buf_un.buf32 +  8);
-		w_7  = LOAD_BIG_32(ctx->buf_un.buf32 +  7);
-		w_6  = LOAD_BIG_32(ctx->buf_un.buf32 +  6);
-		w_5  = LOAD_BIG_32(ctx->buf_un.buf32 +  5);
-		w_4  = LOAD_BIG_32(ctx->buf_un.buf32 +  4);
-		w_3  = LOAD_BIG_32(ctx->buf_un.buf32 +  3);
-		w_2  = LOAD_BIG_32(ctx->buf_un.buf32 +  2);
-		w_1  = LOAD_BIG_32(ctx->buf_un.buf32 +  1);
-		w_0  = LOAD_BIG_32(ctx->buf_un.buf32 +  0);
-	} else {
-		/* LINTED E_BAD_PTR_CAST_ALIGN */
-		w_15 = LOAD_BIG_32(blk + 60);
-		/* LINTED E_BAD_PTR_CAST_ALIGN */
-		w_14 = LOAD_BIG_32(blk + 56);
-		/* LINTED E_BAD_PTR_CAST_ALIGN */
-		w_13 = LOAD_BIG_32(blk + 52);
-		/* LINTED E_BAD_PTR_CAST_ALIGN */
-		w_12 = LOAD_BIG_32(blk + 48);
-		/* LINTED E_BAD_PTR_CAST_ALIGN */
-		w_11 = LOAD_BIG_32(blk + 44);
-		/* LINTED E_BAD_PTR_CAST_ALIGN */
-		w_10 = LOAD_BIG_32(blk + 40);
-		/* LINTED E_BAD_PTR_CAST_ALIGN */
-		w_9  = LOAD_BIG_32(blk + 36);
-		/* LINTED E_BAD_PTR_CAST_ALIGN */
-		w_8  = LOAD_BIG_32(blk + 32);
-		/* LINTED E_BAD_PTR_CAST_ALIGN */
-		w_7  = LOAD_BIG_32(blk + 28);
-		/* LINTED E_BAD_PTR_CAST_ALIGN */
-		w_6  = LOAD_BIG_32(blk + 24);
-		/* LINTED E_BAD_PTR_CAST_ALIGN */
-		w_5  = LOAD_BIG_32(blk + 20);
-		/* LINTED E_BAD_PTR_CAST_ALIGN */
-		w_4  = LOAD_BIG_32(blk + 16);
-		/* LINTED E_BAD_PTR_CAST_ALIGN */
-		w_3  = LOAD_BIG_32(blk + 12);
-		/* LINTED E_BAD_PTR_CAST_ALIGN */
-		w_2  = LOAD_BIG_32(blk +  8);
-		/* LINTED E_BAD_PTR_CAST_ALIGN */
-		w_1  = LOAD_BIG_32(blk +  4);
-		/* LINTED E_BAD_PTR_CAST_ALIGN */
-		w_0  = LOAD_BIG_32(blk +  0);
-	}
-#else	/* !defined(__sparc) */
-
 void /* CSTYLED */
 SHA1Transform(SHA1_CTX *ctx, const uint8_t blk[64])
 {
@@ -688,8 +332,6 @@ SHA1Transform(SHA1_CTX *ctx, const uint8_t blk[64])
 	W(13) = LOAD_BIG_32((void *)(blk + 52));
 	W(14) = LOAD_BIG_32((void *)(blk + 56));
 	W(15) = LOAD_BIG_32((void *)(blk + 60));
-
-#endif	/* !defined(__sparc) */
 
 	/*
 	 * general optimization:
@@ -1034,7 +676,6 @@ SHA1Transform(SHA1_CTX *ctx, const uint8_t blk[64])
 }
 #endif	/* !__amd64 */
 
-
 /*
  * Encode()
  *
@@ -1051,21 +692,10 @@ Encode(uint8_t *_RESTRICT_KYWD output, const uint32_t *_RESTRICT_KYWD input,
 {
 	size_t		i, j;
 
-#if	defined(__sparc)
-	if (IS_P2ALIGNED(output, sizeof (uint32_t))) {
-		for (i = 0, j = 0; j < len; i++, j += 4) {
-			/* LINTED E_BAD_PTR_CAST_ALIGN */
-			*((uint32_t *)(output + j)) = input[i];
-		}
-	} else {
-#endif	/* little endian -- will work on big endian, but slowly */
 		for (i = 0, j = 0; j < len; i++, j += 4) {
 			output[j]	= (input[i] >> 24) & 0xff;
 			output[j + 1]	= (input[i] >> 16) & 0xff;
 			output[j + 2]	= (input[i] >>  8) & 0xff;
 			output[j + 3]	= input[i] & 0xff;
 		}
-#if	defined(__sparc)
-	}
-#endif
 }
