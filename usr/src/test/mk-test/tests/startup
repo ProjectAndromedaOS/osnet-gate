@@ -67,7 +67,8 @@ for d in 'usr/sdk/lib/$(ARCH64)' usr/sdk/lib; do
 	done
 done > "$W/expected"
 mt_check "c-runtime delivers each startup object in usr/sdk/lib and usr/sdk/lib/ARCH64" \
-    test "$(awk -v m=$CRT '$1 == m && $3 != "dir" && $4 ~ /^usr\/sdk\/lib\// {
+    test "$(awk -v m=$CRT '$1 == m && $3 != "dir" && $4 ~ /^usr\/sdk\/lib\// &&
+    $4 !~ /\.a$/ {
     s = $3 " " $4; if ($3 == "link") s = s " " $6; print s }' \
     "$W/actions")" = "$(cat "$W/expected")"
 mt_check "gcrt1.o is an x86 link to crt1.o in the same directory" \
@@ -105,10 +106,9 @@ mt_dirattrs() {
 mt_check "usr/sdk/lib has the same attributes in every package" \
     test -z "$(mt_dirattrs)"
 
-mt_check "c-runtime keeps libssp_ns.a in usr/lib and usr/lib/ARCH64" \
-    test "$(awk -v m=$CRT '$1 == m && $3 == "file" && $4 !~ /^usr\/sdk\// {
-    print $4 }' "$W/actions" | tr '\n' ' ')" = \
-    'usr/lib/$(ARCH64)/libssp_ns.a usr/lib/libssp_ns.a '
+mt_check "c-runtime delivers nothing outside usr/sdk/lib" \
+    test -z "$(awk -v m=$CRT '$1 == m && $4 !~ /^usr\/sdk(\/lib(\/|$)|$)/' \
+    "$W/actions")"
 
 # The SDK stays optional and of the same release.
 mt_check "c-runtime is an SDK package of the OS release, outside the incorporation" \

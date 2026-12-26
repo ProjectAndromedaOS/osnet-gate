@@ -11,6 +11,7 @@
 
 #
 # Copyright 2020 Oxide Computer Company
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 LIBRARY =	libssp_ns.a
@@ -18,6 +19,12 @@ VERS =		.1
 OBJECTS =	ssp_ns.o
 
 include ../../Makefile.lib
+
+#
+# The archive is a link-time library only, delivered by the SDK.
+#
+ROOTLIBDIR =	$(ROOTSDKLIBDIR)
+ROOTLIBDIR64 =	$(ROOTSDKLIBDIR64)
 
 #
 # We need to build an archive file; however, this is going to show up

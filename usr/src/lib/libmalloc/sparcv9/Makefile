@@ -33,4 +33,4 @@ include ../../Makefile.lib.64
 
 all: $(LIBS)
 
-install: all $(ROOTLIBS64) $(ROOTSDKLINKS64) $(ROOTCOMPATLINKS64)
+install: all $(ROOTLIBS64) $(ROOTSDKLINKS64)

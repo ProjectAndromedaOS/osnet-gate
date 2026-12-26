@@ -25,9 +25,8 @@
 #
 
 set name=pkg.fmri value=pkg:/sdk/storage/virus-scan@$(PKGVERS)
-set name=pkg.summary value="Development files for Virus Scan Service Kernel"
-set name=pkg.description \
-    value="Shared library development links for service/storage/virus-scan"
+set name=pkg.summary value="Virus scan library development link"
+set name=pkg.description value="Development link for libvscan"
 set name=info.classification value=org.opensolaris.category.2008:System/Services
 set name=org.opensolaris.noincorp value=true
 set name=variant.arch value=$(ARCH)

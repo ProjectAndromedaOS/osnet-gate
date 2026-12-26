@@ -15,9 +15,9 @@
 #
 
 set name=pkg.fmri value=pkg:/sdk/i2c@$(PKGVERS)
-set name=pkg.summary value="Development files for I2C Framework and Utilities"
+set name=pkg.summary value="I2C development files"
 set name=pkg.description \
-    value="C header files and development links for system/i2c"
+    value="I2C framework C header files and development links for libi2c"
 set name=info.classification value=org.opensolaris.category.2008:System/Hardware
 set name=org.opensolaris.noincorp value=true
 set name=variant.arch value=$(ARCH)

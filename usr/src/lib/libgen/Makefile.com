@@ -22,6 +22,7 @@
 # Copyright (c) 1997, 2010, Oracle and/or its affiliates. All rights reserved.
 #
 # Copyright (c) 2018, Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
 LIBRARY =	libgen.a
 VERS =		.1
@@ -48,13 +49,6 @@ CERRWARN +=	$(CNOWARN_UNINIT)
 
 # not linted
 SMATCH=off
-
-COMPATLINKS +=		usr/ccs/lib/libgen.so
-COMPATLINKS64 +=	usr/ccs/lib/$(MACH64)/libgen.so
-
-$(ROOT)/usr/ccs/lib/libgen.so := COMPATLINKTARGET=../../../lib/libgen.so.1
-$(ROOT)/usr/ccs/lib/$(MACH64)/libgen.so:= \
-	COMPATLINKTARGET=../../../../lib/$(MACH64)/libgen.so.1
 
 .KEEP_STATE:
 

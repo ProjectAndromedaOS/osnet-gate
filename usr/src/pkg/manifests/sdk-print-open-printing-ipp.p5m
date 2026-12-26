@@ -26,10 +26,8 @@
 #
 
 set name=pkg.fmri value=pkg:/sdk/print/open-printing/ipp@$(PKGVERS)
-set name=pkg.summary \
-    value="Development files for FSG Open Printing API IPP Print Service Module"
-set name=pkg.description \
-    value="Shared library development links for library/print/open-printing/ipp"
+set name=pkg.summary value="HTTP core library development link"
+set name=pkg.description value="Development link for libhttp-core"
 set name=info.classification value=org.opensolaris.category.2008:System/Printing
 set name=org.opensolaris.noincorp value=true
 set name=variant.arch value=$(ARCH)

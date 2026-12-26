@@ -17,8 +17,6 @@ set name=pkg.description value="C runtime objects"
 set name=info.classification value=org.opensolaris.category.2008:Development/C
 set name=org.opensolaris.noincorp value=true
 set name=variant.arch value=$(ARCH)
-file path=usr/lib/$(ARCH64)/libssp_ns.a
-file path=usr/lib/libssp_ns.a
 dir  path=usr/sdk
 dir  path=usr/sdk/lib
 dir  path=usr/sdk/lib/$(ARCH64)
@@ -26,6 +24,7 @@ file path=usr/sdk/lib/$(ARCH64)/crt1.o
 file path=usr/sdk/lib/$(ARCH64)/crti.o
 file path=usr/sdk/lib/$(ARCH64)/crtn.o
 $(i386_ONLY)link path=usr/sdk/lib/$(ARCH64)/gcrt1.o target=crt1.o
+file path=usr/sdk/lib/$(ARCH64)/libssp_ns.a
 file path=usr/sdk/lib/$(ARCH64)/values-Xa.o
 file path=usr/sdk/lib/$(ARCH64)/values-Xc.o
 file path=usr/sdk/lib/$(ARCH64)/values-Xs.o
@@ -36,6 +35,7 @@ file path=usr/sdk/lib/crt1.o
 file path=usr/sdk/lib/crti.o
 file path=usr/sdk/lib/crtn.o
 $(i386_ONLY)link path=usr/sdk/lib/gcrt1.o target=crt1.o
+file path=usr/sdk/lib/libssp_ns.a
 file path=usr/sdk/lib/values-Xa.o
 file path=usr/sdk/lib/values-Xc.o
 file path=usr/sdk/lib/values-Xs.o

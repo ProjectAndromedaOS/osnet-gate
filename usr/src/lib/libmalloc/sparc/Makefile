@@ -30,5 +30,4 @@ include ../Makefile.com
 
 all: $(LIBS)
 
-install: all $(ROOTLIBS) $(ROOTSDKLINKS) $(DYNLINKLIB) \
-	$(ROOTCOMPATLINKS)
+install: all $(ROOTLIBS) $(ROOTSDKLINKS) $(DYNLINKLIB)

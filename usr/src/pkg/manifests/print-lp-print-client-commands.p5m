@@ -22,10 +22,11 @@
 #
 # Copyright (c) 2010, Oracle and/or its affiliates. All rights reserved.
 # Copyright 2012 Nexenta Systems, Inc. All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 set name=pkg.fmri value=pkg:/print/lp/print-client-commands@$(PKGVERS)
-set name=pkg.summary value="Solaris Print - Client"
+set name=pkg.summary value="Andromeda Print - Client"
 set name=pkg.description \
     value="client configuration files and utilities for the print service"
 set name=info.classification value=org.opensolaris.category.2008:System/Printing

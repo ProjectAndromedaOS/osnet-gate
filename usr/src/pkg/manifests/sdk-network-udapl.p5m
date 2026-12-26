@@ -26,10 +26,8 @@
 #
 
 set name=pkg.fmri value=pkg:/sdk/network/udapl@$(PKGVERS)
-set name=pkg.summary \
-    value="Development files for Sun User Direct Access Programming Library (User)"
-set name=pkg.description \
-    value="Shared library development links for system/network/udapl"
+set name=pkg.summary value="uDAPL development links"
+set name=pkg.description value="Development links for libdat"
 set name=info.classification \
     value=org.opensolaris.category.2008:System/Libraries
 set name=org.opensolaris.noincorp value=true

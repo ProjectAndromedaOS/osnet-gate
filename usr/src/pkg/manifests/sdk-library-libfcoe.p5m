@@ -26,10 +26,8 @@
 #
 
 set name=pkg.fmri value=pkg:/sdk/library/libfcoe@$(PKGVERS)
-set name=pkg.summary \
-    value="Development files for Sun FCoE Port Management Library"
-set name=pkg.description \
-    value="C header files and development links for system/library/libfcoe"
+set name=pkg.summary value="FCoE port management library development files"
+set name=pkg.description value="C header file and development links for libfcoe"
 set name=info.classification value=org.opensolaris.category.2008:Drivers/Storage
 set name=org.opensolaris.noincorp value=true
 set name=variant.arch value=$(ARCH)

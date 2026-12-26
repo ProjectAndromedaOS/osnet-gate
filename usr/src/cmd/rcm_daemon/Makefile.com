@@ -24,6 +24,7 @@
 # Copyright 2016 Nexenta Systems, Inc.
 # Copyright 2020 Joyent, Inc.
 # Copyright 2019 Peter Tribble.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 include ../../Makefile.cmd
@@ -122,7 +123,7 @@ SMATCH=off
 MAPFILES = ../common/mapfile-intf $(MAPFILE.NGB)
 rcm_daemon := LDFLAGS += $(MAPFILES:%=-Wl,-M%)
 
-LDLIBS_MODULES = -L$(ROOT)/lib -L$(ROOT)/usr/lib
+LDLIBS_MODULES = -L$(ROOT)/usr/sdk/lib -L$(ROOT)/lib -L$(ROOT)/usr/lib
 SUNW_pool_rcm.so := LDLIBS_MODULES += -lpool -lnvpair
 SUNW_network_rcm.so := LDLIBS_MODULES += -ldladm -lnvpair -ldevinfo
 SUNW_vlan_rcm.so := LDLIBS_MODULES += -ldladm -lnvpair

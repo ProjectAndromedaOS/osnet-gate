@@ -25,9 +25,9 @@
 #
 
 set name=pkg.fmri value=pkg:/sdk/library/storage/ima/header-ima@$(PKGVERS)
-set name=pkg.summary value="Development files for Solaris IMA Common Library"
+set name=pkg.summary value="iSCSI Management API development files"
 set name=pkg.description \
-    value="C header files and development links for system/library/storage/ima/header-ima"
+    value="C header files and development links for libima and libsun_ima"
 set name=info.classification \
     value=org.opensolaris.category.2008:System/Libraries
 set name=org.opensolaris.noincorp value=true

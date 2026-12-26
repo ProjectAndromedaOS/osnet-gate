@@ -29,9 +29,9 @@
 set name=pkg.fmri \
     value=pkg:/sdk/libtecla@1.6.0,$(PKGVERS_BUILTON)-$(PKGVERS_BRANCH)
 set name=pkg.summary \
-    value="Development files for Tecla command-line editing library"
+    value="Tecla command-line editing library development files"
 set name=pkg.description \
-    value="C header files and development links for library/libtecla"
+    value="C header file and development links for libtecla"
 set name=info.classification \
     value=org.opensolaris.category.2008:System/Libraries
 set name=org.opensolaris.noincorp value=true

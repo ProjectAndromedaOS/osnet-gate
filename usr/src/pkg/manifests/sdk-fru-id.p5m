@@ -26,9 +26,8 @@
 #
 
 set name=pkg.fmri value=pkg:/sdk/fru-id@$(PKGVERS)
-set name=pkg.summary value="Development files for FRU ID libraries"
-set name=pkg.description \
-    value="Shared library development links for system/fru-id"
+set name=pkg.summary value="FRU ID development links"
+set name=pkg.description value="Development links for the FRU ID libraries"
 set name=info.classification \
     value="org.opensolaris.category.2008:System/Administration and Configuration"
 set name=org.opensolaris.noincorp value=true

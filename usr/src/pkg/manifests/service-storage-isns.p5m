@@ -21,12 +21,13 @@
 
 #
 # Copyright (c) 2010, Oracle and/or its affiliates. All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 set name=pkg.fmri value=pkg:/service/storage/isns@$(PKGVERS)
-set name=pkg.summary value="Solaris iSNS Server"
+set name=pkg.summary value="Andromeda iSNS Server"
 set name=pkg.description \
-    value="Solaris internet Storage Name Service(iSNS) Server"
+    value="Andromeda internet Storage Name Service(iSNS) Server"
 set name=info.classification value=org.opensolaris.category.2008:System/Hardware
 set name=variant.arch value=$(ARCH)
 dir  path=lib

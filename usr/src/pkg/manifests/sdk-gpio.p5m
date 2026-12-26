@@ -15,9 +15,9 @@
 #
 
 set name=pkg.fmri value=pkg:/sdk/gpio@$(PKGVERS)
-set name=pkg.summary value="Development files for GPIO Framework and Utilities"
+set name=pkg.summary value="GPIO development files"
 set name=pkg.description \
-    value="C header files and development links for system/gpio"
+    value="GPIO framework C header files and development links for libxpio"
 set name=info.classification value=org.opensolaris.category.2008:System/Hardware
 set name=org.opensolaris.noincorp value=true
 set name=variant.arch value=$(ARCH)

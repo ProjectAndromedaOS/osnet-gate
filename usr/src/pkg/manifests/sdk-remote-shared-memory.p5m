@@ -26,9 +26,8 @@
 #
 
 set name=pkg.fmri value=pkg:/sdk/remote-shared-memory@$(PKGVERS)
-set name=pkg.summary value="Development files for Remote Shared Memory"
-set name=pkg.description \
-    value="Shared library development links for system/remote-shared-memory"
+set name=pkg.summary value="Remote Shared Memory library development links"
+set name=pkg.description value="Development links for librsm"
 set name=info.classification value=org.opensolaris.category.2008:System/Core
 set name=org.opensolaris.noincorp value=true
 set name=variant.arch value=$(ARCH)

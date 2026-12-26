@@ -26,9 +26,8 @@
 #
 
 set name=pkg.fmri value=pkg:/sdk/network/srpt@$(PKGVERS)
-set name=pkg.summary value="Development files for Sun SRP COMSTAR Port Provider"
-set name=pkg.description \
-    value="C header files and development links for driver/network/srpt"
+set name=pkg.summary value="SRP target development files"
+set name=pkg.description value="C header file and development links for libsrpt"
 set name=info.classification value=org.opensolaris.category.2008:Drivers/Storage
 set name=org.opensolaris.noincorp value=true
 set name=variant.arch value=$(ARCH)

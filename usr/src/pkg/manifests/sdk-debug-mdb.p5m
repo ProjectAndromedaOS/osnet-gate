@@ -29,8 +29,8 @@
 #
 
 set name=pkg.fmri value=pkg:/sdk/debug/mdb@$(PKGVERS)
-set name=pkg.summary value="Header files for Modular Debugger"
-set name=pkg.description value="C header files for developer/debug/mdb"
+set name=pkg.summary value="Modular Debugger module header file"
+set name=pkg.description value="C header file of the mdb module API"
 set name=info.classification \
     value=org.opensolaris.category.2008:Development/System
 set name=org.opensolaris.noincorp value=true

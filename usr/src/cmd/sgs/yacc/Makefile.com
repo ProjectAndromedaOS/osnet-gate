@@ -25,6 +25,7 @@
 #
 # Copyright (c) 2018, Joyent, Inc.
 # Copyright 2019 OmniOS Community Edition (OmniOSce) Association.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 PROG=		yacc
@@ -40,13 +41,6 @@ VERS=		.1
 YACCPAR=	yaccpar
 
 include ../../../../lib/Makefile.lib
-
-COMPATLINKS=	usr/ccs/lib/liby.so
-COMPATLINKS64=	usr/ccs/lib/$(MACH64)/liby.so
-
-$(ROOT)/usr/ccs/lib/liby.so := COMPATLINKTARGET=../../lib/liby.so.1
-$(ROOT)/usr/ccs/lib/$(MACH64)/liby.so:= \
-	COMPATLINKTARGET=../../../lib/$(MACH64)/liby.so.1
 
 SRCDIR =	../common
 

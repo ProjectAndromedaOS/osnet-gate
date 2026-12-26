@@ -160,25 +160,14 @@ CLOBBERFILES=	libcurses.so libcurses.so$(VERS)
 
 all: $(LIBS)
 
-COMPATLINKS +=	usr/ccs/lib/libcurses.so \
-		usr/ccs/lib/libtermlib.so \
-		usr/lib/libtermlib.so.1 \
+COMPATLINKS +=	usr/lib/libtermlib.so.1 \
 		lib/libtermlib.so.1 \
 		usr/sdk/lib/libtermlib.so
 
-COMPATLINKS64 +=	usr/ccs/lib/$(MACH64)/libcurses.so \
-			usr/ccs/lib/$(MACH64)/libtermlib.so \
-			usr/lib/$(MACH64)/libtermlib.so.1 \
+COMPATLINKS64 +=	usr/lib/$(MACH64)/libtermlib.so.1 \
 			lib/$(MACH64)/libtermlib.so.1 \
 			usr/sdk/lib/$(MACH64)/libtermlib.so
 
-$(ROOT)/usr/ccs/lib/libcurses.so := COMPATLINKTARGET=../../../lib/libcurses.so.1
-$(ROOT)/usr/ccs/lib/libtermlib.so := \
-	COMPATLINKTARGET=../../../lib/libcurses.so.1
-$(ROOT)/usr/ccs/lib/$(MACH64)/libcurses.so := \
-	COMPATLINKTARGET=../../../../lib/$(MACH64)/libcurses.so.1
-$(ROOT)/usr/ccs/lib/$(MACH64)/libtermlib.so := \
-	COMPATLINKTARGET=../../../../lib/$(MACH64)/libcurses.so.1
 $(ROOT)/usr/lib/libtermlib.so.1 := COMPATLINKTARGET= ../../lib/libcurses.so.1
 $(ROOT)/usr/lib/$(MACH64)/libtermlib.so.1 := \
 	COMPATLINKTARGET= ../../../lib/$(MACH64)/libcurses.so.1

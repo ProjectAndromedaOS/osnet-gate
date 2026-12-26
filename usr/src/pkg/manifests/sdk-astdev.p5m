@@ -25,8 +25,9 @@
 #
 
 set name=pkg.fmri value=pkg:/sdk/astdev@$(PKGVERS)
-set name=pkg.summary value="Header files for AT&T AST development utilities"
-set name=pkg.description value="C header files for developer/astdev"
+set name=pkg.summary value="AST preprocessor header files"
+set name=pkg.description \
+    value="C header files of libpp, the AST C preprocessor library"
 set name=info.classification \
     value="org.opensolaris.category.2008:System/Software Management"
 set name=org.opensolaris.noincorp value=true

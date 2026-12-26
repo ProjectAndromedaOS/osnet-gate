@@ -28,10 +28,9 @@
 #
 
 set name=pkg.fmri value=pkg:/sdk/cpu-counters@$(PKGVERS)
-set name=pkg.summary \
-    value="Development files for CPU Performance Counter libraries and utilities"
+set name=pkg.summary value="CPU performance counter development files"
 set name=pkg.description \
-    value="C header files and development links for diagnostic/cpu-counters"
+    value="C header files and development links for libcpc and libpctx"
 set name=info.classification value=org.opensolaris.category.2008:System/Core
 set name=org.opensolaris.noincorp value=true
 set name=variant.arch value=$(ARCH)

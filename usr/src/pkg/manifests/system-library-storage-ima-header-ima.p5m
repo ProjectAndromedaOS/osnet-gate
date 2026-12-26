@@ -25,7 +25,7 @@
 #
 
 set name=pkg.fmri value=pkg:/system/library/storage/ima/header-ima@$(PKGVERS)
-set name=pkg.summary value="Solaris IMA Common Library"
+set name=pkg.summary value="Andromeda IMA Common Library"
 set name=pkg.description \
     value="SNIA iSCSI Managment API common library for iSCSI adapters"
 set name=info.classification \

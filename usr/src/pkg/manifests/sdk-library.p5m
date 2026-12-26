@@ -31,9 +31,8 @@
 #
 
 set name=pkg.fmri value=pkg:/sdk/library@$(PKGVERS)
-set name=pkg.summary value="Development files for Core Solaris, (Shared Libs)"
-set name=pkg.description \
-    value="Shared library development links for system/library"
+set name=pkg.summary value="Core Operating System development links"
+set name=pkg.description value="Development links for the core shared libraries"
 set name=info.classification value=org.opensolaris.category.2008:System/Core
 set name=org.opensolaris.noincorp value=true
 set name=variant.arch value=$(ARCH)

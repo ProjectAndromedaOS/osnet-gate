@@ -1,0 +1,220 @@
+#!/bin/sh
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+#
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
+#
+
+#
+# Static library destinations.  An installed static library is a
+# development library: it is installed in usr/sdk/lib and
+# usr/sdk/lib/MACH64, for the ABIs it is built for, in the proto area and
+# on the system, and delivered only by the packages of the sdk/ namespace.
+# The other archives of the build are private to the component that links
+# them and are not installed.  The build of the target, the compiler of a
+# native build and the BSD make libraries find the installed archives in
+# usr/sdk/lib.
+#
+
+. "$(dirname "$0")/mk-test.shlib"
+mt_init
+W=$MT_WORK
+M=$MT_SRC/pkg/manifests
+L=$MT_SRC/lib
+
+# One line per path action of every manifest:
+# MANIFEST FMRI TYPE PATH ATTRIBUTES (macro prefixes removed).
+for f in "$M"/*.p5m; do
+	awk -v m="${f##*/}" '
+	{ l = l $0 }
+	/\\$/ { sub(/\\$/, "", l); next }
+	{
+		gsub(/[ \t]+/, " ", l)
+		sub(/^(\$\([A-Za-z0-9_]+\))+/, "", l)
+		if (l ~ /^set name=pkg\.fmri value=/) {
+			fmri = l
+			sub(/^set name=pkg\.fmri value=pkg:\//, "", fmri)
+			sub(/@.*/, "", fmri)
+		}
+		if (l ~ /^(dir|file|link|hardlink) /) {
+			t = l; sub(/ .*/, "", t)
+			p = l; sub(/^.* path=/, "", p); sub(/ .*/, "", p)
+			a = l; sub(/^[a-z]+ /, "", a)
+			act[++n] = t " " p " " a
+		}
+		l = ""
+	}
+	END { for (i = 1; i <= n; i++) print m, fmri, act[i] }
+	' "$f"
+done > "$W/actions"
+mt_check "the manifests have path actions" test -s "$W/actions"
+
+# The installed static libraries: PACKAGE PATH, in path order.
+cat > "$W/expected" <<'EOT'
+sdk/library/c++-runtime usr/sdk/lib/$(ARCH64)/libc++.a
+sdk/library/c++-runtime usr/sdk/lib/$(ARCH64)/libc++abi.a
+sdk/library/c-runtime usr/sdk/lib/$(ARCH64)/libssp_ns.a
+sdk/library/c++-runtime usr/sdk/lib/$(ARCH64)/libunwind.a
+sdk/library/c-runtime usr/sdk/lib/libssp_ns.a
+EOT
+mt_archives() {
+	awk '$3 != "dir" && $4 ~ /\.a$/ { print $2, $4 }' "$W/actions" |
+	    sort -k 2
+}
+mt_check "the packages deliver exactly the installed static libraries" \
+    test "$(mt_archives)" = "$(cat "$W/expected")"
+mt_check "every static library is a file in usr/sdk/lib or usr/sdk/lib/ARCH64" \
+    test -z "$(awk '$4 ~ /\.a$/ && ($3 != "file" ||
+    $4 !~ /^usr\/sdk\/lib\/(\$\(ARCH64\)\/)?[^\/]+\.a$/)' "$W/actions")"
+mt_check "no package delivers a static library in lib or usr/lib" \
+    test -z "$(awk '$4 ~ /^(usr\/)?lib\/.*\.a$/' "$W/actions")"
+mt_check "no static library is delivered twice" \
+    test -z "$(mt_archives | awk '{ print $2 }' | sort | uniq -d)"
+mt_check "only sdk/ packages deliver static libraries" \
+    test -z "$(mt_archives | awk '$1 !~ /^sdk\//')"
+mt_arpkgs() {
+	awk '$3 != "dir" && $4 ~ /\.a$/ { print $1 }' "$W/actions" | sort -u
+}
+mt_check "the packages of the static libraries are outside the incorporation" \
+    test -z "$(for f in $(mt_arpkgs); do grep -Fqx \
+    'set name=org.opensolaris.noincorp value=true' "$M/$f" || echo $f; done)"
+mt_check "no package depends on a package of static libraries" \
+    test -z "$(for f in $(mt_arpkgs); do fm=$(awk -v m=$f \
+    '$1 == m { print $2; exit }' "$W/actions"); grep -l -E \
+    "^depend .*fmri=(pkg:/)?$fm([@ ]|\$)" "$M"/*.p5m; done)"
+mt_check "the packaging exceptions name no static library" \
+    test -z "$(awk '!/^#/ && $1 ~ /\.a$/' "$MT_GATE/exception_lists/packaging")"
+
+# The proto area: libssp_ns.a, for both ABIs.
+S=$L/ssp_ns
+mt_check "lib/ssp_ns installs the archive in usr/sdk/lib and usr/sdk/lib/MACH64" \
+    test -n "$(grep -Fx 'ROOTLIBDIR =	$(ROOTSDKLIBDIR)' "$S/Makefile.com")" -a \
+    -n "$(grep -Fx 'ROOTLIBDIR64 =	$(ROOTSDKLIBDIR64)' "$S/Makefile.com")" -a \
+    -n "$(grep -Fx 'LIBS =		$(LIBRARY)' "$S/Makefile.com")" -a \
+    "$(sed -n '/^include \.\.\/\.\.\/Makefile\.lib$/,$p' "$S/Makefile.com" |
+    grep -c -E '^ROOTLIBDIR(64)? =')" = 2
+mt_check "the 32-bit and 64-bit makefiles of lib/ssp_ns install their ABI" \
+    test "$(grep -h '^install:' "$S/i386/Makefile" "$S/sparc/Makefile")" = \
+    "$(printf 'install: all $(ROOTLIBS)\ninstall: all $(ROOTLIBS)')" -a \
+    "$(grep -h '^install:' "$S/amd64/Makefile" "$S/sparcv9/Makefile")" = \
+    "$(printf 'install: all $(ROOTLIBS64)\ninstall: all $(ROOTLIBS64)')" -a \
+    -n "$(grep -Fx '$(BUILD64)SUBDIRS +=	$(MACH64)' "$S/Makefile")"
+
+# The other archives of the build are not installed.
+cat > "$W/private" <<'EOT'
+cmd/acct/lib/Makefile
+cmd/backup/lib/Makefile
+cmd/dmake/lib/bsd/Makefile
+cmd/dmake/lib/mksh/Makefile
+cmd/dmake/lib/vroot/Makefile
+cmd/ipf/lib/Makefile
+cmd/lp/lib/access/Makefile
+cmd/lp/lib/class/Makefile
+cmd/lp/lib/filters/Makefile
+cmd/lp/lib/forms/Makefile
+cmd/lp/lib/lp/Makefile
+cmd/lp/lib/msgs/Makefile
+cmd/lp/lib/oam/Makefile
+cmd/lp/lib/printers/Makefile
+cmd/lp/lib/requests/Makefile
+cmd/lp/lib/secure/Makefile
+cmd/lp/lib/users/Makefile
+lib/ssp_ns/Makefile.com
+tools/dmake/lib/bsd/Makefile
+tools/dmake/lib/mksh/Makefile
+tools/dmake/lib/vroot/Makefile
+tools/smatch/src/Makefile
+EOT
+mt_arbuilders() {
+	find "$MT_SRC" -path "$MT_SRC/contrib" -prune -o -name 'Makefile*' \
+	    -type f -print | xargs grep -l -E \
+	    '^[[:space:]]*LIBS[[:space:]]*[:+]?=.*(\$\(LIBRARY\)|[a-z0-9_]\.a([[:space:]]|$))' |
+	    sed "s,^$MT_SRC/,," | sort
+}
+mt_check "the makefiles that build an archive as their library are known" \
+    test "$(mt_arbuilders)" = "$(cat "$W/private")"
+mt_check "only lib/ssp_ns installs its archive" \
+    test -z "$(grep -v -F -x lib/ssp_ns/Makefile.com "$W/private" |
+    while read f; do grep -l -E 'ROOTLIBS|ROOTLIBDIR|ROOTSDKLIBDIR' \
+    "$MT_SRC/$f" "${MT_SRC}/${f%/*}"/*/Makefile 2>/dev/null; done)"
+
+# libc has no installed static variant: libc_pic.a is built for the
+# runtime linker, which takes it from the source tree.
+mt_check "libc_pic.a is linked into ld.so.1 from the source tree only" \
+    test -n "$(grep -Fx 'CPICLIB =	-L $(SRC)/lib/libc/$(MACH)' \
+    "$MT_SRC/cmd/sgs/rtld/Makefile.com")" -a -z "$(grep -E \
+    'ROOT[A-Z0-9_]*\)?/[^ ]*\$\(LIB_PIC\)|\$\(ROOT[A-Z0-9_]*\)[^ ]*libc(_pic)?\.a' \
+    "$L/libc/Makefile" "$L/libc"/*/Makefile "$L/libc"/*/Makefile.com \
+    2>/dev/null)" -a -z "$(awk '$4 ~ /\/libc(_pic)?\.a$/' "$W/actions")"
+
+# The BSD make libraries install their archive in the SDK.
+mt_check "share/mk installs the archive of a library in SDKLIBDIR" \
+    test -n "$(grep -Fx '${DESTDIR}${SDKLIBDIR}/lib${LIB}.a: ${_L_ARLIB}' \
+    "$MT_SRC/share/mk/sunos.lib.mk")" -a \
+    "$(grep -c -F '${DESTDIR}${LIBDIR}/lib${LIB}.a' "$MT_SRC/share/mk/sunos.lib.mk")" = 0
+mt_check "the C++ runtime libraries install their archives in usr/sdk/lib/MACHINE" \
+    test "$(grep -h -E '^SDKLIBDIR=' "$L/libcxx/Makefile" \
+    "$L/libcxxabi/Makefile" "$L/libunwind/Makefile" | sort -u)" = \
+    'SDKLIBDIR=	/usr/sdk/lib/${MACHINE}'
+
+# Search paths.  The target build links libssp_ns.a with -lssp_ns: every
+# link that names it without LDLIBS searches usr/sdk/lib of the proto area
+# first.
+mt_check "the stack protector links libssp_ns" \
+    test -n "$(grep -Fx 'STACKPROTECT_LD_	= -lssp_ns' "$MT_SRC/Makefile.master")"
+mt_stackvars() {
+	find "$MT_SRC/cmd" "$MT_SRC/lib" -name 'Makefile*' -type f -print |
+	    xargs awk '
+	{ l = l $0 }
+	/\\$/ { sub(/\\$/, " ", l); next }
+	{
+		if (l !~ /^[[:space:]]*#/ && index(l, "$(LDSTACKPROTECT)")) {
+			sub(/^[^=]*:=[[:space:]]*/, "", l)
+			sub(/^[[:space:]]*/, "", l)
+			sub(/[[:space:]]*[+:]?=.*/, "", l)
+			print l
+		}
+		l = ""
+	}' | sort -u | tr '\n' ' '
+}
+mt_check "libssp_ns is linked through LDLIBS or a known module list" \
+    test "$(mt_stackvars)" = 'LDLIBS LDLIBS_MODULES LIBDAUDITLIBS MOD_LDLIBS '
+mt_check "the module lists search usr/sdk/lib of the proto area first" \
+    test -n "$(grep -Fx 'LDLIBS_MODULES = -L$(ROOT)/usr/sdk/lib -L$(ROOT)/lib -L$(ROOT)/usr/lib' \
+    "$MT_SRC/cmd/rcm_daemon/Makefile.com")" -a \
+    -n "$(grep -F 'MOD_LDLIBS = -L$(ROOT)/usr/sdk/lib -L$(ROOT)/usr/lib ' \
+    "$MT_SRC/cmd/picl/plugins/common/piclevent/Makefile")" -a \
+    -n "$(grep -F 'LIBDAUDITLIBS = $(LDLIBS.lib) ' \
+    "$L/libdtrace/Makefile.com")"
+mt_check "LDLIBS searches usr/sdk/lib of the proto area first" \
+    test -n "$(grep -Fx 'ENVLDLIBS1="-L$ROOT/usr/sdk/lib -L$ROOT/lib -L$ROOT/usr/lib"' \
+    "$MT_SRC/tools/scripts/bldenv")" -a \
+    -n "$(grep -Fx 'LDLIBS32 =	$(ENVLDLIBS1) $(ENVLDLIBS2) $(ENVLDLIBS3)' \
+    "$MT_SRC/Makefile.master")"
+
+# The compiler of a native build finds the archives in the installed SDK,
+# in the directory of their ABI; a cross-build is not available.
+D=$MT_SRC/contrib/llvm/clang/lib/Driver/ToolChains/Andromeda.cpp
+T=$MT_SRC/share/mk/sunos.target.mk
+mt_check "the compiler searches the archives in SYSROOT/usr/sdk/lib/ARCHDIR" \
+    test -n "$(grep -Fx '      concat(D.SysRoot, "/usr/sdk/lib/", getArchDir(Triple)));' "$D")" -a \
+    -n "$(grep -Fx '    return "amd64";' "$D")" -a \
+    -n "$(grep -Fx '_TARGET_BINDIR=	${_SDK_BINDIR_}' "$T")" -a \
+    -n "$(grep -F 'TARGET_UNAVAILABLE=	a cross-build for ${TARGET_TRIPLE} needs the' "$T")"
+
+# Documentation.
+mt_check "filesystem(7) describes the static libraries of usr/sdk/lib" \
+    test -n "$(grep -A4 -Fx '\fB\fB/usr/sdk/lib\fR\fR' \
+    "$MT_SRC/man/man7/filesystem.7" | grep -Fx \
+    'Startup objects, static libraries and shared library development links (for')"
+
+mt_done

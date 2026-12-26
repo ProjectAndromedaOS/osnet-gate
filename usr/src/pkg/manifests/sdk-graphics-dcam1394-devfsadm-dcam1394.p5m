@@ -25,10 +25,8 @@
 #
 
 set name=pkg.fmri value=pkg:/sdk/graphics/dcam1394/devfsadm-dcam1394@$(PKGVERS)
-set name=pkg.summary \
-    value="Header files for Sun IEEE1394 Video Conferencing Support"
-set name=pkg.description \
-    value="C header files for driver/graphics/dcam1394/devfsadm-dcam1394"
+set name=pkg.summary value="IEEE 1394 camera driver header file"
+set name=pkg.description value="C header file of the dcam1394 driver interface"
 set name=info.classification value=org.opensolaris.category.2008:System/Media
 set name=org.opensolaris.noincorp value=true
 set name=variant.arch value=$(ARCH)

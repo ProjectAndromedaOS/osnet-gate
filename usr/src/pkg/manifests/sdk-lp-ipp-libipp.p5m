@@ -25,10 +25,9 @@
 #
 
 set name=pkg.fmri value=pkg:/sdk/lp/ipp/libipp@$(PKGVERS)
-set name=pkg.summary \
-    value="Development files for Internet Printing Protocol(IPP) core libraries"
+set name=pkg.summary value="IPP library development links"
 set name=pkg.description \
-    value="Shared library development links for print/lp/ipp/libipp"
+    value="Development links for libipp-core and libipp-listener"
 set name=info.classification value=org.opensolaris.category.2008:System/Printing
 set name=org.opensolaris.noincorp value=true
 set name=variant.arch value=$(ARCH)

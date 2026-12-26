@@ -27,10 +27,9 @@
 #
 
 set name=pkg.fmri value=pkg:/sdk/network/dns/mdns@$(PKGVERS)
-set name=pkg.summary \
-    value="Development files for Multicast DNS and Service Discovery"
+set name=pkg.summary value="DNS service discovery development files"
 set name=pkg.description \
-    value="C header files and development links for service/network/dns/mdns"
+    value="C header file and development links for libdns_sd"
 set name=info.classification value=org.opensolaris.category.2008:System/Services
 set name=org.opensolaris.noincorp value=true
 set name=variant.arch value=$(ARCH)

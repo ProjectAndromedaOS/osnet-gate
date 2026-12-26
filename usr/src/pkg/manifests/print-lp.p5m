@@ -26,7 +26,7 @@
 #
 
 set name=pkg.fmri value=pkg:/print/lp@$(PKGVERS)
-set name=pkg.summary value="Solaris Print - LP Server"
+set name=pkg.summary value="Andromeda Print - LP Server"
 set name=pkg.description \
     value="client configuration files and utilities for the print service"
 set name=info.classification value=org.opensolaris.category.2008:System/Printing

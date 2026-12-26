@@ -25,10 +25,9 @@
 #
 
 set name=pkg.fmri value=pkg:/sdk/print/open-printing@$(PKGVERS)
-set name=pkg.summary \
-    value="Development files for Free Standards Group Open Printing API"
+set name=pkg.summary value="Open Printing API development files"
 set name=pkg.description \
-    value="C header files and development links for library/print/open-printing"
+    value="C header file and development links for libpapi and libpapi-common"
 set name=info.classification value=org.opensolaris.category.2008:System/Printing
 set name=org.opensolaris.noincorp value=true
 set name=variant.arch value=$(ARCH)

@@ -25,9 +25,8 @@
 #
 
 set name=pkg.fmri value=pkg:/sdk/flash/fwflash@$(PKGVERS)
-set name=pkg.summary \
-    value="Header files for Sun Firmware Flash Update Tool (fwflash)"
-set name=pkg.description value="C header files for system/flash/fwflash"
+set name=pkg.summary value="Firmware flash plugin header file"
+set name=pkg.description value="C header file for fwflash plugins"
 set name=info.classification value=org.opensolaris.category.2008:System/Core
 set name=org.opensolaris.noincorp value=true
 set name=variant.arch value=$(ARCH)

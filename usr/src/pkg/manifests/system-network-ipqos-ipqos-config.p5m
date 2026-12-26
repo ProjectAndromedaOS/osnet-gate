@@ -21,6 +21,7 @@
 
 #
 # Copyright (c) 2010, Oracle and/or its affiliates. All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 #
@@ -31,7 +32,7 @@
 <include global_zone_only_component>
 set name=pkg.fmri value=pkg:/system/network/ipqos/ipqos-config@$(PKGVERS)
 set name=pkg.summary value="IP QoS"
-set name=pkg.description value="Solaris IP Quality of Service"
+set name=pkg.description value="Andromeda IP Quality of Service"
 set name=info.classification value=org.opensolaris.category.2008:System/Core
 set name=variant.arch value=$(ARCH)
 dir  path=etc group=sys

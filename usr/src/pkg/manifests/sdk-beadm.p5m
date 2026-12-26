@@ -27,9 +27,8 @@
 #
 
 set name=pkg.fmri value=pkg:/sdk/beadm@$(PKGVERS)
-set name=pkg.summary value="Development files for beadm utility"
-set name=pkg.description \
-    value="C header files and development links for install/beadm"
+set name=pkg.summary value="Boot environment library development files"
+set name=pkg.description value="C header file and development links for libbe"
 set name=info.classification value=org.opensolaris.category.2008:System/Core
 set name=org.opensolaris.noincorp value=true
 set name=variant.arch value=$(ARCH)

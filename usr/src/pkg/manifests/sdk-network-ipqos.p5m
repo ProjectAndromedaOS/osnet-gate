@@ -25,8 +25,8 @@
 #
 
 set name=pkg.fmri value=pkg:/sdk/network/ipqos@$(PKGVERS)
-set name=pkg.summary value="Header files for IP QoS"
-set name=pkg.description value="C header files for system/network/ipqos"
+set name=pkg.summary value="IP QoS module header files"
+set name=pkg.description value="C header files of the IP QoS modules"
 set name=info.classification value=org.opensolaris.category.2008:System/Core
 set name=org.opensolaris.noincorp value=true
 set name=variant.arch value=$(ARCH)

@@ -16,10 +16,9 @@
 #
 
 set name=pkg.fmri value=pkg:/sdk/library/libpcsc@$(PKGVERS)
-set name=pkg.summary \
-    value="Development files for PC/SC compatible library for Smart Card access"
+set name=pkg.summary value="PC/SC smart card library development files"
 set name=pkg.description \
-    value="C header files and development links for system/library/libpcsc"
+    value="C header files and development links for libpcsc"
 set name=info.classification \
     value=org.opensolaris.category.2008:System/Libraries
 set name=org.opensolaris.noincorp value=true

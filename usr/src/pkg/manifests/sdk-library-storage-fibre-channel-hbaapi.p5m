@@ -25,10 +25,9 @@
 #
 
 set name=pkg.fmri value=pkg:/sdk/library/storage/fibre-channel/hbaapi@$(PKGVERS)
-set name=pkg.summary \
-    value="Development files for Common Fibre Channel HBA API Library"
+set name=pkg.summary value="Fibre Channel HBA API development files"
 set name=pkg.description \
-    value="C header files and development links for system/library/storage/fibre-channel/hbaapi"
+    value="C header file and development links for libHBAAPI"
 set name=info.classification \
     value=org.opensolaris.category.2008:System/Libraries
 set name=org.opensolaris.noincorp value=true

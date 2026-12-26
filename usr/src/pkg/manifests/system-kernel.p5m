@@ -54,7 +54,7 @@
 <include system-kernel.man9p.inc>
 <include system-kernel.man9s.inc>
 set name=pkg.fmri value=pkg:/system/kernel@$(PKGVERS)
-set name=pkg.summary value="Core Solaris Kernel"
+set name=pkg.summary value="Core Operating System Kernel"
 set name=pkg.description \
     value="core kernel software for a specific instruction-set architecture"
 set name=info.classification value=org.opensolaris.category.2008:System/Core

@@ -22,12 +22,13 @@
 #
 # Copyright (c) 2010, Oracle and/or its affiliates. All rights reserved.
 # Copyright 2023 Peter Tribble.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 set name=pkg.fmri value=pkg:/print/lp/print-manager/legacy@$(PKGVERS)
-set name=pkg.summary value="Solaris Print Manager"
+set name=pkg.summary value="Andromeda Print Manager"
 set name=pkg.description \
-    value="Graphical tool for managing printers under Solaris."
+    value="Graphical tool for managing printers under Andromeda."
 set name=info.classification value=org.opensolaris.category.2008:System/Printing
 set name=variant.arch value=$(ARCH)
 dir  path=lib

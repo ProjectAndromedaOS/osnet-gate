@@ -21,6 +21,7 @@
 #
 # Copyright 2008 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 LIBRARY=	libpanel.a
@@ -48,13 +49,6 @@ CFLAGS +=       $(CCVERBOSE)
 LDLIBS +=       -lcurses -lc
 
 CERRWARN +=	-_gcc=-Wno-parentheses
-
-COMPATLINKS=	usr/ccs/lib/libpanel.so
-COMPATLINKS64=	usr/ccs/lib/$(MACH64)/libpanel.so
-
-$(ROOT)/usr/ccs/lib/libpanel.so:=	COMPATLINKTARGET=../../lib/libpanel.so.1
-$(ROOT)/usr/ccs/lib/$(MACH64)/libpanel.so:= \
-	COMPATLINKTARGET=../../../lib/$(MACH64)/libpanel.so.1
 
 .KEEP_STATE:
 

@@ -21,10 +21,11 @@
 
 #
 # Copyright (c) 2010, Oracle and/or its affiliates. All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 set name=pkg.fmri value=pkg:/system/network/ppp@$(PKGVERS)
-set name=pkg.summary value="Solaris PPP Device Drivers"
+set name=pkg.summary value="Andromeda PPP Device Drivers"
 set name=pkg.description \
     value="Device drivers implementing point-to-point protocol (PPP)"
 set name=info.classification \

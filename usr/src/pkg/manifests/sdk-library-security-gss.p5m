@@ -25,9 +25,8 @@
 #
 
 set name=pkg.fmri value=pkg:/sdk/library/security/gss@$(PKGVERS)
-set name=pkg.summary value="Development files for GSSAPI V2"
-set name=pkg.description \
-    value="Shared library development links for system/library/security/gss"
+set name=pkg.summary value="GSS-API library development links"
+set name=pkg.description value="Development links for libgss"
 set name=info.classification value=org.opensolaris.category.2008:System/Security
 set name=org.opensolaris.noincorp value=true
 set name=variant.arch value=$(ARCH)

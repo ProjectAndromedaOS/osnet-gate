@@ -29,10 +29,9 @@
 #
 
 set name=pkg.fmri value=pkg:/sdk/fault-management@$(PKGVERS)
-set name=pkg.summary \
-    value="Development files for Fault Management Daemon and Utilities"
+set name=pkg.summary value="Fault management development files"
 set name=pkg.description \
-    value="C header files and development links for service/fault-management"
+    value="Fault management C header files and development links"
 set name=info.classification \
     value="org.opensolaris.category.2008:System/Administration and Configuration"
 set name=org.opensolaris.noincorp value=true

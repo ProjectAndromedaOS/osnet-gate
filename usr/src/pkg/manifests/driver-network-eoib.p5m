@@ -21,6 +21,7 @@
 
 #
 # Copyright (c) 2010, Oracle and/or its affiliates. All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 #
@@ -30,8 +31,8 @@
 #
 <include global_zone_only_component>
 set name=pkg.fmri value=pkg:/driver/network/eoib@$(PKGVERS)
-set name=pkg.summary value="Solaris Ethernet over InfiniBand"
-set name=pkg.description value="Solaris Drivers for Ethernet over InfiniBand"
+set name=pkg.summary value="Andromeda Ethernet over InfiniBand"
+set name=pkg.description value="Andromeda Drivers for Ethernet over InfiniBand"
 set name=info.classification value=org.opensolaris.category.2008:System/Hardware
 set name=variant.arch value=$(ARCH)
 dir  path=kernel group=sys

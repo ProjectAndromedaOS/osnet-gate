@@ -26,9 +26,8 @@
 #
 
 set name=pkg.fmri value=pkg:/sdk/svr4@$(PKGVERS)
-set name=pkg.summary value="Development files for SVr4 packaging commands"
-set name=pkg.description \
-    value="Shared library development links for package/svr4"
+set name=pkg.summary value="SVR4 packaging library development link"
+set name=pkg.description value="Development link for libpkg"
 set name=info.classification \
     value=org.opensolaris.category.2008:System/Packaging
 set name=org.opensolaris.noincorp value=true

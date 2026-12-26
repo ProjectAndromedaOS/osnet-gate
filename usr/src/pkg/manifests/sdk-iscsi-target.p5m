@@ -27,10 +27,9 @@
 #
 
 set name=pkg.fmri value=pkg:/sdk/iscsi/target@$(PKGVERS)
-set name=pkg.summary \
-    value="Development files for Sun iSCSI COMSTAR Port Provider"
+set name=pkg.summary value="iSCSI target development files"
 set name=pkg.description \
-    value="C header files and development links for network/iscsi/target"
+    value="C header files and development links for libiscsit"
 set name=info.classification value=org.opensolaris.category.2008:System/Hardware
 set name=org.opensolaris.noincorp value=true
 set name=variant.arch value=$(ARCH)

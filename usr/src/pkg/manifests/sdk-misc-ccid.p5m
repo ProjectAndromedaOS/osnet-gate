@@ -15,8 +15,8 @@
 #
 
 set name=pkg.fmri value=pkg:/sdk/misc/ccid@$(PKGVERS)
-set name=pkg.summary value="Header files for CCID driver"
-set name=pkg.description value="C header files for driver/misc/ccid"
+set name=pkg.summary value="CCID driver header files"
+set name=pkg.description value="C header files of the ccid driver interface"
 set name=info.classification value=org.opensolaris.category.2008:System/Hardware
 set name=org.opensolaris.noincorp value=true
 set name=variant.arch value=$(ARCH)

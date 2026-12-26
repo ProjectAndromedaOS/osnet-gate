@@ -39,8 +39,7 @@ all_lib:	$(LIBS)
 
 install:	all $(ROOTPROG) $(ROOTFORMS) $(ROOTCCSBINLINK)
 
-install_lib:	all_lib $(ROOTLIBS) $(ROOTSDKLINKS) $(DYNLINKLIB) \
-	$(ROOTCOMPATLINKS)
+install_lib:	all_lib $(ROOTLIBS) $(ROOTSDKLINKS) $(DYNLINKLIB)
 
 include		../Makefile.targ
 include		../../../Makefile.targ

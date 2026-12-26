@@ -29,9 +29,8 @@
 #
 
 set name=pkg.fmri value=pkg:/sdk/file-system/zfs@$(PKGVERS)
-set name=pkg.summary value="Development files for ZFS"
-set name=pkg.description \
-    value="Shared library development links for system/file-system/zfs"
+set name=pkg.summary value="ZFS development links"
+set name=pkg.description value="Development links for the ZFS libraries"
 set name=info.classification \
     value="org.opensolaris.category.2008:System/File System"
 set name=org.opensolaris.noincorp value=true

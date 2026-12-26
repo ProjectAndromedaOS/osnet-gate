@@ -171,13 +171,6 @@ usr/sdk/include/sys/fdsync.h
 #
 usr/sdk/include/libdisasm.h
 #
-# Private interfaces for libraidcfg
-#
-usr/sdk/include/raidcfg_spi.h
-usr/sdk/include/raidcfg.h
-usr/lib/libraidcfg.so
-usr/lib/amd64/libraidcfg.so		i386
-#
 # This file is used for private communication between mdb, drv/kmdb, and
 # misc/kmdb.  The interfaces described herein are not intended for customer
 # use, and are thus excluded from packaging.

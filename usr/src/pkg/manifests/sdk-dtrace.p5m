@@ -31,9 +31,9 @@
 #
 
 set name=pkg.fmri value=pkg:/sdk/dtrace@$(PKGVERS)
-set name=pkg.summary value="Development files for DTrace Clients"
+set name=pkg.summary value="DTrace development files"
 set name=pkg.description \
-    value="C header files and development links for developer/dtrace"
+    value="C header files of DTrace and development links for libdtrace"
 set name=info.classification \
     value=org.opensolaris.category.2008:Development/System
 set name=org.opensolaris.noincorp value=true

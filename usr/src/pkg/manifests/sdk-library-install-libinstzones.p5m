@@ -26,8 +26,8 @@
 #
 
 set name=pkg.fmri value=pkg:/sdk/library/install/libinstzones@$(PKGVERS)
-set name=pkg.summary value="Solaris Install Internal Files"
-set name=pkg.description value="Solaris Install internal files"
+set name=pkg.summary value="Andromeda Install Internal Files"
+set name=pkg.description value="Andromeda Install internal files"
 set name=info.classification \
     value=org.opensolaris.category.2008:Development/System
 set name=org.opensolaris.noincorp value=true

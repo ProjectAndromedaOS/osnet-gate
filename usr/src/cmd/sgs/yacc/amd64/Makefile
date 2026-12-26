@@ -38,7 +38,7 @@ POFILE=
 
 all_lib: $(LIBS)
 
-install_lib: all_lib $(ROOTLIBS64) $(ROOTSDKLINKS64) $(ROOTCOMPATLINKS64)
+install_lib: all_lib $(ROOTLIBS64) $(ROOTSDKLINKS64)
 
 include ../Makefile.targ
 include ../../../Makefile.targ

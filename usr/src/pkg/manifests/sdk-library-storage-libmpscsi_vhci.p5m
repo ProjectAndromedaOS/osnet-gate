@@ -25,10 +25,8 @@
 #
 
 set name=pkg.fmri value=pkg:/sdk/library/storage/libmpscsi_vhci@$(PKGVERS)
-set name=pkg.summary \
-    value="Development files for Sun MP API library for the scsi_vhci driver"
-set name=pkg.description \
-    value="Shared library development links for system/library/storage/libmpscsi_vhci"
+set name=pkg.summary value="scsi_vhci multipath library development links"
+set name=pkg.description value="Development links for libmpscsi_vhci"
 set name=info.classification value=org.opensolaris.category.2008:System/Hardware
 set name=org.opensolaris.noincorp value=true
 set name=variant.arch value=$(ARCH)

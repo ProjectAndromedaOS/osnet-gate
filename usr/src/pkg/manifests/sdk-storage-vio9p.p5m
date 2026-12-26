@@ -19,8 +19,8 @@
 #
 
 set name=pkg.fmri value=pkg:/sdk/storage/vio9p@$(PKGVERS)
-set name=pkg.summary value="Header files for Virtio 9P transport driver"
-set name=pkg.description value="C header files for driver/storage/vio9p"
+set name=pkg.summary value="Virtio 9P driver header file"
+set name=pkg.description value="C header file of the vio9p driver interface"
 set name=info.classification value=org.opensolaris.category.2008:Drivers/Storage
 set name=org.opensolaris.noincorp value=true
 set name=variant.arch value=$(ARCH)

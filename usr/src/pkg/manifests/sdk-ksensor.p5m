@@ -15,8 +15,8 @@
 #
 
 set name=pkg.fmri value=pkg:/sdk/ksensor@$(PKGVERS)
-set name=pkg.summary value="Header files for Kernel Sensor Framework"
-set name=pkg.description value="C header files for system/ksensor"
+set name=pkg.summary value="Kernel sensor framework header file"
+set name=pkg.description value="C header file of the kernel sensor framework"
 set name=info.classification value=org.opensolaris.category.2008:System/Hardware
 set name=org.opensolaris.noincorp value=true
 set name=variant.arch value=$(ARCH)

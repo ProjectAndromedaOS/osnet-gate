@@ -68,10 +68,10 @@ mt_check "the manifests have path actions" test -s "$W/actions"
 #   X  linked against only by LDAP components (Project Anubis)
 #   O  library of the build tools (onbld)
 # and the directories whose unversioned names are all kept: iconv modules,
-# PAM, crypt, PKCS#11 and audit modules, cfgadm plugins, the SCCS-era
-# /usr/ccs/lib names and the UCB and XPG4 libraries (Project Anubis).
+# PAM, crypt, PKCS#11 and audit modules, cfgadm plugins and the UCB and
+# XPG4 libraries (Project Anubis).
 RDIRS='usr/lib/iconv usr/lib/security usr/lib/cfgadm
-    usr/platform/i86pc/lib/cfgadm usr/ccs/lib usr/ucblib usr/xpg4/lib'
+    usr/platform/i86pc/lib/cfgadm usr/ucblib usr/xpg4/lib'
 cat > "$W/retained" <<'EOT'
 K lib/$(ARCH64)/libc_db.so
 K lib/$(ARCH64)/libc.so
@@ -261,6 +261,16 @@ mt_kept() {
 }
 mt_check "every kept name that is linked against has a development link to its object" \
     test -z "$(mt_kept)"
+mt_keptpkg() {
+	awk 'FILENAME == ARGV[1] { if ($1 == "K") k[$2] = 1; next }
+	FILENAME == ARGV[2] { if ($3 != "dir") pkg[$4] = $2; next }
+	($1 in k) && pkg[$1] != pkg[$3] { print $1 }' \
+	    "$W/retained" "$W/actions" "$W/links"
+}
+mt_check "every kept name is delivered by the runtime package of its object" \
+    test -z "$(mt_keptpkg)" -a -z "$(awk '$1 == "K" { print $2 }' \
+    "$W/retained" | while read kp_p; do awk -v p="$kp_p" \
+    '$4 == p && $2 ~ /^sdk\// { print $4 }' "$W/actions"; done)"
 awk '{ print $1 }' "$W/sdklinks" > "$W/sdkpaths"
 mt_check "plugins, aliases and Anubis names have no development link" \
     test -z "$(awk '$1 != "K" { print $2 }' "$W/retained" | mt_sdk | sort |
@@ -471,7 +481,6 @@ mt_check "share/mk installs no unversioned shared object name" \
 # The packaging exceptions of the proto area.
 cat > "$W/exc.expected" <<'EOT'
 usr/lib/amd64/gss/libmech_krb5.so
-usr/lib/amd64/libraidcfg.so
 usr/lib/amd64/libstanddisasm.so
 usr/lib/amd64/libstandsaveargs.so
 usr/lib/devfsadm/linkmod/SUNW_zut_link.so
@@ -484,7 +493,6 @@ usr/lib/fs/smb/libshare_smb.so
 usr/lib/fs/smbfs/amd64/libshare_smbfs.so
 usr/lib/fs/smbfs/libshare_smbfs.so
 usr/lib/gss/libmech_krb5.so
-usr/lib/libraidcfg.so
 usr/lib/libstanddisasm.so
 usr/lib/mdb/proc/amd64/libfknsmb.so
 usr/lib/mdb/proc/amd64/libfksmbfs.so
@@ -505,6 +513,101 @@ mt_check "the proto-only development links are not delivered" \
     sed 's,/amd64/,/$(ARCH64)/,; s,/amd64$,/$(ARCH64),' | sort |
     comm -12 - "$(awk '{ print $4 }' "$W/actions" | sort -u > "$W/paths"; \
     echo "$W/paths")")"
+
+mt_check "the packaging exceptions name no library without a source" \
+    test -z "$(grep -n raidcfg "$EX")" -a ! -d "$L/libraidcfg"
+
+# The SCCS-era /usr/ccs/lib names are not installed.
+mt_check "no package delivers a shared object name in usr/ccs/lib" \
+    test -z "$(awk '$4 ~ /^usr\/ccs\/lib\/(.*\/)?lib[^\/]*\.so/ ||
+    $4 == "usr/ccs/lib/$(ARCH64)"' "$W/actions")"
+mt_check "no makefile installs a compatibility link in usr/ccs/lib" \
+    test -z "$(find "$L" "$MT_SRC/cmd" -name 'Makefile*' -type f -print |
+    xargs grep -l -E 'usr/ccs/lib/[^ ]*\.so')" -a \
+    -z "$(grep -F '/usr/ccs/lib/$(MACH64)' "$MT_SRC/Targetdirs")" -a \
+    -z "$(grep -l COMPATLINKS "$MT_SRC"/cmd/sgs/lex/Makefile* \
+    "$MT_SRC"/cmd/sgs/yacc/Makefile* "$MT_SRC"/cmd/sgs/lex/*/Makefile \
+    "$MT_SRC"/cmd/sgs/yacc/*/Makefile)"
+
+# Package metadata: MANIFEST FMRI NAME TEXT, for pkg.summary and
+# pkg.description.
+for f in "$M"/*.p5m; do
+	awk -v m="${f##*/}" '
+	{ l = l $0 }
+	/\\$/ { sub(/\\$/, "", l); next }
+	{
+		gsub(/[ \t]+/, " ", l)
+		if (l ~ /^set name=pkg\.fmri value=/) {
+			fmri = l
+			sub(/^set name=pkg\.fmri value=pkg:\//, "", fmri)
+			sub(/@.*/, "", fmri)
+		}
+		if (l ~ /^set name=pkg\.(summary|description) value="/) {
+			n = l; sub(/^set name=pkg\./, "", n); sub(/ .*/, "", n)
+			v = l; sub(/^[^"]*"/, "", v); sub(/"$/, "", v)
+			txt[++k] = n "\t" v
+		}
+		l = ""
+	}
+	END { for (i = 1; i <= k; i++) print m "\t" fmri "\t" txt[i] }
+	' "$f"
+done > "$W/meta"
+mt_check "the SDK packages have no summary or description derived from a runtime package" \
+    test -z "$(awk -F '\t' '$2 ~ /^sdk\// && ($4 ~ /^(Development files|Header files) for / ||
+    $4 ~ /^(C header files (and development links )?|Shared library development links )for [a-z0-9-]+\//)' \
+    "$W/meta")"
+# Names of the development links of each SDK package: MANIFEST NAME.
+awk '$2 ~ /^sdk\// && $3 == "link" && $4 ~ /^usr\/sdk\/lib\/.*\.so$/ {
+	n = $4; sub(/^.*\//, "", n); sub(/\.so$/, "", n); print $1, n
+}' "$W/actions" | sort -u > "$W/sdknames"
+mt_linknames() {
+	awk -F '\t' '$2 ~ /^sdk\// && $3 == "description" &&
+	    match($4, /[Dd]evelopment links? for lib.*$/) {
+		t = substr($4, RSTART, RLENGTH)
+		sub(/^[Dd]evelopment links? for /, "", t)
+		gsub(/,? and /, ",", t); gsub(/, /, ",", t)
+		n = split(t, a, ",")
+		for (i = 1; i <= n; i++) print $1, a[i]
+	}' "$W/meta" | sort -u > "$W/descnames"
+	for ln_f in $(awk '{ print $1 }' "$W/descnames" | sort -u); do
+		[ "$(awk -v m=$ln_f '$1 == m' "$W/descnames")" = \
+		    "$(awk -v m=$ln_f '$1 == m' "$W/sdknames")" ] || echo $ln_f
+	done
+}
+mt_check "an SDK package that names its development links names all of them" \
+    test -z "$(mt_linknames)" -a -s "$W/descnames"
+mt_counts() {
+	awk -F '\t' 'FILENAME == ARGV[1] {
+		split($0, f, " ")
+		if (f[3] == "link" && f[4] ~ /^usr\/sdk\/lib\/.*\.so$/) nl[f[1]]++
+		if (f[3] == "file" && f[4] ~ /^usr\/sdk\/include\/.*\.h$/) nh[f[1]]++
+		next
+	}
+	$2 ~ /^sdk\// {
+		t = $4
+		if (t ~ /[Dd]evelopment link([^s]|$)/ && nl[$1] != 1) print $1, $3
+		if (t ~ /[Dd]evelopment links/ && nl[$1] < 2) print $1, $3
+		if (t ~ /[Hh]eader file([^s]|$)/ && nh[$1] != 1) print $1, $3
+		if (t ~ /[Hh]eader files/ && nh[$1] < 2) print $1, $3
+		if ($3 == "description" && t ~ /^C header file/ && nl[$1] > 0 &&
+		    t !~ /[Dd]evelopment link/) print $1, $3
+	}' "$W/actions" "$W/meta"
+}
+mt_check "the summaries and descriptions of the SDK packages count their header files and links" \
+    test -z "$(mt_counts)"
+mt_check "system/library and sdk/library are Core Operating System packages" \
+    test -z "$(awk -F '\t' '$2 ~ /^(system|sdk)\/library(\/|$)/ &&
+    $4 ~ /Core Solaris/' "$W/meta")" -a "$(awk -F '\t' \
+    '($2 == "system/library" || $2 == "sdk/library") && $3 == "summary" &&
+    $4 ~ /^Core Operating System /' "$W/meta" | wc -l)" -eq 2
+# Solaris names a real release, a compatibility brand or an interface, or
+# a component of Project Anubis; elsewhere the system is Andromeda.
+mt_check "no package metadata names Core Solaris or Solaris as the system" \
+    test -z "$(awk -F '\t' '$4 ~ /Solaris/ && $2 !~ /^(system\/zones\/brand\/(s10|sn1)|print\/lp\/compatibility\/sunos4|runtime\/perl.*\/module\/sun-solaris|system\/library\/python\/solaris.*|service\/network\/nis)$/' \
+    "$W/meta")" -a -z "$(awk -F '\t' '$4 ~ /Core Solaris/' "$W/meta")" -a \
+    "$(awk -F '\t' '($2 == "system/kernel" || $2 == "system/kernel/platform" ||
+    $2 == "system/network") && $3 == "summary" &&
+    $4 ~ /^Core Operating System /' "$W/meta" | wc -l)" -eq 3
 
 # Documentation.
 mt_check "filesystem(7) describes usr/sdk/lib" \

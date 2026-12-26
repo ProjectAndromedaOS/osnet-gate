@@ -27,10 +27,9 @@
 #
 
 set name=pkg.fmri value=pkg:/sdk/library/storage/libmpapi@$(PKGVERS)
-set name=pkg.summary \
-    value="Development files for SNIA Multipath Management API Common Library"
+set name=pkg.summary value="Multipath Management API development files"
 set name=pkg.description \
-    value="C header files and development links for system/library/storage/libmpapi"
+    value="C header files and development links for libMPAPI"
 set name=info.classification \
     value=org.opensolaris.category.2008:System/Libraries
 set name=org.opensolaris.noincorp value=true

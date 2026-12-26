@@ -26,8 +26,8 @@
 #
 
 set name=pkg.fmri value=pkg:/sdk/lp@$(PKGVERS)
-set name=pkg.summary value="Development files for Solaris Print - LP Server"
-set name=pkg.description value="Shared library development links for print/lp"
+set name=pkg.summary value="LP print library development link"
+set name=pkg.description value="Development link for libprint"
 set name=info.classification value=org.opensolaris.category.2008:System/Printing
 set name=org.opensolaris.noincorp value=true
 set name=variant.arch value=$(ARCH)

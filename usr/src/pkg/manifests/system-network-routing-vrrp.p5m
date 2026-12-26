@@ -21,11 +21,12 @@
 
 #
 # Copyright (c) 2010, Oracle and/or its affiliates. All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 set name=pkg.fmri value=pkg:/system/network/routing/vrrp@$(PKGVERS)
-set name=pkg.summary value="Solaris VRRP protocol"
-set name=pkg.description value="Solaris VRRP protocol service"
+set name=pkg.summary value="Andromeda VRRP protocol"
+set name=pkg.description value="Andromeda VRRP protocol service"
 set name=info.classification \
     value="org.opensolaris.category.2008:System/Administration and Configuration"
 set name=variant.arch value=$(ARCH)

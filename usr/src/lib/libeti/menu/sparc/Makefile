@@ -28,5 +28,4 @@ include ../Makefile.com
 
 .KEEP_STATE:
 
-install: all $(ROOTLIBS) $(ROOTSDKLINKS) $(DYNLINKLIB) \
-	$(ROOTCOMPATLINKS)
+install: all $(ROOTLIBS) $(ROOTSDKLINKS) $(DYNLINKLIB)

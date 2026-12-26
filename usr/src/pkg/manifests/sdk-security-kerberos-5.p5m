@@ -25,9 +25,8 @@
 #
 
 set name=pkg.fmri value=pkg:/sdk/security/kerberos-5@$(PKGVERS)
-set name=pkg.summary value="Development files for Kerberos version 5 support"
-set name=pkg.description \
-    value="Shared library development links for service/security/kerberos-5 and system/security/kerberos-5"
+set name=pkg.summary value="Kerberos 5 development links"
+set name=pkg.description value="Development links for the Kerberos 5 libraries"
 set name=info.classification value=org.opensolaris.category.2008:System/Security
 set name=org.opensolaris.noincorp value=true
 set name=variant.arch value=$(ARCH)

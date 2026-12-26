@@ -27,9 +27,8 @@
 #
 
 set name=pkg.fmri value=pkg:/sdk/hal@$(PKGVERS)
-set name=pkg.summary value="Development files for Hardware Abstraction Layer"
-set name=pkg.description \
-    value="Shared library development links for service/hal"
+set name=pkg.summary value="HAL development links"
+set name=pkg.description value="Development links for libhal and libhal-storage"
 set name=info.classification value=org.opensolaris.category.2008:System/Hardware
 set name=org.opensolaris.noincorp value=true
 set name=variant.arch value=$(ARCH)

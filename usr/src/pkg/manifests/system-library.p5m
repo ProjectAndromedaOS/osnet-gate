@@ -79,7 +79,7 @@
 <include system-library.man5.inc>
 <include system-library.man7.inc>
 set name=pkg.fmri value=pkg:/system/library@$(PKGVERS)
-set name=pkg.summary value="Core Solaris, (Shared Libs)"
+set name=pkg.summary value="Core Operating System shared libraries"
 set name=pkg.description \
     value="core shared libraries for a specific instruction-set architecture"
 set name=info.classification value=org.opensolaris.category.2008:System/Core
@@ -276,37 +276,6 @@ file path=lib/nss_user.so.1
 dir  path=usr group=sys
 dir  path=usr/bin
 dir  path=usr/bin/$(ARCH64)
-dir  path=usr/ccs
-dir  path=usr/ccs/lib
-dir  path=usr/ccs/lib/$(ARCH64)
-link path=usr/ccs/lib/$(ARCH64)/libcurses.so \
-    target=../../../../lib/$(ARCH64)/libcurses.so.1
-link path=usr/ccs/lib/$(ARCH64)/libform.so \
-    target=../../../lib/$(ARCH64)/libform.so.1
-link path=usr/ccs/lib/$(ARCH64)/libgen.so \
-    target=../../../../lib/$(ARCH64)/libgen.so.1
-link path=usr/ccs/lib/$(ARCH64)/libl.so target=../../../lib/$(ARCH64)/libl.so.1
-link path=usr/ccs/lib/$(ARCH64)/libmalloc.so \
-    target=../../../lib/$(ARCH64)/libmalloc.so.1
-link path=usr/ccs/lib/$(ARCH64)/libmenu.so \
-    target=../../../lib/$(ARCH64)/libmenu.so.1
-link path=usr/ccs/lib/$(ARCH64)/libpanel.so \
-    target=../../../lib/$(ARCH64)/libpanel.so.1
-link path=usr/ccs/lib/$(ARCH64)/libtermcap.so \
-    target=../../../../lib/$(ARCH64)/libtermcap.so.1
-link path=usr/ccs/lib/$(ARCH64)/libtermlib.so \
-    target=../../../../lib/$(ARCH64)/libcurses.so.1
-link path=usr/ccs/lib/$(ARCH64)/liby.so target=../../../lib/$(ARCH64)/liby.so.1
-link path=usr/ccs/lib/libcurses.so target=../../../lib/libcurses.so.1
-link path=usr/ccs/lib/libform.so target=../../lib/libform.so.1
-link path=usr/ccs/lib/libgen.so target=../../../lib/libgen.so.1
-link path=usr/ccs/lib/libl.so target=../../lib/libl.so.1
-link path=usr/ccs/lib/libmalloc.so target=../../lib/libmalloc.so.1
-link path=usr/ccs/lib/libmenu.so target=../../lib/libmenu.so.1
-link path=usr/ccs/lib/libpanel.so target=../../lib/libpanel.so.1
-link path=usr/ccs/lib/libtermcap.so target=../../../lib/libtermcap.so.1
-link path=usr/ccs/lib/libtermlib.so target=../../../lib/libcurses.so.1
-link path=usr/ccs/lib/liby.so target=../../lib/liby.so.1
 dir  path=usr/lib
 dir  path=usr/lib/$(ARCH64)
 file path=usr/lib/$(ARCH64)/0@0.so.1

@@ -26,9 +26,9 @@
 #
 
 set name=pkg.fmri value=pkg:/sdk/library/demangle@$(PKGVERS)
-set name=pkg.summary value="Development files for Symbol demangling support"
+set name=pkg.summary value="Symbol demangling library development files"
 set name=pkg.description \
-    value="C header files and development links for system/library/demangle"
+    value="C header file and development links for libdemangle-sys"
 set name=info.classification value=org.opensolaris.category.2008:System/Core
 set name=org.opensolaris.noincorp value=true
 set name=variant.arch value=$(ARCH)

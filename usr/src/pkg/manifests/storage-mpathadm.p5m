@@ -21,6 +21,7 @@
 
 #
 # Copyright (c) 2010, Oracle and/or its affiliates. All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 #
@@ -30,9 +31,9 @@
 #
 <include global_zone_only_component>
 set name=pkg.fmri value=pkg:/storage/mpathadm@$(PKGVERS)
-set name=pkg.summary value="Solaris Multipathing CLI"
+set name=pkg.summary value="Andromeda Multipathing CLI"
 set name=pkg.description \
-    value="Path Administration Utility for a Solaris Multipathing device"
+    value="Path Administration Utility for an Andromeda Multipathing device"
 set name=info.classification \
     value="org.opensolaris.category.2008:Applications/System Utilities"
 set name=variant.arch value=$(ARCH)

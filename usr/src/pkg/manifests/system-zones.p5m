@@ -22,11 +22,13 @@
 #
 # Copyright (c) 2010, Oracle and/or its affiliates. All rights reserved.
 # Copyright 2019 OmniOS Community Edition (OmniOSce) Association.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 set name=pkg.fmri value=pkg:/system/zones@$(PKGVERS)
-set name=pkg.summary value="Solaris Zones"
-set name=pkg.description value="Solaris Zones Configuration and Administration"
+set name=pkg.summary value="Andromeda Zones"
+set name=pkg.description \
+    value="Andromeda Zones Configuration and Administration"
 set name=info.classification value=org.opensolaris.category.2008:System/Core
 set name=variant.arch value=$(ARCH)
 dir  path=etc group=sys variant.opensolaris.zone=global
@@ -68,7 +70,9 @@ dir  path=usr/kernel/drv/$(ARCH64) group=sys
 file path=usr/kernel/drv/$(ARCH64)/zcons group=sys
 dir  path=usr/lib
 dir  path=usr/lib/$(ARCH64)
+link path=usr/lib/$(ARCH64)/libbrand.so target=./libbrand.so.1
 file path=usr/lib/$(ARCH64)/libbrand.so.1
+link path=usr/lib/$(ARCH64)/libzonecfg.so target=./libzonecfg.so.1
 file path=usr/lib/$(ARCH64)/libzonecfg.so.1
 file path=usr/lib/$(ARCH64)/libzonestat.so.1
 dir  path=usr/lib/brand
@@ -79,7 +83,9 @@ dir  path=usr/lib/brand/shared group=sys
 file path=usr/lib/brand/shared/common.ksh mode=0444
 file path=usr/lib/brand/shared/query mode=0755
 file path=usr/lib/brand/shared/uninstall.ksh mode=0444
+link path=usr/lib/libbrand.so target=./libbrand.so.1
 file path=usr/lib/libbrand.so.1
+link path=usr/lib/libzonecfg.so target=./libzonecfg.so.1
 file path=usr/lib/libzonecfg.so.1
 file path=usr/lib/libzonestat.so.1
 dir  path=usr/lib/zones

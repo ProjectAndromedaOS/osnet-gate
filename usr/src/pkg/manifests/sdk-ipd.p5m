@@ -16,9 +16,8 @@
 #
 
 set name=pkg.fmri value=pkg:/sdk/ipd@$(PKGVERS)
-set name=pkg.summary value="Development files for Internet Packet Disturber"
-set name=pkg.description \
-    value="C header files and development links for network/ipd"
+set name=pkg.summary value="Internet packet disturber development files"
+set name=pkg.description value="C header files and development links for libipd"
 set name=info.classification value=org.opensolaris.category.2008:System/Hardware
 set name=org.opensolaris.noincorp value=true
 set name=variant.arch value=$(ARCH)

@@ -24,9 +24,8 @@
 #
 
 set name=pkg.fmri value=pkg:/sdk/ipmi@$(PKGVERS)
-set name=pkg.summary \
-    value="Header files for Intelligent Platform Management Interface baseboard driver"
-set name=pkg.description value="C header files for driver/ipmi"
+set name=pkg.summary value="IPMI driver header file"
+set name=pkg.description value="C header file of the ipmi driver interface"
 set name=info.classification value=org.opensolaris.category.2008:Drivers/Ports
 set name=org.opensolaris.noincorp value=true
 set name=variant.arch value=i386

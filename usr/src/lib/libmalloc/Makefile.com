@@ -21,6 +21,7 @@
 #
 # Copyright 2007 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 LIBRARY=	libmalloc.a
@@ -40,13 +41,6 @@ CFLAGS +=	$(CCVERBOSE)
 CPPFLAGS +=	-I../../common/inc -D_REENTRANT
 DYNFLAGS +=	$(ZINTERPOSE)
 LDLIBS +=	-lc
-
-COMPATLINKS=	usr/ccs/lib/libmalloc.so
-COMPATLINKS64=	usr/ccs/lib/$(MACH64)/libmalloc.so
-
-$(ROOT)/usr/ccs/lib/libmalloc.so := COMPATLINKTARGET=../../lib/libmalloc.so.1
-$(ROOT)/usr/ccs/lib/$(MACH64)/libmalloc.so:= \
-	COMPATLINKTARGET=../../../lib/$(MACH64)/libmalloc.so.1
 
 .KEEP_STATE:
 

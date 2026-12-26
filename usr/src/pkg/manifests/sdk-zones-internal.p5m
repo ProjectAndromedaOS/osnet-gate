@@ -26,19 +26,13 @@
 #
 
 set name=pkg.fmri value=pkg:/sdk/zones/internal@$(PKGVERS)
-set name=pkg.summary value="Solaris Zones Internal Files"
-set name=pkg.description value="Solaris Zones internal files"
+set name=pkg.summary value="Andromeda Zones Internal Files"
+set name=pkg.description value="Andromeda Zones internal files"
 set name=info.classification \
     value=org.opensolaris.category.2008:Development/System
 set name=org.opensolaris.noincorp value=true
 set name=variant.arch value=$(ARCH)
 dir  path=usr group=sys
-dir  path=usr/lib
-dir  path=usr/lib/$(ARCH64)
-link path=usr/lib/$(ARCH64)/libbrand.so target=./libbrand.so.1
-link path=usr/lib/$(ARCH64)/libzonecfg.so target=./libzonecfg.so.1
-link path=usr/lib/libbrand.so target=./libbrand.so.1
-link path=usr/lib/libzonecfg.so target=./libzonecfg.so.1
 dir  path=usr/sdk
 dir  path=usr/sdk/include
 file path=usr/sdk/include/libbrand.h

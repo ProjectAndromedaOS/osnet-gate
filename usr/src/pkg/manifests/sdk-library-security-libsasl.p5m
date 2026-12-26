@@ -26,10 +26,8 @@
 #
 
 set name=pkg.fmri value=pkg:/sdk/library/security/libsasl@$(PKGVERS)
-set name=pkg.summary \
-    value="Development files for Simple Authentication and Security Layer (SASL) v2 shared library and plugins"
-set name=pkg.description \
-    value="Shared library development links for system/library/security/libsasl"
+set name=pkg.summary value="SASL library development links"
+set name=pkg.description value="Development links for libsasl"
 set name=info.classification \
     value=org.opensolaris.category.2008:System/Libraries
 set name=org.opensolaris.noincorp value=true
