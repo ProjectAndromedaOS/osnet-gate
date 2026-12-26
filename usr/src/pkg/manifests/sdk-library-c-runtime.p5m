@@ -11,7 +11,7 @@
 
 # Copyright 2016, Richard Lowe.
 # Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
-set name=pkg.fmri value=pkg:/system/library/c-runtime@$(PKGVERS)
+set name=pkg.fmri value=pkg:/sdk/library/c-runtime@$(PKGVERS)
 set name=pkg.summary value="C Runtime"
 set name=pkg.description value="C runtime objects"
 set name=info.classification value=org.opensolaris.category.2008:Development/C

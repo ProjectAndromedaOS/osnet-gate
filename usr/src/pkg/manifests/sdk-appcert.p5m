@@ -24,7 +24,7 @@
 # Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
-set name=pkg.fmri value=pkg:/developer/appcert@$(PKGVERS)
+set name=pkg.fmri value=pkg:/sdk/appcert@$(PKGVERS)
 set name=pkg.summary value="ABI Application Certification Tools"
 set name=pkg.description \
     value="Appcert utility for application ABI stability checking"

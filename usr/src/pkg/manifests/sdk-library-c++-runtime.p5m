@@ -11,7 +11,7 @@
 
 # Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
-set name=pkg.fmri value=pkg:/developer/library/c++-runtime@$(PKGVERS)
+set name=pkg.fmri value=pkg:/sdk/library/c++-runtime@$(PKGVERS)
 set name=pkg.summary value="C++ runtime development files"
 set name=pkg.description \
     value="Static libraries and headers of libc++, libc++abi and libunwind for building C++ applications"

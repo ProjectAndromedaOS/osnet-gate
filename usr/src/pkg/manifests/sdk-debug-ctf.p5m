@@ -14,7 +14,7 @@
 # Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
-set name=pkg.fmri value=pkg:/developer/debug/ctf@$(PKGVERS)
+set name=pkg.fmri value=pkg:/sdk/debug/ctf@$(PKGVERS)
 set name=pkg.summary value="CTF Tools"
 set name=pkg.description value="Compact C Type Format (CTF) Tools"
 set name=info.classification \

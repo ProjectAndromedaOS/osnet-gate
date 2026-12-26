@@ -25,7 +25,7 @@
 # Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
-set name=pkg.fmri value=pkg:/system/header/header-usb@$(PKGVERS)
+set name=pkg.fmri value=pkg:/sdk/header/header-usb@$(PKGVERS)
 set name=pkg.summary value="USB Headers"
 set name=pkg.description value="USB Headers"
 set name=info.classification value=org.opensolaris.category.2008:System/Hardware

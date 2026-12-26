@@ -24,7 +24,7 @@
 # Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
-set name=pkg.fmri value=pkg:/system/header/header-storage@$(PKGVERS)
+set name=pkg.fmri value=pkg:/sdk/header/header-storage@$(PKGVERS)
 set name=pkg.summary value="Platform Support, Driver Header Files"
 set name=pkg.description \
     value="SunOS C/C++ header files for development of software for device drivers specific to bus and platform"

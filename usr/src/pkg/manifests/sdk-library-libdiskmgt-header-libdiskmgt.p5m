@@ -24,8 +24,7 @@
 # Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
-set name=pkg.fmri \
-    value=pkg:/system/library/libdiskmgt/header-libdiskmgt@$(PKGVERS)
+set name=pkg.fmri value=pkg:/sdk/library/libdiskmgt/header-libdiskmgt@$(PKGVERS)
 set name=pkg.summary value="libdiskmgt private header file pkg"
 set name=pkg.description value="libdiskmgt private header file pkg"
 set name=info.classification \

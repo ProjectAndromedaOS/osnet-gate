@@ -24,7 +24,7 @@
 # Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
-set name=pkg.fmri value=pkg:/system/header/header-firewire@$(PKGVERS)
+set name=pkg.fmri value=pkg:/sdk/header/header-firewire@$(PKGVERS)
 set name=pkg.summary value="Sun IEEE1394 Framework Header Files"
 set name=pkg.description value="Sun IEEE1394 Header Files"
 set name=info.classification \

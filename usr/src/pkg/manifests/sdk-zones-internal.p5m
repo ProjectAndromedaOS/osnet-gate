@@ -25,7 +25,7 @@
 # Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
-set name=pkg.fmri value=pkg:/system/zones/internal@$(PKGVERS)
+set name=pkg.fmri value=pkg:/sdk/zones/internal@$(PKGVERS)
 set name=pkg.summary value="Solaris Zones Internal Files"
 set name=pkg.description value="Solaris Zones internal files"
 set name=info.classification \
