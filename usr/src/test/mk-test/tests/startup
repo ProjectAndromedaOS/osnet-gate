@@ -1,0 +1,182 @@
+#!/bin/sh
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+#
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
+#
+
+#
+# Startup object destinations.  The C runtime startup objects are
+# installed in usr/sdk/lib and usr/sdk/lib/MACH64, in the proto area and
+# on the system, and delivered only by sdk/library/c-runtime.  The
+# compiler finds them in SYSROOT/usr/sdk/lib/ARCHDIR: a native build runs
+# the compiler of the installed SDK without a sysroot.
+#
+
+. "$(dirname "$0")/mk-test.shlib"
+mt_init
+W=$MT_WORK
+M=$MT_SRC/pkg/manifests
+CRT=sdk-library-c-runtime.p5m
+
+# One line per path action of every manifest:
+# MANIFEST FMRI TYPE PATH ATTRIBUTES (macro prefixes removed).
+for f in "$M"/*.p5m; do
+	awk -v m="${f##*/}" '
+	{ l = l $0 }
+	/\\$/ { sub(/\\$/, "", l); next }
+	{
+		gsub(/[ \t]+/, " ", l)
+		sub(/^(\$\([A-Za-z0-9_]+\))+/, "", l)
+		if (l ~ /^set name=pkg\.fmri value=/) {
+			fmri = l
+			sub(/^set name=pkg\.fmri value=pkg:\//, "", fmri)
+			sub(/@.*/, "", fmri)
+		}
+		if (l ~ /^(dir|file|link|hardlink) /) {
+			t = l; sub(/ .*/, "", t)
+			p = l; sub(/^.* path=/, "", p); sub(/ .*/, "", p)
+			a = l; sub(/^[a-z]+ /, "", a)
+			act[++n] = t " " p " " a
+		}
+		l = ""
+	}
+	END { for (i = 1; i <= n; i++) print m, fmri, act[i] }
+	' "$f"
+done > "$W/actions"
+mt_check "the manifests have path actions" test -s "$W/actions"
+
+OBJS='crt1.o crti.o crtn.o values-Xa.o values-Xc.o values-Xs.o values-Xt.o
+values-xpg4.o values-xpg6.o'
+OBJRE='^(g?crt[1in]|values-(X[acst]|xpg[46]))\.o$'
+
+# Every variant of every startup object, in the order of the manifest.
+for d in 'usr/sdk/lib/$(ARCH64)' usr/sdk/lib; do
+	for o in $OBJS; do
+		echo "file $d/$o"
+		[ "$o" != crtn.o ] || echo "link $d/gcrt1.o target=crt1.o"
+	done
+done > "$W/expected"
+mt_check "c-runtime delivers each startup object in usr/sdk/lib and usr/sdk/lib/ARCH64" \
+    test "$(awk -v m=$CRT '$1 == m && $3 != "dir" && $4 ~ /^usr\/sdk\/lib\// {
+    s = $3 " " $4; if ($3 == "link") s = s " " $6; print s }' \
+    "$W/actions")" = "$(cat "$W/expected")"
+mt_check "gcrt1.o is an x86 link to crt1.o in the same directory" \
+    test "$(grep -c -E \
+    '^\$\(i386_ONLY\)link path=usr/sdk/lib/(\$\(ARCH64\)/)?gcrt1\.o target=crt1\.o$' \
+    "$M/$CRT")" = 2
+
+mt_objects() {
+	awk -v re="$OBJRE" '$3 != "dir" {
+		n = $4; sub(/^.*\//, "", n)
+		if (n ~ re) print
+	}' "$W/actions"
+}
+mt_check "only c-runtime delivers startup objects, and only in usr/sdk/lib" \
+    test -z "$(mt_objects | awk -v m=$CRT '
+    $1 != m || $2 != "sdk/library/c-runtime" { print; next }
+    $4 ~ /^usr\/sdk\/lib\// { next }
+    $4 ~ /^usr\/ccs\/lib\// && $3 == "link" { next }
+    { print }')"
+mt_check "no startup object is delivered twice" \
+    test -z "$(mt_objects | awk '{ print $4 }' | sort | uniq -d)"
+mt_check "no package delivers a startup object in usr/lib or lib" \
+    test -z "$(mt_objects | awk '$4 ~ /^(usr\/)?lib\//')"
+
+mt_check "c-runtime delivers its directories of usr/sdk/lib" \
+    test "$(awk -v m=$CRT '$1 == m && $3 == "dir" { print $4 }' \
+    "$W/actions" | tr '\n' ' ')" = 'usr/sdk usr/sdk/lib usr/sdk/lib/$(ARCH64) '
+mt_dirattrs() {
+	awk '$3 == "dir" && $4 ~ /^usr\/sdk(\/lib(\/[^\/]*)?)?$/ {
+		a = $0; sub(/^[^ ]+ [^ ]+ dir /, "", a)
+		if (($4) in seen && seen[$4] != a)
+			print $4
+		seen[$4] = a
+	}' "$W/actions"
+}
+mt_check "usr/sdk/lib has the same attributes in every package" \
+    test -z "$(mt_dirattrs)"
+
+mt_check "c-runtime keeps libssp_ns.a in usr/lib and usr/lib/ARCH64" \
+    test "$(awk -v m=$CRT '$1 == m && $3 == "file" && $4 !~ /^usr\/sdk\// {
+    print $4 }' "$W/actions" | tr '\n' ' ')" = \
+    'usr/lib/$(ARCH64)/libssp_ns.a usr/lib/libssp_ns.a '
+
+# The SDK stays optional and of the same release.
+mt_check "c-runtime is an SDK package of the OS release, outside the incorporation" \
+    test -n "$(grep -Fx \
+    'set name=pkg.fmri value=pkg:/sdk/library/c-runtime@$(PKGVERS)' \
+    "$M/$CRT")" -a -n "$(grep -Fx 'set name=org.opensolaris.noincorp value=true' \
+    "$M/$CRT")" -a -z "$(grep -E '^depend ' "$M/$CRT")"
+mt_check "no package depends on c-runtime" \
+    test -z "$(grep -l -E '^depend .*fmri=(pkg:/)?sdk/library/c-runtime([@ ]|$)' \
+    "$M"/*.p5m)"
+
+# The proto area.
+C=$MT_SRC/lib/crt/Makefile.com
+mt_check "lib/crt installs in the proto usr/sdk/lib and usr/sdk/lib/MACH64" \
+    test -n "$(grep -Fx 'ROOTLIB=	$(ROOT)/usr/sdk/lib' "$C")" -a \
+    -n "$(grep -Fx 'ROOTLIB64=	$(ROOTLIB)/$(MACH64)' "$C")" -a \
+    -z "$(grep -E '^ROOTLIB(64)?[[:space:]]*[+:]?=.*/usr/lib' "$C")"
+mt_check "lib/crt builds the startup objects of the package" \
+    test "$(sed -n '/^CRTI =/,/^MACH_CRT/p' "$C" | tr -s ' \t\\' '\n\n\n' |
+    grep -E "$OBJRE" | sort | tr '\n' ' ')" = \
+    "$(echo $OBJS | tr ' ' '\n' | sort | tr '\n' ' ')" -a \
+    -n "$(grep -Fx '$(INTEL_BLD)ROOTOBJECTS += $(ROOTLIB)/gcrt1.o' "$C")" -a \
+    -n "$(grep -Fx '$(INTEL_BLD)ROOTOBJECTS64 += $(ROOTLIB64)/gcrt1.o' "$C")"
+mt_check "Targetdirs creates usr/sdk/lib and usr/sdk/lib/MACH64" \
+    test -n "$(grep -Fx '	/usr/sdk/lib \' "$MT_SRC/Targetdirs")" -a \
+    -n "$(grep -Fx '	/usr/sdk/lib/$(MACH64) \' "$MT_SRC/Targetdirs")"
+
+# The compiler.
+D=$MT_SRC/contrib/llvm/clang/lib/Driver/ToolChains/Andromeda.cpp
+P=$MT_SRC/contrib/llvm/andromeda/patches/clang/0002-clang-andromeda-toolchain.patch
+FP='      concat(D.SysRoot, "/usr/sdk/lib/", getArchDir(Triple)));'
+mt_check "the compiler searches only SYSROOT/usr/sdk/lib/ARCHDIR for startup objects" \
+    test "$(grep -c 'getFilePaths()' "$D")" = 1 -a \
+    -n "$(grep -Fx "$FP" "$D")" -a -n "$(grep -Fx "+$FP" "$P")" -a \
+    -z "$(grep -E '"/usr/(ccs/)?lib/' "$D" | grep -v -F '"/usr/lib/", getArchDir')"
+mt_check "the startup object directory of x86_64 is amd64" \
+    test -n "$(awk '/^llvm::StringRef Andromeda::getArchDir/,/^}/' "$D" |
+    grep -F 'llvm::Triple::x86_64')" -a -n "$(awk \
+    '/^llvm::StringRef Andromeda::getArchDir/,/^}/' "$D" |
+    grep -Fx '    return "amd64";')"
+mt_startfiles() {
+	grep -o -E 'GetFilePath\("[^"]*"\)|GetFilePath\(Values(X|Xpg)\)|ValuesX(pg)? = "[^"]*"' \
+	    "$D" | tr '\n' ' '
+}
+mt_check "the startup objects of a link, in order, and their variants" \
+    test "$(mt_startfiles)" = 'GetFilePath("crt1.o") GetFilePath("crti.o") ValuesX = "values-Xa.o" ValuesX = "values-Xc.o" GetFilePath(ValuesX) ValuesXpg = "values-xpg6.o" ValuesXpg = "values-xpg4.o" GetFilePath(ValuesXpg) GetFilePath("crtn.o") '
+mt_check "a shared object is linked without crt1.o" \
+    test -n "$(grep -B1 -F 'GetFilePath("crt1.o")' "$D" |
+    grep -Fx '    if (!IsShared)')"
+mt_check "the compiler tests place the startup objects in SYSROOT/usr/sdk/lib/ARCHDIR" \
+    test -n "$(grep -F 'mkdir -p "$S/usr/sdk/lib/$d"' \
+    "$MT_SRC/tools/llvm/tests/compiler-tests.sh")" -a -n "$(grep -Fx \
+    '	L=$S/usr/sdk/lib/$ad' "$MT_SRC/tools/llvm/tests/compiler-tests.sh")"
+
+# The build: a native build uses the compiler of the installed SDK and
+# gives it no sysroot.
+T=$MT_SRC/share/mk/sunos.target.mk
+mt_check "the target compiler of a native build is that of the installed SDK, without a sysroot" \
+    test "$(grep -E '^TARGET_FLAGS[[:space:]]*[+:!?]?=' "$T")" = \
+    'TARGET_FLAGS=	--target=${TARGET_TRIPLE}' -a \
+    -z "$(grep -F -e --sysroot -e '${DESTDIR}' "$T")" -a \
+    -n "$(grep -Fx '_TARGET_BINDIR=	${_SDK_BINDIR_}' "$T")"
+
+M7=$MT_SRC/man/man7/standards.7
+mt_check "standards(7) names the startup objects in usr/sdk/lib" \
+    test "$(grep -c -F -e '\fB/usr/sdk/lib/values-xpg4.o\fR' \
+    -e '\fB/usr/sdk/lib/values-xpg6.o\fR' "$M7")" = 2 -a \
+    -z "$(grep -E '/usr/lib/values-' "$M7")"
+
+mt_done

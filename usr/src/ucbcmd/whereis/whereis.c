@@ -1,6 +1,7 @@
 /*
  * Copyright 1990 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -33,7 +34,7 @@ static char *bindirs[] = {
 	"/usr/new",
 	"/usr/old",
 	"/usr/hosts",
-	"/usr/include",
+	"/usr/sdk/include",
 	"/usr/etc",
 	0
 };

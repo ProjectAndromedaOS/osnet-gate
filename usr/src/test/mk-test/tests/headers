@@ -206,4 +206,19 @@ mt_check "the tests of the installed headers read usr/sdk/include" \
     "$(grep -c '"</usr/sdk/include/' "$P")" = 2 -a \
     -z "$(grep -F '/usr/include/' "$P")"
 
+# whereis(1B) searches the installed headers.  The list of its manual is
+# that of the source; the manual spells /etc as etc.
+WS=$MT_SRC/ucbcmd/whereis/whereis.c
+WM=$MT_SRC/man/man1b/whereis.1b
+mt_check "whereis searches usr/sdk/include, not usr/include" \
+    test -n "$(grep -Fx '	"/usr/sdk/include",' "$WS")" -a \
+    -z "$(grep -F '"/usr/include' "$WS")" -a \
+    -n "$(grep -Fx '/usr/sdk/include' "$WM")" -a \
+    -z "$(grep -E '^/usr/include' "$WM")"
+mt_check "the binary directories of whereis(1B) are those of whereis" \
+    test "$(sed -n '/^static char \*bindirs\[\] = {$/,/^};$/p' "$WS" |
+    sed -n 's/^	"\/\(.*\)",$/\1/p')" = "$(sed -n \
+    '/^\\fBetc$/,/^\/usr\/etc\\fR$/p' "$WM" | sed -e 's/^\\fB//' \
+    -e 's/\\fR$//' -e 's/^\///')"
+
 mt_done

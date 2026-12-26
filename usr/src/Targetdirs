@@ -321,6 +321,7 @@ DIRS= \
 	/usr/sdk/include/security \
 	/usr/sdk/include/sys/crypto \
 	/usr/sdk/include/tsol \
+	/usr/sdk/lib \
 	/usr/share  \
 	/usr/share/applications \
 	/usr/share/audio \
@@ -465,6 +466,7 @@ DIRS64= \
 	/usr/lib/abi/$(MACH64) \
 	/usr/lib/varpd/$(MACH64) \
 	/usr/sbin/$(MACH64) \
+	/usr/sdk/lib/$(MACH64) \
 	/usr/ucb/$(MACH64) \
 	/usr/ucblib/$(MACH64) \
 	/usr/xpg4/lib/$(MACH64) \

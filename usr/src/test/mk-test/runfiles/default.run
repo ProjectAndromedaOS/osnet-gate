@@ -37,5 +37,6 @@ tests = [
 	'operations',
 	'identity',
 	'interruption',
-	'headers'
+	'headers',
+	'startup'
 	]

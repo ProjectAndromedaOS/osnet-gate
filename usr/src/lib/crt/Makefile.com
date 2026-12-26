@@ -23,6 +23,7 @@
 # Use is subject to license terms.
 #
 # Copyright 2019 Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 CRTI = crti.o
@@ -42,7 +43,7 @@ POST_PROCESS_O = $(PROCESS_COMMENT) $@ ; $(STRIP) -x $@
 
 OBJECTS = $(VALUES) $(CRT1) $(CRTI) $(CRTN)
 
-ROOTLIB=	$(ROOT)/usr/lib
+ROOTLIB=	$(ROOT)/usr/sdk/lib
 ROOTLIB64=	$(ROOTLIB)/$(MACH64)
 ROOTOBJECTS=	$(OBJECTS:%=$(ROOTLIB)/%)
 ROOTOBJECTS64=	$(OBJECTS:%=$(ROOTLIB64)/%)
