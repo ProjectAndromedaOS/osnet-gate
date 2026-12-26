@@ -28,6 +28,7 @@
  *
  * Copyright (c) 1995, 1998 by Sun Microsystems, Inc.
  * All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -100,11 +101,6 @@ typedef unsigned long	nfds_t;
 
 #include <sys/thread.h>
 
-/*
- * XXX We are forced to use a forward reference here because including
- * file.h here will break i386 build. The real solution is to fix the
- * broken parts in usr/src/stand/lib/fs.
- */
 struct fpollinfo;
 
 /*

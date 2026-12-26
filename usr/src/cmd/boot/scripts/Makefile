@@ -20,6 +20,7 @@
 #
 #
 # Copyright 2006 Sun Microsystems, Inc.  All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 # Use is subject to license terms.
 #
 # ident	"%Z%%M%	%I%	%E% SMI"
@@ -27,9 +28,6 @@
 
 i386_SUBDIRS=           \
 	i386
-
-sparc_SUBDIRS=		\
-	sparc
 
 all:=		TARGET= all
 install:=	TARGET= install

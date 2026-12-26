@@ -20,6 +20,7 @@
 #
 # Copyright (c) 1995, 2010, Oracle and/or its affiliates. All rights reserved.
 # Copyright 2019 OmniOS Community Edition (OmniOSce) Association.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 PROG=		rdb
@@ -68,10 +69,8 @@ objs/lex.o objs/gram.o := CERRWARN += -_gcc=-Wno-unused-label
 
 # DEMO DELETE END
 
-test-sparc=	test-sparc-regs
-test-i386=
 TESTS=		test-maps test-breaks test-steps test-plt_skip \
-		    test-object-padding $(test-$(MACH))
+		    test-object-padding
 
 # DEMO DELETE START
 ROOTONLDBIN=		$(ROOT)/opt/SUNWonld/bin

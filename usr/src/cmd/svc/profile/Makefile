@@ -23,6 +23,7 @@
 # Copyright 2010 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
 # Copyright 2019 Peter Tribble.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 include ../../Makefile.cmd
@@ -41,11 +42,7 @@ PROFILESRCS = \
 	ns_ldap.xml \
 	ns_nis.xml \
 	ns_none.xml \
-	platform_SUNW,SPARC-Enterprise.xml \
-	platform_SUNW,Sun-Fire-880.xml \
-	platform_SUNW,Sun-Fire.xml \
-	platform_none.xml \
-	platform_sun4v.xml
+	platform_none.xml
 
 PROFILES = $(PROFILESRCS:%=$(ROOTPROFILE)/%)
 
@@ -61,10 +58,6 @@ LISTSVCS = listsvcs.pl
 
 install: all $(PROFILES)
 	$(RM) $(ROOTPROFILE)/platform.xml
-	# SUNW,Sun-Fire-V890
-	$(RM) $(ROOTPROFILE)/platform_SUNW,Sun-Fire-V890.xml
-	$(LN) $(ROOTPROFILE)/platform_SUNW,Sun-Fire-880.xml \
-	    $(ROOTPROFILE)/platform_SUNW,Sun-Fire-V890.xml
 
 $(ROOTPROFILE)/%: %
 	$(INS.file)

@@ -23,6 +23,7 @@
 # Copyright 2007 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
 # Copyright 2018 Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 #
@@ -59,4 +60,3 @@ find_files "s.*" usr/src/common/util
 find_files "s.*" usr/src/common/zfs
 find_files "s.*" usr/src/compat/bhyve
 find_files "s.*" usr/src/contrib/bhyve
-find_files "s.*" usr/src/psm/promif

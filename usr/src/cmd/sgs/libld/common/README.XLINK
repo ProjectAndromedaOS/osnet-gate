@@ -21,6 +21,7 @@
 
 #
 # Copyright 2009 Sun Microsystems, Inc.  All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 # Use is subject to license terms.
 #
 
@@ -91,9 +92,8 @@ that you will encounter in adding a new target.
 
 -----------------------------------------------------------------------------
 The relocation code used by ld is shared by the runtime linker (ld.so.1)
-and by the kernel module loader (ktrld), and is therefore found under
-usr/src/uts. You must add code for a relocation engine to support the
-new target. To do so, examine the common header files:
+and by the kernel module loader (krtld) for native targets. Examine the common
+header files when adding a relocation engine:
 
 	usr/src/uts/common/krtld/reloc.h
 	usr/src/uts/common/krtld/reloc_defs.h
@@ -102,7 +102,7 @@ new target. To do so, examine the common header files:
 
 	usr/src/uts/intel/amd64/krtld/doreloc.c
 	usr/src/uts/intel/ia32/krtld/doreloc.c
-	usr/src/uts/sparc/krtld/doreloc.c
+	usr/src/cmd/sgs/libld/common/doreloc.sparc.c
 
 The ABI for the target platform will be the primary information
 you require. If your new system has attributes not found in an existing

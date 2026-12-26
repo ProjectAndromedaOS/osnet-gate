@@ -31,6 +31,7 @@
 
 /*
  * Copyright 2023 Oxide Computer Company
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -53,16 +54,11 @@
 #include <sys/sservice.h>
 #include <sys/note.h>
 
-#include <sys/pci/pci_types.h>
-#include <sys/pci/pci_sc.h>
 
 #include <sys/pcic_reg.h>
 #include <sys/pcic_var.h>
-#include <sys/pcmcia.h>
 
-#ifdef sparc
-#include <sys/ddi_subrdefs.h>
-#elif defined(__x86)
+#if   defined(__x86)
 #include <sys/pci_intr_lib.h>
 #include <sys/mach_intr.h>
 #endif
@@ -71,6 +67,9 @@
 #include "cardbus_parse.h"
 #include "cardbus_hp.h"
 #include "cardbus_cfg.h"
+
+/* The PCI configuration register encodes the cache line size in words. */
+#define	CARDBUS_CACHE_LINE_BYTES	64
 
 static int cardbus_command_default = PCI_COMM_SERR_ENABLE |
 				PCI_COMM_WAIT_CYC_ENAB |
@@ -251,159 +250,6 @@ static ndi_event_definition_t cb_ndi_event_defs[] = {
 #define	CB_N_NDI_EVENTS \
 	(sizeof (cb_ndi_event_defs) / sizeof (cb_ndi_event_defs[0]))
 
-#ifdef sparc
-struct busnum_ctrl {
-	int	rv;
-	dev_info_t *dip;
-	cardbus_bus_range_t *range;
-};
-
-static int
-cardbus_claim_pci_busnum(dev_info_t *dip, void *arg)
-{
-	cardbus_bus_range_t pci_bus_range;
-	struct busnum_ctrl *ctrl;
-	ndi_ra_request_t req;
-	char bus_type[16] = "(unknown)";
-	int len;
-	uint64_t base;
-	uint64_t retlen;
-
-	ctrl = (struct busnum_ctrl *)arg;
-
-	/* check if this is a PCI bus node */
-	len = sizeof (bus_type);
-	if (ddi_prop_op(DDI_DEV_T_ANY, dip, PROP_LEN_AND_VAL_BUF,
-	    DDI_PROP_CANSLEEP | DDI_PROP_DONTPASS,
-	    "device_type",
-	    (caddr_t)&bus_type, &len) != DDI_SUCCESS)
-		return (0);	/* (DDI_WALK_PRUNECHILD); */
-
-	if ((strcmp(bus_type, "pci") != 0) &&
-	    (strcmp(bus_type, "pciex") != 0)) /* it is not a pci bus type */
-		return (0);	/* (DDI_WALK_PRUNECHILD); */
-
-	/* look for the bus-range property */
-	len = sizeof (struct cardbus_bus_range);
-	if (ddi_getlongprop_buf(DDI_DEV_T_NONE, dip, DDI_PROP_DONTPASS,
-	    "bus-range", (caddr_t)&pci_bus_range, &len) == DDI_SUCCESS) {
-		cardbus_err(dip, 1, "cardbus_claim_pci_busnum: %u -> %u \n",
-		    pci_bus_range.lo, pci_bus_range.hi);
-		if ((pci_bus_range.lo >= ctrl->range->lo) &&
-		    (pci_bus_range.hi <= ctrl->range->hi)) {
-			cardbus_err(dip, 1,
-			    "cardbus_claim_pci_busnum: claim %u -> %u \n",
-			    pci_bus_range.lo, pci_bus_range.hi);
-
-			/* claim the bus range from the bus resource map */
-			bzero((caddr_t)&req, sizeof (req));
-			req.ra_addr = (uint64_t)pci_bus_range.lo;
-			req.ra_flags |= NDI_RA_ALLOC_SPECIFIED;
-			req.ra_len = (uint64_t)pci_bus_range.hi -
-			    (uint64_t)pci_bus_range.lo + 1;
-
-			if (ndi_ra_alloc(ctrl->dip, &req, &base, &retlen,
-			    NDI_RA_TYPE_PCI_BUSNUM, 0) == NDI_SUCCESS)
-				return (0);	/* (DDI_WALK_PRUNECHILD); */
-		}
-	}
-
-	/*
-	 * never Error return.
-	 */
-	ctrl->rv = DDI_SUCCESS;
-	return (DDI_WALK_TERMINATE);
-}
-
-static void
-cardbus_walk_node_child(dev_info_t *parent,
-    int (*f)(dev_info_t *, void *), void *arg)
-{
-	dev_info_t *dip;
-	int ret;
-
-	for (dip = ddi_get_child(parent); dip;
-	    dip = ddi_get_next_sibling(dip)) {
-
-		ret = (*f) (dip, arg);
-		if (ret)
-			return;
-	}
-}
-
-static void cardbus_fix_hostbridge_busrange(dev_info_t *dip)
-{
-	cardbus_bus_range_t bus_range;
-	struct busnum_ctrl ctrl;
-
-	uint64_t next_bus;
-	uint64_t blen;
-	ndi_ra_request_t req;
-	int	len;
-
-	cardbus_err(dip, 1, "cardbus_fix_hostbridge_busrange\n");
-
-	bzero((caddr_t)&req, sizeof (ndi_ra_request_t));
-	req.ra_len = 1;
-	if (ndi_ra_alloc(dip, &req,
-	    &next_bus, &blen, NDI_RA_TYPE_PCI_BUSNUM,
-	    0) != NDI_SUCCESS) {
-		(void) ndi_ra_map_destroy(dip, NDI_RA_TYPE_PCI_BUSNUM);
-
-		if (ndi_ra_map_setup(dip, NDI_RA_TYPE_PCI_BUSNUM)
-		    == NDI_FAILURE) {
-			cardbus_err(dip, 1, "cardbus_fix_hostbridge_busrange "
-			    "NDI_RA_TYPE_PCI_BUSNUM setup fail\n");
-			return;
-		}
-
-		bus_range.lo = 0;
-		(void) ddi_getlongprop_buf(DDI_DEV_T_NONE, dip,
-		    DDI_PROP_DONTPASS, "bus-range", (caddr_t)&bus_range, &len);
-		bus_range.hi = 255;
-
-		(void) ndi_ra_free(dip,
-		    (uint64_t)bus_range.lo + 1,
-		    (uint64_t)bus_range.hi - (uint64_t)bus_range.lo,
-		    NDI_RA_TYPE_PCI_BUSNUM, 0);
-
-		ctrl.rv = DDI_SUCCESS;
-		ctrl.dip = dip;
-		ctrl.range = &bus_range;
-
-		cardbus_walk_node_child(dip, cardbus_claim_pci_busnum,
-		    (void*)&ctrl);
-
-		if (ctrl.rv != DDI_SUCCESS)
-			cardbus_err(dip, 1, "cardbus_fix_hostbridge_busrange "
-			    "cardbus_walk_node_child fails\n");
-
-		(void) ndi_prop_update_int_array(DDI_DEV_T_NONE, dip,
-		    "bus-range", (int *)&bus_range, 2);
-
-	} else {
-		cardbus_err(dip, 1, "cardbus_fix_hostbridge_busrange "
-		    "already set up %x\n", (int)next_bus);
-		(void) ndi_ra_free(dip, next_bus, (uint64_t)1,
-		    NDI_RA_TYPE_PCI_BUSNUM, 0);
-	}
-}
-
-static dev_info_t *
-cardbus_find_hsbridge_dip(dev_info_t *dip)
-{
-	dev_info_t *pdip;
-
-	pdip = ddi_get_parent(dip);
-	while (pdip) {
-		if (ddi_get_parent(pdip) == ddi_root_node())
-			break;
-		pdip = ddi_get_parent(pdip);
-	}
-
-	return (pdip);
-}
-#endif /* sparc */
 
 /*
  * Attach a device to the cardbus infrastructure.
@@ -496,15 +342,6 @@ cardbus_attach(dev_info_t *dip, cb_nexus_cb_t *nex_ops)
 		return (DDI_FAILURE);
 	}
 
-#ifdef sparc
-	/* a hack to fix the bus-range problem on pci root nodes */
-	{
-		dev_info_t *hs_dip;
-
-		hs_dip = cardbus_find_hsbridge_dip(dip);
-		cardbus_fix_hostbridge_busrange(hs_dip);
-	}
-#endif
 
 	cardbus_expand_busrange(dip);
 	cardbus_count++;
@@ -965,11 +802,7 @@ cardbus_ctlops(dev_info_t *dip, dev_info_t *rdip,
 		if (arg) {
 			int	val = *((int *)result);
 
-#ifdef  PCI_SBUF_LINE_SIZE
-			val = maxbit(val, PCI_SBUF_LINE_SIZE);
-#else
-			val = maxbit(val, 64);
-#endif
+			val = maxbit(val, CARDBUS_CACHE_LINE_BYTES);
 			*((int *)result) = val;
 		}
 		return (DDI_SUCCESS);
@@ -1165,7 +998,7 @@ cardbus_init_child_regs(dev_info_t *child)
 	    "cache-line-size", 0) == 0) {
 
 		pci_config_put8(config_handle, PCI_CONF_CACHE_LINESZ,
-		    PCI_CACHE_LINE_SIZE);
+		    CARDBUS_CACHE_LINE_BYTES / sizeof (uint32_t));
 		n = pci_config_get8(config_handle, PCI_CONF_CACHE_LINESZ);
 		if (n != 0)
 			(void) ndi_prop_update_int(DDI_DEV_T_NONE, child,
@@ -1263,12 +1096,7 @@ cardbus_initchild(dev_info_t *rdip, dev_info_t *dip, dev_info_t *child,
 	if (ddi_get_parent_data(child) == NULL) {
 		struct cardbus_parent_private_data *ppd;
 
-#ifdef sparc
-		ppd = (struct cardbus_parent_private_data *)
-		    kmem_zalloc(sizeof (struct cardbus_parent_private_data),
-		    KM_SLEEP);
-
-#elif defined(__x86)
+#if   defined(__x86)
 		ppd = (struct cardbus_parent_private_data *)
 		    kmem_zalloc(sizeof (struct cardbus_parent_private_data)
 		    + sizeof (struct intrspec), KM_SLEEP);
@@ -1370,9 +1198,7 @@ cardbus_removechild(dev_info_t *dip)
 		if (ppd->ppd.par_reg && (ppd->ppd.par_nreg > 0))
 			kmem_free((caddr_t)ppd->ppd.par_reg,
 			    ppd->ppd.par_nreg * sizeof (struct regspec));
-#ifdef sparc
-		kmem_free(ppd, sizeof (struct cardbus_parent_private_data));
-#elif defined(__x86)
+#if   defined(__x86)
 		kmem_free(ppd, sizeof (struct cardbus_parent_private_data) +
 		    sizeof (struct intrspec));
 #endif
@@ -2252,11 +2078,7 @@ cardbus_intr_ops(dev_info_t *dip, dev_info_t *rdip, ddi_intr_op_t intr_op,
 		break;
 	case DDI_INTROP_NINTRS:
 	case DDI_INTROP_NAVAIL:
-#ifdef sparc
-		*(int *)result = i_ddi_get_intx_nintrs(rdip);
-#else
 		*(int *)result = 1;
-#endif
 		break;
 	case DDI_INTROP_SUPPORTED_TYPES:
 		*(int *)result = DDI_INTR_TYPE_FIXED;

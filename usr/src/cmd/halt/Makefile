@@ -22,18 +22,13 @@
 # Copyright 2010 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
 # Copyright 2018 Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 PROG = halt
 
 include ../Makefile.cmd
 
-#
-# Currently Fast Reboot is only supported on x86.
-# A new propery config/uadmin_boot_archive_sync is added to
-# boot-config service. Which needs a support on sparc also.
-#
-sparc_SUBDIRS = smf.sparc
 i386_SUBDIRS = smf.i386
 SUBDIRS = $($(MACH)_SUBDIRS)
 

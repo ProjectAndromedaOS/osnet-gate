@@ -20,6 +20,7 @@
 #
 #
 # Copyright 2008 Sun Microsystems, Inc.  All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 # Use is subject to license terms.
 #
 # Copyright 2016 RackTop Systems.
@@ -78,12 +79,12 @@ pics/%_x86_64.o: $(KRTLD_AMD64)/%.c
 		$(COMPILE.c) -o $@ -D_ELF64 -DDO_RELOC_LIBLD $<
 		$(POST_PROCESS_O)
 
-pics/%_sparc_32.o: $(KRTLD_SPARC)/%.c
+# SPARC ELF relocations for the cross link-editor.
+pics/%_sparc_32.o: $(SRCDIR)/common/%.sparc.c
 		$(COMPILE.c) -o $@ -DDO_RELOC_LIBLD $<
 		$(POST_PROCESS_O)
 
-pics/%_sparc_64.o: \
-		$(KRTLD_SPARC)/%.c
+pics/%_sparc_64.o: $(SRCDIR)/common/%.sparc.c
 		$(COMPILE.c) -o $@ -D_ELF64 -DDO_RELOC_LIBLD $<
 		$(POST_PROCESS_O)
 

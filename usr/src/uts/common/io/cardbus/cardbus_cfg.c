@@ -29,7 +29,9 @@
  */
 
 /*
+ * Copyright 2005 Sun Microsystems, Inc.  All rights reserved.
  * Copyright 2023 Oxide Computer Company
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -41,7 +43,6 @@
 #include <sys/ndi_impldefs.h>
 
 #include <sys/pci.h>
-#include <sys/ebus.h>
 #include <sys/hotplug/hpctrl.h>
 #include <sys/hotplug/pci/pcicfg.h>
 
@@ -107,6 +108,16 @@ struct isa_node {
 	char	*model;
 	uint16_t	reg;
 	uint16_t	span;
+};
+
+/* A two-cell ISA child address and a three-cell PCI parent address. */
+struct isa_pci_range {
+	uint32_t phys_hi;			/* Child hi range address */
+	uint32_t phys_low;			/* Child low range address */
+	uint32_t par_phys_hi;			/* Parent hi rng addr */
+	uint32_t par_phys_mid;			/* Parent mid rng addr */
+	uint32_t par_phys_low;			/* Parent low rng addr */
+	uint32_t rng_size;			/* Range size */
 };
 
 struct cardbus_name_entry {
@@ -859,17 +870,7 @@ cardbus_bridge_assign(dev_info_t *dip, void *hdl)
 		}
 	}
 
-#ifdef sparc
-	/*
-	 * If there is an interrupt pin set program
-	 * interrupt line with default values.
-	 */
-	if (pci_config_get8(handle, PCI_CONF_IPIN)) {
-		pci_config_put8(handle, PCI_CONF_ILINE, 0xf);
-	}
-#else
 	(void) cardbus_validate_iline(dip, handle);
-#endif
 
 	/*
 	 * A single device (under a bridge).
@@ -997,7 +998,7 @@ static int
 cardbus_isa_bridge_ranges(dev_info_t *dip, cardbus_phdl_t *entry,
     ddi_acc_handle_t handle)
 {
-	struct ebus_pci_rangespec range;
+	struct isa_pci_range range;
 	pci_regspec_t *reg;
 	int length;
 	int rcount;
@@ -1009,17 +1010,7 @@ cardbus_isa_bridge_ranges(dev_info_t *dip, cardbus_phdl_t *entry,
 
 	bzero((caddr_t)&range, sizeof (range));
 
-#ifdef sparc
-	/*
-	 * If there is an interrupt pin set program
-	 * interrupt line with default values.
-	 */
-	if (pci_config_get8(handle, PCI_CONF_IPIN)) {
-		pci_config_put8(handle, PCI_CONF_ILINE, 0xf);
-	}
-#else
 	(void) cardbus_validate_iline(dip, handle);
-#endif
 
 	/*
 	 * For each "reg" property with a length, allocate memory.
@@ -1442,17 +1433,7 @@ cardbus_setup_bridge(dev_info_t *dip, cardbus_phdl_t *entry,
 
 		pci_config_put32(handle, PCI_BCNF_PF_LIMIT_HIGH, 0x0);
 
-#ifdef sparc
-		/*
-		 * If there is an interrupt pin set program
-		 * interrupt line with default values.
-		 */
-		if (pci_config_get8(handle, PCI_CONF_IPIN)) {
-			pci_config_put8(handle, PCI_CONF_ILINE, 0xf);
-		}
-#else
 		(void) cardbus_validate_iline(dip, handle);
-#endif
 
 
 	} else if ((header_type & PCI_HEADER_TYPE_M) == PCI_HEADER_CARDBUS) {
@@ -1501,17 +1482,7 @@ cardbus_setup_bridge(dev_info_t *dip, cardbus_phdl_t *entry,
 		 */
 		pci_config_put16(handle, PCI_CBUS_SEC_STATUS, 0xffff);
 
-#ifdef sparc
-		/*
-		 * If there is an interrupt pin set program
-		 * interrupt line with default values.
-		 */
-		if (pci_config_get8(handle, PCI_CONF_IPIN)) {
-			pci_config_put8(handle, PCI_CONF_ILINE, 0xf);
-		}
-#else
 		(void) cardbus_validate_iline(dip, handle);
-#endif
 
 
 		/*
@@ -3130,9 +3101,6 @@ cardbus_config_setup(dev_info_t *dip, ddi_acc_handle_t *handle)
 	int	rlen;
 	pci_regspec_t	*reg;
 	int		ret;
-#ifdef sparc
-	int16_t		val;
-#endif
 
 	cardbus_err(dip, 10,
 	    "cardbus_config_setup(dip=0x%p)\n", (void *) dip);
@@ -3210,16 +3178,7 @@ cardbus_config_setup(dev_info_t *dip, ddi_acc_handle_t *handle)
 	 * must do peek16 otherwise the system crashes when probing
 	 * a non zero function on a non-multi-function card.
 	 */
-#ifdef sparc
-	if (ddi_peek16(anode, (int16_t *)cfgaddr, &val) != DDI_SUCCESS) {
-		cardbus_err(dip, 8,
-		    "cardbus_config_setup peek failed\n");
-		ret = PCICFG_NODEVICE;
-	} else if (ddi_get16(*handle, (uint16_t *)cfgaddr) == 0xffff) {
-		cardbus_err(dip, 8,
-		    "cardbus_config_setup PCICFG_NODEVICE\n");
-		ret = PCICFG_NODEVICE;
-#elif defined(__x86)
+#if   defined(__x86)
 	if (ddi_get16(*handle, (uint16_t *)cfgaddr) == 0xffff) {
 		cardbus_err(dip, 8,
 		    "cardbus_config_setup PCICFG_NODEVICE\n");

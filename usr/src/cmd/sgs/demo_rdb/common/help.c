@@ -21,6 +21,7 @@
 
 /*
  * Copyright (c) 1995, 2010, Oracle and/or its affiliates. All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <stdio.h>
@@ -110,15 +111,7 @@ varname_help()
 	    "\tVariable names are in the form of $<name> and are used\n"
 	    "\tto access special information.  Possible varnames\n"
 	    "\tare:\n"
-	    "\t\tcommon:\n"
-	    "\t\t\t$regs - display all registers\n"
-	    "\t\tsparc:\n"
-	    "\t\t\t$ins -   display IN registers\n"
-	    "\t\t\t$globs - display GLOBAL registers\n"
-	    "\t\t\t$outs -  display OUT registers\n"
-	    "\t\t\t$locs -  display LOCAL registers\n"
-	    "\t\t\t$specs -  display SPECIAL registers\n"
-	    "\t\ti86pc:\n");
+	    "\t\t$regs - display all registers\n");
 }
 
 static const help_topics	htops[] = {

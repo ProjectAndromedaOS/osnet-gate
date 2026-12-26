@@ -20,6 +20,7 @@
 #
 #
 # Copyright (c) 1991, 2010, Oracle and/or its affiliates. All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 # Copyright 2016 RackTop Systems.
 # Copyright 2017 Joyent, Inc.
 # Copyright 2019 OmniOS Community Edition (OmniOSce) Association.
@@ -168,7 +169,6 @@ XRDIRS=		. \
 		../../uts/common/krtld \
 		../../uts/common/sys \
 		../../uts/sparc/sys \
-		../../uts/sparc/krtld \
 		../../uts/intel/ia32/krtld \
 		../../uts/intel/amd64/krtld
 

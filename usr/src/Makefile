@@ -27,6 +27,7 @@
 # Copyright 2016 Toomas Soome <tsoome@me.com>
 # Copyright 2018 Joyent, Inc.
 # Copyright 2019 OmniOS Community Edition (OmniOSce) Association.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 #
@@ -40,13 +41,7 @@ include Makefile.master
 include Targetdirs
 
 COMMON_SUBDIRS=	data uts lib cmd ucblib ucbcmd man test
-sparc_SUBDIRS= psm stand
 i386_SUBDIRS= grub boot
-
-#
-# sparc needs to build stand before psm
-#
-$(SPARC_BLD)psm: stand
 
 SUBDIRS= $(COMMON_SUBDIRS) $($(MACH)_SUBDIRS)
 

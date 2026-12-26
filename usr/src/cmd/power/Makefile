@@ -23,6 +23,7 @@
 # Use is subject to license terms.
 #
 # Copyright (c) 2018, Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
 DAEMON_SRCS =	powerd.c sysstat.c
 DAEMON_OBJS =	$(DAEMON_SRCS:%.c=%.o)
@@ -54,8 +55,6 @@ XGETFLAGS +=    -a -x power_all.xcl
 POFILE=		power_all.po
 POFILES=	$(PMCFG_SRCS:%.c=%.po) $(SUSPEND_SRCS:%.c=%.po)
 
-# pmconfig only needs libdevinfo on sparc
-sparc_LDEVINFO=	-ldevinfo -lefi -ladm -lzfs -lnvpair
 i386_LDEVINFO=
 
 LDEVINFO=	-ldevinfo

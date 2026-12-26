@@ -32,6 +32,7 @@
 # Copyright 2017 RackTop Systems.
 # Copyright 2018 Jason King
 # Copyright 2021 OmniOS Community Edition (OmniOSce) Association.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 include ../Makefile.master
@@ -283,18 +284,6 @@ i386_SUBDIRS=		\
 	libvmm		\
 	libvmmapi
 
-sparc_SUBDIRS=		\
-	libds		\
-	libdscp		\
-	libprtdiag	\
-	libprtdiag_psr	\
-	libpri		\
-	librsc		\
-	storage		\
-	libpcp		\
-	libtsalarm	\
-	libv12n
-
 #
 # Create a special version of $(SUBDIRS) with no .WAIT's, for use with the
 # clean and clobber targets (for more information, see those targets, below).
@@ -356,10 +345,6 @@ MSGSUBDIRS=		\
 	pyzfs		\
 	rpcsec_gss	\
 	$($(MACH)_MSGSUBDIRS)
-
-sparc_MSGSUBDIRS=	\
-	libprtdiag	\
-	libprtdiag_psr
 
 i386_MSGSUBDIRS= libfdisk
 
@@ -501,13 +486,6 @@ i386_HDRSUBDIRS=	\
 	libvmm		\
 	libvmmapi
 
-sparc_HDRSUBDIRS=	\
-	libds		\
-	libdscp		\
-	libpri		\
-	libv12n		\
-	storage
-
 all :=		TARGET= all
 check :=	TARGET= check
 clean :=	TARGET= clean
@@ -580,7 +558,6 @@ cfgadm_plugins:	libdevice libdevinfo libhotplug librcm hbaapi libkstat libscf
 fm:		libexacct libipmi libzfs scsi libdevinfo libdevid libcfgadm \
 		libcontract libsysevent ../cmd/sgs/libelf libdladm libsff \
 		libpcidb libdiskmgt libjedec libnvme
-$(SPARC_BLD)fm:	libpri
 gss_mechs/mech_dh: libgss
 gss_mechs/mech_dummy: libgss
 gss_mechs/mech_krb5: libgss libresolv2 pkcs11 libkstat
@@ -611,7 +588,6 @@ $(INTEL_BLD)libdiskmgt: libfdisk
 libdladm:	libdevinfo libinetutil libscf librcm libexacct libkstat \
 		libpool varpd
 libdlpi:	libinetutil libdladm
-libds:		libsysevent
 libdtrace:	libproc libgen libctf libmapmalloc
 libdtrace_jni:	libuutil libdtrace
 libdwarf:	../cmd/sgs/libelf
@@ -650,7 +626,6 @@ libndmp:	libscf
 libnisdb:	libldap5
 libnvme:	libdevinfo libnvpair
 libnwam:	libscf libbsm libdladm libipadm
-libpcp:		libumem libdevinfo
 libpctx:	libproc
 libpkg:		libscf libadm
 libpool:	libscf libexacct
@@ -659,7 +634,6 @@ libproc:	../cmd/sgs/librtld_db ../cmd/sgs/libelf libctf
 $(INTEL_BLD)libproc: libsaveargs
 libproject:	libpool libproc libsecdb
 libprtdiag:	libkstat libdevinfo
-libprtdiag_psr:	libprtdiag
 librcm:		libnvpair
 librestart:	libuutil libscf libpool libproject libsecdb libsysevent
 libsasl:	libgss pkcs11
@@ -680,11 +654,9 @@ libsun_ima:	libdevinfo libsysevent
 libsysevent:	libsecdb
 libtecla:	libcurses
 libtermcap:	libcurses
-libtsalarm:	libpcp
 libtsnet:	libtsol libsecdb
 libtsol:	libsecdb
 libuuid:	libdlpi
-libv12n:	libds libuuid
 libvmm:		libvmmapi
 libvolmgt:	libadm
 libvrrpadm:	libdladm libscf
@@ -719,7 +691,6 @@ smbclnt:	libfakekernel pkcs11
 smbsrv:		libxnet libpthread librt libshare libidmap pkcs11 libsqlite \
 		libcryptoutil libreparse libcmdutils libresolv2 libsmbfs \
 		libuuid libfakekernel libads libgss libldap5 krb5 libmlrpc
-storage:	libdevice libdevinfo libdevid
 sun_fc:		libdevinfo libsysevent
 sun_sas:	libdevinfo libsysevent libkstat libdevid
 udapl:		libdevinfo libdladm

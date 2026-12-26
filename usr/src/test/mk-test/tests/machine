@@ -54,6 +54,50 @@ mt_status "an object directory of another target is refused" 2 \
 mt_check "its build record is kept" \
     test "$(cat "$bi")" = "$(printf 'MACHINE=sparc\nMACHINE_ARCH=sparc64')"
 
+# Native build and delivery rules for retired targets.
+mt_rejects_sparc_rules() {
+	grep -Eq '^[[:space:]]*sparc_(SUBDIRS|MSGSUBDIRS|HDRSUBDIRS|ARCHITECTURES|PREREQ|PARALLEL)[[:space:]]*=' \
+	    "$MT_SRC/Makefile" "$MT_SRC/cmd/Makefile" \
+	    "$MT_SRC/lib/Makefile" "$MT_SRC/uts/Makefile"
+	test "$?" = 1
+}
+mt_check "native recursion has no SPARC targets" mt_rejects_sparc_rules
+mt_check "the legacy boot build entry points are absent" \
+    test ! -e "$MT_SRC/psm/Makefile" -a ! -e "$MT_SRC/stand/Makefile"
+mt_check "the native kernel recursion still selects the x86 directories" \
+    grep -Eq '^i386_ARCHITECTURES[[:space:]]*=[[:space:]]*i86pc intel$' \
+    "$MT_SRC/uts/Makefile"
+
+mt_rejects_sparc_payload() {
+	grep -Eq '/(sun4[uv]|ldoms)([[:space:]]|/|$)|platform_(sun4v|SUNW,)|usr/demo/librtld_db/(sparc|sparcv9|tests/test-sparc-regs)([[:space:]]|/|$)' \
+	    "$MT_SRC/Targetdirs" "$MT_SRC/cmd/svc/profile/Makefile" \
+	    "$MT_GATE/exception_lists/packaging" \
+	    "$MT_SRC/pkg/manifests/source-demo-system.p5m"
+	test "$?" = 1
+}
+mt_check "the retired platform and demo payloads have no install actions" \
+    mt_rejects_sparc_payload
+mt_check "AMD64 demo sources remain packaged" \
+    grep -Fxq 'file path=usr/demo/librtld_db/amd64/regs.c' \
+    "$MT_SRC/pkg/manifests/source-demo-system.p5m"
+
+mt_check "CardBus uses the retained kernel include paths" \
+    grep -Eq '^INC_PATH[[:space:]]*\+=[[:space:]]*-I\$\(UTSBASE\)/i86pc$' \
+    "$MT_SRC/uts/intel/cardbus/Makefile"
+mt_check "CardBus retains the ISA ranges property layout" \
+    grep -Fq 'struct isa_pci_range range;' \
+    "$MT_SRC/uts/common/io/cardbus/cardbus_cfg.c"
+
+lddir=$MT_SRC/cmd/sgs/libld
+mt_check "the SPARC ELF relocation engine lives with the link-editor" \
+    test -f "$lddir/common/doreloc.sparc.c" -a \
+    ! -e "$MT_SRC/uts/sparc/krtld/doreloc.c"
+for bits in 32 64; do
+	mt_check "libld uses the relocated source for SPARC ELF${bits}" \
+	    grep -Fxq "pics/%_sparc_$bits.o: \$(SRCDIR)/common/%.sparc.c" \
+	    "$lddir/Makefile.targ"
+done
+
 # The host.
 hm=
 ! mt_needmake ||

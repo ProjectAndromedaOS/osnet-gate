@@ -21,6 +21,7 @@
 
 #
 # Copyright 2010 Sun Microsystems, Inc.  All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 # Use is subject to license terms.
 #
 # Copyright 2019 Joyent, Inc.
@@ -97,15 +98,14 @@ $(RELEASE_BUILD)CERRWARN += -_gcc=-Wno-unused
 
 SMOFF += no_if_block
 
-# Location of the shared relocation engines maintained under usr/src/uts.
+# Location of the x86 relocation engines shared with the kernel.
 #
 KRTLD_I386 = $(SRC)/uts/intel/ia32/krtld
 KRTLD_AMD64 = $(SRC)/uts/intel/amd64/krtld
-KRTLD_SPARC = $(SRC)/uts/sparc/krtld
 
 
 CPPFLAGS +=	-DUSE_LIBLD_MALLOC -I$(SRC)/lib/libc/inc \
-		    -I$(SRC)/uts/common/krtld -I$(SRC)/uts/sparc \
+		    -I$(SRC)/uts/common/krtld \
 		    -I $(SRC)/uts/common
 LDLIBS +=	$(CONVLIBDIR) -lconv $(LDDBGLIBDIR) -llddbg \
 		    $(ELFLIBDIR) -lelf $(DLLIB) -lc
@@ -148,7 +148,7 @@ CHKSRCS =	$(SRC)/uts/common/krtld/reloc.h \
 		$(L_MACHOBJS64:%64.o=$(SRCDIR)/common/%.c) \
 		$(KRTLD_I386)/doreloc.c \
 		$(KRTLD_AMD64)/doreloc.c \
-		$(KRTLD_SPARC)/doreloc.c
+		$(SRCDIR)/common/doreloc.sparc.c
 
 LIBSRCS =	$(SGSCOMMONOBJ:%.o=$(SGSCOMMON)/%.c) \
 		$(SGSCOMMONOBJ:%.o=$(SGSCOMMON)/%.c) \
