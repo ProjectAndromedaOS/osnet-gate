@@ -24,6 +24,7 @@
  * Use is subject to license terms.
  * Copyright 2018, Joyent, Inc.
  * Copyright 2023-2025 RackTop Systems, Inc.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 
@@ -4333,7 +4334,7 @@ static int
 copyin_sha_hmac_mech(crypto_mechanism_t *umech, crypto_mechanism_t *kmech,
     int *out_error, int mode)
 {
-	STRUCT_DECL(crypto_mechanism, mech);
+	struct crypto_mechanism mech;
 	size_t uparam_len, kparam_len;
 	caddr_t pp;
 	char *kparam;
@@ -4341,38 +4342,23 @@ copyin_sha_hmac_mech(crypto_mechanism_t *umech, crypto_mechanism_t *kmech,
 	int rv;
 	int error = 0;
 
-	STRUCT_INIT(mech, mode);
-	bcopy(umech, STRUCT_BUF(mech), STRUCT_SIZE(mech));
-	pp = STRUCT_FGETP(mech, cm_param);
-	uparam_len = STRUCT_FGET(mech, cm_param_len);
+	bcopy(umech, &mech, sizeof (mech));
+	pp = mech.cm_param;
+	uparam_len = mech.cm_param_len;
 
 	if (pp == NULL) {
 		rv = CRYPTO_MECHANISM_PARAM_INVALID;
 		goto out;
 	}
 
-	if ((mode & DATAMODEL_MASK) == DATAMODEL_ILP32) {
-		size32_t iparam;
-		if (uparam_len != sizeof (iparam)) {
-			rv = CRYPTO_MECHANISM_PARAM_INVALID;
-			goto out;
-		}
-		if (copyin((char *)pp, &iparam, sizeof (iparam)) != 0) {
-			error = EFAULT;
-			rv = CRYPTO_FAILED;
-			goto out;
-		}
-		lparam = iparam;
-	} else {
-		if (uparam_len != sizeof (lparam)) {
-			rv = CRYPTO_MECHANISM_PARAM_INVALID;
-			goto out;
-		}
-		if (copyin((char *)pp, &lparam, sizeof (lparam)) != 0) {
-			error = EFAULT;
-			rv = CRYPTO_FAILED;
-			goto out;
-		}
+	if (uparam_len != sizeof (lparam)) {
+		rv = CRYPTO_MECHANISM_PARAM_INVALID;
+		goto out;
+	}
+	if (copyin((char *)pp, &lparam, sizeof (lparam)) != 0) {
+		error = EFAULT;
+		rv = CRYPTO_FAILED;
+		goto out;
 	}
 
 	kparam_len = sizeof (lparam);
@@ -4402,39 +4388,37 @@ static int
 copyin_aes_ccm_mech(crypto_mechanism_t *in_mech, crypto_mechanism_t *out_mech,
     int *out_error, int mode)
 {
-	STRUCT_DECL(crypto_mechanism, mech);
-	STRUCT_DECL(CK_AES_CCM_PARAMS, params);
+	struct crypto_mechanism mech;
+	struct CK_AES_CCM_PARAMS params;
 	CK_AES_CCM_PARAMS *aes_ccm_params;
 	caddr_t pp;
 	size_t param_len;
 	int error = 0;
 	int rv = 0;
 
-	STRUCT_INIT(mech, mode);
-	STRUCT_INIT(params, mode);
-	bcopy(in_mech, STRUCT_BUF(mech), STRUCT_SIZE(mech));
-	pp = STRUCT_FGETP(mech, cm_param);
-	param_len = STRUCT_FGET(mech, cm_param_len);
+	bcopy(in_mech, &mech, sizeof (mech));
+	pp = mech.cm_param;
+	param_len = mech.cm_param_len;
 
-	if (param_len != STRUCT_SIZE(params)) {
+	if (param_len != sizeof (params)) {
 		rv = CRYPTO_ARGUMENTS_BAD;
 		goto out;
 	}
 
-	out_mech->cm_type = STRUCT_FGET(mech, cm_type);
+	out_mech->cm_type = mech.cm_type;
 	out_mech->cm_param = NULL;
 	out_mech->cm_param_len = 0;
 	if (pp != NULL) {
 		size_t nonce_len, auth_data_len, total_param_len;
 
-		if (copyin((char *)pp, STRUCT_BUF(params), param_len) != 0) {
+		if (copyin((char *)pp, &params, param_len) != 0) {
 			out_mech->cm_param = NULL;
 			error = EFAULT;
 			goto out;
 		}
 
-		nonce_len = STRUCT_FGET(params, ulNonceSize);
-		auth_data_len = STRUCT_FGET(params, ulAuthDataSize);
+		nonce_len = params.ulNonceSize;
+		auth_data_len = params.ulAuthDataSize;
 
 		/* allocate param structure */
 		total_param_len =
@@ -4444,24 +4428,24 @@ copyin_aes_ccm_mech(crypto_mechanism_t *in_mech, crypto_mechanism_t *out_mech,
 			rv = CRYPTO_HOST_MEMORY;
 			goto out;
 		}
-		aes_ccm_params->ulMACSize = STRUCT_FGET(params, ulMACSize);
+		aes_ccm_params->ulMACSize = params.ulMACSize;
 		aes_ccm_params->ulNonceSize = nonce_len;
 		aes_ccm_params->ulAuthDataSize = auth_data_len;
 		aes_ccm_params->ulDataSize
-		    = STRUCT_FGET(params, ulDataSize);
+		    = params.ulDataSize;
 		aes_ccm_params->nonce
 		    = (uchar_t *)aes_ccm_params + sizeof (CK_AES_CCM_PARAMS);
 		aes_ccm_params->authData
 		    = aes_ccm_params->nonce + nonce_len;
 
-		if (copyin((char *)STRUCT_FGETP(params, nonce),
+		if (copyin((char *)params.nonce,
 		    aes_ccm_params->nonce, nonce_len) != 0) {
 			kmem_free(aes_ccm_params, total_param_len);
 			out_mech->cm_param = NULL;
 			error = EFAULT;
 			goto out;
 		}
-		if (copyin((char *)STRUCT_FGETP(params, authData),
+		if (copyin((char *)params.authData,
 		    aes_ccm_params->authData, auth_data_len) != 0) {
 			kmem_free(aes_ccm_params, total_param_len);
 			out_mech->cm_param = NULL;
@@ -4488,39 +4472,37 @@ static int
 copyin_aes_gcm_mech(crypto_mechanism_t *in_mech, crypto_mechanism_t *out_mech,
     int *out_error, int mode)
 {
-	STRUCT_DECL(crypto_mechanism, mech);
-	STRUCT_DECL(CK_AES_GCM_PARAMS, params);
+	struct crypto_mechanism mech;
+	struct CK_AES_GCM_PARAMS params;
 	CK_AES_GCM_PARAMS *aes_gcm_params;
 	caddr_t pp;
 	size_t param_len;
 	int error = 0;
 	int rv = 0;
 
-	STRUCT_INIT(mech, mode);
-	STRUCT_INIT(params, mode);
-	bcopy(in_mech, STRUCT_BUF(mech), STRUCT_SIZE(mech));
-	pp = STRUCT_FGETP(mech, cm_param);
-	param_len = STRUCT_FGET(mech, cm_param_len);
+	bcopy(in_mech, &mech, sizeof (mech));
+	pp = mech.cm_param;
+	param_len = mech.cm_param_len;
 
-	if (param_len != STRUCT_SIZE(params)) {
+	if (param_len != sizeof (params)) {
 		rv = CRYPTO_ARGUMENTS_BAD;
 		goto out;
 	}
 
-	out_mech->cm_type = STRUCT_FGET(mech, cm_type);
+	out_mech->cm_type = mech.cm_type;
 	out_mech->cm_param = NULL;
 	out_mech->cm_param_len = 0;
 	if (pp != NULL) {
 		size_t nonce_len, auth_data_len, total_param_len;
 
-		if (copyin((char *)pp, STRUCT_BUF(params), param_len) != 0) {
+		if (copyin((char *)pp, &params, param_len) != 0) {
 			out_mech->cm_param = NULL;
 			error = EFAULT;
 			goto out;
 		}
 
-		nonce_len = STRUCT_FGET(params, ulIvLen);
-		auth_data_len = STRUCT_FGET(params, ulAADLen);
+		nonce_len = params.ulIvLen;
+		auth_data_len = params.ulAADLen;
 
 		/* allocate param structure */
 		total_param_len =
@@ -4530,21 +4512,21 @@ copyin_aes_gcm_mech(crypto_mechanism_t *in_mech, crypto_mechanism_t *out_mech,
 			rv = CRYPTO_HOST_MEMORY;
 			goto out;
 		}
-		aes_gcm_params->ulTagBits = STRUCT_FGET(params, ulTagBits);
+		aes_gcm_params->ulTagBits = params.ulTagBits;
 		aes_gcm_params->ulIvLen = nonce_len;
 		aes_gcm_params->ulAADLen = auth_data_len;
 		aes_gcm_params->pIv
 		    = (uchar_t *)aes_gcm_params + sizeof (CK_AES_GCM_PARAMS);
 		aes_gcm_params->pAAD = aes_gcm_params->pIv + nonce_len;
 
-		if (copyin((char *)STRUCT_FGETP(params, pIv),
+		if (copyin((char *)params.pIv,
 		    aes_gcm_params->pIv, nonce_len) != 0) {
 			kmem_free(aes_gcm_params, total_param_len);
 			out_mech->cm_param = NULL;
 			error = EFAULT;
 			goto out;
 		}
-		if (copyin((char *)STRUCT_FGETP(params, pAAD),
+		if (copyin((char *)params.pAAD,
 		    aes_gcm_params->pAAD, auth_data_len) != 0) {
 			kmem_free(aes_gcm_params, total_param_len);
 			out_mech->cm_param = NULL;
@@ -4563,38 +4545,36 @@ static int
 copyin_aes_gmac_mech(crypto_mechanism_t *in_mech, crypto_mechanism_t *out_mech,
     int *out_error, int mode)
 {
-	STRUCT_DECL(crypto_mechanism, mech);
-	STRUCT_DECL(CK_AES_GMAC_PARAMS, params);
+	struct crypto_mechanism mech;
+	struct CK_AES_GMAC_PARAMS params;
 	CK_AES_GMAC_PARAMS *aes_gmac_params;
 	caddr_t pp;
 	size_t param_len;
 	int error = 0;
 	int rv = 0;
 
-	STRUCT_INIT(mech, mode);
-	STRUCT_INIT(params, mode);
-	bcopy(in_mech, STRUCT_BUF(mech), STRUCT_SIZE(mech));
-	pp = STRUCT_FGETP(mech, cm_param);
-	param_len = STRUCT_FGET(mech, cm_param_len);
+	bcopy(in_mech, &mech, sizeof (mech));
+	pp = mech.cm_param;
+	param_len = mech.cm_param_len;
 
-	if (param_len != STRUCT_SIZE(params)) {
+	if (param_len != sizeof (params)) {
 		rv = CRYPTO_ARGUMENTS_BAD;
 		goto out;
 	}
 
-	out_mech->cm_type = STRUCT_FGET(mech, cm_type);
+	out_mech->cm_type = mech.cm_type;
 	out_mech->cm_param = NULL;
 	out_mech->cm_param_len = 0;
 	if (pp != NULL) {
 		size_t auth_data_len, total_param_len;
 
-		if (copyin((char *)pp, STRUCT_BUF(params), param_len) != 0) {
+		if (copyin((char *)pp, &params, param_len) != 0) {
 			out_mech->cm_param = NULL;
 			error = EFAULT;
 			goto out;
 		}
 
-		auth_data_len = STRUCT_FGET(params, ulAADLen);
+		auth_data_len = params.ulAADLen;
 
 		/* allocate param structure */
 		total_param_len = sizeof (CK_AES_GMAC_PARAMS) +
@@ -4609,14 +4589,14 @@ copyin_aes_gmac_mech(crypto_mechanism_t *in_mech, crypto_mechanism_t *out_mech,
 		    = (uchar_t *)aes_gmac_params + sizeof (CK_AES_GMAC_PARAMS);
 		aes_gmac_params->pAAD = aes_gmac_params->pIv + AES_GMAC_IV_LEN;
 
-		if (copyin((char *)STRUCT_FGETP(params, pIv),
+		if (copyin((char *)params.pIv,
 		    aes_gmac_params->pIv, AES_GMAC_IV_LEN) != 0) {
 			kmem_free(aes_gmac_params, total_param_len);
 			out_mech->cm_param = NULL;
 			error = EFAULT;
 			goto out;
 		}
-		if (copyin((char *)STRUCT_FGETP(params, pAAD),
+		if (copyin((char *)params.pAAD,
 		    aes_gmac_params->pAAD, auth_data_len) != 0) {
 			kmem_free(aes_gmac_params, total_param_len);
 			out_mech->cm_param = NULL;
@@ -4643,30 +4623,28 @@ static int
 copyin_aes_ctr_mech(crypto_mechanism_t *in_mech, crypto_mechanism_t *out_mech,
     int *out_error, int mode)
 {
-	STRUCT_DECL(crypto_mechanism, mech);
-	STRUCT_DECL(CK_AES_CTR_PARAMS, params);
+	struct crypto_mechanism mech;
+	struct CK_AES_CTR_PARAMS params;
 	CK_AES_CTR_PARAMS *aes_ctr_params;
 	caddr_t pp;
 	size_t param_len;
 	int error = 0;
 	int rv = 0;
 
-	STRUCT_INIT(mech, mode);
-	STRUCT_INIT(params, mode);
-	bcopy(in_mech, STRUCT_BUF(mech), STRUCT_SIZE(mech));
-	pp = STRUCT_FGETP(mech, cm_param);
-	param_len = STRUCT_FGET(mech, cm_param_len);
+	bcopy(in_mech, &mech, sizeof (mech));
+	pp = mech.cm_param;
+	param_len = mech.cm_param_len;
 
-	if (param_len != STRUCT_SIZE(params)) {
+	if (param_len != sizeof (params)) {
 		rv = CRYPTO_ARGUMENTS_BAD;
 		goto out;
 	}
 
-	out_mech->cm_type = STRUCT_FGET(mech, cm_type);
+	out_mech->cm_type = mech.cm_type;
 	out_mech->cm_param = NULL;
 	out_mech->cm_param_len = 0;
 	if (pp != NULL) {
-		if (copyin((char *)pp, STRUCT_BUF(params), param_len) != 0) {
+		if (copyin((char *)pp, &params, param_len) != 0) {
 			out_mech->cm_param = NULL;
 			error = EFAULT;
 			goto out;
@@ -4678,9 +4656,8 @@ copyin_aes_ctr_mech(crypto_mechanism_t *in_mech, crypto_mechanism_t *out_mech,
 			rv = CRYPTO_HOST_MEMORY;
 			goto out;
 		}
-		aes_ctr_params->ulCounterBits = STRUCT_FGET(params,
-		    ulCounterBits);
-		bcopy(STRUCT_FGETP(params, cb), aes_ctr_params->cb, 16);
+		aes_ctr_params->ulCounterBits = params.ulCounterBits;
+		bcopy(params.cb, aes_ctr_params->cb, 16);
 		out_mech->cm_param = (char *)aes_ctr_params;
 		out_mech->cm_param_len = sizeof (CK_AES_CTR_PARAMS);
 	}
@@ -4693,36 +4670,34 @@ static int
 copyin_ecc_mech(crypto_mechanism_t *in_mech, crypto_mechanism_t *out_mech,
     int *out_error, int mode)
 {
-	STRUCT_DECL(crypto_mechanism, mech);
-	STRUCT_DECL(CK_ECDH1_DERIVE_PARAMS, params);
+	struct crypto_mechanism mech;
+	struct CK_ECDH1_DERIVE_PARAMS params;
 	CK_ECDH1_DERIVE_PARAMS *ecc_params;
 	caddr_t pp;
 	size_t param_len, shared_data_len, public_data_len;
 	int error = 0;
 	int rv = 0;
 
-	STRUCT_INIT(mech, mode);
-	STRUCT_INIT(params, mode);
-	bcopy(in_mech, STRUCT_BUF(mech), STRUCT_SIZE(mech));
-	pp = STRUCT_FGETP(mech, cm_param);
-	param_len = STRUCT_FGET(mech, cm_param_len);
+	bcopy(in_mech, &mech, sizeof (mech));
+	pp = mech.cm_param;
+	param_len = mech.cm_param_len;
 
-	if (param_len != STRUCT_SIZE(params)) {
+	if (param_len != sizeof (params)) {
 		rv = CRYPTO_ARGUMENTS_BAD;
 		goto out;
 	}
 
-	out_mech->cm_type = STRUCT_FGET(mech, cm_type);
+	out_mech->cm_type = mech.cm_type;
 	out_mech->cm_param = NULL;
 	out_mech->cm_param_len = 0;
 	if (pp != NULL) {
-		if (copyin((char *)pp, STRUCT_BUF(params), param_len) != 0) {
+		if (copyin((char *)pp, &params, param_len) != 0) {
 			out_mech->cm_param = NULL;
 			error = EFAULT;
 			goto out;
 		}
-		shared_data_len = STRUCT_FGET(params, ulSharedDataLen);
-		public_data_len = STRUCT_FGET(params, ulPublicDataLen);
+		shared_data_len = params.ulSharedDataLen;
+		public_data_len = params.ulPublicDataLen;
 		/* allocate param structure and buffers */
 		ecc_params = kmem_alloc(sizeof (CK_ECDH1_DERIVE_PARAMS) +
 		    roundup(shared_data_len, sizeof (caddr_t)) +
@@ -4735,7 +4710,7 @@ copyin_ecc_mech(crypto_mechanism_t *in_mech, crypto_mechanism_t *out_mech,
 		    sizeof (CK_ECDH1_DERIVE_PARAMS);
 		ecc_params->pPublicData = (uchar_t *)ecc_params->pSharedData +
 		    roundup(shared_data_len, sizeof (caddr_t));
-		if (copyin((char *)STRUCT_FGETP(params, pSharedData),
+		if (copyin((char *)params.pSharedData,
 		    ecc_params->pSharedData, shared_data_len) != 0) {
 			kmem_free(ecc_params, sizeof (CK_ECDH1_DERIVE_PARAMS) +
 			    roundup(shared_data_len, sizeof (caddr_t)) +
@@ -4746,7 +4721,7 @@ copyin_ecc_mech(crypto_mechanism_t *in_mech, crypto_mechanism_t *out_mech,
 		}
 		ecc_params->ulSharedDataLen = shared_data_len;
 
-		if (copyin((char *)STRUCT_FGETP(params, pPublicData),
+		if (copyin((char *)params.pPublicData,
 		    ecc_params->pPublicData, public_data_len) != 0) {
 			kmem_free(ecc_params, sizeof (CK_ECDH1_DERIVE_PARAMS) +
 			    roundup(shared_data_len, sizeof (caddr_t)) +
@@ -4756,7 +4731,7 @@ copyin_ecc_mech(crypto_mechanism_t *in_mech, crypto_mechanism_t *out_mech,
 			goto out;
 		}
 		ecc_params->ulPublicDataLen = public_data_len;
-		ecc_params->kdf = STRUCT_FGET(params, kdf);
+		ecc_params->kdf = params.kdf;
 		out_mech->cm_param = (char *)ecc_params;
 		out_mech->cm_param_len = sizeof (CK_ECDH1_DERIVE_PARAMS);
 	}
@@ -4770,31 +4745,29 @@ static int
 copyout_aes_ctr_mech(crypto_mechanism_t *in_mech, crypto_mechanism_t *out_mech,
     int *out_error, int mode)
 {
-	STRUCT_DECL(crypto_mechanism, mech);
-	STRUCT_DECL(CK_AES_CTR_PARAMS, params);
+	struct crypto_mechanism mech;
+	struct CK_AES_CTR_PARAMS params;
 	caddr_t pp;
 	size_t param_len;
 	int error = 0;
 	int rv = 0;
 
-	STRUCT_INIT(mech, mode);
-	STRUCT_INIT(params, mode);
-	bcopy(out_mech, STRUCT_BUF(mech), STRUCT_SIZE(mech));
-	pp = STRUCT_FGETP(mech, cm_param);
-	param_len = STRUCT_FGET(mech, cm_param_len);
-	if (param_len != STRUCT_SIZE(params)) {
+	bcopy(out_mech, &mech, sizeof (mech));
+	pp = mech.cm_param;
+	param_len = mech.cm_param_len;
+	if (param_len != sizeof (params)) {
 		rv = CRYPTO_ARGUMENTS_BAD;
 		goto out;
 	}
 
-	if (copyin((char *)pp, STRUCT_BUF(params), param_len) != 0) {
+	if (copyin((char *)pp, &params, param_len) != 0) {
 		error = EFAULT;
 		goto out;
 	}
 
 	/* for testing, overwrite the iv with 16 X 'A' */
-	(void) memset(STRUCT_FGETP(params, cb), 'A', 16);
-	if (copyout((char *)pp, STRUCT_BUF(params),  param_len) != 0) {
+	(void) memset(params.cb, 'A', 16);
+	if (copyout((char *)pp, &params,  param_len) != 0) {
 		error = EFAULT;
 		goto out;
 	}
@@ -4809,7 +4782,7 @@ dprov_copyin_mechanism(crypto_provider_handle_t provider,
     crypto_mechanism_t *umech, crypto_mechanism_t *kmech,
     int *out_error, int mode)
 {
-	STRUCT_DECL(crypto_mechanism, mech);
+	struct crypto_mechanism mech;
 	size_t param_len, expected_param_len;
 	caddr_t pp;
 	char *param;
@@ -4818,10 +4791,9 @@ dprov_copyin_mechanism(crypto_provider_handle_t provider,
 
 	ASSERT(!servicing_interrupt());
 
-	STRUCT_INIT(mech, mode);
-	bcopy(umech, STRUCT_BUF(mech), STRUCT_SIZE(mech));
-	pp = STRUCT_FGETP(mech, cm_param);
-	param_len = STRUCT_FGET(mech, cm_param_len);
+	bcopy(umech, &mech, sizeof (mech));
+	pp = mech.cm_param;
+	param_len = mech.cm_param_len;
 
 	kmech->cm_param = NULL;
 	kmech->cm_param_len = 0;

@@ -23,6 +23,7 @@
  *
  * Copyright 2011, 2012 Nexenta Systems, Inc. All rights reserved.
  * Copyright 2013 Joyent, Inc. All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -103,16 +104,16 @@ int
 nfs4_setopts(vnode_t *vp, model_t model, struct nfs_args *buf)
 {
 	mntinfo4_t *mi;			/* mount info, pointed at by vfs */
-	STRUCT_HANDLE(nfs_args, args);
+	struct nfs_args *args = NULL;
 	int flags;
 
 #ifdef lint
 	model = model;
 #endif
 
-	STRUCT_SET_HANDLE(args, model, buf);
+	args = buf;
 
-	flags = STRUCT_FGET(args, flags);
+	flags = args->flags;
 
 	/*
 	 * Set option fields in mount info record
@@ -137,54 +138,50 @@ nfs4_setopts(vnode_t *vp, model_t model, struct nfs_args *buf)
 	mutex_exit(&mi->mi_lock);
 
 	if (flags & NFSMNT_RETRANS) {
-		if (STRUCT_FGET(args, retrans) < 0)
+		if (args->retrans < 0)
 			return (EINVAL);
-		mi->mi_retrans = STRUCT_FGET(args, retrans);
+		mi->mi_retrans = args->retrans;
 	}
 	if (flags & NFSMNT_TIMEO) {
-		if (STRUCT_FGET(args, timeo) <= 0)
+		if (args->timeo <= 0)
 			return (EINVAL);
-		mi->mi_timeo = STRUCT_FGET(args, timeo);
+		mi->mi_timeo = args->timeo;
 	}
 	if (flags & NFSMNT_RSIZE) {
-		if (STRUCT_FGET(args, rsize) <= 0)
+		if (args->rsize <= 0)
 			return (EINVAL);
-		mi->mi_tsize = MIN(mi->mi_tsize, STRUCT_FGET(args, rsize));
+		mi->mi_tsize = MIN(mi->mi_tsize, args->rsize);
 		mi->mi_curread = MIN(mi->mi_curread, mi->mi_tsize);
 	}
 	if (flags & NFSMNT_WSIZE) {
-		if (STRUCT_FGET(args, wsize) <= 0)
+		if (args->wsize <= 0)
 			return (EINVAL);
-		mi->mi_stsize = MIN(mi->mi_stsize, STRUCT_FGET(args, wsize));
+		mi->mi_stsize = MIN(mi->mi_stsize, args->wsize);
 		mi->mi_curwrite = MIN(mi->mi_curwrite, mi->mi_stsize);
 	}
 	if (flags & NFSMNT_ACREGMIN) {
-		if (STRUCT_FGET(args, acregmin) < 0)
+		if (args->acregmin < 0)
 			mi->mi_acregmin = SEC2HR(ACMINMAX);
 		else
-			mi->mi_acregmin = SEC2HR(MIN(STRUCT_FGET(args,
-			    acregmin), ACMINMAX));
+			mi->mi_acregmin = SEC2HR(MIN(args->acregmin, ACMINMAX));
 	}
 	if (flags & NFSMNT_ACREGMAX) {
-		if (STRUCT_FGET(args, acregmax) < 0)
+		if (args->acregmax < 0)
 			mi->mi_acregmax = SEC2HR(ACMAXMAX);
 		else
-			mi->mi_acregmax = SEC2HR(MIN(STRUCT_FGET(args,
-			    acregmax), ACMAXMAX));
+			mi->mi_acregmax = SEC2HR(MIN(args->acregmax, ACMAXMAX));
 	}
 	if (flags & NFSMNT_ACDIRMIN) {
-		if (STRUCT_FGET(args, acdirmin) < 0)
+		if (args->acdirmin < 0)
 			mi->mi_acdirmin = SEC2HR(ACMINMAX);
 		else
-			mi->mi_acdirmin = SEC2HR(MIN(STRUCT_FGET(args,
-			    acdirmin), ACMINMAX));
+			mi->mi_acdirmin = SEC2HR(MIN(args->acdirmin, ACMINMAX));
 	}
 	if (flags & NFSMNT_ACDIRMAX) {
-		if (STRUCT_FGET(args, acdirmax) < 0)
+		if (args->acdirmax < 0)
 			mi->mi_acdirmax = SEC2HR(ACMAXMAX);
 		else
-			mi->mi_acdirmax = SEC2HR(MIN(STRUCT_FGET(args,
-			    acdirmax), ACMAXMAX));
+			mi->mi_acdirmax = SEC2HR(MIN(args->acdirmax, ACMAXMAX));
 	}
 
 	return (0);

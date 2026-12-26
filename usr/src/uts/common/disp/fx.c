@@ -22,6 +22,7 @@
 /*
  * Copyright (c) 1994, 2010, Oracle and/or its affiliates. All rights reserved.
  * Copyright 2013, Joyent, Inc. All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <sys/types.h>
@@ -305,22 +306,8 @@ fx_admin(caddr_t uaddr, cred_t *reqpcredp)
 	int		i;
 	size_t		fxdpsz;
 
-	if (get_udatamodel() == DATAMODEL_NATIVE) {
-		if (copyin(uaddr, &fxadmin, sizeof (fxadmin_t)))
-			return (EFAULT);
-	}
-#ifdef _SYSCALL32_IMPL
-	else {
-		/* get fxadmin struct from ILP32 caller */
-		fxadmin32_t fxadmin32;
-		if (copyin(uaddr, &fxadmin32, sizeof (fxadmin32_t)))
-			return (EFAULT);
-		fxadmin.fx_dpents =
-		    (struct fxdpent *)(uintptr_t)fxadmin32.fx_dpents;
-		fxadmin.fx_ndpents = fxadmin32.fx_ndpents;
-		fxadmin.fx_cmd = fxadmin32.fx_cmd;
-	}
-#endif /* _SYSCALL32_IMPL */
+	if (copyin(uaddr, &fxadmin, sizeof (fxadmin_t)))
+		return (EFAULT);
 
 	fxdpsz = (fx_maxumdpri + 1) * sizeof (fxdpent_t);
 
@@ -328,22 +315,8 @@ fx_admin(caddr_t uaddr, cred_t *reqpcredp)
 	case FX_GETDPSIZE:
 		fxadmin.fx_ndpents = fx_maxumdpri + 1;
 
-		if (get_udatamodel() == DATAMODEL_NATIVE) {
-			if (copyout(&fxadmin, uaddr, sizeof (fxadmin_t)))
-				return (EFAULT);
-		}
-#ifdef _SYSCALL32_IMPL
-		else {
-			/* return fxadmin struct to ILP32 caller */
-			fxadmin32_t fxadmin32;
-			fxadmin32.fx_dpents =
-			    (caddr32_t)(uintptr_t)fxadmin.fx_dpents;
-			fxadmin32.fx_ndpents = fxadmin.fx_ndpents;
-			fxadmin32.fx_cmd = fxadmin.fx_cmd;
-			if (copyout(&fxadmin32, uaddr, sizeof (fxadmin32_t)))
-				return (EFAULT);
-		}
-#endif /* _SYSCALL32_IMPL */
+		if (copyout(&fxadmin, uaddr, sizeof (fxadmin_t)))
+			return (EFAULT);
 		break;
 
 	case FX_GETDPTBL:
@@ -354,22 +327,8 @@ fx_admin(caddr_t uaddr, cred_t *reqpcredp)
 
 		fxadmin.fx_ndpents = userdpsz / sizeof (fxdpent_t);
 
-		if (get_udatamodel() == DATAMODEL_NATIVE) {
-			if (copyout(&fxadmin, uaddr, sizeof (fxadmin_t)))
-				return (EFAULT);
-		}
-#ifdef _SYSCALL32_IMPL
-		else {
-			/* return fxadmin struct to ILP32 callers */
-			fxadmin32_t fxadmin32;
-			fxadmin32.fx_dpents =
-			    (caddr32_t)(uintptr_t)fxadmin.fx_dpents;
-			fxadmin32.fx_ndpents = fxadmin.fx_ndpents;
-			fxadmin32.fx_cmd = fxadmin.fx_cmd;
-			if (copyout(&fxadmin32, uaddr, sizeof (fxadmin32_t)))
-				return (EFAULT);
-		}
-#endif /* _SYSCALL32_IMPL */
+		if (copyout(&fxadmin, uaddr, sizeof (fxadmin_t)))
+			return (EFAULT);
 		break;
 
 	case FX_SETDPTBL:

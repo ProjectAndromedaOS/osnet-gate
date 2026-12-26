@@ -27,6 +27,7 @@
 /*
  * Copyright 2017 Joyent, Inc.
  * Copyright 2017 James S Blachly, MD <james.blachly@gmail.com>
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -502,9 +503,6 @@ mmwrite(dev_t dev, struct uio *uio, cred_t *cred)
 static int
 mmioctl_vtop(intptr_t data)
 {
-#ifdef _SYSCALL32
-	mem_vtop32_t vtop32;
-#endif
 	mem_vtop_t mem_vtop;
 	proc_t *p;
 	pfn_t pfn = (pfn_t)PFN_INVALID;
@@ -512,21 +510,8 @@ mmioctl_vtop(intptr_t data)
 	struct as *as;
 	struct seg *seg;
 
-	if (get_udatamodel() == DATAMODEL_NATIVE) {
-		if (copyin((void *)data, &mem_vtop, sizeof (mem_vtop_t)))
-			return (EFAULT);
-	}
-#ifdef _SYSCALL32
-	else {
-		if (copyin((void *)data, &vtop32, sizeof (mem_vtop32_t)))
-			return (EFAULT);
-		mem_vtop.m_as = (struct as *)(uintptr_t)vtop32.m_as;
-		mem_vtop.m_va = (void *)(uintptr_t)vtop32.m_va;
-
-		if (mem_vtop.m_as != NULL)
-			return (EINVAL);
-	}
-#endif
+	if (copyin((void *)data, &mem_vtop, sizeof (mem_vtop_t)))
+		return (EFAULT);
 
 	if (mem_vtop.m_as == &kas) {
 		pfn = hat_getpfnum(kas.a_hat, mem_vtop.m_va);
@@ -575,17 +560,8 @@ mmioctl_vtop(intptr_t data)
 	if (pfn == PFN_INVALID)
 		return (EIO);
 
-	if (get_udatamodel() == DATAMODEL_NATIVE) {
-		if (copyout(&mem_vtop, (void *)data, sizeof (mem_vtop_t)))
-			return (EFAULT);
-	}
-#ifdef _SYSCALL32
-	else {
-		vtop32.m_pfn = mem_vtop.m_pfn;
-		if (copyout(&vtop32, (void *)data, sizeof (mem_vtop32_t)))
-			return (EFAULT);
-	}
-#endif
+	if (copyout(&mem_vtop, (void *)data, sizeof (mem_vtop_t)))
+		return (EFAULT);
 
 	return (0);
 }
@@ -646,26 +622,8 @@ mmioctl_page_retire(int cmd, intptr_t data)
 static int
 mm_read_mem_name(intptr_t data, mem_name_t *mem_name)
 {
-	if (get_udatamodel() == DATAMODEL_NATIVE) {
-		if (copyin((void *)data, mem_name, sizeof (mem_name_t)))
-			return (EFAULT);
-	}
-#ifdef	_SYSCALL32
-	else {
-		mem_name32_t mem_name32;
-
-		if (copyin((void *)data, &mem_name32, sizeof (mem_name32_t)))
-			return (EFAULT);
-		mem_name->m_addr = mem_name32.m_addr;
-		mem_name->m_synd = mem_name32.m_synd;
-		mem_name->m_type[0] = mem_name32.m_type[0];
-		mem_name->m_type[1] = mem_name32.m_type[1];
-		mem_name->m_name = (caddr_t)(uintptr_t)mem_name32.m_name;
-		mem_name->m_namelen = (size_t)mem_name32.m_namelen;
-		mem_name->m_sid = (caddr_t)(uintptr_t)mem_name32.m_sid;
-		mem_name->m_sidlen = (size_t)mem_name32.m_sidlen;
-	}
-#endif	/* _SYSCALL32 */
+	if (copyin((void *)data, mem_name, sizeof (mem_name_t)))
+		return (EFAULT);
 
 	return (0);
 }

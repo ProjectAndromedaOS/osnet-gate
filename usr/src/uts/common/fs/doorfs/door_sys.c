@@ -24,6 +24,7 @@
  * Copyright (c) 2016 by Delphix. All rights reserved.
  * Copyright 2021 Tintri by DDN, Inc. All rights reserved.
  * Copyright 2026 OmniOS Community Edition (OmniOSce) Association.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -116,31 +117,9 @@ static struct modlsys modlsys = {
 	&mod_syscallops, "doors", &door_sysent
 };
 
-#ifdef _SYSCALL32_IMPL
-
-static int
-doorfs32(int32_t arg1, int32_t arg2, int32_t arg3, int32_t arg4,
-    int32_t arg5, int32_t subcode);
-
-static struct sysent door_sysent32 = {
-	6,
-	SE_ARGC | SE_NOUNLOAD,
-	(int (*)())doorfs32,
-};
-
-static struct modlsys modlsys32 = {
-	&mod_syscallops32,
-	"32-bit door syscalls",
-	&door_sysent32
-};
-#endif
-
 static struct modlinkage modlinkage = {
 	MODREV_1,
 	&modlsys,
-#ifdef _SYSCALL32_IMPL
-	&modlsys32,
-#endif
 	NULL
 };
 
@@ -261,76 +240,6 @@ doorfs(long arg1, long arg2, long arg3, long arg4, long arg5, long subcode)
 	}
 }
 
-#ifdef _SYSCALL32_IMPL
-/*
- * System call wrapper for all door related system calls from 32-bit programs.
- * Needed at the moment because of the casts - they undo some damage
- * that truss causes (sign-extending the stack pointer) when truss'ing
- * a 32-bit program using doors.
- */
-static int
-doorfs32(int32_t arg1, int32_t arg2, int32_t arg3,
-    int32_t arg4, int32_t arg5, int32_t subcode)
-{
-	switch (subcode) {
-	case DOOR_CALL:
-		return (door_call(arg1, (void *)(uintptr_t)(caddr32_t)arg2));
-	case DOOR_RETURN: {
-		door_return_desc32_t *drdp =
-		    (door_return_desc32_t *)(uintptr_t)(caddr32_t)arg3;
-		if (drdp != NULL) {
-			door_return_desc32_t drd;
-			if (copyin(drdp, &drd, sizeof (drd)))
-				return (EFAULT);
-			return (door_return(
-			    (caddr_t)(uintptr_t)(caddr32_t)arg1, arg2,
-			    (door_desc_t *)(uintptr_t)drd.desc_ptr,
-			    drd.desc_num, (caddr_t)(uintptr_t)(caddr32_t)arg4,
-			    (size_t)(uintptr_t)(size32_t)arg5));
-		}
-		return (door_return((caddr_t)(uintptr_t)(caddr32_t)arg1,
-		    arg2, NULL, 0, (caddr_t)(uintptr_t)(caddr32_t)arg4,
-		    (size_t)(uintptr_t)(size32_t)arg5));
-	}
-	case DOOR_RETURN_OLD:
-		/*
-		 * In order to support the S10 runtime environment, we
-		 * still respond to the old syscall subcode for door_return.
-		 * We treat it as having no stack limits.  This code should
-		 * be removed when such support is no longer needed.
-		 */
-		return (door_return((caddr_t)(uintptr_t)(caddr32_t)arg1, arg2,
-		    (door_desc_t *)(uintptr_t)(caddr32_t)arg3, arg4,
-		    (caddr_t)(uintptr_t)(caddr32_t)arg5, 0));
-	case DOOR_CREATE:
-		return (door_create((void (*)())(uintptr_t)(caddr32_t)arg1,
-		    (void *)(uintptr_t)(caddr32_t)arg2, arg3));
-	case DOOR_REVOKE:
-		return (door_revoke(arg1));
-	case DOOR_INFO:
-		return (door_info(arg1,
-		    (struct door_info *)(uintptr_t)(caddr32_t)arg2));
-	case DOOR_BIND:
-		return (door_bind(arg1));
-	case DOOR_UNBIND:
-		return (door_unbind());
-	case DOOR_UNREFSYS:
-		return (door_unref());
-	case DOOR_UCRED:
-		return (door_ucred(
-		    (struct ucred_s *)(uintptr_t)(caddr32_t)arg1));
-	case DOOR_GETPARAM:
-		return (door_getparam(arg1, arg2,
-		    (size_t *)(uintptr_t)(caddr32_t)arg3));
-	case DOOR_SETPARAM:
-		return (door_setparam(arg1, arg2, (size_t)(size32_t)arg3));
-
-	default:
-		return (set_errno(EINVAL));
-	}
-}
-#endif
-
 void shuttle_resume(kthread_t *, kmutex_t *);
 void shuttle_swtch(kmutex_t *);
 void shuttle_sleep(kthread_t *);
@@ -432,12 +341,7 @@ door_create_common(void (*pc_cookie)(), void *data_cookie, uint_t attributes,
 	dp->door_data = data_cookie;
 	dp->door_pc = pc_cookie;
 	dp->door_flags = attributes;
-#ifdef _SYSCALL32_IMPL
-	if (!from_kernel && get_udatamodel() != DATAMODEL_NATIVE)
-		dp->door_data_max = UINT32_MAX;
-	else
-#endif
-		dp->door_data_max = SIZE_MAX;
+	dp->door_data_max = SIZE_MAX;
 	dp->door_data_min = 0UL;
 	dp->door_desc_max = (attributes & DOOR_REFUSE_DESC)? 0 : INT_MAX;
 
@@ -523,13 +427,11 @@ door_call(int did, void *args)
 	/* destructor for data returned by a kernel server */
 	void		(*destfn)() = NULL;
 	void		*destarg;
-	model_t		datamodel;
 	int		gotresults = 0;
 	int		needcleanup = 0;
 	int		cancel_pending;
 
 	lwp = ttolwp(curthread);
-	datamodel = lwp_getdatamodel(lwp);
 
 	ct = door_my_client(1);
 
@@ -537,24 +439,8 @@ door_call(int did, void *args)
 	 * Get the arguments
 	 */
 	if (args) {
-		if (datamodel == DATAMODEL_NATIVE) {
-			if (copyin(args, &ct->d_args, sizeof (door_arg_t)) != 0)
-				return (set_errno(EFAULT));
-		} else {
-			door_arg32_t    da32;
-
-			if (copyin(args, &da32, sizeof (door_arg32_t)) != 0)
-				return (set_errno(EFAULT));
-			ct->d_args.data_ptr =
-			    (char *)(uintptr_t)da32.data_ptr;
-			ct->d_args.data_size = da32.data_size;
-			ct->d_args.desc_ptr =
-			    (door_desc_t *)(uintptr_t)da32.desc_ptr;
-			ct->d_args.desc_num = da32.desc_num;
-			ct->d_args.rbuf =
-			    (char *)(uintptr_t)da32.rbuf;
-			ct->d_args.rsize = da32.rsize;
-		}
+		if (copyin(args, &ct->d_args, sizeof (door_arg_t)) != 0)
+			return (set_errno(EFAULT));
 	} else {
 		/* No arguments, and no results allowed */
 		ct->d_noresults = 1;
@@ -886,23 +772,9 @@ results:
 	/*
 	 * Return the results
 	 */
-	if (datamodel == DATAMODEL_NATIVE) {
-		if (copyout_nowatch(&ct->d_args, args,
-		    sizeof (door_arg_t)) != 0)
-			error = EFAULT;
-	} else {
-		door_arg32_t    da32;
-
-		da32.data_ptr = (caddr32_t)(uintptr_t)ct->d_args.data_ptr;
-		da32.data_size = ct->d_args.data_size;
-		da32.desc_ptr = (caddr32_t)(uintptr_t)ct->d_args.desc_ptr;
-		da32.desc_num = ct->d_args.desc_num;
-		da32.rbuf = (caddr32_t)(uintptr_t)ct->d_args.rbuf;
-		da32.rsize = ct->d_args.rsize;
-		if (copyout_nowatch(&da32, args, sizeof (door_arg32_t)) != 0) {
-			error = EFAULT;
-		}
-	}
+	if (copyout_nowatch(&ct->d_args, args,
+	    sizeof (door_arg_t)) != 0)
+		error = EFAULT;
 
 out:
 	ct->d_noresults = 0;
@@ -1068,20 +940,8 @@ door_getparam(int did, int type, size_t *out)
 	if (error)
 		return (set_errno(error));
 
-	if (get_udatamodel() == DATAMODEL_NATIVE) {
-		if (copyout(&val, out, sizeof (val)))
-			return (set_errno(EFAULT));
-#ifdef _SYSCALL32_IMPL
-	} else {
-		size32_t val32 = (size32_t)val;
-
-		if (val != val32)
-			return (set_errno(EOVERFLOW));
-
-		if (copyout(&val32, out, sizeof (val32)))
-			return (set_errno(EFAULT));
-#endif /* _SYSCALL32_IMPL */
-	}
+	if (copyout(&val, out, sizeof (val)))
+		return (set_errno(EFAULT));
 
 	return (0);
 }
@@ -1157,13 +1017,6 @@ door_layout(kthread_t *tp, size_t data_size, uint_t ndesc, int info_needed)
 
 #ifndef _STACK_GROWS_DOWNWARD
 #error stack does not grow downward, door_layout() must change
-#endif
-
-#ifdef _SYSCALL32_IMPL
-	if (datamodel != DATAMODEL_NATIVE) {
-		align = STACK_ALIGN32;
-		results_sz = sizeof (struct door_results32);
-	}
 #endif
 
 	descsz = ndesc * sizeof (door_desc_t);
@@ -1324,41 +1177,20 @@ door_server_dispatch(door_client_t *ct, door_node_t *dp)
 		}
 	}
 
-	if (get_udatamodel() == DATAMODEL_NATIVE) {
-		struct door_results dr;
+	struct door_results dr;
 
-		dr.cookie = dp->door_data;
-		dr.data_ptr = datap;
-		dr.data_size = datasize;
-		dr.desc_ptr = (door_desc_t *)layout->dl_descp;
-		dr.desc_num = ncopied;
-		dr.pc = dp->door_pc;
-		dr.nservers = !empty_pool;
-		dr.door_info = (door_info_t *)infop;
+	dr.cookie = dp->door_data;
+	dr.data_ptr = datap;
+	dr.data_size = datasize;
+	dr.desc_ptr = (door_desc_t *)layout->dl_descp;
+	dr.desc_num = ncopied;
+	dr.pc = dp->door_pc;
+	dr.nservers = !empty_pool;
+	dr.door_info = (door_info_t *)infop;
 
-		if (door_stack_copyout(&dr, layout->dl_resultsp, sizeof (dr))) {
-			error = E2BIG;
-			goto fail;
-		}
-#ifdef _SYSCALL32_IMPL
-	} else {
-		struct door_results32 dr32;
-
-		dr32.cookie = (caddr32_t)(uintptr_t)dp->door_data;
-		dr32.data_ptr = (caddr32_t)(uintptr_t)datap;
-		dr32.data_size = (size32_t)datasize;
-		dr32.desc_ptr = (caddr32_t)(uintptr_t)layout->dl_descp;
-		dr32.desc_num = ncopied;
-		dr32.pc = (caddr32_t)(uintptr_t)dp->door_pc;
-		dr32.nservers = !empty_pool;
-		dr32.door_info = (caddr32_t)(uintptr_t)infop;
-
-		if (door_stack_copyout(&dr32, layout->dl_resultsp,
-		    sizeof (dr32))) {
-			error = E2BIG;
-			goto fail;
-		}
-#endif
+	if (door_stack_copyout(&dr, layout->dl_resultsp, sizeof (dr))) {
+		error = E2BIG;
+		goto fail;
 	}
 
 	error = door_finish_dispatch(layout->dl_sp);

@@ -23,6 +23,7 @@
  * Copyright (c) 1990, 2010, Oracle and/or its affiliates. All rights reserved.
  * Copyright (c) 2017 Joyent, Inc.
  * Copyright 2025 Oxide Computer Company
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -271,72 +272,6 @@ mod_setup(void)
 		}
 	}
 
-#ifdef _SYSCALL32_IMPL
-	/*
-	 * Allocate loadable system call locks for 32-bit compat syscalls
-	 */
-	for (callnum = 0, callp = sysent32; callnum < NSYSCALL;
-	    callnum++, callp++) {
-		if (LOADABLE_SYSCALL(callp)) {
-			if (mod_getsysname(callnum) != NULL) {
-				callp->sy_lock =
-				    kobj_zalloc(sizeof (krwlock_t), KM_SLEEP);
-				rw_init(callp->sy_lock, NULL, RW_DEFAULT, NULL);
-			} else {
-				callp->sy_flags &= ~SE_LOADABLE;
-				callp->sy_callc = nosys;
-			}
-#ifdef DEBUG
-		} else {
-			/*
-			 * Do some sanity checks on the sysent table
-			 */
-			switch (callp->sy_flags & SE_RVAL_MASK) {
-			case SE_32RVAL1:
-				/* only r_val1 returned */
-			case SE_32RVAL1 | SE_32RVAL2:
-				/* r_val1 and r_val2 returned */
-			case SE_64RVAL:
-				/* 64-bit rval returned */
-				break;
-			default:
-				cmn_err(CE_WARN, "sysent32[%d]: bad flags %x",
-				    callnum, callp->sy_flags);
-				goto skip;
-			}
-
-			/*
-			 * Cross-check the native and compatibility tables.
-			 */
-			if (callp->sy_callc == nosys ||
-			    sysent[callnum].sy_callc == nosys)
-				continue;
-			/*
-			 * If only one or the other slot is loadable, then
-			 * there's an error -- they should match!
-			 */
-			if ((callp->sy_callc == loadable_syscall) ^
-			    (sysent[callnum].sy_callc == loadable_syscall)) {
-				cmn_err(CE_WARN, "sysent[%d] loadable?",
-				    callnum);
-			}
-			/*
-			 * This is more of a heuristic test -- if the
-			 * system call returns two values in the 32-bit
-			 * world, it should probably return two 32-bit
-			 * values in the 64-bit world too.
-			 */
-			if (((callp->sy_flags & SE_32RVAL2) == 0) ^
-			    ((sysent[callnum].sy_flags & SE_32RVAL2) == 0)) {
-				cmn_err(CE_WARN, "sysent[%d] rval2 mismatch!",
-				    callnum);
-			}
-skip:;
-#endif	/* DEBUG */
-		}
-	}
-#endif	/* _SYSCALL32_IMPL */
-
 	/*
 	 * Allocate loadable exec locks.  (Assumes all execs are loadable)
 	 */
@@ -413,33 +348,9 @@ modctl_modinfo(modid_t id, struct modinfo *umodi)
 {
 	int retval;
 	struct modinfo modi;
-#if defined(_SYSCALL32_IMPL)
-	int nobase;
-	struct modinfo32 modi32;
-#endif
 
-	nobase = 0;
-	if (get_udatamodel() == DATAMODEL_NATIVE) {
-		if (copyin(umodi, &modi, sizeof (struct modinfo)) != 0)
-			return (EFAULT);
-	}
-#ifdef _SYSCALL32_IMPL
-	else {
-		bzero(&modi, sizeof (modi));
-		if (copyin(umodi, &modi32, sizeof (struct modinfo32)) != 0)
-			return (EFAULT);
-		modi.mi_info = modi32.mi_info;
-		modi.mi_id = modi32.mi_id;
-		modi.mi_nextid = modi32.mi_nextid;
-		if (modi.mi_info & MI_INFO_BY_NAME) {
-			bcopy(modi32.mi_name, modi.mi_name,
-			    sizeof (modi.mi_name));
-			CTASSERT(sizeof (modi.mi_name) ==
-			    sizeof (modi32.mi_name));
-		}
-		nobase = modi.mi_info & MI_INFO_NOBASE;
-	}
-#endif
+	if (copyin(umodi, &modi, sizeof (struct modinfo)) != 0)
+		return (EFAULT);
 	/*
 	 * This flag is -only- for the kernels use.
 	 */
@@ -457,35 +368,8 @@ modctl_modinfo(modid_t id, struct modinfo *umodi)
 	if (retval)
 		return (retval);
 
-	if (get_udatamodel() == DATAMODEL_NATIVE) {
-		if (copyout(&modi, umodi, sizeof (struct modinfo)) != 0)
-			retval = EFAULT;
-#ifdef _SYSCALL32_IMPL
-	} else {
-		int i;
-
-		if (!nobase && (uintptr_t)modi.mi_base > UINT32_MAX)
-			return (EOVERFLOW);
-
-		modi32.mi_info = modi.mi_info;
-		modi32.mi_state = modi.mi_state;
-		modi32.mi_id = modi.mi_id;
-		modi32.mi_nextid = modi.mi_nextid;
-		modi32.mi_base = (caddr32_t)(uintptr_t)modi.mi_base;
-		modi32.mi_size = modi.mi_size;
-		modi32.mi_rev = modi.mi_rev;
-		modi32.mi_loadcnt = modi.mi_loadcnt;
-		bcopy(modi.mi_name, modi32.mi_name, sizeof (modi32.mi_name));
-		for (i = 0; i < MODMAXLINK32; i++) {
-			modi32.mi_msinfo[i].msi_p0 = modi.mi_msinfo[i].msi_p0;
-			bcopy(modi.mi_msinfo[i].msi_linkinfo,
-			    modi32.mi_msinfo[i].msi_linkinfo,
-			    sizeof (modi32.mi_msinfo[0].msi_linkinfo));
-		}
-		if (copyout(&modi32, umodi, sizeof (struct modinfo32)) != 0)
-			retval = EFAULT;
-#endif
-	}
+	if (copyout(&modi, umodi, sizeof (struct modinfo)) != 0)
+		retval = EFAULT;
 
 	return (retval);
 }
@@ -521,27 +405,8 @@ modctl_update_driver_aliases(int add, int *data)
 
 	aliases = NULL;
 	bzero(&mc, sizeof (struct modconfig));
-	if (get_udatamodel() == DATAMODEL_NATIVE) {
-		if (copyin(data, &mc, sizeof (struct modconfig)) != 0)
-			return (EFAULT);
-	}
-#ifdef _SYSCALL32_IMPL
-	else {
-		struct modconfig32 modc32;
-		if (copyin(data, &modc32, sizeof (struct modconfig32)) != 0)
-			return (EFAULT);
-		else {
-			bcopy(modc32.drvname, mc.drvname,
-			    sizeof (modc32.drvname));
-			bcopy(modc32.drvclass, mc.drvclass,
-			    sizeof (modc32.drvclass));
-			mc.major = modc32.major;
-			mc.flags = modc32.flags;
-			mc.num_aliases = modc32.num_aliases;
-			mc.ap = (struct aliases *)(uintptr_t)modc32.ap;
-		}
-	}
-#endif
+	if (copyin(data, &mc, sizeof (struct modconfig)) != 0)
+		return (EFAULT);
 
 	/*
 	 * If the driver is already in the mb_hashtab, and the name given
@@ -570,48 +435,22 @@ modctl_update_driver_aliases(int add, int *data)
 	aip = aliases;
 	for (i = 0; i < mc.num_aliases; i++) {
 		bzero(&alias, sizeof (struct aliases));
-		if (get_udatamodel() == DATAMODEL_NATIVE) {
-			if (copyin(ap, &alias, sizeof (struct aliases)) != 0) {
-				rv = EFAULT;
-				goto error;
-			}
-			if (alias.a_len > MAXMODCONFNAME) {
-				rv = EINVAL;
-				goto error;
-			}
-			if (copyin(alias.a_name, name, alias.a_len) != 0) {
-				rv = EFAULT;
-				goto error;
-			}
-			if (name[alias.a_len - 1] != '\0') {
-				rv = EINVAL;
-				goto error;
-			}
+		if (copyin(ap, &alias, sizeof (struct aliases)) != 0) {
+			rv = EFAULT;
+			goto error;
 		}
-#ifdef _SYSCALL32_IMPL
-		else {
-			struct aliases32 al32;
-			bzero(&al32, sizeof (struct aliases32));
-			if (copyin(ap, &al32, sizeof (struct aliases32)) != 0) {
-				rv = EFAULT;
-				goto error;
-			}
-			if (al32.a_len > MAXMODCONFNAME) {
-				rv = EINVAL;
-				goto error;
-			}
-			if (copyin((void *)(uintptr_t)al32.a_name,
-			    name, al32.a_len) != 0) {
-				rv = EFAULT;
-				goto error;
-			}
-			if (name[al32.a_len - 1] != '\0') {
-				rv = EINVAL;
-				goto error;
-			}
-			alias.a_next = (void *)(uintptr_t)al32.a_next;
+		if (alias.a_len > MAXMODCONFNAME) {
+			rv = EINVAL;
+			goto error;
 		}
-#endif
+		if (copyin(alias.a_name, name, alias.a_len) != 0) {
+			rv = EFAULT;
+			goto error;
+		}
+		if (name[alias.a_len - 1] != '\0') {
+			rv = EINVAL;
+			goto error;
+		}
 		check_esc_sequences(name, cname);
 		aip->alias_name = strdup(cname);
 		ap = alias.a_next;
@@ -2433,93 +2272,38 @@ modctl(int cmd, uintptr_t a1, uintptr_t a2, uintptr_t a3, uintptr_t a4,
 		break;
 
 	case MODDEVT2INSTANCE:
-		if (get_udatamodel() == DATAMODEL_NATIVE) {
-			dev = (dev_t)a1;
-		}
-#ifdef _SYSCALL32_IMPL
-		else {
-			dev = expldev(a1);
-		}
-#endif
+		dev = (dev_t)a1;
 		error = modctl_devt2instance(dev, (int *)a2);
 		break;
 
 	case MODSIZEOF_DEVID:	/* sizeof device id of device given dev_t */
-		if (get_udatamodel() == DATAMODEL_NATIVE) {
-			dev = (dev_t)a1;
-		}
-#ifdef _SYSCALL32_IMPL
-		else {
-			dev = expldev(a1);
-		}
-#endif
+		dev = (dev_t)a1;
 		error = modctl_sizeof_devid(dev, (uint_t *)a2);
 		break;
 
 	case MODGETDEVID:	/* get device id of device given dev_t */
-		if (get_udatamodel() == DATAMODEL_NATIVE) {
-			dev = (dev_t)a1;
-		}
-#ifdef _SYSCALL32_IMPL
-		else {
-			dev = expldev(a1);
-		}
-#endif
+		dev = (dev_t)a1;
 		error = modctl_get_devid(dev, (uint_t)a2, (ddi_devid_t)a3);
 		break;
 
 	case MODSIZEOF_MINORNAME:	/* sizeof minor nm (dev_t,spectype) */
-		if (get_udatamodel() == DATAMODEL_NATIVE) {
-			error = modctl_sizeof_minorname((dev_t)a1, (int)a2,
-			    (uint_t *)a3);
-		}
-#ifdef _SYSCALL32_IMPL
-		else {
-			error = modctl_sizeof_minorname(expldev(a1), (int)a2,
-			    (uint_t *)a3);
-		}
-
-#endif
+		error = modctl_sizeof_minorname((dev_t)a1, (int)a2,
+		    (uint_t *)a3);
 		break;
 
 	case MODGETMINORNAME:		/* get minor name of (dev_t,spectype) */
-		if (get_udatamodel() == DATAMODEL_NATIVE) {
-			error = modctl_get_minorname((dev_t)a1, (int)a2,
-			    (uint_t)a3, (char *)a4);
-		}
-#ifdef _SYSCALL32_IMPL
-		else {
-			error = modctl_get_minorname(expldev(a1), (int)a2,
-			    (uint_t)a3, (char *)a4);
-		}
-#endif
+		error = modctl_get_minorname((dev_t)a1, (int)a2,
+		    (uint_t)a3, (char *)a4);
 		break;
 
 	case MODGETDEVFSPATH_LEN:	/* sizeof path nm of (dev_t,spectype) */
-		if (get_udatamodel() == DATAMODEL_NATIVE) {
-			error = modctl_devfspath_len((dev_t)a1, (int)a2,
-			    (uint_t *)a3);
-		}
-#ifdef _SYSCALL32_IMPL
-		else {
-			error = modctl_devfspath_len(expldev(a1), (int)a2,
-			    (uint_t *)a3);
-		}
-
-#endif
+		error = modctl_devfspath_len((dev_t)a1, (int)a2,
+		    (uint_t *)a3);
 		break;
 
 	case MODGETDEVFSPATH:		/* get path name of (dev_t,spec) type */
-		if (get_udatamodel() == DATAMODEL_NATIVE) {
-			error = modctl_devfspath((dev_t)a1, (int)a2,
-			    (uint_t)a3, (char *)a4);
-		}
-#ifdef _SYSCALL32_IMPL
-		else {
-			error = modctl_devfspath(expldev(a1), (int)a2,
-			    (uint_t)a3, (char *)a4);
-		}
-#endif
+		error = modctl_devfspath((dev_t)a1, (int)a2,
+		    (uint_t)a3, (char *)a4);
 		break;
 
 	case MODGETDEVFSPATH_MI_LEN:	/* sizeof path nm of (major,instance) */

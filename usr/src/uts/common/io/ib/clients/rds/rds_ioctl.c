@@ -21,6 +21,7 @@
 /*
  * Copyright 2010 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <sys/sockio.h>
@@ -184,7 +185,7 @@ rds_ioctl_copyin_done(queue_t *q, mblk_t *mp)
 
 	case O_SIOCGIFCONF:
 	case SIOCGIFCONF: {
-		STRUCT_HANDLE(ifconf, ifc);
+		struct ifconf *ifc = NULL;
 		caddr_t ubuf_addr;
 		int	ubuf_size;
 		uint_t	bufsize;
@@ -193,9 +194,9 @@ rds_ioctl_copyin_done(queue_t *q, mblk_t *mp)
 		struct lifreq *lifrp;
 		struct ifreq *ifrp;
 
-		STRUCT_SET_HANDLE(ifc, iocp->ioc_flag, (struct ifconf *)addr);
-		ubuf_size = STRUCT_FGET(ifc, ifc_len);
-		ubuf_addr = STRUCT_FGETP(ifc, ifc_buf);
+		ifc = (struct ifconf *)addr;
+		ubuf_size = ifc->ifc_len;
+		ubuf_addr = ifc->ifc_buf;
 
 		if ((err = rds_do_lifconf(&lifc, &bufsize)) != 0)
 			break;
@@ -228,7 +229,7 @@ rds_ioctl_copyin_done(queue_t *q, mblk_t *mp)
 			mp1->b_wptr += sizeof (struct ifreq);
 		}
 
-		STRUCT_FSET(ifc, ifc_len, MBLKL(mp1));
+		ifc->ifc_len = MBLKL(mp1);
 		kmem_free(lifc.lifc_buf, bufsize);
 		break;
 	}
@@ -240,24 +241,23 @@ rds_ioctl_copyin_done(queue_t *q, mblk_t *mp)
 
 	case TI_GETMYNAME: {
 		rds_t *rds;
-		STRUCT_HANDLE(strbuf, sb);
+		struct strbuf *sb = NULL;
 		ipaddr_t	v4addr;
 		uint16_t port;
 		int addrlen;
 		sin_t *sin;
 
-		STRUCT_SET_HANDLE(sb,
-		    ((struct iocblk *)(uintptr_t)mp->b_rptr)->ioc_flag, addr);
+		sb = addr;
 		rds = (rds_t *)q->q_ptr;
 		ASSERT(rds->rds_family == AF_INET_OFFLOAD);
 		addrlen = sizeof (sin_t);
 		v4addr = rds->rds_src;
 		port = rds->rds_port;
-		mp1 = mi_copyout_alloc(q, mp, STRUCT_FGETP(sb, buf), addrlen,
+		mp1 = mi_copyout_alloc(q, mp, sb->buf, addrlen,
 		    B_TRUE);
 		if (mp1 == NULL)
 			return;
-		STRUCT_FSET(sb, len, (int)sizeof (sin_t));
+		sb->len = (int)sizeof (sin_t);
 		sin = (sin_t *)(uintptr_t)mp1->b_rptr;
 		mp1->b_wptr = (uchar_t *)&sin[1];
 		*sin = sin_null;
@@ -297,7 +297,7 @@ rds_ioctl_copyin_setup(queue_t *q, mblk_t *mp)
 	case O_SIOCGIFCONF:
 	case SIOCGIFCONF:
 		if (iocp->ioc_count == TRANSPARENT)
-			copyin_size = SIZEOF_STRUCT(ifconf, iocp->ioc_flag);
+			copyin_size = sizeof (struct ifconf);
 		else
 			copyin_size = iocp->ioc_count;
 		break;
@@ -310,7 +310,7 @@ rds_ioctl_copyin_setup(queue_t *q, mblk_t *mp)
 		copyin_size = sizeof (struct ifreq);
 		break;
 	case TI_GETMYNAME:
-		copyin_size = SIZEOF_STRUCT(strbuf, iocp->ioc_flag);
+		copyin_size = sizeof (struct strbuf);
 		break;
 	}
 	mi_copyin(q, mp, NULL, copyin_size);

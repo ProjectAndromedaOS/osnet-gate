@@ -29,6 +29,7 @@
  * Copyright 2015, Joyent, Inc.
  * Copyright 2020 OmniOS Community Edition (OmniOSce) Association.
  * Copyright 2026 Oxide Computer Company
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <assert.h>
@@ -370,14 +371,6 @@ err:
 	return (-1);
 }
 
-#if defined(__i386) || defined(__amd64)
-static int
-Pldt_live(struct ps_prochandle *P, struct ssd *pldt, int nldt, void *data)
-{
-	return (proc_get_ldt(P->pid, pldt, nldt));
-}
-#endif
-
 static const ps_ops_t P_live_ops = {
 	.pop_pread	= Pread_live,
 	.pop_pwrite	= Pwrite_live,
@@ -394,9 +387,6 @@ static const ps_ops_t P_live_ops = {
 	.pop_execname	= Pexecname_live,
 	.pop_secflags	= Psecflags_live,
 	.pop_cwd	= Pcwd_live,
-#if defined(__i386) || defined(__amd64)
-	.pop_ldt	= Pldt_live
-#endif
 };
 
 /*
@@ -1411,21 +1401,6 @@ Plpsinfo(struct ps_prochandle *P)
 	return (P->ops.pop_lpsinfo(P, P->data));
 }
 
-
-#if defined(__i386) || defined(__amd64)
-/*
- * Fill in a pointer to a process LDT structure.
- * The caller provides a buffer of size 'nldt * sizeof (struct ssd)';
- * If pldt == NULL or nldt == 0, we return the number of existing LDT entries.
- * Otherwise we return the actual number of LDT entries fetched (<= nldt).
- */
-int
-Pldt(struct ps_prochandle *P, struct ssd *pldt, int nldt)
-{
-	return (P->ops.pop_ldt(P, pldt, nldt, P->data));
-
-}
-#endif	/* __i386 */
 
 void
 Ppriv_free(struct ps_prochandle *P, prpriv_t *prv)

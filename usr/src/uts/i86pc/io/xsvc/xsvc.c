@@ -25,6 +25,7 @@
  *
  * Copyright 2016 Joyent, Inc.
  * Copyright 2026 OmniOS Community Edition (OmniOSce) Association.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <sys/errno.h>
@@ -451,10 +452,7 @@ xsvc_ioctl(dev_t dev, int cmd, intptr_t arg, int mode, cred_t *cred, int *rval)
 static int
 xsvc_ioctl_alloc_memory(xsvc_state_t *state, void *arg, int mode)
 {
-	xsvc_mem_req_32 params32;
-	xsvc_mloc_32 *usgl32;
 	xsvc_mem_req params;
-	xsvc_mloc_32 sgl32;
 	xsvc_mloc *usgl;
 	xsvc_mem_t *mp;
 	xsvc_mloc sgl;
@@ -464,23 +462,12 @@ xsvc_ioctl_alloc_memory(xsvc_state_t *state, void *arg, int mode)
 	int i;
 
 	/* Copy in the params, then get the size and key */
-	if (ddi_model_convert_from(mode & FMODELS) == DDI_MODEL_ILP32) {
-		err = ddi_copyin(arg, &params32, sizeof (xsvc_mem_req_32),
-		    mode);
-		if (err != 0) {
-			return (EFAULT);
-		}
-
-		key = (uint64_t)params32.xsvc_mem_reqid;
-		size = P2ROUNDUP((size_t)params32.xsvc_mem_size, PAGESIZE);
-	} else {
-		err = ddi_copyin(arg, &params, sizeof (xsvc_mem_req), mode);
-		if (err != 0) {
-			return (EFAULT);
-		}
-		key = (uint64_t)params.xsvc_mem_reqid;
-		size = P2ROUNDUP(params.xsvc_mem_size, PAGESIZE);
+	err = ddi_copyin(arg, &params, sizeof (xsvc_mem_req), mode);
+	if (err != 0) {
+		return (EFAULT);
 	}
+	key = (uint64_t)params.xsvc_mem_reqid;
+	size = P2ROUNDUP(params.xsvc_mem_size, PAGESIZE);
 
 	/*
 	 * make sure this doesn't put us over the maximum allowed to be
@@ -512,23 +499,12 @@ xsvc_ioctl_alloc_memory(xsvc_state_t *state, void *arg, int mode)
 	mp->xm_dma_attr.dma_attr_flags = 0;
 
 	/* Finish converting params */
-	if (ddi_model_convert_from(mode & FMODELS) == DDI_MODEL_ILP32) {
-		mp->xm_dma_attr.dma_attr_addr_lo = params32.xsvc_mem_addr_lo;
-		mp->xm_dma_attr.dma_attr_addr_hi = params32.xsvc_mem_addr_hi;
-		mp->xm_dma_attr.dma_attr_sgllen = params32.xsvc_mem_sgllen;
-		usgl32 = (xsvc_mloc_32 *)(uintptr_t)params32.xsvc_sg_list;
-		mp->xm_dma_attr.dma_attr_align = P2ROUNDUP(
-		    params32.xsvc_mem_align, PAGESIZE);
-		usgl = NULL;
-	} else {
-		mp->xm_dma_attr.dma_attr_addr_lo = params.xsvc_mem_addr_lo;
-		mp->xm_dma_attr.dma_attr_addr_hi = params.xsvc_mem_addr_hi;
-		mp->xm_dma_attr.dma_attr_sgllen = params.xsvc_mem_sgllen;
-		usgl = (xsvc_mloc *)(uintptr_t)params.xsvc_sg_list;
-		mp->xm_dma_attr.dma_attr_align = P2ROUNDUP(
-		    params.xsvc_mem_align, PAGESIZE);
-		usgl32 = NULL;
-	}
+	mp->xm_dma_attr.dma_attr_addr_lo = params.xsvc_mem_addr_lo;
+	mp->xm_dma_attr.dma_attr_addr_hi = params.xsvc_mem_addr_hi;
+	mp->xm_dma_attr.dma_attr_sgllen = params.xsvc_mem_sgllen;
+	usgl = (xsvc_mloc *)(uintptr_t)params.xsvc_sg_list;
+	mp->xm_dma_attr.dma_attr_align = P2ROUNDUP(
+	    params.xsvc_mem_align, PAGESIZE);
 
 	mp->xm_device_attr = xsvc_device_attr;
 
@@ -558,46 +534,24 @@ xsvc_ioctl_alloc_memory(xsvc_state_t *state, void *arg, int mode)
 
 	/* return sgl */
 	for (i = 0; i < mp->xm_cookie_count; i++) {
-		if (ddi_model_convert_from(mode & FMODELS) == DDI_MODEL_ILP32) {
-			sgl32.mloc_addr = mp->xm_cookie.dmac_laddress;
-			sgl32.mloc_size = mp->xm_cookie.dmac_size;
-			err = ddi_copyout(&sgl32, &usgl32[i],
-			    sizeof (xsvc_mloc_32), mode);
-			if (err != 0) {
-				err = EFAULT;
-				goto allocfail_copyout;
-			}
-		} else {
-			sgl.mloc_addr = mp->xm_cookie.dmac_laddress;
-			sgl.mloc_size = mp->xm_cookie.dmac_size;
-			err = ddi_copyout(&sgl, &usgl[i], sizeof (xsvc_mloc),
-			    mode);
-			if (err != 0) {
-				err = EFAULT;
-				goto allocfail_copyout;
-			}
-		}
-		ddi_dma_nextcookie(mp->xm_dma_handle, &mp->xm_cookie);
-	}
-
-	/* set the last sgl entry to 0 to indicate cookie count */
-	if (ddi_model_convert_from(mode & FMODELS) == DDI_MODEL_ILP32) {
-		sgl32.mloc_addr = 0;
-		sgl32.mloc_size = 0;
-		err = ddi_copyout(&sgl32, &usgl32[i], sizeof (xsvc_mloc_32),
+		sgl.mloc_addr = mp->xm_cookie.dmac_laddress;
+		sgl.mloc_size = mp->xm_cookie.dmac_size;
+		err = ddi_copyout(&sgl, &usgl[i], sizeof (xsvc_mloc),
 		    mode);
 		if (err != 0) {
 			err = EFAULT;
 			goto allocfail_copyout;
 		}
-	} else {
-		sgl.mloc_addr = 0;
-		sgl.mloc_size = 0;
-		err = ddi_copyout(&sgl, &usgl[i], sizeof (xsvc_mloc), mode);
-		if (err != 0) {
-			err = EFAULT;
-			goto allocfail_copyout;
-		}
+		ddi_dma_nextcookie(mp->xm_dma_handle, &mp->xm_cookie);
+	}
+
+	/* set the last sgl entry to 0 to indicate cookie count */
+	sgl.mloc_addr = 0;
+	sgl.mloc_size = 0;
+	err = ddi_copyout(&sgl, &usgl[i], sizeof (xsvc_mloc), mode);
+	if (err != 0) {
+		err = EFAULT;
+		goto allocfail_copyout;
 	}
 
 	return (0);
@@ -626,27 +580,16 @@ allocfail_alloc_handle:
 static int
 xsvc_ioctl_flush_memory(xsvc_state_t *state, void *arg, int mode)
 {
-	xsvc_mem_req_32 params32;
 	xsvc_mem_req params;
 	xsvc_mem_t *mp;
 	uint64_t key;
 	int err;
 
-
-	if (ddi_model_convert_from(mode & FMODELS) == DDI_MODEL_ILP32) {
-		err = ddi_copyin(arg, &params32, sizeof (xsvc_mem_req_32),
-		    mode);
-		if (err != 0) {
-			return (EFAULT);
-		}
-		key = (uint64_t)params32.xsvc_mem_reqid;
-	} else {
-		err = ddi_copyin(arg, &params, sizeof (xsvc_mem_req), mode);
-		if (err != 0) {
-			return (EFAULT);
-		}
-		key = (uint64_t)params.xsvc_mem_reqid;
+	err = ddi_copyin(arg, &params, sizeof (xsvc_mem_req), mode);
+	if (err != 0) {
+		return (EFAULT);
 	}
+	key = (uint64_t)params.xsvc_mem_reqid;
 
 	/* find the memory */
 	mp = xsvc_mem_lookup(state, key);
@@ -667,27 +610,16 @@ xsvc_ioctl_flush_memory(xsvc_state_t *state, void *arg, int mode)
 static int
 xsvc_ioctl_free_memory(xsvc_state_t *state, void *arg, int mode)
 {
-	xsvc_mem_req_32 params32;
 	xsvc_mem_req params;
 	xsvc_mem_t *mp;
 	uint64_t key;
 	int err;
 
-
-	if (ddi_model_convert_from(mode & FMODELS) == DDI_MODEL_ILP32) {
-		err = ddi_copyin(arg, &params32, sizeof (xsvc_mem_req_32),
-		    mode);
-		if (err != 0) {
-			return (EFAULT);
-		}
-		key = (uint64_t)params32.xsvc_mem_reqid;
-	} else {
-		err = ddi_copyin(arg, &params, sizeof (xsvc_mem_req), mode);
-		if (err != 0) {
-			return (EFAULT);
-		}
-		key = (uint64_t)params.xsvc_mem_reqid;
+	err = ddi_copyin(arg, &params, sizeof (xsvc_mem_req), mode);
+	if (err != 0) {
+		return (EFAULT);
 	}
+	key = (uint64_t)params.xsvc_mem_reqid;
 
 	/* find the memory */
 	mp = xsvc_mem_lookup(state, key);
@@ -824,16 +756,6 @@ xsvc_devmap(dev_t dev, devmap_cookie_t dhp, offset_t off, size_t len,
 	state = ddi_get_soft_state(xsvc_statep, instance);
 	if (state == NULL) {
 		return (ENXIO);
-	}
-
-	/*
-	 * On 64-bit kernels, if we have a 32-bit application doing a mmap(),
-	 * smmap32 will sign extend the offset. We need to undo that since
-	 * we are passed a physical address in off, not a offset.
-	 */
-	if (((model & DDI_MODEL_MASK) == DDI_MODEL_ILP32) &&
-	    ((off & ~0xFFFFFFFFll) == ~0xFFFFFFFFll)) {
-		off = off & 0xFFFFFFFF;
 	}
 
 	pfn = btop(off);

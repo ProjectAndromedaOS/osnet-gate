@@ -23,6 +23,7 @@
  * Copyright 2009 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
  * Copyright 2026 Oxide Computer Company
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <sys/types.h>
@@ -90,15 +91,6 @@ aphysio(
 
 	if (uio->uio_loffset < 0)
 		return (EINVAL);
-#ifdef	_ILP32
-	/*
-	 * For 32-bit kernels, check against SPEC_MAXOFFSET_T which represents
-	 * the maximum size that can be supported by the IO subsystem.
-	 * XXX this code assumes a D_64BIT driver.
-	 */
-	if (uio->uio_loffset > SPEC_MAXOFFSET_T)
-		return (EINVAL);
-#endif	/* _ILP32 */
 
 	if (rw == B_READ) {
 		CPU_STATS_ADD_K(sys, phread, 1);
@@ -1109,19 +1101,8 @@ aio_copyout_result(aio_req_t *reqp)
 		error = 0;
 		retval = iov->iov_len - bp->b_resid;
 	}
-#ifdef	_SYSCALL32_IMPL
-	if (get_udatamodel() == DATAMODEL_NATIVE) {
-		(void) sulword(&((aio_result_t *)resultp)->aio_return, retval);
-		(void) suword32(&((aio_result_t *)resultp)->aio_errno, error);
-	} else {
-		(void) suword32(&((aio_result32_t *)resultp)->aio_return,
-		    (int)retval);
-		(void) suword32(&((aio_result32_t *)resultp)->aio_errno, error);
-	}
-#else
-	(void) suword32(&((aio_result_t *)resultp)->aio_return, retval);
+	(void) sulword(&((aio_result_t *)resultp)->aio_return, retval);
 	(void) suword32(&((aio_result_t *)resultp)->aio_errno, error);
-#endif
 }
 
 
@@ -1141,19 +1122,8 @@ aio_copyout_result_port(struct iovec *iov, struct buf *bp, void *resultp)
 		errno = 0;
 		retval = iov->iov_len - bp->b_resid;
 	}
-#ifdef	_SYSCALL32_IMPL
-	if (get_udatamodel() == DATAMODEL_NATIVE) {
-		(void) sulword(&((aio_result_t *)resultp)->aio_return, retval);
-		(void) suword32(&((aio_result_t *)resultp)->aio_errno, errno);
-	} else {
-		(void) suword32(&((aio_result32_t *)resultp)->aio_return,
-		    (int)retval);
-		(void) suword32(&((aio_result32_t *)resultp)->aio_errno, errno);
-	}
-#else
-	(void) suword32(&((aio_result_t *)resultp)->aio_return, retval);
+	(void) sulword(&((aio_result_t *)resultp)->aio_return, retval);
 	(void) suword32(&((aio_result_t *)resultp)->aio_errno, errno);
-#endif
 }
 
 /*

@@ -21,6 +21,7 @@
 /*
  * Copyright (c) 2000, 2010, Oracle and/or its affiliates. All rights reserved.
  * Copyright 2016, Joyent, Inc.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <sys/project.h>
@@ -940,7 +941,7 @@ project_init(void)
 	    RCENTITY_PROJECT, RCTL_GLOBAL_SIGNAL_NEVER |
 	    RCTL_GLOBAL_DENY_NEVER | RCTL_GLOBAL_NOBASIC |
 	    RCTL_GLOBAL_COUNT | RCTL_GLOBAL_SYSLOG_NEVER,
-	    FSS_MAXSHARES, FSS_MAXSHARES,
+	    FSS_MAXSHARES,
 	    &project_cpu_shares_ops);
 	rctl_add_default_limit("project.cpu-shares", 1, RCPRIV_PRIVILEGED,
 	    RCTL_LOCAL_NOACTION);
@@ -950,19 +951,19 @@ project_init(void)
 	    RCTL_GLOBAL_DENY_ALWAYS | RCTL_GLOBAL_NOBASIC |
 	    RCTL_GLOBAL_COUNT | RCTL_GLOBAL_SYSLOG_NEVER |
 	    RCTL_GLOBAL_INFINITE,
-	    MAXCAP, MAXCAP, &project_cpu_cap_ops);
+	    MAXCAP, &project_cpu_cap_ops);
 
 	rc_project_nlwps = rctl_register("project.max-lwps", RCENTITY_PROJECT,
 	    RCTL_GLOBAL_NOACTION | RCTL_GLOBAL_NOBASIC | RCTL_GLOBAL_COUNT,
-	    INT_MAX, INT_MAX, &project_lwps_ops);
+	    INT_MAX, &project_lwps_ops);
 
 	rc_project_nprocs = rctl_register("project.max-processes",
 	    RCENTITY_PROJECT, RCTL_GLOBAL_NOACTION | RCTL_GLOBAL_NOBASIC |
-	    RCTL_GLOBAL_COUNT, INT_MAX, INT_MAX, &project_procs_ops);
+	    RCTL_GLOBAL_COUNT, INT_MAX, &project_procs_ops);
 
 	rc_project_ntasks = rctl_register("project.max-tasks", RCENTITY_PROJECT,
 	    RCTL_GLOBAL_NOACTION | RCTL_GLOBAL_NOBASIC | RCTL_GLOBAL_COUNT,
-	    INT_MAX, INT_MAX, &project_tasks_ops);
+	    INT_MAX, &project_tasks_ops);
 
 	/*
 	 * This rctl handle is used by /dev/crypto. It is here rather than
@@ -972,7 +973,7 @@ project_init(void)
 	 */
 	rc_project_crypto_mem = rctl_register("project.max-crypto-memory",
 	    RCENTITY_PROJECT, RCTL_GLOBAL_DENY_ALWAYS | RCTL_GLOBAL_NOBASIC |
-	    RCTL_GLOBAL_BYTES, UINT64_MAX, UINT64_MAX,
+	    RCTL_GLOBAL_BYTES, UINT64_MAX,
 	    &project_crypto_mem_ops);
 
 	/*
@@ -987,25 +988,25 @@ project_init(void)
 	 */
 	rc_project_semmni = rctl_register("project.max-sem-ids",
 	    RCENTITY_PROJECT, RCTL_GLOBAL_DENY_ALWAYS | RCTL_GLOBAL_NOBASIC |
-	    RCTL_GLOBAL_COUNT, IPC_IDS_MAX, IPC_IDS_MAX, &project_semmni_ops);
+	    RCTL_GLOBAL_COUNT, IPC_IDS_MAX, &project_semmni_ops);
 	rctl_add_legacy_limit("project.max-sem-ids", "semsys",
 	    "seminfo_semmni", 128, IPC_IDS_MAX);
 
 	rc_project_msgmni = rctl_register("project.max-msg-ids",
 	    RCENTITY_PROJECT, RCTL_GLOBAL_DENY_ALWAYS | RCTL_GLOBAL_NOBASIC |
-	    RCTL_GLOBAL_COUNT, IPC_IDS_MAX, IPC_IDS_MAX, &project_msgmni_ops);
+	    RCTL_GLOBAL_COUNT, IPC_IDS_MAX, &project_msgmni_ops);
 	rctl_add_legacy_limit("project.max-msg-ids", "msgsys",
 	    "msginfo_msgmni", 128, IPC_IDS_MAX);
 
 	rc_project_shmmni = rctl_register("project.max-shm-ids",
 	    RCENTITY_PROJECT, RCTL_GLOBAL_DENY_ALWAYS | RCTL_GLOBAL_NOBASIC |
-	    RCTL_GLOBAL_COUNT, IPC_IDS_MAX, IPC_IDS_MAX, &project_shmmni_ops);
+	    RCTL_GLOBAL_COUNT, IPC_IDS_MAX, &project_shmmni_ops);
 	rctl_add_legacy_limit("project.max-shm-ids", "shmsys",
 	    "shminfo_shmmni", 128, IPC_IDS_MAX);
 
 	rc_project_shmmax = rctl_register("project.max-shm-memory",
 	    RCENTITY_PROJECT, RCTL_GLOBAL_DENY_ALWAYS | RCTL_GLOBAL_NOBASIC |
-	    RCTL_GLOBAL_BYTES, UINT64_MAX, UINT64_MAX, &project_shmmax_ops);
+	    RCTL_GLOBAL_BYTES, UINT64_MAX, &project_shmmax_ops);
 
 	check = B_FALSE;
 	if (!mod_sysvar("shmsys", "shminfo_shmmni", &shmmni))
@@ -1036,7 +1037,7 @@ project_init(void)
 
 	rc_project_portids = rctl_register("project.max-port-ids",
 	    RCENTITY_PROJECT, RCTL_GLOBAL_DENY_ALWAYS | RCTL_GLOBAL_NOBASIC |
-	    RCTL_GLOBAL_COUNT, PORT_MAX_PORTS, PORT_MAX_PORTS,
+	    RCTL_GLOBAL_COUNT, PORT_MAX_PORTS,
 	    &rctl_absolute_ops);
 	rctl_add_default_limit("project.max-port-ids", PORT_DEFAULT_PORTS,
 	    RCPRIV_PRIVILEGED, RCTL_LOCAL_DENY);
@@ -1047,14 +1048,14 @@ project_init(void)
 	rc_project_locked_mem = rctl_register(
 	    "project.max-locked-memory", RCENTITY_PROJECT,
 	    RCTL_GLOBAL_DENY_ALWAYS | RCTL_GLOBAL_NOBASIC | RCTL_GLOBAL_BYTES,
-	    UINT64_MAX, UINT64_MAX, &project_locked_mem_ops);
+	    UINT64_MAX, &project_locked_mem_ops);
 
 	/*
 	 * Per project limit on contracts.
 	 */
 	rc_project_contract = rctl_register("project.max-contracts",
 	    RCENTITY_PROJECT, RCTL_GLOBAL_DENY_ALWAYS | RCTL_GLOBAL_NOBASIC |
-	    RCTL_GLOBAL_COUNT, INT_MAX, INT_MAX, &project_contract_ops);
+	    RCTL_GLOBAL_COUNT, INT_MAX, &project_contract_ops);
 	rctl_add_default_limit("project.max-contracts", 10000,
 	    RCPRIV_PRIVILEGED, RCTL_LOCAL_DENY);
 

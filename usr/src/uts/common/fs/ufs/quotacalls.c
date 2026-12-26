@@ -21,6 +21,7 @@
 /*
  * Copyright 2007 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*	Copyright (c) 1983, 1984, 1985, 1986, 1987, 1988, 1989 AT&T	*/
@@ -88,21 +89,8 @@ quotactl(struct vnode *vp, intptr_t arg, int flag, struct cred *cr)
 	struct ufsvfs *ufsvfsp;
 	int error = 0;
 
-	if ((flag & DATAMODEL_MASK) == DATAMODEL_NATIVE) {
-		if (copyin((caddr_t)arg, &quot, sizeof (struct quotctl)))
-			return (EFAULT);
-	}
-#ifdef _SYSCALL32_IMPL
-	else {
-		/* quotctl struct from ILP32 callers */
-		struct quotctl32 quot32;
-		if (copyin((caddr_t)arg, &quot32, sizeof (struct quotctl32)))
-			return (EFAULT);
-		quot.op = quot32.op;
-		quot.uid = quot32.uid;
-		quot.addr = (caddr_t)(uintptr_t)quot32.addr;
-	}
-#endif /* _SYSCALL32_IMPL */
+	if (copyin((caddr_t)arg, &quot, sizeof (struct quotctl)))
+		return (EFAULT);
 
 	if (quot.uid < 0)
 		quot.uid = crgetruid(cr);

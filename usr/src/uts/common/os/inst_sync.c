@@ -20,6 +20,7 @@
  */
 /*
  * Copyright (c) 1992, 2010, Oracle and/or its affiliates. All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -85,18 +86,9 @@ static struct modlsys modlsys = {
 	&mod_syscallops, "instance binding syscall", &in_sync_sysent
 };
 
-#ifdef _SYSCALL32_IMPL
-static struct modlsys modlsys32 = {
-	&mod_syscallops32, "32-bit instance binding syscall", &in_sync_sysent
-};
-#endif
-
 static struct modlinkage modlinkage = {
 	MODREV_1,
 	&modlsys,
-#ifdef _SYSCALL32_IMPL
-	&modlsys32,
-#endif
 	NULL
 };
 

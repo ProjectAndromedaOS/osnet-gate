@@ -21,6 +21,7 @@
 /*
  * Copyright 2006 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*	Copyright (c) 1990, 1991 UNIX System Laboratories, Inc. */
@@ -109,21 +110,8 @@ extern "C" {
 #define	V86SC_IOPL	4	/* The only supported V86 system call */
 
 /*
- *  The SI86DSCR subcommand of the sysi86() system call
- *  sets a segment or gate descriptor in the kernel.
- *  The following descriptor types are accepted:
- *    - executable and data segments in the LDT at DPL 3
- *    - a call gate in the GDT at DPL 3 that points to a segment in the LDT
- *  The request structure declared below is used to pass the values
- *  to be placed in the descriptor.  A pointer to the structure is
- *  passed as the second argument of the system call.
- *  If acc1 is zero, the descriptor is cleared.
- */
-
-/*
- * XX64 Do we need to support this for 64-bit apps?
- *
- * request structure passed by user
+ * Segment descriptor, as recorded in the NT_LDT note of core files.  The
+ * kernel does not accept SI86DSCR requests: no process has a private LDT.
  */
 struct ssd {
 	unsigned int	sel;   /* descriptor selector */
@@ -138,11 +126,6 @@ struct ssd {
 #define	SI86SSD_PRES(ssd)	(((ssd)->acc1 >> 7) & 1)
 #define	SI86SSD_ISUSEG(ssd)	(SI86SSD_TYPE(ssd) >= SDT_MEMRO)
 #define	SI86SSD_ISLONG(ssd)	((ssd)->acc2 & 0x2)
-
-#ifdef _KERNEL
-extern void usd_to_ssd(user_desc_t *, struct ssd *, selector_t);
-extern int setdscr(struct ssd *);
-#endif	/* _KERNEL */
 
 /*
  *  The SI86SHFIL subcommand of the sysi86() system call

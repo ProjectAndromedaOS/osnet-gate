@@ -20,6 +20,7 @@
  */
 /*
  * Copyright (c) 1992, 2010, Oracle and/or its affiliates. All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*	Copyright (c) 1984, 1986, 1987, 1988, 1989 AT&T	*/
@@ -82,18 +83,9 @@ static struct modlsys modlsys = {
 	&mod_syscallops, "acct(2) syscall", &acctsysent
 };
 
-#ifdef _SYSCALL32_IMPL
-static struct modlsys modlsys32 = {
-	&mod_syscallops32, "32-bit acct(2) syscall", &acctsysent
-};
-#endif
-
 static struct modlinkage modlinkage = {
 	MODREV_1,
 	&modlsys,
-#ifdef _SYSCALL32_IMPL
-	&modlsys32,
-#endif
 	NULL
 };
 
@@ -359,13 +351,11 @@ acct_compress(ulong_t t)
 			exp++;
 		}
 	}
-#ifdef _LP64
 	if (exp > 7) {
 		/* prevent wraparound */
 		t = 8191;
 		exp = 7;
 	}
-#endif
 	return ((exp << 13) + t);
 }
 

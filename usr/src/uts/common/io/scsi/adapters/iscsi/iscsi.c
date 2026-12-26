@@ -23,6 +23,7 @@
  * Copyright (c) 2008, 2010, Oracle and/or its affiliates. All rights reserved.
  * Copyright 2015 Nexenta Systems, Inc.  All rights reserved.
  * Copyright 2019 Joshua M. Clulow <josh@sysmgr.org>
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  *
  * iSCSI Software Initiator
  */
@@ -1483,11 +1484,6 @@ iscsi_ioctl(dev_t dev, int cmd, intptr_t arg, int mode,
 	iSCSIDiscoveryProperties_t  discovery_props;
 	iscsi_uscsi_t		    iu;
 	iscsi_uscsi_t		    iu_caller;
-#ifdef _MULTI_DATAMODEL
-	/* For use when a 32 bit app makes a call into a 64 bit ioctl */
-	iscsi_uscsi32_t		    iu32_caller;
-	model_t			    model;
-#endif /* _MULTI_DATAMODEL */
 	void			    *void_p;
 	iscsi_sendtgts_list_t	*stl_hdr;
 	iscsi_sendtgts_list_t	*istl;
@@ -3815,41 +3811,6 @@ iscsi_ioctl(dev_t dev, int cmd, intptr_t arg, int mode,
 
 	case ISCSI_USCSI:
 
-#ifdef _MULTI_DATAMODEL
-		model = ddi_model_convert_from(mode & FMODELS);
-		switch (model) {
-		case DDI_MODEL_ILP32:
-
-			if (ddi_copyin((caddr_t)arg, &iu32_caller,
-			    sizeof (iscsi_uscsi32_t), mode)) {
-				rtn = EFAULT;
-				break;
-			}
-
-			/* perform conversion from 32 -> 64 */
-			iu_caller.iu_vers = iu32_caller.iu_vers;
-			iu_caller.iu_oid = iu32_caller.iu_oid;
-			iu_caller.iu_tpgt = iu32_caller.iu_tpgt;
-			iu_caller.iu_len = iu32_caller.iu_len;
-			iu_caller.iu_lun = iu32_caller.iu_lun;
-			uscsi_cmd32touscsi_cmd((&iu32_caller.iu_ucmd),
-			    (&iu_caller.iu_ucmd));
-
-			break;
-		case DDI_MODEL_NONE:
-			if (ddi_copyin((caddr_t)arg, &iu_caller,
-			    sizeof (iscsi_uscsi_t), mode)) {
-				rtn = EFAULT;
-				break;
-			}
-			break;
-		default:
-			ASSERT(FALSE);
-			rtn = EINVAL;
-			break;
-		}
-#endif /* _MULTI_DATAMODEL */
-
 		/* If failures earlier break */
 		if (rtn != 0) {
 			break;
@@ -3976,39 +3937,6 @@ iscsi_ioctl(dev_t dev, int cmd, intptr_t arg, int mode,
 			    iu.iu_ucmd.uscsi_rqlen);
 		}
 
-#ifdef _MULTI_DATAMODEL
-		switch (model = ddi_model_convert_from(mode & FMODELS)) {
-		case DDI_MODEL_ILP32:
-			if (iu.iu_ucmd.uscsi_status != 0) {
-				iu32_caller.iu_ucmd.uscsi_status =
-				    iu.iu_ucmd.uscsi_status;
-				iu32_caller.iu_ucmd.uscsi_rqresid =
-				    iu.iu_ucmd.uscsi_rqresid;
-			}
-			iu32_caller.iu_ucmd.uscsi_resid =
-			    iu.iu_ucmd.uscsi_resid;
-			if (ddi_copyout((void *)&iu32_caller, (caddr_t)arg,
-			    sizeof (iscsi_uscsi32_t), mode) != 0) {
-				rtn = EFAULT;
-			}
-			break;
-		case DDI_MODEL_NONE:
-			if (iu.iu_ucmd.uscsi_status != 0) {
-				iu_caller.iu_ucmd.uscsi_status =
-				    iu.iu_ucmd.uscsi_status;
-				iu_caller.iu_ucmd.uscsi_rqresid =
-				    iu.iu_ucmd.uscsi_rqresid;
-			}
-			iu_caller.iu_ucmd.uscsi_resid = iu.iu_ucmd.uscsi_resid;
-			if (ddi_copyout((void *)&iu_caller, (caddr_t)arg,
-			    sizeof (iscsi_uscsi_t), mode) != 0) {
-				rtn = EFAULT;
-			}
-			break;
-		default:
-			ASSERT(FALSE);
-		}
-#endif /* _MULTI_DATAMODEL */
 		rw_exit(&ihp->hba_sess_list_rwlock);
 		break;
 

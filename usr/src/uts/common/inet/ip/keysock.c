@@ -25,6 +25,7 @@
 /*
  * Copyright 2017 Joyent, Inc.
  * Copyright 2024 Oxide Computer Company
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <sys/param.h>
@@ -888,7 +889,7 @@ void
 keysock_spdsock_wput_iocdata(queue_t *q, mblk_t *mp, sa_family_t family)
 {
 	mblk_t *mp1;
-	STRUCT_HANDLE(strbuf, sb);
+	struct strbuf *sb = NULL;
 	/* What size of sockaddr do we need? */
 	const uint_t addrlen = sizeof (struct sockaddr);
 
@@ -937,19 +938,18 @@ keysock_spdsock_wput_iocdata(queue_t *q, mblk_t *mp, sa_family_t family)
 	 * Regardless of sockname or peername, we just return a sockaddr with
 	 * sa_family set.
 	 */
-	STRUCT_SET_HANDLE(sb, ((struct iocblk *)mp->b_rptr)->ioc_flag,
-	    (void *)mp1->b_rptr);
+	sb = (void *)mp1->b_rptr;
 
-	if (STRUCT_FGET(sb, maxlen) < addrlen) {
+	if (sb->maxlen < addrlen) {
 		mi_copy_done(q, mp, EINVAL);
 		return;
 	}
 
-	mp1 = mi_copyout_alloc(q, mp, STRUCT_FGETP(sb, buf), addrlen, B_TRUE);
+	mp1 = mi_copyout_alloc(q, mp, sb->buf, addrlen, B_TRUE);
 	if (mp1 == NULL)
 		return;
 
-	STRUCT_FSET(sb, len, addrlen);
+	sb->len = addrlen;
 	((struct sockaddr *)mp1->b_wptr)->sa_family = family;
 	mp1->b_wptr += addrlen;
 	mi_copyout(q, mp);
@@ -1034,7 +1034,7 @@ keysock_wput_other(queue_t *q, mblk_t *mp)
 			 * this.
 			 */
 			mi_copyin(q, mp, NULL,
-			    SIZEOF_STRUCT(strbuf, iocp->ioc_flag));
+			    sizeof (struct strbuf));
 			return;
 		case ND_SET:
 		case ND_GET:

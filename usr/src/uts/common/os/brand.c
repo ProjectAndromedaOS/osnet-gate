@@ -22,6 +22,7 @@
  * Copyright (c) 2006, 2010, Oracle and/or its affiliates. All rights reserved.
  * Copyright 2019 Joyent, Inc.
  * Copyright 2026 Oxide Computer Company
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <sys/kmem.h>
@@ -47,7 +48,7 @@ struct brand_mach_ops native_mach_ops  = {
 };
 #else /* !__sparcv9 */
 struct brand_mach_ops native_mach_ops  = {
-		NULL, NULL, NULL, NULL
+		NULL
 };
 #endif /* !__sparcv9 */
 
@@ -440,27 +441,6 @@ brand_plat_interposition_disable(void)
  * to manage the brand.
  */
 
-#if defined(_LP64)
-static void
-Ehdr32to64(Elf32_Ehdr *src, Ehdr *dst)
-{
-	bcopy(src->e_ident, dst->e_ident, sizeof (src->e_ident));
-	dst->e_type =		src->e_type;
-	dst->e_machine =	src->e_machine;
-	dst->e_version =	src->e_version;
-	dst->e_entry =		src->e_entry;
-	dst->e_phoff =		src->e_phoff;
-	dst->e_shoff =		src->e_shoff;
-	dst->e_flags =		src->e_flags;
-	dst->e_ehsize =		src->e_ehsize;
-	dst->e_phentsize =	src->e_phentsize;
-	dst->e_phnum =		src->e_phnum;
-	dst->e_shentsize =	src->e_shentsize;
-	dst->e_shnum =		src->e_shnum;
-	dst->e_shstrndx =	src->e_shstrndx;
-}
-#endif /* _LP64 */
-
 /*
  * Return -1 if the cmd was not handled by this function.
  */
@@ -504,20 +484,8 @@ brand_solaris_cmd(int cmd, uintptr_t arg1, uintptr_t arg2, uintptr_t arg3,
 	 * the user process and attach it to the proc structure.
 	 */
 	case B_REGISTER:
-		if (p->p_model == DATAMODEL_NATIVE) {
-			if (copyin((void *)arg1, &reg, sizeof (reg)) != 0)
-				return (EFAULT);
-		}
-#if defined(_LP64)
-		else {
-			brand_common_reg32_t reg32;
-
-			if (copyin((void *)arg1, &reg32, sizeof (reg32)) != 0)
-				return (EFAULT);
-			reg.sbr_version = reg32.sbr_version;
-			reg.sbr_handler = (caddr_t)(uintptr_t)reg32.sbr_handler;
-		}
-#endif /* _LP64 */
+		if (copyin((void *)arg1, &reg, sizeof (reg)) != 0)
+			return (EFAULT);
 
 		if (reg.sbr_version != brandvers)
 			return (ENOTSUP);
@@ -525,27 +493,9 @@ brand_solaris_cmd(int cmd, uintptr_t arg1, uintptr_t arg2, uintptr_t arg3,
 		return (0);
 
 	case B_ELFDATA:
-		if (p->p_model == DATAMODEL_NATIVE) {
-			if (copyout(&spd->spd_elf_data, (void *)arg1,
-			    sizeof (brand_elf_data_t)) != 0)
-				return (EFAULT);
-		}
-#if defined(_LP64)
-		else {
-			brand_elf_data32_t sed32;
-
-			sed32.sed_phdr = spd->spd_elf_data.sed_phdr;
-			sed32.sed_phent = spd->spd_elf_data.sed_phent;
-			sed32.sed_phnum = spd->spd_elf_data.sed_phnum;
-			sed32.sed_entry = spd->spd_elf_data.sed_entry;
-			sed32.sed_base = spd->spd_elf_data.sed_base;
-			sed32.sed_ldentry = spd->spd_elf_data.sed_ldentry;
-			sed32.sed_lddata = spd->spd_elf_data.sed_lddata;
-			if (copyout(&sed32, (void *)arg1, sizeof (sed32))
-			    != 0)
-				return (EFAULT);
-		}
-#endif /* _LP64 */
+		if (copyout(&spd->spd_elf_data, (void *)arg1,
+		    sizeof (brand_elf_data_t)) != 0)
+			return (EFAULT);
 		return (0);
 
 	/*
@@ -604,7 +554,7 @@ int
 brand_solaris_elfexec(vnode_t *vp, execa_t *uap, uarg_t *args,
     intpdata_t *idatap, int level, size_t *execsz, int setid, caddr_t exec_file,
     cred_t *cred, int brand_action, struct brand *pbrand, char *bname,
-    char *brandlib, char *brandlib32, char *brandlinker, char *brandlinker32)
+    char *brandlib, char *brandlinker)
 {
 
 	vnode_t		*nvp;
@@ -621,8 +571,13 @@ brand_solaris_elfexec(vnode_t *vp, execa_t *uap, uarg_t *args,
 	klwp_t		*lwp = ttolwp(curthread);
 	brand_proc_data_t	*spd;
 	brand_elf_data_t sed, *sedp;
-	char		*linker;
 	uintptr_t	lddata; /* lddata of executable's linker */
+	auxv_t		auxflags_auxv;
+	auxv_t		brand_auxv[] = {
+	    { AT_SUN_BRAND_AUX1, 0 },
+	    { AT_SUN_BRAND_AUX2, 0 },
+	    { AT_SUN_BRAND_AUX3, 0 }
+	};
 
 	ASSERT(curproc->p_brand == pbrand);
 	ASSERT(curproc->p_brand_data != NULL);
@@ -636,16 +591,7 @@ brand_solaris_elfexec(vnode_t *vp, execa_t *uap, uarg_t *args,
 	 * We will exec the brand library and then map in the target
 	 * application and (optionally) the brand's default linker.
 	 */
-	if (args->to_model == DATAMODEL_NATIVE) {
-		args->emulator = brandlib;
-		linker = brandlinker;
-	}
-#if defined(_LP64)
-	else {
-		args->emulator = brandlib32;
-		linker = brandlinker32;
-	}
-#endif  /* _LP64 */
+	args->emulator = brandlib;
 
 	if ((err = lookupname(args->emulator, UIO_SYSSPACE, FOLLOW,
 	    NULLVPP, &nvp)) != 0) {
@@ -654,7 +600,7 @@ brand_solaris_elfexec(vnode_t *vp, execa_t *uap, uarg_t *args,
 	}
 
 	/*
-	 * The following elf{32}exec call changes the execenv in the proc
+	 * The following elfexec call changes the execenv in the proc
 	 * struct which includes changing the p_exec member to be the vnode
 	 * for the brand library (e.g. /.SUNWnative/usr/lib/s10_brand.so.1).
 	 * We will eventually set the p_exec member to be the vnode for the new
@@ -673,16 +619,8 @@ brand_solaris_elfexec(vnode_t *vp, execa_t *uap, uarg_t *args,
 	orig_sigaltstack.ss_size = lwp->lwp_sigaltstack.ss_size;
 	orig_sigaltstack.ss_flags = lwp->lwp_sigaltstack.ss_flags;
 
-	if (args->to_model == DATAMODEL_NATIVE) {
-		err = elfexec(nvp, uap, args, idatap, INTP_MAXDEPTH + 1, execsz,
-		    setid, exec_file, cred, brand_action);
-	}
-#if defined(_LP64)
-	else {
-		err = elf32exec(nvp, uap, args, idatap, INTP_MAXDEPTH + 1,
-		    execsz, setid, exec_file, cred, brand_action);
-	}
-#endif  /* _LP64 */
+	err = elfexec(nvp, uap, args, idatap, INTP_MAXDEPTH + 1, execsz,
+	    setid, exec_file, cred, brand_action);
 	VN_RELE(nvp);
 	if (err != 0) {
 		restoreexecenv(&origenv, &orig_sigaltstack);
@@ -724,26 +662,9 @@ brand_solaris_elfexec(vnode_t *vp, execa_t *uap, uarg_t *args,
 	ASSERT(sed.sed_phdr != 0);
 
 	bzero(&env, sizeof (env));
-	if (args->to_model == DATAMODEL_NATIVE) {
-		err = mapexec_brand(vp, args, &ehdr, &uphdr_vaddr,
-		    &voffset, exec_file, &interp, &env.ex_bssbase,
-		    &env.ex_brkbase, &env.ex_brksize, NULL);
-	}
-#if defined(_LP64)
-	else {
-		Elf32_Ehdr ehdr32;
-		Elf32_Addr uphdr_vaddr32;
-		err = mapexec32_brand(vp, args, &ehdr32, &uphdr_vaddr32,
-		    &voffset, exec_file, &interp, &env.ex_bssbase,
-		    &env.ex_brkbase, &env.ex_brksize, NULL);
-		Ehdr32to64(&ehdr32, &ehdr);
-
-		if (uphdr_vaddr32 == (Elf32_Addr)-1)
-			uphdr_vaddr = (Addr)-1;
-		else
-			uphdr_vaddr = uphdr_vaddr32;
-	}
-#endif  /* _LP64 */
+	err = mapexec_brand(vp, args, &ehdr, &uphdr_vaddr,
+	    &voffset, exec_file, &interp, &env.ex_bssbase,
+	    &env.ex_brkbase, &env.ex_brksize, NULL);
 	if (err != 0) {
 		restoreexecenv(&origenv, &orig_sigaltstack);
 		return (err);
@@ -779,32 +700,15 @@ brand_solaris_elfexec(vnode_t *vp, execa_t *uap, uarg_t *args,
 		 * it in and store relevant information about it in the
 		 * aux vector, where the brand library can find it.
 		 */
-		if ((err = lookupname(linker, UIO_SYSSPACE,
+		if ((err = lookupname(brandlinker, UIO_SYSSPACE,
 		    FOLLOW, NULLVPP, &nvp)) != 0) {
 			uprintf("%s: not found.", brandlinker);
 			restoreexecenv(&origenv, &orig_sigaltstack);
 			return (err);
 		}
-		if (args->to_model == DATAMODEL_NATIVE) {
-			err = mapexec_brand(nvp, args, &ehdr,
-			    &uphdr_vaddr, &voffset, exec_file, &interp,
-			    NULL, NULL, NULL, &lddata);
-		}
-#if defined(_LP64)
-		else {
-			Elf32_Ehdr ehdr32;
-			Elf32_Addr uphdr_vaddr32;
-			err = mapexec32_brand(nvp, args, &ehdr32,
-			    &uphdr_vaddr32, &voffset, exec_file, &interp,
-			    NULL, NULL, NULL, &lddata);
-			Ehdr32to64(&ehdr32, &ehdr);
-
-			if (uphdr_vaddr32 == (Elf32_Addr)-1)
-				uphdr_vaddr = (Addr)-1;
-			else
-				uphdr_vaddr = uphdr_vaddr32;
-		}
-#endif  /* _LP64 */
+		err = mapexec_brand(nvp, args, &ehdr,
+		    &uphdr_vaddr, &voffset, exec_file, &interp,
+		    NULL, NULL, NULL, &lddata);
 		VN_RELE(nvp);
 		if (err != 0) {
 			restoreexecenv(&origenv, &orig_sigaltstack);
@@ -873,66 +777,23 @@ brand_solaris_elfexec(vnode_t *vp, execa_t *uap, uarg_t *args,
 	 * we need to update the AT_SUN_AUXFLAGS aux vector to set
 	 * the AF_SUN_NOPLM flag.
 	 */
-	if (args->to_model == DATAMODEL_NATIVE) {
-		auxv_t		auxflags_auxv;
+	if (copyin(args->auxp_auxflags, &auxflags_auxv,
+	    sizeof (auxflags_auxv)) != 0)
+		return (EFAULT);
 
-		if (copyin(args->auxp_auxflags, &auxflags_auxv,
-		    sizeof (auxflags_auxv)) != 0)
-			return (EFAULT);
-
-		ASSERT(auxflags_auxv.a_type == AT_SUN_AUXFLAGS);
-		auxflags_auxv.a_un.a_val |= AF_SUN_NOPLM;
-		if (copyout(&auxflags_auxv, args->auxp_auxflags,
-		    sizeof (auxflags_auxv)) != 0)
-			return (EFAULT);
-	}
-#if defined(_LP64)
-	else {
-		auxv32_t	auxflags_auxv32;
-
-		if (copyin(args->auxp_auxflags, &auxflags_auxv32,
-		    sizeof (auxflags_auxv32)) != 0)
-			return (EFAULT);
-
-		ASSERT(auxflags_auxv32.a_type == AT_SUN_AUXFLAGS);
-		auxflags_auxv32.a_un.a_val |= AF_SUN_NOPLM;
-		if (copyout(&auxflags_auxv32, args->auxp_auxflags,
-		    sizeof (auxflags_auxv32)) != 0)
-			return (EFAULT);
-	}
-#endif  /* _LP64 */
+	ASSERT(auxflags_auxv.a_type == AT_SUN_AUXFLAGS);
+	auxflags_auxv.a_un.a_val |= AF_SUN_NOPLM;
+	if (copyout(&auxflags_auxv, args->auxp_auxflags,
+	    sizeof (auxflags_auxv)) != 0)
+		return (EFAULT);
 
 	/* Second, copy out the brand specific aux vectors. */
-	if (args->to_model == DATAMODEL_NATIVE) {
-		auxv_t brand_auxv[] = {
-		    { AT_SUN_BRAND_AUX1, 0 },
-		    { AT_SUN_BRAND_AUX2, 0 },
-		    { AT_SUN_BRAND_AUX3, 0 }
-		};
+	ASSERT(brand_auxv[0].a_type == AT_SUN_BRAND_COMMON_LDDATA);
+	brand_auxv[0].a_un.a_val = sed.sed_lddata;
 
-		ASSERT(brand_auxv[0].a_type ==
-		    AT_SUN_BRAND_COMMON_LDDATA);
-		brand_auxv[0].a_un.a_val = sed.sed_lddata;
-
-		if (copyout(&brand_auxv, args->auxp_brand,
-		    sizeof (brand_auxv)) != 0)
-			return (EFAULT);
-	}
-#if defined(_LP64)
-	else {
-		auxv32_t brand_auxv32[] = {
-		    { AT_SUN_BRAND_AUX1, 0 },
-		    { AT_SUN_BRAND_AUX2, 0 },
-		    { AT_SUN_BRAND_AUX3, 0 }
-		};
-
-		ASSERT(brand_auxv32[0].a_type == AT_SUN_BRAND_COMMON_LDDATA);
-		brand_auxv32[0].a_un.a_val = (uint32_t)sed.sed_lddata;
-		if (copyout(&brand_auxv32, args->auxp_brand,
-		    sizeof (brand_auxv32)) != 0)
-			return (EFAULT);
-	}
-#endif  /* _LP64 */
+	if (copyout(&brand_auxv, args->auxp_brand,
+	    sizeof (brand_auxv)) != 0)
+		return (EFAULT);
 
 	/*
 	 * Third, the /proc aux vectors set up by elfexec() point to

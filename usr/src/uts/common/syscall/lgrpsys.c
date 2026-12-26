@@ -23,6 +23,7 @@
  * Copyright 2006 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
  * Copyright 2015 Joyent, Inc.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -68,9 +69,6 @@ meminfo(int addr_count, struct meminfo *mip)
 	uintptr_t	vaddr;
 	int		ret = 0;
 	struct meminfo minfo;
-#if defined(_SYSCALL32_IMPL)
-	struct meminfo32 minfo32;
-#endif
 
 	/*
 	 * Make sure that there is at least one address to translate and
@@ -81,26 +79,8 @@ meminfo(int addr_count, struct meminfo *mip)
 	else if (addr_count > MAX_MEMINFO_CNT)
 		addr_count = MAX_MEMINFO_CNT;
 
-	if (get_udatamodel() == DATAMODEL_NATIVE) {
-		if (copyin(mip, &minfo, sizeof (struct meminfo)))
-			return (set_errno(EFAULT));
-	}
-#if defined(_SYSCALL32_IMPL)
-	else {
-		bzero(&minfo, sizeof (minfo));
-		if (copyin(mip, &minfo32, sizeof (struct meminfo32)))
-			return (set_errno(EFAULT));
-		minfo.mi_inaddr = (const uint64_t *)(uintptr_t)
-		    minfo32.mi_inaddr;
-		minfo.mi_info_req = (const uint_t *)(uintptr_t)
-		    minfo32.mi_info_req;
-		minfo.mi_info_count = minfo32.mi_info_count;
-		minfo.mi_outdata = (uint64_t *)(uintptr_t)
-		    minfo32.mi_outdata;
-		minfo.mi_validity = (uint_t *)(uintptr_t)
-		    minfo32.mi_validity;
-	}
-#endif
+	if (copyin(mip, &minfo, sizeof (struct meminfo)))
+		return (set_errno(EFAULT));
 	/*
 	 * all the input parameters have been copied in:-
 	 * addr_count - number of input addresses
@@ -1240,52 +1220,6 @@ lgrp_snapshot(void)
 	int		snap_nlgrps;
 	int		snap_nlgrpsmax;
 	size_t		snap_hdr_size;
-#ifdef	_SYSCALL32_IMPL
-	model_t		model = DATAMODEL_NATIVE;
-
-	/*
-	 * Have up-to-date snapshot, so check to see whether caller is 32-bit
-	 * program and need to return size of 32-bit snapshot now.
-	 */
-	model = get_udatamodel();
-	if (model == DATAMODEL_ILP32 && lgrp_snap &&
-	    lgrp_snap->ss_gen == lgrp_gen) {
-
-		snap_nlgrpsmax = lgrp_snap->ss_nlgrps_max;
-
-		/*
-		 * Calculate size of buffer needed for 32-bit snapshot,
-		 * rounding up size of each object to allow for alignment
-		 * of next object in buffer.
-		 */
-		snap_hdr_size = P2ROUNDUP(sizeof (lgrp_snapshot_header32_t),
-		    sizeof (caddr32_t));
-		info_size =
-		    P2ROUNDUP(snap_nlgrpsmax * sizeof (lgrp_info32_t),
-		    sizeof (processorid_t));
-		cpuids_size =
-		    P2ROUNDUP(lgrp_snap->ss_ncpus * sizeof (processorid_t),
-		    sizeof (ulong_t));
-
-		/*
-		 * lgroup bitmasks needed for parents, children, and resources
-		 * for each lgroup and pset lgroup set
-		 */
-		bitmask_size = BT_SIZEOFMAP(snap_nlgrpsmax);
-		bitmasks_size = (((2 + LGRP_RSRC_COUNT) *
-		    snap_nlgrpsmax) + 1) * bitmask_size;
-
-		/*
-		 * Size of latency table and buffer
-		 */
-		lats_size = snap_nlgrpsmax * sizeof (caddr32_t) +
-		    snap_nlgrpsmax * snap_nlgrpsmax * sizeof (int);
-
-		bufsize = snap_hdr_size + info_size + cpuids_size +
-		    bitmasks_size + lats_size;
-		return (bufsize);
-	}
-#endif	/* _SYSCALL32_IMPL */
 
 	/*
 	 * Check whether snapshot is up-to-date
@@ -1521,48 +1455,6 @@ lgrp_snapshot(void)
 
 	mutex_exit(&cpu_lock);
 
-#ifdef	_SYSCALL32_IMPL
-	/*
-	 * Check to see whether caller is 32-bit program and need to return
-	 * size of 32-bit snapshot now that snapshot has been taken/updated.
-	 * May not have been able to do this earlier if snapshot was out of
-	 * date or didn't exist yet.
-	 */
-	if (model == DATAMODEL_ILP32) {
-
-		snap_nlgrpsmax = lgrp_snap->ss_nlgrps_max;
-
-		/*
-		 * Calculate size of buffer needed for 32-bit snapshot,
-		 * rounding up size of each object to allow for alignment
-		 * of next object in buffer.
-		 */
-		snap_hdr_size = P2ROUNDUP(sizeof (lgrp_snapshot_header32_t),
-		    sizeof (caddr32_t));
-		info_size =
-		    P2ROUNDUP(snap_nlgrpsmax * sizeof (lgrp_info32_t),
-		    sizeof (processorid_t));
-		cpuids_size =
-		    P2ROUNDUP(lgrp_snap->ss_ncpus * sizeof (processorid_t),
-		    sizeof (ulong_t));
-
-		bitmask_size = BT_SIZEOFMAP(snap_nlgrpsmax);
-		bitmasks_size = (((2 + LGRP_RSRC_COUNT) * snap_nlgrpsmax) +
-		    1) * bitmask_size;
-
-
-		/*
-		 * Size of latency table and buffer
-		 */
-		lats_size = (snap_nlgrpsmax * sizeof (caddr32_t)) +
-		    (snap_nlgrpsmax * snap_nlgrpsmax * sizeof (int));
-
-		bufsize = snap_hdr_size + info_size + cpuids_size +
-		    bitmasks_size + lats_size;
-		return (bufsize);
-	}
-#endif	/* _SYSCALL32_IMPL */
-
 	return (lgrp_snap->ss_size);
 }
 
@@ -1785,291 +1677,6 @@ lgrp_snapshot_copy(char *buf, size_t bufsize)
 }
 
 
-#ifdef	_SYSCALL32_IMPL
-/*
- * Make 32-bit copy of snapshot, fix up any pointers in buffer to point
- * into user instead of kernel address space, copy 32-bit snapshot into
- * given user buffer, and return size of buffer needed to hold snapshot
- */
-static int
-lgrp_snapshot_copy32(caddr32_t buf, size32_t bufsize)
-{
-	size32_t			bitmask_size;
-	size32_t			bitmasks_size;
-	size32_t			children_size;
-	int				cpu_index;
-	size32_t			cpuids_size;
-	int				i;
-	int				j;
-	size32_t			info_size;
-	size32_t			lats_size;
-	lgrp_info_t			*lgrp_info;
-	lgrp_snapshot_header32_t	*lgrp_snap32;
-	lgrp_info32_t			*lgrp_info32;
-	processorid_t			*lgrp_cpuids32;
-	caddr32_t			*lgrp_lats32;
-	int				**lgrp_lats32_kernel;
-	uint_t				*lgrp_set32;
-	uint_t				*lgrp_parents32;
-	uint_t				*lgrp_children32;
-	uint_t				*lgrp_rsets32;
-	size32_t			parents_size;
-	size32_t			rsets_size;
-	size32_t			set_size;
-	size32_t			snap_hdr_size;
-	int				snap_ncpus;
-	int				snap_nlgrpsmax;
-	size32_t			snap_size;
-
-	if (lgrp_snap == NULL)
-		return (0);
-
-	snap_ncpus = lgrp_snap->ss_ncpus;
-	snap_nlgrpsmax = lgrp_snap->ss_nlgrps_max;
-
-	/*
-	 * Calculate size of buffer needed for 32-bit snapshot,
-	 * rounding up size of each object to allow for alignment
-	 * of next object in buffer.
-	 */
-	snap_hdr_size = P2ROUNDUP(sizeof (lgrp_snapshot_header32_t),
-	    sizeof (caddr32_t));
-	info_size = P2ROUNDUP(snap_nlgrpsmax * sizeof (lgrp_info32_t),
-	    sizeof (processorid_t));
-	cpuids_size = P2ROUNDUP(snap_ncpus * sizeof (processorid_t),
-	    sizeof (ulong_t));
-
-	bitmask_size = BT_SIZEOFMAP32(snap_nlgrpsmax);
-
-	set_size = bitmask_size;
-	parents_size = snap_nlgrpsmax * bitmask_size;
-	children_size = snap_nlgrpsmax * bitmask_size;
-	rsets_size = P2ROUNDUP(LGRP_RSRC_COUNT * snap_nlgrpsmax *
-	    (int)bitmask_size, sizeof (caddr32_t));
-
-	bitmasks_size = set_size + parents_size + children_size + rsets_size;
-
-	/*
-	 * Size of latency table and buffer
-	 */
-	lats_size = (snap_nlgrpsmax * sizeof (caddr32_t)) +
-	    (snap_nlgrpsmax * snap_nlgrpsmax * sizeof (int));
-
-	snap_size = snap_hdr_size + info_size + cpuids_size + bitmasks_size +
-	    lats_size;
-
-	if (buf == 0 || bufsize <= 0) {
-		return (snap_size);
-	}
-
-	/*
-	 * User needs to try getting size of buffer again
-	 * because given buffer size is too small.
-	 * The lgroup hierarchy may have changed after they asked for the size
-	 * but before the snapshot was taken.
-	 */
-	if (bufsize < snap_size)
-		return (set_errno(EAGAIN));
-
-	/*
-	 * Make 32-bit copy of snapshot, fix up pointers to point into user
-	 * buffer not kernel, and then copy whole thing into user buffer
-	 */
-	lgrp_snap32 = kmem_zalloc(snap_size, KM_NOSLEEP);
-	if (lgrp_snap32 == NULL)
-		return (set_errno(ENOMEM));
-
-	/*
-	 * Calculate pointers into 32-bit copy of snapshot
-	 * for lgroup info, CPU IDs, pset lgroup bitmask, parents, children,
-	 * resources, and latency table and buffer
-	 */
-	lgrp_info32 = (lgrp_info32_t *)((uintptr_t)lgrp_snap32 +
-	    snap_hdr_size);
-	lgrp_cpuids32 = (processorid_t *)((uintptr_t)lgrp_info32 + info_size);
-	lgrp_set32 = (uint_t *)((uintptr_t)lgrp_cpuids32 + cpuids_size);
-	lgrp_parents32 = (uint_t *)((uintptr_t)lgrp_set32 + set_size);
-	lgrp_children32 = (uint_t *)((uintptr_t)lgrp_parents32 + parents_size);
-	lgrp_rsets32 = (uint_t *)((uintptr_t)lgrp_children32 + children_size);
-	lgrp_lats32 = (caddr32_t *)((uintptr_t)lgrp_rsets32 + rsets_size);
-
-	/*
-	 * Make temporary lgroup latency table of pointers for kernel to use
-	 * to fill in rows of table with latencies from each lgroup
-	 */
-	lgrp_lats32_kernel =  kmem_zalloc(snap_nlgrpsmax * sizeof (int *),
-	    KM_NOSLEEP);
-	if (lgrp_lats32_kernel == NULL) {
-		kmem_free(lgrp_snap32, snap_size);
-		return (set_errno(ENOMEM));
-	}
-
-	/*
-	 * Fill in 32-bit lgroup snapshot header
-	 * (with pointers into user's buffer for lgroup info, CPU IDs,
-	 * bit masks, and latencies)
-	 */
-	lgrp_snap32->ss_version = lgrp_snap->ss_version;
-	lgrp_snap32->ss_levels = lgrp_snap->ss_levels;
-	lgrp_snap32->ss_nlgrps = lgrp_snap32->ss_nlgrps_os =
-	    lgrp_snap->ss_nlgrps;
-	lgrp_snap32->ss_nlgrps_max = snap_nlgrpsmax;
-	lgrp_snap32->ss_root = lgrp_snap->ss_root;
-	lgrp_snap32->ss_ncpus = lgrp_snap->ss_ncpus;
-	lgrp_snap32->ss_gen = lgrp_snap->ss_gen;
-	lgrp_snap32->ss_view = LGRP_VIEW_OS;
-	lgrp_snap32->ss_size = snap_size;
-	lgrp_snap32->ss_magic = buf;
-	lgrp_snap32->ss_info = buf + snap_hdr_size;
-	lgrp_snap32->ss_cpuids = lgrp_snap32->ss_info + info_size;
-	lgrp_snap32->ss_lgrpset = lgrp_snap32->ss_cpuids + cpuids_size;
-	lgrp_snap32->ss_parents = lgrp_snap32->ss_lgrpset + bitmask_size;
-	lgrp_snap32->ss_children = lgrp_snap32->ss_parents +
-	    (snap_nlgrpsmax * bitmask_size);
-	lgrp_snap32->ss_rsets = lgrp_snap32->ss_children +
-	    (snap_nlgrpsmax * bitmask_size);
-	lgrp_snap32->ss_latencies = lgrp_snap32->ss_rsets +
-	    (LGRP_RSRC_COUNT * snap_nlgrpsmax * bitmask_size);
-
-	/*
-	 * Fill in lgrpset now because caller may have change psets
-	 */
-	kpreempt_disable();
-	for (i = 0; i < snap_nlgrpsmax; i++) {
-		if (klgrpset_ismember(curthread->t_cpupart->cp_lgrpset,
-		    i)) {
-			BT_SET32(lgrp_set32, i);
-		}
-	}
-	kpreempt_enable();
-
-	/*
-	 * Fill in 32-bit copy of lgroup info and fix up pointers
-	 * to point into user's buffer instead of kernel's
-	 */
-	cpu_index = 0;
-	lgrp_info = lgrp_snap->ss_info;
-	for (i = 0; i < snap_nlgrpsmax; i++) {
-		uint_t	*children;
-		uint_t	*lgrp_rset;
-		uint_t	*parents;
-		ulong_t	*snap_rset;
-
-		/*
-		 * Skip non-existent lgroups
-		 */
-		if (lgrp_info[i].info_lgrpid == LGRP_NONE) {
-			bzero(&lgrp_info32[i], sizeof (lgrp_info32[i]));
-			lgrp_info32[i].info_lgrpid = LGRP_NONE;
-			continue;
-		}
-
-		/*
-		 * Fill in parents, children, lgroup resource set, and
-		 * latencies from snapshot
-		 */
-		parents = (uint_t *)((uintptr_t)lgrp_parents32 +
-		    i * bitmask_size);
-		children = (uint_t *)((uintptr_t)lgrp_children32 +
-		    i * bitmask_size);
-		snap_rset = (ulong_t *)((uintptr_t)lgrp_snap->ss_rsets +
-		    (i * LGRP_RSRC_COUNT * BT_SIZEOFMAP(snap_nlgrpsmax)));
-		lgrp_rset = (uint_t *)((uintptr_t)lgrp_rsets32 +
-		    (i * LGRP_RSRC_COUNT * bitmask_size));
-		lgrp_lats32_kernel[i] = (int *)((uintptr_t)lgrp_lats32 +
-		    snap_nlgrpsmax * sizeof (caddr32_t) + i * snap_nlgrpsmax *
-		    sizeof (int));
-		for (j = 0; j < snap_nlgrpsmax; j++) {
-			int	k;
-			uint_t	*rset;
-
-			if (BT_TEST(&lgrp_snap->ss_parents[i], j))
-				BT_SET32(parents, j);
-
-			if (BT_TEST(&lgrp_snap->ss_children[i], j))
-				BT_SET32(children, j);
-
-			for (k = 0; k < LGRP_RSRC_COUNT; k++) {
-				rset = (uint_t *)((uintptr_t)lgrp_rset +
-				    k * bitmask_size);
-				if (BT_TEST(&snap_rset[k], j))
-					BT_SET32(rset, j);
-			}
-
-			lgrp_lats32_kernel[i][j] =
-			    lgrp_snap->ss_latencies[i][j];
-		}
-
-		/*
-		 * Fix up pointer to latency buffer
-		 */
-		lgrp_lats32[i] = lgrp_snap32->ss_latencies +
-		    snap_nlgrpsmax * sizeof (caddr32_t) + i * snap_nlgrpsmax *
-		    sizeof (int);
-
-		/*
-		 * Fix up pointers for parents, children, and resources
-		 */
-		lgrp_info32[i].info_parents = lgrp_snap32->ss_parents +
-		    (i * bitmask_size);
-		lgrp_info32[i].info_children = lgrp_snap32->ss_children +
-		    (i * bitmask_size);
-		lgrp_info32[i].info_rset = lgrp_snap32->ss_rsets +
-		    (i * LGRP_RSRC_COUNT * bitmask_size);
-
-		/*
-		 * Fill in memory and CPU info
-		 * Only fill in memory for lgroups directly containing memory
-		 */
-		snap_rset = &lgrp_info[i].info_rset[LGRP_RSRC_MEM *
-		    BT_BITOUL(snap_nlgrpsmax)];
-		if (BT_TEST(snap_rset, i)) {
-			lgrp_info32[i].info_mem_free = lgrp_mem_size(i,
-			    LGRP_MEM_SIZE_FREE);
-			lgrp_info32[i].info_mem_install =
-			    lgrp_info[i].info_mem_install;
-		}
-
-		lgrp_info32[i].info_ncpus = lgrp_info[i].info_ncpus;
-
-		lgrp_info32[i].info_lgrpid = lgrp_info[i].info_lgrpid;
-		lgrp_info32[i].info_latency = lgrp_info[i].info_latency;
-
-		if (lgrp_info32[i].info_ncpus == 0) {
-			lgrp_info32[i].info_cpuids = 0;
-			continue;
-		}
-
-		/*
-		 * Fix up pointer for CPU IDs
-		 */
-		lgrp_info32[i].info_cpuids = lgrp_snap32->ss_cpuids +
-		    (cpu_index * sizeof (processorid_t));
-		cpu_index += lgrp_info32[i].info_ncpus;
-	}
-	ASSERT(cpu_index == snap_ncpus);
-
-	/*
-	 * Copy lgroup CPU IDs into 32-bit snapshot
-	 * before copying it out into user's buffer
-	 */
-	bcopy(lgrp_snap->ss_cpuids, lgrp_cpuids32, cpuids_size);
-
-	/*
-	 * Copy 32-bit lgroup snapshot into user's buffer all at once
-	 */
-	if (copyout(lgrp_snap32, (void *)(uintptr_t)buf, snap_size) != 0) {
-		kmem_free(lgrp_snap32, snap_size);
-		kmem_free(lgrp_lats32_kernel, snap_nlgrpsmax * sizeof (int *));
-		return (set_errno(EFAULT));
-	}
-
-	kmem_free(lgrp_snap32, snap_size);
-	kmem_free(lgrp_lats32_kernel, snap_nlgrpsmax * sizeof (int *));
-
-	return (snap_size);
-}
-#endif	/* _SYSCALL32_IMPL */
 
 
 int
@@ -2108,13 +1715,7 @@ lgrpsys(int subcode, long ia, void *ap)
 		mutex_enter(&lgrp_snap_lock);
 		bufsize = lgrp_snapshot();
 		if (ap && ia > 0) {
-			if (get_udatamodel() == DATAMODEL_NATIVE)
-				bufsize = lgrp_snapshot_copy(ap, ia);
-#ifdef	_SYSCALL32_IMPL
-			else
-				bufsize = lgrp_snapshot_copy32(
-				    (caddr32_t)(uintptr_t)ap, ia);
-#endif	/* _SYSCALL32_IMPL */
+			bufsize = lgrp_snapshot_copy(ap, ia);
 		}
 		mutex_exit(&lgrp_snap_lock);
 		return (bufsize);

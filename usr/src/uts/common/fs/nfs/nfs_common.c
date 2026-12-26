@@ -27,6 +27,7 @@
 /*
  *	Copyright (c) 1983, 1984, 1985, 1986, 1987, 1988, 1989 AT&T
  *		All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <sys/errno.h>
@@ -109,14 +110,6 @@ static struct modlsys modlsys = {
 	&nfssysent
 };
 
-#ifdef _SYSCALL32_IMPL
-static struct modlsys modlsys32 = {
-	&mod_syscallops32,
-	"NFS syscall, client, and common (32-bit)",
-	&nfssysent
-};
-#endif /* _SYSCALL32_IMPL */
-
 /*
  * The NFS Dynamic client VFS.
  */
@@ -186,9 +179,6 @@ struct modlinkage_big {
 static struct modlinkage_big modlinkage = {
 	MODREV_1,
 	&modlsys,
-#ifdef _SYSCALL32_IMPL
-	&modlsys32,
-#endif
 	&modlfs,
 	&modlfs2,
 	&modlfs3,
@@ -468,16 +458,16 @@ int
 nfs_setopts(vnode_t *vp, model_t model, struct nfs_args *buf)
 {
 	mntinfo_t *mi;			/* mount info, pointed at by vfs */
-	STRUCT_HANDLE(nfs_args, args);
+	struct nfs_args *args = NULL;
 	int flags;
 
 #ifdef lint
 	model = model;
 #endif
 
-	STRUCT_SET_HANDLE(args, model, buf);
+	args = buf;
 
-	flags = STRUCT_FGET(args, flags);
+	flags = args->flags;
 
 	/*
 	 * Set option fields in mount info record
@@ -495,14 +485,14 @@ nfs_setopts(vnode_t *vp, model_t model, struct nfs_args *buf)
 	if (flags & NFSMNT_GRPID)
 		mi->mi_flags |= MI_GRPID;
 	if (flags & NFSMNT_RETRANS) {
-		if (STRUCT_FGET(args, retrans) < 0)
+		if (args->retrans < 0)
 			return (EINVAL);
-		mi->mi_retrans = STRUCT_FGET(args, retrans);
+		mi->mi_retrans = args->retrans;
 	}
 	if (flags & NFSMNT_TIMEO) {
-		if (STRUCT_FGET(args, timeo) <= 0)
+		if (args->timeo <= 0)
 			return (EINVAL);
-		mi->mi_timeo = STRUCT_FGET(args, timeo);
+		mi->mi_timeo = args->timeo;
 		/*
 		 * The following scales the standard deviation and
 		 * and current retransmission timer to match the
@@ -514,46 +504,46 @@ nfs_setopts(vnode_t *vp, model_t model, struct nfs_args *buf)
 		    mi->mi_timeo * hz / 10;
 	}
 	if (flags & NFSMNT_RSIZE) {
-		if (STRUCT_FGET(args, rsize) <= 0)
+		if (args->rsize <= 0)
 			return (EINVAL);
-		mi->mi_tsize = MIN(mi->mi_tsize, STRUCT_FGET(args, rsize));
+		mi->mi_tsize = MIN(mi->mi_tsize, args->rsize);
 		mi->mi_curread = MIN(mi->mi_curread, mi->mi_tsize);
 	}
 	if (flags & NFSMNT_WSIZE) {
-		if (STRUCT_FGET(args, wsize) <= 0)
+		if (args->wsize <= 0)
 			return (EINVAL);
-		mi->mi_stsize = MIN(mi->mi_stsize, STRUCT_FGET(args, wsize));
+		mi->mi_stsize = MIN(mi->mi_stsize, args->wsize);
 		mi->mi_curwrite = MIN(mi->mi_curwrite, mi->mi_stsize);
 	}
 	if (flags & NFSMNT_ACREGMIN) {
-		if (STRUCT_FGET(args, acregmin) < 0)
+		if (args->acregmin < 0)
 			mi->mi_acregmin = ACMINMAX;
 		else
-			mi->mi_acregmin = MIN(STRUCT_FGET(args, acregmin),
+			mi->mi_acregmin = MIN(args->acregmin,
 			    ACMINMAX);
 		mi->mi_acregmin = SEC2HR(mi->mi_acregmin);
 	}
 	if (flags & NFSMNT_ACREGMAX) {
-		if (STRUCT_FGET(args, acregmax) < 0)
+		if (args->acregmax < 0)
 			mi->mi_acregmax = ACMAXMAX;
 		else
-			mi->mi_acregmax = MIN(STRUCT_FGET(args, acregmax),
+			mi->mi_acregmax = MIN(args->acregmax,
 			    ACMAXMAX);
 		mi->mi_acregmax = SEC2HR(mi->mi_acregmax);
 	}
 	if (flags & NFSMNT_ACDIRMIN) {
-		if (STRUCT_FGET(args, acdirmin) < 0)
+		if (args->acdirmin < 0)
 			mi->mi_acdirmin = ACMINMAX;
 		else
-			mi->mi_acdirmin = MIN(STRUCT_FGET(args, acdirmin),
+			mi->mi_acdirmin = MIN(args->acdirmin,
 			    ACMINMAX);
 		mi->mi_acdirmin = SEC2HR(mi->mi_acdirmin);
 	}
 	if (flags & NFSMNT_ACDIRMAX) {
-		if (STRUCT_FGET(args, acdirmax) < 0)
+		if (args->acdirmax < 0)
 			mi->mi_acdirmax = ACMAXMAX;
 		else
-			mi->mi_acdirmax = MIN(STRUCT_FGET(args, acdirmax),
+			mi->mi_acdirmax = MIN(args->acdirmax,
 			    ACMAXMAX);
 		mi->mi_acdirmax = SEC2HR(mi->mi_acdirmax);
 	}

@@ -23,6 +23,7 @@
  * Copyright 2021 Racktop Systems, Inc.
  * Copyright 2023 Oxide Computer Company
  * Copyright 2025 Hans Rosenfeld
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -3871,54 +3872,9 @@ vhci_get_mpiocdata(const void *data, mp_iocdata_t *mpioc, int mode)
 {
 	int	retval = 0;
 
-#ifdef  _MULTI_DATAMODEL
-	switch (ddi_model_convert_from(mode & FMODELS)) {
-	case DDI_MODEL_ILP32:
-	{
-		mp_iocdata32_t	ioc32;
-
-		VHCI_DEBUG(6, (CE_WARN, NULL, "vhci_get_mpiocdata: "
-		    "Case DDI_MODEL_ILP32"));
-		if (ddi_copyin((void *)data, (void *)&ioc32,
-		    sizeof (mp_iocdata32_t), mode)) {
-			VHCI_DEBUG(1, (CE_WARN, NULL, "vhci_get_mpiocdata: "
-			    "ddi_copyin() FAILED"));
-			retval = EFAULT;
-			break;
-		}
-		mpioc->mp_xfer	= (uint16_t)(uintptr_t)ioc32.mp_xfer;
-		mpioc->mp_cmd	= (uint16_t)(uintptr_t)ioc32.mp_cmd;
-		mpioc->mp_flags	= (uint16_t)(uintptr_t)ioc32.mp_flags;
-		mpioc->mp_cmd_flags	= (uint16_t)ioc32.mp_cmd_flags;
-		mpioc->mp_ilen	= (size_t)(uintptr_t)ioc32.mp_ilen;
-		mpioc->mp_ibuf	= (caddr_t)(uintptr_t)ioc32.mp_ibuf;
-		mpioc->mp_olen	= (size_t)(uintptr_t)ioc32.mp_olen;
-		mpioc->mp_obuf	= (caddr_t)(uintptr_t)ioc32.mp_obuf;
-		mpioc->mp_alen	= (size_t)(uintptr_t)ioc32.mp_alen;
-		mpioc->mp_abuf	= (caddr_t)(uintptr_t)ioc32.mp_abuf;
-		mpioc->mp_errno	= (int)(uintptr_t)ioc32.mp_errno;
-		break;
-	}
-
-	case DDI_MODEL_NONE:
-		if (ddi_copyin(data, (void*)mpioc, sizeof (*mpioc), mode)) {
-			retval = EFAULT;
-			break;
-		}
-		break;
-
-	default:
-		if (ddi_copyin(data, (void*)mpioc, sizeof (*mpioc), mode)) {
-			retval = EFAULT;
-			break;
-		}
-		break;
-	}
-#else   /* _MULTI_DATAMODEL */
 	if (ddi_copyin(data, (void *)mpioc, sizeof (*mpioc), mode)) {
 		retval = EFAULT;
 	}
-#endif  /* _MULTI_DATAMODEL */
 
 	if (retval) {
 		VHCI_DEBUG(2, (CE_WARN, NULL, "vhci_get_mpiocdata: cmd <%x> "
@@ -3932,16 +3888,7 @@ vhci_get_mpiocdata(const void *data, mp_iocdata_t *mpioc, int mode)
 static int
 vhci_is_model_type32(int mode)
 {
-#ifdef  _MULTI_DATAMODEL
-	switch (ddi_model_convert_from(mode & FMODELS)) {
-		case DDI_MODEL_ILP32:
-			return (1);
-		default:
-			return (0);
-	}
-#else   /* _MULTI_DATAMODEL */
 	return (0);
-#endif  /* _MULTI_DATAMODEL */
 }
 
 /*

@@ -24,6 +24,7 @@
  * Use is subject to license terms.
  * Copyright (c) 2016 by Delphix. All rights reserved.
  * Copyright 2026 Oxide Computer Company
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*	Copyright (c) 1984, 1986, 1987, 1988, 1989 AT&T	*/
@@ -75,44 +76,7 @@ struct stprmargs {
 	int		stp_error;	/* some errors returned here */
 };
 
-#if defined(_SYSCALL32_IMPL) && _LONG_LONG_ALIGNMENT_32 == 4
-/*
- * A vaparm_t is an int followed by a long long -- this packs differently
- * between the 64-bit kernel ABI and the 32-bit user ABI.
- */
-static int
-copyin_vaparms32(caddr_t arg, pc_vaparms_t *vap, uio_seg_t seg)
-{
-	pc_vaparms32_t vaparms32;
-	pc_vaparm32_t *src;
-	pc_vaparm_t *dst;
-	uint_t cnt;
-
-	ASSERT(get_udatamodel() == DATAMODEL_ILP32);
-
-	if (uio_copyin(arg, &vaparms32, sizeof (vaparms32), seg) != 0)
-		return (EFAULT);
-
-	vap->pc_vaparmscnt = vaparms32.pc_vaparmscnt;
-	if ((cnt = vaparms32.pc_vaparmscnt) > PC_VAPARMCNT)
-		cnt = PC_VAPARMCNT;
-	for (src = vaparms32.pc_parms, dst = vap->pc_parms;
-	    cnt--; src++, dst++) {
-		dst->pc_key = src->pc_key;
-		dst->pc_parm = src->pc_parm;
-	}
-	return (0);
-}
-
-#define	COPYIN_VAPARMS(arg, vap, size, seg)	\
-	(get_udatamodel() == DATAMODEL_NATIVE ?	\
-	uio_copyin(arg, vap, size, seg) : copyin_vaparms32(arg, vap, seg))
-
-#else
-
 #define	COPYIN_VAPARMS(arg, vap, size, seg)	uio_copyin(arg, vap, size, seg)
-
-#endif
 
 static int donice(procset_t *, pcnice_t *);
 static int doprio(procset_t *, pcprio_t *);
@@ -617,23 +581,8 @@ priocntl_common(int pc_version, procset_t *psp, int cmd, caddr_t arg,
 		break;
 
 	case PC_ADMIN:
-		if (get_udatamodel() == DATAMODEL_NATIVE) {
-			if (uio_copyin(arg, &pcadmin, sizeof (pcadmin_t), seg))
-				return (set_errno(EFAULT));
-#ifdef _SYSCALL32_IMPL
-		} else {
-			/* pcadmin struct from ILP32 callers */
-			pcadmin32_t pcadmin32;
-
-			if (uio_copyin(arg, &pcadmin32, sizeof (pcadmin32_t),
-			    seg)) {
-				return (set_errno(EFAULT));
-			}
-			pcadmin.pc_cid = pcadmin32.pc_cid;
-			pcadmin.pc_cladmin = (caddr_t)(uintptr_t)
-			    pcadmin32.pc_cladmin;
-#endif /* _SYSCALL32_IMPL */
-		}
+		if (uio_copyin(arg, &pcadmin, sizeof (pcadmin_t), seg))
+			return (set_errno(EFAULT));
 
 		if (pcadmin.pc_cid >= loaded_classes ||
 		    pcadmin.pc_cid < 1)

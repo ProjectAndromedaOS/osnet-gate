@@ -21,6 +21,7 @@
 /*
  * Copyright 2010 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*	Copyright (c) 1984, 1986, 1987, 1988, 1989 AT&T	*/
@@ -127,34 +128,13 @@ static ssize_t msgsys(int opcode, uintptr_t a0, uintptr_t a1, uintptr_t a2,
 
 static struct sysent ipcmsg_sysent = {
 	6,
-#ifdef	_LP64
 	SE_ARGC | SE_NOUNLOAD | SE_64RVAL,
-#else
-	SE_ARGC | SE_NOUNLOAD | SE_32RVAL1,
-#endif
 	(int (*)())(uintptr_t)msgsys
 };
-
-#ifdef	_SYSCALL32_IMPL
-static ssize32_t msgsys32(int opcode, uint32_t a0, uint32_t a1, uint32_t a2,
-	uint32_t a4, uint32_t a5);
-
-static struct sysent ipcmsg_sysent32 = {
-	6,
-	SE_ARGC | SE_NOUNLOAD | SE_32RVAL1,
-	msgsys32
-};
-#endif	/* _SYSCALL32_IMPL */
 
 static struct modlsys modlsys = {
 	&mod_syscallops, "System V message facility", &ipcmsg_sysent
 };
-
-#ifdef _SYSCALL32_IMPL
-static struct modlsys modlsys32 = {
-	&mod_syscallops32, "32-bit System V message facility", &ipcmsg_sysent32
-};
-#endif
 
 /*
  *      Big Theory statement for message queue correctness
@@ -307,9 +287,6 @@ msg_select_t msg_fnd_rdr[1] = {
 static struct modlinkage modlinkage = {
 	MODREV_1,
 	&modlsys,
-#ifdef _SYSCALL32_IMPL
-	&modlsys32,
-#endif
 	NULL
 };
 
@@ -435,7 +412,7 @@ msg_rmid(kipc_perm_t *perm)
 static int
 msgctl(int msgid, int cmd, void *arg)
 {
-	STRUCT_DECL(msqid_ds, ds);		/* SVR4 queue work area */
+	struct msqid_ds ds;		/* SVR4 queue work area */
 	kmsqid_t		*qp;		/* ptr to associated q */
 	int			error;
 	struct	cred		*cr;
@@ -444,7 +421,6 @@ msgctl(int msgid, int cmd, void *arg)
 	kmutex_t		*lock;
 	proc_t			*pp = curproc;
 
-	STRUCT_INIT(ds, mdl);
 	cr = CRED();
 
 	/*
@@ -452,7 +428,7 @@ msgctl(int msgid, int cmd, void *arg)
 	 */
 	switch (cmd) {
 	case IPC_SET:
-		if (copyin(arg, STRUCT_BUF(ds), STRUCT_SIZE(ds)))
+		if (copyin(arg, &ds, sizeof (ds)))
 			return (set_errno(EFAULT));
 		break;
 
@@ -475,17 +451,17 @@ msgctl(int msgid, int cmd, void *arg)
 
 	switch (cmd) {
 	case IPC_SET:
-		if (STRUCT_FGET(ds, msg_qbytes) > qp->msg_qbytes &&
+		if (ds.msg_qbytes > qp->msg_qbytes &&
 		    secpolicy_ipc_config(cr) != 0) {
 			mutex_exit(lock);
 			return (set_errno(EPERM));
 		}
 		if (error = ipcperm_set(msq_svc, cr, &qp->msg_perm,
-		    &STRUCT_BUF(ds)->msg_perm, mdl)) {
+		    &ds.msg_perm, mdl)) {
 			mutex_exit(lock);
 			return (set_errno(error));
 		}
-		qp->msg_qbytes = STRUCT_FGET(ds, msg_qbytes);
+		qp->msg_qbytes = ds.msg_qbytes;
 		qp->msg_ctime = gethrestime_sec();
 		break;
 
@@ -499,18 +475,18 @@ msgctl(int msgid, int cmd, void *arg)
 			qp->msg_perm.ipc_mode |= MSG_RWAIT;
 		if (qp->msg_snd_cnt)
 			qp->msg_perm.ipc_mode |= MSG_WWAIT;
-		ipcperm_stat(&STRUCT_BUF(ds)->msg_perm, &qp->msg_perm, mdl);
+		ipcperm_stat(&ds.msg_perm, &qp->msg_perm, mdl);
 		qp->msg_perm.ipc_mode &= ~(MSG_RWAIT|MSG_WWAIT);
-		STRUCT_FSETP(ds, msg_first, NULL);	/* kernel addr */
-		STRUCT_FSETP(ds, msg_last, NULL);
-		STRUCT_FSET(ds, msg_cbytes, qp->msg_cbytes);
-		STRUCT_FSET(ds, msg_qnum, qp->msg_qnum);
-		STRUCT_FSET(ds, msg_qbytes, qp->msg_qbytes);
-		STRUCT_FSET(ds, msg_lspid, qp->msg_lspid);
-		STRUCT_FSET(ds, msg_lrpid, qp->msg_lrpid);
-		STRUCT_FSET(ds, msg_stime, qp->msg_stime);
-		STRUCT_FSET(ds, msg_rtime, qp->msg_rtime);
-		STRUCT_FSET(ds, msg_ctime, qp->msg_ctime);
+		ds.msg_first = NULL;	/* kernel addr */
+		ds.msg_last = NULL;
+		ds.msg_cbytes = qp->msg_cbytes;
+		ds.msg_qnum = qp->msg_qnum;
+		ds.msg_qbytes = qp->msg_qbytes;
+		ds.msg_lspid = qp->msg_lspid;
+		ds.msg_lrpid = qp->msg_lrpid;
+		ds.msg_stime = qp->msg_stime;
+		ds.msg_rtime = qp->msg_rtime;
+		ds.msg_ctime = qp->msg_ctime;
 		break;
 
 	case IPC_SET64:
@@ -562,7 +538,7 @@ msgctl(int msgid, int cmd, void *arg)
 	 */
 	switch (cmd) {
 	case IPC_STAT:
-		if (copyout(STRUCT_BUF(ds), arg, STRUCT_SIZE(ds)))
+		if (copyout(&ds, arg, sizeof (ds)))
 			return (set_errno(EFAULT));
 		break;
 
@@ -805,11 +781,10 @@ msg_copyout(kmsqid_t *qp, long msgtyp, kmutex_t **lock, size_t *xtsz_ret,
     size_t msgsz, struct msg *smp, struct ipcmsgbuf *msgp, int msgflg)
 {
 	size_t		xtsz;
-	STRUCT_HANDLE(ipcmsgbuf, umsgp);
-	model_t		mdl = get_udatamodel();
+	struct ipcmsgbuf *umsgp = NULL;
 	int		copyerror = 0;
 
-	STRUCT_SET_HANDLE(umsgp, mdl, msgp);
+	umsgp = msgp;
 	if (msgsz < smp->msg_size) {
 		if ((msgflg & MSG_NOERROR) == 0) {
 			return (E2BIG);
@@ -835,22 +810,12 @@ msg_copyout(kmsqid_t *qp, long msgtyp, kmutex_t **lock, size_t *xtsz_ret,
 	}
 	mutex_exit(*lock);
 
-	if (mdl == DATAMODEL_NATIVE) {
-		copyerror = copyout(&smp->msg_type, msgp,
-		    sizeof (smp->msg_type));
-	} else {
-		/*
-		 * 32-bit callers need an imploded msg type.
-		 */
-		int32_t	msg_type32 = smp->msg_type;
-
-		copyerror = copyout(&msg_type32, msgp,
-		    sizeof (msg_type32));
-	}
+	copyerror = copyout(&smp->msg_type, msgp,
+	    sizeof (smp->msg_type));
 
 	if (copyerror == 0 && xtsz) {
 		copyerror = copyout(smp->msg_addr,
-		    STRUCT_FADDR(umsgp, mtext), xtsz);
+		    &umsgp->mtext, xtsz);
 	}
 
 	/*
@@ -974,14 +939,10 @@ msgsnap(int msqid, caddr_t buf, size_t bufsz, long msgtyp)
 	size_t		nmsg;
 	struct msg	**snaplist;
 	int		error, i;
-	model_t		mdl = get_udatamodel();
-	STRUCT_DECL(msgsnap_head, head);
-	STRUCT_DECL(msgsnap_mhead, mhead);
+	struct msgsnap_head head;
+	struct msgsnap_mhead mhead;
 
-	STRUCT_INIT(head, mdl);
-	STRUCT_INIT(mhead, mdl);
-
-	if (bufsz < STRUCT_SIZE(head))
+	if (bufsz < sizeof (head))
 		return (set_errno(EINVAL));
 
 	if ((lock = ipc_lookup(msq_svc, msqid, (kipc_perm_t **)&qp)) == NULL)
@@ -1004,14 +965,11 @@ msgsnap(int msqid, caddr_t buf, size_t bufsz, long msgtyp)
 		    (msgtyp > 0 && msgtyp == mp->msg_type) ||
 		    (msgtyp < 0 && mp->msg_type <= -msgtyp)) {
 			nmsg++;
-			if (mdl == DATAMODEL_NATIVE)
-				size += RND(mp->msg_size);
-			else
-				size += RND32(mp->msg_size);
+			size += RND(mp->msg_size);
 		}
 	}
 
-	size += STRUCT_SIZE(head) + nmsg * STRUCT_SIZE(mhead);
+	size += sizeof (head) + nmsg * sizeof (mhead);
 	if (size > bufsz)
 		nmsg = 0;
 
@@ -1038,12 +996,12 @@ msgsnap(int msqid, caddr_t buf, size_t bufsz, long msgtyp)
 	/*
 	 * Copy out the buffer header.
 	 */
-	STRUCT_FSET(head, msgsnap_size, size);
-	STRUCT_FSET(head, msgsnap_nmsg, nmsg);
-	if (copyout(STRUCT_BUF(head), buf, STRUCT_SIZE(head)))
+	head.msgsnap_size = size;
+	head.msgsnap_nmsg = nmsg;
+	if (copyout(&head, buf, sizeof (head)))
 		error = EFAULT;
 
-	buf += STRUCT_SIZE(head);
+	buf += sizeof (head);
 
 	/*
 	 * Now copy out the messages one by one.
@@ -1051,20 +1009,17 @@ msgsnap(int msqid, caddr_t buf, size_t bufsz, long msgtyp)
 	for (i = 0; i < nmsg; i++) {
 		mp = snaplist[i];
 		if (error == 0) {
-			STRUCT_FSET(mhead, msgsnap_mlen, mp->msg_size);
-			STRUCT_FSET(mhead, msgsnap_mtype, mp->msg_type);
-			if (copyout(STRUCT_BUF(mhead), buf, STRUCT_SIZE(mhead)))
+			mhead.msgsnap_mlen = mp->msg_size;
+			mhead.msgsnap_mtype = mp->msg_type;
+			if (copyout(&mhead, buf, sizeof (mhead)))
 				error = EFAULT;
-			buf += STRUCT_SIZE(mhead);
+			buf += sizeof (mhead);
 
 			if (error == 0 &&
 			    mp->msg_size != 0 &&
 			    copyout(mp->msg_addr, buf, mp->msg_size))
 				error = EFAULT;
-			if (mdl == DATAMODEL_NATIVE)
-				buf += RND(mp->msg_size);
-			else
-				buf += RND32(mp->msg_size);
+			buf += RND(mp->msg_size);
 		}
 		lock = ipc_lock(msq_svc, qp->msg_perm.ipc_id);
 		msg_rele(mp);
@@ -1099,21 +1054,13 @@ msgsnd(int msqid, struct ipcmsgbuf *msgp, size_t msgsz, int msgflg)
 	long		type;
 	int		error = 0, wait_wakeup = 0;
 	msgq_wakeup_t   msg_entry;
-	model_t		mdl = get_udatamodel();
-	STRUCT_HANDLE(ipcmsgbuf, umsgp);
+	struct ipcmsgbuf *umsgp = NULL;
 
 	CPU_STATS_ADDQ(CPU, sys, msg, 1);	/* bump msg send/rcv count */
-	STRUCT_SET_HANDLE(umsgp, mdl, msgp);
+	umsgp = msgp;
 
-	if (mdl == DATAMODEL_NATIVE) {
-		if (copyin(msgp, &type, sizeof (type)))
-			return (set_errno(EFAULT));
-	} else {
-		int32_t	type32;
-		if (copyin(msgp, &type32, sizeof (type32)))
-			return (set_errno(EFAULT));
-		type = type32;
-	}
+	if (copyin(msgp, &type, sizeof (type)))
+		return (set_errno(EFAULT));
 
 	if (type < 1)
 		return (set_errno(EINVAL));
@@ -1136,7 +1083,7 @@ msgsnd(int msqid, struct ipcmsgbuf *msgp, size_t msgsz, int msgflg)
 		mp->msg_size = msgsz;
 		if (msgsz) {
 			mp->msg_addr = kmem_alloc(msgsz, KM_SLEEP);
-			if (copyin(STRUCT_FADDR(umsgp, mtext),
+			if (copyin(&umsgp->mtext,
 			    mp->msg_addr, msgsz) == -1) {
 				error = EFAULT;
 				goto msgsnd_out;
@@ -1203,7 +1150,7 @@ top:
 		mp->msg_size = msgsz;
 		mp->msg_copycnt = 1;
 
-		failure = (copyin(STRUCT_FADDR(umsgp, mtext),
+		failure = (copyin(&umsgp->mtext,
 		    mp->msg_addr, msgsz) == -1);
 		lock = ipc_lock(msq_svc, qp->msg_perm.ipc_id);
 		if (IPC_FREE(&qp->msg_perm)) {
@@ -1539,46 +1486,3 @@ msg_wakeup_senders(kmsqid_t *qp)
 	if (ptr == NULL && smallest != MSG_SMALL_INIT)
 		qp->msg_snd_smallest = smallest;
 }
-
-#ifdef	_SYSCALL32_IMPL
-/*
- * msgsys32 - System entry point for msgctl, msgget, msgrcv, and msgsnd
- * system calls for 32-bit callers on LP64 kernel.
- */
-static ssize32_t
-msgsys32(int opcode, uint32_t a1, uint32_t a2, uint32_t a3,
-    uint32_t a4, uint32_t a5)
-{
-	ssize_t error;
-
-	switch (opcode) {
-	case MSGGET:
-		error = msgget((key_t)a1, (int)a2);
-		break;
-	case MSGCTL:
-		error = msgctl((int)a1, (int)a2, (void *)(uintptr_t)a3);
-		break;
-	case MSGRCV:
-		error = msgrcv((int)a1, (struct ipcmsgbuf *)(uintptr_t)a2,
-		    (size_t)a3, (long)(int32_t)a4, (int)a5);
-		break;
-	case MSGSND:
-		error = msgsnd((int)a1, (struct ipcmsgbuf *)(uintptr_t)a2,
-		    (size_t)(int32_t)a3, (int)a4);
-		break;
-	case MSGIDS:
-		error = msgids((int *)(uintptr_t)a1, (uint_t)a2,
-		    (uint_t *)(uintptr_t)a3);
-		break;
-	case MSGSNAP:
-		error = msgsnap((int)a1, (caddr_t)(uintptr_t)a2, (size_t)a3,
-		    (long)(int32_t)a4);
-		break;
-	default:
-		error = set_errno(EINVAL);
-		break;
-	}
-
-	return (error);
-}
-#endif	/* SYSCALL32_IMPL */

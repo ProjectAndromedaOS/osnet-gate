@@ -21,6 +21,7 @@
 /*
  * Copyright 2008 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 
@@ -126,23 +127,8 @@ bl_ioctl(dev_t dev, int cmd, intptr_t data, int flag, cred_t *cred, int *rvalp)
 	char *buf;
 	int err;
 
-#ifdef _SYSCALL32
-	if (get_udatamodel() != DATAMODEL_NATIVE) {
-		bl_req32_t blr32;
-
-		if (copyin((void *)data, &blr32, sizeof (bl_req32_t)) != 0)
-			return (EFAULT);
-
-		blr.bl_fmri = (caddr_t)(uintptr_t)blr32.bl_fmri;
-		blr.bl_fmrisz = blr32.bl_fmrisz;
-
-		blr.bl_class = (caddr_t)(uintptr_t)blr32.bl_class;
-	} else
-#endif
-	{
-		if (copyin((void *)data, &blr, sizeof (bl_req_t)) != 0)
-			return (EFAULT);
-	}
+	if (copyin((void *)data, &blr, sizeof (bl_req_t)) != 0)
+		return (EFAULT);
 
 	if (blr.bl_fmri == NULL || blr.bl_fmrisz > BL_FMRI_MAX_BUFSIZE ||
 	    blr.bl_class == NULL)

@@ -22,6 +22,7 @@
  * Copyright 2007 Sun Microsystems, Inc.  All rights reserved.
  * Copyright 2026 Dave Eddy
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <sys/types.h>
@@ -281,44 +282,42 @@ ctfs_stat_ioctl(
 	ctfs_ctlnode_t	*statnode = vp->v_data;
 	contract_t	*ct = statnode->ctfs_ctl_contract;
 	ct_type_t	*type = ct->ct_type;
-	STRUCT_DECL(ct_status, st);
+	struct ct_status st;
 	nvlist_t	*foo;
 	char		*bufp = NULL;
 	size_t		len;
 	model_t		mdl = get_udatamodel();
 	uint_t		detail;
 
-	STRUCT_INIT(st, mdl);
-
 	if (cmd != CT_SSTATUS)
 		return (EINVAL);
 
-	if (copyin((void *)arg, STRUCT_BUF(st), STRUCT_SIZE(st)))
+	if (copyin((void *)arg, &st, sizeof (st)))
 		return (EFAULT);
-	detail = STRUCT_FGET(st, ctst_detail);
+	detail = st.ctst_detail;
 	if (detail == CTD_COMMON) {
 		mutex_enter(&ct->ct_lock);
-		contract_status_common(ct, VTOZONE(vp), STRUCT_BUF(st), mdl);
+		contract_status_common(ct, VTOZONE(vp), &st, mdl);
 		mutex_exit(&ct->ct_lock);
 	} else if (detail <= CTD_ALL) {
 		VERIFY(nvlist_alloc(&foo, NV_UNIQUE_NAME, KM_SLEEP) == 0);
 		type->ct_type_ops->contop_status(ct, VTOZONE(vp), detail, foo,
-		    STRUCT_BUF(st), mdl);
+		    &st, mdl);
 		VERIFY(nvlist_pack(foo, &bufp, &len, NV_ENCODE_NATIVE,
 		    KM_SLEEP) == 0);
 		nvlist_free(foo);
 
-		if ((len <= STRUCT_FGET(st, ctst_nbytes)) &&
-		    (copyout(bufp, STRUCT_FGETP(st, ctst_buffer), len) == -1)) {
+		if ((len <= st.ctst_nbytes) &&
+		    (copyout(bufp, st.ctst_buffer, len) == -1)) {
 			kmem_free(bufp, len);
 			return (EFAULT);
 		}
 		kmem_free(bufp, len);
-		STRUCT_FSET(st, ctst_nbytes, len);
+		st.ctst_nbytes = len;
 	} else {
 		return (EINVAL);
 	}
-	if (copyout(STRUCT_BUF(st), (void *)arg, STRUCT_SIZE(st)))
+	if (copyout(&st, (void *)arg, sizeof (st)))
 		return (EFAULT);
 
 	return (0);

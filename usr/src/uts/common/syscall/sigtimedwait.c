@@ -22,6 +22,7 @@
 /*
  * Copyright 2009 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <sys/param.h>
@@ -50,37 +51,19 @@ copyout_siginfo(model_t datamodel, k_siginfo_t *ksip, void *uaddr)
 {
 	zoneid_t zoneid = getzoneid();
 
-	if (datamodel == DATAMODEL_NATIVE) {
-		if (SI_FROMUSER(ksip) && zoneid != GLOBAL_ZONEID &&
-		    zoneid != ksip->si_zoneid) {
-			k_siginfo_t sani_sip = *ksip;
-			sani_sip.si_pid = curproc->p_zone->zone_zsched->p_pid;
-			sani_sip.si_uid = 0;
-			sani_sip.si_ctid = -1;
-			sani_sip.si_zoneid = zoneid;
-			if (copyout(&sani_sip, uaddr, sizeof (sani_sip)))
-				return (set_errno(EFAULT));
-		} else {
-			if (copyout(ksip, uaddr, sizeof (*ksip)))
-				return (set_errno(EFAULT));
-		}
-	}
-#ifdef _SYSCALL32_IMPL
-	else {
-		siginfo32_t si32;
-
-		siginfo_kto32(ksip, &si32);
-		if (SI_FROMUSER(ksip) && zoneid != GLOBAL_ZONEID &&
-		    zoneid != ksip->si_zoneid) {
-			si32.si_pid = curproc->p_zone->zone_zsched->p_pid;
-			si32.si_uid = 0;
-			si32.si_ctid = -1;
-			si32.si_zoneid = zoneid;
-		}
-		if (copyout(&si32, uaddr, sizeof (si32)))
+	if (SI_FROMUSER(ksip) && zoneid != GLOBAL_ZONEID &&
+	    zoneid != ksip->si_zoneid) {
+		k_siginfo_t sani_sip = *ksip;
+		sani_sip.si_pid = curproc->p_zone->zone_zsched->p_pid;
+		sani_sip.si_uid = 0;
+		sani_sip.si_ctid = -1;
+		sani_sip.si_zoneid = zoneid;
+		if (copyout(&sani_sip, uaddr, sizeof (sani_sip)))
+			return (set_errno(EFAULT));
+	} else {
+		if (copyout(ksip, uaddr, sizeof (*ksip)))
 			return (set_errno(EFAULT));
 	}
-#endif
 	return (ksip->si_signo);
 }
 
@@ -110,17 +93,9 @@ sigtimedwait(sigset_t *setp, siginfo_t *siginfop, timespec_t *timeoutp)
 
 		timecheck = timechanged;
 		gethrestime(&now);
-		if (datamodel == DATAMODEL_NATIVE) {
-			if (copyin(timeoutp, &sig_timeout,
-			    sizeof (sig_timeout)))
-				return (set_errno(EFAULT));
-		} else {
-			timespec32_t timeout32;
-
-			if (copyin(timeoutp, &timeout32, sizeof (timeout32)))
-				return (set_errno(EFAULT));
-			TIMESPEC32_TO_TIMESPEC(&sig_timeout, &timeout32)
-		}
+		if (copyin(timeoutp, &sig_timeout,
+		    sizeof (sig_timeout)))
+			return (set_errno(EFAULT));
 
 		if (itimerspecfix(&sig_timeout))
 			return (set_errno(EINVAL));

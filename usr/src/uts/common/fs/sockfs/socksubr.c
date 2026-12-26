@@ -26,6 +26,7 @@
  * Copyright 2020 OmniOS Community Edition (OmniOSce) Association.
  * Copyright 2022 Garrett D'Amore
  * Copyright 2024 Oxide Computer Company
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <sys/types.h>
@@ -1195,11 +1196,7 @@ so_cmsglen(mblk_t *mp, void *opt, t_uscalar_t optlen, int oldflg)
 			if (oldflg)
 				continue;
 
-			if (get_udatamodel() == DATAMODEL_NATIVE) {
-				len = sizeof (struct timeval);
-			} else {
-				len = sizeof (struct timeval32);
-			}
+			len = sizeof (struct timeval);
 		} else {
 			if (oldflg)
 				continue;
@@ -1301,31 +1298,19 @@ so_opt2cmsg(mblk_t *mp, void *opt, t_uscalar_t optlen, int msg_flags,
 			    (timestruc_t *)P2ROUNDUP((intptr_t)&tohp[1],
 			    sizeof (intptr_t));
 
-			if (get_udatamodel() == DATAMODEL_NATIVE) {
-				struct timeval tv;
+			struct timeval tv;
 
-				cmsg->cmsg_len = sizeof (struct timeval) +
-				    sizeof (struct cmsghdr);
-				tv.tv_sec = timestamp->tv_sec;
-				tv.tv_usec = timestamp->tv_nsec /
-				    (NANOSEC / MICROSEC);
-				/*
-				 * on LP64 systems, the struct timeval in
-				 * the destination will not be 8-byte aligned,
-				 * so use bcopy to avoid alignment trouble
-				 */
-				bcopy(&tv, CMSG_CONTENT(cmsg), sizeof (tv));
-			} else {
-				struct timeval32 *time32;
-
-				cmsg->cmsg_len = sizeof (struct timeval32) +
-				    sizeof (struct cmsghdr);
-				time32 = (struct timeval32 *)CMSG_CONTENT(cmsg);
-				time32->tv_sec = (time32_t)timestamp->tv_sec;
-				time32->tv_usec =
-				    (int32_t)(timestamp->tv_nsec /
-				    (NANOSEC / MICROSEC));
-			}
+			cmsg->cmsg_len = sizeof (struct timeval) +
+			    sizeof (struct cmsghdr);
+			tv.tv_sec = timestamp->tv_sec;
+			tv.tv_usec = timestamp->tv_nsec /
+			    (NANOSEC / MICROSEC);
+			/*
+			 * on LP64 systems, the struct timeval in
+			 * the destination will not be 8-byte aligned,
+			 * so use bcopy to avoid alignment trouble
+			 */
+			bcopy(&tv, CMSG_CONTENT(cmsg), sizeof (tv));
 
 		} else {
 			if (oldflg)

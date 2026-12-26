@@ -11,6 +11,7 @@
 
 /*
  * Copyright (c) 2015 Joyent, Inc.  All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -203,17 +204,8 @@ timerfd_poll(dev_t dev, short events, int anyyet, short *reventsp,
 static int
 timerfd_copyin(uintptr_t addr, itimerspec_t *dest)
 {
-	if (get_udatamodel() == DATAMODEL_NATIVE) {
-		if (copyin((void *)addr, dest, sizeof (itimerspec_t)) != 0)
-			return (EFAULT);
-	} else {
-		itimerspec32_t dest32;
-
-		if (copyin((void *)addr, &dest32, sizeof (itimerspec32_t)) != 0)
-			return (EFAULT);
-
-		ITIMERSPEC32_TO_ITIMERSPEC(dest, &dest32);
-	}
+	if (copyin((void *)addr, dest, sizeof (itimerspec_t)) != 0)
+		return (EFAULT);
 
 	if (itimerspecfix(&dest->it_value) ||
 	    (itimerspecfix(&dest->it_interval) &&
@@ -227,20 +219,8 @@ timerfd_copyin(uintptr_t addr, itimerspec_t *dest)
 static int
 timerfd_copyout(itimerspec_t *src, uintptr_t addr)
 {
-	if (get_udatamodel() == DATAMODEL_NATIVE) {
-		if (copyout(src, (void *)addr, sizeof (itimerspec_t)) != 0)
-			return (EFAULT);
-	} else {
-		itimerspec32_t src32;
-
-		if (ITIMERSPEC_OVERFLOW(src))
-			return (EOVERFLOW);
-
-		ITIMERSPEC_TO_ITIMERSPEC32(&src32, src);
-
-		if (copyout(&src32, (void *)addr, sizeof (itimerspec32_t)) != 0)
-			return (EFAULT);
-	}
+	if (copyout(src, (void *)addr, sizeof (itimerspec_t)) != 0)
+		return (EFAULT);
 
 	return (0);
 }

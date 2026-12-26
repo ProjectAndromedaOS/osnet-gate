@@ -21,6 +21,7 @@
 /*
  * Copyright (c) 2009, 2010, Oracle and/or its affiliates. All rights reserved.
  * Copyright 2019 Joyent, Inc.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -41,28 +42,8 @@
 #ifdef _ASM	/* The remainder of this file is only for assembly files */
 
 /*
- * syscall handler for 32-bit user processes:
- * See "64-BIT INTERPOSITION STACK" in brand_asm.h.
- * To 'return' to our user-space handler, we just need to place its address
- * into %rcx.  The original return address is passed back in SYSCALL_REG.
- */
-ENTRY(XXX_brand_syscall32_callback)
-	CALLBACK_PROLOGUE(XXX_emulation_table, SPD_HANDLER, SYSCALL_REG,
-	    SCR_REG, SCR_REGB);
-	CALC_TABLE_ADDR(SCR_REG, SPD_HANDLER);
-	mov	%rcx, SYSCALL_REG; /* save orig return addr in syscall_reg */
-	mov	SCR_REG, %rcx;	/* place new return addr in %rcx */
-	mov	%gs:CPU_RTMP_R15, SCR_REG; /* restore scratch register */
-	call	x86_md_clear		/* Flush micro-arch state */
-	mov	V_SSP(SP_REG), SP_REG	/* restore user stack pointer */
-	jmp	nopop_sys_syscall32_swapgs_sysretl
-9:
-	retq
-SET_SIZE(XXX_brand_syscall32_callback)
-
-/*
- * syscall handler for 64-bit user processes:
- * See "64-BIT INTERPOSITION STACK" in brand_asm.h.
+ * syscall handler:
+ * See "INTERPOSITION STACK" in brand_asm.h.
  * To 'return' to our user-space handler, we just need to place its address
  * into %rcx.  The original return address is passed back in SYSCALL_REG.
  */
@@ -79,44 +60,5 @@ ENTRY(XXX_brand_syscall_callback)
 9:
 	retq
 SET_SIZE(XXX_brand_syscall_callback)
-
-/*
- * See "64-BIT INTERPOSITION STACK" in brand_asm.h.
- * To 'return' to our user-space handler, we just need to place its address
- * into %rdx.  The original return address is passed back in SYSCALL_REG.
- */
-ENTRY(XXX_brand_sysenter_callback)
-	CALLBACK_PROLOGUE(XXX_emulation_table, SPD_HANDLER, SYSCALL_REG,
-	    SCR_REG, SCR_REGB);
-	CALC_TABLE_ADDR(SCR_REG, SPD_HANDLER);
-	mov	%rdx, SYSCALL_REG; /* save orig return addr in syscall_reg */
-	mov	SCR_REG, %rdx;	/* place new return addr in %rdx */
-	mov	%gs:CPU_RTMP_R15, SCR_REG; /* restore scratch register */
-	mov	V_SSP(SP_REG), SP_REG	/* restore user stack pointer */
-	jmp	sys_sysenter_swapgs_sysexit
-9:
-	ret
-SET_SIZE(XXX_brand_sysenter_callback)
-
-/*
- * To 'return' to our user-space handler we need to update the user's %eip
- * pointer in the saved interrupt state on the stack.  The interrupt state was
- * pushed onto our stack automatically when the interrupt occured; see the
- * comments above.  The original return address is passed back in SYSCALL_REG.
- * See "64-BIT INTERPOSITION STACK" and "64-BIT INT STACK" in brand_asm.h.
- */
-ENTRY(XXX_brand_int91_callback)
-	CALLBACK_PROLOGUE(XXX_emulation_table, SPD_HANDLER, SYSCALL_REG,
-	    SCR_REG, SCR_REGB);
-	CALC_TABLE_ADDR(SCR_REG, SPD_HANDLER); /* new ret addr is in scratch */
-	mov	SCR_REG, SYSCALL_REG;	/* place new ret addr in syscallreg */
-	mov	%gs:CPU_RTMP_R15, SCR_REG; /* restore scratch register */
-	mov	V_SSP(SP_REG), SP_REG;	/* restore intr stack pointer */
-	/*CSTYLED*/
-	xchg	(SP_REG), SYSCALL_REG	/* swap new and orig. return addrs */
-	jmp	sys_sysint_swapgs_iret
-9:
-	retq
-SET_SIZE(XXX_brand_int91_callback)
 
 #endif	/* _ASM */

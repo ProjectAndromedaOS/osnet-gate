@@ -20,6 +20,7 @@
  */
 /*
  * Copyright (c) 1988, 2010, Oracle and/or its affiliates. All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*	Copyright (c) 1984, 1986, 1987, 1988, 1989 AT&T		*/
@@ -511,7 +512,7 @@ int
 ipcperm_set(ipc_service_t *service, struct cred *cr,
     kipc_perm_t *kperm, struct ipc_perm *perm, model_t model)
 {
-	STRUCT_HANDLE(ipc_perm, lperm);
+	struct ipc_perm *lperm = NULL;
 	uid_t uid;
 	gid_t gid;
 	mode_t mode;
@@ -519,10 +520,10 @@ ipcperm_set(ipc_service_t *service, struct cred *cr,
 
 	ASSERT(IPC_LOCKED(service, kperm));
 
-	STRUCT_SET_HANDLE(lperm, model, perm);
-	uid = STRUCT_FGET(lperm, uid);
-	gid = STRUCT_FGET(lperm, gid);
-	mode = STRUCT_FGET(lperm, mode);
+	lperm = perm;
+	uid = lperm->uid;
+	gid = lperm->gid;
+	mode = lperm->mode;
 
 	if (secpolicy_ipc_owner(cr, kperm) != 0)
 		return (EPERM);
@@ -544,16 +545,16 @@ ipcperm_set(ipc_service_t *service, struct cred *cr,
 void
 ipcperm_stat(struct ipc_perm *perm, kipc_perm_t *kperm, model_t model)
 {
-	STRUCT_HANDLE(ipc_perm, lperm);
+	struct ipc_perm *lperm = NULL;
 
-	STRUCT_SET_HANDLE(lperm, model, perm);
-	STRUCT_FSET(lperm, uid, kperm->ipc_uid);
-	STRUCT_FSET(lperm, gid, kperm->ipc_gid);
-	STRUCT_FSET(lperm, cuid, kperm->ipc_cuid);
-	STRUCT_FSET(lperm, cgid, kperm->ipc_cgid);
-	STRUCT_FSET(lperm, mode, kperm->ipc_mode);
-	STRUCT_FSET(lperm, seq, 0);
-	STRUCT_FSET(lperm, key, kperm->ipc_key);
+	lperm = perm;
+	lperm->uid = kperm->ipc_uid;
+	lperm->gid = kperm->ipc_gid;
+	lperm->cuid = kperm->ipc_cuid;
+	lperm->cgid = kperm->ipc_cgid;
+	lperm->mode = kperm->ipc_mode;
+	lperm->seq = 0;
+	lperm->key = kperm->ipc_key;
 }
 
 int

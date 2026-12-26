@@ -25,6 +25,7 @@
 
 /*
  * Copyright (c) 2018, Joyent, Inc.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -1362,49 +1363,19 @@ get_geom:
 		 */
 		nblks = fjp->fj_chars->fdc_nhead * fjp->fj_chars->fdc_secptrack;
 
-#ifdef _MULTI_DATAMODEL
-		switch (ddi_model_convert_from(flag & FMODELS)) {
-		case DDI_MODEL_ILP32:
-		{
-			struct dk_allmap32 dka32;
-
-			for (part = 0; part < NDKMAP; part++) {
-				if ((fdp->d_part[part].p_start % nblks) != 0)
-					return (EINVAL);
-				dka32.dka_map[part].dkl_cylno =
-				    fdp->d_part[part].p_start / nblks;
-				dka32.dka_map[part].dkl_nblk =
-				    fdp->d_part[part].p_size;
-			}
-
-			if (ddi_copyout(&dka32, (void *)arg,
-			    sizeof (struct dk_allmap32), flag))
-				rval = EFAULT;
-
-			break;
+		dmp = (struct dk_map *)&cpy.dka;
+		for (part = 0; part < NDKMAP; part++) {
+			if ((fdp->d_part[part].p_start % nblks) != 0)
+				return (EINVAL);
+			dmp->dkl_cylno =
+			    fdp->d_part[part].p_start / nblks;
+			dmp->dkl_nblk = fdp->d_part[part].p_size;
+			dmp++;
 		}
-		case DDI_MODEL_NONE:
 
-#endif /* _MULTI_DATAMODEL */
-
-			dmp = (struct dk_map *)&cpy.dka;
-			for (part = 0; part < NDKMAP; part++) {
-				if ((fdp->d_part[part].p_start % nblks) != 0)
-					return (EINVAL);
-				dmp->dkl_cylno =
-				    fdp->d_part[part].p_start / nblks;
-				dmp->dkl_nblk = fdp->d_part[part].p_size;
-				dmp++;
-			}
-
-			if (ddi_copyout(&cpy.dka, (void *)arg,
-			    sizeof (struct dk_allmap), flag))
-				rval = EFAULT;
-#ifdef _MULTI_DATAMODEL
-			break;
-
-		}
-#endif /* _MULTI_DATAMODEL */
+		if (ddi_copyout(&cpy.dka, (void *)arg,
+		    sizeof (struct dk_allmap), flag))
+			rval = EFAULT;
 
 		break;
 
@@ -1413,35 +1384,8 @@ get_geom:
 	 */
 	case DKIOCSAPART:
 
-#ifdef _MULTI_DATAMODEL
-		switch (ddi_model_convert_from(flag & FMODELS)) {
-		case DDI_MODEL_ILP32:
-		{
-			struct dk_allmap32 dka32;
-
-			if (ddi_copyin((void *)arg, &dka32,
-			    sizeof (dka32), flag)) {
-				rval = EFAULT;
-				break;
-			}
-			for (part = 0; part < NDKMAP; part++) {
-				cpy.dka.dka_map[part].dkl_cylno =
-				    dka32.dka_map[part].dkl_cylno;
-				cpy.dka.dka_map[part].dkl_nblk =
-				    dka32.dka_map[part].dkl_nblk;
-			}
-			break;
-		}
-		case DDI_MODEL_NONE:
-
-#endif /* _MULTI_DATAMODEL */
 		if (ddi_copyin((void *)arg, &cpy.dka, sizeof (cpy.dka), flag))
 			rval = EFAULT;
-#ifdef _MULTI_DATAMODEL
-
-			break;
-		}
-#endif /* _MULTI_DATAMODEL */
 
 		if (rval != 0)
 			break;
@@ -1484,60 +1428,16 @@ get_geom:
 		fd_build_user_vtoc(fjp, fdp, &vtoc);
 		mutex_exit(&fjp->fj_lock);
 
-#ifdef _MULTI_DATAMODEL
-		switch (ddi_model_convert_from(flag & FMODELS)) {
-		case DDI_MODEL_ILP32:
-		{
-			struct vtoc32	vtoc32;
-
-			vtoctovtoc32(vtoc, vtoc32);
-
-			if (ddi_copyout(&vtoc32, (void *)arg,
-			    sizeof (vtoc32), flag))
-				rval = EFAULT;
-
-			break;
-		}
-		case DDI_MODEL_NONE:
-
-#endif /* _MULTI_DATAMODEL */
-			if (ddi_copyout(&vtoc, (void *)arg,
-			    sizeof (vtoc), flag))
-				rval = EFAULT;
-#ifdef _MULTI_DATAMODEL
-			break;
-		}
-#endif /* _MULTI_DATAMODEL */
+		if (ddi_copyout(&vtoc, (void *)arg,
+		    sizeof (vtoc), flag))
+			rval = EFAULT;
 
 		break;
 
 	case DKIOCSVTOC:
 
-#ifdef _MULTI_DATAMODEL
-		switch (ddi_model_convert_from(flag & FMODELS)) {
-		case DDI_MODEL_ILP32:
-		{
-			struct vtoc32	vtoc32;
-
-			if (ddi_copyin((void *)arg, &vtoc32,
-			    sizeof (vtoc32), flag)) {
-				rval = EFAULT;
-				break;
-			}
-
-			vtoc32tovtoc(vtoc32, vtoc);
-
-			break;
-		}
-		case DDI_MODEL_NONE:
-
-#endif /* _MULTI_DATAMODEL */
-			if (ddi_copyin((void *)arg, &vtoc, sizeof (vtoc), flag))
-				rval = EFAULT;
-#ifdef _MULTI_DATAMODEL
-			break;
-		}
-#endif /* _MULTI_DATAMODEL */
+		if (ddi_copyin((void *)arg, &vtoc, sizeof (vtoc), flag))
+			rval = EFAULT;
 
 		if (rval != 0)
 			break;
@@ -1736,39 +1636,10 @@ get_geom:
 		struct fd_cmd fc;
 		int cyl, head, spc, spt;
 
-#ifdef _MULTI_DATAMODEL
-		switch (ddi_model_convert_from(flag & FMODELS)) {
-		case DDI_MODEL_ILP32:
-		{
-			struct fd_cmd32 fc32;
-
-			if (ddi_copyin((void *)arg, &fc32,
-			    sizeof (fc32), flag)) {
-				rval = EFAULT;
-				break;
-			}
-
-			fc.fdc_cmd = fc32.fdc_cmd;
-			fc.fdc_flags = fc32.fdc_flags;
-			fc.fdc_blkno = fc32.fdc_blkno;
-			fc.fdc_secnt = fc32.fdc_secnt;
-			fc.fdc_bufaddr = (caddr_t)(uintptr_t)fc32.fdc_bufaddr;
-			fc.fdc_buflen = fc32.fdc_buflen;
-
+		if (ddi_copyin((void *)arg, &fc, sizeof (fc), flag)) {
+			rval = EFAULT;
 			break;
 		}
-		case DDI_MODEL_NONE:
-
-#endif /* _MULTI_DATAMODEL */
-
-			if (ddi_copyin((void *)arg, &fc, sizeof (fc), flag)) {
-				rval = EFAULT;
-				break;
-			}
-#ifdef _MULTI_DATAMODEL
-			break;
-		}
-#endif /* _MULTI_DATAMODEL */
 
 		if (rval != 0)
 			break;
@@ -2025,37 +1896,10 @@ fd_rawioctl(struct fcu_obj *fjp, int unit, caddr_t arg, int mode)
 		return (ENXIO);
 	}
 
-#ifdef _MULTI_DATAMODEL
-	switch (ddi_model_convert_from(mode & FMODELS)) {
-	case DDI_MODEL_ILP32:
-	{
-		struct fd_raw32 fdr32;
+	if (ddi_copyin(arg, &fdr, sizeof (fdr), mode))
+		return (EFAULT);
 
-		if (ddi_copyin(arg, &fdr32, sizeof (fdr32), mode))
-			return (EFAULT);
-
-		bcopy(fdr32.fdr_cmd, fdr.fdr_cmd, sizeof (fdr.fdr_cmd));
-		fdr.fdr_cnum = fdr32.fdr_cnum;
-		fdr.fdr_nbytes = fdr32.fdr_nbytes;
-		fdr.fdr_addr = (caddr_t)(uintptr_t)fdr32.fdr_addr;
-		arg_result = ((struct fd_raw32 *)arg)->fdr_result;
-
-		break;
-	}
-	case DDI_MODEL_NONE:
-#endif /* ! _MULTI_DATAMODEL */
-
-		if (ddi_copyin(arg, &fdr, sizeof (fdr), mode))
-			return (EFAULT);
-
-		arg_result = ((struct fd_raw *)arg)->fdr_result;
-
-#ifdef _MULTI_DATAMODEL
-		break;
-	}
-#endif /* _MULTI_DATAMODEL */
-
-
+	arg_result = ((struct fd_raw *)arg)->fdr_result;
 
 	/*
 	 * copy user address & nbytes from raw_req so that we can

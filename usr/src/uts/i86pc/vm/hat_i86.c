@@ -32,6 +32,7 @@
  * Copyright 2022 Tintri by DDN, Inc. All rights reserved.
  * Copyright 2026 Oxide Computer Company
  * Copyright 2026 OmniOS Community Edition (OmniOSce) Association.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -468,14 +469,7 @@ hat_alloc(struct as *as)
 	 * All processes use HAT_COPIED on the 64-bit kernel if KPTI is
 	 * turned on.
 	 */
-	if (ttoproc(curthread)->p_model == DATAMODEL_ILP32) {
-		use_copied = 1;
-		hat->hat_max_level = mmu.max_level32;
-		hat->hat_num_copied = mmu.num_copied_ents32;
-		use_hat32_cache = B_TRUE;
-		hat->hat_flags |= HAT_COPIED_32;
-		HATSTAT_INC(hs_hat_copied32);
-	} else if (kpti_enable == 1) {
+	if (kpti_enable == 1) {
 		use_copied = 1;
 		hat->hat_max_level = mmu.max_level;
 		hat->hat_num_copied = mmu.num_copied_ents;
@@ -1108,12 +1102,6 @@ hat_pcp_setup(struct cpu *cpu)
 	for (va = (uintptr_t)&kpti_tramp_start;
 	    va < (uintptr_t)&kpti_tramp_end; va += MMU_PAGESIZE) {
 		hati_cpu_punchin(cpu, va, PROT_READ | PROT_EXEC);
-	}
-
-	VERIFY3U(((uintptr_t)cpu->cpu_m.mcpu_ldt) % MMU_PAGESIZE, ==, 0);
-	for (va = (uintptr_t)cpu->cpu_m.mcpu_ldt, len = LDT_CPU_SIZE;
-	    len >= MMU_PAGESIZE; va += MMU_PAGESIZE, len -= MMU_PAGESIZE) {
-		hati_cpu_punchin(cpu, va, PROT_READ);
 	}
 
 	/* mcpu_pad2 is the start of the page containing the kpti_frames. */

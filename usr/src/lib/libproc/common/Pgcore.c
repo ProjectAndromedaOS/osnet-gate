@@ -30,6 +30,7 @@
  * Copyright 2020 OmniOS Community Edition (OmniOSce) Association.
  * Copyright 2026 Oxide Computer Company
  * Copyright 2026 Carsten Grzemba
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #define	_STRUCTURED_PROC	1
@@ -1125,32 +1126,6 @@ Pfgcore(struct ps_prochandle *P, int fd, core_content_t content)
 
 		Pcwd_free(cwd);
 	}
-
-#if defined(__i386) || defined(__amd64)
-	/* CSTYLED */
-	{
-		struct ssd *ldtp;
-		size_t size;
-		int nldt;
-
-		/*
-		 * Only dump out non-zero sized LDT notes.
-		 */
-		if ((nldt = Pldt(P, NULL, 0)) != 0) {
-			size = sizeof (struct ssd) * nldt;
-			if ((ldtp = malloc(size)) == NULL)
-				goto err;
-
-			if (Pldt(P, ldtp, nldt) == -1 ||
-			    write_note(fd, NT_LDT, ldtp, size, &doff) != 0) {
-				free(ldtp);
-				goto err;
-			}
-
-			free(ldtp);
-		}
-	}
-#endif	/* __i386 || __amd64 */
 
 	if (Plwp_iter_all(P, per_lwp, &pgc) != 0)
 		goto err;

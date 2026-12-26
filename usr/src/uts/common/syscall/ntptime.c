@@ -19,6 +19,7 @@
 
 /*
  * Copyright 2021 OmniOS Community Edition (OmniOSce) Association.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -75,7 +76,6 @@ ntp_gettime(struct ntptimeval *tp)
 {
 	timestruc_t tod;
 	struct ntptimeval ntv;
-	model_t datamodel = get_udatamodel();
 
 	gethrestime(&tod);
 	if (tod.tv_sec > TIME32_MAX)
@@ -85,23 +85,8 @@ ntp_gettime(struct ntptimeval *tp)
 	ntv.maxerror = time_maxerror;
 	ntv.esterror = time_esterror;
 
-	if (datamodel == DATAMODEL_NATIVE) {
-		if (copyout(&ntv, tp, sizeof (ntv)))
-			return (set_errno(EFAULT));
-	} else {
-		struct ntptimeval32 ntv32;
-
-		if (TIMEVAL_OVERFLOW(&ntv.time))
-			return (set_errno(EOVERFLOW));
-
-		TIMEVAL_TO_TIMEVAL32(&ntv32.time, &ntv.time);
-
-		ntv32.maxerror = ntv.maxerror;
-		ntv32.esterror = ntv.esterror;
-
-		if (copyout(&ntv32, tp, sizeof (ntv32)))
-			return (set_errno(EFAULT));
-	}
+	if (copyout(&ntv, tp, sizeof (ntv)))
+		return (set_errno(EFAULT));
 
 	/*
 	 * Status word error decode. If any of these conditions

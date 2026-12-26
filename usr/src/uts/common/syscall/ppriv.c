@@ -20,6 +20,7 @@
  */
 /*
  * Copyright (c) 2003, 2010, Oracle and/or its affiliates. All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <sys/param.h>
@@ -409,13 +410,3 @@ privsys(int code, priv_op_t op, priv_ptype_t type, void *buf, size_t bufsize,
 	}
 	return (set_errno(EINVAL));
 }
-
-#ifdef _SYSCALL32_IMPL
-int
-privsys32(int code, priv_op_t op, priv_ptype_t type, caddr32_t buf,
-    size32_t bufsize, int itype)
-{
-	return (privsys(code, op, type, (void *)(uintptr_t)buf,
-	    (size_t)bufsize, itype));
-}
-#endif

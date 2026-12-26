@@ -29,6 +29,7 @@
  * Copyright 2012 Nexenta Systems, Inc.  All rights reserved.
  * Copyright 2023 Oxide Computer Company
  * Copyright 2026 OmniOS Community Edition (OmniOSce) Association.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <sys/param.h>
@@ -71,103 +72,6 @@
 #include <sys/cmn_err.h>
 
 /*
- * Map an fnsave-formatted save area into an fxsave-formatted save area.
- *
- * Most fields are the same width, content and semantics.  However
- * the tag word is compressed.
- */
-static void
-fnsave_to_fxsave(const struct fnsave_state *fn, struct fxsave_state *fx)
-{
-	uint_t i, tagbits;
-
-	fx->fx_fcw = fn->f_fcw;
-	fx->fx_fsw = fn->f_fsw;
-
-	/*
-	 * copy element by element (because of holes)
-	 */
-	for (i = 0; i < 8; i++)
-		bcopy(&fn->f_st[i].fpr_16[0], &fx->fx_st[i].fpr_16[0],
-		    sizeof (fn->f_st[0].fpr_16)); /* 80-bit x87-style floats */
-
-	/*
-	 * synthesize compressed tag bits
-	 */
-	fx->fx_fctw = 0;
-	for (tagbits = fn->f_ftw, i = 0; i < 8; i++, tagbits >>= 2)
-		if ((tagbits & 3) != 3)
-			fx->fx_fctw |= (1 << i);
-
-	fx->fx_fop = fn->f_fop;
-
-	fx->fx_rip = (uint64_t)fn->f_eip;
-	fx->fx_rdp = (uint64_t)fn->f_dp;
-}
-
-/*
- * Map from an fxsave-format save area to an fnsave-format save area.
- */
-static void
-fxsave_to_fnsave(const struct fxsave_state *fx, struct fnsave_state *fn)
-{
-	uint_t i, top, tagbits;
-
-	fn->f_fcw = fx->fx_fcw;
-	fn->__f_ign0 = 0;
-	fn->f_fsw = fx->fx_fsw;
-	fn->__f_ign1 = 0;
-
-	top = (fx->fx_fsw & FPS_TOP) >> 11;
-
-	/*
-	 * copy element by element (because of holes)
-	 */
-	for (i = 0; i < 8; i++)
-		bcopy(&fx->fx_st[i].fpr_16[0], &fn->f_st[i].fpr_16[0],
-		    sizeof (fn->f_st[0].fpr_16)); /* 80-bit x87-style floats */
-
-	/*
-	 * synthesize uncompressed tag bits
-	 */
-	fn->f_ftw = 0;
-	for (tagbits = fx->fx_fctw, i = 0; i < 8; i++, tagbits >>= 1) {
-		uint_t ibit, expo;
-		const uint16_t *fpp;
-		static const uint16_t zero[5] = { 0, 0, 0, 0, 0 };
-
-		if ((tagbits & 1) == 0) {
-			fn->f_ftw |= 3 << (i << 1);	/* empty */
-			continue;
-		}
-
-		/*
-		 * (tags refer to *physical* registers)
-		 */
-		fpp = &fx->fx_st[(i - top + 8) & 7].fpr_16[0];
-		ibit = fpp[3] >> 15;
-		expo = fpp[4] & 0x7fff;
-
-		if (ibit && expo != 0 && expo != 0x7fff)
-			continue;			/* valid fp number */
-
-		if (bcmp(fpp, &zero, sizeof (zero)))
-			fn->f_ftw |= 2 << (i << 1);	/* NaN */
-		else
-			fn->f_ftw |= 1 << (i << 1);	/* fp zero */
-	}
-
-	fn->f_fop = fx->fx_fop;
-
-	fn->__f_ign2 = 0;
-	fn->f_eip = (uint32_t)fx->fx_rip;
-	fn->f_cs = U32CS_SEL;
-	fn->f_dp = (uint32_t)fx->fx_rdp;
-	fn->f_ds = UDS_SEL;
-	fn->__f_ign3 = 0;
-}
-
-/*
  * Map from an fpregset_t into an fxsave-format save area
  */
 static void
@@ -189,50 +93,6 @@ fxsave_to_fpregset(const struct fxsave_state *fx, fpregset_t *fp)
 	bcopy(fx, fp, sizeof (*fx));
 }
 
-#if defined(_SYSCALL32_IMPL)
-static void
-fpregset32_to_fxsave(const fpregset32_t *fp, struct fxsave_state *fx)
-{
-	const struct fpchip32_state *fc = &fp->fp_reg_set.fpchip_state;
-
-	fnsave_to_fxsave((const struct fnsave_state *)fc, fx);
-	/*
-	 * avoid useless #gp exceptions - mask reserved bits
-	 */
-	fx->fx_mxcsr = sse_mxcsr_mask & fc->mxcsr;
-	bcopy(&fc->xmm[0], &fx->fx_xmm[0], sizeof (fc->xmm));
-}
-
-static void
-fxsave_to_fpregset32(const struct fxsave_state *fx, fpregset32_t *fp)
-{
-	struct fpchip32_state *fc = &fp->fp_reg_set.fpchip_state;
-
-	fxsave_to_fnsave(fx, (struct fnsave_state *)fc);
-	fc->mxcsr = fx->fx_mxcsr;
-	bcopy(&fx->fx_xmm[0], &fc->xmm[0], sizeof (fc->xmm));
-}
-
-static void
-fpregset_nto32(const fpregset_t *src, fpregset32_t *dst)
-{
-	fxsave_to_fpregset32((struct fxsave_state *)src, dst);
-	dst->fp_reg_set.fpchip_state.status =
-	    src->fp_reg_set.fpchip_state.status;
-	dst->fp_reg_set.fpchip_state.xstatus =
-	    src->fp_reg_set.fpchip_state.xstatus;
-}
-
-static void
-fpregset_32ton(const fpregset32_t *src, fpregset_t *dst)
-{
-	fpregset32_to_fxsave(src, (struct fxsave_state *)dst);
-	dst->fp_reg_set.fpchip_state.status =
-	    src->fp_reg_set.fpchip_state.status;
-	dst->fp_reg_set.fpchip_state.xstatus =
-	    src->fp_reg_set.fpchip_state.xstatus;
-}
-#endif
 
 /*
  * Set floating-point registers from a native fpregset_t.
@@ -253,33 +113,6 @@ getfpregs(klwp_t *lwp, fpregset_t *fp)
 	fpu_get_fpregset(lwp, fp);
 }
 
-#if defined(_SYSCALL32_IMPL)
-
-/*
- * Set floating-point registers from an fpregset32_t.
- */
-void
-setfpregs32(klwp_t *lwp, fpregset32_t *fp)
-{
-	fpregset_t fpregs;
-
-	fpregset_32ton(fp, &fpregs);
-	setfpregs(lwp, &fpregs);
-}
-
-/*
- * Get floating-point registers into an fpregset32_t.
- */
-void
-getfpregs32(klwp_t *lwp, fpregset32_t *fp)
-{
-	fpregset_t fpregs;
-
-	getfpregs(lwp, &fpregs);
-	fpregset_nto32(&fpregs, fp);
-}
-
-#endif	/* _SYSCALL32_IMPL */
 
 /*
  * Return the general registers
@@ -332,98 +165,6 @@ getgregs(klwp_t *lwp, gregset_t grp)
 	grp[REG_RSP] = rp->r_rsp;
 }
 
-#if defined(_SYSCALL32_IMPL)
-
-void
-getgregs32(klwp_t *lwp, gregset32_t grp)
-{
-	struct regs *rp = lwptoregs(lwp);
-	struct pcb *pcb = &lwp->lwp_pcb;
-	int thisthread = lwptot(lwp) == curthread;
-
-	if (thisthread)
-		kpreempt_disable();
-	if (PCB_NEED_UPDATE_SEGS(pcb)) {
-		grp[GS] = (uint16_t)pcb->pcb_gs;
-		grp[FS] = (uint16_t)pcb->pcb_fs;
-		grp[DS] = (uint16_t)pcb->pcb_ds;
-		grp[ES] = (uint16_t)pcb->pcb_es;
-	} else {
-		grp[GS] = (uint16_t)rp->r_gs;
-		grp[FS] = (uint16_t)rp->r_fs;
-		grp[DS] = (uint16_t)rp->r_ds;
-		grp[ES] = (uint16_t)rp->r_es;
-	}
-	if (thisthread)
-		kpreempt_enable();
-	grp[EDI] = (greg32_t)rp->r_rdi;
-	grp[ESI] = (greg32_t)rp->r_rsi;
-	grp[EBP] = (greg32_t)rp->r_rbp;
-	grp[ESP] = 0;
-	grp[EBX] = (greg32_t)rp->r_rbx;
-	grp[EDX] = (greg32_t)rp->r_rdx;
-	grp[ECX] = (greg32_t)rp->r_rcx;
-	grp[EAX] = (greg32_t)rp->r_rax;
-	grp[TRAPNO] = (greg32_t)rp->r_trapno;
-	grp[ERR] = (greg32_t)rp->r_err;
-	grp[EIP] = (greg32_t)rp->r_rip;
-	grp[CS] = (uint16_t)rp->r_cs;
-	grp[EFL] = (greg32_t)rp->r_rfl;
-	grp[UESP] = (greg32_t)rp->r_rsp;
-	grp[SS] = (uint16_t)rp->r_ss;
-}
-
-void
-ucontext_32ton(const ucontext32_t *src, ucontext_t *dst)
-{
-	mcontext_t *dmc = &dst->uc_mcontext;
-	const mcontext32_t *smc = &src->uc_mcontext;
-
-	bzero(dst, sizeof (*dst));
-	dst->uc_flags = src->uc_flags;
-	dst->uc_link = (ucontext_t *)(uintptr_t)src->uc_link;
-
-	bcopy(&src->uc_sigmask, &dst->uc_sigmask, sizeof (dst->uc_sigmask));
-
-	dst->uc_stack.ss_sp = (void *)(uintptr_t)src->uc_stack.ss_sp;
-	dst->uc_stack.ss_size = (size_t)src->uc_stack.ss_size;
-	dst->uc_stack.ss_flags = src->uc_stack.ss_flags;
-
-	dmc->gregs[REG_GS] = (greg_t)(uint32_t)smc->gregs[GS];
-	dmc->gregs[REG_FS] = (greg_t)(uint32_t)smc->gregs[FS];
-	dmc->gregs[REG_ES] = (greg_t)(uint32_t)smc->gregs[ES];
-	dmc->gregs[REG_DS] = (greg_t)(uint32_t)smc->gregs[DS];
-	dmc->gregs[REG_RDI] = (greg_t)(uint32_t)smc->gregs[EDI];
-	dmc->gregs[REG_RSI] = (greg_t)(uint32_t)smc->gregs[ESI];
-	dmc->gregs[REG_RBP] = (greg_t)(uint32_t)smc->gregs[EBP];
-	dmc->gregs[REG_RBX] = (greg_t)(uint32_t)smc->gregs[EBX];
-	dmc->gregs[REG_RDX] = (greg_t)(uint32_t)smc->gregs[EDX];
-	dmc->gregs[REG_RCX] = (greg_t)(uint32_t)smc->gregs[ECX];
-	dmc->gregs[REG_RAX] = (greg_t)(uint32_t)smc->gregs[EAX];
-	dmc->gregs[REG_TRAPNO] = (greg_t)(uint32_t)smc->gregs[TRAPNO];
-	dmc->gregs[REG_ERR] = (greg_t)(uint32_t)smc->gregs[ERR];
-	dmc->gregs[REG_RIP] = (greg_t)(uint32_t)smc->gregs[EIP];
-	dmc->gregs[REG_CS] = (greg_t)(uint32_t)smc->gregs[CS];
-	dmc->gregs[REG_RFL] = (greg_t)(uint32_t)smc->gregs[EFL];
-	dmc->gregs[REG_RSP] = (greg_t)(uint32_t)smc->gregs[UESP];
-	dmc->gregs[REG_SS] = (greg_t)(uint32_t)smc->gregs[SS];
-
-	/*
-	 * A valid fpregs is only copied in if uc.uc_flags has UC_FPU set
-	 * otherwise there is no guarantee that anything in fpregs is valid.
-	 */
-	if (src->uc_flags & UC_FPU)
-		fpregset_32ton(&src->uc_mcontext.fpregs,
-		    &dst->uc_mcontext.fpregs);
-
-	if (src->uc_flags & UC_XSAVE) {
-		dst->uc_xsave = (long)(uint32_t)src->uc_xsave;
-	} else {
-		dst->uc_xsave = 0;
-	}
-}
-
-#endif	/* _SYSCALL32_IMPL */
 
 /*
  * Return the user-level PC.
@@ -433,28 +174,21 @@ greg_t
 getuserpc(void)
 {
 	greg_t upc = lwptoregs(ttolwp(curthread))->r_pc;
-	uint32_t insn;
 
 	if (curthread->t_sysnum == 0)
 		return (upc);
 
 	/*
-	 * We might've gotten here from sysenter (0xf 0x34),
-	 * syscall (0xf 0x5) or lcall (0x9a 0 0 0 0 0x27 0).
-	 *
-	 * Go peek at the binary to figure it out..
+	 * System calls enter through the two-byte syscall instruction
+	 * (0xf 0x5).
 	 */
-	if (fuword32((void *)(upc - 2), &insn) != -1 &&
-	    (insn & 0xffff) == 0x340f || (insn & 0xffff) == 0x050f)
-		return (upc - 2);
-	return (upc - 7);
+	return (upc - 2);
 }
 
 /*
  * Protect segment registers from non-user privilege levels and GDT selectors
- * other than USER_CS, USER_DS and lwp FS and GS values.  If the segment
- * selector is non-null and not USER_CS/USER_DS, we make sure that the
- * TI bit is set to point into the LDT and that the RPL is set to 3.
+ * other than USER_CS, USER_DS and lwp FS and GS values: any other selector
+ * becomes the null selector.
  *
  * Since struct regs stores each 16-bit segment register as a 32-bit greg_t, we
  * also explicitly zero the top 16 bits since they may be coming from the
@@ -468,9 +202,8 @@ getuserpc(void)
 #define	IS_CS		1
 #define	IS_NOT_CS	0
 
-/*ARGSUSED*/
 static greg_t
-fix_segreg(greg_t sr, int iscs, model_t datamodel)
+fix_segreg(greg_t sr, int iscs)
 {
 	switch (sr &= 0xffff) {
 
@@ -480,19 +213,7 @@ fix_segreg(greg_t sr, int iscs, model_t datamodel)
 		else
 			return (0);
 
-	/*
-	 * If lwp attempts to switch data model then force their
-	 * code selector to be null selector.
-	 */
-	case U32CS_SEL:
-		if (datamodel == DATAMODEL_NATIVE)
-			return (0 | SEL_UPL);
-		else
-			return (sr);
-
 	case UCS_SEL:
-		if (datamodel == DATAMODEL_ILP32)
-			return (0 | SEL_UPL);
 	/*FALLTHROUGH*/
 	case UDS_SEL:
 	case LWPFS_SEL:
@@ -504,22 +225,12 @@ fix_segreg(greg_t sr, int iscs, model_t datamodel)
 	}
 
 	/*
-	 * Force it into the LDT in ring 3 for 32-bit processes, which by
-	 * default do not have an LDT, so that any attempt to use an invalid
-	 * selector will reference the (non-existant) LDT, and cause a #gp
-	 * fault for the process.
-	 *
-	 * 64-bit processes get the null gdt selector since they
-	 * are not allowed to have a private LDT.
+	 * Any other selector becomes the null GDT selector.
 	 */
-	if (datamodel == DATAMODEL_ILP32) {
-		return (sr | SEL_TI_LDT | SEL_UPL);
-	} else {
-		if (iscs == IS_CS)
-			return (0 | SEL_UPL);
-		else
-			return (0);
-	}
+	if (iscs == IS_CS)
+		return (0 | SEL_UPL);
+	else
+		return (0);
 
 }
 
@@ -530,105 +241,61 @@ void
 setgregs(klwp_t *lwp, gregset_t grp)
 {
 	struct regs *rp = lwptoregs(lwp);
-	model_t	datamodel = lwp_getdatamodel(lwp);
-
 	struct pcb *pcb = &lwp->lwp_pcb;
 	int thisthread = lwptot(lwp) == curthread;
 
-	if (datamodel == DATAMODEL_NATIVE) {
-		if (thisthread)
-			(void) save_syscall_args();	/* copy the args */
+	if (thisthread)
+		(void) save_syscall_args();	/* copy the args */
 
-		rp->r_rdi = grp[REG_RDI];
-		rp->r_rsi = grp[REG_RSI];
-		rp->r_rdx = grp[REG_RDX];
-		rp->r_rcx = grp[REG_RCX];
-		rp->r_r8 = grp[REG_R8];
-		rp->r_r9 = grp[REG_R9];
-		rp->r_rax = grp[REG_RAX];
-		rp->r_rbx = grp[REG_RBX];
-		rp->r_rbp = grp[REG_RBP];
-		rp->r_r10 = grp[REG_R10];
-		rp->r_r11 = grp[REG_R11];
-		rp->r_r12 = grp[REG_R12];
-		rp->r_r13 = grp[REG_R13];
-		rp->r_r14 = grp[REG_R14];
-		rp->r_r15 = grp[REG_R15];
-		rp->r_trapno = grp[REG_TRAPNO];
-		rp->r_err = grp[REG_ERR];
-		rp->r_rip = grp[REG_RIP];
-		/*
-		 * Setting %cs or %ss to anything else is quietly but
-		 * quite definitely forbidden!
-		 */
-		rp->r_cs = UCS_SEL;
-		rp->r_ss = UDS_SEL;
-		rp->r_rsp = grp[REG_RSP];
+	rp->r_rdi = grp[REG_RDI];
+	rp->r_rsi = grp[REG_RSI];
+	rp->r_rdx = grp[REG_RDX];
+	rp->r_rcx = grp[REG_RCX];
+	rp->r_r8 = grp[REG_R8];
+	rp->r_r9 = grp[REG_R9];
+	rp->r_rax = grp[REG_RAX];
+	rp->r_rbx = grp[REG_RBX];
+	rp->r_rbp = grp[REG_RBP];
+	rp->r_r10 = grp[REG_R10];
+	rp->r_r11 = grp[REG_R11];
+	rp->r_r12 = grp[REG_R12];
+	rp->r_r13 = grp[REG_R13];
+	rp->r_r14 = grp[REG_R14];
+	rp->r_r15 = grp[REG_R15];
+	rp->r_trapno = grp[REG_TRAPNO];
+	rp->r_err = grp[REG_ERR];
+	rp->r_rip = grp[REG_RIP];
+	/*
+	 * Setting %cs or %ss to anything else is quietly but
+	 * quite definitely forbidden!
+	 */
+	rp->r_cs = UCS_SEL;
+	rp->r_ss = UDS_SEL;
+	rp->r_rsp = grp[REG_RSP];
 
-		if (thisthread)
-			kpreempt_disable();
+	if (thisthread)
+		kpreempt_disable();
 
-		pcb->pcb_ds = UDS_SEL;
-		pcb->pcb_es = UDS_SEL;
+	pcb->pcb_ds = UDS_SEL;
+	pcb->pcb_es = UDS_SEL;
 
-		/*
-		 * 64-bit processes -are- allowed to set their fsbase/gsbase
-		 * values directly, but only if they're using the segment
-		 * selectors that allow that semantic.
-		 *
-		 * (32-bit processes must use lwp_set_private().)
-		 */
-		pcb->pcb_fsbase = grp[REG_FSBASE];
-		pcb->pcb_gsbase = grp[REG_GSBASE];
-		pcb->pcb_fs = fix_segreg(grp[REG_FS], IS_NOT_CS, datamodel);
-		pcb->pcb_gs = fix_segreg(grp[REG_GS], IS_NOT_CS, datamodel);
+	/*
+	 * Processes are allowed to set their fsbase/gsbase values directly,
+	 * but only if they're using the segment selectors that allow that
+	 * semantic.
+	 */
+	pcb->pcb_fsbase = grp[REG_FSBASE];
+	pcb->pcb_gsbase = grp[REG_GSBASE];
+	pcb->pcb_fs = fix_segreg(grp[REG_FS], IS_NOT_CS);
+	pcb->pcb_gs = fix_segreg(grp[REG_GS], IS_NOT_CS);
 
-		/*
-		 * Ensure that we go out via update_sregs
-		 */
-		PCB_SET_UPDATE_SEGS(pcb);
-		lwptot(lwp)->t_post_sys = 1;
-		if (thisthread)
-			kpreempt_enable();
-#if defined(_SYSCALL32_IMPL)
-	} else {
-		rp->r_rdi = (uint32_t)grp[REG_RDI];
-		rp->r_rsi = (uint32_t)grp[REG_RSI];
-		rp->r_rdx = (uint32_t)grp[REG_RDX];
-		rp->r_rcx = (uint32_t)grp[REG_RCX];
-		rp->r_rax = (uint32_t)grp[REG_RAX];
-		rp->r_rbx = (uint32_t)grp[REG_RBX];
-		rp->r_rbp = (uint32_t)grp[REG_RBP];
-		rp->r_trapno = (uint32_t)grp[REG_TRAPNO];
-		rp->r_err = (uint32_t)grp[REG_ERR];
-		rp->r_rip = (uint32_t)grp[REG_RIP];
-
-		rp->r_cs = fix_segreg(grp[REG_CS], IS_CS, datamodel);
-		rp->r_ss = fix_segreg(grp[REG_DS], IS_NOT_CS, datamodel);
-
-		rp->r_rsp = (uint32_t)grp[REG_RSP];
-
-		if (thisthread)
-			kpreempt_disable();
-
-		pcb->pcb_ds = fix_segreg(grp[REG_DS], IS_NOT_CS, datamodel);
-		pcb->pcb_es = fix_segreg(grp[REG_ES], IS_NOT_CS, datamodel);
-
-		/*
-		 * (See fsbase/gsbase commentary above)
-		 */
-		pcb->pcb_fs = fix_segreg(grp[REG_FS], IS_NOT_CS, datamodel);
-		pcb->pcb_gs = fix_segreg(grp[REG_GS], IS_NOT_CS, datamodel);
-
-		/*
-		 * Ensure that we go out via update_sregs
-		 */
-		PCB_SET_UPDATE_SEGS(pcb);
-		lwptot(lwp)->t_post_sys = 1;
-		if (thisthread)
-			kpreempt_enable();
-#endif
-	}
+	/*
+	 * Ensure that we go out via update_sregs
+	 */
+	PCB_SET_UPDATE_SEGS(pcb);
+	lwptot(lwp)->t_post_sys = 1;
+	if (thisthread)
+		kpreempt_enable();
 
 	/*
 	 * Only certain bits of the flags register can be modified.
@@ -720,28 +387,15 @@ int at_flags = 0;
  */
 /*ARGSUSED2*/
 int
-elfheadcheck(
-	unsigned char e_data,
-	Elf32_Half e_machine,
-	Elf32_Word e_flags)
+elfheadcheck(unsigned char e_data, Elf64_Half e_machine, Elf64_Word e_flags)
 {
-	if (e_data != ELFDATA2LSB)
-		return (0);
-	if (e_machine == EM_AMD64)
-		return (1);
-	return (e_machine == EM_386);
+	return (e_data == ELFDATA2LSB && e_machine == EM_AMD64);
 }
 
 uint_t auxv_hwcap_include = 0;	/* patch to enable unrecognized features */
 uint_t auxv_hwcap_include_2 = 0;	/* second word */
 uint_t auxv_hwcap_exclude = 0;	/* patch for broken cpus, debugging */
 uint_t auxv_hwcap_exclude_2 = 0;	/* second word */
-#if defined(_SYSCALL32_IMPL)
-uint_t auxv_hwcap32_include = 0;	/* ditto for 32-bit apps */
-uint_t auxv_hwcap32_include_2 = 0;	/* ditto for 32-bit apps */
-uint_t auxv_hwcap32_exclude = 0;	/* ditto for 32-bit apps */
-uint_t auxv_hwcap32_exclude_2 = 0;	/* ditto for 32-bit apps */
-#endif
 
 /*
  * Gather information about the processor and place it into auxv_hwcap
@@ -765,13 +419,8 @@ bind_hwcap(void)
 	auxv_hwcap_3 = cpu_hwcap_flags[2];
 
 	/*
-	 * On AMD processors, sysenter just doesn't work at all
-	 * when the kernel is in long mode.  On IA-32e processors
-	 * it does, but there's no real point in all the alternate
-	 * mechanism when syscall works on both.
-	 *
-	 * Besides, the kernel's sysenter handler is expecting a
-	 * 32-bit lwp ...
+	 * The sysenter instruction is not a system call entry point; see
+	 * init_cpu_syscall().
 	 */
 	auxv_hwcap &= ~AV_386_SEP;
 
@@ -799,45 +448,6 @@ bind_hwcap(void)
 		cmn_err(CE_CONT, fmt, auxv_hwcap_3, FMT_AV_386_3);
 	}
 
-#if defined(_SYSCALL32_IMPL)
-	auxv_hwcap32 = (auxv_hwcap32_include | cpu_hwcap_flags[0]) &
-	    ~auxv_hwcap32_exclude;
-	auxv_hwcap32_2 = (auxv_hwcap32_include_2 | cpu_hwcap_flags[1]) &
-	    ~auxv_hwcap32_exclude_2;
-	auxv_hwcap32_3 = auxv_hwcap_3;
-
-	/*
-	 * If this is an amd64 architecture machine from Intel, then
-	 * syscall -doesn't- work in compatibility mode, only sysenter does.
-	 *
-	 * Sigh.
-	 */
-	if (!cpuid_syscall32_insn(NULL))
-		auxv_hwcap32 &= ~AV_386_AMD_SYSC;
-
-	/*
-	 * 32-bit processes can -always- use the lahf/sahf instructions
-	 */
-	auxv_hwcap32 |= AV_386_AHF;
-
-	/*
-	 * 32-bit processes can -never- use fsgsbase instructions.
-	 */
-	auxv_hwcap32_2 &= ~AV_386_2_FSGSBASE;
-
-	if (auxv_hwcap32_include || auxv_hwcap32_exclude ||
-	    auxv_hwcap32_include_2 || auxv_hwcap32_exclude_2) {
-		/*
-		 * See the block comment in the cmn_err() of auxv_hwcap, above.
-		 */
-		char *fmt = "?32-bit user ABI extensions: %b\n";
-		cmn_err(CE_CONT, fmt, auxv_hwcap32, FMT_AV_386);
-		fmt = "?32-bit user ABI extensions (word 2): %b\n";
-		cmn_err(CE_CONT, fmt, auxv_hwcap32_2, FMT_AV_386_2);
-		fmt = "?32-bit user ABI extensions (word 3): %b\n";
-		cmn_err(CE_CONT, fmt, auxv_hwcap32_3, FMT_AV_386_3);
-	}
-#endif
 }
 
 /*

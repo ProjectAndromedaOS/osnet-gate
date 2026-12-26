@@ -24,6 +24,7 @@
  * Use is subject to license terms.
  *
  * Copyright 2025 Oxide Computer Company
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <sys/types.h>
@@ -143,19 +144,18 @@ ucode_ioctl(dev_t dev, int cmd, intptr_t arg, int mode, cred_t *cr, int *rval)
 		size_t bufsz = NCPU * sizeof (*revp);
 		ucode_errno_t rc = EM_OK;
 
-		STRUCT_DECL(ucode_get_rev_struct, h);
-		STRUCT_INIT(h, mode);
+		struct ucode_get_rev_struct h;
 		if (ddi_copyin((void *)arg,
-		    STRUCT_BUF(h), STRUCT_SIZE(h), mode))
+		    &h, sizeof (h), mode))
 			return (EFAULT);
 
-		if ((size = STRUCT_FGET(h, ugv_size)) > NCPU || size < 0)
+		if ((size = h.ugv_size) > NCPU || size < 0)
 			return (EINVAL);
 
 		if (size == 0)
 			return (0);
 
-		if ((rev_array = STRUCT_FGETP(h, ugv_rev)) == NULL)
+		if ((rev_array = h.ugv_rev) == NULL)
 			return (EINVAL);
 
 		size *= sizeof (uint32_t);
@@ -169,7 +169,7 @@ ucode_ioctl(dev_t dev, int cmd, intptr_t arg, int mode, cred_t *cr, int *rval)
 
 		rc = ucode_get_rev(revp);
 
-		STRUCT_FSET(h, ugv_errno, rc);
+		h.ugv_errno = rc;
 
 		if (ddi_copyout(revp, (void *)rev_array, size, mode) != 0) {
 			kmem_free(revp, bufsz);
@@ -178,8 +178,8 @@ ucode_ioctl(dev_t dev, int cmd, intptr_t arg, int mode, cred_t *cr, int *rval)
 
 		kmem_free(revp, bufsz);
 
-		if (ddi_copyout(STRUCT_BUF(h), (void *)arg,
-		    STRUCT_SIZE(h), mode))
+		if (ddi_copyout(&h, (void *)arg,
+		    sizeof (h), mode))
 			return (EFAULT);
 
 		return (0);
@@ -196,10 +196,9 @@ ucode_ioctl(dev_t dev, int cmd, intptr_t arg, int mode, cred_t *cr, int *rval)
 		if (cr && secpolicy_ucode_update(cr))
 			return (EPERM);
 
-		STRUCT_DECL(ucode_write_struct, h);
+		struct ucode_write_struct h;
 
-		STRUCT_INIT(h, mode);
-		if (ddi_copyin((void *)arg, STRUCT_BUF(h), STRUCT_SIZE(h),
+		if (ddi_copyin((void *)arg, &h, sizeof (h),
 		    mode))
 			return (EFAULT);
 
@@ -208,11 +207,11 @@ ucode_ioctl(dev_t dev, int cmd, intptr_t arg, int mode, cred_t *cr, int *rval)
 		 * ucode_max_combined_size.  It is initialized to
 		 * UCODE_MAX_COMBINED_SIZE, and can be patched if necessary.
 		 */
-		size = STRUCT_FGET(h, uw_size);
+		size = h.uw_size;
 		if (size > ucode_max_combined_size || size == 0)
 			return (EINVAL);
 
-		if ((uw_ucode = STRUCT_FGETP(h, uw_ucode)) == NULL)
+		if ((uw_ucode = h.uw_ucode) == NULL)
 			return (EINVAL);
 
 		ucodep = kmem_zalloc(size, KM_SLEEP);
@@ -223,9 +222,9 @@ ucode_ioctl(dev_t dev, int cmd, intptr_t arg, int mode, cred_t *cr, int *rval)
 
 		if ((rc = ucode_validate(ucodep, size)) != EM_OK) {
 			kmem_free(ucodep, size);
-			STRUCT_FSET(h, uw_errno, rc);
-			if (ddi_copyout(STRUCT_BUF(h), (void *)arg,
-			    STRUCT_SIZE(h), mode))
+			h.uw_errno = rc;
+			if (ddi_copyout(&h, (void *)arg,
+			    sizeof (h), mode))
 				return (EFAULT);
 			return (0);
 		}
@@ -236,9 +235,9 @@ ucode_ioctl(dev_t dev, int cmd, intptr_t arg, int mode, cred_t *cr, int *rval)
 
 		kmem_free(ucodep, size);
 
-		STRUCT_FSET(h, uw_errno, rc);
-		if (ddi_copyout(STRUCT_BUF(h), (void *)arg,
-		    STRUCT_SIZE(h), mode))
+		h.uw_errno = rc;
+		if (ddi_copyout(&h, (void *)arg,
+		    sizeof (h), mode))
 			return (EFAULT);
 
 		/*

@@ -21,6 +21,7 @@
 
 /*
  * Copyright (c) 1986, 2010, Oracle and/or its affiliates. All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*	Copyright (c) 1984, 1986, 1987, 1988, 1989 AT&T */
@@ -180,38 +181,17 @@ static uintptr_t shmsys(int, uintptr_t, uintptr_t, uintptr_t);
 
 static struct sysent ipcshm_sysent = {
 	4,
-#ifdef	_SYSCALL32_IMPL
 	SE_ARGC | SE_NOUNLOAD | SE_64RVAL,
-#else	/* _SYSCALL32_IMPL */
-	SE_ARGC | SE_NOUNLOAD | SE_32RVAL1,
-#endif	/* _SYSCALL32_IMPL */
 	(int (*)())(uintptr_t)shmsys
 };
-
-#ifdef	_SYSCALL32_IMPL
-static struct sysent ipcshm_sysent32 = {
-	4,
-	SE_ARGC | SE_NOUNLOAD | SE_32RVAL1,
-	(int (*)())(uintptr_t)shmsys
-};
-#endif	/* _SYSCALL32_IMPL */
 
 static struct modlsys modlsys = {
 	&mod_syscallops, "System V shared memory", &ipcshm_sysent
 };
 
-#ifdef	_SYSCALL32_IMPL
-static struct modlsys modlsys32 = {
-	&mod_syscallops32, "32-bit System V shared memory", &ipcshm_sysent32
-};
-#endif	/* _SYSCALL32_IMPL */
-
 static struct modlinkage modlinkage = {
 	MODREV_1,
 	&modlsys,
-#ifdef	_SYSCALL32_IMPL
-	&modlsys32,
-#endif
 	NULL
 };
 
@@ -367,8 +347,7 @@ shmat(int shmid, caddr_t uaddr, int uflags, uintptr_t *rvp)
 #endif /* __x86 */
 
 #if defined(__sparcv9)
-		if (addr == 0 &&
-		    pp->p_model == DATAMODEL_LP64 && AS_TYPE_64BIT(as)) {
+		if (addr == 0 && AS_TYPE_64BIT(as)) {
 			/*
 			 * If no address has been passed in, and this is a
 			 * 64-bit process, we'll try to find an address
@@ -624,7 +603,7 @@ static int
 shmctl(int shmid, int cmd, void *arg)
 {
 	kshmid_t		*sp;	/* shared memory header ptr */
-	STRUCT_DECL(shmid_ds, ds);	/* for SVR4 IPC_SET */
+	struct shmid_ds ds;	/* for SVR4 IPC_SET */
 	int			error = 0;
 	struct cred		*cr = CRED();
 	kmutex_t		*lock;
@@ -632,14 +611,12 @@ shmctl(int shmid, int cmd, void *arg)
 	struct shmid_ds64	ds64;
 	shmatt_t		nattch;
 
-	STRUCT_INIT(ds, mdl);
-
 	/*
 	 * Perform pre- or non-lookup actions (e.g. copyins, RMID).
 	 */
 	switch (cmd) {
 	case IPC_SET:
-		if (copyin(arg, STRUCT_BUF(ds), STRUCT_SIZE(ds)))
+		if (copyin(arg, &ds, sizeof (ds)))
 			return (EFAULT);
 		break;
 
@@ -659,7 +636,7 @@ shmctl(int shmid, int cmd, void *arg)
 	/* Set ownership and permissions. */
 	case IPC_SET:
 		if (error = ipcperm_set(shm_svc, cr, &sp->shm_perm,
-		    &STRUCT_BUF(ds)->shm_perm, mdl))
+		    &ds.shm_perm, mdl))
 				break;
 		sp->shm_ctime = gethrestime_sec();
 		break;
@@ -670,20 +647,20 @@ shmctl(int shmid, int cmd, void *arg)
 
 		nattch = sp->shm_perm.ipc_ref - 1;
 
-		ipcperm_stat(&STRUCT_BUF(ds)->shm_perm, &sp->shm_perm, mdl);
-		STRUCT_FSET(ds, shm_segsz, sp->shm_segsz);
-		STRUCT_FSETP(ds, shm_amp, NULL);	/* kernel addr */
-		STRUCT_FSET(ds, shm_lkcnt, sp->shm_lkcnt);
-		STRUCT_FSET(ds, shm_lpid, sp->shm_lpid);
-		STRUCT_FSET(ds, shm_cpid, sp->shm_cpid);
-		STRUCT_FSET(ds, shm_nattch, nattch);
-		STRUCT_FSET(ds, shm_cnattch, sp->shm_ismattch);
-		STRUCT_FSET(ds, shm_atime, sp->shm_atime);
-		STRUCT_FSET(ds, shm_dtime, sp->shm_dtime);
-		STRUCT_FSET(ds, shm_ctime, sp->shm_ctime);
+		ipcperm_stat(&ds.shm_perm, &sp->shm_perm, mdl);
+		ds.shm_segsz = sp->shm_segsz;
+		ds.shm_amp = NULL;	/* kernel addr */
+		ds.shm_lkcnt = sp->shm_lkcnt;
+		ds.shm_lpid = sp->shm_lpid;
+		ds.shm_cpid = sp->shm_cpid;
+		ds.shm_nattch = nattch;
+		ds.shm_cnattch = sp->shm_ismattch;
+		ds.shm_atime = sp->shm_atime;
+		ds.shm_dtime = sp->shm_dtime;
+		ds.shm_ctime = sp->shm_ctime;
 
 		mutex_exit(lock);
-		if (copyout(STRUCT_BUF(ds), arg, STRUCT_SIZE(ds)))
+		if (copyout(&ds, arg, sizeof (ds)))
 			return (EFAULT);
 
 		return (0);

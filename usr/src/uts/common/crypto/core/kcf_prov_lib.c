@@ -23,6 +23,7 @@
  * Use is subject to license terms.
  *
  * Copyright 2023-2026 RackTop Systems, Inc.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <sys/strsun.h>
@@ -419,7 +420,7 @@ int
 kcf_copyin_aes_ccm_param(caddr_t in_addr, size_t param_len,
     crypto_mechanism_t *mech, int mode, int kmflags)
 {
-	STRUCT_DECL(CK_AES_CCM_PARAMS, in_param);
+	struct CK_AES_CCM_PARAMS in_param;
 	CK_AES_CCM_PARAMS *out_param;
 	size_t out_len;
 	ulong_t mac_len;
@@ -429,19 +430,18 @@ kcf_copyin_aes_ccm_param(caddr_t in_addr, size_t param_len,
 	uchar_t *p, *nonce, *authd;
 	void *uptr;
 
-	STRUCT_INIT(in_param, mode);
-	if (param_len != STRUCT_SIZE(in_param))
+	if (param_len != sizeof (in_param))
 		return (CRYPTO_ARGUMENTS_BAD);
 
 	/*
 	 * Copyin top-level param struct
 	 */
-	if (copyin(in_addr, STRUCT_BUF(in_param), param_len) != 0)
+	if (copyin(in_addr, &in_param, param_len) != 0)
 		return (CRYPTO_MECHANISM_PARAM_INVALID);
 
-	mac_len   = STRUCT_FGET(in_param, ulMACSize);
-	nonce_len = STRUCT_FGET(in_param, ulNonceSize);
-	authd_len = STRUCT_FGET(in_param, ulAuthDataSize);
+	mac_len   = in_param.ulMACSize;
+	nonce_len = in_param.ulNonceSize;
+	authd_len = in_param.ulAuthDataSize;
 
 	/*
 	 * Sanity check sizes. See ccm.c:ccm_validate_args
@@ -475,11 +475,11 @@ kcf_copyin_aes_ccm_param(caddr_t in_addr, size_t param_len,
 	 * Copyin "inner" param stuff: nonce, authd
 	 * (pointed to by top-level struct)
 	 */
-	uptr = STRUCT_FGETP(in_param, nonce);
+	uptr = in_param.nonce;
 	if (copyin(uptr, nonce, nonce_len) != 0)
 		goto badparams;
 
-	uptr = STRUCT_FGETP(in_param, authData);
+	uptr = in_param.authData;
 	if (copyin(uptr, authd, authd_len) != 0)
 		goto badparams;
 
@@ -489,7 +489,7 @@ kcf_copyin_aes_ccm_param(caddr_t in_addr, size_t param_len,
 	out_param->ulMACSize = mac_len;
 	out_param->ulNonceSize = nonce_len;
 	out_param->ulAuthDataSize = authd_len;
-	out_param->ulDataSize = STRUCT_FGET(in_param, ulDataSize);
+	out_param->ulDataSize = in_param.ulDataSize;
 	out_param->nonce = nonce;
 	out_param->authData = authd;
 
@@ -509,7 +509,7 @@ int
 kcf_copyin_aes_gcm_param(caddr_t in_addr, size_t param_len,
     crypto_mechanism_t *mech, int mode, int kmflags)
 {
-	STRUCT_DECL(CK_AES_GCM_PARAMS, in_param);
+	struct CK_AES_GCM_PARAMS in_param;
 	CK_AES_GCM_PARAMS *out_param;
 	size_t out_len;
 	ulong_t iv_len;
@@ -518,18 +518,17 @@ kcf_copyin_aes_gcm_param(caddr_t in_addr, size_t param_len,
 	uchar_t *p, *ivp, *adp;
 	void *uptr;
 
-	STRUCT_INIT(in_param, mode);
-	if (param_len != STRUCT_SIZE(in_param))
+	if (param_len != sizeof (in_param))
 		return (CRYPTO_ARGUMENTS_BAD);
 
 	/*
 	 * Copyin top-level param struct
 	 */
-	if (copyin(in_addr, STRUCT_BUF(in_param), param_len) != 0)
+	if (copyin(in_addr, &in_param, param_len) != 0)
 		return (CRYPTO_MECHANISM_PARAM_INVALID);
 
-	iv_len = STRUCT_FGET(in_param, ulIvLen);
-	ad_len = STRUCT_FGET(in_param, ulAADLen);
+	iv_len = in_param.ulIvLen;
+	ad_len = in_param.ulAADLen;
 
 	/*
 	 * Sanity check sizes. See gcm.c:gcm_validate_args
@@ -563,11 +562,11 @@ kcf_copyin_aes_gcm_param(caddr_t in_addr, size_t param_len,
 	 * Copyin "inner" param stuff: IV, AAD
 	 * (pointed to by top-level struct)
 	 */
-	uptr = STRUCT_FGETP(in_param, pIv);
+	uptr = in_param.pIv;
 	if (copyin(uptr, ivp, iv_len) != 0)
 		goto badparams;
 
-	uptr = STRUCT_FGETP(in_param, pAAD);
+	uptr = in_param.pAAD;
 	if (copyin(uptr, adp, ad_len) != 0)
 		goto badparams;
 
@@ -576,10 +575,10 @@ kcf_copyin_aes_gcm_param(caddr_t in_addr, size_t param_len,
 	 */
 	out_param->pIv = ivp;
 	out_param->ulIvLen = iv_len;
-	out_param->ulIvBits = STRUCT_FGET(in_param, ulIvBits);
+	out_param->ulIvBits = in_param.ulIvBits;
 	out_param->pAAD = adp;
 	out_param->ulAADLen = ad_len;
-	out_param->ulTagBits = STRUCT_FGET(in_param, ulTagBits);
+	out_param->ulTagBits = in_param.ulTagBits;
 
 	/*
 	 * Return it.  Free is in crypto_free_mech()
@@ -597,7 +596,7 @@ int
 kcf_copyin_aes_gmac_param(caddr_t in_addr, size_t param_len,
     crypto_mechanism_t *mech, int mode, int kmflags)
 {
-	STRUCT_DECL(CK_AES_GMAC_PARAMS, in_param);
+	struct CK_AES_GMAC_PARAMS in_param;
 	CK_AES_GMAC_PARAMS *out_param;
 	size_t out_len;
 	ulong_t iv_len;
@@ -606,18 +605,17 @@ kcf_copyin_aes_gmac_param(caddr_t in_addr, size_t param_len,
 	uchar_t *p, *ivp, *adp;
 	void *uptr;
 
-	STRUCT_INIT(in_param, mode);
-	if (param_len != STRUCT_SIZE(in_param))
+	if (param_len != sizeof (in_param))
 		return (CRYPTO_ARGUMENTS_BAD);
 
 	/*
 	 * Copyin top-level param struct
 	 */
-	if (copyin(in_addr, STRUCT_BUF(in_param), param_len) != 0)
+	if (copyin(in_addr, &in_param, param_len) != 0)
 		return (CRYPTO_MECHANISM_PARAM_INVALID);
 
 	iv_len = AES_GMAC_IV_LEN;
-	ad_len = STRUCT_FGET(in_param, ulAADLen);
+	ad_len = in_param.ulAADLen;
 
 	/*
 	 * Sanity check sizes. See gcm.c:gmac_init_ctx
@@ -650,11 +648,11 @@ kcf_copyin_aes_gmac_param(caddr_t in_addr, size_t param_len,
 	 * Copyin "inner" param stuff: IV, AAD
 	 * (pointed to by top-level struct)
 	 */
-	uptr = STRUCT_FGETP(in_param, pIv);
+	uptr = in_param.pIv;
 	if (copyin(uptr, ivp, iv_len) != 0)
 		goto badparams;
 
-	uptr = STRUCT_FGETP(in_param, pAAD);
+	uptr = in_param.pAAD;
 	if (copyin(uptr, adp, ad_len) != 0)
 		goto badparams;
 
@@ -681,7 +679,7 @@ int
 kcf_copyin_ecdh1_param(caddr_t in_addr, size_t param_len,
     crypto_mechanism_t *mech, int mode, int kmflags)
 {
-	STRUCT_DECL(CK_ECDH1_DERIVE_PARAMS, in_param);
+	struct CK_ECDH1_DERIVE_PARAMS in_param;
 	CK_ECDH1_DERIVE_PARAMS *out_param;
 	size_t out_len;
 	ulong_t sd_len;
@@ -690,18 +688,17 @@ kcf_copyin_ecdh1_param(caddr_t in_addr, size_t param_len,
 	uchar_t *p, *sdp, *pdp;
 	void *uptr;
 
-	STRUCT_INIT(in_param, mode);
-	if (param_len != STRUCT_SIZE(in_param))
+	if (param_len != sizeof (in_param))
 		return (CRYPTO_ARGUMENTS_BAD);
 
 	/*
 	 * Copyin top-level param struct
 	 */
-	if (copyin(in_addr, STRUCT_BUF(in_param), param_len) != 0)
+	if (copyin(in_addr, &in_param, param_len) != 0)
 		return (CRYPTO_MECHANISM_PARAM_INVALID);
 
-	sd_len = STRUCT_FGET(in_param, ulSharedDataLen);
-	pd_len = STRUCT_FGET(in_param, ulPublicDataLen);
+	sd_len = in_param.ulSharedDataLen;
+	pd_len = in_param.ulPublicDataLen;
 
 	/*
 	 * Sanity check sizes.
@@ -735,18 +732,18 @@ kcf_copyin_ecdh1_param(caddr_t in_addr, size_t param_len,
 	 * Copyin "inner" param stuff: SD, PD
 	 * (pointed to by top-level struct)
 	 */
-	uptr = STRUCT_FGETP(in_param, pSharedData);
+	uptr = in_param.pSharedData;
 	if (copyin(uptr, sdp, sd_len) != 0)
 		goto badparams;
 
-	uptr = STRUCT_FGETP(in_param, pPublicData);
+	uptr = in_param.pPublicData;
 	if (copyin(uptr, pdp, pd_len) != 0)
 		goto badparams;
 
 	/*
 	 * Fill out the top-level struct
 	 */
-	out_param->kdf = STRUCT_FGET(in_param, kdf);
+	out_param->kdf = in_param.kdf;
 	out_param->ulSharedDataLen = sd_len;
 	out_param->pSharedData = sdp;
 	out_param->ulPublicDataLen = pd_len;

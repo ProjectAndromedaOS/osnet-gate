@@ -26,6 +26,7 @@
 /*
  * Copyright 2023 Oxide Computer Company
  * Copyright 2026 OmniOS Community Edition (OmniOSce) Association.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <sys/stat.h>
@@ -243,9 +244,6 @@ fm_ioctl(dev_t dev, int cmd, intptr_t data, int flag, cred_t *cred, int *rvalp)
 	uint32_t vers;
 	fm_ioc_data_t fid;
 	nvlist_t *invl = NULL, *onvl = NULL;
-#ifdef _MULTI_DATAMODEL
-	fm_ioc_data32_t fid32;
-#endif
 
 	if (getminor(dev) != 0)
 		return (ENXIO);
@@ -261,18 +259,6 @@ fm_ioctl(dev_t dev, int cmd, intptr_t data, int flag, cred_t *cred, int *rvalp)
 	model = ddi_model_convert_from(flag & FMODELS);
 
 	switch (model) {
-#ifdef _MULTI_DATAMODEL
-	case DDI_MODEL_ILP32:
-		if (ddi_copyin((void *)data, &fid32,
-		    sizeof (fm_ioc_data32_t), flag) != 0)
-			return (EFAULT);
-		fid.fid_version = fid32.fid_version;
-		fid.fid_insz = fid32.fid_insz;
-		fid.fid_inbuf = (caddr_t)(uintptr_t)fid32.fid_inbuf;
-		fid.fid_outsz = fid32.fid_outsz;
-		fid.fid_outbuf = (caddr_t)(uintptr_t)fid32.fid_outbuf;
-		break;
-#endif /* _MULTI_DATAMODEL */
 	case DDI_MODEL_NONE:
 	default:
 		if (ddi_copyin((void *)data, &fid, sizeof (fm_ioc_data_t),
@@ -344,14 +330,6 @@ fm_ioctl(dev_t dev, int cmd, intptr_t data, int flag, cred_t *cred, int *rvalp)
 		fid.fid_outsz = sz;
 
 		switch (model) {
-#ifdef _MULTI_DATAMODEL
-		case DDI_MODEL_ILP32:
-			fid32.fid_outsz = (size32_t)fid.fid_outsz;
-			if (ddi_copyout(&fid32, (void *)data,
-			    sizeof (fm_ioc_data32_t), flag) != 0)
-				return (EFAULT);
-			break;
-#endif /* _MULTI_DATAMODEL */
 		case DDI_MODEL_NONE:
 		default:
 			if (ddi_copyout(&fid, (void *)data,

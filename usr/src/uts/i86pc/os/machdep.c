@@ -28,6 +28,7 @@
 /*
  * Copyright (c) 2010, Intel Corporation.
  * All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <sys/types.h>
@@ -782,48 +783,6 @@ thread_stk_init(caddr_t stk)
  * Initialize lwp's kernel stack.
  */
 
-#ifdef TRAPTRACE
-/*
- * There's a tricky interdependency here between use of sysenter and
- * TRAPTRACE which needs recording to avoid future confusion (this is
- * about the third time I've re-figured this out ..)
- *
- * Here's how debugging lcall works with TRAPTRACE.
- *
- * 1 We're in userland with a breakpoint on the lcall instruction.
- * 2 We execute the instruction - the instruction pushes the userland
- *   %ss, %esp, %efl, %cs, %eip on the stack and zips into the kernel
- *   via the call gate.
- * 3 The hardware raises a debug trap in kernel mode, the hardware
- *   pushes %efl, %cs, %eip and gets to dbgtrap via the idt.
- * 4 dbgtrap pushes the error code and trapno and calls cmntrap
- * 5 cmntrap finishes building a trap frame
- * 6 The TRACE_REGS macros in cmntrap copy a REGSIZE worth chunk
- *   off the stack into the traptrace buffer.
- *
- * This means that the traptrace buffer contains the wrong values in
- * %esp and %ss, but everything else in there is correct.
- *
- * Here's how debugging sysenter works with TRAPTRACE.
- *
- * a We're in userland with a breakpoint on the sysenter instruction.
- * b We execute the instruction - the instruction pushes -nothing-
- *   on the stack, but sets %cs, %eip, %ss, %esp to prearranged
- *   values to take us to sys_sysenter, at the top of the lwp's
- *   stack.
- * c goto 3
- *
- * At this point, because we got into the kernel without the requisite
- * five pushes on the stack, if we didn't make extra room, we'd
- * end up with the TRACE_REGS macro fetching the saved %ss and %esp
- * values from negative (unmapped) stack addresses -- which really bites.
- * That's why we do the '-= 8' below.
- *
- * XXX	Note that reading "up" lwp0's stack works because t0 is declared
- *	right next to t0stack in locore.s
- */
-#endif
-
 caddr_t
 lwp_stk_init(klwp_t *lwp, caddr_t stk)
 {
@@ -832,9 +791,6 @@ lwp_stk_init(klwp_t *lwp, caddr_t stk)
 
 	oldstk = stk;
 	stk -= SA(sizeof (struct regs) + SA(MINFRAME));
-#ifdef TRAPTRACE
-	stk -= 2 * sizeof (greg_t); /* space for phony %ss:%sp (see above) */
-#endif
 	stk = (caddr_t)((uintptr_t)stk & ~(STACK_ALIGN - 1ul));
 	bzero(stk, oldstk - stk);
 	lwp->lwp_regs = (void *)(stk + SA(MINFRAME));
@@ -844,10 +800,7 @@ lwp_stk_init(klwp_t *lwp, caddr_t stk)
 	 * have a well-defined initial state (present, ring 3
 	 * and of type data).
 	 */
-	if (lwp_getdatamodel(lwp) == DATAMODEL_NATIVE)
-		pcb->pcb_fsdesc = pcb->pcb_gsdesc = zero_udesc;
-	else
-		pcb->pcb_fsdesc = pcb->pcb_gsdesc = zero_u32desc;
+	pcb->pcb_fsdesc = pcb->pcb_gsdesc = zero_udesc;
 	lwp_installctx(lwp);
 	return (stk);
 }
@@ -1204,98 +1157,28 @@ dump_plat_data(void *dump_cbuf)
 }
 
 /*
- * Calculates a linear address, given the CS selector and PC values
- * by looking up the %cs selector process's LDT or the CPU's GDT.
- * proc->p_ldtlock must be held across this call.
+ * Calculates the linear address of the user PC.  The %cs selector of a user
+ * thread always refers to a GDT descriptor with a zero base.  This function
+ * is used by the pid provider; it is prefixed with "dtrace_" to avoid
+ * inducing spurious tracing events.
  */
-int
-linear_pc(struct regs *rp, proc_t *p, caddr_t *linearp)
-{
-	user_desc_t	*descrp;
-	caddr_t		baseaddr;
-	uint16_t	idx = SELTOIDX(rp->r_cs);
-
-	ASSERT(rp->r_cs <= 0xFFFF);
-	ASSERT(MUTEX_HELD(&p->p_ldtlock));
-
-	if (SELISLDT(rp->r_cs)) {
-		/*
-		 * Currently 64 bit processes cannot have private LDTs.
-		 */
-		ASSERT(p->p_model != DATAMODEL_LP64);
-
-		if (p->p_ldt == NULL)
-			return (-1);
-
-		descrp = &p->p_ldt[idx];
-		baseaddr = (caddr_t)(uintptr_t)USEGD_GETBASE(descrp);
-
-		/*
-		 * Calculate the linear address (wraparound is not only ok,
-		 * it's expected behavior).  The cast to uint32_t is because
-		 * LDT selectors are only allowed in 32-bit processes.
-		 */
-		*linearp = (caddr_t)(uintptr_t)(uint32_t)((uintptr_t)baseaddr +
-		    rp->r_pc);
-	} else {
-#ifdef DEBUG
-		descrp = &CPU->cpu_gdt[idx];
-		baseaddr = (caddr_t)(uintptr_t)USEGD_GETBASE(descrp);
-		/* GDT-based descriptors' base addresses should always be 0 */
-		ASSERT(baseaddr == 0);
-#endif
-		*linearp = (caddr_t)(uintptr_t)rp->r_pc;
-	}
-
-	return (0);
-}
-
-/*
- * The implementation of dtrace_linear_pc is similar to the that of
- * linear_pc, above, but here we acquire p_ldtlock before accessing
- * p_ldt.  This implementation is used by the pid provider; we prefix
- * it with "dtrace_" to avoid inducing spurious tracing events.
- */
+/*ARGSUSED*/
 int
 dtrace_linear_pc(struct regs *rp, proc_t *p, caddr_t *linearp)
 {
-	user_desc_t	*descrp;
-	caddr_t		baseaddr;
-	uint16_t	idx = SELTOIDX(rp->r_cs);
-
 	ASSERT(rp->r_cs <= 0xFFFF);
 
-	if (SELISLDT(rp->r_cs)) {
-		/*
-		 * Currently 64 bit processes cannot have private LDTs.
-		 */
-		ASSERT(p->p_model != DATAMODEL_LP64);
+	/*
+	 * No process has a private LDT.
+	 */
+	if (SELISLDT(rp->r_cs))
+		return (-1);
 
-		mutex_enter(&p->p_ldtlock);
-		if (p->p_ldt == NULL) {
-			mutex_exit(&p->p_ldtlock);
-			return (-1);
-		}
-		descrp = &p->p_ldt[idx];
-		baseaddr = (caddr_t)(uintptr_t)USEGD_GETBASE(descrp);
-		mutex_exit(&p->p_ldtlock);
-
-		/*
-		 * Calculate the linear address (wraparound is not only ok,
-		 * it's expected behavior).  The cast to uint32_t is because
-		 * LDT selectors are only allowed in 32-bit processes.
-		 */
-		*linearp = (caddr_t)(uintptr_t)(uint32_t)((uintptr_t)baseaddr +
-		    rp->r_pc);
-	} else {
 #ifdef DEBUG
-		descrp = &CPU->cpu_gdt[idx];
-		baseaddr = (caddr_t)(uintptr_t)USEGD_GETBASE(descrp);
-		/* GDT-based descriptors' base addresses should always be 0 */
-		ASSERT(baseaddr == 0);
+	/* GDT-based descriptors' base addresses should always be 0 */
+	ASSERT(USEGD_GETBASE(&CPU->cpu_gdt[SELTOIDX(rp->r_cs)]) == 0);
 #endif
-		*linearp = (caddr_t)(uintptr_t)rp->r_pc;
-	}
+	*linearp = (caddr_t)(uintptr_t)rp->r_pc;
 
 	return (0);
 }

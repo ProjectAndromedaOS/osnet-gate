@@ -11,6 +11,7 @@
 
 /*
  * Copyright 2025 Oxide Computer Company
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -906,9 +907,6 @@ i2c_nex_ioctl_port_device_add(i2c_user_t *user, intptr_t arg, int mode,
 	i2c_dev_add_t add;
 	char *nvl_data = NULL;
 	nvlist_t *nvl = NULL;
-#ifdef	_MULTI_DATAMODEL
-	ui2c_dev_add32_t dev32;
-#endif
 
 	if (!i2c_nex_ioctl_port_device_manip(credp)) {
 		return (EPERM);
@@ -920,17 +918,6 @@ i2c_nex_ioctl_port_device_add(i2c_user_t *user, intptr_t arg, int mode,
 
 	uint_t model = ddi_model_convert_from(mode);
 	switch (model) {
-#ifdef	_MULTI_DATAMODEL
-	case DDI_MODEL_ILP32:
-		bzero(&dev, sizeof (dev));
-		if (ddi_copyin((void *)arg, &dev32, sizeof (dev32),
-		    mode & FKIOCTL) != 0) {
-			return (EFAULT);
-		}
-		dev.uda_nvl = dev32.uda_nvl;
-		dev.uda_nvl_len = dev32.uda_nvl_len;
-		break;
-#endif	/* _MULTI_DATAMODEL */
 	case DDI_MODEL_NONE:
 		if (ddi_copyin((void *)arg, &dev, sizeof (dev),
 		    mode & FKIOCTL) != 0) {
@@ -1044,16 +1031,6 @@ copyout:
 	}
 
 	switch (model) {
-#ifdef	_MULTI_DATAMODEL
-	case DDI_MODEL_ILP32:
-		dev32.uda_error = dev.uda_error;
-
-		if (ddi_copyout(&dev32, (void *)arg, sizeof (dev32),
-		    mode & FKIOCTL) != 0) {
-			return (EFAULT);
-		}
-		break;
-#endif	/* _MULTI_DATAMODEL */
 	case DDI_MODEL_NONE:
 		if (ddi_copyout(&dev, (void *)arg, sizeof (dev),
 		    mode & FKIOCTL) != 0) {

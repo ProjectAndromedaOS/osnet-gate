@@ -22,6 +22,7 @@
 /*
  * Copyright 2009 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <sys/param.h>
@@ -43,24 +44,7 @@
 static int
 copyin_siginfo(model_t datamodel, void *uaddr, k_siginfo_t *ksip)
 {
-#ifdef _SYSCALL32_IMPL
-	int ret;
-
-	if (datamodel == DATAMODEL_NATIVE) {
-#endif
-		return (copyin(uaddr, ksip, sizeof (k_siginfo_t)));
-#ifdef _SYSCALL32_IMPL
-	} else {
-		siginfo32_t si32;
-
-		if (ret = copyin(uaddr, &si32, sizeof (si32)))
-			return (ret);
-
-		siginfo_32tok(&si32, ksip);
-	}
-
-	return (0);
-#endif
+	return (copyin(uaddr, ksip, sizeof (k_siginfo_t)));
 }
 
 /*

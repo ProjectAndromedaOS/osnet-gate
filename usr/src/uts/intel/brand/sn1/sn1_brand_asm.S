@@ -20,12 +20,10 @@
  */
 /*
  * Copyright (c) 2006, 2010, Oracle and/or its affiliates. All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #define	XXX_emulation_table		sn1_emulation_table
-#define	XXX_brand_syscall32_callback	sn1_brand_syscall32_callback
 #define XXX_brand_syscall_callback	sn1_brand_syscall_callback
-#define XXX_brand_sysenter_callback	sn1_brand_sysenter_callback
-#define XXX_brand_int91_callback	sn1_brand_int91_callback
 
 #include "../common/brand_solaris.S"

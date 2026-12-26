@@ -28,6 +28,7 @@
  * Copyright 2019 Joyent, Inc.
  * Copyright 2022 Oxide Computer Company
  * Copyright 2026 OmniOS Community Edition (OmniOSce) Association.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <sys/types.h>
@@ -1128,7 +1129,7 @@ dpioctl(dev_t dev, int cmd, intptr_t arg, int mode, cred_t *credp, int *rvalp)
 	hrtime_t	now;
 	int		error = 0;
 	boolean_t	is_epoll;
-	STRUCT_DECL(dvpoll, dvpoll);
+	struct dvpoll dvpoll;
 
 	if (cmd == DP_POLL || cmd == DP_PPOLL) {
 		/* do this now, before we sleep on DP_WRITER_PRESENT */
@@ -1207,26 +1208,24 @@ dpioctl(dev_t dev, int cmd, intptr_t arg, int mode, cred_t *credp, int *rvalp)
 		klwp_t		*lwp = ttolwp(t);
 		struct proc	*p = ttoproc(curthread);
 
-		STRUCT_INIT(dvpoll, mode);
-
 		/*
 		 * The dp_setp member is only required/consumed for DP_PPOLL,
 		 * which otherwise uses the same structure as DP_POLL.
 		 */
 		if (cmd == DP_POLL) {
-			dpsize = (uintptr_t)STRUCT_FADDR(dvpoll, dp_setp) -
-			    (uintptr_t)STRUCT_FADDR(dvpoll, dp_fds);
+			dpsize = (uintptr_t)&dvpoll.dp_setp -
+			    (uintptr_t)&dvpoll.dp_fds;
 		} else {
 			ASSERT(cmd == DP_PPOLL);
-			dpsize = STRUCT_SIZE(dvpoll);
+			dpsize = sizeof (dvpoll);
 		}
 
 		if ((mode & FKIOCTL) != 0) {
 			/* Kernel-internal ioctl call */
-			bcopy((caddr_t)arg, STRUCT_BUF(dvpoll), dpsize);
+			bcopy((caddr_t)arg, &dvpoll, dpsize);
 			error = 0;
 		} else {
-			error = copyin((caddr_t)arg, STRUCT_BUF(dvpoll),
+			error = copyin((caddr_t)arg, &dvpoll,
 			    dpsize);
 		}
 
@@ -1235,7 +1234,7 @@ dpioctl(dev_t dev, int cmd, intptr_t arg, int mode, cred_t *credp, int *rvalp)
 			return (EFAULT);
 		}
 
-		deadline = STRUCT_FGET(dvpoll, dp_timeout);
+		deadline = dvpoll.dp_timeout;
 		if (deadline > 0) {
 			/*
 			 * Convert the deadline from relative milliseconds
@@ -1248,7 +1247,7 @@ dpioctl(dev_t dev, int cmd, intptr_t arg, int mode, cred_t *credp, int *rvalp)
 		}
 
 		if (cmd == DP_PPOLL) {
-			void *setp = STRUCT_FGETP(dvpoll, dp_setp);
+			void *setp = dvpoll.dp_setp;
 
 			if (setp != NULL) {
 				if ((mode & FKIOCTL) != 0) {
@@ -1297,7 +1296,7 @@ dpioctl(dev_t dev, int cmd, intptr_t arg, int mode, cred_t *credp, int *rvalp)
 			}
 		}
 
-		if ((nfds = STRUCT_FGET(dvpoll, dp_nfds)) == 0) {
+		if ((nfds = dvpoll.dp_nfds) == 0) {
 			/*
 			 * We are just using DP_POLL to sleep, so
 			 * we don't any of the devpoll apparatus.
@@ -1427,7 +1426,7 @@ dpioctl(dev_t dev, int cmd, intptr_t arg, int mode, cred_t *credp, int *rvalp)
 			 * the copyout (vs bcopy) of dp_fds at this time.
 			 */
 			if (copyout(ps->ps_dpbuf,
-			    STRUCT_FGETP(dvpoll, dp_fds), fdcnt * fdsize)) {
+			    dvpoll.dp_fds, fdcnt * fdsize)) {
 				DP_REFRELE(dpep);
 				return (EFAULT);
 			}
@@ -1441,7 +1440,6 @@ dpioctl(dev_t dev, int cmd, intptr_t arg, int mode, cred_t *credp, int *rvalp)
 		pollfd_t	pollfd;
 		polldat_t	*pdp;
 
-		STRUCT_INIT(dvpoll, mode);
 		error = copyin((caddr_t)arg, &pollfd, sizeof (pollfd_t));
 		if (error) {
 			DP_REFRELE(dpep);

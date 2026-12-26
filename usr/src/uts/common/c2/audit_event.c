@@ -24,6 +24,7 @@
  * Copyright (c) 2011 Bayard G. Bell. All rights reserved.
  * Copyright (c) 2018, Joyent, Inc.
  * Copyright 2026 Oxide Computer Company
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -1659,11 +1660,7 @@ aus_mknod(struct t_audit_data *tad)
 	dev   = (dev_t)uap->dev;
 
 	au_uwrite(au_to_arg32(2, "mode", fmode));
-#ifdef _LP64
 	au_uwrite(au_to_arg64(3, "dev", dev));
-#else
-	au_uwrite(au_to_arg32(3, "dev", dev));
-#endif
 }
 
 /*ARGSUSED*/
@@ -1711,11 +1708,7 @@ aus_mknodat(struct t_audit_data *tad)
 	dev   = (dev_t)uap->dev;
 
 	au_uwrite(au_to_arg32(2, "mode", fmode));
-#ifdef _LP64
 	au_uwrite(au_to_arg64(3, "dev", dev));
-#else
-	au_uwrite(au_to_arg32(3, "dev", dev));
-#endif
 }
 
 /*ARGSUSED*/
@@ -1762,7 +1755,7 @@ aus_mount(struct t_audit_data *tad)
 	klwp_t *clwp = ttolwp(curthread);
 	uint32_t flags;
 	uintptr_t u_fstype, dataptr;
-	STRUCT_DECL(nfs_args, nfsargs);
+	struct nfs_args nfsargs;
 	size_t len;
 	char *fstype, *hostname;
 
@@ -1788,22 +1781,21 @@ aus_mount(struct t_audit_data *tad)
 
 	if (strncmp(fstype, "nfs", 3) == 0) {
 
-		STRUCT_INIT(nfsargs, get_udatamodel());
-		bzero(STRUCT_BUF(nfsargs), STRUCT_SIZE(nfsargs));
+		bzero(&nfsargs, sizeof (nfsargs));
 
-		if (copyin((caddr_t)dataptr, STRUCT_BUF(nfsargs),
-		    MIN(uap->datalen, STRUCT_SIZE(nfsargs)))) {
+		if (copyin((caddr_t)dataptr, &nfsargs,
+		    MIN(uap->datalen, sizeof (nfsargs)))) {
 			/* DEBUG debug_enter((char *)NULL); */
 			goto mount_free_fstype;
 		}
 		hostname = kmem_alloc(MAXNAMELEN, KM_SLEEP);
-		if (copyinstr(STRUCT_FGETP(nfsargs, hostname),
+		if (copyinstr(nfsargs.hostname,
 		    (caddr_t)hostname, MAXNAMELEN, &len)) {
 			goto mount_free_hostname;
 		}
 		au_uwrite(au_to_text(hostname));
 		au_uwrite(au_to_arg32(3, "internal flags",
-		    (uint_t)STRUCT_FGET(nfsargs, flags)));
+		    (uint_t)nfsargs.flags));
 
 mount_free_hostname:
 		kmem_free(hostname, MAXNAMELEN);
@@ -1906,14 +1898,7 @@ auf_msgsys(struct t_audit_data *tad, int error, rval_t *rval)
 
 		/* need to determine type of executing binary */
 		scid = tad->tad_scid;
-#ifdef _SYSCALL32_IMPL
-		if (lwp_getdatamodel(ttolwp(curthread)) == DATAMODEL_NATIVE)
-			sy_flags = sysent[scid].sy_flags & SE_RVAL_MASK;
-		else
-			sy_flags = sysent32[scid].sy_flags & SE_RVAL_MASK;
-#else
 		sy_flags = sysent[scid].sy_flags & SE_RVAL_MASK;
-#endif
 		if (sy_flags == SE_32RVAL1)
 			id = rval->r_val1;
 		if (sy_flags == (SE_32RVAL2|SE_32RVAL1))
@@ -1975,14 +1960,7 @@ auf_semsys(struct t_audit_data *tad, int error, rval_t *rval)
 
 		/* need to determine type of executing binary */
 		scid = tad->tad_scid;
-#ifdef _SYSCALL32_IMPL
-		if (lwp_getdatamodel(ttolwp(curthread)) == DATAMODEL_NATIVE)
-			sy_flags = sysent[scid].sy_flags & SE_RVAL_MASK;
-		else
-			sy_flags = sysent32[scid].sy_flags & SE_RVAL_MASK;
-#else
 		sy_flags = sysent[scid].sy_flags & SE_RVAL_MASK;
-#endif
 		if (sy_flags == SE_32RVAL1)
 			id = rval->r_val1;
 		if (sy_flags == (SE_32RVAL2|SE_32RVAL1))
@@ -2350,14 +2328,7 @@ auf_shmsys(struct t_audit_data *tad, int error, rval_t *rval)
 
 		/* need to determine type of executing binary */
 		scid = tad->tad_scid;
-#ifdef _SYSCALL32_IMPL
-		if (lwp_getdatamodel(ttolwp(curthread)) == DATAMODEL_NATIVE)
-			sy_flags = sysent[scid].sy_flags & SE_RVAL_MASK;
-		else
-			sy_flags = sysent32[scid].sy_flags & SE_RVAL_MASK;
-#else
 		sy_flags = sysent[scid].sy_flags & SE_RVAL_MASK;
-#endif
 		if (sy_flags == SE_32RVAL1)
 			id = rval->r_val1;
 		if (sy_flags == (SE_32RVAL2|SE_32RVAL1))
@@ -2398,11 +2369,7 @@ aus_ioctl(struct t_audit_data *tad)
 	if ((fp = getf(fd)) == NULL) {
 		au_uwrite(au_to_arg32(1, "fd", fd));
 		au_uwrite(au_to_arg32(2, "cmd", cmd));
-#ifndef _LP64
-		au_uwrite(au_to_arg32(3, "arg", (uint32_t)cmarg));
-#else
 		au_uwrite(au_to_arg64(3, "arg", (uint64_t)cmarg));
-#endif
 		return;
 	}
 
@@ -2421,11 +2388,7 @@ aus_ioctl(struct t_audit_data *tad)
 	releasef(fd);
 
 	au_uwrite(au_to_arg32(2, "cmd", cmd));
-#ifndef _LP64
-	au_uwrite(au_to_arg32(3, "arg", (uint32_t)cmarg));
-#else
 	au_uwrite(au_to_arg64(3, "arg", (uint64_t)cmarg));
-#endif
 }
 
 /*
@@ -2472,19 +2435,10 @@ aus_memcntl(struct t_audit_data *tad)
 		long	mask;
 	} *uap = (struct a *)clwp->lwp_ap;
 
-#ifdef _LP64
 	au_uwrite(au_to_arg64(1, "base", (uint64_t)uap->addr));
 	au_uwrite(au_to_arg64(2, "len", (uint64_t)uap->len));
-#else
-	au_uwrite(au_to_arg32(1, "base", (uint32_t)uap->addr));
-	au_uwrite(au_to_arg32(2, "len", (uint32_t)uap->len));
-#endif
 	au_uwrite(au_to_arg32(3, "cmd", (uint_t)uap->cmd));
-#ifdef _LP64
 	au_uwrite(au_to_arg64(4, "arg", (uint64_t)uap->arg));
-#else
-	au_uwrite(au_to_arg32(4, "arg", (uint32_t)uap->arg));
-#endif
 	au_uwrite(au_to_arg32(5, "attr", (uint_t)uap->attr));
 	au_uwrite(au_to_arg32(6, "mask", (uint_t)uap->mask));
 }
@@ -2510,13 +2464,8 @@ aus_mmap(struct t_audit_data *tad)
 
 	fd = (uint32_t)uap->fd;
 
-#ifdef _LP64
 	au_uwrite(au_to_arg64(1, "addr", (uint64_t)uap->addr));
 	au_uwrite(au_to_arg64(2, "len", (uint64_t)uap->len));
-#else
-	au_uwrite(au_to_arg32(1, "addr", (uint32_t)uap->addr));
-	au_uwrite(au_to_arg32(2, "len", (uint32_t)uap->len));
-#endif
 
 	if ((fp = getf(fd)) == NULL) {
 		au_uwrite(au_to_arg32(5, "fd", (uint32_t)uap->fd));
@@ -2567,13 +2516,8 @@ aus_munmap(struct t_audit_data *tad)
 		long	len;
 	} *uap = (struct a *)clwp->lwp_ap;
 
-#ifdef _LP64
 	au_uwrite(au_to_arg64(1, "addr", (uint64_t)uap->addr));
 	au_uwrite(au_to_arg64(2, "len", (uint64_t)uap->len));
-#else
-	au_uwrite(au_to_arg32(1, "addr", (uint32_t)uap->addr));
-	au_uwrite(au_to_arg32(2, "len", (uint32_t)uap->len));
-#endif
 
 }	/* AUS_MUNMAP */
 
@@ -3131,9 +3075,9 @@ aus_auditsys(struct t_audit_data *tad)
 {
 	klwp_t *clwp = ttolwp(curthread);
 	uintptr_t a1, a2;
-	STRUCT_DECL(auditinfo, ainfo);
-	STRUCT_DECL(auditinfo_addr, ainfo_addr);
-	STRUCT_DECL(auditpinfo, apinfo);
+	struct auditinfo ainfo;
+	struct auditinfo_addr ainfo_addr;
+	struct auditpinfo apinfo;
 	au_evclass_map_t event;
 	au_mask_t mask;
 	int auditstate, policy;
@@ -3161,62 +3105,48 @@ aus_auditsys(struct t_audit_data *tad)
 		au_uwrite(au_to_arg32(2, "setauid", auid));
 		break;
 	case AUE_SETAUDIT:
-		STRUCT_INIT(ainfo, get_udatamodel());
-		if (copyin((caddr_t)a1, STRUCT_BUF(ainfo),
-		    STRUCT_SIZE(ainfo))) {
+		if (copyin((caddr_t)a1, &ainfo,
+		    sizeof (ainfo))) {
 				return;
 		}
 		au_uwrite(au_to_arg32((char)1, "setaudit:auid",
-		    (uint32_t)STRUCT_FGET(ainfo, ai_auid)));
-#ifdef _LP64
+		    (uint32_t)ainfo.ai_auid));
 		au_uwrite(au_to_arg64((char)1, "setaudit:port",
-		    (uint64_t)STRUCT_FGET(ainfo, ai_termid.port)));
-#else
-		au_uwrite(au_to_arg32((char)1, "setaudit:port",
-		    (uint32_t)STRUCT_FGET(ainfo, ai_termid.port)));
-#endif
+		    (uint64_t)ainfo.ai_termid.port));
 		au_uwrite(au_to_arg32((char)1, "setaudit:machine",
-		    (uint32_t)STRUCT_FGET(ainfo, ai_termid.machine)));
+		    (uint32_t)ainfo.ai_termid.machine));
 		au_uwrite(au_to_arg32((char)1, "setaudit:as_success",
-		    (uint32_t)STRUCT_FGET(ainfo, ai_mask.as_success)));
+		    (uint32_t)ainfo.ai_mask.as_success));
 		au_uwrite(au_to_arg32((char)1, "setaudit:as_failure",
-		    (uint32_t)STRUCT_FGET(ainfo, ai_mask.as_failure)));
+		    (uint32_t)ainfo.ai_mask.as_failure));
 		au_uwrite(au_to_arg32((char)1, "setaudit:asid",
-		    (uint32_t)STRUCT_FGET(ainfo, ai_asid)));
+		    (uint32_t)ainfo.ai_asid));
 		break;
 	case AUE_SETAUDIT_ADDR:
-		STRUCT_INIT(ainfo_addr, get_udatamodel());
-		if (copyin((caddr_t)a1, STRUCT_BUF(ainfo_addr),
-		    STRUCT_SIZE(ainfo_addr))) {
+		if (copyin((caddr_t)a1, &ainfo_addr,
+		    sizeof (ainfo_addr))) {
 				return;
 		}
 		au_uwrite(au_to_arg32((char)1, "auid",
-		    (uint32_t)STRUCT_FGET(ainfo_addr, ai_auid)));
-#ifdef _LP64
+		    (uint32_t)ainfo_addr.ai_auid));
 		au_uwrite(au_to_arg64((char)1, "port",
-		    (uint64_t)STRUCT_FGET(ainfo_addr, ai_termid.at_port)));
-#else
-		au_uwrite(au_to_arg32((char)1, "port",
-		    (uint32_t)STRUCT_FGET(ainfo_addr, ai_termid.at_port)));
-#endif
+		    (uint64_t)ainfo_addr.ai_termid.at_port));
 		au_uwrite(au_to_arg32((char)1, "type",
-		    (uint32_t)STRUCT_FGET(ainfo_addr, ai_termid.at_type)));
-		if ((uint32_t)STRUCT_FGET(ainfo_addr, ai_termid.at_type) ==
+		    (uint32_t)ainfo_addr.ai_termid.at_type));
+		if ((uint32_t)ainfo_addr.ai_termid.at_type ==
 		    AU_IPv4) {
 			au_uwrite(au_to_in_addr(
-			    (struct in_addr *)STRUCT_FGETP(ainfo_addr,
-			    ai_termid.at_addr)));
+			    (struct in_addr *)ainfo_addr.ai_termid.at_addr));
 		} else {
 			au_uwrite(au_to_in_addr_ex(
-			    (int32_t *)STRUCT_FGETP(ainfo_addr,
-			    ai_termid.at_addr)));
+			    (int32_t *)ainfo_addr.ai_termid.at_addr));
 		}
 		au_uwrite(au_to_arg32((char)1, "as_success",
-		    (uint32_t)STRUCT_FGET(ainfo_addr, ai_mask.as_success)));
+		    (uint32_t)ainfo_addr.ai_mask.as_success));
 		au_uwrite(au_to_arg32((char)1, "as_failure",
-		    (uint32_t)STRUCT_FGET(ainfo_addr, ai_mask.as_failure)));
+		    (uint32_t)ainfo_addr.ai_mask.as_failure));
 		au_uwrite(au_to_arg32((char)1, "asid",
-		    (uint32_t)STRUCT_FGET(ainfo_addr, ai_asid)));
+		    (uint32_t)ainfo_addr.ai_asid));
 		break;
 	case AUE_AUDITON_SETAMASK:
 		if (copyin((caddr_t)a2, &mask, sizeof (au_mask_t)))
@@ -3240,63 +3170,43 @@ aus_auditsys(struct t_audit_data *tad)
 		au_uwrite(au_to_arg32(3, "setpolicy", (uint32_t)policy));
 		break;
 	case AUE_AUDITON_SQCTRL: {
-		STRUCT_DECL(au_qctrl, qctrl);
-		model_t model;
+		struct au_qctrl qctrl;
 
-		model = get_udatamodel();
-		STRUCT_INIT(qctrl, model);
-		if (copyin((caddr_t)a2, STRUCT_BUF(qctrl), STRUCT_SIZE(qctrl)))
+		if (copyin((caddr_t)a2, &qctrl, sizeof (qctrl)))
 				return;
-		if (model == DATAMODEL_ILP32) {
-			au_uwrite(au_to_arg32(
-			    3, "setqctrl:aq_hiwater",
-			    (uint32_t)STRUCT_FGET(qctrl, aq_hiwater)));
-			au_uwrite(au_to_arg32(
-			    3, "setqctrl:aq_lowater",
-			    (uint32_t)STRUCT_FGET(qctrl, aq_lowater)));
-			au_uwrite(au_to_arg32(
-			    3, "setqctrl:aq_bufsz",
-			    (uint32_t)STRUCT_FGET(qctrl, aq_bufsz)));
-			au_uwrite(au_to_arg32(
-			    3, "setqctrl:aq_delay",
-			    (uint32_t)STRUCT_FGET(qctrl, aq_delay)));
-		} else {
-			au_uwrite(au_to_arg64(
-			    3, "setqctrl:aq_hiwater",
-			    (uint64_t)STRUCT_FGET(qctrl, aq_hiwater)));
-			au_uwrite(au_to_arg64(
-			    3, "setqctrl:aq_lowater",
-			    (uint64_t)STRUCT_FGET(qctrl, aq_lowater)));
-			au_uwrite(au_to_arg64(
-			    3, "setqctrl:aq_bufsz",
-			    (uint64_t)STRUCT_FGET(qctrl, aq_bufsz)));
-			au_uwrite(au_to_arg64(
-			    3, "setqctrl:aq_delay",
-			    (uint64_t)STRUCT_FGET(qctrl, aq_delay)));
-		}
+		au_uwrite(au_to_arg64(
+		    3, "setqctrl:aq_hiwater",
+		    (uint64_t)qctrl.aq_hiwater));
+		au_uwrite(au_to_arg64(
+		    3, "setqctrl:aq_lowater",
+		    (uint64_t)qctrl.aq_lowater));
+		au_uwrite(au_to_arg64(
+		    3, "setqctrl:aq_bufsz",
+		    (uint64_t)qctrl.aq_bufsz));
+		au_uwrite(au_to_arg64(
+		    3, "setqctrl:aq_delay",
+		    (uint64_t)qctrl.aq_delay));
 		break;
 	}
 	case AUE_AUDITON_SETUMASK:
-		STRUCT_INIT(ainfo, get_udatamodel());
-		if (copyin((caddr_t)uap->a2, STRUCT_BUF(ainfo),
-		    STRUCT_SIZE(ainfo))) {
+		if (copyin((caddr_t)uap->a2, &ainfo,
+		    sizeof (ainfo))) {
 			return;
 		}
 		au_uwrite(au_to_arg32(3, "setumask:as_success",
-		    (uint32_t)STRUCT_FGET(ainfo, ai_mask.as_success)));
+		    (uint32_t)ainfo.ai_mask.as_success));
 		au_uwrite(au_to_arg32(3, "setumask:as_failure",
-		    (uint32_t)STRUCT_FGET(ainfo, ai_mask.as_failure)));
+		    (uint32_t)ainfo.ai_mask.as_failure));
 		break;
 	case AUE_AUDITON_SETSMASK:
-		STRUCT_INIT(ainfo, get_udatamodel());
-		if (copyin((caddr_t)uap->a2, STRUCT_BUF(ainfo),
-		    STRUCT_SIZE(ainfo))) {
+		if (copyin((caddr_t)uap->a2, &ainfo,
+		    sizeof (ainfo))) {
 			return;
 		}
 		au_uwrite(au_to_arg32(3, "setsmask:as_success",
-		    (uint32_t)STRUCT_FGET(ainfo, ai_mask.as_success)));
+		    (uint32_t)ainfo.ai_mask.as_success));
 		au_uwrite(au_to_arg32(3, "setsmask:as_failure",
-		    (uint32_t)STRUCT_FGET(ainfo, ai_mask.as_failure)));
+		    (uint32_t)ainfo.ai_mask.as_failure));
 		break;
 	case AUE_AUDITON_SETCOND:
 		if (copyin((caddr_t)a2, &auditstate, sizeof (int)))
@@ -3312,51 +3222,42 @@ aus_auditsys(struct t_audit_data *tad)
 		    3, "setclass:ec_class", (uint32_t)event.ec_class));
 		break;
 	case AUE_AUDITON_SETPMASK:
-		STRUCT_INIT(apinfo, get_udatamodel());
-		if (copyin((caddr_t)uap->a2, STRUCT_BUF(apinfo),
-		    STRUCT_SIZE(apinfo))) {
+		if (copyin((caddr_t)uap->a2, &apinfo,
+		    sizeof (apinfo))) {
 			return;
 		}
 		au_uwrite(au_to_arg32(3, "setpmask:pid",
-		    (uint32_t)STRUCT_FGET(apinfo, ap_pid)));
+		    (uint32_t)apinfo.ap_pid));
 		au_uwrite(au_to_arg32(3, "setpmask:as_success",
-		    (uint32_t)STRUCT_FGET(apinfo, ap_mask.as_success)));
+		    (uint32_t)apinfo.ap_mask.as_success));
 		au_uwrite(au_to_arg32(3, "setpmask:as_failure",
-		    (uint32_t)STRUCT_FGET(apinfo, ap_mask.as_failure)));
+		    (uint32_t)apinfo.ap_mask.as_failure));
 		break;
 	case AUE_AUDITON_SETKAUDIT:
-		STRUCT_INIT(ainfo_addr, get_udatamodel());
-		if (copyin((caddr_t)a1, STRUCT_BUF(ainfo_addr),
-		    STRUCT_SIZE(ainfo_addr))) {
+		if (copyin((caddr_t)a1, &ainfo_addr,
+		    sizeof (ainfo_addr))) {
 				return;
 		}
 		au_uwrite(au_to_arg32((char)1, "auid",
-		    (uint32_t)STRUCT_FGET(ainfo_addr, ai_auid)));
-#ifdef _LP64
+		    (uint32_t)ainfo_addr.ai_auid));
 		au_uwrite(au_to_arg64((char)1, "port",
-		    (uint64_t)STRUCT_FGET(ainfo_addr, ai_termid.at_port)));
-#else
-		au_uwrite(au_to_arg32((char)1, "port",
-		    (uint32_t)STRUCT_FGET(ainfo_addr, ai_termid.at_port)));
-#endif
+		    (uint64_t)ainfo_addr.ai_termid.at_port));
 		au_uwrite(au_to_arg32((char)1, "type",
-		    (uint32_t)STRUCT_FGET(ainfo_addr, ai_termid.at_type)));
-		if ((uint32_t)STRUCT_FGET(ainfo_addr, ai_termid.at_type) ==
+		    (uint32_t)ainfo_addr.ai_termid.at_type));
+		if ((uint32_t)ainfo_addr.ai_termid.at_type ==
 		    AU_IPv4) {
 			au_uwrite(au_to_in_addr(
-			    (struct in_addr *)STRUCT_FGETP(ainfo_addr,
-			    ai_termid.at_addr)));
+			    (struct in_addr *)ainfo_addr.ai_termid.at_addr));
 		} else {
 			au_uwrite(au_to_in_addr_ex(
-			    (int32_t *)STRUCT_FGETP(ainfo_addr,
-			    ai_termid.at_addr)));
+			    (int32_t *)ainfo_addr.ai_termid.at_addr));
 		}
 		au_uwrite(au_to_arg32((char)1, "as_success",
-		    (uint32_t)STRUCT_FGET(ainfo_addr, ai_mask.as_success)));
+		    (uint32_t)ainfo_addr.ai_mask.as_success));
 		au_uwrite(au_to_arg32((char)1, "as_failure",
-		    (uint32_t)STRUCT_FGET(ainfo_addr, ai_mask.as_failure)));
+		    (uint32_t)ainfo_addr.ai_mask.as_failure));
 		au_uwrite(au_to_arg32((char)1, "asid",
-		    (uint32_t)STRUCT_FGET(ainfo_addr, ai_asid)));
+		    (uint32_t)ainfo_addr.ai_asid));
 		break;
 	case AUE_GETAUID:
 	case AUE_GETAUDIT:
@@ -3571,35 +3472,32 @@ aus_modctl(struct t_audit_data *tad)
 		break;
 	}
 	case AUE_MODADDMAJ: {
-		STRUCT_DECL(modconfig, mc);
+		struct modconfig mc;
 		typedef struct {
 			long	cmd;
 			long	subcmd;
 			long	data;		/* int * */
 		} modconfiga_t;
 
-		STRUCT_DECL(aliases, alias);
+		struct aliases alias;
 		caddr_t ap;
 		int i, num_aliases;
 		char *drvname, *mc_drvname;
 		char *name;
 		extern char *ddi_major_to_name(major_t);
-		model_t model;
 
 		uintptr_t data = (uintptr_t)((modconfiga_t *)a)->data;
 
-		model = get_udatamodel();
-		STRUCT_INIT(mc, model);
 			/* sanitize buffer */
-		bzero((caddr_t)STRUCT_BUF(mc), STRUCT_SIZE(mc));
+		bzero((caddr_t)&mc, sizeof (mc));
 			/* get user arguments */
-		if (copyin((caddr_t)data, (caddr_t)STRUCT_BUF(mc),
-		    STRUCT_SIZE(mc)) != 0)
+		if (copyin((caddr_t)data, (caddr_t)&mc,
+		    sizeof (mc)) != 0)
 			return;
 
-		mc_drvname = STRUCT_FGET(mc, drvname);
+		mc_drvname = mc.drvname;
 		if ((drvname = ddi_major_to_name(
-		    (major_t)STRUCT_FGET(mc, major))) != NULL &&
+		    (major_t)mc.major)) != NULL &&
 		    strncmp(drvname, mc_drvname, MAXMODCONFNAME) != 0) {
 				/* safety */
 			if (mc_drvname[0] != '\0') {
@@ -3618,24 +3516,23 @@ aus_modctl(struct t_audit_data *tad)
 		} else
 			au_uwrite(au_to_text("no drvname"));
 
-		num_aliases = STRUCT_FGET(mc, num_aliases);
+		num_aliases = mc.num_aliases;
 		au_uwrite(au_to_arg32(5, "", (uint32_t)num_aliases));
-		ap = (caddr_t)STRUCT_FGETP(mc, ap);
+		ap = (caddr_t)mc.ap;
 		name = kmem_alloc(MAXMODCONFNAME, KM_SLEEP);
-		STRUCT_INIT(alias, model);
 		for (i = 0; i < num_aliases; i++) {
-			bzero((caddr_t)STRUCT_BUF(alias),
-			    STRUCT_SIZE(alias));
-			if (copyin((caddr_t)ap, (caddr_t)STRUCT_BUF(alias),
-			    STRUCT_SIZE(alias)) != 0)
+			bzero((caddr_t)&alias,
+			    sizeof (alias));
+			if (copyin((caddr_t)ap, (caddr_t)&alias,
+			    sizeof (alias)) != 0)
 				break;
-			if (copyinstr(STRUCT_FGETP(alias, a_name), name,
+			if (copyinstr(alias.a_name, name,
 			    MAXMODCONFNAME, NULL) != 0) {
 				break;
 			}
 
 			au_uwrite(au_to_text(name));
-			ap = (caddr_t)STRUCT_FGETP(alias, a_next);
+			ap = (caddr_t)alias.a_next;
 		}
 		kmem_free(name, MAXMODCONFNAME);
 		break;
@@ -3665,14 +3562,7 @@ auf_accept(
 
 	/* need to determine type of executing binary */
 	scid = tad->tad_scid;
-#ifdef _SYSCALL32_IMPL
-	if (lwp_getdatamodel(ttolwp(curthread)) == DATAMODEL_NATIVE)
-		sy_flags = sysent[scid].sy_flags & SE_RVAL_MASK;
-	else
-		sy_flags = sysent32[scid].sy_flags & SE_RVAL_MASK;
-#else
 	sy_flags = sysent[scid].sy_flags & SE_RVAL_MASK;
-#endif
 	switch (sy_flags) {
 	case SE_32RVAL1:
 		/* FALLTHRU */
@@ -4200,7 +4090,7 @@ auf_recvmsg(
 	} *uap = (struct a *)ttolwp(curthread)->lwp_ap;
 
 	struct sonode	*so;
-	STRUCT_DECL(msghdr, msg);
+	struct msghdr msg;
 	caddr_t msg_name;
 	socklen_t msg_namelen;
 	int fd;
@@ -4262,19 +4152,18 @@ auf_recvmsg(
 			    (struct sockaddr *)so_laddr, &len, CRED());
 
 			/* get peer address */
-			STRUCT_INIT(msg, get_udatamodel());
 
 			if (copyin((caddr_t)(uap->msg),
-			    (caddr_t)STRUCT_BUF(msg), STRUCT_SIZE(msg)) != 0) {
+			    (caddr_t)&msg, sizeof (msg)) != 0) {
 				break;
 			}
-			msg_name = (caddr_t)STRUCT_FGETP(msg, msg_name);
+			msg_name = (caddr_t)msg.msg_name;
 			if (msg_name == NULL) {
 				break;
 			}
 
 			/* length is value from recvmsg - sanity check */
-			msg_namelen = (socklen_t)STRUCT_FGET(msg, msg_namelen);
+			msg_namelen = (socklen_t)msg.msg_namelen;
 			if (msg_namelen == 0) {
 				break;
 			}
@@ -4608,7 +4497,7 @@ auf_sendmsg(struct t_audit_data *tad, int error, rval_t *rval)
 	struct f_audit_data *fad;
 	caddr_t		msg_name;
 	socklen_t	msg_namelen;
-	STRUCT_DECL(msghdr, msg);
+	struct msghdr msg;
 	au_kcontext_t	*kctx = GET_KCTX_PZ;
 
 	fd = (int)uap->fd;
@@ -4653,17 +4542,16 @@ auf_sendmsg(struct t_audit_data *tad, int error, rval_t *rval)
 			    (struct sockaddr *)so_laddr, &len, CRED());
 
 			/* get peer address */
-			STRUCT_INIT(msg, get_udatamodel());
 
 			if (copyin((caddr_t)(uap->msg),
-			    (caddr_t)STRUCT_BUF(msg), STRUCT_SIZE(msg)) != 0) {
+			    (caddr_t)&msg, sizeof (msg)) != 0) {
 				break;
 			}
-			msg_name = (caddr_t)STRUCT_FGETP(msg, msg_name);
+			msg_name = (caddr_t)msg.msg_name;
 			if (msg_name == NULL)
 				break;
 
-			msg_namelen = (socklen_t)STRUCT_FGET(msg, msg_namelen);
+			msg_namelen = (socklen_t)msg.msg_namelen;
 			/* length is value from recvmsg - sanity check */
 			if (msg_namelen == 0)
 				break;
@@ -5073,21 +4961,12 @@ aus_brandsys(struct t_audit_data *tad)
 	} *uap = (struct a *)clwp->lwp_ap;
 
 	au_uwrite(au_to_arg32(1, "cmd", (uint_t)uap->cmd));
-#ifdef _LP64
 	au_uwrite(au_to_arg64(2, "arg1", (uint64_t)uap->arg1));
 	au_uwrite(au_to_arg64(3, "arg2", (uint64_t)uap->arg2));
 	au_uwrite(au_to_arg64(4, "arg3", (uint64_t)uap->arg3));
 	au_uwrite(au_to_arg64(5, "arg4", (uint64_t)uap->arg4));
 	au_uwrite(au_to_arg64(6, "arg5", (uint64_t)uap->arg5));
 	au_uwrite(au_to_arg64(7, "arg6", (uint64_t)uap->arg6));
-#else
-	au_uwrite(au_to_arg32(2, "arg1", (uint32_t)uap->arg1));
-	au_uwrite(au_to_arg32(3, "arg2", (uint32_t)uap->arg2));
-	au_uwrite(au_to_arg32(4, "arg3", (uint32_t)uap->arg3));
-	au_uwrite(au_to_arg32(5, "arg4", (uint32_t)uap->arg4));
-	au_uwrite(au_to_arg32(6, "arg5", (uint32_t)uap->arg5));
-	au_uwrite(au_to_arg32(7, "arg6", (uint32_t)uap->arg6));
-#endif
 }
 
 /*ARGSUSED*/

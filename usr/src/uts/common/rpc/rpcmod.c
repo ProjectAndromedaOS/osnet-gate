@@ -27,6 +27,7 @@
  * Copyright 2012 Marcel Telka <marcel@telka.sk>
  * Copyright 2018 OmniOS Community Edition (OmniOSce) Association.
  * Copyright 2020 Tintri by DDN. All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 /* Copyright (c) 1990 Mentat Inc. */
 
@@ -116,21 +117,10 @@ static struct modlsys modlsys = {
 	&rpcsysent
 };
 
-#ifdef _SYSCALL32_IMPL
-static struct modlsys modlsys32 = {
-	&mod_syscallops32,
-	"32-bit RPC syscall",
-	&rpcsysent
-};
-#endif /* _SYSCALL32_IMPL */
-
 static struct modlinkage modlinkage = {
 	MODREV_1,
 	{
 		&modlsys,
-#ifdef _SYSCALL32_IMPL
-		&modlsys32,
-#endif
 		&modlstrmod,
 		NULL
 	}

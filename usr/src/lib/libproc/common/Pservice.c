@@ -25,6 +25,7 @@
 /*
  * Copyright (c) 2013 by Delphix. All rights reserved.
  * Copyright 2023 Oxide Computer Company
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <stdarg.h>
@@ -281,60 +282,6 @@ ps_lsetxregs(struct ps_prochandle *P, lwpid_t lwpid, caddr_t xregs)
 }
 
 #endif	/* sparc */
-
-#if defined(__i386) || defined(__amd64)
-
-ps_err_e
-ps_lgetLDT(struct ps_prochandle *P, lwpid_t lwpid, struct ssd *ldt)
-{
-#if defined(__amd64) && defined(_LP64)
-	if (P->status.pr_dmodel != PR_MODEL_NATIVE) {
-#endif
-	prgregset_t regs;
-	struct ssd *ldtarray;
-	ps_err_e error;
-	uint_t gs;
-	int nldt;
-	int i;
-
-	if (P->state != PS_STOP && P->state != PS_DEAD)
-		return (PS_ERR);
-
-	/*
-	 * We need to get the ldt entry that matches the
-	 * value in the lwp's GS register.
-	 */
-	if ((error = ps_lgetregs(P, lwpid, regs)) != PS_OK)
-		return (error);
-
-	gs = regs[GS];
-
-	if ((nldt = Pldt(P, NULL, 0)) <= 0 ||
-	    (ldtarray = malloc(nldt * sizeof (struct ssd))) == NULL)
-		return (PS_ERR);
-	if ((nldt = Pldt(P, ldtarray, nldt)) <= 0) {
-		free(ldtarray);
-		return (PS_ERR);
-	}
-
-	for (i = 0; i < nldt; i++) {
-		if (gs == ldtarray[i].sel) {
-			*ldt = ldtarray[i];
-			break;
-		}
-	}
-	free(ldtarray);
-
-	if (i < nldt)
-		return (PS_OK);
-#if defined(__amd64) && defined(_LP64)
-	}
-#endif
-
-	return (PS_ERR);
-}
-
-#endif	/* __i386 || __amd64 */
 
 /*
  * Libthread_db doesn't use this function currently, but librtld_db uses

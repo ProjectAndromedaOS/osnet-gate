@@ -23,6 +23,7 @@
  * Copyright (c) 1993, 2010, Oracle and/or its affiliates. All rights reserved.
  * Copyright 2019 Joyent, Inc.
  * Copyright 2026 OmniOS Community Edition (OmniOSce) Association.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #ifndef _SYS_ARCHSYSTM_H
@@ -77,28 +78,10 @@ extern void int18(void);
 extern void int20(void);
 extern void int_cmci(void);
 
-#if defined(__amd64)
 extern void sys_syscall(), tr_sys_syscall();
-extern void sys_syscall32(), tr_sys_syscall32();
-extern void sys_lcall32();
-extern void sys_syscall_int();
-extern void tr_sys_syscall_int();
 extern void brand_sys_syscall(), tr_brand_sys_syscall();
-extern void brand_sys_syscall32(), tr_brand_sys_syscall32();
-extern void brand_sys_syscall_int(), tr_brand_sys_syscall_int();
 extern int update_sregs();
 extern void reset_sregs();
-#elif defined(__i386)
-extern void sys_call();
-extern void tr_sys_call();
-extern void brand_sys_call();
-#endif
-extern void sys_sysenter();
-extern void tr_sys_sysenter();
-extern void brand_sys_sysenter();
-extern void tr_brand_sys_sysenter();
-
-extern void dosyscall(void);
 
 extern void bind_hwcap(void);
 
@@ -117,12 +100,6 @@ extern void getgregs(klwp_t *, gregset_t);
 extern void setfpregs(klwp_t *, fpregset_t *);
 extern void getfpregs(klwp_t *, fpregset_t *);
 
-#if defined(_SYSCALL32_IMPL)
-extern void getgregs32(klwp_t *, gregset32_t);
-extern void setfpregs32(klwp_t *, fpregset32_t *);
-extern void getfpregs32(klwp_t *, fpregset32_t *);
-#endif
-
 struct fpu_ctx;
 
 extern void fp_free(struct fpu_ctx *);
@@ -130,9 +107,6 @@ extern void fp_save(struct fpu_ctx *);
 extern void fp_restore(struct fpu_ctx *);
 
 extern int fpu_pentium_fdivbug;
-
-extern void sep_save(void *);
-extern void sep_restore(void *);
 
 extern void brand_interpositioning_enable(void *);
 extern void brand_interpositioning_disable(void *);

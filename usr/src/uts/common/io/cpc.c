@@ -21,6 +21,7 @@
 /*
  * Copyright 2009 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -373,9 +374,7 @@ kcpc_ioctl(dev_t dev, int cmd, intptr_t data, int flags, cred_t *cr, int *rvp)
 	int		error;
 	int		code;
 
-	STRUCT_DECL(__cpc_args, args);
-
-	STRUCT_INIT(args, flags);
+	struct __cpc_args args;
 
 	if (curthread->t_bind_cpu != getminor(dev))
 		return (EAGAIN);  /* someone unbound it? */
@@ -383,13 +382,13 @@ kcpc_ioctl(dev_t dev, int cmd, intptr_t data, int flags, cred_t *cr, int *rvp)
 	cpuid = getminor(dev);
 
 	if (cmd == CPCIO_BIND || cmd == CPCIO_SAMPLE) {
-		if (copyin((void *)data, STRUCT_BUF(args),
-		    STRUCT_SIZE(args)) == -1)
+		if (copyin((void *)data, &args,
+		    sizeof (args)) == -1)
 			return (EFAULT);
 
-		udata1 = STRUCT_FGETP(args, udata1);
-		udata2 = STRUCT_FGETP(args, udata2);
-		udata3 = STRUCT_FGETP(args, udata3);
+		udata1 = args.udata1;
+		udata2 = args.udata2;
+		udata3 = args.udata3;
 	}
 
 	switch (cmd) {
@@ -925,21 +924,10 @@ static struct modlsys modlsys = {
 	&cpc_sysent
 };
 
-#ifdef _SYSCALL32_IMPL
-static struct modlsys modlsys32 = {
-	&mod_syscallops32,
-	"32-bit cpc sampling system call",
-	&cpc_sysent
-};
-#endif
-
 static struct modlinkage modl = {
 	MODREV_1,
 	&modldrv,
 	&modlsys,
-#ifdef _SYSCALL32_IMPL
-	&modlsys32,
-#endif
 };
 
 int

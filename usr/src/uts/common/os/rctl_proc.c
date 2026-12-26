@@ -21,6 +21,7 @@
 /*
  * Copyright 2006 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <sys/types.h>
@@ -92,10 +93,7 @@ static int
 proc_filesize_set(rctl_t *rctl, struct proc *p, rctl_entity_p_t *e,
     rctl_qty_t nv)
 {
-	if (p->p_model == DATAMODEL_NATIVE)
-		nv = MIN(nv, rctl->rc_dict_entry->rcd_max_native);
-	else
-		nv = MIN(nv, rctl->rc_dict_entry->rcd_max_ilp32);
+	nv = MIN(nv, rctl->rc_dict_entry->rcd_max_native);
 
 	ASSERT(e->rcep_t == RCENTITY_PROCESS);
 	e->rcep_p.proc->p_fsz_ctl = nv;
@@ -123,10 +121,7 @@ proc_stack_set(rctl_t *rctl, struct proc *p, rctl_entity_p_t *e,
 {
 	klwp_t *lwp = ttolwp(curthread);
 
-	if (p->p_model == DATAMODEL_NATIVE)
-		nv = MIN(nv, rctl->rc_dict_entry->rcd_max_native);
-	else
-		nv = MIN(nv, rctl->rc_dict_entry->rcd_max_ilp32);
+	nv = MIN(nv, rctl->rc_dict_entry->rcd_max_native);
 
 	/*
 	 * In the process of changing the rlimit, this function actually
@@ -170,10 +165,7 @@ static int
 proc_nofile_set(rctl_t *rctl, struct proc *p, rctl_entity_p_t *e, rctl_qty_t nv)
 {
 	ASSERT(e->rcep_t == RCENTITY_PROCESS);
-	if (p->p_model == DATAMODEL_NATIVE)
-		nv = MIN(nv, rctl->rc_dict_entry->rcd_max_native);
-	else
-		nv = MIN(nv, rctl->rc_dict_entry->rcd_max_ilp32);
+	nv = MIN(nv, rctl->rc_dict_entry->rcd_max_native);
 
 	e->rcep_p.proc->p_fno_ctl = nv;
 
@@ -194,10 +186,7 @@ static int
 proc_vmem_set(rctl_t *rctl, struct proc *p, rctl_entity_p_t *e, rctl_qty_t nv)
 {
 	ASSERT(e->rcep_t == RCENTITY_PROCESS);
-	if (p->p_model == DATAMODEL_ILP32)
-		nv = MIN(nv, rctl->rc_dict_entry->rcd_max_ilp32);
-	else
-		nv = MIN(nv, rctl->rc_dict_entry->rcd_max_native);
+	nv = MIN(nv, rctl->rc_dict_entry->rcd_max_native);
 
 	e->rcep_p.proc->p_vmem_ctl = nv;
 
@@ -298,74 +287,74 @@ rctlproc_init(void)
 	rctlproc_legacy[RLIMIT_CPU] = rctl_register("process.max-cpu-time",
 	    RCENTITY_PROCESS, RCTL_GLOBAL_LOWERABLE | RCTL_GLOBAL_DENY_NEVER |
 	    RCTL_GLOBAL_CPU_TIME | RCTL_GLOBAL_INFINITE | RCTL_GLOBAL_SECONDS,
-	    UINT64_MAX, UINT64_MAX, &proc_cpu_time_ops);
+	    UINT64_MAX, &proc_cpu_time_ops);
 	rctlproc_legacy[RLIMIT_FSIZE] = rctl_register("process.max-file-size",
 	    RCENTITY_PROCESS, RCTL_GLOBAL_LOWERABLE | RCTL_GLOBAL_DENY_ALWAYS |
 	    RCTL_GLOBAL_FILE_SIZE | RCTL_GLOBAL_BYTES,
-	    MAXOFFSET_T, MAXOFFSET_T, &proc_filesize_ops);
+	    MAXOFFSET_T, &proc_filesize_ops);
 	rctlproc_legacy[RLIMIT_DATA] = rctl_register("process.max-data-size",
 	    RCENTITY_PROCESS, RCTL_GLOBAL_LOWERABLE | RCTL_GLOBAL_DENY_ALWAYS |
 	    RCTL_GLOBAL_SIGNAL_NEVER | RCTL_GLOBAL_BYTES,
-	    ULONG_MAX, UINT32_MAX, &rctl_default_ops);
+	    ULONG_MAX, &rctl_default_ops);
 #ifdef _LP64
 #ifdef __sparc
 	rctlproc_legacy[RLIMIT_STACK] = rctl_register("process.max-stack-size",
 	    RCENTITY_PROCESS, RCTL_GLOBAL_LOWERABLE | RCTL_GLOBAL_DENY_ALWAYS |
 	    RCTL_GLOBAL_SIGNAL_NEVER | RCTL_GLOBAL_BYTES,
-	    LONG_MAX, INT32_MAX, &proc_stack_ops);
+	    LONG_MAX, &proc_stack_ops);
 #else	/* __sparc */
 	rctlproc_legacy[RLIMIT_STACK] = rctl_register("process.max-stack-size",
 	    RCENTITY_PROCESS, RCTL_GLOBAL_LOWERABLE | RCTL_GLOBAL_DENY_ALWAYS |
 	    RCTL_GLOBAL_SIGNAL_NEVER | RCTL_GLOBAL_BYTES,
-	    MAXSSIZ, USRSTACK32 - PAGESIZE, &proc_stack_ops);
+	    MAXSSIZ, &proc_stack_ops);
 #endif	/* __sparc */
 #else 	/* _LP64 */
 	rctlproc_legacy[RLIMIT_STACK] = rctl_register("process.max-stack-size",
 	    RCENTITY_PROCESS, RCTL_GLOBAL_LOWERABLE | RCTL_GLOBAL_DENY_ALWAYS |
 	    RCTL_GLOBAL_SIGNAL_NEVER | RCTL_GLOBAL_BYTES,
-	    USRSTACK - PAGESIZE, USRSTACK - PAGESIZE, &proc_stack_ops);
+	    USRSTACK - PAGESIZE, &proc_stack_ops);
 #endif
 	rctlproc_legacy[RLIMIT_CORE] = rctl_register("process.max-core-size",
 	    RCENTITY_PROCESS, RCTL_GLOBAL_LOWERABLE | RCTL_GLOBAL_DENY_ALWAYS |
 	    RCTL_GLOBAL_SIGNAL_NEVER | RCTL_GLOBAL_BYTES,
-	    MIN(MAXOFFSET_T, ULONG_MAX), UINT32_MAX, &rctl_default_ops);
+	    MIN(MAXOFFSET_T, ULONG_MAX), &rctl_default_ops);
 	rctlproc_legacy[RLIMIT_NOFILE] = rctl_register(
 	    "process.max-file-descriptor", RCENTITY_PROCESS,
 	    RCTL_GLOBAL_LOWERABLE | RCTL_GLOBAL_DENY_ALWAYS |
-	    RCTL_GLOBAL_COUNT, INT32_MAX, INT32_MAX, &proc_nofile_ops);
+	    RCTL_GLOBAL_COUNT, INT32_MAX, &proc_nofile_ops);
 	rctlproc_legacy[RLIMIT_VMEM] =
 	    rctl_register("process.max-address-space", RCENTITY_PROCESS,
 	    RCTL_GLOBAL_LOWERABLE | RCTL_GLOBAL_DENY_ALWAYS |
 	    RCTL_GLOBAL_SIGNAL_NEVER | RCTL_GLOBAL_BYTES,
-	    ULONG_MAX, UINT32_MAX, &proc_vmem_ops);
+	    ULONG_MAX, &proc_vmem_ops);
 
 	rc_process_semmsl = rctl_register("process.max-sem-nsems",
 	    RCENTITY_PROCESS, RCTL_GLOBAL_DENY_ALWAYS | RCTL_GLOBAL_COUNT,
-	    SHRT_MAX, SHRT_MAX, &rctl_absolute_ops);
+	    SHRT_MAX, &rctl_absolute_ops);
 	rctl_add_legacy_limit("process.max-sem-nsems", "semsys",
 	    "seminfo_semmsl", 512, SHRT_MAX);
 
 	rc_process_semopm = rctl_register("process.max-sem-ops",
 	    RCENTITY_PROCESS, RCTL_GLOBAL_DENY_ALWAYS | RCTL_GLOBAL_COUNT,
-	    INT_MAX, INT_MAX, &rctl_absolute_ops);
+	    INT_MAX, &rctl_absolute_ops);
 	rctl_add_legacy_limit("process.max-sem-ops", "semsys",
 	    "seminfo_semopm", 512, INT_MAX);
 
 	rc_process_msgmnb = rctl_register("process.max-msg-qbytes",
 	    RCENTITY_PROCESS, RCTL_GLOBAL_DENY_ALWAYS | RCTL_GLOBAL_BYTES,
-	    ULONG_MAX, ULONG_MAX, &rctl_absolute_ops);
+	    ULONG_MAX, &rctl_absolute_ops);
 	rctl_add_legacy_limit("process.max-msg-qbytes", "msgsys",
 	    "msginfo_msgmnb", 65536, ULONG_MAX);
 
 	rc_process_msgtql = rctl_register("process.max-msg-messages",
 	    RCENTITY_PROCESS, RCTL_GLOBAL_DENY_ALWAYS | RCTL_GLOBAL_COUNT,
-	    UINT_MAX, UINT_MAX, &rctl_absolute_ops);
+	    UINT_MAX, &rctl_absolute_ops);
 	rctl_add_legacy_limit("process.max-msg-messages", "msgsys",
 	    "msginfo_msgtql", 8192, UINT_MAX);
 
 	rc_process_portev = rctl_register("process.max-port-events",
 	    RCENTITY_PROCESS, RCTL_GLOBAL_DENY_ALWAYS | RCTL_GLOBAL_COUNT,
-	    PORT_MAX_EVENTS, PORT_MAX_EVENTS, &rctl_absolute_ops);
+	    PORT_MAX_EVENTS, &rctl_absolute_ops);
 	rctl_add_default_limit("process.max-port-events", PORT_DEFAULT_EVENTS,
 	    RCPRIV_PRIVILEGED, RCTL_LOCAL_DENY);
 
@@ -376,7 +365,7 @@ rctlproc_init(void)
 	 */
 	rc_process_sigqueue = rctl_register("process.max-sigqueue-size",
 	    RCENTITY_PROCESS, RCTL_GLOBAL_LOWERABLE | RCTL_GLOBAL_DENY_ALWAYS |
-	    RCTL_GLOBAL_COUNT, MAX(v.v_maxup, 8192), MAX(v.v_maxup, 8192),
+	    RCTL_GLOBAL_COUNT, MAX(v.v_maxup, 8192),
 	    &rctl_absolute_ops);
 	rctl_add_default_limit("process.max-sigqueue-size",
 	    _SIGQUEUE_SIZE_BASIC, RCPRIV_BASIC, RCTL_LOCAL_DENY);

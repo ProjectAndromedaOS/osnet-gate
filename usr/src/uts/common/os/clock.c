@@ -26,6 +26,7 @@
  * Copyright (c) 2013, Joyent, Inc.  All rights reserved.
  * Copyright (c) 2016 by Delphix. All rights reserved.
  * Copyright 2026 Oxide Computer Company
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <sys/param.h>
@@ -1682,7 +1683,6 @@ profil_tick(uintptr_t upc)
 		/*
 		 * PC Sampling
 		 */
-		model_t model = lwp_getdatamodel(lwp);
 		int result;
 #ifdef __lint
 		model = model;
@@ -1693,7 +1693,7 @@ profil_tick(uintptr_t upc)
 				pr->pr_scale = 0;
 				break;
 			}
-			switch (SIZEOF_PTR(model)) {
+			switch (sizeof (caddr_t)) {
 			case sizeof (uint32_t):
 				result = suword32(pr->pr_base, (uint32_t)upc);
 				break;
@@ -1712,7 +1712,7 @@ profil_tick(uintptr_t upc)
 				pr->pr_scale = 0;
 				break;
 			}
-			pr->pr_base = (caddr_t)pr->pr_base + SIZEOF_PTR(model);
+			pr->pr_base = (caddr_t)pr->pr_base + sizeof (caddr_t);
 			pr->pr_samples++;
 		}
 	}

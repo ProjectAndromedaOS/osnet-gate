@@ -22,6 +22,7 @@
 /*
  * Copyright (c) 1982, 2010, Oracle and/or its affiliates. All rights reserved.
  * Copyright 2015, Joyent, Inc. All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -448,25 +449,14 @@ cnprivateioc(dev_t dev __unused, int cmd, intptr_t arg, int flag,
 		 * The user has requested the device number of the redirection
 		 * client.
 		 */
-		STRUCT_DECL(cons_getdev, cnd);
-		STRUCT_INIT(cnd, flag);
+		struct cons_getdev cnd;
 
-		bzero(STRUCT_BUF(cnd), STRUCT_SIZE(cnd));
+		bzero(&cnd, sizeof (cnd));
 
-		if ((flag & DATAMODEL_MASK) == DATAMODEL_ILP32) {
-			dev32_t rconsdev32;
+		cnd.cnd_rconsdev = rconsdev;
 
-			if (cmpldev(&rconsdev32, rconsdev) != 1) {
-				return (EOVERFLOW);
-			}
-
-			STRUCT_FSET(cnd, cnd_rconsdev, rconsdev32);
-		} else {
-			STRUCT_FSET(cnd, cnd_rconsdev, rconsdev);
-		}
-
-		if (ddi_copyout(STRUCT_BUF(cnd), (void *)arg,
-		    STRUCT_SIZE(cnd), flag) != 0) {
+		if (ddi_copyout(&cnd, (void *)arg,
+		    sizeof (cnd), flag) != 0) {
 			return (EFAULT);
 		}
 

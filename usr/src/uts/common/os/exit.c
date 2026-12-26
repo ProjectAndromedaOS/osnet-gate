@@ -24,6 +24,7 @@
  * Copyright 2018 Joyent, Inc.
  * Copyright 2026 Oxide Computer Company
  * Copyright 2021 OmniOS Community Edition (OmniOSce) Association.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*	Copyright (c) 1984, 1986, 1987, 1988, 1989 AT&T	*/
@@ -1299,25 +1300,6 @@ waitsys(idtype_t idtype, id_t id, siginfo_t *infop, int options)
 		return (set_errno(EFAULT));
 	return (0);
 }
-
-#ifdef _SYSCALL32_IMPL
-
-int
-waitsys32(idtype_t idtype, id_t id, siginfo_t *infop, int options)
-{
-	int error;
-	k_siginfo_t info;
-	siginfo32_t info32;
-
-	if (error = waitid(idtype, id, &info, options))
-		return (set_errno(error));
-	siginfo_kto32(&info, &info32);
-	if (copyout(&info32, infop, sizeof (info32)))
-		return (set_errno(EFAULT));
-	return (0);
-}
-
-#endif	/* _SYSCALL32_IMPL */
 
 void
 proc_detach(proc_t *p)

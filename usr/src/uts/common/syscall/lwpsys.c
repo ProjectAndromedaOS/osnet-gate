@@ -23,6 +23,7 @@
  * Copyright 2009 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
  * Copyright (c) 2016 by Delphix. All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*	Copyright (c) 1984, 1986, 1987, 1988, 1989 AT&T	*/
@@ -457,7 +458,6 @@ lwp_park(timespec_t *timeoutp, id_t lwpid)
 	kthread_t *t = curthread;
 	int timecheck = 0;
 	int error = 0;
-	model_t datamodel = ttoproc(t)->p_model;
 
 	if (lwpid != 0)		/* unpark the other lwp, if any */
 		(void) lwp_unpark(lwpid);
@@ -465,19 +465,9 @@ lwp_park(timespec_t *timeoutp, id_t lwpid)
 	if (timeoutp) {
 		timecheck = timechanged;
 		gethrestime(&now);
-		if (datamodel == DATAMODEL_NATIVE) {
-			if (copyin(timeoutp, &rqtime, sizeof (timespec_t))) {
-				error = EFAULT;
-				goto out;
-			}
-		} else {
-			timespec32_t timeout32;
-
-			if (copyin(timeoutp, &timeout32, sizeof (timeout32))) {
-				error = EFAULT;
-				goto out;
-			}
-			TIMESPEC32_TO_TIMESPEC(&rqtime, &timeout32)
+		if (copyin(timeoutp, &rqtime, sizeof (timespec_t))) {
+			error = EFAULT;
+			goto out;
 		}
 
 		if (itimerspecfix(&rqtime)) {
@@ -521,16 +511,8 @@ lwp_park(timespec_t *timeoutp, id_t lwpid)
 				timespecsub(&rmtime, &now);
 			}
 		}
-		if (datamodel == DATAMODEL_NATIVE) {
-			if (copyout(&rmtime, timeoutp, sizeof (rmtime)))
-				error = EFAULT;
-		} else {
-			timespec32_t rmtime32;
-
-			TIMESPEC_TO_TIMESPEC32(&rmtime32, &rmtime);
-			if (copyout(&rmtime32, timeoutp, sizeof (rmtime32)))
-				error = EFAULT;
-		}
+		if (copyout(&rmtime, timeoutp, sizeof (rmtime)))
+			error = EFAULT;
 	}
 out:
 	schedctl_unpark();

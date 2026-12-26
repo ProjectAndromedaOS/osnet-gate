@@ -29,6 +29,7 @@
  * Copyright 2024 RackTop Systems, Inc.
  * Copyright 2023 Oxide Computer Company
  * Copyright 2023 Jason King
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -1650,25 +1651,6 @@ sata_hba_ioctl(dev_t dev, int cmd, intptr_t arg, int mode, cred_t *credp,
 		ASSERT(dcp == NULL);
 
 		/* Copy in user ioctl data first */
-#ifdef _MULTI_DATAMODEL
-		if (ddi_model_convert_from(mode & FMODELS) ==
-		    DDI_MODEL_ILP32) {
-
-			sata_ioctl_data_32_t	ioc32;
-
-			if (ddi_copyin((void *)arg, (void *)&ioc32,
-			    sizeof (ioc32), mode) != 0) {
-				rv = EFAULT;
-				break;
-			}
-			ioc.cmd		= (uint_t)ioc32.cmd;
-			ioc.port	= (uint_t)ioc32.port;
-			ioc.get_size	= (uint_t)ioc32.get_size;
-			ioc.buf		= (caddr_t)(uintptr_t)ioc32.buf;
-			ioc.bufsiz	= (uint_t)ioc32.bufsiz;
-			ioc.misc_arg	= (uint_t)ioc32.misc_arg;
-		} else
-#endif /* _MULTI_DATAMODEL */
 		if (ddi_copyin((void *)arg, (void *)&ioc, sizeof (ioc),
 		    mode) != 0) {
 			return (EFAULT);

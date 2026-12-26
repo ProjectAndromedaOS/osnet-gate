@@ -34,6 +34,7 @@
 /*
  * Copyright 2018 Joyent, Inc.
  * Copyright 2026 OmniOS Community Edition (OmniOSce) Association.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <sys/types.h>
@@ -133,9 +134,6 @@ static const char *trap_type[] = {
 
 #define	TRAP_TYPES	(sizeof (trap_type) / sizeof (trap_type[0]))
 
-#define	SLOW_SCALL_SIZE	2
-#define	FAST_SCALL_SIZE	2
-
 int tudebug = 0;
 int tudebugbpt = 0;
 int tudebugfpe = 0;
@@ -224,143 +222,6 @@ die(uint_t type, struct regs *rp, caddr_t addr, processorid_t cpuid)
 }
 
 /*
- * Rewrite the instruction at pc to be an int $T_SYSCALLINT instruction.
- *
- * int <vector> is two bytes: 0xCD <vector>
- */
-
-static int
-rewrite_syscall(caddr_t pc)
-{
-	uchar_t instr[SLOW_SCALL_SIZE] = { 0xCD, T_SYSCALLINT };
-
-	if (uwrite(curthread->t_procp, instr, SLOW_SCALL_SIZE,
-	    (uintptr_t)pc) != 0)
-		return (1);
-
-	return (0);
-}
-
-/*
- * Test to see if the instruction at pc is sysenter or syscall. The second
- * argument should be the x86 feature flag corresponding to the expected
- * instruction.
- *
- * sysenter is two bytes: 0x0F 0x34
- * syscall is two bytes:  0x0F 0x05
- * int $T_SYSCALLINT is two bytes: 0xCD 0x91
- */
-
-static int
-instr_is_other_syscall(caddr_t pc, int which)
-{
-	uchar_t instr[FAST_SCALL_SIZE];
-
-	ASSERT(which == X86FSET_SEP || which == X86FSET_ASYSC || which == 0xCD);
-
-	if (copyin_nowatch(pc, (caddr_t)instr, FAST_SCALL_SIZE) != 0)
-		return (0);
-
-	switch (which) {
-	case X86FSET_SEP:
-		if (instr[0] == 0x0F && instr[1] == 0x34)
-			return (1);
-		break;
-	case X86FSET_ASYSC:
-		if (instr[0] == 0x0F && instr[1] == 0x05)
-			return (1);
-		break;
-	case 0xCD:
-		if (instr[0] == 0xCD && instr[1] == T_SYSCALLINT)
-			return (1);
-		break;
-	}
-
-	return (0);
-}
-
-#ifdef DEBUG
-static const char *
-syscall_insn_string(int syscall_insn)
-{
-	switch (syscall_insn) {
-	case X86FSET_SEP:
-		return ("sysenter");
-	case X86FSET_ASYSC:
-		return ("syscall");
-	case 0xCD:
-		return ("int");
-	default:
-		return ("Unknown");
-	}
-}
-#endif /* DEBUG */
-
-static int
-ldt_rewrite_syscall(struct regs *rp, proc_t *p, int syscall_insn)
-{
-	caddr_t	linearpc;
-	int return_code = 0;
-
-	mutex_enter(&p->p_ldtlock);	/* Must be held across linear_pc() */
-
-	if (linear_pc(rp, p, &linearpc) == 0) {
-
-		/*
-		 * If another thread beat us here, it already changed
-		 * this site to the slower (int) syscall instruction.
-		 */
-		if (instr_is_other_syscall(linearpc, 0xCD)) {
-			return_code = 1;
-		} else if (instr_is_other_syscall(linearpc, syscall_insn)) {
-
-			if (rewrite_syscall(linearpc) == 0) {
-				return_code = 1;
-			}
-#ifdef DEBUG
-			else
-				cmn_err(CE_WARN, "failed to rewrite %s "
-				    "instruction in process %d",
-				    syscall_insn_string(syscall_insn),
-				    p->p_pid);
-#endif /* DEBUG */
-		}
-	}
-
-	mutex_exit(&p->p_ldtlock);	/* Must be held across linear_pc() */
-
-	return (return_code);
-}
-
-/*
- * Test to see if the instruction at pc is a system call instruction.
- *
- * The bytes of an lcall instruction used for the syscall trap.
- * static uchar_t lcall[7] = { 0x9a, 0, 0, 0, 0, 0x7, 0 };
- * static uchar_t lcallalt[7] = { 0x9a, 0, 0, 0, 0, 0x27, 0 };
- */
-
-#define	LCALLSIZE	7
-
-static int
-instr_is_lcall_syscall(caddr_t pc)
-{
-	uchar_t instr[LCALLSIZE];
-
-	if (copyin_nowatch(pc, (caddr_t)instr, LCALLSIZE) == 0 &&
-	    instr[0] == 0x9a &&
-	    instr[1] == 0 &&
-	    instr[2] == 0 &&
-	    instr[3] == 0 &&
-	    instr[4] == 0 &&
-	    (instr[5] == 0x7 || instr[5] == 0x27) &&
-	    instr[6] == 0)
-		return (1);
-
-	return (0);
-}
-
-/*
  * In the first revisions of amd64 CPUs produced by AMD, the LAHF and
  * SAHF instructions were not implemented in 64-bit mode. Later revisions
  * did implement these instructions. An extension to the cpuid instruction
@@ -428,10 +289,8 @@ emulate_lsahf(struct regs *rp, uchar_t instr)
 static int
 cmp_to_prefetch(uchar_t *p)
 {
-#ifdef _LP64
 	if ((p[0] & 0xF0) == 0x40)	/* 64-bit REX prefix */
 		p++;
-#endif
 	return ((p[0] == 0x0F && p[1] == 0x18 && ((p[2] >> 3) & 7) <= 3) ||
 	    (p[0] == 0x0F && p[1] == 0x0D && ((p[2] >> 3) & 7) <= 1));
 }
@@ -753,32 +612,6 @@ trap(struct regs *rp, caddr_t addr, processorid_t cpuid)
 			    fault_str, (uintptr_t)addr, errcode);
 		}
 
-#if defined(OPTERON_ERRATUM_100) && defined(_LP64)
-		/*
-		 * Workaround for AMD erratum 100
-		 *
-		 * A 32-bit process may receive a page fault on a non
-		 * 32-bit address by mistake. The range of the faulting
-		 * address will be
-		 *
-		 *	0xffffffff80000000 .. 0xffffffffffffffff or
-		 *	0x0000000100000000 .. 0x000000017fffffff
-		 *
-		 * The fault is always due to an instruction fetch, however
-		 * the value of r_pc should be correct (in 32 bit range),
-		 * so we ignore the page fault on the bogus address.
-		 */
-		if (p->p_model == DATAMODEL_ILP32 &&
-		    (0xffffffff80000000 <= (uintptr_t)addr ||
-		    (0x100000000 <= (uintptr_t)addr &&
-		    (uintptr_t)addr <= 0x17fffffff))) {
-			if (!opteron_erratum_100)
-				panic("unexpected erratum #100");
-			if (rp->r_pc <= 0xffffffff)
-				goto out;
-		}
-#endif /* OPTERON_ERRATUM_100 && _LP64 */
-
 		ASSERT(!(curthread->t_flag & T_WATCHPT));
 		watchpage = (pr_watch_active(p) && pr_is_watchpage(addr, rw));
 		vaddr = addr;
@@ -890,22 +723,10 @@ trap(struct regs *rp, caddr_t addr, processorid_t cpuid)
 
 	case T_ILLINST + USER:	/* invalid opcode fault */
 		/*
-		 * If the syscall instruction is disabled due to LDT usage, a
-		 * user program that attempts to execute it will trigger a #ud
-		 * trap. Check for that case here. If this occurs on a CPU which
-		 * doesn't even support syscall, the result of all of this will
-		 * be to emulate that particular instruction.
-		 */
-		if (p->p_ldt != NULL &&
-		    ldt_rewrite_syscall(rp, p, X86FSET_ASYSC))
-			goto out;
-
-		/*
 		 * Emulate the LAHF and SAHF instructions if needed.
 		 * See the instr_is_lsahf function for details.
 		 */
-		if (p->p_model == DATAMODEL_LP64 &&
-		    instr_is_lsahf((caddr_t)rp->r_pc, &instr)) {
+		if (instr_is_lsahf((caddr_t)rp->r_pc, &instr)) {
 			emulate_lsahf(rp, instr);
 			goto out;
 		}
@@ -1012,29 +833,11 @@ trap(struct regs *rp, caddr_t addr, processorid_t cpuid)
 
 		/*
 		 * We'd never normally get here, as kmdb handles its own single
-		 * step traps.  There is one nasty exception though, as
-		 * described in more detail in sys_sysenter().  Note that
-		 * checking for all four locations covers both the KPTI and the
-		 * non-KPTI cases correctly: the former will never be found at
-		 * (brand_)sys_sysenter, and vice versa.
+		 * step traps.
 		 */
 		if (lwp != NULL && (lwp->lwp_pcb.pcb_drstat & DR_SINGLESTEP)) {
-			if (rp->r_pc == (greg_t)brand_sys_sysenter ||
-			    rp->r_pc == (greg_t)sys_sysenter ||
-			    rp->r_pc == (greg_t)tr_brand_sys_sysenter ||
-			    rp->r_pc == (greg_t)tr_sys_sysenter) {
-
-				rp->r_pc += 0x3; /* sizeof (swapgs) */
-
-				rp->r_ps &= ~PS_T; /* turn off trace */
-				lwp->lwp_pcb.pcb_flags |= DEBUG_PENDING;
-				ct->t_post_sys = 1;
-				aston(curthread);
-				goto cleanup;
-			} else {
-				if (tudebug && tudebugbpt)
-					showregs(type, rp, (caddr_t)0);
-			}
+			if (tudebug && tudebugbpt)
+				showregs(type, rp, (caddr_t)0);
 		}
 
 		if (boothowto & RB_DEBUG)
@@ -1131,74 +934,8 @@ trap(struct regs *rp, caddr_t addr, processorid_t cpuid)
 			(void) die(type, rp, addr, cpuid);
 		goto cleanup;
 
-	/*
-	 * ONLY 32-bit PROCESSES can USE a PRIVATE LDT! 64-bit apps
-	 * should have no need for them, so we put a stop to it here.
-	 *
-	 * So: not-present fault is ONLY valid for 32-bit processes with
-	 * a private LDT trying to do a system call. Emulate it.
-	 *
-	 * #gp fault is ONLY valid for 32-bit processes also, which DO NOT
-	 * have a private LDT, and are trying to do a system call. Emulate it.
-	 */
-
 	case T_SEGFLT + USER:	/* segment not present fault */
 	case T_GPFLT + USER:	/* general protection violation */
-#ifdef _SYSCALL32_IMPL
-		if (p->p_model != DATAMODEL_NATIVE) {
-#endif /* _SYSCALL32_IMPL */
-		if (instr_is_lcall_syscall((caddr_t)rp->r_pc)) {
-			if (type == T_SEGFLT + USER)
-				ASSERT(p->p_ldt != NULL);
-
-			if ((p->p_ldt == NULL && type == T_GPFLT + USER) ||
-			    type == T_SEGFLT + USER) {
-
-			/*
-			 * The user attempted a system call via the obsolete
-			 * call gate mechanism. Because the process doesn't have
-			 * an LDT (i.e. the ldtr contains 0), a #gp results.
-			 * Emulate the syscall here, just as we do above for a
-			 * #np trap.
-			 */
-
-			/*
-			 * Since this is a not-present trap, rp->r_pc points to
-			 * the trapping lcall instruction. We need to bump it
-			 * to the next insn so the app can continue on.
-			 */
-			rp->r_pc += LCALLSIZE;
-			lwp->lwp_regs = rp;
-
-			/*
-			 * Normally the microstate of the LWP is forced back to
-			 * LMS_USER by the syscall handlers. Emulate that
-			 * behavior here.
-			 */
-			mstate = LMS_USER;
-
-			dosyscall();
-			goto out;
-			}
-		}
-#ifdef _SYSCALL32_IMPL
-		}
-#endif /* _SYSCALL32_IMPL */
-		/*
-		 * If the current process is using a private LDT and the
-		 * trapping instruction is sysenter, the sysenter instruction
-		 * has been disabled on the CPU because it destroys segment
-		 * registers. If this is the case, rewrite the instruction to
-		 * be a safe system call and retry it. If this occurs on a CPU
-		 * which doesn't even support sysenter, the result of all of
-		 * this will be to emulate that particular instruction.
-		 */
-		if (p->p_ldt != NULL &&
-		    ldt_rewrite_syscall(rp, p, X86FSET_SEP))
-			goto out;
-
-		/*FALLTHROUGH*/
-
 	case T_BOUNDFLT + USER:	/* bound fault */
 	case T_STKFLT + USER:	/* stack fault */
 	case T_TSSFLT + USER:	/* invalid TSS fault */
@@ -1932,28 +1669,9 @@ dump_ttrace(void)
 			    (uintptr_t)rec, rec->ttr_stamp);
 
 			switch (rec->ttr_marker) {
-			case TT_SYSCALL:
-			case TT_SYSENTER:
-			case TT_SYSC:
 			case TT_SYSC64:
-				sys = &sysent32[rec->ttr_sysnum];
-				switch (rec->ttr_marker) {
-				case TT_SYSC64:
-					sys = &sysent[rec->ttr_sysnum];
-					/* FALLTHROUGH */
-				case TT_SYSC:
-					stype = "sysc";	/* syscall */
-					break;
-				case TT_SYSCALL:
-					stype = "lcal";	/* lcall */
-					break;
-				case TT_SYSENTER:
-					stype = "syse";	/* sysenter */
-					break;
-				default:
-					stype = "";
-					break;
-				}
+				sys = &sysent[rec->ttr_sysnum];
+				stype = "sysc";	/* syscall */
 				(void) snprintf(data2, sizeof (data2), fmt2,
 				    stype, rec->ttr_sysnum);
 				if (sys != NULL) {

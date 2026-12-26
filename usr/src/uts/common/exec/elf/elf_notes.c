@@ -29,6 +29,7 @@
  * Copyright 2018 Joyent, Inc.
  * Copyright 2020 OmniOS Community Edition (OmniOSce) Association.
  * Copyright 2024 Oxide Computer Company
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <sys/types.h>
@@ -67,9 +68,6 @@
 #include <sys/machelf.h>
 #include <sys/sunddi.h>
 #include "elf_impl.h"
-#if defined(__i386_COMPAT)
-#include <sys/sysi86.h>
-#endif
 
 void
 setup_note_header(Phdr *v, proc_t *p)
@@ -130,15 +128,6 @@ setup_note_header(Phdr *v, proc_t *p)
 	}
 	kmem_free(pcrp, size);
 
-
-#if defined(__i386_COMPAT)
-	mutex_enter(&p->p_ldtlock);
-	size = prnldt(p) * sizeof (struct ssd);
-	mutex_exit(&p->p_ldtlock);
-	if (size != 0)
-		v[0].p_filesz += sizeof (Note) + roundup(size, sizeof (Word));
-#endif	/* __i386_COMPAT */
-
 	if ((size = prhasx(p) ? prgetprxregsize(p) : 0) != 0)
 		v[0].p_filesz += nlwp * sizeof (Note)
 		    + nlwp * roundup(size, sizeof (Word));
@@ -162,9 +151,8 @@ setup_note_header(Phdr *v, proc_t *p)
 	/*
 	 * Space for the Ancillary State Registers.
 	 */
-	if (p->p_model == DATAMODEL_LP64)
-		v[0].p_filesz += nlwp * sizeof (Note)
-		    + nlwp * roundup(sizeof (asrset_t), sizeof (Word));
+	v[0].p_filesz += nlwp * sizeof (Note)
+	    + nlwp * roundup(sizeof (asrset_t), sizeof (Word));
 #endif /* __sparc */
 
 	mutex_enter(&p->p_lock);
@@ -259,11 +247,6 @@ write_elfnotes(proc_t *p, int sig, vnode_t *vp, offset_t offset,
 	uf_info_t *fip;
 	int fd;
 	vnode_t *vroot;
-
-#if defined(__i386_COMPAT)
-	struct ssd *ssd;
-	size_t ssdsize;
-#endif	/* __i386_COMPAT */
 
 	bigsize = MAX(bigsize, priv_get_implinfo_size());
 
@@ -387,7 +370,6 @@ write_elfnotes(proc_t *p, int sig, vnode_t *vp, offset_t offset,
 	if (error)
 		goto done;
 
-
 	/* open file table */
 	vroot = PTOU(p)->u_rdir;
 	if (vroot == NULL)
@@ -422,7 +404,6 @@ write_elfnotes(proc_t *p, int sig, vnode_t *vp, offset_t offset,
 		if ((fdinfo.pr_fileflags & (FSEARCH | FEXEC)) == 0)
 			fdinfo.pr_fileflags += FOPEN;
 		fdinfo.pr_offset = fp->f_offset;
-
 
 		fvp = fp->f_vnode;
 		VN_HOLD(fvp);
@@ -499,21 +480,6 @@ write_elfnotes(proc_t *p, int sig, vnode_t *vp, offset_t offset,
 	if (error)
 		goto done;
 
-#if defined(__i386_COMPAT)
-	mutex_enter(&p->p_ldtlock);
-	ssdsize = prnldt(p) * sizeof (struct ssd);
-	if (ssdsize != 0) {
-		ssd = kmem_alloc(ssdsize, KM_SLEEP);
-		prgetldt(p, ssd);
-		error = elfnote(vp, &offset, NT_LDT, ssdsize,
-		    (caddr_t)ssd, rlimit, credp);
-		kmem_free(ssd, ssdsize);
-	}
-	mutex_exit(&p->p_ldtlock);
-	if (error)
-		goto done;
-#endif	/* defined(__i386_COMPAT) */
-
 	nlwp = p->p_lwpcnt;
 	nzomb = p->p_zombcnt;
 	/* for each entry in the lwp directory ... */
@@ -589,7 +555,6 @@ write_elfnotes(proc_t *p, int sig, vnode_t *vp, offset_t offset,
 		    (caddr_t)&name, rlimit, credp)) != 0)
 			goto done;
 
-
 #if defined(__sparc)
 		/*
 		 * Unspilled SPARC register windows.
@@ -612,14 +577,12 @@ write_elfnotes(proc_t *p, int sig, vnode_t *vp, offset_t offset,
 		/*
 		 * Ancillary State Registers.
 		 */
-		if (p->p_model == DATAMODEL_LP64) {
-			prgetasregs(lwp, bigwad->asrset);
-			error = elfnote(vp, &offset, NT_ASRS,
-			    sizeof (asrset_t), (caddr_t)bigwad->asrset,
-			    rlimit, credp);
-			if (error)
-				goto done;
-		}
+		prgetasregs(lwp, bigwad->asrset);
+		error = elfnote(vp, &offset, NT_ASRS,
+		    sizeof (asrset_t), (caddr_t)bigwad->asrset,
+		    rlimit, credp);
+		if (error)
+			goto done;
 #endif /* __sparc */
 
 		if (xregsize) {
@@ -632,22 +595,6 @@ write_elfnotes(proc_t *p, int sig, vnode_t *vp, offset_t offset,
 
 		if (t->t_lwp->lwp_spymaster != NULL) {
 			void *psaddr = t->t_lwp->lwp_spymaster;
-#ifdef _ELF32_COMPAT
-			/*
-			 * On a 64-bit kernel with 32-bit ELF compatibility,
-			 * this file is compiled into two different objects:
-			 * one is compiled normally, and the other is compiled
-			 * with _ELF32_COMPAT set -- and therefore with a
-			 * psinfo_t defined to be a psinfo32_t.  However, the
-			 * psinfo_t denoting our spymaster is always of the
-			 * native type; if we are in the _ELF32_COMPAT case,
-			 * we need to explicitly convert it.
-			 */
-			if (p->p_model == DATAMODEL_ILP32) {
-				psinfo_kto32(psaddr, &bigwad->psinfo);
-				psaddr = &bigwad->psinfo;
-			}
-#endif
 
 			error = elfnote(vp, &offset, NT_SPYMASTER,
 			    sizeof (psinfo_t), psaddr, rlimit, credp);

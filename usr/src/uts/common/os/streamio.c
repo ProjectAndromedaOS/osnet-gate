@@ -27,6 +27,7 @@
  * Copyright 2017 Joyent, Inc.
  * Copyright 2020 OmniOS Community Edition (OmniOSce) Association.
  * Copyright 2026 RackTop Systems Inc.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <sys/types.h>
@@ -3090,82 +3091,8 @@ strwsrv(queue_t *q)
 }
 
 /*
- * Special case of strcopyin/strcopyout for copying
- * struct strioctl that can deal with both data
- * models.
+ * Special case of strcopyin/strcopyout for copying struct strioctl.
  */
-
-#ifdef	_LP64
-
-static int
-strcopyin_strioctl(void *from, void *to, int flag, int copyflag)
-{
-	struct	strioctl32 strioc32;
-	struct	strioctl *striocp;
-
-	if (copyflag & U_TO_K) {
-		ASSERT((copyflag & K_TO_K) == 0);
-
-		if ((flag & FMODELS) == DATAMODEL_ILP32) {
-			if (copyin(from, &strioc32, sizeof (strioc32)))
-				return (EFAULT);
-
-			striocp = (struct strioctl *)to;
-			striocp->ic_cmd	= strioc32.ic_cmd;
-			striocp->ic_timout = strioc32.ic_timout;
-			striocp->ic_len	= strioc32.ic_len;
-			striocp->ic_dp	= (char *)(uintptr_t)strioc32.ic_dp;
-
-		} else { /* NATIVE data model */
-			if (copyin(from, to, sizeof (struct strioctl))) {
-				return (EFAULT);
-			} else {
-				return (0);
-			}
-		}
-	} else {
-		ASSERT(copyflag & K_TO_K);
-		bcopy(from, to, sizeof (struct strioctl));
-	}
-	return (0);
-}
-
-static int
-strcopyout_strioctl(void *from, void *to, int flag, int copyflag)
-{
-	struct	strioctl32 strioc32;
-	struct	strioctl *striocp;
-
-	if (copyflag & U_TO_K) {
-		ASSERT((copyflag & K_TO_K) == 0);
-
-		if ((flag & FMODELS) == DATAMODEL_ILP32) {
-			striocp = (struct strioctl *)from;
-			strioc32.ic_cmd	= striocp->ic_cmd;
-			strioc32.ic_timout = striocp->ic_timout;
-			strioc32.ic_len	= striocp->ic_len;
-			strioc32.ic_dp	= (caddr32_t)(uintptr_t)striocp->ic_dp;
-			ASSERT((char *)(uintptr_t)strioc32.ic_dp ==
-			    striocp->ic_dp);
-
-			if (copyout(&strioc32, to, sizeof (strioc32)))
-				return (EFAULT);
-
-		} else { /* NATIVE data model */
-			if (copyout(from, to, sizeof (struct strioctl))) {
-				return (EFAULT);
-			} else {
-				return (0);
-			}
-		}
-	} else {
-		ASSERT(copyflag & K_TO_K);
-		bcopy(from, to, sizeof (struct strioctl));
-	}
-	return (0);
-}
-
-#else	/* ! _LP64 */
 
 /* ARGSUSED2 */
 static int
@@ -3180,8 +3107,6 @@ strcopyout_strioctl(void *from, void *to, int flag, int copyflag)
 {
 	return (strcopyout(from, to, sizeof (struct strioctl), copyflag));
 }
-
-#endif	/* _LP64 */
 
 /*
  * Determine type of job control semantics expected by user.  The
@@ -4144,7 +4069,7 @@ strioctl(struct vnode *vp, int cmd, intptr_t arg, int flag, int copyflag,
 		 * their support.  And we do not think these features are
 		 * valuable for pipes.
 		 */
-		STRUCT_DECL(strmodconf, strmodinsert);
+		struct strmodconf strmodinsert;
 		char mod_name[FMNAMESZ + 1];
 		fmodsw_impl_t *fp;
 		dev_t dummydev;
@@ -4152,7 +4077,6 @@ strioctl(struct vnode *vp, int cmd, intptr_t arg, int flag, int copyflag,
 		int pos;
 		boolean_t is_insert;
 
-		STRUCT_INIT(strmodinsert, flag);
 		if (stp->sd_flag & STRHUP)
 			return (ENXIO);
 		if (STRMATED(stp))
@@ -4163,8 +4087,8 @@ strioctl(struct vnode *vp, int cmd, intptr_t arg, int flag, int copyflag,
 		    stp->sd_anchorzone != crgetzoneid(crp))
 			return (EINVAL);
 
-		error = strcopyin((void *)arg, STRUCT_BUF(strmodinsert),
-		    STRUCT_SIZE(strmodinsert), copyflag);
+		error = strcopyin((void *)arg, &strmodinsert,
+		    sizeof (strmodinsert), copyflag);
 		if (error)
 			return (error);
 
@@ -4172,7 +4096,7 @@ strioctl(struct vnode *vp, int cmd, intptr_t arg, int flag, int copyflag,
 		 * Get module name and look up in fmodsw.
 		 */
 		error = (copyflag & U_TO_K ? copyinstr :
-		    copystr)(STRUCT_FGETP(strmodinsert, mod_name),
+		    copystr)(strmodinsert.mod_name,
 		    mod_name, FMNAMESZ + 1, NULL);
 		if (error)
 			return ((error == ENAMETOOLONG) ? EINVAL : EFAULT);
@@ -4191,7 +4115,7 @@ strioctl(struct vnode *vp, int cmd, intptr_t arg, int flag, int copyflag,
 		 * this because we do some optimizations if this is a
 		 * module being pushed.
 		 */
-		pos = STRUCT_FGET(strmodinsert, pos);
+		pos = strmodinsert.pos;
 		is_insert = (pos != 0);
 
 		/*
@@ -4280,7 +4204,7 @@ strioctl(struct vnode *vp, int cmd, intptr_t arg, int flag, int copyflag,
 		 * inserted below the anchor point.
 		 */
 		if (stp->sd_anchor != 0) {
-			pos = STRUCT_FGET(strmodinsert, pos);
+			pos = strmodinsert.pos;
 			if (pos >= (stp->sd_pushcnt - stp->sd_anchor))
 				stp->sd_anchor++;
 		}
@@ -4312,13 +4236,12 @@ strioctl(struct vnode *vp, int cmd, intptr_t arg, int flag, int copyflag,
 		 * Also note that _I_REMOVE cannot be used to remove a
 		 * driver or the stream head.
 		 */
-		STRUCT_DECL(strmodconf, strmodremove);
+		struct strmodconf strmodremove;
 		queue_t	*q;
 		int pos;
 		char mod_name[FMNAMESZ + 1];
 		boolean_t is_remove;
 
-		STRUCT_INIT(strmodremove, flag);
 		if (stp->sd_flag & STRHUP)
 			return (ENXIO);
 		if (STRMATED(stp))
@@ -4329,13 +4252,13 @@ strioctl(struct vnode *vp, int cmd, intptr_t arg, int flag, int copyflag,
 		    stp->sd_anchorzone != crgetzoneid(crp))
 			return (EINVAL);
 
-		error = strcopyin((void *)arg, STRUCT_BUF(strmodremove),
-		    STRUCT_SIZE(strmodremove), copyflag);
+		error = strcopyin((void *)arg, &strmodremove,
+		    sizeof (strmodremove), copyflag);
 		if (error)
 			return (error);
 
 		error = (copyflag & U_TO_K ? copyinstr :
-		    copystr)(STRUCT_FGETP(strmodremove, mod_name),
+		    copystr)(strmodremove.mod_name,
 		    mod_name, FMNAMESZ + 1, NULL);
 		if (error)
 			return ((error == ENAMETOOLONG) ? EINVAL : EFAULT);
@@ -4347,7 +4270,7 @@ strioctl(struct vnode *vp, int cmd, intptr_t arg, int flag, int copyflag,
 		 * Match the name of given module to the name of module at
 		 * the given position.
 		 */
-		pos = STRUCT_FGET(strmodremove, pos);
+		pos = strmodremove.pos;
 
 		is_remove = (pos != 0);
 		for (q = stp->sd_wrq->q_next; SAMESTR(q) && pos > 0;
@@ -4366,7 +4289,7 @@ strioctl(struct vnode *vp, int cmd, intptr_t arg, int flag, int copyflag,
 		 * must match the zoneid that created the anchor.
 		 */
 		if (stp->sd_anchor != 0) {
-			pos = STRUCT_FGET(strmodremove, pos);
+			pos = strmodremove.pos;
 			if (pos >= (stp->sd_pushcnt - stp->sd_anchor) &&
 			    stp->sd_anchorzone != crgetzoneid(crp)) {
 				mutex_enter(&stp->sd_lock);
@@ -4419,7 +4342,7 @@ strioctl(struct vnode *vp, int cmd, intptr_t arg, int flag, int copyflag,
 		 * anchor point by 1.
 		 */
 		if (stp->sd_anchor != 0) {
-			pos = STRUCT_FGET(strmodremove, pos);
+			pos = strmodremove.pos;
 			if (pos == stp->sd_pushcnt - stp->sd_anchor + 1)
 				stp->sd_anchor = 0;
 			else if (pos > (stp->sd_pushcnt - stp->sd_anchor + 1))
@@ -5026,14 +4949,12 @@ strioctl(struct vnode *vp, int cmd, intptr_t arg, int flag, int copyflag,
 
 	case I_PEEK:
 	{
-		STRUCT_DECL(strpeek, strpeek);
+		struct strpeek strpeek;
 		size_t n;
 		mblk_t *fmp, *tmp_mp = NULL;
 
-		STRUCT_INIT(strpeek, flag);
-
-		error = strcopyin((void *)arg, STRUCT_BUF(strpeek),
-		    STRUCT_SIZE(strpeek), copyflag);
+		error = strcopyin((void *)arg, &strpeek,
+		    sizeof (strpeek), copyflag);
 		if (error)
 			return (error);
 
@@ -5050,14 +4971,14 @@ strioctl(struct vnode *vp, int cmd, intptr_t arg, int flag, int copyflag,
 		 * and first message is not, return 0
 		 */
 		if (mp != NULL) {
-			if ((STRUCT_FGET(strpeek, flags) & RS_HIPRI) &&
+			if ((strpeek.flags & RS_HIPRI) &&
 			    queclass(mp) == QNORM) {
 				*rvalp = 0;
 				mutex_exit(QLOCK(rdq));
 				return (0);
 			}
 		} else if (stp->sd_struiordq == NULL ||
-		    (STRUCT_FGET(strpeek, flags) & RS_HIPRI)) {
+		    (strpeek.flags & RS_HIPRI)) {
 			/*
 			 * No mblks to look at at the streamhead and
 			 * 1). This isn't a synch stream or
@@ -5082,9 +5003,9 @@ strioctl(struct vnode *vp, int cmd, intptr_t arg, int flag, int copyflag,
 		    mp->b_datap->db_type == M_DATA);
 
 		if (mp && mp->b_datap->db_type == M_PCPROTO) {
-			STRUCT_FSET(strpeek, flags, RS_HIPRI);
+			strpeek.flags = RS_HIPRI;
 		} else {
-			STRUCT_FSET(strpeek, flags, 0);
+			strpeek.flags = 0;
 		}
 
 
@@ -5110,22 +5031,22 @@ strioctl(struct vnode *vp, int cmd, intptr_t arg, int flag, int copyflag,
 		 * If user doesn't want to get ctl info by setting maxlen <= 0,
 		 * then set len to -1/0 and skip control blocks part.
 		 */
-		if (STRUCT_FGET(strpeek, ctlbuf.maxlen) < 0)
-			STRUCT_FSET(strpeek, ctlbuf.len, -1);
-		else if (STRUCT_FGET(strpeek, ctlbuf.maxlen) == 0)
-			STRUCT_FSET(strpeek, ctlbuf.len, 0);
+		if (strpeek.ctlbuf.maxlen < 0)
+			strpeek.ctlbuf.len = -1;
+		else if (strpeek.ctlbuf.maxlen == 0)
+			strpeek.ctlbuf.len = 0;
 		else {
 			int	ctl_part = 0;
 
-			iov.iov_base = STRUCT_FGETP(strpeek, ctlbuf.buf);
-			iov.iov_len = STRUCT_FGET(strpeek, ctlbuf.maxlen);
+			iov.iov_base = strpeek.ctlbuf.buf;
+			iov.iov_len = strpeek.ctlbuf.maxlen;
 			uio.uio_iov = &iov;
 			uio.uio_resid = iov.iov_len;
 			uio.uio_loffset = 0;
 			uio.uio_iovcnt = 1;
 			while (mp && mp->b_datap->db_type != M_DATA &&
 			    uio.uio_resid >= 0) {
-				ASSERT(STRUCT_FGET(strpeek, flags) == 0 ?
+				ASSERT(strpeek.flags == 0 ?
 				    mp->b_datap->db_type == M_PROTO :
 				    mp->b_datap->db_type == M_PCPROTO);
 
@@ -5141,11 +5062,10 @@ strioctl(struct vnode *vp, int cmd, intptr_t arg, int flag, int copyflag,
 			}
 			/* No ctl message */
 			if (ctl_part == 0)
-				STRUCT_FSET(strpeek, ctlbuf.len, -1);
+				strpeek.ctlbuf.len = -1;
 			else
-				STRUCT_FSET(strpeek, ctlbuf.len,
-				    STRUCT_FGET(strpeek, ctlbuf.maxlen) -
-				    uio.uio_resid);
+				strpeek.ctlbuf.len = strpeek.ctlbuf.maxlen -
+				    uio.uio_resid;
 		}
 
 		/*
@@ -5153,15 +5073,15 @@ strioctl(struct vnode *vp, int cmd, intptr_t arg, int flag, int copyflag,
 		 * If user doesn't want to get data info by setting maxlen <= 0,
 		 * then set len to -1/0 and skip data blocks part.
 		 */
-		if (STRUCT_FGET(strpeek, databuf.maxlen) < 0)
-			STRUCT_FSET(strpeek, databuf.len, -1);
-		else if (STRUCT_FGET(strpeek, databuf.maxlen) == 0)
-			STRUCT_FSET(strpeek, databuf.len, 0);
+		if (strpeek.databuf.maxlen < 0)
+			strpeek.databuf.len = -1;
+		else if (strpeek.databuf.maxlen == 0)
+			strpeek.databuf.len = 0;
 		else {
 			int	data_part = 0;
 
-			iov.iov_base = STRUCT_FGETP(strpeek, databuf.buf);
-			iov.iov_len = STRUCT_FGET(strpeek, databuf.maxlen);
+			iov.iov_base = strpeek.databuf.buf;
+			iov.iov_len = strpeek.databuf.maxlen;
 			uio.uio_iov = &iov;
 			uio.uio_resid = iov.iov_len;
 			uio.uio_loffset = 0;
@@ -5183,11 +5103,10 @@ strioctl(struct vnode *vp, int cmd, intptr_t arg, int flag, int copyflag,
 			}
 			/* No data message */
 			if (data_part == 0)
-				STRUCT_FSET(strpeek, databuf.len, -1);
+				strpeek.databuf.len = -1;
 			else
-				STRUCT_FSET(strpeek, databuf.len,
-				    STRUCT_FGET(strpeek, databuf.maxlen) -
-				    uio.uio_resid);
+				strpeek.databuf.len = strpeek.databuf.maxlen -
+				    uio.uio_resid;
 		}
 		freemsg(tmp_mp);
 
@@ -5197,7 +5116,7 @@ strioctl(struct vnode *vp, int cmd, intptr_t arg, int flag, int copyflag,
 		 * uio setup is done by the codes that process DATA
 		 * blocks above.
 		 */
-		if ((fmp == NULL) && STRUCT_FGET(strpeek, databuf.maxlen) > 0) {
+		if ((fmp == NULL) && strpeek.databuf.maxlen > 0) {
 			infod_t infod;
 
 			infod.d_cmd = INFOD_COPYOUT;
@@ -5208,17 +5127,17 @@ strioctl(struct vnode *vp, int cmd, intptr_t arg, int flag, int copyflag,
 				error = 0;
 			if (error)
 				return (error);
-			STRUCT_FSET(strpeek, databuf.len, STRUCT_FGET(strpeek,
-			    databuf.maxlen) - uio.uio_resid);
-			if (STRUCT_FGET(strpeek, databuf.len) == 0) {
+			strpeek.databuf.len = strpeek.databuf.maxlen -
+			    uio.uio_resid;
+			if (strpeek.databuf.len == 0) {
 				/*
 				 * No data found by the infonext().
 				 */
-				STRUCT_FSET(strpeek, databuf.len, -1);
+				strpeek.databuf.len = -1;
 			}
 		}
-		error = strcopyout(STRUCT_BUF(strpeek), (void *)arg,
-		    STRUCT_SIZE(strpeek), copyflag);
+		error = strcopyout(&strpeek, (void *)arg,
+		    sizeof (strpeek), copyflag);
 		if (error) {
 			return (error);
 		}
@@ -5226,8 +5145,8 @@ strioctl(struct vnode *vp, int cmd, intptr_t arg, int flag, int copyflag,
 		 * If there is no message retrieved, set return code to 0
 		 * otherwise, set it to 1.
 		 */
-		if (STRUCT_FGET(strpeek, ctlbuf.len) == -1 &&
-		    STRUCT_FGET(strpeek, databuf.len) == -1)
+		if (strpeek.ctlbuf.len == -1 &&
+		    strpeek.databuf.len == -1)
 			*rvalp = 0;
 		else
 			*rvalp = 1;
@@ -5236,7 +5155,7 @@ strioctl(struct vnode *vp, int cmd, intptr_t arg, int flag, int copyflag,
 
 	case I_FDINSERT:
 	{
-		STRUCT_DECL(strfdinsert, strfdinsert);
+		struct strfdinsert strfdinsert;
 		struct file *resftp;
 		struct stdata *resstp;
 		t_uscalar_t	ival;
@@ -5244,19 +5163,18 @@ strioctl(struct vnode *vp, int cmd, intptr_t arg, int flag, int copyflag,
 		struct strbuf mctl;
 		int ctllen, offset;
 
-		STRUCT_INIT(strfdinsert, flag);
 		if (stp->sd_flag & STRHUP)
 			return (ENXIO);
 		/*
 		 * STRDERR, STWRERR and STPLEX tested above.
 		 */
-		error = strcopyin((void *)arg, STRUCT_BUF(strfdinsert),
-		    STRUCT_SIZE(strfdinsert), copyflag);
+		error = strcopyin((void *)arg, &strfdinsert,
+		    sizeof (strfdinsert), copyflag);
 		if (error)
 			return (error);
 
-		ctllen = STRUCT_FGET(strfdinsert, ctlbuf.len);
-		offset = STRUCT_FGET(strfdinsert, offset);
+		ctllen = strfdinsert.ctlbuf.len;
+		offset = strfdinsert.offset;
 		if (ctllen < 0 || offset < 0)
 			return (EINVAL);
 
@@ -5267,9 +5185,9 @@ strioctl(struct vnode *vp, int cmd, intptr_t arg, int flag, int copyflag,
 		    ctllen < (int)sizeof (t_uscalar_t) ||
 		    offset > ctllen - (int)sizeof (t_uscalar_t))
 			return (EINVAL);
-		if ((resftp = getf(STRUCT_FGET(strfdinsert, fildes))) != NULL) {
+		if ((resftp = getf(strfdinsert.fildes)) != NULL) {
 			if ((resstp = resftp->f_vnode->v_stream) == NULL) {
-				releasef(STRUCT_FGET(strfdinsert, fildes));
+				releasef(strfdinsert.fildes);
 				return (EINVAL);
 			}
 		} else
@@ -5281,7 +5199,7 @@ strioctl(struct vnode *vp, int cmd, intptr_t arg, int flag, int copyflag,
 			    STRDERR|STWRERR|STRHUP|STPLEX, 0);
 			if (error != 0) {
 				mutex_exit(&resstp->sd_lock);
-				releasef(STRUCT_FGET(strfdinsert, fildes));
+				releasef(strfdinsert.fildes);
 				return (error);
 			}
 		}
@@ -5316,8 +5234,8 @@ strioctl(struct vnode *vp, int cmd, intptr_t arg, int flag, int copyflag,
 		/*
 		 * Check for legal flag value.
 		 */
-		if (STRUCT_FGET(strfdinsert, flags) & ~RS_HIPRI) {
-			releasef(STRUCT_FGET(strfdinsert, fildes));
+		if (strfdinsert.flags & ~RS_HIPRI) {
+			releasef(strfdinsert.fildes);
 			return (EINVAL);
 		}
 
@@ -5335,31 +5253,31 @@ strioctl(struct vnode *vp, int cmd, intptr_t arg, int flag, int copyflag,
 		 */
 		ASSERT((rmax >= 0) || (rmax == INFPSZ));
 		if (rmax == 0) {
-			releasef(STRUCT_FGET(strfdinsert, fildes));
+			releasef(strfdinsert.fildes);
 			return (ERANGE);
 		}
-		if ((msgsize = STRUCT_FGET(strfdinsert, databuf.len)) < 0)
+		if ((msgsize = strfdinsert.databuf.len) < 0)
 			msgsize = 0;
 		if ((msgsize < rmin) ||
 		    ((msgsize > rmax) && (rmax != INFPSZ)) ||
 		    (ctllen > strctlsz)) {
-			releasef(STRUCT_FGET(strfdinsert, fildes));
+			releasef(strfdinsert.fildes);
 			return (ERANGE);
 		}
 
 		mutex_enter(&stp->sd_lock);
-		while (!(STRUCT_FGET(strfdinsert, flags) & RS_HIPRI) &&
+		while (!(strfdinsert.flags & RS_HIPRI) &&
 		    !canputnext(stp->sd_wrq)) {
 			if ((error = strwaitq(stp, WRITEWAIT, (ssize_t)0,
 			    flag, -1, &done)) != 0 || done) {
 				mutex_exit(&stp->sd_lock);
-				releasef(STRUCT_FGET(strfdinsert, fildes));
+				releasef(strfdinsert.fildes);
 				return (error);
 			}
 			if ((error = i_straccess(stp, access)) != 0) {
 				mutex_exit(&stp->sd_lock);
 				releasef(
-				    STRUCT_FGET(strfdinsert, fildes));
+				    strfdinsert.fildes);
 				return (error);
 			}
 		}
@@ -5369,12 +5287,12 @@ strioctl(struct vnode *vp, int cmd, intptr_t arg, int flag, int copyflag,
 		 * Copy strfdinsert.ctlbuf into native form of
 		 * ctlbuf to pass down into strmakemsg().
 		 */
-		mctl.maxlen = STRUCT_FGET(strfdinsert, ctlbuf.maxlen);
+		mctl.maxlen = strfdinsert.ctlbuf.maxlen;
 		mctl.len = ctllen;
-		mctl.buf = STRUCT_FGETP(strfdinsert, ctlbuf.buf);
+		mctl.buf = strfdinsert.ctlbuf.buf;
 
-		iov.iov_base = STRUCT_FGETP(strfdinsert, databuf.buf);
-		iov.iov_len = STRUCT_FGET(strfdinsert, databuf.len);
+		iov.iov_base = strfdinsert.databuf.buf;
+		iov.iov_len = strfdinsert.databuf.len;
 		uio.uio_iov = &iov;
 		uio.uio_iovcnt = 1;
 		uio.uio_loffset = 0;
@@ -5385,13 +5303,13 @@ strioctl(struct vnode *vp, int cmd, intptr_t arg, int flag, int copyflag,
 		uio.uio_resid = iov.iov_len;
 		if ((error = strmakemsg(&mctl,
 		    &msgsize, &uio, stp,
-		    STRUCT_FGET(strfdinsert, flags), &mp)) != 0 || !mp) {
-			STRUCT_FSET(strfdinsert, databuf.len, msgsize);
-			releasef(STRUCT_FGET(strfdinsert, fildes));
+		    strfdinsert.flags, &mp)) != 0 || !mp) {
+			strfdinsert.databuf.len = msgsize;
+			releasef(strfdinsert.fildes);
 			return (error);
 		}
 
-		STRUCT_FSET(strfdinsert, databuf.len, msgsize);
+		strfdinsert.databuf.len = msgsize;
 
 		/*
 		 * Place the possibly reencoded queue pointer 'offset' bytes
@@ -5405,7 +5323,7 @@ strioctl(struct vnode *vp, int cmd, intptr_t arg, int flag, int copyflag,
 		stream_willservice(stp);
 		putnext(stp->sd_wrq, mp);
 		stream_runservice(stp);
-		releasef(STRUCT_FGET(strfdinsert, fildes));
+		releasef(strfdinsert.fildes);
 		return (error);
 	}
 
@@ -5570,7 +5488,7 @@ strioctl(struct vnode *vp, int cmd, intptr_t arg, int flag, int copyflag,
 		char *qname;
 		int i, nmods;
 		struct str_mlist *mlist;
-		STRUCT_DECL(str_list, strlist);
+		struct str_list strlist;
 
 		if (arg == 0) { /* Return number of modules plus driver */
 			if (stp->sd_vnode->v_type == VFIFO)
@@ -5580,15 +5498,13 @@ strioctl(struct vnode *vp, int cmd, intptr_t arg, int flag, int copyflag,
 			return (0);
 		}
 
-		STRUCT_INIT(strlist, flag);
-
-		error = strcopyin((void *)arg, STRUCT_BUF(strlist),
-		    STRUCT_SIZE(strlist), copyflag);
+		error = strcopyin((void *)arg, &strlist,
+		    sizeof (strlist), copyflag);
 		if (error != 0)
 			return (error);
 
-		mlist = STRUCT_FGETP(strlist, sl_modlist);
-		nmods = STRUCT_FGET(strlist, sl_nmods);
+		mlist = strlist.sl_modlist;
+		nmods = strlist.sl_nmods;
 		if (nmods <= 0)
 			return (EINVAL);
 

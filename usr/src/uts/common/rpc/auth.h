@@ -22,6 +22,7 @@
  * Copyright 2009 Sun Microsystems, Inc.  All rights reserved.
  * Copyright 2017 Joyent Inc
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 /* Copyright (c) 1983, 1984, 1985, 1986, 1987, 1988, 1989 AT&T */
 /* All Rights Reserved */
@@ -81,16 +82,6 @@ typedef struct sec_data {
 	caddr_t	data;		/* opaque data per flavor */
 } sec_data_t;
 
-#ifdef _SYSCALL32_IMPL
-struct sec_data32 {
-	uint32_t	secmod;	/* security mode number e.g. in nfssec.conf */
-	uint32_t	rpcflavor; /* AUTH_UNIX,AUTH_DES,RPCSEC_GSS */
-	int32_t		flags;	/* AUTH_F_xxx flags */
-	uid_t		uid;	/* uid of caller for all sec flavors (NFSv4) */
-	caddr32_t	data;	/* opaque data per flavor */
-};
-#endif /* _SYSCALL32_IMPL */
-
 /*
  * AUTH_DES flavor specific data from sec_data opaque data field.
  * AUTH_KERB has the same structure.
@@ -102,16 +93,6 @@ typedef struct des_clnt_data {
 	char		*netname;	/* server's netname */
 	int		netnamelen;	/* server's netname len */
 } dh_k4_clntdata_t;
-
-#ifdef _SYSCALL32_IMPL
-struct des_clnt_data32 {
-	struct netbuf32 syncaddr;	/* time sync addr */
-	caddr32_t knconf;		/* knetconfig info that associated */
-					/* with the syncaddr. */
-	caddr32_t netname;		/* server's netname */
-	int32_t	netnamelen;		/* server's netname len */
-};
-#endif /* _SYSCALL32_IMPL */
 
 /*
  * flavor specific data to hold the data for AUTH_DES/AUTH_KERB(v4)

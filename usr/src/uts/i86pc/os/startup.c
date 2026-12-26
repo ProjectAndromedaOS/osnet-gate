@@ -33,6 +33,7 @@
 /*
  * Copyright (c) 2010, Intel Corporation.
  * All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <sys/types.h>
@@ -360,7 +361,6 @@ static pgcnt_t kphysm_init(page_t *, pgcnt_t);
  *			|---    debug info   ---|- debug info (DEBUG_INFO_VA)
  *			|---       GDT       ---|- GDT page (GDT_VA)
  *			|---       IDT       ---|- IDT page (IDT_VA)
- *			|---       LDT       ---|- LDT pages (LDT_VA)
  *			|			|
  *			|      Core heap	| (used for loadable modules)
  * 0xFFFFFFFF.C0000000  |-----------------------|- core_base / ekernelheap

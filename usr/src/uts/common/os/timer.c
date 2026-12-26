@@ -26,6 +26,7 @@
 
 /*
  * Copyright 2020 Joyent, Inc.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <sys/timer.h>
@@ -302,17 +303,8 @@ clock_settime(clockid_t clock, timespec_t *tp)
 	if (secpolicy_settime(CRED()) != 0)
 		return (set_errno(EPERM));
 
-	if (get_udatamodel() == DATAMODEL_NATIVE) {
-		if (copyin(tp, &t, sizeof (timespec_t)) != 0)
-			return (set_errno(EFAULT));
-	} else {
-		timespec32_t t32;
-
-		if (copyin(tp, &t32, sizeof (timespec32_t)) != 0)
-			return (set_errno(EFAULT));
-
-		TIMESPEC32_TO_TIMESPEC(&t, &t32);
-	}
+	if (copyin(tp, &t, sizeof (timespec_t)) != 0)
+		return (set_errno(EFAULT));
 
 	if (itimerspecfix(&t))
 		return (set_errno(EINVAL));
@@ -340,19 +332,8 @@ clock_gettime(clockid_t clock, timespec_t *tp)
 	if (error)
 		return (set_errno(error));
 
-	if (get_udatamodel() == DATAMODEL_NATIVE) {
-		if (copyout(&t, tp, sizeof (timespec_t)) != 0)
-			return (set_errno(EFAULT));
-	} else {
-		timespec32_t t32;
-
-		if (TIMESPEC_OVERFLOW(&t))
-			return (set_errno(EOVERFLOW));
-		TIMESPEC_TO_TIMESPEC32(&t32, &t);
-
-		if (copyout(&t32, tp, sizeof (timespec32_t)) != 0)
-			return (set_errno(EFAULT));
-	}
+	if (copyout(&t, tp, sizeof (timespec_t)) != 0)
+		return (set_errno(EFAULT));
 
 	return (0);
 }
@@ -380,19 +361,8 @@ clock_getres(clockid_t clock, timespec_t *tp)
 	if (error)
 		return (set_errno(error));
 
-	if (get_udatamodel() == DATAMODEL_NATIVE) {
-		if (copyout(&t, tp, sizeof (timespec_t)) != 0)
-			return (set_errno(EFAULT));
-	} else {
-		timespec32_t t32;
-
-		if (TIMESPEC_OVERFLOW(&t))
-			return (set_errno(EOVERFLOW));
-		TIMESPEC_TO_TIMESPEC32(&t32, &t);
-
-		if (copyout(&t32, tp, sizeof (timespec32_t)) != 0)
-			return (set_errno(EFAULT));
-	}
+	if (copyout(&t, tp, sizeof (timespec_t)) != 0)
+		return (set_errno(EFAULT));
 
 	return (0);
 }
@@ -602,43 +572,14 @@ timer_create(clockid_t clock, struct sigevent *evp, timer_t *tid)
 		 * short copyin() for binary compatibility
 		 * fetch oldsigevent to determine how much to copy in.
 		 */
-		if (get_udatamodel() == DATAMODEL_NATIVE) {
-			if (copyin(evp, &ev, sizeof (struct oldsigevent)))
-				return (set_errno(EFAULT));
+		if (copyin(evp, &ev, sizeof (struct oldsigevent)))
+			return (set_errno(EFAULT));
 
-			if (ev.sigev_notify == SIGEV_PORT ||
-			    ev.sigev_notify == SIGEV_THREAD) {
-				if (copyin(ev.sigev_value.sival_ptr, &tim_pnevp,
-				    sizeof (port_notify_t)))
-					return (set_errno(EFAULT));
-			}
-#ifdef	_SYSCALL32_IMPL
-		} else {
-			struct sigevent32 ev32;
-			port_notify32_t tim_pnevp32;
-
-			if (copyin(evp, &ev32, sizeof (struct oldsigevent32)))
+		if (ev.sigev_notify == SIGEV_PORT ||
+		    ev.sigev_notify == SIGEV_THREAD) {
+			if (copyin(ev.sigev_value.sival_ptr, &tim_pnevp,
+			    sizeof (port_notify_t)))
 				return (set_errno(EFAULT));
-			ev.sigev_notify = ev32.sigev_notify;
-			ev.sigev_signo = ev32.sigev_signo;
-			/*
-			 * See comment in sigqueue32() on handling of 32-bit
-			 * sigvals in a 64-bit kernel.
-			 */
-			ev.sigev_value.sival_int = ev32.sigev_value.sival_int;
-			if (ev.sigev_notify == SIGEV_PORT ||
-			    ev.sigev_notify == SIGEV_THREAD) {
-				if (copyin((void *)(uintptr_t)
-				    ev32.sigev_value.sival_ptr,
-				    (void *)&tim_pnevp32,
-				    sizeof (port_notify32_t)))
-					return (set_errno(EFAULT));
-				tim_pnevp.portnfy_port =
-				    tim_pnevp32.portnfy_port;
-				tim_pnevp.portnfy_user =
-				    (void *)(uintptr_t)tim_pnevp32.portnfy_user;
-			}
-#endif
 		}
 		switch (ev.sigev_notify) {
 		case SIGEV_NONE:
@@ -817,20 +758,8 @@ timer_gettime(timer_t tid, itimerspec_t *val)
 	timer_release(p, it);
 
 	if (error == 0) {
-		if (get_udatamodel() == DATAMODEL_NATIVE) {
-			if (copyout(&when, val, sizeof (itimerspec_t)))
-				error = EFAULT;
-		} else {
-			if (ITIMERSPEC_OVERFLOW(&when))
-				error = EOVERFLOW;
-			else {
-				itimerspec32_t w32;
-
-				ITIMERSPEC_TO_ITIMERSPEC32(&w32, &when)
-				if (copyout(&w32, val, sizeof (itimerspec32_t)))
-					error = EFAULT;
-			}
-		}
+		if (copyout(&when, val, sizeof (itimerspec_t)))
+			error = EFAULT;
 	}
 
 	return (error ? set_errno(error) : 0);
@@ -849,17 +778,8 @@ timer_settime(timer_t tid, int flags, itimerspec_t *val, itimerspec_t *oval)
 			return (error);
 	}
 
-	if (get_udatamodel() == DATAMODEL_NATIVE) {
-		if (copyin(val, &when, sizeof (itimerspec_t)))
-			return (set_errno(EFAULT));
-	} else {
-		itimerspec32_t w32;
-
-		if (copyin(val, &w32, sizeof (itimerspec32_t)))
-			return (set_errno(EFAULT));
-
-		ITIMERSPEC32_TO_ITIMERSPEC(&when, &w32);
-	}
+	if (copyin(val, &when, sizeof (itimerspec_t)))
+		return (set_errno(EFAULT));
 
 	if (itimerspecfix(&when.it_value) ||
 	    (itimerspecfix(&when.it_interval) &&

@@ -21,6 +21,7 @@
 /*
  * Copyright 2008 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -235,7 +236,7 @@ sec_svc_loadrootnames(int flavor, int count, caddr_t **proots, model_t model)
 	 * Get list of names from user space
 	 */
 	allocsz = count * sizeof (caddr_t);
-	oallocsz = count * SIZEOF_PTR(model);
+	oallocsz = count * sizeof (caddr_t);
 
 	/*
 	 * And now copy each individual principal name
@@ -255,15 +256,7 @@ sec_svc_loadrootnames(int flavor, int count, caddr_t **proots, model_t model)
 			 * included in the calculation as long as the max
 			 * length is not exceeded.
 			 */
-#ifdef _SYSCALL32_IMPL
-			if (model != DATAMODEL_NATIVE) {
-				caddr32_t *tmp;
-
-				tmp = (caddr32_t *)oroots;
-				root = (caddr_t)(uintptr_t)tmp[i];
-			} else
-#endif
-				root = oroots[i];
+			root = oroots[i];
 			if (copyinstr(root, netname, sizeof (netname), &len)) {
 				for (j = 0; j < i; j++) {
 					if (roots[j] != NULL)
@@ -287,15 +280,7 @@ sec_svc_loadrootnames(int flavor, int count, caddr_t **proots, model_t model)
 			goto done;
 
 		for (i = 0; i < count; i++) {
-#ifdef _SYSCALL32_IMPL
-			if (model != DATAMODEL_NATIVE) {
-				caddr32_t *tmp;
-
-				tmp = (caddr32_t *)oroots;
-				root = (caddr_t)(uintptr_t)tmp[i];
-			} else
-#endif
-				root = oroots[i];
+			root = oroots[i];
 
 			if (copyin(root, &gsstmp, sizeof (gsstmp))) {
 				kmem_free(oroots, oallocsz);

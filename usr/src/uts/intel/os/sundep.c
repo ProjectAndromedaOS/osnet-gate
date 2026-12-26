@@ -23,6 +23,7 @@
  * Copyright 2021 Joyent, Inc.
  * Copyright 2021 Oxide Computer Company
  * Copyright 2026 OmniOS Community Edition (OmniOSce) Association.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*	Copyright (c) 1990, 1991 UNIX System Laboratories, Inc. */
@@ -312,52 +313,30 @@ lwp_load(klwp_t *lwp, gregset_t grp, uintptr_t thrptr)
 	rp->r_ps = PSL_USER;
 
 	/*
-	 * For 64-bit lwps, we allow one magic %fs selector value, and one
-	 * magic %gs selector to point anywhere in the address space using
-	 * %fsbase and %gsbase behind the scenes.  libc uses %fs to point
-	 * at the ulwp_t structure.
-	 *
-	 * For 32-bit lwps, libc wedges its lwp thread pointer into the
-	 * ucontext ESP slot (which is otherwise irrelevant to setting a
-	 * ucontext) and LWPGS_SEL value into gregs[REG_GS].  This is so
-	 * syslwp_create() can atomically setup %gs.
+	 * We allow one magic %fs selector value, and one magic %gs selector
+	 * to point anywhere in the address space using %fsbase and %gsbase
+	 * behind the scenes.  libc uses %fs to point at the ulwp_t structure.
 	 *
 	 * See setup_context() in libc.
+	 *
+	 * Currently libc constructs a ucontext from whole cloth for every new
+	 * (not main) lwp created.  %fsbase is directly set to point to the
+	 * current thread pointer.  In the past (solaris 10) %fs was also set
+	 * to LWPFS_SEL to indicate %fsbase.  Now we use the null GDT selector
+	 * for this purpose.  To ease transition we support older libcs in the
+	 * newer kernel by forcing the %fs or %gs selector to null by calling
+	 * lwp_setprivate if the legacy LWP[FS|GS]_SEL values are passed in
+	 * the ucontext.  Another fix would be for libc to do a getcontext and
+	 * inherit the null %fs/%gs from the current context but that means an
+	 * extra system call and could hurt performance.
 	 */
-#ifdef _SYSCALL32_IMPL
-	if (lwp_getdatamodel(lwp) == DATAMODEL_ILP32) {
-		if (grp[REG_GS] == LWPGS_SEL)
-			(void) lwp_setprivate(lwp, _LWP_GSBASE, thrptr);
-	} else {
-		/*
-		 * See lwp_setprivate in kernel and setup_context in libc.
-		 *
-		 * Currently libc constructs a ucontext from whole cloth for
-		 * every new (not main) lwp created.  For 64 bit processes
-		 * %fsbase is directly set to point to current thread pointer.
-		 * In the past (solaris 10) %fs was also set LWPFS_SEL to
-		 * indicate %fsbase. Now we use the null GDT selector for
-		 * this purpose. LWP[FS|GS]_SEL are only intended for 32 bit
-		 * processes. To ease transition we support older libcs in
-		 * the newer kernel by forcing %fs or %gs selector to null
-		 * by calling lwp_setprivate if LWP[FS|GS]_SEL is passed in
-		 * the ucontext.  This is should be ripped out at some future
-		 * date.  Another fix would be for libc to do a getcontext
-		 * and inherit the null %fs/%gs from the current context but
-		 * that means an extra system call and could hurt performance.
-		 */
-		if (grp[REG_FS] == 0x1bb) /* hard code legacy LWPFS_SEL */
-			(void) lwp_setprivate(lwp, _LWP_FSBASE,
-			    (uintptr_t)grp[REG_FSBASE]);
+	if (grp[REG_FS] == 0x1bb) /* hard code legacy LWPFS_SEL */
+		(void) lwp_setprivate(lwp, _LWP_FSBASE,
+		    (uintptr_t)grp[REG_FSBASE]);
 
-		if (grp[REG_GS] == 0x1c3) /* hard code legacy LWPGS_SEL */
-			(void) lwp_setprivate(lwp, _LWP_GSBASE,
-			    (uintptr_t)grp[REG_GSBASE]);
-	}
-#else
-	if (grp[GS] == LWPGS_SEL)
-		(void) lwp_setprivate(lwp, _LWP_GSBASE, thrptr);
-#endif
+	if (grp[REG_GS] == 0x1c3) /* hard code legacy LWPGS_SEL */
+		(void) lwp_setprivate(lwp, _LWP_GSBASE,
+		    (uintptr_t)grp[REG_GSBASE]);
 
 	lwp->lwp_eosys = JUSTRETURN;
 	lwptot(lwp)->t_post_sys = 1;
@@ -625,34 +604,6 @@ reset_sregs(void)
 	__set_fs(KFS_SEL);
 }
 
-
-#ifdef _SYSCALL32_IMPL
-
-/*
- * Make it impossible for a process to change its data model.
- * We do this by toggling the present bits for the 32 and
- * 64-bit user code descriptors. That way if a user lwp attempts
- * to change its data model (by using the wrong code descriptor in
- * %cs) it will fault immediately. This also allows us to simplify
- * assertions and checks in the kernel.
- */
-
-static void
-gdt_ucode_model(model_t model)
-{
-	kpreempt_disable();
-	if (model == DATAMODEL_NATIVE) {
-		gdt_update_usegd(GDT_UCODE, &ucs_on);
-		gdt_update_usegd(GDT_U32CODE, &ucs32_off);
-	} else {
-		gdt_update_usegd(GDT_U32CODE, &ucs32_on);
-		gdt_update_usegd(GDT_UCODE, &ucs_off);
-	}
-	kpreempt_enable();
-}
-
-#endif	/* _SYSCALL32_IMPL */
-
 /*
  * Restore lwp private fs and gs segment descriptors
  * on current cpu's GDT.
@@ -666,32 +617,9 @@ lwp_segregs_restore(void *arg)
 	ASSERT(VALID_LWP_DESC(&pcb->pcb_fsdesc));
 	ASSERT(VALID_LWP_DESC(&pcb->pcb_gsdesc));
 
-#ifdef	_SYSCALL32_IMPL
-	gdt_ucode_model(DATAMODEL_NATIVE);
-#endif
-
-	gdt_update_usegd(GDT_LWPFS, &pcb->pcb_fsdesc);
-	gdt_update_usegd(GDT_LWPGS, &pcb->pcb_gsdesc);
-
-}
-
-#ifdef _SYSCALL32_IMPL
-
-static void
-lwp_segregs_restore32(void *arg)
-{
-	klwp_t *lwp = arg;
-	pcb_t *pcb = &lwp->lwp_pcb;
-
-	ASSERT(VALID_LWP_DESC(&lwp->lwp_pcb.pcb_fsdesc));
-	ASSERT(VALID_LWP_DESC(&lwp->lwp_pcb.pcb_gsdesc));
-
-	gdt_ucode_model(DATAMODEL_ILP32);
 	gdt_update_usegd(GDT_LWPFS, &pcb->pcb_fsdesc);
 	gdt_update_usegd(GDT_LWPGS, &pcb->pcb_gsdesc);
 }
-
-#endif	/* _SYSCALL32_IMPL */
 
 static const struct ctxop_template brand_interpose_ctxop_tpl = {
 	.ct_rev		= CTXOP_TPL_REV,
@@ -750,12 +678,6 @@ lwp_detach_brand_hdlrs(klwp_t *lwp)
 	}
 }
 
-static const struct ctxop_template sep_tpl = {
-	.ct_rev		= CTXOP_TPL_REV,
-	.ct_save	= sep_save,
-	.ct_restore	= sep_restore,
-};
-
 /*
  * Add any lwp-associated context handlers to the lwp at the beginning
  * of the lwp's useful life.
@@ -786,12 +708,7 @@ lwp_installctx(klwp_t *lwp)
 	const struct ctxop_template segreg_tpl = {
 		.ct_rev		= CTXOP_TPL_REV,
 		.ct_save	= lwp_segregs_save,
-#ifdef _SYSCALL32_IMPL
-		.ct_restore	= lwp_getdatamodel(lwp) == DATAMODEL_NATIVE ?
-	    lwp_segregs_restore : lwp_segregs_restore32
-#else
-		.ct_restore	= lwp_segregs_restore;
-#endif
+		.ct_restore	= lwp_segregs_restore,
 	};
 
 	/*
@@ -819,34 +736,6 @@ lwp_installctx(klwp_t *lwp)
 		 */
 		segreg_tpl.ct_restore(lwp);
 		kpreempt_enable();
-	}
-
-	/*
-	 * If we have sysenter/sysexit instructions enabled, we need
-	 * to ensure that the hardware mechanism is kept up-to-date with the
-	 * lwp's kernel stack pointer across context switches.
-	 *
-	 * sep_save zeros the sysenter stack pointer msr; sep_restore sets
-	 * it to the lwp's kernel stack pointer (kstktop).
-	 */
-	if (is_x86_feature(x86_featureset, X86FSET_SEP)) {
-		caddr_t kstktop = (caddr_t)lwp->lwp_regs;
-
-		ASSERT0(ctxop_remove(t, &sep_tpl, kstktop));
-
-		ctx = ctxop_allocate(&sep_tpl, kstktop);
-		if (thisthread) {
-			kpreempt_disable();
-		}
-		ctxop_attach(t, ctx);
-		if (thisthread) {
-			/*
-			 * We're the right thread, so set the stack pointer
-			 * for the first sysenter instruction to use
-			 */
-			sep_restore(kstktop);
-			kpreempt_enable();
-		}
 	}
 
 	if (PROC_IS_BRANDED(ttoproc(t)))
@@ -881,49 +770,21 @@ setregs(uarg_t *args)
 	pcb->pcb_fs = pcb->pcb_gs = 0;
 	pcb->pcb_fsbase = pcb->pcb_gsbase = 0;
 
-	if (ttoproc(t)->p_model == DATAMODEL_NATIVE) {
+	rp->r_cs = UCS_SEL;
 
-		rp->r_cs = UCS_SEL;
+	/*
+	 * Arrange that the virtualized %fs and %gs GDT descriptors
+	 * have a well-defined initial state (present, ring 3
+	 * and of type data).
+	 */
+	pcb->pcb_fsdesc = pcb->pcb_gsdesc = zero_udesc;
 
-		/*
-		 * Only allow 64-bit user code descriptor to be present.
-		 */
-		gdt_ucode_model(DATAMODEL_NATIVE);
-
-		/*
-		 * Arrange that the virtualized %fs and %gs GDT descriptors
-		 * have a well-defined initial state (present, ring 3
-		 * and of type data).
-		 */
-		pcb->pcb_fsdesc = pcb->pcb_gsdesc = zero_udesc;
-
-		/*
-		 * thrptr is either NULL or a value used by DTrace.
-		 * 64-bit processes use %fs as their "thread" register.
-		 */
-		if (args->thrptr)
-			(void) lwp_setprivate(lwp, _LWP_FSBASE, args->thrptr);
-
-	} else {
-
-		rp->r_cs = U32CS_SEL;
-		rp->r_ds = rp->r_es = UDS_SEL;
-
-		/*
-		 * only allow 32-bit user code selector to be present.
-		 */
-		gdt_ucode_model(DATAMODEL_ILP32);
-
-		pcb->pcb_fsdesc = pcb->pcb_gsdesc = zero_u32desc;
-
-		/*
-		 * thrptr is either NULL or a value used by DTrace.
-		 * 32-bit processes use %gs as their "thread" register.
-		 */
-		if (args->thrptr)
-			(void) lwp_setprivate(lwp, _LWP_GSBASE, args->thrptr);
-
-	}
+	/*
+	 * thrptr is either NULL or a value used by DTrace.
+	 * Processes use %fs as their "thread" register.
+	 */
+	if (args->thrptr)
+		(void) lwp_setprivate(lwp, _LWP_FSBASE, args->thrptr);
 
 	pcb->pcb_ds = rp->r_ds;
 	pcb->pcb_es = rp->r_es;

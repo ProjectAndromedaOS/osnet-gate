@@ -22,6 +22,7 @@
 /*
  * Copyright 2009 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*	Copyright (c) 1984, 1986, 1987, 1988, 1989 AT&T	*/
@@ -69,12 +70,8 @@ syslwp_create(ucontext_t *ucp, int flags, id_t *new_lwp)
 	proc_t *p = ttoproc(curthread);
 	kthread_t *t;
 	ucontext_t uc;
-#ifdef _SYSCALL32_IMPL
-	ucontext32_t uc32;
-#endif /* _SYSCALL32_IMPL */
 	k_sigset_t sigmask;
 	int	tid;
-	model_t model = get_udatamodel();
 	uintptr_t thrptr = 0;
 
 	if (flags & ~(LWP_DAEMON|LWP_DETACHED|LWP_SUSPENDED))
@@ -86,28 +83,9 @@ syslwp_create(ucontext_t *ucp, int flags, id_t *new_lwp)
 	if (curthread == p->p_agenttp)
 		return (set_errno(ENOTSUP));
 
-	if (model == DATAMODEL_NATIVE) {
-		if (copyin(ucp, &uc, sizeof (ucontext_t)))
-			return (set_errno(EFAULT));
-		sigutok(&uc.uc_sigmask, &sigmask);
-	}
-#ifdef _SYSCALL32_IMPL
-	else {
-		if (copyin(ucp, &uc32, sizeof (ucontext32_t)))
-			return (set_errno(EFAULT));
-		sigutok(&uc32.uc_sigmask, &sigmask);
-#if defined(__sparc)
-		ucontext_32ton(&uc32, &uc, NULL, NULL);
-#else	/* __amd64 */
-		ucontext_32ton(&uc32, &uc);
-		/*
-		 * libc stashed thrptr into unused kernel %sp.
-		 * See setup_context() in libc.
-		 */
-		thrptr = (uint32_t)uc32.uc_mcontext.gregs[ESP];
-#endif
-	}
-#endif /* _SYSCALL32_IMPL */
+	if (copyin(ucp, &uc, sizeof (ucontext_t)))
+		return (set_errno(EFAULT));
+	sigutok(&uc.uc_sigmask, &sigmask);
 
 	/*
 	 * Tell machine specific code that we are creating a new lwp

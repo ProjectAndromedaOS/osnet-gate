@@ -22,6 +22,7 @@
 /*
  * Copyright 2009 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <sys/types.h>
@@ -961,9 +962,6 @@ ata_disk_ioctl(opaque_t ctl_data, int cmd, intptr_t arg, int flag)
 	int		wce;
 	struct ata_id	*aidp = &ata_drvp->ad_id;
 	dk_updatefw_t	updatefw;
-#ifdef _MULTI_DATAMODEL
-	dk_updatefw_32_t updatefw32;
-#endif
 	dk_disk_id_t	dk_disk_id;
 	char		buf[80];
 	int		i;
@@ -1079,31 +1077,9 @@ ata_disk_ioctl(opaque_t ctl_data, int cmd, intptr_t arg, int flag)
 		 *		EPERM	Not owner
 		 */
 
-		/*
-		 * The following code deals with handling 32-bit request
-		 * in 64-bit kernel.
-		 */
-#ifdef _MULTI_DATAMODEL
-		if (ddi_model_convert_from(flag & FMODELS) ==
-		    DDI_MODEL_ILP32) {
-			if (ddi_copyin((void *)arg, &updatefw32,
-			    sizeof (dk_updatefw_32_t), flag))
-				return (EFAULT);
-
-			updatefw.dku_ptrbuf =
-			    (caddr_t)(uintptr_t)updatefw32.dku_ptrbuf;
-			updatefw.dku_size = updatefw32.dku_size;
-			updatefw.dku_type = updatefw32.dku_type;
-		} else {
-			if (ddi_copyin((void *)arg, &updatefw,
-			    sizeof (dk_updatefw_t), flag))
-				return (EFAULT);
-		}
-#else
 		if (ddi_copyin((void *)arg, &updatefw,
 		    sizeof (dk_updatefw_t), flag))
 			return (EFAULT);
-#endif
 		rc = ata_disk_update_fw(gtgtp, ata_ctlp, ata_drvp,
 		    updatefw.dku_ptrbuf, updatefw.dku_size,
 		    updatefw.dku_type, flag);
@@ -2988,7 +2964,7 @@ ata_disk_recalibrate(ata_ctl_t *ata_ctlp, ata_drv_t *ata_drvp,
 static int
 ata_copy_dk_ioc_string(intptr_t arg, char *source, int length, int flag)
 {
-	STRUCT_DECL(dadk_ioc_string, ds_arg);
+	struct dadk_ioc_string ds_arg;
 	int			destsize;
 	char			nulchar;
 	caddr_t			outp;
@@ -3000,13 +2976,11 @@ ata_copy_dk_ioc_string(intptr_t arg, char *source, int length, int flag)
 	if ((flag & FKIOCTL) == 0)
 		return (EFAULT);
 
-	STRUCT_INIT(ds_arg, flag & FMODELS);
-
 	/* 1. determine size of user's buffer */
-	if (ddi_copyin((caddr_t)arg, STRUCT_BUF(ds_arg), STRUCT_SIZE(ds_arg),
+	if (ddi_copyin((caddr_t)arg, &ds_arg, sizeof (ds_arg),
 	    flag))
 		return (EFAULT);
-	destsize = STRUCT_FGET(ds_arg, is_size);
+	destsize = ds_arg.is_size;
 	if (destsize > length + 1)
 		destsize = length + 1;
 
@@ -3016,13 +2990,13 @@ ata_copy_dk_ioc_string(intptr_t arg, char *source, int length, int flag)
 	 * just the length.  We don't change the is_buf field, so this
 	 * shouldn't break anything.
 	 */
-	STRUCT_FSET(ds_arg, is_size, length);
-	if (ddi_copyout(STRUCT_BUF(ds_arg), (caddr_t)arg, STRUCT_SIZE(ds_arg),
+	ds_arg.is_size = length;
+	if (ddi_copyout(&ds_arg, (caddr_t)arg, sizeof (ds_arg),
 	    flag))
 		return (EFAULT);
 
 	/* 3. copy the string and add a NULL terminator */
-	outp = STRUCT_FGETP(ds_arg, is_buf);
+	outp = ds_arg.is_buf;
 	if (ddi_copyout(source, outp, destsize - 1, flag))
 		return (EFAULT);
 	nulchar = '\0';

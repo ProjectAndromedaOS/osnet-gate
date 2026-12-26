@@ -31,6 +31,7 @@
  *	Copyright (c) 1983,1984,1985,1986,1987,1988,1989  AT&T.
  *	All rights reserved.
  *	Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <sys/param.h>
@@ -438,16 +439,16 @@ nfs_svc(struct nfs_svc_args *arg, model_t model)
 	int readsize;
 	char buf[KNC_STRSIZE];
 	size_t len;
-	STRUCT_HANDLE(nfs_svc_args, uap);
+	struct nfs_svc_args *uap = NULL;
 	struct netbuf addrmask;
 	SVC_CALLOUT_TABLE *sctp = NULL;
 
 	ng = nfs_srv_getzg();
-	STRUCT_SET_HANDLE(uap, model, arg);
+	uap = arg;
 
 	/* Check privileges in nfssys() */
 
-	if ((fp = getf(STRUCT_FGET(uap, fd))) == NULL)
+	if ((fp = getf(uap->fd)) == NULL)
 		return (EBADF);
 
 	/* Setup global file handle in nfs_export */
@@ -462,26 +463,26 @@ nfs_svc(struct nfs_svc_args *arg, model_t model)
 	if (readsize < RPC_MAXDATASIZE)
 		readsize = RPC_MAXDATASIZE;
 
-	error = copyinstr((const char *)STRUCT_FGETP(uap, netid), buf,
+	error = copyinstr((const char *)uap->netid, buf,
 	    KNC_STRSIZE, &len);
 	if (error) {
-		releasef(STRUCT_FGET(uap, fd));
+		releasef(uap->fd);
 		return (error);
 	}
 
-	addrmask.len = STRUCT_FGET(uap, addrmask.len);
-	addrmask.maxlen = STRUCT_FGET(uap, addrmask.maxlen);
+	addrmask.len = uap->addrmask.len;
+	addrmask.maxlen = uap->addrmask.maxlen;
 	addrmask.buf = kmem_alloc(addrmask.maxlen, KM_SLEEP);
-	error = copyin(STRUCT_FGETP(uap, addrmask.buf), addrmask.buf,
+	error = copyin(uap->addrmask.buf, addrmask.buf,
 	    addrmask.len);
 	if (error) {
-		releasef(STRUCT_FGET(uap, fd));
+		releasef(uap->fd);
 		kmem_free(addrmask.buf, addrmask.maxlen);
 		return (error);
 	}
 
-	ng->nfs_versmin = STRUCT_FGET(uap, nfs_versmin);
-	ng->nfs_versmax = STRUCT_FGET(uap, nfs_versmax);
+	ng->nfs_versmin = uap->nfs_versmin;
+	ng->nfs_versmax = uap->nfs_versmax;
 
 	/* Double check the vers min/max ranges */
 	if ((ng->nfs_versmin > ng->nfs_versmax) ||
@@ -497,14 +498,14 @@ nfs_svc(struct nfs_svc_args *arg, model_t model)
 	    NFS_PROT_VERSION(ng->nfs_versmin),
 	    NFS_PROT_VERSION(ng->nfs_versmax));
 	if (error != 0) {
-		releasef(STRUCT_FGET(uap, fd));
+		releasef(uap->fd);
 		kmem_free(addrmask.buf, addrmask.maxlen);
 		return (error);
 	}
 
 	/* Initialize nfsv4 server */
 	if (NFS_PROT_VERSION(ng->nfs_versmax) == NFS_V4)
-		rfs4_server_start(ng, STRUCT_FGET(uap, delegation));
+		rfs4_server_start(ng, uap->delegation);
 
 	/* Create a transport handle. */
 	error = svc_tli_kcreate(fp, readsize, buf, &addrmask, &xprt,
@@ -513,7 +514,7 @@ nfs_svc(struct nfs_svc_args *arg, model_t model)
 	if (error)
 		kmem_free(addrmask.buf, addrmask.maxlen);
 
-	releasef(STRUCT_FGET(uap, fd));
+	releasef(uap->fd);
 
 	/* HA-NFSv4: save the cluster nodeid */
 	if (cluster_bootflags & CLUSTER_BOOTED)

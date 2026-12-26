@@ -22,6 +22,7 @@
 /*
  * Copyright 2003 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <sys/acctctl.h>
@@ -342,11 +343,7 @@ exacct(int code, idtype_t idtype, id_t id, void *buf, size_t bufsize,
 	}
 }
 
-#if defined(_LP64)
 #define	SE_LRVAL	SE_64RVAL
-#else
-#define	SE_LRVAL	SE_32RVAL1
-#endif
 
 static struct sysent exacctsys_sysent = {
 	6,
@@ -360,28 +357,9 @@ static struct modlsys modlsys = {
 	&exacctsys_sysent
 };
 
-#ifdef _SYSCALL32_IMPL
-
-static struct sysent exacctsys_sysent32 = {
-	6,
-	SE_NOUNLOAD | SE_ARGC | SE_32RVAL1,
-	(int (*)())(uintptr_t)exacct
-};
-
-static struct modlsys modlsys32 = {
-	&mod_syscallops32,
-	"32-bit extended accounting facility",
-	&exacctsys_sysent32
-};
-
-#endif
-
 static struct modlinkage modlinkage = {
 	MODREV_1,
 	&modlsys,
-#ifdef _SYSCALL32_IMPL
-	&modlsys32,
-#endif
 	NULL
 };
 

@@ -21,6 +21,7 @@
 /*
  * Copyright 2009 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 
@@ -144,9 +145,6 @@ av1394_ioctl_node_get_text_leaf(av1394_inst_t *avp, void *arg, int mode)
 {
 	av1394_cfgrom_t	*crp = &avp->av_a.a_cfgrom;
 	iec61883_node_text_leaf_t tl;
-#ifdef _MULTI_DATAMODEL
-	iec61883_node_text_leaf32_t tl32;
-#endif
 	int		n;		/* text leaf number requested */
 	int		parent;		/* leaf parent */
 	mblk_t		*bp = NULL;
@@ -156,23 +154,11 @@ av1394_ioctl_node_get_text_leaf(av1394_inst_t *avp, void *arg, int mode)
 	int		ret = 0;
 
 	/* copyin arguments */
-#ifdef _MULTI_DATAMODEL
-	if (ddi_model_convert_from(mode & FMODELS) == DDI_MODEL_ILP32) {
-		if (ddi_copyin(arg, &tl32, sizeof (tl32), mode) != 0) {
-			return (EFAULT);
-		}
-		n = tl32.tl_num;
-		parent = tl32.tl_parent;
-	} else {
-#endif
 	if (ddi_copyin(arg, &tl, sizeof (tl), mode) != 0) {
 		return (EFAULT);
 	}
 	n = tl.tl_num;
 	parent = tl.tl_parent;
-#ifdef _MULTI_DATAMODEL
-	}
-#endif
 	/* verify arguments */
 	if (((parent != IEC61883_ROM_ROOT) && (parent != IEC61883_ROM_UNIT)) ||
 	    (n < 0)) {
@@ -218,22 +204,6 @@ av1394_ioctl_node_get_text_leaf(av1394_inst_t *avp, void *arg, int mode)
 	}
 
 	/* copyout the results */
-#ifdef _MULTI_DATAMODEL
-	if (ddi_model_convert_from(mode & FMODELS) == DDI_MODEL_ILP32) {
-		tl32.tl_cnt = pd->pd_tl_next;
-		tl32.tl_desc_entry = desc_entry;
-		tl32.tl_rlen = leaf_len;
-		tl32.tl_spec = spec;
-		tl32.tl_lang_id = lang_id;
-		if (ddi_copyout(&tl32, arg, sizeof (tl32), mode) != 0) {
-			ret = EFAULT;
-		} else if (bp && ddi_copyout(bp->b_rptr,
-		    (void *)(uintptr_t)tl32.tl_data,
-		    4 * min(tl32.tl_len, tl32.tl_rlen), mode) != 0) {
-			ret = EFAULT;
-		}
-	} else {
-#endif
 	tl.tl_cnt = pd->pd_tl_next;
 	tl.tl_desc_entry = desc_entry;
 	tl.tl_rlen = leaf_len;
@@ -245,9 +215,6 @@ av1394_ioctl_node_get_text_leaf(av1394_inst_t *avp, void *arg, int mode)
 	    4 * min(tl.tl_len, tl.tl_rlen), mode) != 0) {
 		ret = EFAULT;
 	}
-#ifdef _MULTI_DATAMODEL
-	}
-#endif
 	rw_exit(&crp->cr_rwlock);
 
 	freemsg(bp);

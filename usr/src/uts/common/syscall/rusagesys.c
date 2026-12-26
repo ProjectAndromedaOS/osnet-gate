@@ -22,6 +22,7 @@
  * Copyright 2008 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
  * Copyright 2026 Oxide Computer Company
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -89,33 +90,7 @@ getrusage(void *user_rusage)
 	hrt2tv(unsecs, &r.ru_utime);
 	hrt2tv(snsecs, &r.ru_stime);
 
-#ifdef _SYSCALL32_IMPL
-	if (get_udatamodel() == DATAMODEL_ILP32) {
-		struct rusage32 r32;
-
-		bzero(&r32, sizeof (struct rusage32));
-
-		r32.ru_utime.tv_sec  = r.ru_utime.tv_sec;
-		r32.ru_utime.tv_usec = r.ru_utime.tv_usec;
-		r32.ru_stime.tv_sec  = r.ru_stime.tv_sec;
-		r32.ru_stime.tv_usec = r.ru_stime.tv_usec;
-
-		r32.ru_majflt	= (int32_t)r.ru_majflt;
-		r32.ru_minflt	= (int32_t)r.ru_minflt;
-		r32.ru_nswap	= (int32_t)r.ru_nswap;
-		r32.ru_inblock	= (int32_t)r.ru_inblock;
-		r32.ru_oublock	= (int32_t)r.ru_oublock;
-		r32.ru_msgsnd	= (int32_t)r.ru_msgsnd;
-		r32.ru_msgrcv	= (int32_t)r.ru_msgrcv;
-		r32.ru_nsignals	= (int32_t)r.ru_nsignals;
-		r32.ru_nvcsw	= (int32_t)r.ru_nvcsw;
-		r32.ru_nivcsw	= (int32_t)r.ru_nivcsw;
-		if (copyout(&r32, user_rusage, sizeof (r32)) != 0)
-			return (set_errno(EFAULT));
-	} else
-#endif /* _SYSCALL32_IMPL */
-
-		if (copyout(&r, user_rusage, sizeof (r)) != 0)
+	if (copyout(&r, user_rusage, sizeof (r)) != 0)
 			return (set_errno(EFAULT));
 
 	return (0);
@@ -151,33 +126,8 @@ getrusage_chld(void *user_rusage)
 
 	hrt2tv(unsecs, &r.ru_utime);
 	hrt2tv(snsecs, &r.ru_stime);
-#ifdef _SYSCALL32_IMPL
-	if (get_udatamodel() == DATAMODEL_ILP32) {
-		struct rusage32 r32;
 
-		bzero(&r32, sizeof (struct rusage32));
-
-		r32.ru_utime.tv_sec  = r.ru_utime.tv_sec;
-		r32.ru_utime.tv_usec = r.ru_utime.tv_usec;
-		r32.ru_stime.tv_sec  = r.ru_stime.tv_sec;
-		r32.ru_stime.tv_usec = r.ru_stime.tv_usec;
-
-		r32.ru_majflt	= (int32_t)r.ru_majflt;
-		r32.ru_minflt	= (int32_t)r.ru_minflt;
-		r32.ru_nswap	= (int32_t)r.ru_nswap;
-		r32.ru_inblock	= (int32_t)r.ru_inblock;
-		r32.ru_oublock	= (int32_t)r.ru_oublock;
-		r32.ru_msgsnd	= (int32_t)r.ru_msgsnd;
-		r32.ru_msgrcv	= (int32_t)r.ru_msgrcv;
-		r32.ru_nsignals	= (int32_t)r.ru_nsignals;
-		r32.ru_nvcsw	= (int32_t)r.ru_nvcsw;
-		r32.ru_nivcsw	= (int32_t)r.ru_nivcsw;
-		if (copyout(&r32, user_rusage, sizeof (r32)) != 0)
-			return (set_errno(EFAULT));
-	} else
-#endif /* _SYSCALL32_IMPL */
-
-		if (copyout(&r, user_rusage, sizeof (r)) != 0)
+	if (copyout(&r, user_rusage, sizeof (r)) != 0)
 			return (set_errno(EFAULT));
 
 	return (0);
@@ -213,33 +163,8 @@ getrusage_lwp(void *user_rusage)
 
 	hrt2tv(unsecs, &r.ru_utime);
 	hrt2tv(snsecs, &r.ru_stime);
-#ifdef _SYSCALL32_IMPL
-	if (get_udatamodel() == DATAMODEL_ILP32) {
-		struct rusage32 r32;
 
-		bzero(&r32, sizeof (struct rusage32));
-
-		r32.ru_utime.tv_sec  = r.ru_utime.tv_sec;
-		r32.ru_utime.tv_usec = r.ru_utime.tv_usec;
-		r32.ru_stime.tv_sec  = r.ru_stime.tv_sec;
-		r32.ru_stime.tv_usec = r.ru_stime.tv_usec;
-
-		r32.ru_majflt	= (int32_t)r.ru_majflt;
-		r32.ru_minflt	= (int32_t)r.ru_minflt;
-		r32.ru_nswap	= (int32_t)r.ru_nswap;
-		r32.ru_inblock	= (int32_t)r.ru_inblock;
-		r32.ru_oublock	= (int32_t)r.ru_oublock;
-		r32.ru_msgsnd	= (int32_t)r.ru_msgsnd;
-		r32.ru_msgrcv	= (int32_t)r.ru_msgrcv;
-		r32.ru_nsignals	= (int32_t)r.ru_nsignals;
-		r32.ru_nvcsw	= (int32_t)r.ru_nvcsw;
-		r32.ru_nivcsw	= (int32_t)r.ru_nivcsw;
-		if (copyout(&r32, user_rusage, sizeof (r32)) != 0)
-			return (set_errno(EFAULT));
-	} else
-#endif /* _SYSCALL32_IMPL */
-
-		if (copyout(&r, user_rusage, sizeof (r)) != 0)
+	if (copyout(&r, user_rusage, sizeof (r)) != 0)
 			return (set_errno(EFAULT));
 
 	return (0);

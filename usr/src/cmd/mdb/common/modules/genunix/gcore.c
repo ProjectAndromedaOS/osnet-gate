@@ -10,6 +10,7 @@
  */
 /*
  * Copyright (c) 2013 by Delphix. All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -1424,37 +1425,6 @@ gcore_wstat(int code, int data)
 	return (stat);
 }
 
-#if defined(__i386) || defined(__amd64)
-static void
-gcore_usd_to_ssd(user_desc_t *usd, struct ssd *ssd, selector_t sel)
-{
-	ssd->bo = USEGD_GETBASE(usd);
-	ssd->ls = USEGD_GETLIMIT(usd);
-	ssd->sel = sel;
-
-	/*
-	 * set type, dpl and present bits.
-	 */
-	ssd->acc1 = usd->usd_type;
-	ssd->acc1 |= usd->usd_dpl << 5;
-	ssd->acc1 |= usd->usd_p << (5 + 2);
-
-	/*
-	 * set avl, DB and granularity bits.
-	 */
-	ssd->acc2 = usd->usd_avl;
-
-#if defined(__amd64)
-	ssd->acc2 |= usd->usd_long << 1;
-#else
-	ssd->acc2 |= usd->usd_reserved << 1;
-#endif
-
-	ssd->acc2 |= usd->usd_def32 << (1 + 1);
-	ssd->acc2 |= usd->usd_gran << (1 + 1 + 1);
-}
-#endif
-
 static priv_set_t *
 gcore_priv_getset(cred_t *cr, int set)
 {
@@ -1927,53 +1897,6 @@ Pexecname_gcore(struct ps_prochandle *P, char *buf, size_t buflen, void *data)
 	return (buf);
 }
 
-#if defined(__i386) || defined(__amd64)
-/*ARGSUSED*/
-static int
-Pldt_gcore(struct ps_prochandle *P, struct ssd *pldt, int nldt, void *data)
-{
-	mdb_proc_t	*p = data;
-	user_desc_t	*udp;
-	user_desc_t	*ldts;
-	size_t		ldt_size;
-	int		i, limit;
-
-	if (p->p_ldt == 0) {
-		return (0);
-	}
-
-	limit = p->p_ldtlimit;
-
-	/* Is this call just to query the size ? */
-	if (pldt == NULL || nldt == 0) {
-		return (limit);
-	}
-
-	ldt_size = limit * sizeof (*ldts);
-	ldts = malloc(ldt_size);
-	if (ldts == NULL) {
-		mdb_warn("Failed to malloc ldts (size %lld)n", ldt_size);
-		return (-1);
-	}
-
-	if (mdb_vread(ldts, ldt_size, p->p_ldt) != ldt_size) {
-		mdb_warn("Failed to read ldts from %p\n", p->p_ldt);
-		free(ldts);
-		return (-1);
-	}
-
-	for (i = LDT_UDBASE, udp = &ldts[i]; i <= limit; i++, udp++) {
-		if (udp->usd_type != 0 || udp->usd_dpl != 0 ||
-		    udp->usd_p != 0) {
-			gcore_usd_to_ssd(udp, pldt++, SEL_LDT(i));
-		}
-	}
-
-	free(ldts);
-	return (limit);
-}
-#endif
-
 static const ps_ops_t Pgcore_ops = {
 	.pop_pread	= Pread_gcore,
 	.pop_pwrite	= Pwrite_gcore,
@@ -1989,9 +1912,6 @@ static const ps_ops_t Pgcore_ops = {
 	.pop_uname	= Puname_gcore,
 	.pop_zonename	= Pzonename_gcore,
 	.pop_execname	= Pexecname_gcore,
-#if defined(__i386) || defined(__amd64)
-	.pop_ldt	= Pldt_gcore
-#endif
 };
 
 /*ARGSUSED*/

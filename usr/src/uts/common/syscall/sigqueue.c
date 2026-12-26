@@ -22,6 +22,7 @@
 /*
  * Copyright 2006 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /* Copyright (c) 1984, 1986, 1987, 1988, 1989 AT&T */
@@ -177,32 +178,3 @@ sigqueue(pid_t pid, int sig, /* union sigval */ void *value,
 		return (set_errno(error));
 	return (0);
 }
-
-#ifdef _SYSCALL32_IMPL
-/*
- * sigqueue32 - System call entry point for 32-bit callers on LP64 kernel,
- * needed to handle the 32-bit sigvals as correctly as we can.  We always
- * assume that a 32-bit caller is passing an int. A 64-bit recipient
- * that expects an int will therefore get it correctly.  A 32-bit
- * recipient will also get it correctly since siginfo_kto32() uses
- * sival_int in the conversion.  Since a 32-bit pointer has the same
- * size and address in the sigval, it also converts correctly so that
- * two 32-bit apps can exchange a pointer value.  However, this means
- * that a pointer sent by a 32-bit caller will be seen in the upper half
- * by a 64-bit recipient, and only the upper half of a 64-bit pointer will
- * be seen by a 32-bit recipient.  This is the best solution that does
- * not require severe hacking of the sigval union.  Anyways, what it
- * means to be sending pointers between processes with dissimilar
- * models is unclear.
- */
-int
-sigqueue32(pid_t pid, int sig, /* union sigval32 */ caddr32_t value,
-	int si_code, int block)
-{
-	union sigval sv;
-
-	bzero(&sv, sizeof (sv));
-	sv.sival_int = (int)value;
-	return (sigqueue(pid, sig, sv.sival_ptr, si_code, block));
-}
-#endif

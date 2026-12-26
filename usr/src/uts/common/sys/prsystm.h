@@ -30,6 +30,7 @@
 /*
  * Copyright 2019 Joyent, Inc.
  * Copyright 2020 OmniOS Community Edition (OmniOSce) Association.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #ifndef _SYS_PRSYSTM_H
@@ -119,30 +120,6 @@ extern	void	prgetasregs(klwp_t *, asrset_t);
 extern	void	prsetasregs(klwp_t *, asrset_t);
 #endif /* __sparcv9 */
 #endif	/* __sparc */
-#if defined(__x86)
-struct	ssd;
-extern	int	prnldt(proc_t *);
-extern	void	prgetldt(proc_t *, struct ssd *);
-#endif	/* __x86 */
-
-#ifdef _SYSCALL32_IMPL
-struct prfpregset32;
-struct pstatus32;
-struct lwpstatus32;
-struct psinfo32;
-struct lwpsinfo32;
-extern void prgetstatus32(proc_t *, struct pstatus32 *, zone_t *);
-extern void prgetlwpstatus32(kthread_t *, struct lwpstatus32 *, zone_t *);
-extern void prgetpsinfo32(proc_t *, struct psinfo32 *);
-extern void prgetlwpsinfo32(kthread_t *, struct lwpsinfo32 *);
-extern void lwpsinfo_kto32(const struct lwpsinfo *src, struct lwpsinfo32 *dest);
-extern void psinfo_kto32(const struct psinfo *src, struct psinfo32 *dest);
-extern void prgetprfpregs32(klwp_t *, struct prfpregset32 *);
-#if defined(__sparc)
-struct gwindows32;
-void		prgetwindows32(klwp_t *, struct gwindows32 *);
-#endif /* __sparc */
-#endif	/* _SYSCALL32_IMPL */
 
 #endif	/* defined (_KERNEL) */
 

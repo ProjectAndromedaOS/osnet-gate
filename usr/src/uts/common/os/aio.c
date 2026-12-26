@@ -26,6 +26,7 @@
 
 /*
  * Copyright (c) 2018, Joyent, Inc.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -59,26 +60,16 @@
 /*
  * external entry point.
  */
-#ifdef _LP64
 static int64_t kaioc(long, long, long, long, long, long);
-#endif
-static int kaio(ulong_t *, rval_t *);
-
-
-#define	AIO_64	0
-#define	AIO_32	1
-#define	AIO_LARGEFILE	2
 
 /*
  * implementation specific functions (private)
  */
-#ifdef _LP64
 static int alio(int, aiocb_t **, int, struct sigevent *);
-#endif
 static int aionotify(void);
 static int aioinit(void);
 static int aiostart(void);
-static void alio_cleanup(aio_t *, aiocb_t **, int, int);
+static void alio_cleanup(aio_t *, aiocb_t **, int);
 static int (*check_vp(struct vnode *, int))(vnode_t *, struct aio_req *,
     cred_t *);
 static void lio_set_error(aio_req_t *, int portused);
@@ -101,24 +92,15 @@ static int aio_unlock_requests(caddr_t iocblist, int iocb_index,
     aio_req_t *reqlist, aio_t *aiop, model_t model);
 static int aio_reqlist_concat(aio_t *aiop, aio_req_t **reqlist, int max);
 static int aiosuspend(void *, int, struct  timespec *, int,
-    long	*, int);
-static int aliowait(int, void *, int, void *, int);
-static int aioerror(void *, int);
-static int aio_cancel(int, void *, long	*, int);
+    long	*);
+static int aliowait(int, void *, int, void *);
+static int aioerror(void *);
+static int aio_cancel(int, void *, long	*);
 static int arw(int, int, char *, int, offset_t, aio_result_t *, int);
-static int aiorw(int, void *, int, int);
+static int aiorw(int, void *, int);
 
-static int alioLF(int, void *, int, void *);
-static int aio_req_setupLF(aio_req_t **, aio_t *, aiocb64_32_t *,
-    aio_result_t *, vnode_t *, int);
-static int alio32(int, void *, int, void *);
 static int driver_aio_write(vnode_t *vp, struct aio_req *aio, cred_t *cred_p);
 static int driver_aio_read(vnode_t *vp, struct aio_req *aio, cred_t *cred_p);
-
-#ifdef  _SYSCALL32_IMPL
-static void aiocb_LFton(aiocb64_32_t *, aiocb_t *);
-void	aiocb_32ton(aiocb32_t *, aiocb_t *);
-#endif /* _SYSCALL32_IMPL */
 
 /*
  * implementation specific functions (external)
@@ -138,31 +120,11 @@ static int aio_port_callback(void *, int *, pid_t, int, void *);
 #include <sys/modctl.h>
 #include <sys/syscall.h>
 
-#ifdef _LP64
-
 static struct sysent kaio_sysent = {
 	6,
 	SE_NOUNLOAD | SE_64RVAL | SE_ARGC,
 	(int (*)())(uintptr_t)kaioc
 };
-
-#ifdef _SYSCALL32_IMPL
-static struct sysent kaio_sysent32 = {
-	7,
-	SE_NOUNLOAD | SE_64RVAL,
-	kaio
-};
-#endif  /* _SYSCALL32_IMPL */
-
-#else   /* _LP64 */
-
-static struct sysent kaio_sysent = {
-	7,
-	SE_NOUNLOAD | SE_32RVAL1,
-	kaio
-};
-
-#endif  /* _LP64 */
 
 /*
  * Module linkage information for the kernel.
@@ -174,21 +136,9 @@ static struct modlsys modlsys = {
 	&kaio_sysent
 };
 
-#ifdef  _SYSCALL32_IMPL
-static struct modlsys modlsys32 = {
-	&mod_syscallops32,
-	"kernel Async I/O for 32 bit compatibility",
-	&kaio_sysent32
-};
-#endif  /* _SYSCALL32_IMPL */
-
-
 static struct modlinkage modlinkage = {
 	MODREV_1,
 	&modlsys,
-#ifdef  _SYSCALL32_IMPL
-	&modlsys32,
-#endif
 	NULL
 };
 
@@ -219,7 +169,6 @@ _info(struct modinfo *modinfop)
 	return (mod_info(&modlinkage, modinfop));
 }
 
-#ifdef	_LP64
 static int64_t
 kaioc(
 	long	a0,
@@ -263,23 +212,23 @@ kaioc(
 		break;
 	case AIOLIOWAIT:
 		error = aliowait((int)a1, (void *)a2, (int)a3,
-		    (struct sigevent *)a4, AIO_64);
+		    (struct sigevent *)a4);
 		break;
 	case AIOSUSPEND:
 		error = aiosuspend((void *)a1, (int)a2, (timespec_t *)a3,
-		    (int)a4, &rval, AIO_64);
+		    (int)a4, &rval);
 		break;
 	case AIOERROR:
-		error = aioerror((void *)a1, AIO_64);
+		error = aioerror((void *)a1);
 		break;
 	case AIOAREAD:
-		error = aiorw((int)a0, (void *)a1, FREAD, AIO_64);
+		error = aiorw((int)a0, (void *)a1, FREAD);
 		break;
 	case AIOAWRITE:
-		error = aiorw((int)a0, (void *)a1, FWRITE, AIO_64);
+		error = aiorw((int)a0, (void *)a1, FWRITE);
 		break;
 	case AIOCANCEL:
-		error = aio_cancel((int)a1, (void *)a2, &rval, AIO_64);
+		error = aio_cancel((int)a1, (void *)a2, &rval);
 		break;
 
 	/*
@@ -295,102 +244,6 @@ kaioc(
 	if (error)
 		return ((int64_t)set_errno(error));
 	return (rval);
-}
-#endif
-
-static int
-kaio(
-	ulong_t *uap,
-	rval_t *rvp)
-{
-	long rval = 0;
-	int	error = 0;
-	offset_t	off;
-
-
-	rvp->r_vals = 0;
-#if defined(_LITTLE_ENDIAN)
-	off = ((u_offset_t)uap[5] << 32) | (u_offset_t)uap[4];
-#else
-	off = ((u_offset_t)uap[4] << 32) | (u_offset_t)uap[5];
-#endif
-
-	switch (uap[0] & ~AIO_POLL_BIT) {
-	/*
-	 * It must be the 32 bit system call on 64 bit kernel
-	 */
-	case AIOREAD:
-		return (arw((int)uap[0], (int)uap[1], (char *)uap[2],
-		    (int)uap[3], off, (aio_result_t *)uap[6], FREAD));
-	case AIOWRITE:
-		return (arw((int)uap[0], (int)uap[1], (char *)uap[2],
-		    (int)uap[3], off, (aio_result_t *)uap[6], FWRITE));
-	case AIOWAIT:
-		error = aiowait((struct	timeval *)uap[1], (int)uap[2],
-		    &rval);
-		break;
-	case AIOWAITN:
-		error = aiowaitn((void *)uap[1], (uint_t)uap[2],
-		    (uint_t *)uap[3], (timespec_t *)uap[4]);
-		break;
-	case AIONOTIFY:
-		return (aionotify());
-	case AIOINIT:
-		return (aioinit());
-	case AIOSTART:
-		return (aiostart());
-	case AIOLIO:
-		return (alio32((int)uap[1], (void *)uap[2], (int)uap[3],
-		    (void *)uap[4]));
-	case AIOLIOWAIT:
-		return (aliowait((int)uap[1], (void *)uap[2],
-		    (int)uap[3], (struct sigevent *)uap[4], AIO_32));
-	case AIOSUSPEND:
-		error = aiosuspend((void *)uap[1], (int)uap[2],
-		    (timespec_t *)uap[3], (int)uap[4],
-		    &rval, AIO_32);
-		break;
-	case AIOERROR:
-		return (aioerror((void *)uap[1], AIO_32));
-	case AIOAREAD:
-		return (aiorw((int)uap[0], (void *)uap[1],
-		    FREAD, AIO_32));
-	case AIOAWRITE:
-		return (aiorw((int)uap[0], (void *)uap[1],
-		    FWRITE, AIO_32));
-	case AIOCANCEL:
-		error = (aio_cancel((int)uap[1], (void *)uap[2], &rval,
-		    AIO_32));
-		break;
-	case AIOLIO64:
-		return (alioLF((int)uap[1], (void *)uap[2],
-		    (int)uap[3], (void *)uap[4]));
-	case AIOLIOWAIT64:
-		return (aliowait(uap[1], (void *)uap[2],
-		    (int)uap[3], (void *)uap[4], AIO_LARGEFILE));
-	case AIOSUSPEND64:
-		error = aiosuspend((void *)uap[1], (int)uap[2],
-		    (timespec_t *)uap[3], (int)uap[4], &rval,
-		    AIO_LARGEFILE);
-		break;
-	case AIOERROR64:
-		return (aioerror((void *)uap[1], AIO_LARGEFILE));
-	case AIOAREAD64:
-		return (aiorw((int)uap[0], (void *)uap[1], FREAD,
-		    AIO_LARGEFILE));
-	case AIOAWRITE64:
-		return (aiorw((int)uap[0], (void *)uap[1], FWRITE,
-		    AIO_LARGEFILE));
-	case AIOCANCEL64:
-		error = (aio_cancel((int)uap[1], (void *)uap[2],
-		    &rval, AIO_LARGEFILE));
-		break;
-	default:
-		return (EINVAL);
-	}
-
-	rvp->r_val1 = rval;
-	return (error);
 }
 
 /*
@@ -418,11 +271,7 @@ static int
 timeval2reltime(struct timeval *timout, timestruc_t *rqtime,
     timestruc_t **rqtp, int *blocking)
 {
-#ifdef	_SYSCALL32_IMPL
-	struct timeval32 wait_time_32;
-#endif
 	struct timeval wait_time;
-	model_t	model = get_udatamodel();
 
 	*rqtp = NULL;
 	if (timout == NULL) {		/* wait indefinitely */
@@ -432,33 +281,15 @@ timeval2reltime(struct timeval *timout, timestruc_t *rqtime,
 
 	/*
 	 * Need to correctly compare with the -1 passed in for a user
-	 * address pointer, with both 32 bit and 64 bit apps.
+	 * address pointer.
 	 */
-	if (model == DATAMODEL_NATIVE) {
-		if ((intptr_t)timout == (intptr_t)-1) {	/* don't wait */
-			*blocking = 0;
-			return (0);
-		}
-
-		if (copyin(timout, &wait_time, sizeof (wait_time)))
-			return (EFAULT);
+	if ((intptr_t)timout == (intptr_t)-1) {	/* don't wait */
+		*blocking = 0;
+		return (0);
 	}
-#ifdef	_SYSCALL32_IMPL
-	else {
-		/*
-		 * -1 from a 32bit app. It will not get sign extended.
-		 * don't wait if -1.
-		 */
-		if ((intptr_t)timout == (intptr_t)((uint32_t)-1)) {
-			*blocking = 0;
-			return (0);
-		}
 
-		if (copyin(timout, &wait_time_32, sizeof (wait_time_32)))
-			return (EFAULT);
-		TIMEVAL32_TO_TIMEVAL(&wait_time, &wait_time_32);
-	}
-#endif  /* _SYSCALL32_IMPL */
+	if (copyin(timout, &wait_time, sizeof (wait_time)))
+		return (EFAULT);
 
 	if (wait_time.tv_sec == 0 && wait_time.tv_usec == 0) {	/* don't wait */
 		*blocking = 0;
@@ -481,10 +312,6 @@ static int
 timespec2reltime(timespec_t *timout, timestruc_t *rqtime,
     timestruc_t **rqtp, int *blocking)
 {
-#ifdef	_SYSCALL32_IMPL
-	timespec32_t wait_time_32;
-#endif
-	model_t	model = get_udatamodel();
 
 	*rqtp = NULL;
 	if (timout == NULL) {
@@ -492,17 +319,8 @@ timespec2reltime(timespec_t *timout, timestruc_t *rqtime,
 		return (0);
 	}
 
-	if (model == DATAMODEL_NATIVE) {
-		if (copyin(timout, rqtime, sizeof (*rqtime)))
-			return (EFAULT);
-	}
-#ifdef	_SYSCALL32_IMPL
-	else {
-		if (copyin(timout, &wait_time_32, sizeof (wait_time_32)))
-			return (EFAULT);
-		TIMESPEC32_TO_TIMESPEC(rqtime, &wait_time_32);
-	}
-#endif  /* _SYSCALL32_IMPL */
+	if (copyin(timout, rqtime, sizeof (*rqtime)))
+		return (EFAULT);
 
 	if (rqtime->tv_sec == 0 && rqtime->tv_nsec == 0) {
 		*blocking = 0;
@@ -646,12 +464,7 @@ aiowaitn(void *uiocb, uint_t nent, uint_t *nwait, timespec_t *timout)
 			return (error);
 	}
 
-	if (model == DATAMODEL_NATIVE)
-		iocbsz = (sizeof (aiocb_t *) * nent);
-#ifdef	_SYSCALL32_IMPL
-	else
-		iocbsz = (sizeof (caddr32_t) * nent);
-#endif  /* _SYSCALL32_IMPL */
+	iocbsz = (sizeof (aiocb_t *) * nent);
 
 	/*
 	 * Only one aio_waitn call is allowed at a time.
@@ -771,12 +584,7 @@ aiowaitn(void *uiocb, uint_t nent, uint_t *nwait, timespec_t *timout)
 		iocb_index = aio_unlock_requests(iocblist, iocb_index, reqlist,
 		    aiop, model);
 
-		if (model == DATAMODEL_NATIVE)
-			riocbsz = (sizeof (aiocb_t *) * cnt);
-#ifdef	_SYSCALL32_IMPL
-		else
-			riocbsz = (sizeof (caddr32_t) * cnt);
-#endif  /* _SYSCALL32_IMPL */
+		riocbsz = (sizeof (aiocb_t *) * cnt);
 
 		if (copyout(iocblist, uiocb, riocbsz) ||
 		    copyout(&cnt, nwait, sizeof (uint_t)))
@@ -813,32 +621,16 @@ aio_unlock_requests(
 {
 	aio_req_t	*reqp, *nreqp;
 
-	if (model == DATAMODEL_NATIVE) {
-		for (reqp = reqlist; reqp != NULL;  reqp = nreqp) {
-			(((caddr_t *)iocblist)[iocb_index++]) =
-			    reqp->aio_req_iocb.iocb;
-			nreqp = reqp->aio_req_next;
-			aphysio_unlock(reqp);
-			aio_copyout_result(reqp);
-			mutex_enter(&aiop->aio_mutex);
-			aio_req_free(aiop, reqp);
-			mutex_exit(&aiop->aio_mutex);
-		}
+	for (reqp = reqlist; reqp != NULL;  reqp = nreqp) {
+		(((caddr_t *)iocblist)[iocb_index++]) =
+		    reqp->aio_req_iocb.iocb;
+		nreqp = reqp->aio_req_next;
+		aphysio_unlock(reqp);
+		aio_copyout_result(reqp);
+		mutex_enter(&aiop->aio_mutex);
+		aio_req_free(aiop, reqp);
+		mutex_exit(&aiop->aio_mutex);
 	}
-#ifdef	_SYSCALL32_IMPL
-	else {
-		for (reqp = reqlist; reqp != NULL;  reqp = nreqp) {
-			((caddr32_t *)iocblist)[iocb_index++] =
-			    reqp->aio_req_iocb.iocb32;
-			nreqp = reqp->aio_req_next;
-			aphysio_unlock(reqp);
-			aio_copyout_result(reqp);
-			mutex_enter(&aiop->aio_mutex);
-			aio_req_free(aiop, reqp);
-			mutex_exit(&aiop->aio_mutex);
-		}
-	}
-#endif	/* _SYSCALL32_IMPL */
 	return (iocb_index);
 }
 
@@ -892,22 +684,16 @@ aio_reqlist_concat(aio_t *aiop, aio_req_t **reqlist, int max)
 /*ARGSUSED*/
 static int
 aiosuspend(void	*aiocb, int nent, struct timespec *timout, int flag,
-    long *rval, int run_mode)
+    long *rval)
 {
 	int		error;
 	aio_t		*aiop;
 	aio_req_t	*reqp, *found, *next;
 	caddr_t		cbplist = NULL;
 	aiocb_t		*cbp, **ucbp;
-#ifdef	_SYSCALL32_IMPL
-	aiocb32_t	*cbp32;
-	caddr32_t	*ucbp32;
-#endif  /* _SYSCALL32_IMPL */
-	aiocb64_32_t	*cbp64;
 	int		rv;
 	int		i;
 	size_t		ssize;
-	model_t		model = get_udatamodel();
 	int		blocking;
 	int		timecheck;
 	timestruc_t	rqtime;
@@ -939,12 +725,7 @@ aiosuspend(void	*aiocb, int nent, struct timespec *timout, int flag,
 		return (EAGAIN);
 	}
 
-	if (model == DATAMODEL_NATIVE)
-		ssize = (sizeof (aiocb_t *) * nent);
-#ifdef	_SYSCALL32_IMPL
-	else
-		ssize = (sizeof (caddr32_t) * nent);
-#endif  /* _SYSCALL32_IMPL */
+	ssize = (sizeof (aiocb_t *) * nent);
 
 	cbplist = kmem_alloc(ssize, KM_NOSLEEP);
 	if (cbplist == NULL)
@@ -973,45 +754,12 @@ aiosuspend(void	*aiocb, int nent, struct timespec *timout, int flag,
 		}
 		/* check for requests on done queue */
 		if (aiop->aio_doneq) {
-			if (model == DATAMODEL_NATIVE)
-				ucbp = (aiocb_t **)cbplist;
-#ifdef	_SYSCALL32_IMPL
-			else
-				ucbp32 = (caddr32_t *)cbplist;
-#endif  /* _SYSCALL32_IMPL */
+			ucbp = (aiocb_t **)cbplist;
 			for (i = 0; i < nent; i++) {
-				if (model == DATAMODEL_NATIVE) {
-					if ((cbp = *ucbp++) == NULL)
-						continue;
-					if (run_mode != AIO_LARGEFILE)
-						reqp = aio_req_done(
-						    &cbp->aio_resultp);
-					else {
-						cbp64 = (aiocb64_32_t *)cbp;
-						reqp = aio_req_done(
-						    &cbp64->aio_resultp);
-					}
-				}
-#ifdef	_SYSCALL32_IMPL
-				else {
-					if (run_mode == AIO_32) {
-						if ((cbp32 =
-						    (aiocb32_t *)(uintptr_t)
-						    *ucbp32++) == NULL)
-							continue;
-						reqp = aio_req_done(
-						    &cbp32->aio_resultp);
-					} else if (run_mode == AIO_LARGEFILE) {
-						if ((cbp64 =
-						    (aiocb64_32_t *)(uintptr_t)
-						    *ucbp32++) == NULL)
-							continue;
-						reqp = aio_req_done(
-						    &cbp64->aio_resultp);
-					}
-
-				}
-#endif  /* _SYSCALL32_IMPL */
+				if ((cbp = *ucbp++) == NULL)
+					continue;
+				reqp = aio_req_done(
+				    &cbp->aio_resultp);
 				if (reqp) {
 					reqp->aio_req_next = found;
 					found = reqp;
@@ -1171,7 +919,6 @@ aio_req_assoc_port_rw(port_notify_t *pntfy, aiocb_t *cbp,
 	return (error);
 }
 
-#ifdef _LP64
 
 /*
  * Asynchronous list IO. A chain of aiocb's are copied in
@@ -1517,7 +1264,7 @@ alio(
 			}
 		}
 		mutex_exit(&aiop->aio_mutex);
-		alio_cleanup(aiop, (aiocb_t **)cbplist, nent, AIO_64);
+		alio_cleanup(aiop, (aiocb_t **)cbplist, nent);
 	}
 
 done:
@@ -1532,7 +1279,6 @@ done:
 	return (error);
 }
 
-#endif /* _LP64 */
 
 /*
  * Asynchronous list IO.
@@ -1548,45 +1294,28 @@ aliowait(
 	int	mode,
 	void	*aiocb,
 	int	nent,
-	void	*sigev,
-	int	run_mode)
+	void	*sigev)
 {
 	aio_lio_t	*head;
 	aio_t		*aiop;
 	caddr_t		cbplist;
 	aiocb_t		*cbp, **ucbp;
-#ifdef	_SYSCALL32_IMPL
-	aiocb32_t	*cbp32;
-	caddr32_t	*ucbp32;
-	aiocb64_32_t	*cbp64;
-#endif
 	int		error = 0;
 	int		i;
 	size_t		ssize = 0;
-	model_t		model = get_udatamodel();
 
 	aiop = curproc->p_aio;
 	if (aiop == NULL || nent <= 0 || nent > _AIO_LISTIO_MAX)
 		return (EINVAL);
 
-	if (model == DATAMODEL_NATIVE)
-		ssize = (sizeof (aiocb_t *) * nent);
-#ifdef	_SYSCALL32_IMPL
-	else
-		ssize = (sizeof (caddr32_t) * nent);
-#endif  /* _SYSCALL32_IMPL */
+	ssize = (sizeof (aiocb_t *) * nent);
 
 	if (ssize == 0)
 		return (EINVAL);
 
 	cbplist = kmem_alloc(ssize, KM_SLEEP);
 
-	if (model == DATAMODEL_NATIVE)
-		ucbp = (aiocb_t **)cbplist;
-#ifdef	_SYSCALL32_IMPL
-	else
-		ucbp32 = (caddr32_t *)cbplist;
-#endif  /* _SYSCALL32_IMPL */
+	ucbp = (aiocb_t **)cbplist;
 
 	if (copyin(aiocb, cbplist, ssize)) {
 		error = EFAULT;
@@ -1602,48 +1331,10 @@ aliowait(
 	head = NULL;
 
 	for (i = 0; i < nent; i++) {
-		if (model == DATAMODEL_NATIVE) {
-			/*
-			 * Since we are only checking for a NULL pointer
-			 * Following should work on both native data sizes
-			 * as well as for largefile aiocb.
-			 */
-			if ((cbp = *ucbp++) == NULL)
-				continue;
-			if (run_mode != AIO_LARGEFILE)
-				if (head = aio_list_get(&cbp->aio_resultp))
-					break;
-			else {
-				/*
-				 * This is a case when largefile call is
-				 * made on 32 bit kernel.
-				 * Treat each pointer as pointer to
-				 * aiocb64_32
-				 */
-				if (head = aio_list_get((aio_result_t *)
-				    &(((aiocb64_32_t *)cbp)->aio_resultp)))
-					break;
-			}
-		}
-#ifdef	_SYSCALL32_IMPL
-		else {
-			if (run_mode == AIO_LARGEFILE) {
-				if ((cbp64 = (aiocb64_32_t *)
-				    (uintptr_t)*ucbp32++) == NULL)
-					continue;
-				if (head = aio_list_get((aio_result_t *)
-				    &cbp64->aio_resultp))
-					break;
-			} else if (run_mode == AIO_32) {
-				if ((cbp32 = (aiocb32_t *)
-				    (uintptr_t)*ucbp32++) == NULL)
-					continue;
-				if (head = aio_list_get((aio_result_t *)
-				    &cbp32->aio_resultp))
-					break;
-			}
-		}
-#endif	/* _SYSCALL32_IMPL */
+		if ((cbp = *ucbp++) == NULL)
+			continue;
+		if (head = aio_list_get(&cbp->aio_resultp))
+			break;
 	}
 
 	if (head == NULL) {
@@ -1660,7 +1351,7 @@ aliowait(
 		}
 	}
 	mutex_exit(&aiop->aio_mutex);
-	alio_cleanup(aiop, (aiocb_t **)cbplist, nent, run_mode);
+	alio_cleanup(aiop, (aiocb_t **)cbplist, nent);
 done:
 	kmem_free(cbplist, ssize);
 	return (error);
@@ -1703,18 +1394,9 @@ lio_set_uerror(void *resultp, int error)
 	 * aiocb.
 	 *
 	 */
-	if (get_udatamodel() == DATAMODEL_NATIVE) {
-		(void) sulword(&((aio_result_t *)resultp)->aio_return,
-		    (ssize_t)-1);
-		(void) suword32(&((aio_result_t *)resultp)->aio_errno, error);
-	}
-#ifdef	_SYSCALL32_IMPL
-	else {
-		(void) suword32(&((aio_result32_t *)resultp)->aio_return,
-		    (uint_t)-1);
-		(void) suword32(&((aio_result32_t *)resultp)->aio_errno, error);
-	}
-#endif  /* _SYSCALL32_IMPL */
+	(void) sulword(&((aio_result_t *)resultp)->aio_return,
+	    (ssize_t)-1);
+	(void) suword32(&((aio_result_t *)resultp)->aio_errno, error);
 }
 
 /*
@@ -1722,43 +1404,16 @@ lio_set_uerror(void *resultp, int error)
  * each request is also freed.
  */
 static void
-alio_cleanup(aio_t *aiop, aiocb_t **cbp, int nent, int run_mode)
+alio_cleanup(aio_t *aiop, aiocb_t **cbp, int nent)
 {
 	int i;
 	aio_req_t *reqp;
 	aio_result_t *resultp;
-	aiocb64_32_t *aiocb_64;
 
 	for (i = 0; i < nent; i++) {
-		if (get_udatamodel() == DATAMODEL_NATIVE) {
-			if (cbp[i] == NULL)
-				continue;
-			if (run_mode == AIO_LARGEFILE) {
-				aiocb_64 = (aiocb64_32_t *)cbp[i];
-				resultp = (aio_result_t *)
-				    &aiocb_64->aio_resultp;
-			} else
-				resultp = &cbp[i]->aio_resultp;
-		}
-#ifdef	_SYSCALL32_IMPL
-		else {
-			aiocb32_t *aiocb_32;
-			caddr32_t *cbp32;
-
-			cbp32 = (caddr32_t *)cbp;
-			if (cbp32[i] == 0)
-				continue;
-			if (run_mode == AIO_32) {
-				aiocb_32 = (aiocb32_t *)(uintptr_t)cbp32[i];
-				resultp = (aio_result_t *)&aiocb_32->
-				    aio_resultp;
-			} else if (run_mode == AIO_LARGEFILE) {
-				aiocb_64 = (aiocb64_32_t *)(uintptr_t)cbp32[i];
-				resultp = (aio_result_t *)&aiocb_64->
-				    aio_resultp;
-			}
-		}
-#endif  /* _SYSCALL32_IMPL */
+		if (cbp[i] == NULL)
+			continue;
+		resultp = &cbp[i]->aio_resultp;
 		/*
 		 * we need to get the aio_cleanupq_mutex since we call
 		 * aio_req_done().
@@ -1782,7 +1437,7 @@ alio_cleanup(aio_t *aiop, aiocb_t **cbp, int nent, int run_mode)
  * Write out the results for an aio request that is done.
  */
 static int
-aioerror(void *cb, int run_mode)
+aioerror(void *cb)
 {
 	aio_result_t *resultp;
 	aio_t *aiop;
@@ -1793,23 +1448,7 @@ aioerror(void *cb, int run_mode)
 	if (aiop == NULL || cb == NULL)
 		return (EINVAL);
 
-	if (get_udatamodel() == DATAMODEL_NATIVE) {
-		if (run_mode == AIO_LARGEFILE)
-			resultp = (aio_result_t *)&((aiocb64_32_t *)cb)->
-			    aio_resultp;
-		else
-			resultp = &((aiocb_t *)cb)->aio_resultp;
-	}
-#ifdef	_SYSCALL32_IMPL
-	else {
-		if (run_mode == AIO_LARGEFILE)
-			resultp = (aio_result_t *)&((aiocb64_32_t *)cb)->
-			    aio_resultp;
-		else if (run_mode == AIO_32)
-			resultp = (aio_result_t *)&((aiocb32_t *)cb)->
-			    aio_resultp;
-	}
-#endif  /* _SYSCALL32_IMPL */
+	resultp = &((aiocb_t *)cb)->aio_resultp;
 	/*
 	 * we need to get the aio_cleanupq_mutex since we call
 	 * aio_req_find().
@@ -1840,7 +1479,7 @@ aioerror(void *cb, int run_mode)
  *			return AIO_NOTCANCELED
  */
 static int
-aio_cancel(int fildes, void *cb, long *rval, int run_mode)
+aio_cancel(int fildes, void *cb, long *rval)
 {
 	aio_t *aiop;
 	void *resultp;
@@ -1868,23 +1507,7 @@ aio_cancel(int fildes, void *cb, long *rval, int run_mode)
 
 	mutex_enter(&aiop->aio_mutex);
 	if (cb != NULL) {
-		if (get_udatamodel() == DATAMODEL_NATIVE) {
-			if (run_mode == AIO_LARGEFILE)
-				resultp = (aio_result_t *)&((aiocb64_32_t *)cb)
-				    ->aio_resultp;
-			else
-				resultp = &((aiocb_t *)cb)->aio_resultp;
-		}
-#ifdef	_SYSCALL32_IMPL
-		else {
-			if (run_mode == AIO_LARGEFILE)
-				resultp = (aio_result_t *)&((aiocb64_32_t *)cb)
-				    ->aio_resultp;
-			else if (run_mode == AIO_32)
-				resultp = (aio_result_t *)&((aiocb32_t *)cb)
-				    ->aio_resultp;
-		}
-#endif  /* _SYSCALL32_IMPL */
+		resultp = &((aiocb_t *)cb)->aio_resultp;
 		index = AIO_HASH(resultp);
 		bucket = &aiop->aio_hash[index];
 		for (ent = *bucket; ent != NULL; ent = ent->aio_hash_next) {
@@ -1940,11 +1563,7 @@ arw(
 	aio_req_t	*reqp;
 	aio_t		*aiop;
 	int		(*aio_func)();
-#ifdef _LP64
 	aiocb_t		aiocb;
-#else
-	aiocb64_32_t	aiocb64;
-#endif
 
 	aiop = curproc->p_aio;
 	if (aiop == NULL)
@@ -1968,21 +1587,12 @@ arw(
 		releasef(fdes);
 		return (EBADFD);
 	}
-#ifdef _LP64
 	aiocb.aio_fildes = fdes;
 	aiocb.aio_buf = bufp;
 	aiocb.aio_nbytes = bufsize;
 	aiocb.aio_offset = offset;
 	aiocb.aio_sigevent.sigev_notify = 0;
 	error = aio_req_setup(&reqp, aiop, &aiocb, resultp, vp, 1);
-#else
-	aiocb64.aio_fildes = fdes;
-	aiocb64.aio_buf = (caddr32_t)bufp;
-	aiocb64.aio_nbytes = bufsize;
-	aiocb64.aio_offset = offset;
-	aiocb64.aio_sigevent.sigev_notify = 0;
-	error = aio_req_setupLF(&reqp, aiop, &aiocb64, resultp, vp, 1);
-#endif
 	if (error) {
 		releasef(fdes);
 		return (error);
@@ -2030,16 +1640,10 @@ static int
 aiorw(
 	int		opcode,
 	void		*aiocb_arg,
-	int		mode,
-	int		run_mode)
+	int		mode)
 {
-#ifdef _SYSCALL32_IMPL
-	aiocb32_t	aiocb32;
-	struct	sigevent32 *sigev32;
-	port_notify32_t	pntfy32;
-#endif
-	aiocb64_32_t	aiocb64;
 	aiocb_t		aiocb;
+	aio_result_t	*resultp;
 	file_t		*fp;
 	int		error, fd;
 	size_t		bufsize;
@@ -2047,106 +1651,36 @@ aiorw(
 	aio_req_t	*reqp;
 	aio_t		*aiop;
 	int		(*aio_func)();
-	aio_result_t	*resultp;
 	struct	sigevent *sigev;
-	model_t		model;
 	int		aio_use_port = 0;
 	port_notify_t	pntfy;
 
-	model = get_udatamodel();
 	aiop = curproc->p_aio;
 	if (aiop == NULL)
 		return (EINVAL);
 
-	if (model == DATAMODEL_NATIVE) {
-		if (run_mode != AIO_LARGEFILE) {
-			if (copyin(aiocb_arg, &aiocb, sizeof (aiocb_t)))
-				return (EFAULT);
-			bufsize = aiocb.aio_nbytes;
-			resultp = &(((aiocb_t *)aiocb_arg)->aio_resultp);
-			if ((fp = getf(fd = aiocb.aio_fildes)) == NULL) {
-				return (EBADF);
-			}
-			sigev = &aiocb.aio_sigevent;
-		} else {
-			/*
-			 * We come here only when we make largefile
-			 * call on 32 bit kernel using 32 bit library.
-			 */
-			if (copyin(aiocb_arg, &aiocb64, sizeof (aiocb64_32_t)))
-				return (EFAULT);
-			bufsize = aiocb64.aio_nbytes;
-			resultp = (aio_result_t *)&(((aiocb64_32_t *)aiocb_arg)
-			    ->aio_resultp);
-			if ((fp = getf(fd = aiocb64.aio_fildes)) == NULL)
-				return (EBADF);
-			sigev = (struct sigevent *)&aiocb64.aio_sigevent;
-		}
-
-		if (sigev->sigev_notify == SIGEV_PORT) {
-			if (copyin((void *)sigev->sigev_value.sival_ptr,
-			    &pntfy, sizeof (port_notify_t))) {
-				releasef(fd);
-				return (EFAULT);
-			}
-			aio_use_port = 1;
-		} else if (sigev->sigev_notify == SIGEV_THREAD) {
-			pntfy.portnfy_port = aiocb.aio_sigevent.sigev_signo;
-			pntfy.portnfy_user =
-			    aiocb.aio_sigevent.sigev_value.sival_ptr;
-			aio_use_port = 1;
-		}
+	if (copyin(aiocb_arg, &aiocb, sizeof (aiocb_t)))
+		return (EFAULT);
+	bufsize = aiocb.aio_nbytes;
+	resultp = &(((aiocb_t *)aiocb_arg)->aio_resultp);
+	if ((fp = getf(fd = aiocb.aio_fildes)) == NULL) {
+		return (EBADF);
 	}
-#ifdef	_SYSCALL32_IMPL
-	else {
-		if (run_mode == AIO_32) {
-			/* 32 bit system call is being made on 64 bit kernel */
-			if (copyin(aiocb_arg, &aiocb32, sizeof (aiocb32_t)))
-				return (EFAULT);
+	sigev = &aiocb.aio_sigevent;
 
-			bufsize = aiocb32.aio_nbytes;
-			aiocb_32ton(&aiocb32, &aiocb);
-			resultp = (aio_result_t *)&(((aiocb32_t *)aiocb_arg)->
-			    aio_resultp);
-			if ((fp = getf(fd = aiocb32.aio_fildes)) == NULL) {
-				return (EBADF);
-			}
-			sigev32 = &aiocb32.aio_sigevent;
-		} else if (run_mode == AIO_LARGEFILE) {
-			/*
-			 * We come here only when we make largefile
-			 * call on 64 bit kernel using 32 bit library.
-			 */
-			if (copyin(aiocb_arg, &aiocb64, sizeof (aiocb64_32_t)))
-				return (EFAULT);
-			bufsize = aiocb64.aio_nbytes;
-			aiocb_LFton(&aiocb64, &aiocb);
-			resultp = (aio_result_t *)&(((aiocb64_32_t *)aiocb_arg)
-			    ->aio_resultp);
-			if ((fp = getf(fd = aiocb64.aio_fildes)) == NULL)
-				return (EBADF);
-			sigev32 = &aiocb64.aio_sigevent;
+	if (sigev->sigev_notify == SIGEV_PORT) {
+		if (copyin((void *)sigev->sigev_value.sival_ptr,
+		    &pntfy, sizeof (port_notify_t))) {
+			releasef(fd);
+			return (EFAULT);
 		}
-
-		if (sigev32->sigev_notify == SIGEV_PORT) {
-			if (copyin(
-			    (void *)(uintptr_t)sigev32->sigev_value.sival_ptr,
-			    &pntfy32, sizeof (port_notify32_t))) {
-				releasef(fd);
-				return (EFAULT);
-			}
-			pntfy.portnfy_port = pntfy32.portnfy_port;
-			pntfy.portnfy_user = (void *)(uintptr_t)
-			    pntfy32.portnfy_user;
-			aio_use_port = 1;
-		} else if (sigev32->sigev_notify == SIGEV_THREAD) {
-			pntfy.portnfy_port = sigev32->sigev_signo;
-			pntfy.portnfy_user = (void *)(uintptr_t)
-			    sigev32->sigev_value.sival_ptr;
-			aio_use_port = 1;
-		}
+		aio_use_port = 1;
+	} else if (sigev->sigev_notify == SIGEV_THREAD) {
+		pntfy.portnfy_port = aiocb.aio_sigevent.sigev_signo;
+		pntfy.portnfy_user =
+		    aiocb.aio_sigevent.sigev_value.sival_ptr;
+		aio_use_port = 1;
 	}
-#endif  /* _SYSCALL32_IMPL */
 
 	/*
 	 * check the permission of the partition
@@ -2163,10 +1697,7 @@ aiorw(
 		releasef(fd);
 		return (EBADFD);
 	}
-	if (run_mode == AIO_LARGEFILE)
-		error = aio_req_setupLF(&reqp, aiop, &aiocb64, resultp, vp, 0);
-	else
-		error = aio_req_setup(&reqp, aiop, &aiocb, resultp, vp, 0);
+	error = aio_req_setup(&reqp, aiop, &aiocb, resultp, vp, 0);
 
 	if (error) {
 		releasef(fd);
@@ -2179,17 +1710,10 @@ aiorw(
 	if (opcode & AIO_POLL_BIT)
 		reqp->aio_req_flags |= AIO_POLL;
 
-	if (model == DATAMODEL_NATIVE)
-		reqp->aio_req_iocb.iocb = aiocb_arg;
-#ifdef  _SYSCALL32_IMPL
-	else
-		reqp->aio_req_iocb.iocb32 = (caddr32_t)(uintptr_t)aiocb_arg;
-#endif
+	reqp->aio_req_iocb.iocb = aiocb_arg;
 
 	if (aio_use_port) {
-		int event = (run_mode == AIO_LARGEFILE)?
-		    ((mode == FREAD)? AIOAREAD64 : AIOAWRITE64) :
-		    ((mode == FREAD)? AIOAREAD : AIOAWRITE);
+		int event = (mode == FREAD)? AIOAREAD : AIOAWRITE;
 		error = aio_req_assoc_port_rw(&pntfy, aiocb_arg, reqp, event);
 	}
 
@@ -2874,904 +2398,8 @@ driver_aio_read(vnode_t *vp, struct aio_req *aio, cred_t *cred_p)
 	return ((*cb->cb_aread)(dev, aio, cred_p));
 }
 
-/*
- * This routine is called when a largefile call is made by a 32bit
- * process on a ILP32 or LP64 kernel. All 64bit processes are large
- * file by definition and will call alio() instead.
- */
-static int
-alioLF(
-	int		mode_arg,
-	void		*aiocb_arg,
-	int		nent,
-	void		*sigev)
-{
-	file_t		*fp;
-	file_t		*prev_fp = NULL;
-	int		prev_mode = -1;
-	struct vnode	*vp;
-	aio_lio_t	*head;
-	aio_req_t	*reqp;
-	aio_t		*aiop;
-	caddr_t		cbplist;
-	aiocb64_32_t	cb64;
-	aiocb64_32_t	*aiocb = &cb64;
-	aiocb64_32_t	*cbp;
-	caddr32_t	*ucbp;
-#ifdef _LP64
-	aiocb_t		aiocb_n;
-#endif
-	struct sigevent32	sigevk;
-	sigqueue_t	*sqp;
-	int		(*aio_func)();
-	int		mode;
-	int		error = 0;
-	int		aio_errors = 0;
-	int		i;
-	size_t		ssize;
-	int		deadhead = 0;
-	int		aio_notsupported = 0;
-	int		lio_head_port;
-	int		aio_port;
-	int		aio_thread;
-	port_kevent_t	*pkevtp = NULL;
-	int		portused = 0;
-	port_notify32_t	pnotify;
-	int		event;
-
-	aiop = curproc->p_aio;
-	if (aiop == NULL || nent <= 0 || nent > _AIO_LISTIO_MAX)
-		return (EINVAL);
-
-	ASSERT(get_udatamodel() == DATAMODEL_ILP32);
-
-	ssize = (sizeof (caddr32_t) * nent);
-	cbplist = kmem_alloc(ssize, KM_SLEEP);
-	ucbp = (caddr32_t *)cbplist;
-
-	if (copyin(aiocb_arg, cbplist, ssize) ||
-	    (sigev && copyin(sigev, &sigevk, sizeof (sigevk)))) {
-		kmem_free(cbplist, ssize);
-		return (EFAULT);
-	}
-
-	/* Event Ports  */
-	if (sigev &&
-	    (sigevk.sigev_notify == SIGEV_THREAD ||
-	    sigevk.sigev_notify == SIGEV_PORT)) {
-		if (sigevk.sigev_notify == SIGEV_THREAD) {
-			pnotify.portnfy_port = sigevk.sigev_signo;
-			pnotify.portnfy_user = sigevk.sigev_value.sival_ptr;
-		} else if (copyin(
-		    (void *)(uintptr_t)sigevk.sigev_value.sival_ptr,
-		    &pnotify, sizeof (pnotify))) {
-			kmem_free(cbplist, ssize);
-			return (EFAULT);
-		}
-		error = port_alloc_event(pnotify.portnfy_port,
-		    PORT_ALLOC_DEFAULT, PORT_SOURCE_AIO, &pkevtp);
-		if (error) {
-			if (error == ENOMEM || error == EAGAIN)
-				error = EAGAIN;
-			else
-				error = EINVAL;
-			kmem_free(cbplist, ssize);
-			return (error);
-		}
-		lio_head_port = pnotify.portnfy_port;
-		portused = 1;
-	}
-
-	/*
-	 * a list head should be allocated if notification is
-	 * enabled for this list.
-	 */
-	head = NULL;
-
-	if (mode_arg == LIO_WAIT || sigev) {
-		mutex_enter(&aiop->aio_mutex);
-		error = aio_lio_alloc(&head);
-		mutex_exit(&aiop->aio_mutex);
-		if (error)
-			goto done;
-		deadhead = 1;
-		head->lio_nent = nent;
-		head->lio_refcnt = nent;
-		head->lio_port = -1;
-		head->lio_portkev = NULL;
-		if (sigev && sigevk.sigev_notify == SIGEV_SIGNAL &&
-		    sigevk.sigev_signo > 0 && sigevk.sigev_signo < NSIG) {
-			sqp = kmem_zalloc(sizeof (sigqueue_t), KM_NOSLEEP);
-			if (sqp == NULL) {
-				error = EAGAIN;
-				goto done;
-			}
-			sqp->sq_func = NULL;
-			sqp->sq_next = NULL;
-			sqp->sq_info.si_code = SI_ASYNCIO;
-			sqp->sq_info.si_pid = curproc->p_pid;
-			sqp->sq_info.si_ctid = PRCTID(curproc);
-			sqp->sq_info.si_zoneid = getzoneid();
-			sqp->sq_info.si_uid = crgetuid(curproc->p_cred);
-			sqp->sq_info.si_signo = sigevk.sigev_signo;
-			sqp->sq_info.si_value.sival_int =
-			    sigevk.sigev_value.sival_int;
-			head->lio_sigqp = sqp;
-		} else {
-			head->lio_sigqp = NULL;
-		}
-		if (pkevtp) {
-			/*
-			 * Prepare data to send when list of aiocb's
-			 * has completed.
-			 */
-			port_init_event(pkevtp, (uintptr_t)sigev,
-			    (void *)(uintptr_t)pnotify.portnfy_user,
-			    NULL, head);
-			pkevtp->portkev_events = AIOLIO64;
-			head->lio_portkev = pkevtp;
-			head->lio_port = pnotify.portnfy_port;
-		}
-	}
-
-	for (i = 0; i < nent; i++, ucbp++) {
-
-		cbp = (aiocb64_32_t *)(uintptr_t)*ucbp;
-		/* skip entry if it can't be copied. */
-		if (cbp == NULL || copyin(cbp, aiocb, sizeof (*aiocb))) {
-			if (head) {
-				mutex_enter(&aiop->aio_mutex);
-				head->lio_nent--;
-				head->lio_refcnt--;
-				mutex_exit(&aiop->aio_mutex);
-			}
-			continue;
-		}
-
-		/* skip if opcode for aiocb is LIO_NOP */
-		mode = aiocb->aio_lio_opcode;
-		if (mode == LIO_NOP) {
-			cbp = NULL;
-			if (head) {
-				mutex_enter(&aiop->aio_mutex);
-				head->lio_nent--;
-				head->lio_refcnt--;
-				mutex_exit(&aiop->aio_mutex);
-			}
-			continue;
-		}
-
-		/* increment file descriptor's ref count. */
-		if ((fp = getf(aiocb->aio_fildes)) == NULL) {
-			lio_set_uerror(&cbp->aio_resultp, EBADF);
-			if (head) {
-				mutex_enter(&aiop->aio_mutex);
-				head->lio_nent--;
-				head->lio_refcnt--;
-				mutex_exit(&aiop->aio_mutex);
-			}
-			aio_errors++;
-			continue;
-		}
-
-		/*
-		 * check the permission of the partition
-		 */
-		if ((fp->f_flag & mode) == 0) {
-			releasef(aiocb->aio_fildes);
-			lio_set_uerror(&cbp->aio_resultp, EBADF);
-			if (head) {
-				mutex_enter(&aiop->aio_mutex);
-				head->lio_nent--;
-				head->lio_refcnt--;
-				mutex_exit(&aiop->aio_mutex);
-			}
-			aio_errors++;
-			continue;
-		}
-
-		/*
-		 * common case where requests are to the same fd
-		 * for the same r/w operation
-		 * for UFS, need to set EBADFD
-		 */
-		vp = fp->f_vnode;
-		if (fp != prev_fp || mode != prev_mode) {
-			aio_func = check_vp(vp, mode);
-			if (aio_func == NULL) {
-				prev_fp = NULL;
-				releasef(aiocb->aio_fildes);
-				lio_set_uerror(&cbp->aio_resultp, EBADFD);
-				aio_notsupported++;
-				if (head) {
-					mutex_enter(&aiop->aio_mutex);
-					head->lio_nent--;
-					head->lio_refcnt--;
-					mutex_exit(&aiop->aio_mutex);
-				}
-				continue;
-			} else {
-				prev_fp = fp;
-				prev_mode = mode;
-			}
-		}
-
-#ifdef	_LP64
-		aiocb_LFton(aiocb, &aiocb_n);
-		error = aio_req_setup(&reqp, aiop, &aiocb_n,
-		    (aio_result_t *)&cbp->aio_resultp, vp, 0);
-#else
-		error = aio_req_setupLF(&reqp, aiop, aiocb,
-		    (aio_result_t *)&cbp->aio_resultp, vp, 0);
-#endif  /* _LP64 */
-		if (error) {
-			releasef(aiocb->aio_fildes);
-			lio_set_uerror(&cbp->aio_resultp, error);
-			if (head) {
-				mutex_enter(&aiop->aio_mutex);
-				head->lio_nent--;
-				head->lio_refcnt--;
-				mutex_exit(&aiop->aio_mutex);
-			}
-			aio_errors++;
-			continue;
-		}
-
-		reqp->aio_req_lio = head;
-		deadhead = 0;
-
-		/*
-		 * Set the errno field now before sending the request to
-		 * the driver to avoid a race condition
-		 */
-		(void) suword32(&cbp->aio_resultp.aio_errno,
-		    EINPROGRESS);
-
-		reqp->aio_req_iocb.iocb32 = *ucbp;
-
-		event = (mode == LIO_READ)? AIOAREAD64 : AIOAWRITE64;
-		aio_port = (aiocb->aio_sigevent.sigev_notify == SIGEV_PORT);
-		aio_thread = (aiocb->aio_sigevent.sigev_notify == SIGEV_THREAD);
-		if (aio_port | aio_thread) {
-			port_kevent_t *lpkevp;
-			/*
-			 * Prepare data to send with each aiocb completed.
-			 */
-			if (aio_port) {
-				void *paddr = (void *)(uintptr_t)
-				    aiocb->aio_sigevent.sigev_value.sival_ptr;
-				if (copyin(paddr, &pnotify, sizeof (pnotify)))
-					error = EFAULT;
-			} else {	/* aio_thread */
-				pnotify.portnfy_port =
-				    aiocb->aio_sigevent.sigev_signo;
-				pnotify.portnfy_user =
-				    aiocb->aio_sigevent.sigev_value.sival_ptr;
-			}
-			if (error)
-				/* EMPTY */;
-			else if (pkevtp != NULL &&
-			    pnotify.portnfy_port == lio_head_port)
-				error = port_dup_event(pkevtp, &lpkevp,
-				    PORT_ALLOC_DEFAULT);
-			else
-				error = port_alloc_event(pnotify.portnfy_port,
-				    PORT_ALLOC_DEFAULT, PORT_SOURCE_AIO,
-				    &lpkevp);
-			if (error == 0) {
-				port_init_event(lpkevp, (uintptr_t)*ucbp,
-				    (void *)(uintptr_t)pnotify.portnfy_user,
-				    aio_port_callback, reqp);
-				lpkevp->portkev_events = event;
-				reqp->aio_req_portkev = lpkevp;
-				reqp->aio_req_port = pnotify.portnfy_port;
-			}
-		}
-
-		/*
-		 * send the request to driver.
-		 */
-		if (error == 0) {
-			if (aiocb->aio_nbytes == 0) {
-				clear_active_fd(aiocb->aio_fildes);
-				aio_zerolen(reqp);
-				continue;
-			}
-			error = (*aio_func)(vp, (aio_req_t *)&reqp->aio_req,
-			    CRED());
-		}
-
-		/*
-		 * the fd's ref count is not decremented until the IO has
-		 * completed unless there was an error.
-		 */
-		if (error) {
-			releasef(aiocb->aio_fildes);
-			lio_set_uerror(&cbp->aio_resultp, error);
-			if (head) {
-				mutex_enter(&aiop->aio_mutex);
-				head->lio_nent--;
-				head->lio_refcnt--;
-				mutex_exit(&aiop->aio_mutex);
-			}
-			if (error == ENOTSUP)
-				aio_notsupported++;
-			else
-				aio_errors++;
-			lio_set_error(reqp, portused);
-		} else {
-			clear_active_fd(aiocb->aio_fildes);
-		}
-	}
-
-	if (aio_notsupported) {
-		error = ENOTSUP;
-	} else if (aio_errors) {
-		/*
-		 * return EIO if any request failed
-		 */
-		error = EIO;
-	}
-
-	if (mode_arg == LIO_WAIT) {
-		mutex_enter(&aiop->aio_mutex);
-		while (head->lio_refcnt > 0) {
-			if (!cv_wait_sig(&head->lio_notify, &aiop->aio_mutex)) {
-				mutex_exit(&aiop->aio_mutex);
-				error = EINTR;
-				goto done;
-			}
-		}
-		mutex_exit(&aiop->aio_mutex);
-		alio_cleanup(aiop, (aiocb_t **)cbplist, nent, AIO_LARGEFILE);
-	}
-
-done:
-	kmem_free(cbplist, ssize);
-	if (deadhead) {
-		if (head->lio_sigqp)
-			kmem_free(head->lio_sigqp, sizeof (sigqueue_t));
-		if (head->lio_portkev)
-			port_free_event(head->lio_portkev);
-		kmem_free(head, sizeof (aio_lio_t));
-	}
-	return (error);
-}
-
-#ifdef  _SYSCALL32_IMPL
-static void
-aiocb_LFton(aiocb64_32_t *src, aiocb_t *dest)
-{
-	dest->aio_fildes = src->aio_fildes;
-	dest->aio_buf = (void *)(uintptr_t)src->aio_buf;
-	dest->aio_nbytes = (size_t)src->aio_nbytes;
-	dest->aio_offset = (off_t)src->aio_offset;
-	dest->aio_reqprio = src->aio_reqprio;
-	dest->aio_sigevent.sigev_notify = src->aio_sigevent.sigev_notify;
-	dest->aio_sigevent.sigev_signo = src->aio_sigevent.sigev_signo;
-
-	/*
-	 * See comment in sigqueue32() on handling of 32-bit
-	 * sigvals in a 64-bit kernel.
-	 */
-	dest->aio_sigevent.sigev_value.sival_int =
-	    (int)src->aio_sigevent.sigev_value.sival_int;
-	dest->aio_sigevent.sigev_notify_function = (void (*)(union sigval))
-	    (uintptr_t)src->aio_sigevent.sigev_notify_function;
-	dest->aio_sigevent.sigev_notify_attributes = (pthread_attr_t *)
-	    (uintptr_t)src->aio_sigevent.sigev_notify_attributes;
-	dest->aio_sigevent.__sigev_pad2 = src->aio_sigevent.__sigev_pad2;
-	dest->aio_lio_opcode = src->aio_lio_opcode;
-	dest->aio_state = src->aio_state;
-	dest->aio__pad[0] = src->aio__pad[0];
-}
-#endif
-
-/*
- * This function is used only for largefile calls made by
- * 32 bit applications.
- */
-static int
-aio_req_setupLF(
-	aio_req_t	**reqpp,
-	aio_t		*aiop,
-	aiocb64_32_t	*arg,
-	aio_result_t	*resultp,
-	vnode_t		*vp,
-	int		old_solaris_req)
-{
-	sigqueue_t	*sqp = NULL;
-	aio_req_t	*reqp;
-	struct uio	*uio;
-	struct sigevent32 *sigev;
-	int		error;
-
-	sigev = &arg->aio_sigevent;
-	if (sigev->sigev_notify == SIGEV_SIGNAL &&
-	    sigev->sigev_signo > 0 && sigev->sigev_signo < NSIG) {
-		sqp = kmem_zalloc(sizeof (sigqueue_t), KM_NOSLEEP);
-		if (sqp == NULL)
-			return (EAGAIN);
-		sqp->sq_func = NULL;
-		sqp->sq_next = NULL;
-		sqp->sq_info.si_code = SI_ASYNCIO;
-		sqp->sq_info.si_pid = curproc->p_pid;
-		sqp->sq_info.si_ctid = PRCTID(curproc);
-		sqp->sq_info.si_zoneid = getzoneid();
-		sqp->sq_info.si_uid = crgetuid(curproc->p_cred);
-		sqp->sq_info.si_signo = sigev->sigev_signo;
-		sqp->sq_info.si_value.sival_int = sigev->sigev_value.sival_int;
-	}
-
-	mutex_enter(&aiop->aio_mutex);
-
-	if (aiop->aio_flags & AIO_REQ_BLOCK) {
-		mutex_exit(&aiop->aio_mutex);
-		if (sqp)
-			kmem_free(sqp, sizeof (sigqueue_t));
-		return (EIO);
-	}
-	/*
-	 * get an aio_reqp from the free list or allocate one
-	 * from dynamic memory.
-	 */
-	if (error = aio_req_alloc(&reqp, resultp)) {
-		mutex_exit(&aiop->aio_mutex);
-		if (sqp)
-			kmem_free(sqp, sizeof (sigqueue_t));
-		return (error);
-	}
-	aiop->aio_pending++;
-	aiop->aio_outstanding++;
-	reqp->aio_req_flags = AIO_PENDING;
-	if (old_solaris_req) {
-		/* this is an old solaris aio request */
-		reqp->aio_req_flags |= AIO_SOLARIS;
-		aiop->aio_flags |= AIO_SOLARIS_REQ;
-	}
-	if (sigev->sigev_notify == SIGEV_THREAD ||
-	    sigev->sigev_notify == SIGEV_PORT)
-		aio_enq(&aiop->aio_portpending, reqp, 0);
-	mutex_exit(&aiop->aio_mutex);
-	/*
-	 * initialize aio request.
-	 */
-	reqp->aio_req_fd = arg->aio_fildes;
-	reqp->aio_req_sigqp = sqp;
-	reqp->aio_req_iocb.iocb = NULL;
-	reqp->aio_req_lio = NULL;
-	reqp->aio_req_buf.b_file = vp;
-	uio = reqp->aio_req.aio_uio;
-	uio->uio_iovcnt = 1;
-	uio->uio_iov->iov_base = (caddr_t)(uintptr_t)arg->aio_buf;
-	uio->uio_iov->iov_len = arg->aio_nbytes;
-	uio->uio_loffset = arg->aio_offset;
-	*reqpp = reqp;
-	return (0);
-}
-
-/*
- * This routine is called when a non largefile call is made by a 32bit
- * process on a ILP32 or LP64 kernel.
- */
-static int
-alio32(
-	int		mode_arg,
-	void		*aiocb_arg,
-	int		nent,
-	void		*sigev)
-{
-	file_t		*fp;
-	file_t		*prev_fp = NULL;
-	int		prev_mode = -1;
-	struct vnode	*vp;
-	aio_lio_t	*head;
-	aio_req_t	*reqp;
-	aio_t		*aiop;
-	caddr_t		cbplist;
-	aiocb_t		cb;
-	aiocb_t		*aiocb = &cb;
-#ifdef	_LP64
-	aiocb32_t	*cbp;
-	caddr32_t	*ucbp;
-	aiocb32_t	cb32;
-	aiocb32_t	*aiocb32 = &cb32;
-	struct sigevent32	sigevk;
-#else
-	aiocb_t		*cbp, **ucbp;
-	struct sigevent	sigevk;
-#endif
-	sigqueue_t	*sqp;
-	int		(*aio_func)();
-	int		mode;
-	int		error = 0;
-	int		aio_errors = 0;
-	int		i;
-	size_t		ssize;
-	int		deadhead = 0;
-	int		aio_notsupported = 0;
-	int		lio_head_port;
-	int		aio_port;
-	int		aio_thread;
-	port_kevent_t	*pkevtp = NULL;
-	int		portused = 0;
-#ifdef	_LP64
-	port_notify32_t	pnotify;
-#else
-	port_notify_t	pnotify;
-#endif
-	int		event;
-
-	aiop = curproc->p_aio;
-	if (aiop == NULL || nent <= 0 || nent > _AIO_LISTIO_MAX)
-		return (EINVAL);
-
-#ifdef	_LP64
-	ssize = (sizeof (caddr32_t) * nent);
-#else
-	ssize = (sizeof (aiocb_t *) * nent);
-#endif
-	cbplist = kmem_alloc(ssize, KM_SLEEP);
-	ucbp = (void *)cbplist;
-
-	if (copyin(aiocb_arg, cbplist, ssize) ||
-	    (sigev && copyin(sigev, &sigevk, sizeof (struct sigevent32)))) {
-		kmem_free(cbplist, ssize);
-		return (EFAULT);
-	}
-
-	/* Event Ports  */
-	if (sigev &&
-	    (sigevk.sigev_notify == SIGEV_THREAD ||
-	    sigevk.sigev_notify == SIGEV_PORT)) {
-		if (sigevk.sigev_notify == SIGEV_THREAD) {
-			pnotify.portnfy_port = sigevk.sigev_signo;
-			pnotify.portnfy_user = sigevk.sigev_value.sival_ptr;
-		} else if (copyin(
-		    (void *)(uintptr_t)sigevk.sigev_value.sival_ptr,
-		    &pnotify, sizeof (pnotify))) {
-			kmem_free(cbplist, ssize);
-			return (EFAULT);
-		}
-		error = port_alloc_event(pnotify.portnfy_port,
-		    PORT_ALLOC_DEFAULT, PORT_SOURCE_AIO, &pkevtp);
-		if (error) {
-			if (error == ENOMEM || error == EAGAIN)
-				error = EAGAIN;
-			else
-				error = EINVAL;
-			kmem_free(cbplist, ssize);
-			return (error);
-		}
-		lio_head_port = pnotify.portnfy_port;
-		portused = 1;
-	}
-
-	/*
-	 * a list head should be allocated if notification is
-	 * enabled for this list.
-	 */
-	head = NULL;
-
-	if (mode_arg == LIO_WAIT || sigev) {
-		mutex_enter(&aiop->aio_mutex);
-		error = aio_lio_alloc(&head);
-		mutex_exit(&aiop->aio_mutex);
-		if (error)
-			goto done;
-		deadhead = 1;
-		head->lio_nent = nent;
-		head->lio_refcnt = nent;
-		head->lio_port = -1;
-		head->lio_portkev = NULL;
-		if (sigev && sigevk.sigev_notify == SIGEV_SIGNAL &&
-		    sigevk.sigev_signo > 0 && sigevk.sigev_signo < NSIG) {
-			sqp = kmem_zalloc(sizeof (sigqueue_t), KM_NOSLEEP);
-			if (sqp == NULL) {
-				error = EAGAIN;
-				goto done;
-			}
-			sqp->sq_func = NULL;
-			sqp->sq_next = NULL;
-			sqp->sq_info.si_code = SI_ASYNCIO;
-			sqp->sq_info.si_pid = curproc->p_pid;
-			sqp->sq_info.si_ctid = PRCTID(curproc);
-			sqp->sq_info.si_zoneid = getzoneid();
-			sqp->sq_info.si_uid = crgetuid(curproc->p_cred);
-			sqp->sq_info.si_signo = sigevk.sigev_signo;
-			sqp->sq_info.si_value.sival_int =
-			    sigevk.sigev_value.sival_int;
-			head->lio_sigqp = sqp;
-		} else {
-			head->lio_sigqp = NULL;
-		}
-		if (pkevtp) {
-			/*
-			 * Prepare data to send when list of aiocb's has
-			 * completed.
-			 */
-			port_init_event(pkevtp, (uintptr_t)sigev,
-			    (void *)(uintptr_t)pnotify.portnfy_user,
-			    NULL, head);
-			pkevtp->portkev_events = AIOLIO;
-			head->lio_portkev = pkevtp;
-			head->lio_port = pnotify.portnfy_port;
-		}
-	}
-
-	for (i = 0; i < nent; i++, ucbp++) {
-
-		/* skip entry if it can't be copied. */
-#ifdef	_LP64
-		cbp = (aiocb32_t *)(uintptr_t)*ucbp;
-		if (cbp == NULL || copyin(cbp, aiocb32, sizeof (*aiocb32)))
-#else
-		cbp = (aiocb_t *)*ucbp;
-		if (cbp == NULL || copyin(cbp, aiocb, sizeof (*aiocb)))
-#endif
-		{
-			if (head) {
-				mutex_enter(&aiop->aio_mutex);
-				head->lio_nent--;
-				head->lio_refcnt--;
-				mutex_exit(&aiop->aio_mutex);
-			}
-			continue;
-		}
-#ifdef	_LP64
-		/*
-		 * copy 32 bit structure into 64 bit structure
-		 */
-		aiocb_32ton(aiocb32, aiocb);
-#endif /* _LP64 */
-
-		/* skip if opcode for aiocb is LIO_NOP */
-		mode = aiocb->aio_lio_opcode;
-		if (mode == LIO_NOP) {
-			cbp = NULL;
-			if (head) {
-				mutex_enter(&aiop->aio_mutex);
-				head->lio_nent--;
-				head->lio_refcnt--;
-				mutex_exit(&aiop->aio_mutex);
-			}
-			continue;
-		}
-
-		/* increment file descriptor's ref count. */
-		if ((fp = getf(aiocb->aio_fildes)) == NULL) {
-			lio_set_uerror(&cbp->aio_resultp, EBADF);
-			if (head) {
-				mutex_enter(&aiop->aio_mutex);
-				head->lio_nent--;
-				head->lio_refcnt--;
-				mutex_exit(&aiop->aio_mutex);
-			}
-			aio_errors++;
-			continue;
-		}
-
-		/*
-		 * check the permission of the partition
-		 */
-		if ((fp->f_flag & mode) == 0) {
-			releasef(aiocb->aio_fildes);
-			lio_set_uerror(&cbp->aio_resultp, EBADF);
-			if (head) {
-				mutex_enter(&aiop->aio_mutex);
-				head->lio_nent--;
-				head->lio_refcnt--;
-				mutex_exit(&aiop->aio_mutex);
-			}
-			aio_errors++;
-			continue;
-		}
-
-		/*
-		 * common case where requests are to the same fd
-		 * for the same r/w operation
-		 * for UFS, need to set EBADFD
-		 */
-		vp = fp->f_vnode;
-		if (fp != prev_fp || mode != prev_mode) {
-			aio_func = check_vp(vp, mode);
-			if (aio_func == NULL) {
-				prev_fp = NULL;
-				releasef(aiocb->aio_fildes);
-				lio_set_uerror(&cbp->aio_resultp, EBADFD);
-				aio_notsupported++;
-				if (head) {
-					mutex_enter(&aiop->aio_mutex);
-					head->lio_nent--;
-					head->lio_refcnt--;
-					mutex_exit(&aiop->aio_mutex);
-				}
-				continue;
-			} else {
-				prev_fp = fp;
-				prev_mode = mode;
-			}
-		}
-
-		error = aio_req_setup(&reqp, aiop, aiocb,
-		    (aio_result_t *)&cbp->aio_resultp, vp, 0);
-		if (error) {
-			releasef(aiocb->aio_fildes);
-			lio_set_uerror(&cbp->aio_resultp, error);
-			if (head) {
-				mutex_enter(&aiop->aio_mutex);
-				head->lio_nent--;
-				head->lio_refcnt--;
-				mutex_exit(&aiop->aio_mutex);
-			}
-			aio_errors++;
-			continue;
-		}
-
-		reqp->aio_req_lio = head;
-		deadhead = 0;
-
-		/*
-		 * Set the errno field now before sending the request to
-		 * the driver to avoid a race condition
-		 */
-		(void) suword32(&cbp->aio_resultp.aio_errno,
-		    EINPROGRESS);
-
-		reqp->aio_req_iocb.iocb32 = (caddr32_t)(uintptr_t)cbp;
-
-		event = (mode == LIO_READ)? AIOAREAD : AIOAWRITE;
-		aio_port = (aiocb->aio_sigevent.sigev_notify == SIGEV_PORT);
-		aio_thread = (aiocb->aio_sigevent.sigev_notify == SIGEV_THREAD);
-		if (aio_port | aio_thread) {
-			port_kevent_t *lpkevp;
-			/*
-			 * Prepare data to send with each aiocb completed.
-			 */
-#ifdef _LP64
-			if (aio_port) {
-				void *paddr = (void  *)(uintptr_t)
-				    aiocb32->aio_sigevent.sigev_value.sival_ptr;
-				if (copyin(paddr, &pnotify, sizeof (pnotify)))
-					error = EFAULT;
-			} else {	/* aio_thread */
-				pnotify.portnfy_port =
-				    aiocb32->aio_sigevent.sigev_signo;
-				pnotify.portnfy_user =
-				    aiocb32->aio_sigevent.sigev_value.sival_ptr;
-			}
-#else
-			if (aio_port) {
-				void *paddr =
-				    aiocb->aio_sigevent.sigev_value.sival_ptr;
-				if (copyin(paddr, &pnotify, sizeof (pnotify)))
-					error = EFAULT;
-			} else {	/* aio_thread */
-				pnotify.portnfy_port =
-				    aiocb->aio_sigevent.sigev_signo;
-				pnotify.portnfy_user =
-				    aiocb->aio_sigevent.sigev_value.sival_ptr;
-			}
-#endif
-			if (error)
-				/* EMPTY */;
-			else if (pkevtp != NULL &&
-			    pnotify.portnfy_port == lio_head_port)
-				error = port_dup_event(pkevtp, &lpkevp,
-				    PORT_ALLOC_DEFAULT);
-			else
-				error = port_alloc_event(pnotify.portnfy_port,
-				    PORT_ALLOC_DEFAULT, PORT_SOURCE_AIO,
-				    &lpkevp);
-			if (error == 0) {
-				port_init_event(lpkevp, (uintptr_t)cbp,
-				    (void *)(uintptr_t)pnotify.portnfy_user,
-				    aio_port_callback, reqp);
-				lpkevp->portkev_events = event;
-				reqp->aio_req_portkev = lpkevp;
-				reqp->aio_req_port = pnotify.portnfy_port;
-			}
-		}
-
-		/*
-		 * send the request to driver.
-		 */
-		if (error == 0) {
-			if (aiocb->aio_nbytes == 0) {
-				clear_active_fd(aiocb->aio_fildes);
-				aio_zerolen(reqp);
-				continue;
-			}
-			error = (*aio_func)(vp, (aio_req_t *)&reqp->aio_req,
-			    CRED());
-		}
-
-		/*
-		 * the fd's ref count is not decremented until the IO has
-		 * completed unless there was an error.
-		 */
-		if (error) {
-			releasef(aiocb->aio_fildes);
-			lio_set_uerror(&cbp->aio_resultp, error);
-			if (head) {
-				mutex_enter(&aiop->aio_mutex);
-				head->lio_nent--;
-				head->lio_refcnt--;
-				mutex_exit(&aiop->aio_mutex);
-			}
-			if (error == ENOTSUP)
-				aio_notsupported++;
-			else
-				aio_errors++;
-			lio_set_error(reqp, portused);
-		} else {
-			clear_active_fd(aiocb->aio_fildes);
-		}
-	}
-
-	if (aio_notsupported) {
-		error = ENOTSUP;
-	} else if (aio_errors) {
-		/*
-		 * return EIO if any request failed
-		 */
-		error = EIO;
-	}
-
-	if (mode_arg == LIO_WAIT) {
-		mutex_enter(&aiop->aio_mutex);
-		while (head->lio_refcnt > 0) {
-			if (!cv_wait_sig(&head->lio_notify, &aiop->aio_mutex)) {
-				mutex_exit(&aiop->aio_mutex);
-				error = EINTR;
-				goto done;
-			}
-		}
-		mutex_exit(&aiop->aio_mutex);
-		alio_cleanup(aiop, (aiocb_t **)cbplist, nent, AIO_32);
-	}
-
-done:
-	kmem_free(cbplist, ssize);
-	if (deadhead) {
-		if (head->lio_sigqp)
-			kmem_free(head->lio_sigqp, sizeof (sigqueue_t));
-		if (head->lio_portkev)
-			port_free_event(head->lio_portkev);
-		kmem_free(head, sizeof (aio_lio_t));
-	}
-	return (error);
-}
 
 
-#ifdef  _SYSCALL32_IMPL
-void
-aiocb_32ton(aiocb32_t *src, aiocb_t *dest)
-{
-	dest->aio_fildes = src->aio_fildes;
-	dest->aio_buf = (caddr_t)(uintptr_t)src->aio_buf;
-	dest->aio_nbytes = (size_t)src->aio_nbytes;
-	dest->aio_offset = (off_t)src->aio_offset;
-	dest->aio_reqprio = src->aio_reqprio;
-	dest->aio_sigevent.sigev_notify = src->aio_sigevent.sigev_notify;
-	dest->aio_sigevent.sigev_signo = src->aio_sigevent.sigev_signo;
-
-	/*
-	 * See comment in sigqueue32() on handling of 32-bit
-	 * sigvals in a 64-bit kernel.
-	 */
-	dest->aio_sigevent.sigev_value.sival_int =
-	    (int)src->aio_sigevent.sigev_value.sival_int;
-	dest->aio_sigevent.sigev_notify_function = (void (*)(union sigval))
-	    (uintptr_t)src->aio_sigevent.sigev_notify_function;
-	dest->aio_sigevent.sigev_notify_attributes = (pthread_attr_t *)
-	    (uintptr_t)src->aio_sigevent.sigev_notify_attributes;
-	dest->aio_sigevent.__sigev_pad2 = src->aio_sigevent.__sigev_pad2;
-	dest->aio_lio_opcode = src->aio_lio_opcode;
-	dest->aio_state = src->aio_state;
-	dest->aio__pad[0] = src->aio__pad[0];
-}
-#endif /* _SYSCALL32_IMPL */
 
 /*
  * aio_port_callback() is called just before the event is retrieved from the

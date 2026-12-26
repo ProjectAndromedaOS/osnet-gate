@@ -22,6 +22,7 @@
 /*
  * Copyright 2004 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -74,11 +75,6 @@ static int hci1394_ioctl_hbainfo(hci1394_state_t *soft_state, void *arg,
     int mode);
 static int hci1394_ioctl_read_selfid(hci1394_state_t *soft_state, void *arg,
     int mode);
-#ifdef	_MULTI_DATAMODEL
-static int hci1394_ioctl_read_selfid32(hci1394_state_t *soft_state,
-    hci1394_ioctl_readselfid32_t *read_selfid, int mode);
-#endif
-
 
 /* ARGSUSED */
 int
@@ -392,37 +388,10 @@ hci1394_ioctl_read_selfid(hci1394_state_t *soft_state, void *arg, int mode)
 	int status;
 	uint_t offset;
 	uint32_t data;
-#ifdef	_MULTI_DATAMODEL
-	hci1394_ioctl_readselfid32_t read_selfid32;
-#endif
 
 
 	ASSERT(soft_state != NULL);
 	ASSERT(arg != NULL);
-
-#ifdef	_MULTI_DATAMODEL
-	switch (ddi_model_convert_from(mode & FMODELS)) {
-
-		/* 32-bit app in 64-bit kernel */
-	case DDI_MODEL_ILP32:
-		/* copy in the 32-bit version of the args */
-		status = ddi_copyin(arg, &read_selfid32,
-		    sizeof (hci1394_ioctl_readselfid32_t), mode);
-		if (status != 0) {
-			return (EFAULT);
-		}
-
-		/*
-		 * Use a special function to process the 32-bit user address
-		 * pointer embedded in the structure we pass in arg.
-		 */
-		status = hci1394_ioctl_read_selfid32(soft_state,
-		    &read_selfid32, mode);
-		return (status);
-	default:
-		break;
-	}
-#endif
 
 	/*
 	 * if we got here, we either are a 64-bit app in a 64-bit kernel or a
@@ -462,46 +431,3 @@ hci1394_ioctl_read_selfid(hci1394_state_t *soft_state, void *arg, int mode)
 
 	return (0);
 }
-
-
-#ifdef	_MULTI_DATAMODEL
-static int
-hci1394_ioctl_read_selfid32(hci1394_state_t *soft_state,
-    hci1394_ioctl_readselfid32_t *read_selfid, int mode)
-{
-	int status;
-	uint_t offset;
-	uint32_t data;
-
-
-	ASSERT(soft_state != NULL);
-	ASSERT(read_selfid != NULL);
-
-	/*
-	 * make sure we are not trying to copy more data than the selfid buffer
-	 * can hold.  count is in quadlets and max_selfid_size is in bytes.
-	 */
-	if ((read_selfid->count * 4) > OHCI_MAX_SELFID_SIZE) {
-		return (EINVAL);
-	}
-
-	/*
-	 * copy the selfid buffer one word at a time into the user buffer. The
-	 * combination between having to do ddi_get32's (for endian reasons) and
-	 * a ddi_copyout() make it easier to do it one word at a time.
-	 */
-	for (offset = 0; offset < read_selfid->count; offset++) {
-		/* read word from selfid buffer */
-		hci1394_ohci_selfid_read(soft_state->ohci, offset, &data);
-		/* copy the selfid word into the user buffer */
-		status = ddi_copyout(&data,
-		    (void *)(uintptr_t)(read_selfid->buf + (offset * 4)),
-		    4, mode);
-		if (status != 0) {
-			return (EFAULT);
-		}
-	}
-
-	return (0);
-}
-#endif

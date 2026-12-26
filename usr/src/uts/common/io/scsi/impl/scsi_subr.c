@@ -22,6 +22,7 @@
 /*
  * Copyright (c) 1990, 2010, Oracle and/or its affiliates. All rights reserved.
  * Copyright 2022 Garrett D'Amore
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <sys/scsi/scsi.h>
@@ -2131,14 +2132,6 @@ int
 scsi_uscsi_copyin(intptr_t arg, int flag, struct scsi_address *ap,
     struct uscsi_cmd **uscmdp)
 {
-#ifdef _MULTI_DATAMODEL
-	/*
-	 * For use when a 32 bit app makes a call into a
-	 * 64 bit ioctl
-	 */
-	struct uscsi_cmd32	uscsi_cmd_32_for_64;
-	struct uscsi_cmd32	*ucmd32 = &uscsi_cmd_32_for_64;
-#endif /* _MULTI_DATAMODEL */
 	struct uscsi_cmd	*uscmd = *uscmdp;
 	struct uscsi_i_cmd	*uicmd = (struct uscsi_i_cmd *)(uscmd);
 	int			max_hba_cdb;
@@ -2159,36 +2152,10 @@ scsi_uscsi_copyin(intptr_t arg, int flag, struct scsi_address *ap,
 		kmem_free(uscmd->uscsi_cdb, uscmd->uscsi_cdblen);
 	bzero(uscmd, sizeof (struct uscsi_cmd));
 
-
-#ifdef _MULTI_DATAMODEL
-	switch (ddi_model_convert_from(flag & FMODELS)) {
-	case DDI_MODEL_ILP32:
-		if (ddi_copyin((void *)arg, ucmd32, sizeof (*ucmd32), flag)) {
-			rval = EFAULT;
-			goto scsi_uscsi_copyin_failed;
-		}
-		/*
-		 * Convert the ILP32 uscsi data from the
-		 * application to LP64 for internal use.
-		 */
-		uscsi_cmd32touscsi_cmd(ucmd32, uscmd);
-		break;
-	case DDI_MODEL_NONE:
-		if (ddi_copyin((void *)arg, uscmd, sizeof (*uscmd), flag)) {
-			rval = EFAULT;
-			goto scsi_uscsi_copyin_failed;
-		}
-		break;
-	default:
-		rval = EFAULT;
-		goto scsi_uscsi_copyin_failed;
-	}
-#else /* ! _MULTI_DATAMODEL */
 	if (ddi_copyin((void *)arg, uscmd, sizeof (*uscmd), flag)) {
 		rval = EFAULT;
 		goto scsi_uscsi_copyin_failed;
 	}
-#endif /* _MULTI_DATAMODEL */
 
 	/*
 	 * We are going to allocate kernel virtual addresses for
@@ -2589,14 +2556,6 @@ scsi_uscsi_copyout_and_free(intptr_t arg, struct uscsi_cmd *uscmd)
 int
 scsi_uscsi_copyout(intptr_t arg, struct uscsi_cmd *uscmd)
 {
-#ifdef _MULTI_DATAMODEL
-	/*
-	 * For use when a 32 bit app makes a call into a
-	 * 64 bit ioctl.
-	 */
-	struct uscsi_cmd32	uscsi_cmd_32_for_64;
-	struct uscsi_cmd32	*ucmd32 = &uscsi_cmd_32_for_64;
-#endif /* _MULTI_DATAMODEL */
 	struct uscsi_i_cmd	*uicmd = (struct uscsi_i_cmd *)uscmd;
 	caddr_t	k_rqbuf;
 	int	k_rqlen;
@@ -2635,33 +2594,9 @@ scsi_uscsi_copyout(intptr_t arg, struct uscsi_cmd *uscmd)
 	uscmd->uscsi_rqlen = uicmd->uic_rqlen;
 	uscmd->uscsi_cdb   = uicmd->uic_cdb;
 
-#ifdef _MULTI_DATAMODEL
-	switch (ddi_model_convert_from(uicmd->uic_flag & FMODELS)) {
-	case DDI_MODEL_ILP32:
-		/*
-		 * Convert back to ILP32 before copyout to the
-		 * application
-		 */
-		uscsi_cmdtouscsi_cmd32(uscmd, ucmd32);
-		if (ddi_copyout(ucmd32, (void *)arg, sizeof (*ucmd32),
-		    uicmd->uic_flag)) {
-			rval = EFAULT;
-		}
-		break;
-	case DDI_MODEL_NONE:
-		if (ddi_copyout(uscmd, (void *)arg, sizeof (*uscmd),
-		    uicmd->uic_flag)) {
-			rval = EFAULT;
-		}
-		break;
-	default:
-		rval = EFAULT;
-	}
-#else /* _MULTI_DATAMODE */
 	if (ddi_copyout(uscmd, (void *)arg, sizeof (*uscmd), uicmd->uic_flag)) {
 		rval = EFAULT;
 	}
-#endif /* _MULTI_DATAMODE */
 
 	/*
 	 * Copyout done, restore kernel virtual addresses for further

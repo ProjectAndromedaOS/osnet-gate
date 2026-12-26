@@ -22,6 +22,7 @@
 /*
  * Copyright 2004 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*	Copyright (c) 1984, 1986, 1987, 1988, 1989 AT&T	*/
@@ -475,14 +476,6 @@ typedef struct sigqueue {
 #define	si_entity	__data.__rctl.__entity
 
 #endif /* !defined(_POSIX_C_SOURCE) || (_POSIX_C_SOURCE > 2) ... */
-
-
-#if defined(_SYSCALL32_IMPL)
-
-extern void siginfo_kto32(const k_siginfo_t *, siginfo32_t *);
-extern void siginfo_32tok(const siginfo32_t *, k_siginfo_t *);
-
-#endif /* _SYSCALL32_IMPL */
 
 #ifdef	__cplusplus
 }

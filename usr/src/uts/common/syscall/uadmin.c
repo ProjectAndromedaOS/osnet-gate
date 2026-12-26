@@ -24,6 +24,7 @@
  * Use is subject to license terms.
  * Copyright 2013 Joyent, Inc.  All rights reserved.
  * Copyright 2024 Oxide Computer Company
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <sys/param.h>
@@ -458,12 +459,7 @@ uadmin(int cmd, int fcn, uintptr_t mdep)
 	 * uadmin as a wrapper so we just call it directly from here.
 	 */
 	if (cmd == A_SWAPCTL) {
-		if (get_udatamodel() == DATAMODEL_NATIVE)
-			error = swapctl(fcn, (void *)mdep, &rv);
-#if defined(_SYSCALL32_IMPL)
-		else
-			error = swapctl32(fcn, (void *)mdep, &rv);
-#endif /* _SYSCALL32_IMPL */
+		error = swapctl(fcn, (void *)mdep, &rv);
 		return (error ? set_errno(error) : rv);
 	}
 

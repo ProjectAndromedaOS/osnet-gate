@@ -24,6 +24,7 @@
  * Copyright (c) 1983, 2010, Oracle and/or its affiliates. All rights reserved.
  * Copyright 2012 Milan Jurik. All rights reserved.
  * Copyright 2022 Garrett D'Amore <garrett@damore.org>
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <sys/types.h>
@@ -341,7 +342,6 @@ short nomagic = 0;
 /*
  * Magic strings
  */
-#define	ELF32MAGIC_STRING	"\x7f""ELF\x1"
 #define	ELF64MAGIC_STRING	"\x7f""ELF\x2"
 #define	INTPMAGIC_STRING	"#!"
 #define	JAVAMAGIC_STRING	"PK\003\004"
@@ -351,7 +351,6 @@ short nomagic = 0;
 #define	SHBINMAGIC_STRING {SHBIN_CNTL('k'), SHBIN_CNTL('s'), SHBIN_CNTL('h'), 0}
 #define	SHBINMAGIC_LEN	4
 
-char elf32magicstr[] = ELF32MAGIC_STRING;
 char elf64magicstr[] = ELF64MAGIC_STRING;
 char intpmagicstr[] = INTPMAGIC_STRING;
 char shbinmagicstr[] = SHBINMAGIC_STRING;
@@ -359,10 +358,7 @@ char javamagicstr[] = JAVAMAGIC_STRING;
 char nomagicstr[] = NOMAGIC_STRING;
 
 char *execswnames[] = {
-	"elfexec",	/* Elf32 */
-#ifdef _LP64
 	"elfexec",	/* Elf64 */
-#endif
 	"intpexec",
 	"shbinexec",
 	"javaexec",
@@ -372,10 +368,7 @@ char *execswnames[] = {
 };
 
 struct execsw execsw[] = {
-	{ elf32magicstr, 0, 5, NULL, NULL, NULL },
-#ifdef _LP64
 	{ elf64magicstr, 0, 5, NULL, NULL, NULL },
-#endif
 	{ intpmagicstr, 0, 2, NULL, NULL, NULL },
 	{ shbinmagicstr, 0, SHBINMAGIC_LEN, NULL, NULL, NULL },
 	{ javamagicstr, 0, 4, NULL, NULL, NULL },

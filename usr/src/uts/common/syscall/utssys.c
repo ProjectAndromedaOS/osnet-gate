@@ -23,6 +23,7 @@
 /*
  * Copyright 2004 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*	Copyright (c) 1984, 1986, 1987, 1988, 1989 AT&T	*/
@@ -71,128 +72,6 @@
  */
 static int		uts_fusers(char *, int, intptr_t);
 static int		_statvfs64_by_dev(dev_t, struct statvfs64 *);
-
-#if defined(_ILP32) || defined(_SYSCALL32_IMPL)
-
-static int utssys_uname32(caddr_t, rval_t *);
-static int utssys_ustat32(dev_t, struct ustat32 *);
-
-int64_t
-utssys32(void *buf, int arg, int type, void *outbp)
-{
-	int error;
-	rval_t rv;
-
-	rv.r_vals = 0;
-
-	switch (type) {
-	case UTS_UNAME:
-		/*
-		 * This is an obsolete way to get the utsname structure
-		 * (it only gives you the first 8 characters of each field!)
-		 * uname(2) is the preferred and better interface.
-		 */
-		error = utssys_uname32(buf, &rv);
-		break;
-	case UTS_USTAT:
-		error = utssys_ustat32(expldev((dev32_t)arg), buf);
-		break;
-	case UTS_FUSERS:
-		error = uts_fusers(buf, arg, (intptr_t)outbp);
-		break;
-	default:
-		error = EINVAL;
-		break;
-	}
-
-	return (error == 0 ? rv.r_vals : (int64_t)set_errno(error));
-}
-
-static int
-utssys_uname32(caddr_t buf, rval_t *rvp)
-{
-	if (copyout(utsname.sysname, buf, 8))
-		return (EFAULT);
-	buf += 8;
-	if (subyte(buf, 0) < 0)
-		return (EFAULT);
-	buf++;
-	if (copyout(uts_nodename(), buf, 8))
-		return (EFAULT);
-	buf += 8;
-	if (subyte(buf, 0) < 0)
-		return (EFAULT);
-	buf++;
-	if (copyout(utsname.release, buf, 8))
-		return (EFAULT);
-	buf += 8;
-	if (subyte(buf, 0) < 0)
-		return (EFAULT);
-	buf++;
-	if (copyout(utsname.version, buf, 8))
-		return (EFAULT);
-	buf += 8;
-	if (subyte(buf, 0) < 0)
-		return (EFAULT);
-	buf++;
-	if (copyout(utsname.machine, buf, 8))
-		return (EFAULT);
-	buf += 8;
-	if (subyte(buf, 0) < 0)
-		return (EFAULT);
-	rvp->r_val1 = 1;
-	return (0);
-}
-
-static int
-utssys_ustat32(dev_t dev, struct ustat32 *cbuf)
-{
-	struct ustat32 ust32;
-	struct statvfs64 stvfs;
-	fsblkcnt64_t	fsbc64;
-	char *cp, *cp2;
-	int i, error;
-
-	if ((error = _statvfs64_by_dev(dev, &stvfs)) != 0)
-		return (error);
-
-	fsbc64 = stvfs.f_bfree * (stvfs.f_frsize / 512);
-	/*
-	 * Check to see if the number of free blocks can be expressed
-	 * in 31 bits or whether the number of free files is more than
-	 * can be expressed in 32 bits and is not -1 (UINT64_MAX).  NFS
-	 * Version 2 does not support the number of free files and
-	 * hence will return -1.  -1, when translated from a 32 bit
-	 * quantity to an unsigned 64 bit quantity, turns into UINT64_MAX.
-	 */
-	if (fsbc64 > INT32_MAX ||
-	    (stvfs.f_ffree > UINT32_MAX && stvfs.f_ffree != UINT64_MAX))
-		return (EOVERFLOW);
-
-	ust32.f_tfree = (daddr32_t)fsbc64;
-	ust32.f_tinode = (ino32_t)stvfs.f_ffree;
-
-	cp = stvfs.f_fstr;
-	cp2 = ust32.f_fname;
-	i = 0;
-	while (i++ < sizeof (ust32.f_fname))
-		if (*cp != '\0')
-			*cp2++ = *cp++;
-		else
-			*cp2++ = '\0';
-	while (*cp != '\0' &&
-	    (i++ < sizeof (stvfs.f_fstr) - sizeof (ust32.f_fpack)))
-		cp++;
-	(void) strncpy(ust32.f_fpack, cp + 1, sizeof (ust32.f_fpack));
-
-	if (copyout(&ust32, cbuf, sizeof (ust32)))
-		return (EFAULT);
-	return (0);
-}
-
-#endif	/* _ILP32 || _SYSCALL32_IMPL */
-
-#ifdef _LP64
 
 static int uts_ustat64(dev_t, struct ustat *);
 
@@ -252,8 +131,6 @@ uts_ustat64(dev_t dev, struct ustat *cbuf)
 		return (EFAULT);
 	return (0);
 }
-
-#endif	/* _LP64 */
 
 /*
  * Utility routine for the ustat implementations.

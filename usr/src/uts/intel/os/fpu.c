@@ -36,6 +36,7 @@
 /*
  * Copyright (c) 2009, Intel Corporation.
  * All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <sys/types.h>
@@ -2301,53 +2302,6 @@ fpu_proc_xregs_xsave_valid(model_t model, const void *datap)
 }
 
 /*
- * The YMM, ZMM, and Hi-ZMM registers are all valid when in an LP64 environment
- * on x86; however, when operating in ILP32, subsets are reserved. We require
- * that all reserved portions are set to zero.
- */
-static bool
-fpu_proc_xregs_ymm_valid(model_t model, const void *datap)
-{
-	upad128_t ymm_zero[8];
-	const prxregset_ymm_t *ymm = datap;
-
-	if (model == DATAMODEL_LP64) {
-		return (true);
-	}
-
-	bzero(&ymm_zero, sizeof (ymm_zero));
-	return (bcmp(&ymm->prx_ymm[8], &ymm_zero, sizeof (ymm_zero)) == 0);
-}
-
-static bool
-fpu_proc_xregs_zmm_valid(model_t model, const void *datap)
-{
-	upad256_t zmm_zero[8];
-	const prxregset_zmm_t *zmm = datap;
-
-	if (model == DATAMODEL_LP64) {
-		return (true);
-	}
-
-	bzero(&zmm_zero, sizeof (zmm_zero));
-	return (bcmp(&zmm->prx_zmm[8], &zmm_zero, sizeof (zmm_zero)) == 0);
-}
-
-static bool
-fpu_proc_xregs_hi_zmm_valid(model_t model, const void *datap)
-{
-	prxregset_hi_zmm_t hi_zmm_zero;
-	const prxregset_hi_zmm_t *hi_zmm = datap;
-
-	if (model == DATAMODEL_LP64) {
-		return (true);
-	}
-
-	bzero(&hi_zmm_zero, sizeof (hi_zmm_zero));
-	return (bcmp(hi_zmm, &hi_zmm_zero, sizeof (hi_zmm_zero)) == 0);
-}
-
-/*
  * The xsave state consists of the first 512 bytes of the XMM state and then the
  * xsave header itself. Because of the xsave header, this structure is marked
  * with xi_always, so we must always process and consider it.
@@ -2538,7 +2492,6 @@ static const xsave_proc_info_t fpu_xsave_info[] = { {
 	.xi_fill = fpu_proc_xregs_std_fill,
 	.xi_set = fpu_proc_xregs_std_set,
 	.xi_signal_in = fpu_signal_copyin_std,
-	.xi_valid = fpu_proc_xregs_ymm_valid,
 	.xi_signal_out = fpu_signal_copyout_std
 }, {
 	/*
@@ -2563,7 +2516,6 @@ static const xsave_proc_info_t fpu_xsave_info[] = { {
 	.xi_bits = XFEATURE_AVX512_ZMM,
 	.xi_fill = fpu_proc_xregs_std_fill,
 	.xi_set = fpu_proc_xregs_std_set,
-	.xi_valid = fpu_proc_xregs_zmm_valid,
 	.xi_signal_in = fpu_signal_copyin_std,
 	.xi_signal_out = fpu_signal_copyout_std
 }, {
@@ -2574,7 +2526,6 @@ static const xsave_proc_info_t fpu_xsave_info[] = { {
 	.xi_bits = XFEATURE_AVX512_HI_ZMM,
 	.xi_fill = fpu_proc_xregs_std_fill,
 	.xi_set = fpu_proc_xregs_std_set,
-	.xi_valid = fpu_proc_xregs_hi_zmm_valid,
 	.xi_signal_in = fpu_signal_copyin_std,
 	.xi_signal_out = fpu_signal_copyout_std
 } };

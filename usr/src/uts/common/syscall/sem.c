@@ -21,6 +21,7 @@
 /*
  * Copyright 2010 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*	Copyright (c) 1984, 1986, 1987, 1988, 1989 AT&T	*/
@@ -189,18 +190,9 @@ static struct modlsys modlsys = {
 	&mod_syscallops, "System V semaphore facility", &ipcsem_sysent
 };
 
-#ifdef _SYSCALL32_IMPL
-static struct modlsys modlsys32 = {
-	&mod_syscallops32, "32-bit System V semaphore facility", &ipcsem_sysent
-};
-#endif
-
 static struct modlinkage modlinkage = {
 	MODREV_1,
 	&modlsys,
-#ifdef _SYSCALL32_IMPL
-	&modlsys32,
-#endif
 	NULL
 };
 
@@ -354,10 +346,9 @@ semctl(int semid, uint_t semnum, int cmd, uintptr_t arg)
 	struct cred		*cr;
 	kmutex_t		*lock;
 	model_t			mdl = get_udatamodel();
-	STRUCT_DECL(semid_ds, sid);
+	struct semid_ds sid;
 	struct semid_ds64	ds64;
 
-	STRUCT_INIT(sid, mdl);
 	cr = CRED();
 
 	/*
@@ -365,7 +356,7 @@ semctl(int semid, uint_t semnum, int cmd, uintptr_t arg)
 	 */
 	switch (cmd) {
 	case IPC_SET:
-		if (copyin((void *)arg, STRUCT_BUF(sid), STRUCT_SIZE(sid)))
+		if (copyin((void *)arg, &sid, sizeof (sid)))
 			return (set_errno(EFAULT));
 		break;
 
@@ -406,7 +397,7 @@ semctl(int semid, uint_t semnum, int cmd, uintptr_t arg)
 	case IPC_SET:
 
 		if (error = ipcperm_set(sem_svc, cr, &sp->sem_perm,
-		    &STRUCT_BUF(sid)->sem_perm, mdl)) {
+		    &sid.sem_perm, mdl)) {
 			mutex_exit(lock);
 			return (set_errno(error));
 		}
@@ -422,15 +413,15 @@ semctl(int semid, uint_t semnum, int cmd, uintptr_t arg)
 			return (set_errno(error));
 		}
 
-		ipcperm_stat(&STRUCT_BUF(sid)->sem_perm, &sp->sem_perm, mdl);
-		STRUCT_FSETP(sid, sem_base, NULL);	/* kernel addr */
-		STRUCT_FSET(sid, sem_nsems, sp->sem_nsems);
-		STRUCT_FSET(sid, sem_otime, sp->sem_otime);
-		STRUCT_FSET(sid, sem_ctime, sp->sem_ctime);
-		STRUCT_FSET(sid, sem_binary, sp->sem_binary);
+		ipcperm_stat(&sid.sem_perm, &sp->sem_perm, mdl);
+		sid.sem_base = NULL;	/* kernel addr */
+		sid.sem_nsems = sp->sem_nsems;
+		sid.sem_otime = sp->sem_otime;
+		sid.sem_ctime = sp->sem_ctime;
+		sid.sem_binary = sp->sem_binary;
 		mutex_exit(lock);
 
-		if (copyout(STRUCT_BUF(sid), (void *)arg, STRUCT_SIZE(sid)))
+		if (copyout(&sid, (void *)arg, sizeof (sid)))
 			return (set_errno(EFAULT));
 		return (0);
 
@@ -757,18 +748,9 @@ static int
 compute_timeout(timespec_t **tsp, timespec_t *ts, timespec_t *now,
 	timespec_t *timeout)
 {
-	model_t datamodel = get_udatamodel();
 
-	if (datamodel == DATAMODEL_NATIVE) {
-		if (copyin(timeout, ts, sizeof (timespec_t)))
-			return (EFAULT);
-	} else {
-		timespec32_t ts32;
-
-		if (copyin(timeout, &ts32, sizeof (timespec32_t)))
-			return (EFAULT);
-		TIMESPEC32_TO_TIMESPEC(ts, &ts32)
-	}
+	if (copyin(timeout, ts, sizeof (timespec_t)))
+		return (EFAULT);
 
 	if (itimerspecfix(ts))
 		return (EINVAL);

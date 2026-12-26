@@ -22,6 +22,7 @@
 /*
  * Copyright (c) 1994, 2010, Oracle and/or its affiliates. All rights reserved.
  * Copyright 2019 Joyent, Inc.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*	Copyright (c) 1984, 1986, 1987, 1988, 1989 AT&T	*/
@@ -383,22 +384,8 @@ ts_admin(caddr_t uaddr, cred_t *reqpcredp)
 	int		i;
 	size_t		tsdpsz;
 
-	if (get_udatamodel() == DATAMODEL_NATIVE) {
-		if (copyin(uaddr, &tsadmin, sizeof (tsadmin_t)))
-			return (EFAULT);
-	}
-#ifdef _SYSCALL32_IMPL
-	else {
-		/* get tsadmin struct from ILP32 caller */
-		tsadmin32_t tsadmin32;
-		if (copyin(uaddr, &tsadmin32, sizeof (tsadmin32_t)))
-			return (EFAULT);
-		tsadmin.ts_dpents =
-		    (struct tsdpent *)(uintptr_t)tsadmin32.ts_dpents;
-		tsadmin.ts_ndpents = tsadmin32.ts_ndpents;
-		tsadmin.ts_cmd = tsadmin32.ts_cmd;
-	}
-#endif /* _SYSCALL32_IMPL */
+	if (copyin(uaddr, &tsadmin, sizeof (tsadmin_t)))
+		return (EFAULT);
 
 	tsdpsz = (ts_maxumdpri + 1) * sizeof (tsdpent_t);
 
@@ -406,22 +393,8 @@ ts_admin(caddr_t uaddr, cred_t *reqpcredp)
 	case TS_GETDPSIZE:
 		tsadmin.ts_ndpents = ts_maxumdpri + 1;
 
-		if (get_udatamodel() == DATAMODEL_NATIVE) {
-			if (copyout(&tsadmin, uaddr, sizeof (tsadmin_t)))
-				return (EFAULT);
-		}
-#ifdef _SYSCALL32_IMPL
-		else {
-			/* return tsadmin struct to ILP32 caller */
-			tsadmin32_t tsadmin32;
-			tsadmin32.ts_dpents =
-			    (caddr32_t)(uintptr_t)tsadmin.ts_dpents;
-			tsadmin32.ts_ndpents = tsadmin.ts_ndpents;
-			tsadmin32.ts_cmd = tsadmin.ts_cmd;
-			if (copyout(&tsadmin32, uaddr, sizeof (tsadmin32_t)))
-				return (EFAULT);
-		}
-#endif /* _SYSCALL32_IMPL */
+		if (copyout(&tsadmin, uaddr, sizeof (tsadmin_t)))
+			return (EFAULT);
 		break;
 
 	case TS_GETDPTBL:
@@ -432,22 +405,8 @@ ts_admin(caddr_t uaddr, cred_t *reqpcredp)
 
 		tsadmin.ts_ndpents = userdpsz / sizeof (tsdpent_t);
 
-		if (get_udatamodel() == DATAMODEL_NATIVE) {
-			if (copyout(&tsadmin, uaddr, sizeof (tsadmin_t)))
-				return (EFAULT);
-		}
-#ifdef _SYSCALL32_IMPL
-		else {
-			/* return tsadmin struct to ILP32 callers */
-			tsadmin32_t tsadmin32;
-			tsadmin32.ts_dpents =
-			    (caddr32_t)(uintptr_t)tsadmin.ts_dpents;
-			tsadmin32.ts_ndpents = tsadmin.ts_ndpents;
-			tsadmin32.ts_cmd = tsadmin.ts_cmd;
-			if (copyout(&tsadmin32, uaddr, sizeof (tsadmin32_t)))
-				return (EFAULT);
-		}
-#endif /* _SYSCALL32_IMPL */
+		if (copyout(&tsadmin, uaddr, sizeof (tsadmin_t)))
+			return (EFAULT);
 		break;
 
 	case TS_SETDPTBL:

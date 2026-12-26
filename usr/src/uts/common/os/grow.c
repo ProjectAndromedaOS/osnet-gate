@@ -27,6 +27,7 @@
 /*
  * Copyright 2009 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*	Copyright (c) 1984, 1986, 1987, 1988, 1989 AT&T	*/
@@ -854,7 +855,6 @@ done:
 	return (error);
 }
 
-#ifdef _LP64
 /*
  * LP64 mmap(2) system call: 64-bit offset, 64-bit address.
  *
@@ -882,101 +882,6 @@ smmap64(caddr_t addr, size_t len, int prot, int flags, int fd, off_t pos)
 
 	return (error ? (caddr_t)(uintptr_t)set_errno(error) : addr);
 }
-#endif	/* _LP64 */
-
-#if defined(_SYSCALL32_IMPL) || defined(_ILP32)
-
-/*
- * ILP32 mmap(2) system call: 32-bit offset, 32-bit address.
- */
-caddr_t
-smmap32(caddr32_t addr, size32_t len, int prot, int flags, int fd, off32_t pos)
-{
-	struct file *fp;
-	int error;
-	caddr_t a = (caddr_t)(uintptr_t)addr;
-
-	if (flags & _MAP_LOW32)
-		error = EINVAL;
-	else if (fd == -1 && (flags & MAP_ANON) != 0)
-		error = smmap_common(&a, (size_t)len, prot,
-		    flags | _MAP_LOW32, NULL, (offset_t)pos);
-	else if ((fp = getf(fd)) != NULL) {
-		error = smmap_common(&a, (size_t)len, prot,
-		    flags | _MAP_LOW32, fp, (offset_t)pos);
-		releasef(fd);
-	} else
-		error = EBADF;
-
-	ASSERT(error != 0 || (uintptr_t)(a + len) < (uintptr_t)UINT32_MAX);
-
-	return (error ? (caddr_t)(uintptr_t)set_errno(error) : a);
-}
-
-/*
- * ILP32 mmap64(2) system call: 64-bit offset, 32-bit address.
- *
- * Now things really get ugly because we can't use the C-style
- * calling convention for more than 6 args, and 64-bit parameter
- * passing on 32-bit systems is less than clean.
- */
-
-struct mmaplf32a {
-	caddr_t addr;
-	size_t len;
-#ifdef _LP64
-	/*
-	 * 32-bit contents, 64-bit cells
-	 */
-	uint64_t prot;
-	uint64_t flags;
-	uint64_t fd;
-	uint64_t offhi;
-	uint64_t offlo;
-#else
-	/*
-	 * 32-bit contents, 32-bit cells
-	 */
-	uint32_t prot;
-	uint32_t flags;
-	uint32_t fd;
-	uint32_t offhi;
-	uint32_t offlo;
-#endif
-};
-
-int
-smmaplf32(struct mmaplf32a *uap, rval_t *rvp)
-{
-	struct file *fp;
-	int error;
-	caddr_t a = uap->addr;
-	int flags = (int)uap->flags;
-	int fd = (int)uap->fd;
-#ifdef _BIG_ENDIAN
-	offset_t off = ((u_offset_t)uap->offhi << 32) | (u_offset_t)uap->offlo;
-#else
-	offset_t off = ((u_offset_t)uap->offlo << 32) | (u_offset_t)uap->offhi;
-#endif
-
-	if (flags & _MAP_LOW32)
-		error = EINVAL;
-	else if (fd == -1 && (flags & MAP_ANON) != 0)
-		error = smmap_common(&a, uap->len, (int)uap->prot,
-		    flags | _MAP_LOW32, NULL, off);
-	else if ((fp = getf(fd)) != NULL) {
-		error = smmap_common(&a, uap->len, (int)uap->prot,
-		    flags | _MAP_LOW32, fp, off);
-		releasef(fd);
-	} else
-		error = EBADF;
-
-	if (error == 0)
-		rvp->r_val1 = (uintptr_t)a;
-	return (error);
-}
-
-#endif	/* _SYSCALL32_IMPL || _ILP32 */
 
 int
 munmap(caddr_t addr, size_t len)
@@ -1038,18 +943,12 @@ mincore(caddr_t addr, size_t len, char *vecp)
 	size_t rl;			/* inner result length */
 	char vec[MC_CACHE];		/* local vector cache */
 	int error;
-	model_t model;
 	long	llen;
 
-	model = get_udatamodel();
 	/*
 	 * Validate form of address parameters.
 	 */
-	if (model == DATAMODEL_NATIVE) {
-		llen = (long)len;
-	} else {
-		llen = (int32_t)(size32_t)len;
-	}
+	llen = (long)len;
 	if (((uintptr_t)addr & PAGEOFFSET) != 0 || llen <= 0)
 		return (set_errno(EINVAL));
 

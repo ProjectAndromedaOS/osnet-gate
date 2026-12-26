@@ -24,6 +24,7 @@
  * Copyright 2015, Joyent Inc. All rights reserved.
  * Copyright (c) 2016 by Delphix. All rights reserved.
  * Copyright 2018 OmniOS Community Edition (OmniOSce) Association.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -2201,40 +2202,40 @@ zone_init(void)
 	rc_zone_cpu_shares = rctl_register("zone.cpu-shares",
 	    RCENTITY_ZONE, RCTL_GLOBAL_SIGNAL_NEVER | RCTL_GLOBAL_DENY_NEVER |
 	    RCTL_GLOBAL_NOBASIC | RCTL_GLOBAL_COUNT | RCTL_GLOBAL_SYSLOG_NEVER,
-	    FSS_MAXSHARES, FSS_MAXSHARES, &zone_cpu_shares_ops);
+	    FSS_MAXSHARES, &zone_cpu_shares_ops);
 
 	rc_zone_cpu_cap = rctl_register("zone.cpu-cap",
 	    RCENTITY_ZONE, RCTL_GLOBAL_SIGNAL_NEVER | RCTL_GLOBAL_DENY_ALWAYS |
 	    RCTL_GLOBAL_NOBASIC | RCTL_GLOBAL_COUNT |RCTL_GLOBAL_SYSLOG_NEVER |
 	    RCTL_GLOBAL_INFINITE,
-	    MAXCAP, MAXCAP, &zone_cpu_cap_ops);
+	    MAXCAP, &zone_cpu_cap_ops);
 
 	rc_zone_nlwps = rctl_register("zone.max-lwps", RCENTITY_ZONE,
 	    RCTL_GLOBAL_NOACTION | RCTL_GLOBAL_NOBASIC | RCTL_GLOBAL_COUNT,
-	    INT_MAX, INT_MAX, &zone_lwps_ops);
+	    INT_MAX, &zone_lwps_ops);
 
 	rc_zone_nprocs = rctl_register("zone.max-processes", RCENTITY_ZONE,
 	    RCTL_GLOBAL_NOACTION | RCTL_GLOBAL_NOBASIC | RCTL_GLOBAL_COUNT,
-	    INT_MAX, INT_MAX, &zone_procs_ops);
+	    INT_MAX, &zone_procs_ops);
 
 	/*
 	 * System V IPC resource controls
 	 */
 	rc_zone_msgmni = rctl_register("zone.max-msg-ids",
 	    RCENTITY_ZONE, RCTL_GLOBAL_DENY_ALWAYS | RCTL_GLOBAL_NOBASIC |
-	    RCTL_GLOBAL_COUNT, IPC_IDS_MAX, IPC_IDS_MAX, &zone_msgmni_ops);
+	    RCTL_GLOBAL_COUNT, IPC_IDS_MAX, &zone_msgmni_ops);
 
 	rc_zone_semmni = rctl_register("zone.max-sem-ids",
 	    RCENTITY_ZONE, RCTL_GLOBAL_DENY_ALWAYS | RCTL_GLOBAL_NOBASIC |
-	    RCTL_GLOBAL_COUNT, IPC_IDS_MAX, IPC_IDS_MAX, &zone_semmni_ops);
+	    RCTL_GLOBAL_COUNT, IPC_IDS_MAX, &zone_semmni_ops);
 
 	rc_zone_shmmni = rctl_register("zone.max-shm-ids",
 	    RCENTITY_ZONE, RCTL_GLOBAL_DENY_ALWAYS | RCTL_GLOBAL_NOBASIC |
-	    RCTL_GLOBAL_COUNT, IPC_IDS_MAX, IPC_IDS_MAX, &zone_shmmni_ops);
+	    RCTL_GLOBAL_COUNT, IPC_IDS_MAX, &zone_shmmni_ops);
 
 	rc_zone_shmmax = rctl_register("zone.max-shm-memory",
 	    RCENTITY_ZONE, RCTL_GLOBAL_DENY_ALWAYS | RCTL_GLOBAL_NOBASIC |
-	    RCTL_GLOBAL_BYTES, UINT64_MAX, UINT64_MAX, &zone_shmmax_ops);
+	    RCTL_GLOBAL_BYTES, UINT64_MAX, &zone_shmmax_ops);
 
 	/*
 	 * Create a rctl_val with PRIVILEGED, NOACTION, value = 1.  Then attach
@@ -2252,17 +2253,17 @@ zone_init(void)
 
 	rc_zone_locked_mem = rctl_register("zone.max-locked-memory",
 	    RCENTITY_ZONE, RCTL_GLOBAL_NOBASIC | RCTL_GLOBAL_BYTES |
-	    RCTL_GLOBAL_DENY_ALWAYS, UINT64_MAX, UINT64_MAX,
+	    RCTL_GLOBAL_DENY_ALWAYS, UINT64_MAX,
 	    &zone_locked_mem_ops);
 
 	rc_zone_max_swap = rctl_register("zone.max-swap",
 	    RCENTITY_ZONE, RCTL_GLOBAL_NOBASIC | RCTL_GLOBAL_BYTES |
-	    RCTL_GLOBAL_DENY_ALWAYS, UINT64_MAX, UINT64_MAX,
+	    RCTL_GLOBAL_DENY_ALWAYS, UINT64_MAX,
 	    &zone_max_swap_ops);
 
 	rc_zone_max_lofi = rctl_register("zone.max-lofi",
 	    RCENTITY_ZONE, RCTL_GLOBAL_NOBASIC | RCTL_GLOBAL_COUNT |
-	    RCTL_GLOBAL_DENY_ALWAYS, UINT64_MAX, UINT64_MAX,
+	    RCTL_GLOBAL_DENY_ALWAYS, UINT64_MAX,
 	    &zone_max_lofi_ops);
 
 	/*
@@ -6482,39 +6483,8 @@ zone(int cmd, void *arg1, void *arg2, void *arg3, void *arg4)
 
 	switch (cmd) {
 	case ZONE_CREATE:
-		if (get_udatamodel() == DATAMODEL_NATIVE) {
-			if (copyin(arg1, &zs, sizeof (zone_def))) {
-				return (set_errno(EFAULT));
-			}
-		} else {
-#ifdef _SYSCALL32_IMPL
-			zone_def32 zs32;
-
-			if (copyin(arg1, &zs32, sizeof (zone_def32))) {
-				return (set_errno(EFAULT));
-			}
-			zs.zone_name =
-			    (const char *)(unsigned long)zs32.zone_name;
-			zs.zone_root =
-			    (const char *)(unsigned long)zs32.zone_root;
-			zs.zone_privs =
-			    (const struct priv_set *)
-			    (unsigned long)zs32.zone_privs;
-			zs.zone_privssz = zs32.zone_privssz;
-			zs.rctlbuf = (caddr_t)(unsigned long)zs32.rctlbuf;
-			zs.rctlbufsz = zs32.rctlbufsz;
-			zs.zfsbuf = (caddr_t)(unsigned long)zs32.zfsbuf;
-			zs.zfsbufsz = zs32.zfsbufsz;
-			zs.extended_error =
-			    (int *)(unsigned long)zs32.extended_error;
-			zs.match = zs32.match;
-			zs.doi = zs32.doi;
-			zs.label = (const bslabel_t *)(uintptr_t)zs32.label;
-			zs.flags = zs32.flags;
-#else
-			panic("get_udatamodel() returned bogus result\n");
-#endif
-		}
+		if (copyin(arg1, &zs, sizeof (zone_def)))
+			return (set_errno(EFAULT));
 
 		return (zone_create(zs.zone_name, zs.zone_root,
 		    zs.zone_privs, zs.zone_privssz,

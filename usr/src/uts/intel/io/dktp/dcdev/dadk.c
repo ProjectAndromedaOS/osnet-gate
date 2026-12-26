@@ -21,6 +21,7 @@
 
 /*
  * Copyright (c) 2006, 2010, Oracle and/or its affiliates. All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -726,18 +727,16 @@ dadk_ioctl(opaque_t objp, dev_t dev, int cmd, intptr_t arg, int flag,
 		struct buf	*bp;
 		int		err, head;
 		unsigned char	*secbuf;
-		STRUCT_DECL(defect_header, adh);
-
-		STRUCT_INIT(adh, flag & FMODELS);
+		struct defect_header adh;
 
 		/*
 		 * copyin header ....
 		 * yields head number and buffer address
 		 */
-		if (ddi_copyin((caddr_t)arg, STRUCT_BUF(adh), STRUCT_SIZE(adh),
+		if (ddi_copyin((caddr_t)arg, &adh, sizeof (adh),
 		    flag))
 			return (EFAULT);
-		head = STRUCT_FGET(adh, head);
+		head = adh.head;
 		if (head < 0 || head >= dadkp->dad_phyg.g_head)
 			return (ENXIO);
 		secbuf = kmem_zalloc(NBPSCTR, KM_SLEEP);
@@ -766,7 +765,7 @@ dadk_ioctl(opaque_t objp, dev_t dev, int cmd, intptr_t arg, int flag,
 		err = biowait(bp);
 		if (!err) {
 			if (ddi_copyout((caddr_t)secbuf,
-			    STRUCT_FGETP(adh, buffer), NBPSCTR, flag))
+			    adh.buffer, NBPSCTR, flag))
 				err = ENXIO;
 		}
 		kmem_free(secbuf, NBPSCTR);

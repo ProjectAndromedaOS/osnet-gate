@@ -21,6 +21,7 @@
 
 /*
  * Copyright (c) 1994, 2010, Oracle and/or its affiliates. All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*	Copyright (c) 1983, 1984, 1985, 1986, 1987, 1988, 1989 AT&T	*/
@@ -121,17 +122,8 @@ get_timespec_vattr(timespec_t *tsptr, struct vattr *vattr, int *flags)
 	uint_t mask;
 
 	if (tsptr != NULL) {
-		if (get_udatamodel() == DATAMODEL_NATIVE) {
-			if (copyin(tsptr, ts, sizeof (ts)))
-				return (EFAULT);
-		} else {
-			timespec32_t ts32[2];
-
-			if (copyin(tsptr, ts32, sizeof (ts32)))
-				return (EFAULT);
-			TIMESPEC32_TO_TIMESPEC(&ts[0], &ts32[0]);
-			TIMESPEC32_TO_TIMESPEC(&ts[1], &ts32[1]);
-		}
+		if (copyin(tsptr, ts, sizeof (ts)))
+			return (EFAULT);
 		if (ts[0].tv_nsec == UTIME_NOW || ts[1].tv_nsec == UTIME_NOW)
 			gethrestime(&now);
 		mask = 0;

@@ -30,6 +30,7 @@
  * Copyright 2023 Oxide Computer Company
  * Copyright 2026 Carsten Grzemba
  * Copyright 2026 OmniOS Community Edition (OmniOSce) Association.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <sys/types.h>
@@ -96,22 +97,11 @@ static int mapelfexec(vnode_t *, Ehdr *, uint_t, caddr_t, Phdr **, Phdr **,
     Phdr **, Phdr **, Phdr *, caddr_t *, caddr_t *, intptr_t *, uintptr_t *,
     size_t, size_t *, size_t *);
 
-
-#ifdef _ELF32_COMPAT
-/* Link against the non-compat instances when compiling the 32-bit version. */
-extern size_t elf_datasz_max;
-extern size_t elf_zeropg_sz;
-extern void elf_ctx_resize_scratch(elf_core_ctx_t *, size_t);
-extern uint_t elf_nphdr_max;
-extern uint_t elf_nshdr_max;
-extern size_t elf_shstrtab_max;
-#else
 size_t elf_datasz_max = 1 * 1024 * 1024;
 size_t elf_zeropg_sz = 4 * 1024;
 uint_t elf_nphdr_max = 1000;
 uint_t elf_nshdr_max = 10000;
 size_t elf_shstrtab_max = 100 * 1024;
-#endif
 
 static int
 dtrace_safe_phdr(Phdr *phdrp, struct uarg *args, uintptr_t base)
@@ -166,7 +156,6 @@ handle_secflag_dt(proc_t *p, uint_t dt, uint_t val)
 	return (0);
 }
 
-#ifndef _ELF32_COMPAT
 void
 elf_ctx_resize_scratch(elf_core_ctx_t *ctx, size_t sz)
 {
@@ -180,7 +169,6 @@ elf_ctx_resize_scratch(elf_core_ctx_t *ctx, size_t sz)
 		ctx->ecc_bufsz = target;
 	}
 }
-#endif /* _ELF32_COMPAT */
 
 /*
  * Map in the executable pointed to by vp. Returns 0 on success.
@@ -315,7 +303,7 @@ elfexec(vnode_t *vp, execa_t *uap, uarg_t *args, intpdata_t *idatap,
 	rlim64_t	limit;
 	rlim64_t	roundlimit;
 
-	ASSERT(p->p_model == DATAMODEL_ILP32 || p->p_model == DATAMODEL_LP64);
+	ASSERT(p->p_model == DATAMODEL_LP64);
 
 	bigwad = kmem_alloc(sizeof (struct bigwad), KM_SLEEP);
 	ehdrp = &bigwad->ehdr;
@@ -339,36 +327,14 @@ elfexec(vnode_t *vp, execa_t *uap, uarg_t *args, intpdata_t *idatap,
 		goto bad;
 	}
 
-	/*
-	 * Put data model that we're exec-ing to into the args passed to
-	 * exec_args(), so it will know what it is copying to on new stack.
-	 * Now that we know whether we are exec-ing a 32-bit or 64-bit
-	 * executable, we can set execsz with the appropriate NCARGS.
-	 */
-#ifdef	_LP64
-	if (ehdrp->e_ident[EI_CLASS] == ELFCLASS32) {
-		args->to_model = DATAMODEL_ILP32;
-		*execsz = btopr(SINCR) + btopr(SSIZE) + btopr(NCARGS32-1);
-	} else {
-		args->to_model = DATAMODEL_LP64;
-		args->stk_prot &= ~PROT_EXEC;
+	args->to_model = DATAMODEL_LP64;
+	args->stk_prot &= ~PROT_EXEC;
 #if defined(__x86)
-		args->dat_prot &= ~PROT_EXEC;
+	args->dat_prot &= ~PROT_EXEC;
 #endif
-		*execsz = btopr(SINCR) + btopr(SSIZE) + btopr(NCARGS64-1);
-	}
-#else	/* _LP64 */
-	args->to_model = DATAMODEL_ILP32;
-	*execsz = btopr(SINCR) + btopr(SSIZE) + btopr(NCARGS-1);
-#endif	/* _LP64 */
+	*execsz = btopr(SINCR) + btopr(SSIZE) + btopr(NCARGS64 - 1);
 
 	/*
-	 * We delay invoking the brand callback until we've figured out
-	 * what kind of elf binary we're trying to run, 32-bit or 64-bit.
-	 * We do this because now the brand library can just check
-	 * args->to_model to see if the target is 32-bit or 64-bit without
-	 * having do duplicate all the code above.
-	 *
 	 * The level checks associated with brand handling below are used to
 	 * prevent a loop since the brand elfexec function typically comes back
 	 * through this function. We must check <= here since the nested
@@ -586,8 +552,7 @@ elfexec(vnode_t *vp, execa_t *uap, uarg_t *args, intpdata_t *idatap,
 		for (cp = cap; cp < cap + ncaps; cp++) {
 			if (cp->c_tag == CA_SUNW_SF_1 &&
 			    (cp->c_un.c_val & SF1_SUNW_ADDR32)) {
-				if (args->to_model == DATAMODEL_LP64)
-					args->addr32 = 1;
+				args->addr32 = 1;
 				break;
 			}
 		}
@@ -889,17 +854,10 @@ elfexec(vnode_t *vp, execa_t *uap, uarg_t *args, intpdata_t *idatap,
 		/*
 		 * Hardware capability flag word (performance hints)
 		 * Used for choosing faster library routines.
-		 * (Potentially different between 32-bit and 64-bit ABIs)
 		 */
-		if (args->to_model == DATAMODEL_NATIVE) {
-			ADDAUX(aux, AT_SUN_HWCAP, auxv_hwcap)
-			ADDAUX(aux, AT_SUN_HWCAP2, auxv_hwcap_2)
-			ADDAUX(aux, AT_SUN_HWCAP3, auxv_hwcap_3)
-		} else {
-			ADDAUX(aux, AT_SUN_HWCAP, auxv_hwcap32)
-			ADDAUX(aux, AT_SUN_HWCAP2, auxv_hwcap32_2)
-			ADDAUX(aux, AT_SUN_HWCAP3, auxv_hwcap32_3)
-		}
+		ADDAUX(aux, AT_SUN_HWCAP, auxv_hwcap)
+		ADDAUX(aux, AT_SUN_HWCAP2, auxv_hwcap_2)
+		ADDAUX(aux, AT_SUN_HWCAP3, auxv_hwcap_3)
 
 		if (branded) {
 			/*
@@ -1125,22 +1083,13 @@ getelfhead(vnode_t *vp, cred_t *credp, Ehdr *ehdr, uint_t *nshdrs,
 	    (rlim64_t)0, credp, &resid)) != 0)
 		return (error);
 
-	/*
-	 * Since a separate version is compiled for handling 32-bit and
-	 * 64-bit ELF executables on a 64-bit kernel, the 64-bit version
-	 * doesn't need to be able to deal with 32-bit ELF files.
-	 */
 	if (resid != 0 ||
 	    ehdr->e_ident[EI_MAG2] != ELFMAG2 ||
 	    ehdr->e_ident[EI_MAG3] != ELFMAG3)
 		return (ENOEXEC);
 
 	if ((ehdr->e_type != ET_EXEC && ehdr->e_type != ET_DYN) ||
-#if defined(_ILP32) || defined(_ELF32_COMPAT)
-	    ehdr->e_ident[EI_CLASS] != ELFCLASS32 ||
-#else
 	    ehdr->e_ident[EI_CLASS] != ELFCLASS64 ||
-#endif
 	    !elfheadcheck(ehdr->e_ident[EI_DATA], ehdr->e_machine,
 	    ehdr->e_flags))
 		return (EINVAL);
@@ -1179,16 +1128,10 @@ getelfhead(vnode_t *vp, cred_t *credp, Ehdr *ehdr, uint_t *nshdrs,
 }
 
 /*
- * We use members through p_flags on 32-bit files and p_memsz on 64-bit files,
- * so e_phentsize must be at least large enough to include those members.
+ * e_phentsize must be large enough to include p_memsz.
  */
-#if !defined(_LP64) || defined(_ELF32_COMPAT)
-#define	MINPHENTSZ	(offsetof(Phdr, p_flags) + \
-			sizeof (((Phdr *)NULL)->p_flags))
-#else
 #define	MINPHENTSZ	(offsetof(Phdr, p_memsz) + \
 			sizeof (((Phdr *)NULL)->p_memsz))
-#endif
 
 static int
 getelfphdr(vnode_t *vp, cred_t *credp, const Ehdr *ehdr, uint_t nphdrs,
@@ -2157,20 +2100,6 @@ top:
 	ehdr->e_ident[EI_CLASS] = ELFCLASS;
 	ehdr->e_type = ET_CORE;
 
-#if !defined(_LP64) || defined(_ELF32_COMPAT)
-
-#if defined(__sparc)
-	ehdr->e_ident[EI_DATA] = ELFDATA2MSB;
-	ehdr->e_machine = EM_SPARC;
-#elif defined(__i386_COMPAT)
-	ehdr->e_ident[EI_DATA] = ELFDATA2LSB;
-	ehdr->e_machine = EM_386;
-#else
-#error "no recognized machine type is defined"
-#endif
-
-#else	/* !defined(_LP64) || defined(_ELF32_COMPAT) */
-
 #if defined(__sparc)
 	ehdr->e_ident[EI_DATA] = ELFDATA2MSB;
 	ehdr->e_machine = EM_SPARCV9;
@@ -2180,8 +2109,6 @@ top:
 #else
 #error "no recognized 64-bit machine type is defined"
 #endif
-
-#endif	/* !defined(_LP64) || defined(_ELF32_COMPAT) */
 
 	poffset = sizeof (Ehdr);
 	soffset = sizeof (Ehdr) + phdrsz;
@@ -2478,21 +2405,6 @@ exclude:
 			killinfo.prk_info.si_code = SI_NOINFO;
 		}
 
-#if (defined(_SYSCALL32_IMPL) || defined(_LP64))
-		/*
-		 * If this is a 32-bit process, we need to translate from the
-		 * native siginfo to the 32-bit variant.  (Core readers must
-		 * always have the same data model as their target or must
-		 * be aware of -- and compensate for -- data model differences.)
-		 */
-		if (curproc->p_model == DATAMODEL_ILP32) {
-			siginfo32_t si32;
-
-			siginfo_kto32((k_siginfo_t *)&killinfo.prk_info, &si32);
-			bcopy(&si32, &killinfo.prk_info, sizeof (si32));
-		}
-#endif
-
 		(void) core_write(vp, UIO_SYSSPACE, phdr[i].p_offset,
 		    &killinfo, sizeof (killinfo), rlimit, credp);
 
@@ -2553,14 +2465,8 @@ done:
 	return (error);
 }
 
-#ifndef	_ELF32_COMPAT
-
 static struct execsw esw = {
-#ifdef	_LP64
 	elf64magicstr,
-#else	/* _LP64 */
-	elf32magicstr,
-#endif	/* _LP64 */
 	0,
 	5,
 	elfexec,
@@ -2571,33 +2477,9 @@ static struct modlexec modlexec = {
 	&mod_execops, "exec module for elf", &esw
 };
 
-#ifdef	_LP64
-extern int elf32exec(vnode_t *vp, execa_t *uap, uarg_t *args,
-			intpdata_t *idatap, int level, size_t *execsz,
-			int setid, caddr_t exec_file, cred_t *cred,
-			int brand_action);
-extern int elf32core(vnode_t *vp, proc_t *p, cred_t *credp,
-			rlim64_t rlimit, int sig, core_content_t content);
-
-static struct execsw esw32 = {
-	elf32magicstr,
-	0,
-	5,
-	elf32exec,
-	elf32core
-};
-
-static struct modlexec modlexec32 = {
-	&mod_execops, "32-bit exec module for elf", &esw32
-};
-#endif	/* _LP64 */
-
 static struct modlinkage modlinkage = {
 	MODREV_1,
 	(void *)&modlexec,
-#ifdef	_LP64
-	(void *)&modlexec32,
-#endif	/* _LP64 */
 	NULL
 };
 
@@ -2618,5 +2500,3 @@ _info(struct modinfo *modinfop)
 {
 	return (mod_info(&modlinkage, modinfop));
 }
-
-#endif	/* !_ELF32_COMPAT */

@@ -22,6 +22,7 @@
 /*
  * Copyright 2009 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -231,21 +232,6 @@ tavor_ioctl_flash_read(tavor_state_t *state, dev_t dev, intptr_t arg, int mode)
 	}
 
 	/* copy user struct to kernel */
-#ifdef _MULTI_DATAMODEL
-	if (ddi_model_convert_from(mode & FMODELS) == DDI_MODEL_ILP32) {
-		tavor_flash_ioctl32_t info32;
-
-		if (ddi_copyin((void *)arg, &info32,
-		    sizeof (tavor_flash_ioctl32_t), mode) != 0) {
-			mutex_exit(&state->ts_fw_flashlock);
-			return (EFAULT);
-		}
-		ioctl_info.tf_type = info32.tf_type;
-		ioctl_info.tf_sector = (caddr_t)(uintptr_t)info32.tf_sector;
-		ioctl_info.tf_sector_num = info32.tf_sector_num;
-		ioctl_info.tf_addr = info32.tf_addr;
-	} else
-#endif /* _MULTI_DATAMODEL */
 	if (ddi_copyin((void *)arg, &ioctl_info, sizeof (tavor_flash_ioctl_t),
 	    mode) != 0) {
 		mutex_exit(&state->ts_fw_flashlock);
@@ -296,23 +282,6 @@ tavor_ioctl_flash_read(tavor_state_t *state, dev_t dev, intptr_t arg, int mode)
 	}
 
 	/* copy results back to userland */
-#ifdef _MULTI_DATAMODEL
-	if (ddi_model_convert_from(mode & FMODELS) == DDI_MODEL_ILP32) {
-		tavor_flash_ioctl32_t info32;
-
-		info32.tf_quadlet = ioctl_info.tf_quadlet;
-		info32.tf_type = ioctl_info.tf_type;
-		info32.tf_sector_num = ioctl_info.tf_sector_num;
-		info32.tf_sector = (caddr32_t)(uintptr_t)ioctl_info.tf_sector;
-		info32.tf_addr = ioctl_info.tf_addr;
-
-		if (ddi_copyout(&info32, (void *)arg,
-		    sizeof (tavor_flash_ioctl32_t), mode) != 0) {
-			mutex_exit(&state->ts_fw_flashlock);
-			return (EFAULT);
-		}
-	} else
-#endif /* _MULTI_DATAMODEL */
 	if (ddi_copyout(&ioctl_info, (void *)arg,
 	    sizeof (tavor_flash_ioctl_t), mode) != 0) {
 		mutex_exit(&state->ts_fw_flashlock);
@@ -344,22 +313,6 @@ tavor_ioctl_flash_write(tavor_state_t *state, dev_t dev, intptr_t arg, int mode)
 	}
 
 	/* copy user struct to kernel */
-#ifdef _MULTI_DATAMODEL
-	if (ddi_model_convert_from(mode & FMODELS) == DDI_MODEL_ILP32) {
-		tavor_flash_ioctl32_t info32;
-
-		if (ddi_copyin((void *)arg, &info32,
-		    sizeof (tavor_flash_ioctl32_t), mode) != 0) {
-			mutex_exit(&state->ts_fw_flashlock);
-			return (EFAULT);
-		}
-		ioctl_info.tf_type = info32.tf_type;
-		ioctl_info.tf_sector = (caddr_t)(uintptr_t)info32.tf_sector;
-		ioctl_info.tf_sector_num = info32.tf_sector_num;
-		ioctl_info.tf_addr = info32.tf_addr;
-		ioctl_info.tf_byte = info32.tf_byte;
-	} else
-#endif /* _MULTI_DATAMODEL */
 	if (ddi_copyin((void *)arg, &ioctl_info,
 	    sizeof (tavor_flash_ioctl_t), mode) != 0) {
 		mutex_exit(&state->ts_fw_flashlock);
@@ -436,19 +389,6 @@ tavor_ioctl_flash_erase(tavor_state_t *state, dev_t dev, intptr_t arg, int mode)
 	}
 
 	/* copy user struct to kernel */
-#ifdef _MULTI_DATAMODEL
-	if (ddi_model_convert_from(mode & FMODELS) == DDI_MODEL_ILP32) {
-		tavor_flash_ioctl32_t info32;
-
-		if (ddi_copyin((void *)arg, &info32,
-		    sizeof (tavor_flash_ioctl32_t), mode) != 0) {
-			mutex_exit(&state->ts_fw_flashlock);
-			return (EFAULT);
-		}
-		ioctl_info.tf_type = info32.tf_type;
-		ioctl_info.tf_sector_num = info32.tf_sector_num;
-	} else
-#endif /* _MULTI_DATAMODEL */
 	if (ddi_copyin((void *)arg, &ioctl_info, sizeof (tavor_flash_ioctl_t),
 	    mode) != 0) {
 		mutex_exit(&state->ts_fw_flashlock);
@@ -736,21 +676,6 @@ tavor_ioctl_ports(tavor_state_t *state, intptr_t arg, int mode)
 	}
 
 	/* copyin the user struct to kernel */
-#ifdef _MULTI_DATAMODEL
-	if (ddi_model_convert_from(mode & FMODELS) == DDI_MODEL_ILP32) {
-		tavor_ports_ioctl32_t info32;
-
-		if (ddi_copyin((void *)arg, &info32,
-		    sizeof (tavor_ports_ioctl32_t), mode) != 0) {
-			return (EFAULT);
-		}
-		info.tp_revision  = info32.tp_revision;
-		info.tp_ports	  =
-		    (tavor_stat_port_ioctl_t *)(uintptr_t)info32.tp_ports;
-		info.tp_num_ports = info32.tp_num_ports;
-
-	} else
-#endif /* _MULTI_DATAMODEL */
 	if (ddi_copyin((void *)arg, &info, sizeof (tavor_ports_ioctl_t),
 	    mode) != 0) {
 		return (EFAULT);
@@ -813,20 +738,6 @@ tavor_ioctl_ports(tavor_state_t *state, intptr_t arg, int mode)
 	kmem_free(pkey_tbl, tbl_size * sizeof (ib_pkey_t));
 
 	/* Copy ioctl results back to user struct */
-#ifdef _MULTI_DATAMODEL
-	if (ddi_model_convert_from(mode & FMODELS) == DDI_MODEL_ILP32) {
-		tavor_ports_ioctl32_t info32;
-
-		info32.tp_revision  = info.tp_revision;
-		info32.tp_ports	    = (caddr32_t)(uintptr_t)info.tp_ports;
-		info32.tp_num_ports = info.tp_num_ports;
-
-		if (ddi_copyout(&info32, (void *)arg,
-		    sizeof (tavor_ports_ioctl32_t), mode) != 0) {
-			return (EFAULT);
-		}
-	} else
-#endif /* _MULTI_DATAMODEL */
 	if (ddi_copyout(&info, (void *)arg, sizeof (tavor_ports_ioctl_t),
 	    mode) != 0) {
 		return (EFAULT);
@@ -859,26 +770,6 @@ tavor_ioctl_loopback(tavor_state_t *state, intptr_t arg, int mode)
 	}
 
 	/* copyin the user struct to kernel */
-#ifdef _MULTI_DATAMODEL
-	if (ddi_model_convert_from(mode & FMODELS) == DDI_MODEL_ILP32) {
-		tavor_loopback_ioctl32_t lb32;
-
-		if (ddi_copyin((void *)arg, &lb32,
-		    sizeof (tavor_loopback_ioctl32_t), mode) != 0) {
-			return (EFAULT);
-		}
-		lb.tlb_revision	    = lb32.tlb_revision;
-		lb.tlb_send_buf	    = (caddr_t)(uintptr_t)lb32.tlb_send_buf;
-		lb.tlb_fail_buf	    = (caddr_t)(uintptr_t)lb32.tlb_fail_buf;
-		lb.tlb_buf_sz	    = lb32.tlb_buf_sz;
-		lb.tlb_num_iter	    = lb32.tlb_num_iter;
-		lb.tlb_pass_done    = lb32.tlb_pass_done;
-		lb.tlb_timeout	    = lb32.tlb_timeout;
-		lb.tlb_error_type   = lb32.tlb_error_type;
-		lb.tlb_port_num	    = lb32.tlb_port_num;
-		lb.tlb_num_retry    = lb32.tlb_num_retry;
-	} else
-#endif /* _MULTI_DATAMODEL */
 	if (ddi_copyin((void *)arg, &lb, sizeof (tavor_loopback_ioctl_t),
 	    mode) != 0) {
 		return (EFAULT);
@@ -2280,29 +2171,6 @@ tavor_loopback_modify_qp(tavor_loopback_state_t *lstate,
 static int
 tavor_loopback_copyout(tavor_loopback_ioctl_t *lb, intptr_t arg, int mode)
 {
-#ifdef _MULTI_DATAMODEL
-	if (ddi_model_convert_from(mode & FMODELS) == DDI_MODEL_ILP32) {
-		tavor_loopback_ioctl32_t lb32;
-
-		lb32.tlb_revision	= lb->tlb_revision;
-		lb32.tlb_send_buf	=
-		    (caddr32_t)(uintptr_t)lb->tlb_send_buf;
-		lb32.tlb_fail_buf	=
-		    (caddr32_t)(uintptr_t)lb->tlb_fail_buf;
-		lb32.tlb_buf_sz		= lb->tlb_buf_sz;
-		lb32.tlb_num_iter	= lb->tlb_num_iter;
-		lb32.tlb_pass_done	= lb->tlb_pass_done;
-		lb32.tlb_timeout	= lb->tlb_timeout;
-		lb32.tlb_error_type	= lb->tlb_error_type;
-		lb32.tlb_port_num	= lb->tlb_port_num;
-		lb32.tlb_num_retry	= lb->tlb_num_retry;
-
-		if (ddi_copyout(&lb32, (void *)arg,
-		    sizeof (tavor_loopback_ioctl32_t), mode) != 0) {
-			return (EFAULT);
-		}
-	} else
-#endif /* _MULTI_DATAMODEL */
 	if (ddi_copyout(lb, (void *)arg, sizeof (tavor_loopback_ioctl_t),
 	    mode) != 0) {
 		return (EFAULT);

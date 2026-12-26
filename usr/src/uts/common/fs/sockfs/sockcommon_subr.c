@@ -25,6 +25,7 @@
 /*
  * Copyright 2014, OmniTI Computer Consulting, Inc. All rights reserved.
  * Copyright 2019 Joyent, Inc.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <sys/types.h>
@@ -1730,33 +1731,18 @@ socket_getopt_common(struct sonode *so, int level, int option_name,
 		clock_t value;
 		socklen_t optlen = *optlenp;
 
-		if (get_udatamodel() == DATAMODEL_NONE ||
-		    get_udatamodel() == DATAMODEL_NATIVE) {
-			if (optlen < sizeof (struct timeval))
-				return (EINVAL);
-		} else {
-			if (optlen < sizeof (struct timeval32))
-				return (EINVAL);
-		}
+		if (optlen < sizeof (struct timeval))
+			return (EINVAL);
 		if (option_name == SO_RCVTIMEO)
 			value = drv_hztousec(so->so_rcvtimeo);
 		else
 			value = drv_hztousec(so->so_sndtimeo);
 
-		if (get_udatamodel() == DATAMODEL_NONE ||
-		    get_udatamodel() == DATAMODEL_NATIVE) {
-			((struct timeval *)(optval))->tv_sec =
-			    value / (1000 * 1000);
-			((struct timeval *)(optval))->tv_usec =
-			    value % (1000 * 1000);
-			*optlenp = sizeof (struct timeval);
-		} else {
-			((struct timeval32 *)(optval))->tv_sec =
-			    value / (1000 * 1000);
-			((struct timeval32 *)(optval))->tv_usec =
-			    value % (1000 * 1000);
-			*optlenp = sizeof (struct timeval32);
-		}
+		((struct timeval *)(optval))->tv_sec =
+		    value / (1000 * 1000);
+		((struct timeval *)(optval))->tv_usec =
+		    value % (1000 * 1000);
+		*optlenp = sizeof (struct timeval);
 		return (0);
 	}
 	case SO_DEBUG:

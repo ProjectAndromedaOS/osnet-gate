@@ -9,6 +9,7 @@
  * Copyright (c) 1989, 1990 William F. Jolitz.
  * Copyright (c) 1990 The Regents of the University of California.
  * All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -112,48 +113,6 @@
 	 */
 	ENTRY_NP(dbgtrap)
 	TRAP_NOERR(T_SGLSTP)	/* $1 */
-
-	/*
-	 * If we get here as a result of single-stepping a sysenter
-	 * instruction, we suddenly find ourselves taking a #db
-	 * in kernel mode -before- we've swapgs'ed.  So before we can
-	 * take the trap, we do the swapgs here, and fix the return
-	 * %rip in trap() so that we return immediately after the
-	 * swapgs in the sysenter handler to avoid doing the swapgs again.
-	 *
-	 * Nobody said that the design of sysenter was particularly
-	 * elegant, did they?
-	 */
-
-	pushq	%r11
-
-	/*
-	 * At this point the stack looks like this:
-	 *
-	 * (high address)	r_ss
-	 *			r_rsp
-	 *			r_rfl
-	 *			r_cs
-	 *			r_rip		<-- %rsp + 24
-	 *			r_err		<-- %rsp + 16
-	 *			r_trapno	<-- %rsp + 8
-	 * (low address)	%r11		<-- %rsp
-	 */
-	leaq	sys_sysenter(%rip), %r11
-	cmpq	%r11, 24(%rsp)	/* Compare to saved r_rip on the stack */
-	je	1f
-	leaq	brand_sys_sysenter(%rip), %r11
-	cmpq	%r11, 24(%rsp)	/* Compare to saved r_rip on the stack */
-	je	1f
-	leaq	tr_sys_sysenter(%rip), %r11
-	cmpq	%r11, 24(%rsp)
-	je	1f
-	leaq	tr_brand_sys_sysenter(%rip), %r11
-	cmpq	%r11, 24(%rsp)
-	jne	2f
-1:	swapgs
-2:	lfence /* swapgs mitigation */
-	popq	%r11
 
 	INTR_PUSH
 	movq	%db6, %r15

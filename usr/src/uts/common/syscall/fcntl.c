@@ -24,6 +24,7 @@
  * Copyright (c) 2013, OmniTI Computer Consulting, Inc. All rights reserved.
  * Copyright 2018, Joyent, Inc.
  * Copyright 2026 Oxide Computer Company
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*	Copyright (c) 1983, 1984, 1985, 1986, 1987, 1988, 1989 AT&T	*/
@@ -77,19 +78,12 @@ fcntl(int fdes, int cmd, intptr_t arg, intptr_t arg1)
 	int flag;
 	struct flock sbf;
 	struct flock64 bf;
-	struct o_flock obf;
-	struct flock64_32 bf64_32;
 	struct fshare fsh;
 	struct shrlock shr;
 	struct shr_locowner shr_own;
 	offset_t maxoffset;
-	model_t datamodel;
 	int fdres;
 
-#if defined(_ILP32) && !defined(lint) && defined(_SYSCALL32)
-	ASSERT(sizeof (struct flock) == sizeof (struct flock32));
-	ASSERT(sizeof (struct flock64) == sizeof (struct flock64_32));
-#endif
 #if defined(_LP64) && !defined(lint) && defined(_SYSCALL32)
 	ASSERT(sizeof (struct flock) == sizeof (struct flock64_64));
 	ASSERT(sizeof (struct flock64) == sizeof (struct flock64_64));
@@ -270,11 +264,6 @@ fcntl(int fdes, int cmd, intptr_t arg, intptr_t arg1)
 	retval = 0;
 	in_crit = 0;
 	maxoffset = MAXOFF_T;
-	datamodel = DATAMODEL_NATIVE;
-#if defined(_SYSCALL32_IMPL)
-	if ((datamodel = get_udatamodel()) == DATAMODEL_ILP32)
-		maxoffset = MAXOFF32_T;
-#endif
 
 	vp = fp->f_vnode;
 	flag = fp->f_flag;
@@ -309,55 +298,26 @@ fcntl(int fdes, int cmd, intptr_t arg, intptr_t arg1)
 		 */
 
 		if (cmd == F_O_GETLK) {
-			if (datamodel != DATAMODEL_ILP32) {
-				error = EINVAL;
-				break;
-			}
-
-			if (copyin((void *)arg, &obf, sizeof (obf))) {
-				error = EFAULT;
-				break;
-			}
-			bf.l_type = obf.l_type;
-			bf.l_whence = obf.l_whence;
-			bf.l_start = (off64_t)obf.l_start;
-			bf.l_len = (off64_t)obf.l_len;
-			bf.l_sysid = (int)obf.l_sysid;
-			bf.l_pid = obf.l_pid;
-		} else if (datamodel == DATAMODEL_NATIVE) {
-			if (copyin((void *)arg, &sbf, sizeof (sbf))) {
-				error = EFAULT;
-				break;
-			}
-			/*
-			 * XXX	In an LP64 kernel with an LP64 application
-			 *	there's no need to do a structure copy here
-			 *	struct flock == struct flock64. However,
-			 *	we did it this way to avoid more conditional
-			 *	compilation.
-			 */
-			bf.l_type = sbf.l_type;
-			bf.l_whence = sbf.l_whence;
-			bf.l_start = (off64_t)sbf.l_start;
-			bf.l_len = (off64_t)sbf.l_len;
-			bf.l_sysid = sbf.l_sysid;
-			bf.l_pid = sbf.l_pid;
+			error = EINVAL;
+			break;
 		}
-#if defined(_SYSCALL32_IMPL)
-		else {
-			struct flock32 sbf32;
-			if (copyin((void *)arg, &sbf32, sizeof (sbf32))) {
-				error = EFAULT;
-				break;
-			}
-			bf.l_type = sbf32.l_type;
-			bf.l_whence = sbf32.l_whence;
-			bf.l_start = (off64_t)sbf32.l_start;
-			bf.l_len = (off64_t)sbf32.l_len;
-			bf.l_sysid = sbf32.l_sysid;
-			bf.l_pid = sbf32.l_pid;
+		if (copyin((void *)arg, &sbf, sizeof (sbf))) {
+			error = EFAULT;
+			break;
 		}
-#endif /* _SYSCALL32_IMPL */
+		/*
+		 * XXX	In an LP64 kernel with an LP64 application
+		 *	there's no need to do a structure copy here
+		 *	struct flock == struct flock64. However,
+		 *	we did it this way to avoid more conditional
+		 *	compilation.
+		 */
+		bf.l_type = sbf.l_type;
+		bf.l_whence = sbf.l_whence;
+		bf.l_start = (off64_t)sbf.l_start;
+		bf.l_len = (off64_t)sbf.l_len;
+		bf.l_sysid = sbf.l_sysid;
+		bf.l_pid = sbf.l_pid;
 
 		/*
 		 * 64-bit support: check for overflow for 32-bit lock ops
@@ -392,9 +352,6 @@ fcntl(int fdes, int cmd, intptr_t arg, intptr_t arg1)
 		}
 
 		/*
-		 * Not all of the filesystems understand F_O_GETLK, and
-		 * there's no need for them to know.  Map it to F_GETLK.
-		 *
 		 * The *_frlock functions in the various file systems basically
 		 * do some validation and then funnel everything through the
 		 * fs_frlock function. For OFD-style locks fs_frlock will do
@@ -403,7 +360,7 @@ fcntl(int fdes, int cmd, intptr_t arg, intptr_t arg1)
 		 * the unsupported remote file systems, such as NFS, detect and
 		 * reject the OFD-style cmd argument.
 		 */
-		if ((error = VOP_FRLOCK(vp, (cmd == F_O_GETLK) ? F_GETLK : cmd,
+		if ((error = VOP_FRLOCK(vp, cmd,
 		    &bf, flag, offset, NULL, fp->f_cred, NULL)) != 0)
 			break;
 
@@ -423,8 +380,8 @@ fcntl(int fdes, int cmd, intptr_t arg, intptr_t arg1)
 		 * If command is GETLK and no lock is found, only
 		 * the type field is changed.
 		 */
-		if ((cmd == F_O_GETLK || cmd == F_GETLK ||
-		    cmd == F_OFD_GETLK) && bf.l_type == F_UNLCK) {
+		if ((cmd == F_GETLK || cmd == F_OFD_GETLK) &&
+		    bf.l_type == F_UNLCK) {
 			/* l_type always first entry, always a short */
 			if (copyout(&bf.l_type, &((struct flock *)arg)->l_type,
 			    sizeof (bf.l_type)))
@@ -432,28 +389,7 @@ fcntl(int fdes, int cmd, intptr_t arg, intptr_t arg1)
 			break;
 		}
 
-		if (cmd == F_O_GETLK) {
-			/*
-			 * Return an SVR3 flock structure to the user.
-			 */
-			obf.l_type = (int16_t)bf.l_type;
-			obf.l_whence = (int16_t)bf.l_whence;
-			obf.l_start = (int32_t)bf.l_start;
-			obf.l_len = (int32_t)bf.l_len;
-			if (bf.l_sysid > SHRT_MAX || bf.l_pid > SHRT_MAX) {
-				/*
-				 * One or both values for the above fields
-				 * is too large to store in an SVR3 flock
-				 * structure.
-				 */
-				error = EOVERFLOW;
-				break;
-			}
-			obf.l_sysid = (int16_t)bf.l_sysid;
-			obf.l_pid = (int16_t)bf.l_pid;
-			if (copyout(&obf, (void *)arg, sizeof (obf)))
-				error = EFAULT;
-		} else if (cmd == F_GETLK || cmd == F_OFD_GETLK) {
+		if (cmd == F_GETLK || cmd == F_OFD_GETLK) {
 			/*
 			 * Copy out SVR4 flock.
 			 */
@@ -464,47 +400,24 @@ fcntl(int fdes, int cmd, intptr_t arg, intptr_t arg1)
 				break;
 			}
 
-			if (datamodel == DATAMODEL_NATIVE) {
-				for (i = 0; i < 4; i++)
-					sbf.l_pad[i] = 0;
-				/*
-				 * XXX	In an LP64 kernel with an LP64
-				 *	application there's no need to do a
-				 *	structure copy here as currently
-				 *	struct flock == struct flock64.
-				 *	We did it this way to avoid more
-				 *	conditional compilation.
-				 */
-				sbf.l_type = bf.l_type;
-				sbf.l_whence = bf.l_whence;
-				sbf.l_start = (off_t)bf.l_start;
-				sbf.l_len = (off_t)bf.l_len;
-				sbf.l_sysid = bf.l_sysid;
-				sbf.l_pid = bf.l_pid;
-				if (copyout(&sbf, (void *)arg, sizeof (sbf)))
-					error = EFAULT;
-			}
-#if defined(_SYSCALL32_IMPL)
-			else {
-				struct flock32 sbf32;
-				if (bf.l_start > MAXOFF32_T ||
-				    bf.l_len > MAXOFF32_T) {
-					error = EOVERFLOW;
-					break;
-				}
-				for (i = 0; i < 4; i++)
-					sbf32.l_pad[i] = 0;
-				sbf32.l_type = (int16_t)bf.l_type;
-				sbf32.l_whence = (int16_t)bf.l_whence;
-				sbf32.l_start = (off32_t)bf.l_start;
-				sbf32.l_len = (off32_t)bf.l_len;
-				sbf32.l_sysid = (int32_t)bf.l_sysid;
-				sbf32.l_pid = (pid32_t)bf.l_pid;
-				if (copyout(&sbf32,
-				    (void *)arg, sizeof (sbf32)))
-					error = EFAULT;
-			}
-#endif
+			for (i = 0; i < 4; i++)
+				sbf.l_pad[i] = 0;
+			/*
+			 * XXX	In an LP64 kernel with an LP64
+			 *	application there's no need to do a
+			 *	structure copy here as currently
+			 *	struct flock == struct flock64.
+			 *	We did it this way to avoid more
+			 *	conditional compilation.
+			 */
+			sbf.l_type = bf.l_type;
+			sbf.l_whence = bf.l_whence;
+			sbf.l_start = (off_t)bf.l_start;
+			sbf.l_len = (off_t)bf.l_len;
+			sbf.l_sysid = bf.l_sysid;
+			sbf.l_pid = bf.l_pid;
+			if (copyout(&sbf, (void *)arg, sizeof (sbf)))
+				error = EFAULT;
 		}
 		break;
 
@@ -536,71 +449,17 @@ fcntl(int fdes, int cmd, intptr_t arg, intptr_t arg1)
 			break;
 		}
 
-		if (datamodel != DATAMODEL_ILP32 &&
-		    (cmd == F_ALLOCSP64 || cmd == F_FREESP64)) {
+		if ((cmd == F_ALLOCSP64 || cmd == F_FREESP64)) {
 			error = EINVAL;
 			break;
 		}
 
-#if defined(_ILP32) || defined(_SYSCALL32_IMPL)
-		if (datamodel == DATAMODEL_ILP32 &&
-		    (cmd == F_ALLOCSP || cmd == F_FREESP)) {
-			struct flock32 sbf32;
-			/*
-			 * For compatibility we overlay an SVR3 flock on an SVR4
-			 * flock.  This works because the input field offsets
-			 * in "struct flock" were preserved.
-			 */
-			if (copyin((void *)arg, &sbf32, sizeof (sbf32))) {
-				error = EFAULT;
-				break;
-			} else {
-				bf.l_type = sbf32.l_type;
-				bf.l_whence = sbf32.l_whence;
-				bf.l_start = (off64_t)sbf32.l_start;
-				bf.l_len = (off64_t)sbf32.l_len;
-				bf.l_sysid = sbf32.l_sysid;
-				bf.l_pid = sbf32.l_pid;
-			}
-		}
-#endif /* _ILP32 || _SYSCALL32_IMPL */
-
-#if defined(_LP64)
-		if (datamodel == DATAMODEL_LP64 &&
-		    (cmd == F_ALLOCSP || cmd == F_FREESP)) {
+		if ((cmd == F_ALLOCSP || cmd == F_FREESP)) {
 			if (copyin((void *)arg, &bf, sizeof (bf))) {
 				error = EFAULT;
 				break;
 			}
 		}
-#endif /* defined(_LP64) */
-
-#if !defined(_LP64) || defined(_SYSCALL32_IMPL)
-		if (datamodel == DATAMODEL_ILP32 &&
-		    (cmd == F_ALLOCSP64 || cmd == F_FREESP64)) {
-			if (copyin((void *)arg, &bf64_32, sizeof (bf64_32))) {
-				error = EFAULT;
-				break;
-			} else {
-				/*
-				 * Note that the size of flock64 is different in
-				 * the ILP32 and LP64 models, due to the l_pad
-				 * field. We do not want to assume that the
-				 * flock64 structure is laid out the same in
-				 * ILP32 and LP64 environments, so we will
-				 * copy in the ILP32 version of flock64
-				 * explicitly and copy it to the native
-				 * flock64 structure.
-				 */
-				bf.l_type = (short)bf64_32.l_type;
-				bf.l_whence = (short)bf64_32.l_whence;
-				bf.l_start = bf64_32.l_start;
-				bf.l_len = bf64_32.l_len;
-				bf.l_sysid = (int)bf64_32.l_sysid;
-				bf.l_pid = (pid_t)bf64_32.l_pid;
-			}
-		}
-#endif /* !defined(_LP64) || defined(_SYSCALL32_IMPL) */
 
 		if (cmd == F_ALLOCSP || cmd == F_FREESP)
 			error = flock_check(vp, &bf, offset, maxoffset);
@@ -651,154 +510,6 @@ fcntl(int fdes, int cmd, intptr_t arg, intptr_t arg1)
 		error = VOP_SPACE(vp, cmd, &bf, flag, offset, fp->f_cred, NULL);
 
 		break;
-
-#if !defined(_LP64) || defined(_SYSCALL32_IMPL)
-	case F_GETLK64:
-	case F_SETLK64:
-	case F_SETLKW64:
-	case F_SETLK64_NBMAND:
-	case F_OFD_GETLK64:
-	case F_OFD_SETLK64:
-	case F_OFD_SETLKW64:
-	case F_FLOCK64:
-	case F_FLOCKW64:
-		/*
-		 * Large Files: Here we set cmd as *LK and send it to
-		 * lower layers. *LK64 is only for the user land.
-		 * Most of the comments described above for F_SETLK
-		 * applies here too.
-		 * Large File support is only needed for ILP32 apps!
-		 */
-		if (datamodel != DATAMODEL_ILP32) {
-			error = EINVAL;
-			break;
-		}
-
-		if (cmd == F_GETLK64)
-			cmd = F_GETLK;
-		else if (cmd == F_SETLK64)
-			cmd = F_SETLK;
-		else if (cmd == F_SETLKW64)
-			cmd = F_SETLKW;
-		else if (cmd == F_SETLK64_NBMAND)
-			cmd = F_SETLK_NBMAND;
-		else if (cmd == F_OFD_GETLK64)
-			cmd = F_OFD_GETLK;
-		else if (cmd == F_OFD_SETLK64)
-			cmd = F_OFD_SETLK;
-		else if (cmd == F_OFD_SETLKW64)
-			cmd = F_OFD_SETLKW;
-		else if (cmd == F_FLOCK64)
-			cmd = F_FLOCK;
-		else if (cmd == F_FLOCKW64)
-			cmd = F_FLOCKW;
-
-		/*
-		 * Note that the size of flock64 is different in the ILP32
-		 * and LP64 models, due to the sucking l_pad field.
-		 * We do not want to assume that the flock64 structure is
-		 * laid out in the same in ILP32 and LP64 environments, so
-		 * we will copy in the ILP32 version of flock64 explicitly
-		 * and copy it to the native flock64 structure.
-		 */
-
-		if (copyin((void *)arg, &bf64_32, sizeof (bf64_32))) {
-			error = EFAULT;
-			break;
-		}
-
-		bf.l_type = (short)bf64_32.l_type;
-		bf.l_whence = (short)bf64_32.l_whence;
-		bf.l_start = bf64_32.l_start;
-		bf.l_len = bf64_32.l_len;
-		bf.l_sysid = (int)bf64_32.l_sysid;
-		bf.l_pid = (pid_t)bf64_32.l_pid;
-
-		if ((error = flock_check(vp, &bf, offset, MAXOFFSET_T)) != 0)
-			break;
-
-		if (cmd == F_FLOCK || cmd == F_FLOCKW) {
-			/* FLOCK* locking is always over the entire file. */
-			if (bf.l_whence != 0 || bf.l_start != 0 ||
-			    bf.l_len != 0) {
-				error = EINVAL;
-				break;
-			}
-			if (bf.l_type < F_RDLCK || bf.l_type > F_UNLCK) {
-				error = EINVAL;
-				break;
-			}
-		}
-
-		if (cmd == F_OFD_GETLK || cmd == F_OFD_SETLK ||
-		    cmd == F_OFD_SETLKW) {
-			/*
-			 * TBD OFD-style locking is currently limited to
-			 * covering the entire file.
-			 */
-			if (bf.l_whence != 0 || bf.l_start != 0 ||
-			    bf.l_len != 0) {
-				error = EINVAL;
-				break;
-			}
-		}
-
-		/*
-		 * The *_frlock functions in the various file systems basically
-		 * do some validation and then funnel everything through the
-		 * fs_frlock function. For OFD-style locks fs_frlock will do
-		 * nothing so that once control returns here we can call the
-		 * ofdlock function with the correct fp. For OFD-style locks
-		 * the unsupported remote file systems, such as NFS, detect and
-		 * reject the OFD-style cmd argument.
-		 */
-		if ((error = VOP_FRLOCK(vp, cmd, &bf, flag, offset,
-		    NULL, fp->f_cred, NULL)) != 0)
-			break;
-
-		if (cmd == F_FLOCK || cmd == F_FLOCKW || cmd == F_OFD_GETLK ||
-		    cmd == F_OFD_SETLK || cmd == F_OFD_SETLKW) {
-			/*
-			 * This is an OFD-style lock so we need to handle it
-			 * here. Because OFD-style locks are associated with
-			 * the file_t we didn't have enough info down the
-			 * VOP_FRLOCK path immediately above.
-			 */
-			if ((error = ofdlock(fp, cmd, &bf, flag, offset)) != 0)
-				break;
-		}
-
-		if ((cmd == F_GETLK || cmd == F_OFD_GETLK) &&
-		    bf.l_type == F_UNLCK) {
-			if (copyout(&bf.l_type, &((struct flock *)arg)->l_type,
-			    sizeof (bf.l_type)))
-				error = EFAULT;
-			break;
-		}
-
-		if (cmd == F_GETLK || cmd == F_OFD_GETLK) {
-			int i;
-
-			/*
-			 * We do not want to assume that the flock64 structure
-			 * is laid out in the same in ILP32 and LP64
-			 * environments, so we will copy out the ILP32 version
-			 * of flock64 explicitly after copying the native
-			 * flock64 structure to it.
-			 */
-			for (i = 0; i < 4; i++)
-				bf64_32.l_pad[i] = 0;
-			bf64_32.l_type = (int16_t)bf.l_type;
-			bf64_32.l_whence = (int16_t)bf.l_whence;
-			bf64_32.l_start = bf.l_start;
-			bf64_32.l_len = bf.l_len;
-			bf64_32.l_sysid = (int32_t)bf.l_sysid;
-			bf64_32.l_pid = (pid32_t)bf.l_pid;
-			if (copyout(&bf64_32, (void *)arg, sizeof (bf64_32)))
-				error = EFAULT;
-		}
-		break;
-#endif /* !defined(_LP64) || defined(_SYSCALL32_IMPL) */
 
 	case F_SHARE:
 	case F_SHARE_NBMAND:

@@ -26,6 +26,7 @@
 /*
  * Copyright 1999,2001-2003 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <sys/param.h>
@@ -47,21 +48,12 @@ adjtime(const struct timeval *delta, struct timeval *olddelta)
 	int64_t	ndelta;
 	int64_t old_delta;
 	int s;
-	model_t datamodel = get_udatamodel();
 
 	if (secpolicy_settime(CRED()) != 0)
 		return (set_errno(EPERM));
 
-	if (datamodel == DATAMODEL_NATIVE) {
-		if (copyin(delta, &atv, sizeof (atv)))
-			return (set_errno(EFAULT));
-	} else {
-		struct timeval32 atv32;
-
-		if (copyin(delta, &atv32, sizeof (atv32)))
-			return (set_errno(EFAULT));
-		TIMEVAL32_TO_TIMEVAL(&atv, &atv32);
-	}
+	if (copyin(delta, &atv, sizeof (atv)))
+		return (set_errno(EFAULT));
 
 	if (atv.tv_usec <= -MICROSEC || atv.tv_usec >= MICROSEC)
 		return (set_errno(EINVAL));
@@ -87,20 +79,8 @@ adjtime(const struct timeval *delta, struct timeval *olddelta)
 	if (olddelta) {
 		oatv.tv_sec = old_delta / NANOSEC;
 		oatv.tv_usec = (old_delta % NANOSEC) / 1000;
-		if (datamodel == DATAMODEL_NATIVE) {
-			if (copyout(&oatv, olddelta, sizeof (oatv)))
-				return (set_errno(EFAULT));
-		} else {
-			struct timeval32 oatv32;
-
-			if (TIMEVAL_OVERFLOW(&oatv))
-				return (set_errno(EOVERFLOW));
-
-			TIMEVAL_TO_TIMEVAL32(&oatv32, &oatv);
-
-			if (copyout(&oatv32, olddelta, sizeof (oatv32)))
-				return (set_errno(EFAULT));
-		}
+		if (copyout(&oatv, olddelta, sizeof (oatv)))
+			return (set_errno(EFAULT));
 	}
 	return (0);
 }

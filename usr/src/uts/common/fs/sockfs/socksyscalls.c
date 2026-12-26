@@ -27,6 +27,7 @@
  * Copyright 2020 OmniOS Community Edition (OmniOSce) Association.
  * Copyright 2022 Garrett D'Amore
  * Copyright 2024 Oxide Computer Company
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <sys/types.h>
@@ -1056,8 +1057,8 @@ recvfrom(int sock, void *buffer, size_t len, int flags, struct sockaddr *name,
 ssize_t
 recvmsg(int sock, struct nmsghdr *msg, int flags)
 {
-	STRUCT_DECL(nmsghdr, u_lmsg);
-	STRUCT_HANDLE(nmsghdr, umsgptr);
+	struct nmsghdr u_lmsg;
+	struct nmsghdr *umsgptr = NULL;
 	struct nmsghdr lmsg;
 	struct uio auio;
 	struct iovec buf[IOV_MAX_STACK], *aiov = buf;
@@ -1066,28 +1067,25 @@ recvmsg(int sock, struct nmsghdr *msg, int flags)
 	ssize_t len, rval;
 	int i;
 	int *flagsp;
-	model_t	model;
 
 	dprint(1, ("recvmsg(%d, %p, %d)\n",
 	    sock, (void *)msg, flags));
 
-	model = get_udatamodel();
-	STRUCT_INIT(u_lmsg, model);
-	STRUCT_SET_HANDLE(umsgptr, model, msg);
+	umsgptr = msg;
 
 	if (flags & MSG_XPG4_2) {
-		if (copyin(msg, STRUCT_BUF(u_lmsg), STRUCT_SIZE(u_lmsg)))
+		if (copyin(msg, &u_lmsg, sizeof (u_lmsg)))
 			return (set_errno(EFAULT));
-		flagsp = STRUCT_FADDR(umsgptr, msg_flags);
+		flagsp = &umsgptr->msg_flags;
 	} else {
 		/*
 		 * Assumes that nmsghdr and omsghdr are identically shaped
 		 * except for the added msg_flags field.
 		 */
-		if (copyin(msg, STRUCT_BUF(u_lmsg),
-		    SIZEOF_STRUCT(omsghdr, model)))
+		if (copyin(msg, &u_lmsg,
+		    sizeof (struct omsghdr)))
 			return (set_errno(EFAULT));
-		STRUCT_FSET(u_lmsg, msg_flags, 0);
+		u_lmsg.msg_flags = 0;
 		flagsp = NULL;
 	}
 
@@ -1096,13 +1094,13 @@ recvmsg(int sock, struct nmsghdr *msg, int flags)
 	 * off msg_control and msg_name fields. This forces
 	 * us to copy the structure to its native form.
 	 */
-	lmsg.msg_name = STRUCT_FGETP(u_lmsg, msg_name);
-	lmsg.msg_namelen = STRUCT_FGET(u_lmsg, msg_namelen);
-	lmsg.msg_iov = STRUCT_FGETP(u_lmsg, msg_iov);
-	lmsg.msg_iovlen = STRUCT_FGET(u_lmsg, msg_iovlen);
-	lmsg.msg_control = STRUCT_FGETP(u_lmsg, msg_control);
-	lmsg.msg_controllen = STRUCT_FGET(u_lmsg, msg_controllen);
-	lmsg.msg_flags = STRUCT_FGET(u_lmsg, msg_flags);
+	lmsg.msg_name = u_lmsg.msg_name;
+	lmsg.msg_namelen = u_lmsg.msg_namelen;
+	lmsg.msg_iov = u_lmsg.msg_iov;
+	lmsg.msg_iovlen = u_lmsg.msg_iovlen;
+	lmsg.msg_control = u_lmsg.msg_control;
+	lmsg.msg_controllen = u_lmsg.msg_controllen;
+	lmsg.msg_flags = u_lmsg.msg_flags;
 
 	iovcnt = lmsg.msg_iovlen;
 
@@ -1115,53 +1113,6 @@ recvmsg(int sock, struct nmsghdr *msg, int flags)
 		aiov = kmem_alloc(iovsize, KM_SLEEP);
 	}
 
-#ifdef _SYSCALL32_IMPL
-	/*
-	 * 32-bit callers need to have their iovec expanded, while ensuring
-	 * that they can't move more than 2Gbytes of data in a single call.
-	 */
-	if (model == DATAMODEL_ILP32) {
-		struct iovec32 buf32[IOV_MAX_STACK], *aiov32 = buf32;
-		ssize_t iov32size;
-		ssize32_t count32;
-
-		iov32size = iovcnt * sizeof (struct iovec32);
-		if (iovsize != 0)
-			aiov32 = kmem_alloc(iov32size, KM_SLEEP);
-
-		if (copyin((struct iovec32 *)lmsg.msg_iov, aiov32, iov32size)) {
-			if (iovsize != 0) {
-				kmem_free(aiov32, iov32size);
-				kmem_free(aiov, iovsize);
-			}
-
-			return (set_errno(EFAULT));
-		}
-
-		count32 = 0;
-		for (i = 0; i < iovcnt; i++) {
-			ssize32_t iovlen32;
-
-			iovlen32 = aiov32[i].iov_len;
-			count32 += iovlen32;
-			if (iovlen32 < 0 || count32 < 0) {
-				if (iovsize != 0) {
-					kmem_free(aiov32, iov32size);
-					kmem_free(aiov, iovsize);
-				}
-
-				return (set_errno(EINVAL));
-			}
-
-			aiov[i].iov_len = iovlen32;
-			aiov[i].iov_base =
-			    (caddr_t)(uintptr_t)aiov32[i].iov_base;
-		}
-
-		if (iovsize != 0)
-			kmem_free(aiov32, iov32size);
-	} else
-#endif /* _SYSCALL32_IMPL */
 	if (copyin(lmsg.msg_iov, aiov, iovcnt * sizeof (struct iovec))) {
 		if (iovsize != 0)
 			kmem_free(aiov, iovsize);
@@ -1197,8 +1148,8 @@ recvmsg(int sock, struct nmsghdr *msg, int flags)
 	}
 
 	rval = recvit(sock, &lmsg, &auio, flags,
-	    STRUCT_FADDR(umsgptr, msg_namelen),
-	    STRUCT_FADDR(umsgptr, msg_controllen), flagsp);
+	    &umsgptr->msg_namelen,
+	    &umsgptr->msg_controllen, flagsp);
 
 	if (iovsize != 0)
 		kmem_free(aiov, iovsize);
@@ -1340,31 +1291,28 @@ ssize_t
 sendmsg(int sock, struct nmsghdr *msg, int flags)
 {
 	struct nmsghdr lmsg;
-	STRUCT_DECL(nmsghdr, u_lmsg);
+	struct nmsghdr u_lmsg;
 	struct uio auio;
 	struct iovec buf[IOV_MAX_STACK], *aiov = buf;
 	ssize_t iovsize = 0;
 	int iovcnt;
 	ssize_t len, rval;
 	int i;
-	model_t	model;
 
 	dprint(1, ("sendmsg(%d, %p, %d)\n", sock, (void *)msg, flags));
 
-	model = get_udatamodel();
-	STRUCT_INIT(u_lmsg, model);
 
 	if (flags & MSG_XPG4_2) {
-		if (copyin(msg, (char *)STRUCT_BUF(u_lmsg),
-		    STRUCT_SIZE(u_lmsg)))
+		if (copyin(msg, (char *)&u_lmsg,
+		    sizeof (u_lmsg)))
 			return (set_errno(EFAULT));
 	} else {
 		/*
 		 * Assumes that nmsghdr and omsghdr are identically shaped
 		 * except for the added msg_flags field.
 		 */
-		if (copyin(msg, (char *)STRUCT_BUF(u_lmsg),
-		    SIZEOF_STRUCT(omsghdr, model)))
+		if (copyin(msg, (char *)&u_lmsg,
+		    sizeof (struct omsghdr)))
 			return (set_errno(EFAULT));
 		/*
 		 * In order to be compatible with the libsocket/sockmod
@@ -1378,13 +1326,13 @@ sendmsg(int sock, struct nmsghdr *msg, int flags)
 	 * off msg_control and msg_name fields. This forces
 	 * us to copy the structure to its native form.
 	 */
-	lmsg.msg_name = STRUCT_FGETP(u_lmsg, msg_name);
-	lmsg.msg_namelen = STRUCT_FGET(u_lmsg, msg_namelen);
-	lmsg.msg_iov = STRUCT_FGETP(u_lmsg, msg_iov);
-	lmsg.msg_iovlen = STRUCT_FGET(u_lmsg, msg_iovlen);
-	lmsg.msg_control = STRUCT_FGETP(u_lmsg, msg_control);
-	lmsg.msg_controllen = STRUCT_FGET(u_lmsg, msg_controllen);
-	lmsg.msg_flags = STRUCT_FGET(u_lmsg, msg_flags);
+	lmsg.msg_name = u_lmsg.msg_name;
+	lmsg.msg_namelen = u_lmsg.msg_namelen;
+	lmsg.msg_iov = u_lmsg.msg_iov;
+	lmsg.msg_iovlen = u_lmsg.msg_iovlen;
+	lmsg.msg_control = u_lmsg.msg_control;
+	lmsg.msg_controllen = u_lmsg.msg_controllen;
+	lmsg.msg_flags = u_lmsg.msg_flags;
 
 	iovcnt = lmsg.msg_iovlen;
 
@@ -1402,54 +1350,6 @@ sendmsg(int sock, struct nmsghdr *msg, int flags)
 		aiov = kmem_alloc(iovsize, KM_SLEEP);
 	}
 
-#ifdef _SYSCALL32_IMPL
-	/*
-	 * 32-bit callers need to have their iovec expanded, while ensuring
-	 * that they can't move more than 2Gbytes of data in a single call.
-	 */
-	if (model == DATAMODEL_ILP32) {
-		struct iovec32 buf32[IOV_MAX_STACK], *aiov32 = buf32;
-		ssize_t iov32size;
-		ssize32_t count32;
-
-		iov32size = iovcnt * sizeof (struct iovec32);
-		if (iovsize != 0)
-			aiov32 = kmem_alloc(iov32size, KM_SLEEP);
-
-		if (iovcnt != 0 &&
-		    copyin((struct iovec32 *)lmsg.msg_iov, aiov32, iov32size)) {
-			if (iovsize != 0) {
-				kmem_free(aiov32, iov32size);
-				kmem_free(aiov, iovsize);
-			}
-
-			return (set_errno(EFAULT));
-		}
-
-		count32 = 0;
-		for (i = 0; i < iovcnt; i++) {
-			ssize32_t iovlen32;
-
-			iovlen32 = aiov32[i].iov_len;
-			count32 += iovlen32;
-			if (iovlen32 < 0 || count32 < 0) {
-				if (iovsize != 0) {
-					kmem_free(aiov32, iov32size);
-					kmem_free(aiov, iovsize);
-				}
-
-				return (set_errno(EINVAL));
-			}
-
-			aiov[i].iov_len = iovlen32;
-			aiov[i].iov_base =
-			    (caddr_t)(uintptr_t)aiov32[i].iov_base;
-		}
-
-		if (iovsize != 0)
-			kmem_free(aiov32, iov32size);
-	} else
-#endif /* _SYSCALL32_IMPL */
 	if (iovcnt != 0 &&
 	    copyin(lmsg.msg_iov, aiov,
 	    (unsigned)iovcnt * sizeof (struct iovec))) {
@@ -1795,29 +1695,10 @@ sockconfig_add_filter(const char *uname, void *ufilpropp)
 		return (error);
 	}
 
-	if (get_udatamodel() == DATAMODEL_NATIVE) {
-		if (copyin(ufilpropp, &filprop, sizeof (filprop)) != 0) {
-			sof_entry_free(ent);
-			return (EFAULT);
-		}
+	if (copyin(ufilpropp, &filprop, sizeof (filprop)) != 0) {
+		sof_entry_free(ent);
+		return (EFAULT);
 	}
-#ifdef	_SYSCALL32_IMPL
-	else {
-		struct sockconfig_filter_props32 filprop32;
-
-		if (copyin(ufilpropp, &filprop32, sizeof (filprop32)) != 0) {
-			sof_entry_free(ent);
-			return (EFAULT);
-		}
-		filprop.sfp_modname = (char *)(uintptr_t)filprop32.sfp_modname;
-		filprop.sfp_autoattach = filprop32.sfp_autoattach;
-		filprop.sfp_hint = filprop32.sfp_hint;
-		filprop.sfp_hintarg = (char *)(uintptr_t)filprop32.sfp_hintarg;
-		filprop.sfp_socktuple_cnt = filprop32.sfp_socktuple_cnt;
-		filprop.sfp_socktuple =
-		    (sof_socktuple_t *)(uintptr_t)filprop32.sfp_socktuple;
-	}
-#endif	/* _SYSCALL32_IMPL */
 
 	if ((error = copyinstr(filprop.sfp_modname, ent->sofe_modname,
 	    sizeof (ent->sofe_modname), &len)) != 0) {
@@ -1870,36 +1751,11 @@ sockconfig_add_filter(const char *uname, void *ufilpropp)
 	tuplesz = sizeof (sof_socktuple_t) * ent->sofe_socktuple_cnt;
 	ent->sofe_socktuple = kmem_alloc(tuplesz, KM_SLEEP);
 
-	if (get_udatamodel() == DATAMODEL_NATIVE) {
-		if (copyin(filprop.sfp_socktuple, ent->sofe_socktuple,
-		    tuplesz)) {
-			sof_entry_free(ent);
-			return (EFAULT);
-		}
+	if (copyin(filprop.sfp_socktuple, ent->sofe_socktuple,
+	    tuplesz)) {
+		sof_entry_free(ent);
+		return (EFAULT);
 	}
-#ifdef	_SYSCALL32_IMPL
-	else {
-		int i;
-		caddr_t data = (caddr_t)filprop.sfp_socktuple;
-		sof_socktuple_t	*tup = ent->sofe_socktuple;
-		sof_socktuple32_t tup32;
-
-		tup = ent->sofe_socktuple;
-		for (i = 0; i < ent->sofe_socktuple_cnt; i++, tup++) {
-			ASSERT(tup < ent->sofe_socktuple + tuplesz);
-
-			if (copyin(data, &tup32, sizeof (tup32)) != 0) {
-				sof_entry_free(ent);
-				return (EFAULT);
-			}
-			tup->sofst_family = tup32.sofst_family;
-			tup->sofst_type = tup32.sofst_type;
-			tup->sofst_protocol = tup32.sofst_protocol;
-
-			data += sizeof (tup32);
-		}
-	}
-#endif	/* _SYSCALL32_IMPL */
 
 	/* Sockets can start using the filter as soon as the filter is added */
 	if ((error = sof_entry_add(ent)) != 0)
@@ -2912,160 +2768,7 @@ done:
 	return (error);
 }
 
-#if defined(_SYSCALL32_IMPL) || defined(_ILP32)
-/*
- * Largefile support for 32 bit applications only.
- */
-int
-sosendfile64(file_t *fp, file_t *rfp, const struct ksendfilevec64 *sfv,
-    ssize32_t *count32)
-{
-	ssize32_t sfv_len;
-	u_offset_t sfv_off, va_size;
-	struct vnode *vp, *fvp, *realvp;
-	struct vattr va;
-	stdata_t *stp;
-	ssize_t count = 0;
-	int error = 0;
-	boolean_t dozcopy = B_FALSE;
-	uint_t maxpsz;
 
-	sfv_len = (ssize32_t)sfv->sfv_len;
-	if (sfv_len < 0) {
-		error = EINVAL;
-		goto out;
-	}
-
-	if (sfv_len == 0) goto out;
-
-	sfv_off = (u_offset_t)sfv->sfv_off;
-
-	/* Same checks as in pread */
-	if (sfv_off > MAXOFFSET_T) {
-		error = EINVAL;
-		goto out;
-	}
-	if (sfv_off + sfv_len > MAXOFFSET_T)
-		sfv_len = (ssize32_t)(MAXOFFSET_T - sfv_off);
-
-	/*
-	 * There are no more checks on sfv_len. So, we cast it to
-	 * u_offset_t and share the snf_direct_io/snf_cache code between
-	 * 32 bit and 64 bit.
-	 *
-	 * TODO: should do nbl_need_check() like read()?
-	 */
-	if (sfv_len > sendfile_max_size) {
-		sf_stats.ss_file_not_cached++;
-		error = snf_direct_io(fp, rfp, sfv_off, (u_offset_t)sfv_len,
-		    &count);
-		goto out;
-	}
-	fvp = rfp->f_vnode;
-	if (VOP_REALVP(fvp, &realvp, NULL) == 0)
-		fvp = realvp;
-	/*
-	 * Grab the lock as a reader to prevent the file size
-	 * from changing underneath.
-	 */
-	(void) VOP_RWLOCK(fvp, V_WRITELOCK_FALSE, NULL);
-	va.va_mask = AT_SIZE;
-	error = VOP_GETATTR(fvp, &va, 0, kcred, NULL);
-	va_size = va.va_size;
-	if ((error != 0) || (va_size == 0) || (sfv_off >= va_size)) {
-		VOP_RWUNLOCK(fvp, V_WRITELOCK_FALSE, NULL);
-		goto out;
-	}
-	/* Read as much as possible. */
-	if (sfv_off + sfv_len > va_size)
-		sfv_len = va_size - sfv_off;
-
-	vp = fp->f_vnode;
-	stp = vp->v_stream;
-	/*
-	 * When the NOWAIT flag is not set, we enable zero-copy only if the
-	 * transfer size is large enough. This prevents performance loss
-	 * when the caller sends the file piece by piece.
-	 */
-	if (sfv_len >= MAXBSIZE && (sfv_len >= (va_size >> 1) ||
-	    (sfv->sfv_flag & SFV_NOWAIT) || sfv_len >= 0x1000000) &&
-	    !vn_has_flocks(fvp) && !(fvp->v_flag & VNOMAP)) {
-		uint_t copyflag;
-		copyflag = stp != NULL ? stp->sd_copyflag :
-		    VTOSO(vp)->so_proto_props.sopp_zcopyflag;
-		if ((copyflag & (STZCVMSAFE|STZCVMUNSAFE)) == 0) {
-			int on = 1;
-
-			if (socket_setsockopt(VTOSO(vp), SOL_SOCKET,
-			    SO_SND_COPYAVOID, &on, sizeof (on), CRED()) == 0)
-				dozcopy = B_TRUE;
-		} else {
-			dozcopy = copyflag & STZCVMSAFE;
-		}
-	}
-	if (dozcopy) {
-		sf_stats.ss_file_segmap++;
-		error = snf_segmap(fp, fvp, sfv_off, (u_offset_t)sfv_len,
-		    &count, ((sfv->sfv_flag & SFV_NOWAIT) != 0));
-	} else {
-		if (vp->v_type == VSOCK && stp == NULL) {
-			sonode_t *so = VTOSO(vp);
-			maxpsz = so->so_proto_props.sopp_maxpsz;
-		} else if (stp != NULL) {
-			maxpsz = stp->sd_qn_maxpsz;
-		} else {
-			maxpsz = maxphys;
-		}
-
-		if (maxpsz == INFPSZ)
-			maxpsz = maxphys;
-		else
-			maxpsz = roundup(maxpsz, MAXBSIZE);
-		sf_stats.ss_file_cached++;
-		error = snf_cache(fp, fvp, sfv_off, (u_offset_t)sfv_len,
-		    maxpsz, &count);
-	}
-out:
-	releasef(sfv->sfv_fd);
-	*count32 = (ssize32_t)count;
-	return (error);
-}
-#endif
-
-#ifdef _SYSCALL32_IMPL
-/*
- * recv32(), recvfrom32(), send32(), sendto32(): intentionally return a
- * ssize_t rather than ssize32_t; see the comments above read32 for details.
- */
-
-ssize_t
-recv32(int32_t sock, caddr32_t buffer, size32_t len, int32_t flags)
-{
-	return (recv(sock, (void *)(uintptr_t)buffer, (ssize32_t)len, flags));
-}
-
-ssize_t
-recvfrom32(int32_t sock, caddr32_t buffer, size32_t len, int32_t flags,
-    caddr32_t name, caddr32_t namelenp)
-{
-	return (recvfrom(sock, (void *)(uintptr_t)buffer, (ssize32_t)len, flags,
-	    (void *)(uintptr_t)name, (void *)(uintptr_t)namelenp));
-}
-
-ssize_t
-send32(int32_t sock, caddr32_t buffer, size32_t len, int32_t flags)
-{
-	return (send(sock, (void *)(uintptr_t)buffer, (ssize32_t)len, flags));
-}
-
-ssize_t
-sendto32(int32_t sock, caddr32_t buffer, size32_t len, int32_t flags,
-    caddr32_t name, socklen_t namelen)
-{
-	return (sendto(sock, (void *)(uintptr_t)buffer, (ssize32_t)len, flags,
-	    (void *)(uintptr_t)name, namelen));
-}
-#endif	/* _SYSCALL32_IMPL */
 
 /*
  * Function wrappers (mostly around the sonode switch) for

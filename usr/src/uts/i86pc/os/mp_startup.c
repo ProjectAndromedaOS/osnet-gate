@@ -31,6 +31,7 @@
  * Copyright 2013 Nexenta Systems, Inc.  All rights reserved.
  * Copyright 2026 OmniOS Community Edition (OmniOSce) Association.
  * Copyright 2024 Oxide Computer Company
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <sys/types.h>
@@ -112,10 +113,8 @@ cpuset_t cpu_ready_set;		/* initialized in startup() */
 static void mp_startup_boot(void);
 static void mp_startup_hotplug(void);
 
-static void cpu_sep_enable(void);
 static void cpu_sep_disable(void);
 static void cpu_asysc_enable(void);
-static void cpu_asysc_disable(void);
 
 /*
  * Init CPU info - get CPU type info for processor_info system call.
@@ -195,13 +194,9 @@ init_cpu_syscall(struct cpu *cp)
 		if (kpti_enable == 1) {
 			wrmsr(MSR_AMD_LSTAR,
 			    (uint64_t)(uintptr_t)tr_sys_syscall);
-			wrmsr(MSR_AMD_CSTAR,
-			    (uint64_t)(uintptr_t)tr_sys_syscall32);
 		} else {
 			wrmsr(MSR_AMD_LSTAR,
 			    (uint64_t)(uintptr_t)sys_syscall);
-			wrmsr(MSR_AMD_CSTAR,
-			    (uint64_t)(uintptr_t)sys_syscall32);
 		}
 
 		/*
@@ -215,40 +210,11 @@ init_cpu_syscall(struct cpu *cp)
 	}
 
 	/*
-	 * On 64-bit kernels on Nocona machines, the 32-bit syscall
-	 * variant isn't available to 32-bit applications, but sysenter is.
+	 * No system call enters through sysenter.
 	 */
 	if (is_x86_feature(x86_featureset, X86FSET_MSR) &&
-	    is_x86_feature(x86_featureset, X86FSET_SEP)) {
-
-		/*
-		 * The sysenter instruction imposes a certain ordering on
-		 * segment selectors, so we double-check that ordering
-		 * here. See "sysenter" in Intel document 245471-012, "IA-32
-		 * Intel Architecture Software Developer's Manual Volume 2:
-		 * Instruction Set Reference"
-		 */
-		CTASSERT(KDS_SEL == KCS_SEL + 8);
-
-		CTASSERT(U32CS_SEL == ((KCS_SEL + 16) | 3));
-		CTASSERT(UDS_SEL == U32CS_SEL + 8);
-
-		cpu_sep_enable();
-
-		/*
-		 * resume() sets this value to the base of the threads stack
-		 * via a context handler.
-		 */
-		wrmsr(MSR_INTC_SEP_ESP, 0);
-
-		if (kpti_enable == 1) {
-			wrmsr(MSR_INTC_SEP_EIP,
-			    (uint64_t)(uintptr_t)tr_sys_sysenter);
-		} else {
-			wrmsr(MSR_INTC_SEP_EIP,
-			    (uint64_t)(uintptr_t)sys_sysenter);
-		}
-	}
+	    is_x86_feature(x86_featureset, X86FSET_SEP))
+		cpu_sep_disable();
 
 	kpreempt_enable();
 }
@@ -404,13 +370,6 @@ mp_cpu_configure_common(int cpun, boolean_t boot)
 	cp->cpu_gdt = kmem_zalloc(PAGESIZE, KM_SLEEP);
 	bcopy(CPU->cpu_gdt, cp->cpu_gdt, (sizeof (*cp->cpu_gdt) * NGDT));
 
-
-	/*
-	 * Allocate pages for the CPU LDT.
-	 */
-	cp->cpu_m.mcpu_ldt = kmem_zalloc(LDT_CPU_SIZE, KM_SLEEP);
-	cp->cpu_m.mcpu_ldt_len = 0;
-
 	/*
 	 * Allocate a per-CPU IDT and initialize the new IDT to the currently
 	 * runing CPU.
@@ -550,10 +509,6 @@ mp_cpu_unconfigure_common(struct cpu *cp, int error)
 	if (cp->cpu_idt != CPU->cpu_idt)
 		kmem_free(cp->cpu_idt, PAGESIZE);
 	cp->cpu_idt = NULL;
-
-	kmem_free(cp->cpu_m.mcpu_ldt, LDT_CPU_SIZE);
-	cp->cpu_m.mcpu_ldt = NULL;
-	cp->cpu_m.mcpu_ldt_len = 0;
 
 	kmem_free(cp->cpu_gdt, PAGESIZE);
 	cp->cpu_gdt = NULL;
@@ -1997,49 +1952,6 @@ mp_cpu_faulted_exit(struct cpu *cp)
 	}
 }
 
-/*
- * The following two routines are used as context operators on threads belonging
- * to processes with a private LDT (see sysi86).  Due to the rarity of such
- * processes, these routines are currently written for best code readability and
- * organization rather than speed.  We could avoid checking x86_featureset at
- * every context switch by installing different context ops, depending on
- * x86_featureset, at LDT creation time -- one for each combination of fast
- * syscall features.
- */
-
-void
-cpu_fast_syscall_disable(void)
-{
-	if (is_x86_feature(x86_featureset, X86FSET_MSR) &&
-	    is_x86_feature(x86_featureset, X86FSET_SEP))
-		cpu_sep_disable();
-	if (is_x86_feature(x86_featureset, X86FSET_MSR) &&
-	    is_x86_feature(x86_featureset, X86FSET_ASYSC))
-		cpu_asysc_disable();
-}
-
-void
-cpu_fast_syscall_enable(void)
-{
-	if (is_x86_feature(x86_featureset, X86FSET_MSR) &&
-	    is_x86_feature(x86_featureset, X86FSET_SEP))
-		cpu_sep_enable();
-	if (is_x86_feature(x86_featureset, X86FSET_MSR) &&
-	    is_x86_feature(x86_featureset, X86FSET_ASYSC))
-		cpu_asysc_enable();
-}
-
-static void
-cpu_sep_enable(void)
-{
-	ASSERT(is_x86_feature(x86_featureset, X86FSET_SEP));
-	ASSERT(curthread->t_preempt || getpil() >= LOCK_LEVEL);
-
-	wrmsr(MSR_INTC_SEP_CS, (uint64_t)(uintptr_t)KCS_SEL);
-
-	CPU->cpu_m.mcpu_fast_syscall_state |= FSS_SEP_ENABLED;
-}
-
 static void
 cpu_sep_disable(void)
 {
@@ -2051,8 +1963,6 @@ cpu_sep_disable(void)
 	 * the sysenter or sysexit instruction to trigger a #gp fault.
 	 */
 	wrmsr(MSR_INTC_SEP_CS, 0);
-
-	CPU->cpu_m.mcpu_fast_syscall_state &= ~FSS_SEP_ENABLED;
 }
 
 static void
@@ -2063,22 +1973,4 @@ cpu_asysc_enable(void)
 
 	wrmsr(MSR_AMD_EFER, rdmsr(MSR_AMD_EFER) |
 	    (uint64_t)(uintptr_t)AMD_EFER_SCE);
-
-	CPU->cpu_m.mcpu_fast_syscall_state |= FSS_ASYSC_ENABLED;
-}
-
-static void
-cpu_asysc_disable(void)
-{
-	ASSERT(is_x86_feature(x86_featureset, X86FSET_ASYSC));
-	ASSERT(curthread->t_preempt || getpil() >= LOCK_LEVEL);
-
-	/*
-	 * Turn off the SCE (syscall enable) bit in the EFER register. Software
-	 * executing syscall or sysret with this bit off will incur a #ud trap.
-	 */
-	wrmsr(MSR_AMD_EFER, rdmsr(MSR_AMD_EFER) &
-	    ~((uint64_t)(uintptr_t)AMD_EFER_SCE));
-
-	CPU->cpu_m.mcpu_fast_syscall_state &= ~FSS_ASYSC_ENABLED;
 }

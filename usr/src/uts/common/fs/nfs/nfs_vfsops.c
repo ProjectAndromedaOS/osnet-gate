@@ -23,6 +23,7 @@
  *
  *	Copyright (c) 1983,1984,1985,1986,1987,1988,1989  AT&T.
  *	All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <sys/param.h>
@@ -266,9 +267,9 @@ nfs_copyin(char *data, int datalen, struct nfs_args *nargs, nfs_fhandle *fh)
 	struct netbuf syncaddr;		/* AUTH_DES time sync addr */
 	struct knetconfig *knconf;	/* transport knetconfig structure */
 	struct sec_data *secdata = NULL;	/* security data */
-	STRUCT_DECL(nfs_args, args);		/* nfs mount arguments */
-	STRUCT_DECL(knetconfig, knconf_tmp);
-	STRUCT_DECL(netbuf, addr_tmp);
+	struct nfs_args args;		/* nfs mount arguments */
+	struct knetconfig knconf_tmp;
+	struct netbuf addr_tmp;
 	int flags;
 	struct pathcnf	*pc;		/* Pathconf */
 	char *p, *pf;
@@ -277,21 +278,20 @@ nfs_copyin(char *data, int datalen, struct nfs_args *nargs, nfs_fhandle *fh)
 
 	bzero(nargs, sizeof (*nargs));
 
-	STRUCT_INIT(args, get_udatamodel());
-	bzero(STRUCT_BUF(args), SIZEOF_STRUCT(nfs_args, DATAMODEL_NATIVE));
-	if (copyin(data, STRUCT_BUF(args), MIN(datalen, STRUCT_SIZE(args))))
+	bzero(&args, sizeof (struct nfs_args));
+	if (copyin(data, &args, MIN(datalen, sizeof (args))))
 		return (EFAULT);
 
-	nargs->wsize = STRUCT_FGET(args, wsize);
-	nargs->rsize = STRUCT_FGET(args, rsize);
-	nargs->timeo = STRUCT_FGET(args, timeo);
-	nargs->retrans = STRUCT_FGET(args, retrans);
-	nargs->acregmin = STRUCT_FGET(args, acregmin);
-	nargs->acregmax = STRUCT_FGET(args, acregmax);
-	nargs->acdirmin = STRUCT_FGET(args, acdirmin);
-	nargs->acdirmax = STRUCT_FGET(args, acdirmax);
+	nargs->wsize = args.wsize;
+	nargs->rsize = args.rsize;
+	nargs->timeo = args.timeo;
+	nargs->retrans = args.retrans;
+	nargs->acregmin = args.acregmin;
+	nargs->acregmax = args.acregmax;
+	nargs->acdirmin = args.acdirmin;
+	nargs->acdirmax = args.acdirmax;
 
-	flags = STRUCT_FGET(args, flags);
+	flags = args.flags;
 	nargs->flags = flags;
 
 
@@ -303,21 +303,16 @@ nfs_copyin(char *data, int datalen, struct nfs_args *nargs, nfs_fhandle *fh)
 	 * its strings and copy in from user-land.
 	 */
 	knconf = kmem_zalloc(sizeof (*knconf), KM_SLEEP);
-	STRUCT_INIT(knconf_tmp, get_udatamodel());
-	if (copyin(STRUCT_FGETP(args, knconf), STRUCT_BUF(knconf_tmp),
-	    STRUCT_SIZE(knconf_tmp))) {
+	if (copyin(args.knconf, &knconf_tmp,
+	    sizeof (knconf_tmp))) {
 		kmem_free(knconf, sizeof (*knconf));
 		return (EFAULT);
 	}
 
-	knconf->knc_semantics = STRUCT_FGET(knconf_tmp, knc_semantics);
-	knconf->knc_protofmly = STRUCT_FGETP(knconf_tmp, knc_protofmly);
-	knconf->knc_proto = STRUCT_FGETP(knconf_tmp, knc_proto);
-	if (get_udatamodel() != DATAMODEL_LP64) {
-		knconf->knc_rdev = expldev(STRUCT_FGET(knconf_tmp, knc_rdev));
-	} else {
-		knconf->knc_rdev = STRUCT_FGET(knconf_tmp, knc_rdev);
-	}
+	knconf->knc_semantics = knconf_tmp.knc_semantics;
+	knconf->knc_protofmly = knconf_tmp.knc_protofmly;
+	knconf->knc_proto = knconf_tmp.knc_proto;
+	knconf->knc_rdev = knconf_tmp.knc_rdev;
 
 	pf = kmem_alloc(KNC_STRSIZE, KM_SLEEP);
 	p = kmem_alloc(KNC_STRSIZE, KM_SLEEP);
@@ -344,9 +339,9 @@ nfs_copyin(char *data, int datalen, struct nfs_args *nargs, nfs_fhandle *fh)
 	nargs->knconf = knconf;
 
 	/* Copyin pathconf if there is one */
-	if (STRUCT_FGETP(args, pathconf) != NULL) {
+	if (args.pathconf != NULL) {
 		pc = kmem_alloc(sizeof (*pc), KM_SLEEP);
-		error = pathconf_copyin(STRUCT_BUF(args), pc);
+		error = pathconf_copyin(&args, pc);
 		nargs->pathconf = pc;
 		if (error)
 			goto errout;
@@ -355,15 +350,14 @@ nfs_copyin(char *data, int datalen, struct nfs_args *nargs, nfs_fhandle *fh)
 	/*
 	 * Get server address
 	 */
-	STRUCT_INIT(addr_tmp, get_udatamodel());
-	if (copyin(STRUCT_FGETP(args, addr), STRUCT_BUF(addr_tmp),
-	    STRUCT_SIZE(addr_tmp))) {
+	if (copyin(args.addr, &addr_tmp,
+	    sizeof (addr_tmp))) {
 		error = EFAULT;
 		goto errout;
 	}
 	nargs->addr = kmem_alloc(sizeof (struct netbuf), KM_SLEEP);
-	userbufptr = STRUCT_FGETP(addr_tmp, buf);
-	addr.len = STRUCT_FGET(addr_tmp, len);
+	userbufptr = addr_tmp.buf;
+	addr.len = addr_tmp.len;
 	addr.buf = kmem_alloc(addr.len, KM_SLEEP);
 	addr.maxlen = addr.len;
 	if (copyin(userbufptr, addr.buf, addr.len)) {
@@ -377,7 +371,7 @@ nfs_copyin(char *data, int datalen, struct nfs_args *nargs, nfs_fhandle *fh)
 	 * Get the root fhandle
 	 */
 
-	if (copyin(STRUCT_FGETP(args, fh), &fh->fh_buf, NFS_FHSIZE)) {
+	if (copyin(args.fh, &fh->fh_buf, NFS_FHSIZE)) {
 		error = EFAULT;
 		goto errout;
 	}
@@ -387,7 +381,7 @@ nfs_copyin(char *data, int datalen, struct nfs_args *nargs, nfs_fhandle *fh)
 	 * Get server's hostname
 	 */
 	if (flags & NFSMNT_HOSTNAME) {
-		error = copyinstr(STRUCT_FGETP(args, hostname), netname,
+		error = copyinstr(args.hostname, netname,
 		    sizeof (netname), &hlen);
 		if (error)
 			goto errout;
@@ -406,19 +400,18 @@ nfs_copyin(char *data, int datalen, struct nfs_args *nargs, nfs_fhandle *fh)
 	 */
 	netname[0] = '\0';
 	if (flags & NFSMNT_SECURE) {
-		if (STRUCT_FGETP(args, syncaddr) == NULL) {
+		if (args.syncaddr == NULL) {
 			error = EINVAL;
 			goto errout;
 		}
 		/* get syncaddr */
-		STRUCT_INIT(addr_tmp, get_udatamodel());
-		if (copyin(STRUCT_FGETP(args, syncaddr), STRUCT_BUF(addr_tmp),
-		    STRUCT_SIZE(addr_tmp))) {
+		if (copyin(args.syncaddr, &addr_tmp,
+		    sizeof (addr_tmp))) {
 			error = EINVAL;
 			goto errout;
 		}
-		userbufptr = STRUCT_FGETP(addr_tmp, buf);
-		syncaddr.len = STRUCT_FGET(addr_tmp, len);
+		userbufptr = addr_tmp.buf;
+		syncaddr.len = addr_tmp.len;
 		syncaddr.buf = kmem_alloc(syncaddr.len, KM_SLEEP);
 		syncaddr.maxlen = syncaddr.len;
 		if (copyin(userbufptr, syncaddr.buf, syncaddr.len)) {
@@ -430,8 +423,8 @@ nfs_copyin(char *data, int datalen, struct nfs_args *nargs, nfs_fhandle *fh)
 		nargs->syncaddr = kmem_alloc(sizeof (struct netbuf), KM_SLEEP);
 		bcopy(&syncaddr, nargs->syncaddr, sizeof (struct netbuf));
 
-		ASSERT(STRUCT_FGETP(args, netname));
-		if (copyinstr(STRUCT_FGETP(args, netname), netname,
+		ASSERT(args.netname);
+		if (copyinstr(args.netname, netname,
 		    sizeof (netname), &nlen)) {
 			error = EFAULT;
 			goto errout;
@@ -447,7 +440,7 @@ nfs_copyin(char *data, int datalen, struct nfs_args *nargs, nfs_fhandle *fh)
 	 * This includes data for AUTH_SYS as well.
 	 */
 	if (flags & NFSMNT_NEWARGS) {
-		nargs->nfs_args_ext = STRUCT_FGET(args, nfs_args_ext);
+		nargs->nfs_args_ext = args.nfs_args_ext;
 		if (nargs->nfs_args_ext == NFS_ARGS_EXTA ||
 		    nargs->nfs_args_ext == NFS_ARGS_EXTB) {
 			/*
@@ -455,11 +448,9 @@ nfs_copyin(char *data, int datalen, struct nfs_args *nargs, nfs_fhandle *fh)
 			 * sec_data structure to pass in the security
 			 * data.
 			 */
-			if (STRUCT_FGETP(args,
-			    nfs_ext_u.nfs_extA.secdata) != NULL) {
-				error = sec_clnt_loadinfo(
-				    (struct sec_data *)STRUCT_FGETP(args,
-				    nfs_ext_u.nfs_extA.secdata), &secdata,
+			if (args.nfs_ext_u.nfs_extA.secdata != NULL) {
+				error = sec_clnt_loadinfo((struct sec_data *)
+				    args.nfs_ext_u.nfs_extA.secdata, &secdata,
 				    get_udatamodel());
 			}
 			nargs->nfs_ext_u.nfs_extA.secdata = secdata;
@@ -479,7 +470,7 @@ nfs_copyin(char *data, int datalen, struct nfs_args *nargs, nfs_fhandle *fh)
 	 */
 	if (nargs->nfs_args_ext == NFS_ARGS_EXTB)
 		nargs->nfs_ext_u.nfs_extB.next =
-		    STRUCT_FGETP(args, nfs_ext_u.nfs_extB.next);
+		    args.nfs_ext_u.nfs_extB.next;
 
 errout:
 	if (error)
@@ -1041,33 +1032,32 @@ static struct pathcnf *allpc = NULL;
 static int
 pathconf_copyin(struct nfs_args *args, struct pathcnf *pc)
 {
-	STRUCT_DECL(pathcnf, pc_tmp);
-	STRUCT_HANDLE(nfs_args, ap);
+	struct pathcnf pc_tmp;
+	struct nfs_args *ap = NULL;
 	int i;
 	model_t	model;
 
 	model = get_udatamodel();
-	STRUCT_INIT(pc_tmp, model);
-	STRUCT_SET_HANDLE(ap, model, args);
+	ap = args;
 
-	if ((STRUCT_FGET(ap, flags) & NFSMNT_POSIX) &&
-	    STRUCT_FGETP(ap, pathconf) != NULL) {
-		if (copyin(STRUCT_FGETP(ap, pathconf), STRUCT_BUF(pc_tmp),
-		    STRUCT_SIZE(pc_tmp)))
+	if ((ap->flags & NFSMNT_POSIX) &&
+	    ap->pathconf != NULL) {
+		if (copyin(ap->pathconf, &pc_tmp,
+		    sizeof (pc_tmp)))
 			return (EFAULT);
-		if (_PC_ISSET(_PC_ERROR, STRUCT_FGET(pc_tmp, pc_mask)))
+		if (_PC_ISSET(_PC_ERROR, pc_tmp.pc_mask))
 			return (EINVAL);
 
-		pc->pc_link_max = STRUCT_FGET(pc_tmp, pc_link_max);
-		pc->pc_max_canon = STRUCT_FGET(pc_tmp, pc_max_canon);
-		pc->pc_max_input = STRUCT_FGET(pc_tmp, pc_max_input);
-		pc->pc_name_max = STRUCT_FGET(pc_tmp, pc_name_max);
-		pc->pc_path_max = STRUCT_FGET(pc_tmp, pc_path_max);
-		pc->pc_pipe_buf = STRUCT_FGET(pc_tmp, pc_pipe_buf);
-		pc->pc_vdisable = STRUCT_FGET(pc_tmp, pc_vdisable);
-		pc->pc_xxx = STRUCT_FGET(pc_tmp, pc_xxx);
+		pc->pc_link_max = pc_tmp.pc_link_max;
+		pc->pc_max_canon = pc_tmp.pc_max_canon;
+		pc->pc_max_input = pc_tmp.pc_max_input;
+		pc->pc_name_max = pc_tmp.pc_name_max;
+		pc->pc_path_max = pc_tmp.pc_path_max;
+		pc->pc_pipe_buf = pc_tmp.pc_pipe_buf;
+		pc->pc_vdisable = pc_tmp.pc_vdisable;
+		pc->pc_xxx = pc_tmp.pc_xxx;
 		for (i = 0; i < _PC_N; i++)
-			pc->pc_mask[i] = STRUCT_FGET(pc_tmp, pc_mask[i]);
+			pc->pc_mask[i] = pc_tmp.pc_mask[i];
 	}
 	return (0);
 }

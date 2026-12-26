@@ -923,54 +923,9 @@ bofi_ioctl(dev_t dev, int cmd, intptr_t arg, int mode, cred_t *credp,
 		/*
 		 * add a new error definition
 		 */
-#ifdef _MULTI_DATAMODEL
-		switch (ddi_model_convert_from(mode & FMODELS)) {
-		case DDI_MODEL_ILP32:
-		{
-			/*
-			 * For use when a 32 bit app makes a call into a
-			 * 64 bit ioctl
-			 */
-			struct bofi_errdef32	errdef_32;
-
-			if (ddi_copyin((void *)arg, &errdef_32,
-			    sizeof (struct bofi_errdef32), mode)) {
-				return (EFAULT);
-			}
-			errdef.namesize = errdef_32.namesize;
-			(void) strncpy(errdef.name, errdef_32.name, NAMESIZE);
-			errdef.instance = errdef_32.instance;
-			errdef.rnumber = errdef_32.rnumber;
-			errdef.offset = errdef_32.offset;
-			errdef.len = errdef_32.len;
-			errdef.access_type = errdef_32.access_type;
-			errdef.access_count = errdef_32.access_count;
-			errdef.fail_count = errdef_32.fail_count;
-			errdef.acc_chk = errdef_32.acc_chk;
-			errdef.optype = errdef_32.optype;
-			errdef.operand = errdef_32.operand;
-			errdef.log.logsize = errdef_32.log.logsize;
-			errdef.log.entries = errdef_32.log.entries;
-			errdef.log.flags = errdef_32.log.flags;
-			errdef.log.wrapcnt = errdef_32.log.wrapcnt;
-			errdef.log.start_time = errdef_32.log.start_time;
-			errdef.log.stop_time = errdef_32.log.stop_time;
-			errdef.log.logbase =
-			    (caddr_t)(uintptr_t)errdef_32.log.logbase;
-			errdef.errdef_handle = errdef_32.errdef_handle;
-			break;
-		}
-		case DDI_MODEL_NONE:
-			if (ddi_copyin((void *)arg, &errdef,
-			    sizeof (struct bofi_errdef), mode))
-				return (EFAULT);
-			break;
-		}
-#else /* ! _MULTI_DATAMODEL */
 		if (ddi_copyin((void *)arg, &errdef,
 		    sizeof (struct bofi_errdef), mode) != 0)
 			return (EFAULT);
-#endif /* _MULTI_DATAMODEL */
 		/*
 		 * do some validation
 		 */
@@ -1017,57 +972,6 @@ bofi_ioctl(dev_t dev, int cmd, intptr_t arg, int mode, cred_t *credp,
 		/*
 		 * copy out errdef again, including filled in errdef_handle
 		 */
-#ifdef _MULTI_DATAMODEL
-		switch (ddi_model_convert_from(mode & FMODELS)) {
-		case DDI_MODEL_ILP32:
-		{
-			/*
-			 * For use when a 32 bit app makes a call into a
-			 * 64 bit ioctl
-			 */
-			struct bofi_errdef32	errdef_32;
-
-			errdef_32.namesize = errdef.namesize;
-			(void) strncpy(errdef_32.name, errdef.name, NAMESIZE);
-			errdef_32.instance = errdef.instance;
-			errdef_32.rnumber = errdef.rnumber;
-			errdef_32.offset = errdef.offset;
-			errdef_32.len = errdef.len;
-			errdef_32.access_type = errdef.access_type;
-			errdef_32.access_count = errdef.access_count;
-			errdef_32.fail_count = errdef.fail_count;
-			errdef_32.acc_chk = errdef.acc_chk;
-			errdef_32.optype = errdef.optype;
-			errdef_32.operand = errdef.operand;
-			errdef_32.log.logsize = errdef.log.logsize;
-			errdef_32.log.entries = errdef.log.entries;
-			errdef_32.log.flags = errdef.log.flags;
-			errdef_32.log.wrapcnt = errdef.log.wrapcnt;
-			errdef_32.log.start_time = errdef.log.start_time;
-			errdef_32.log.stop_time = errdef.log.stop_time;
-			errdef_32.log.logbase =
-			    (caddr32_t)(uintptr_t)errdef.log.logbase;
-			errdef_32.errdef_handle = errdef.errdef_handle;
-			if (ddi_copyout(&errdef_32, (void *)arg,
-			    sizeof (struct bofi_errdef32), mode) != 0) {
-				(void) bofi_errdef_free((struct bofi_errent *)
-				    errdef.errdef_handle);
-				kmem_free(namep, errdef.namesize+1);
-				return (EFAULT);
-			}
-			break;
-		}
-		case DDI_MODEL_NONE:
-			if (ddi_copyout(&errdef, (void *)arg,
-			    sizeof (struct bofi_errdef), mode) != 0) {
-				(void) bofi_errdef_free((struct bofi_errent *)
-				    errdef.errdef_handle);
-				kmem_free(namep, errdef.namesize+1);
-				return (EFAULT);
-			}
-			break;
-		}
-#else /* ! _MULTI_DATAMODEL */
 		if (ddi_copyout(&errdef, (void *)arg,
 		    sizeof (struct bofi_errdef), mode) != 0) {
 			(void) bofi_errdef_free((struct bofi_errent *)
@@ -1075,7 +979,6 @@ bofi_ioctl(dev_t dev, int cmd, intptr_t arg, int mode, cred_t *credp,
 			kmem_free(namep, errdef.namesize+1);
 			return (EFAULT);
 		}
-#endif /* _MULTI_DATAMODEL */
 		return (0);
 	case BOFI_DEL_DEF:
 		/*
@@ -1202,51 +1105,9 @@ bofi_ioctl(dev_t dev, int cmd, intptr_t arg, int mode, cred_t *credp,
 		 * get state for this errdef - read in dummy errstate
 		 * with just the errdef_handle filled in
 		 */
-#ifdef _MULTI_DATAMODEL
-		switch (ddi_model_convert_from(mode & FMODELS)) {
-		case DDI_MODEL_ILP32:
-		{
-			/*
-			 * For use when a 32 bit app makes a call into a
-			 * 64 bit ioctl
-			 */
-			struct bofi_errstate32	errstate_32;
-
-			if (ddi_copyin((void *)arg, &errstate_32,
-			    sizeof (struct bofi_errstate32), mode) != 0) {
-				return (EFAULT);
-			}
-			errstate.fail_time = errstate_32.fail_time;
-			errstate.msg_time = errstate_32.msg_time;
-			errstate.access_count = errstate_32.access_count;
-			errstate.fail_count = errstate_32.fail_count;
-			errstate.acc_chk = errstate_32.acc_chk;
-			errstate.errmsg_count = errstate_32.errmsg_count;
-			(void) strncpy(errstate.buffer, errstate_32.buffer,
-			    ERRMSGSIZE);
-			errstate.severity = errstate_32.severity;
-			errstate.log.logsize = errstate_32.log.logsize;
-			errstate.log.entries = errstate_32.log.entries;
-			errstate.log.flags = errstate_32.log.flags;
-			errstate.log.wrapcnt = errstate_32.log.wrapcnt;
-			errstate.log.start_time = errstate_32.log.start_time;
-			errstate.log.stop_time = errstate_32.log.stop_time;
-			errstate.log.logbase =
-			    (caddr_t)(uintptr_t)errstate_32.log.logbase;
-			errstate.errdef_handle = errstate_32.errdef_handle;
-			break;
-		}
-		case DDI_MODEL_NONE:
-			if (ddi_copyin((void *)arg, &errstate,
-			    sizeof (struct bofi_errstate), mode) != 0)
-				return (EFAULT);
-			break;
-		}
-#else /* ! _MULTI_DATAMODEL */
 		if (ddi_copyin((void *)arg, &errstate,
 		    sizeof (struct bofi_errstate), mode) != 0)
 			return (EFAULT);
-#endif /* _MULTI_DATAMODEL */
 		if ((retval = bofi_errdef_check(&errstate, &klg)) == EINVAL)
 			return (EINVAL);
 		/*
@@ -1260,50 +1121,9 @@ bofi_ioctl(dev_t dev, int cmd, intptr_t arg, int mode, cred_t *credp,
 		if (errstate.log.stop_time == 0ul)
 			(void) drv_getparm(TIME, &(errstate.log.stop_time));
 
-#ifdef _MULTI_DATAMODEL
-		switch (ddi_model_convert_from(mode & FMODELS)) {
-		case DDI_MODEL_ILP32:
-		{
-			/*
-			 * For use when a 32 bit app makes a call into a
-			 * 64 bit ioctl
-			 */
-			struct bofi_errstate32	errstate_32;
-
-			errstate_32.fail_time = errstate.fail_time;
-			errstate_32.msg_time = errstate.msg_time;
-			errstate_32.access_count = errstate.access_count;
-			errstate_32.fail_count = errstate.fail_count;
-			errstate_32.acc_chk = errstate.acc_chk;
-			errstate_32.errmsg_count = errstate.errmsg_count;
-			(void) strncpy(errstate_32.buffer, errstate.buffer,
-			    ERRMSGSIZE);
-			errstate_32.severity = errstate.severity;
-			errstate_32.log.logsize = errstate.log.logsize;
-			errstate_32.log.entries = errstate.log.entries;
-			errstate_32.log.flags = errstate.log.flags;
-			errstate_32.log.wrapcnt = errstate.log.wrapcnt;
-			errstate_32.log.start_time = errstate.log.start_time;
-			errstate_32.log.stop_time = errstate.log.stop_time;
-			errstate_32.log.logbase =
-			    (caddr32_t)(uintptr_t)errstate.log.logbase;
-			errstate_32.errdef_handle = errstate.errdef_handle;
-			if (ddi_copyout(&errstate_32, (void *)arg,
-			    sizeof (struct bofi_errstate32), mode) != 0)
-				return (EFAULT);
-			break;
-		}
-		case DDI_MODEL_NONE:
-			if (ddi_copyout(&errstate, (void *)arg,
-			    sizeof (struct bofi_errstate), mode) != 0)
-				return (EFAULT);
-			break;
-		}
-#else /* ! _MULTI_DATAMODEL */
 		if (ddi_copyout(&errstate, (void *)arg,
 		    sizeof (struct bofi_errstate), mode) != 0)
 			return (EFAULT);
-#endif /* _MULTI_DATAMODEL */
 		if (uls && errstate.log.entries &&
 		    ddi_copyout(klg, errstate.log.logbase,
 		    errstate.log.entries * sizeof (struct acc_log_elem),
@@ -1321,51 +1141,9 @@ bofi_ioctl(dev_t dev, int cmd, intptr_t arg, int mode, cred_t *credp,
 		 * with just the errdef_handle filled in. Then wait for
 		 * a ddi_report_fault message to come back
 		 */
-#ifdef _MULTI_DATAMODEL
-		switch (ddi_model_convert_from(mode & FMODELS)) {
-		case DDI_MODEL_ILP32:
-		{
-			/*
-			 * For use when a 32 bit app makes a call into a
-			 * 64 bit ioctl
-			 */
-			struct bofi_errstate32	errstate_32;
-
-			if (ddi_copyin((void *)arg, &errstate_32,
-			    sizeof (struct bofi_errstate32), mode) != 0) {
-				return (EFAULT);
-			}
-			errstate.fail_time = errstate_32.fail_time;
-			errstate.msg_time = errstate_32.msg_time;
-			errstate.access_count = errstate_32.access_count;
-			errstate.fail_count = errstate_32.fail_count;
-			errstate.acc_chk = errstate_32.acc_chk;
-			errstate.errmsg_count = errstate_32.errmsg_count;
-			(void) strncpy(errstate.buffer, errstate_32.buffer,
-			    ERRMSGSIZE);
-			errstate.severity = errstate_32.severity;
-			errstate.log.logsize = errstate_32.log.logsize;
-			errstate.log.entries = errstate_32.log.entries;
-			errstate.log.flags = errstate_32.log.flags;
-			errstate.log.wrapcnt = errstate_32.log.wrapcnt;
-			errstate.log.start_time = errstate_32.log.start_time;
-			errstate.log.stop_time = errstate_32.log.stop_time;
-			errstate.log.logbase =
-			    (caddr_t)(uintptr_t)errstate_32.log.logbase;
-			errstate.errdef_handle = errstate_32.errdef_handle;
-			break;
-		}
-		case DDI_MODEL_NONE:
-			if (ddi_copyin((void *)arg, &errstate,
-			    sizeof (struct bofi_errstate), mode) != 0)
-				return (EFAULT);
-			break;
-		}
-#else /* ! _MULTI_DATAMODEL */
 		if (ddi_copyin((void *)arg, &errstate,
 		    sizeof (struct bofi_errstate), mode) != 0)
 			return (EFAULT);
-#endif /* _MULTI_DATAMODEL */
 		if ((retval = bofi_errdef_check_w(&errstate, &klg)) == EINVAL)
 			return (EINVAL);
 		/*
@@ -1380,50 +1158,9 @@ bofi_ioctl(dev_t dev, int cmd, intptr_t arg, int mode, cred_t *credp,
 		if (errstate.log.stop_time == 0ul)
 			(void) drv_getparm(TIME, &(errstate.log.stop_time));
 
-#ifdef _MULTI_DATAMODEL
-		switch (ddi_model_convert_from(mode & FMODELS)) {
-		case DDI_MODEL_ILP32:
-		{
-			/*
-			 * For use when a 32 bit app makes a call into a
-			 * 64 bit ioctl
-			 */
-			struct bofi_errstate32	errstate_32;
-
-			errstate_32.fail_time = errstate.fail_time;
-			errstate_32.msg_time = errstate.msg_time;
-			errstate_32.access_count = errstate.access_count;
-			errstate_32.fail_count = errstate.fail_count;
-			errstate_32.acc_chk = errstate.acc_chk;
-			errstate_32.errmsg_count = errstate.errmsg_count;
-			(void) strncpy(errstate_32.buffer, errstate.buffer,
-			    ERRMSGSIZE);
-			errstate_32.severity = errstate.severity;
-			errstate_32.log.logsize = errstate.log.logsize;
-			errstate_32.log.entries = errstate.log.entries;
-			errstate_32.log.flags = errstate.log.flags;
-			errstate_32.log.wrapcnt = errstate.log.wrapcnt;
-			errstate_32.log.start_time = errstate.log.start_time;
-			errstate_32.log.stop_time = errstate.log.stop_time;
-			errstate_32.log.logbase =
-			    (caddr32_t)(uintptr_t)errstate.log.logbase;
-			errstate_32.errdef_handle = errstate.errdef_handle;
-			if (ddi_copyout(&errstate_32, (void *)arg,
-			    sizeof (struct bofi_errstate32), mode) != 0)
-				return (EFAULT);
-			break;
-		}
-		case DDI_MODEL_NONE:
-			if (ddi_copyout(&errstate, (void *)arg,
-			    sizeof (struct bofi_errstate), mode) != 0)
-				return (EFAULT);
-			break;
-		}
-#else /* ! _MULTI_DATAMODEL */
 		if (ddi_copyout(&errstate, (void *)arg,
 		    sizeof (struct bofi_errstate), mode) != 0)
 			return (EFAULT);
-#endif /* _MULTI_DATAMODEL */
 
 		if (uls && errstate.log.entries &&
 		    ddi_copyout(klg, errstate.log.logbase,
@@ -1437,40 +1174,9 @@ bofi_ioctl(dev_t dev, int cmd, intptr_t arg, int mode, cred_t *credp,
 		/*
 		 * display existing handles
 		 */
-#ifdef _MULTI_DATAMODEL
-		switch (ddi_model_convert_from(mode & FMODELS)) {
-		case DDI_MODEL_ILP32:
-		{
-			/*
-			 * For use when a 32 bit app makes a call into a
-			 * 64 bit ioctl
-			 */
-			struct bofi_get_handles32	get_handles_32;
-
-			if (ddi_copyin((void *)arg, &get_handles_32,
-			    sizeof (get_handles_32), mode) != 0) {
-				return (EFAULT);
-			}
-			get_handles.namesize = get_handles_32.namesize;
-			(void) strncpy(get_handles.name, get_handles_32.name,
-			    NAMESIZE);
-			get_handles.instance = get_handles_32.instance;
-			get_handles.count = get_handles_32.count;
-			get_handles.buffer =
-			    (caddr_t)(uintptr_t)get_handles_32.buffer;
-			break;
-		}
-		case DDI_MODEL_NONE:
-			if (ddi_copyin((void *)arg, &get_handles,
-			    sizeof (get_handles), mode) != 0)
-				return (EFAULT);
-			break;
-		}
-#else /* ! _MULTI_DATAMODEL */
 		if (ddi_copyin((void *)arg, &get_handles,
 		    sizeof (get_handles), mode) != 0)
 			return (EFAULT);
-#endif /* _MULTI_DATAMODEL */
 		/*
 		 * read in name
 		 */
@@ -1550,38 +1256,9 @@ bofi_ioctl(dev_t dev, int cmd, intptr_t arg, int mode, cred_t *credp,
 		/*
 		 * display existing handles
 		 */
-#ifdef _MULTI_DATAMODEL
-		switch (ddi_model_convert_from(mode & FMODELS)) {
-		case DDI_MODEL_ILP32:
-		{
-			/*
-			 * For use when a 32 bit app makes a call into a
-			 * 64 bit ioctl
-			 */
-			struct bofi_get_hdl_info32	hdl_info_32;
-
-			if (ddi_copyin((void *)arg, &hdl_info_32,
-			    sizeof (hdl_info_32), mode)) {
-				return (EFAULT);
-			}
-			hdl_info.namesize = hdl_info_32.namesize;
-			(void) strncpy(hdl_info.name, hdl_info_32.name,
-			    NAMESIZE);
-			hdl_info.count = hdl_info_32.count;
-			hdl_info.hdli = (caddr_t)(uintptr_t)hdl_info_32.hdli;
-			break;
-		}
-		case DDI_MODEL_NONE:
-			if (ddi_copyin((void *)arg, &hdl_info,
-			    sizeof (hdl_info), mode))
-				return (EFAULT);
-			break;
-		}
-#else /* ! _MULTI_DATAMODEL */
 		if (ddi_copyin((void *)arg, &hdl_info,
 		    sizeof (hdl_info), mode))
 			return (EFAULT);
-#endif /* _MULTI_DATAMODEL */
 		if (hdl_info.namesize > NAMESIZE)
 			return (EINVAL);
 		namep = kmem_zalloc(hdl_info.namesize + 1, KM_SLEEP);
@@ -1646,43 +1323,6 @@ bofi_ioctl(dev_t dev, int cmd, intptr_t arg, int mode, cred_t *credp,
 		mutex_exit(&bofi_mutex);
 		mutex_exit(&bofi_low_mutex);
 		err = 0;
-#ifdef _MULTI_DATAMODEL
-		switch (ddi_model_convert_from(mode & FMODELS)) {
-		case DDI_MODEL_ILP32:
-		{
-			/*
-			 * For use when a 32 bit app makes a call into a
-			 * 64 bit ioctl
-			 */
-			struct bofi_get_hdl_info32	hdl_info_32;
-
-			hdl_info_32.namesize = hdl_info.namesize;
-			(void) strncpy(hdl_info_32.name, hdl_info.name,
-			    NAMESIZE);
-			hdl_info_32.count = hdl_info.count;
-			hdl_info_32.hdli = (caddr32_t)(uintptr_t)hdl_info.hdli;
-			if (ddi_copyout(&hdl_info_32, (void *)arg,
-			    sizeof (hdl_info_32), mode) != 0) {
-				kmem_free(namep, hdl_info.namesize+1);
-				if (req_count > 0)
-					kmem_free(hib,
-					    req_count * sizeof (*hib));
-				return (EFAULT);
-			}
-			break;
-		}
-		case DDI_MODEL_NONE:
-			if (ddi_copyout(&hdl_info, (void *)arg,
-			    sizeof (hdl_info), mode) != 0) {
-				kmem_free(namep, hdl_info.namesize+1);
-				if (req_count > 0)
-					kmem_free(hib,
-					    req_count * sizeof (*hib));
-				return (EFAULT);
-			}
-			break;
-		}
-#else /* ! _MULTI_DATAMODEL */
 		if (ddi_copyout(&hdl_info, (void *)arg,
 		    sizeof (hdl_info), mode) != 0) {
 			kmem_free(namep, hdl_info.namesize+1);
@@ -1690,7 +1330,6 @@ bofi_ioctl(dev_t dev, int cmd, intptr_t arg, int mode, cred_t *credp,
 				kmem_free(hib, req_count * sizeof (*hib));
 			return (EFAULT);
 		}
-#endif /* ! _MULTI_DATAMODEL */
 		if (count > 0) {
 			if (ddi_copyout(hib, hdl_info.hdli,
 			    count * sizeof (*hib), mode) != 0) {

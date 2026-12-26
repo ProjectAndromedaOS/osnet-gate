@@ -22,6 +22,7 @@
 /*
  * Copyright 2004 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*	Copyright (c) 1984, 1986, 1987, 1988, 1989 AT&T	*/
@@ -57,21 +58,7 @@ lwp_info(timestruc_t *tvp)
 	hrt2ts(hrutime, &tv[0]);
 	hrt2ts(hrstime, &tv[1]);
 
-	if (get_udatamodel() == DATAMODEL_NATIVE) {
-		if (copyout(tv, tvp, sizeof (tv)))
-			return (set_errno(EFAULT));
-	} else {
-		timestruc32_t tv32[2];
-
-		if (TIMESPEC_OVERFLOW(&tv[0]) ||
-		    TIMESPEC_OVERFLOW(&tv[1]))
-			return (set_errno(EOVERFLOW));	/* unlikely */
-
-		TIMESPEC_TO_TIMESPEC32(&tv32[0], &tv[0]);
-		TIMESPEC_TO_TIMESPEC32(&tv32[1], &tv[1]);
-
-		if (copyout(tv32, tvp, sizeof (tv32)))
-			return (set_errno(EFAULT));
-	}
+	if (copyout(tv, tvp, sizeof (tv)))
+		return (set_errno(EFAULT));
 	return (0);
 }

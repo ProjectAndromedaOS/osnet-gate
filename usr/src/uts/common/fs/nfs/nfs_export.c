@@ -30,6 +30,7 @@
 
 /*
  * Copyright 2018 Nexenta Systems, Inc.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <sys/types.h>
@@ -1260,8 +1261,8 @@ exportfs(struct exportfs_args *args, model_t model, cred_t *cr)
 	char *tagbuf;
 	int callback;
 	int allocd_seccnt;
-	STRUCT_HANDLE(exportfs_args, uap);
-	STRUCT_DECL(exportdata, uexi);
+	struct exportfs_args *uap = NULL;
+	struct exportdata uexi;
 	struct secinfo newsec[MAX_FLAVORS];
 	int newcnt;
 	struct secinfo oldsec[MAX_FLAVORS];
@@ -1270,10 +1271,10 @@ exportfs(struct exportfs_args *args, model_t model, cred_t *cr)
 	struct pathname lookpn;
 	nfs_export_t *ne = nfs_get_export();
 
-	STRUCT_SET_HANDLE(uap, model, args);
+	uap = args;
 
 	/* Read in pathname from userspace */
-	error = pn_get(STRUCT_FGETP(uap, dname), UIO_USERSPACE, &lookpn);
+	error = pn_get(uap->dname, UIO_USERSPACE, &lookpn);
 	if (error != 0)
 		return (error);
 
@@ -1292,7 +1293,7 @@ exportfs(struct exportfs_args *args, model_t model, cred_t *cr)
 	rw_exit(&ne->exported_lock);
 
 	/* Is this an unshare? */
-	if (STRUCT_FGETP(uap, uex) == NULL) {
+	if (uap->uex == NULL) {
 		pn_free(&lookpn);
 		if (ex1 == NULL)
 			return (EINVAL);
@@ -1302,7 +1303,7 @@ exportfs(struct exportfs_args *args, model_t model, cred_t *cr)
 	}
 
 	/* It is a share or a re-share */
-	error = lookupname(STRUCT_FGETP(uap, dname), UIO_USERSPACE,
+	error = lookupname(uap->dname, UIO_USERSPACE,
 	    FOLLOW, &dvp, &vp);
 	if (error == EINVAL) {
 		/*
@@ -1310,7 +1311,7 @@ exportfs(struct exportfs_args *args, model_t model, cred_t *cr)
 		 * since we wanted the parent vnode. Try again
 		 * with NULL dvp.
 		 */
-		error = lookupname(STRUCT_FGETP(uap, dname), UIO_USERSPACE,
+		error = lookupname(uap->dname, UIO_USERSPACE,
 		    FOLLOW, NULL, &vp);
 		dvp = NULL;
 	}
@@ -1455,14 +1456,13 @@ exportfs(struct exportfs_args *args, model_t model, cred_t *cr)
 	/*
 	 * Load in everything, and do sanity checking
 	 */
-	STRUCT_INIT(uexi, model);
-	if (copyin(STRUCT_FGETP(uap, uex), STRUCT_BUF(uexi),
-	    STRUCT_SIZE(uexi))) {
+	if (copyin(uap->uex, &uexi,
+	    sizeof (uexi))) {
 		error = EFAULT;
 		goto out1;
 	}
 
-	kex->ex_version = STRUCT_FGET(uexi, ex_version);
+	kex->ex_version = uexi.ex_version;
 	if (kex->ex_version != EX_CURRENT_VERSION) {
 		error = EINVAL;
 		cmn_err(CE_WARN,
@@ -1474,22 +1474,22 @@ exportfs(struct exportfs_args *args, model_t model, cred_t *cr)
 	/*
 	 * Must have at least one security entry
 	 */
-	kex->ex_seccnt = STRUCT_FGET(uexi, ex_seccnt);
+	kex->ex_seccnt = uexi.ex_seccnt;
 	if (kex->ex_seccnt < 1) {
 		error = EINVAL;
 		goto out1;
 	}
 
-	kex->ex_path = STRUCT_FGETP(uexi, ex_path);
-	kex->ex_pathlen = STRUCT_FGET(uexi, ex_pathlen);
-	kex->ex_flags = STRUCT_FGET(uexi, ex_flags);
-	kex->ex_anon = STRUCT_FGET(uexi, ex_anon);
-	kex->ex_secinfo = STRUCT_FGETP(uexi, ex_secinfo);
-	kex->ex_index = STRUCT_FGETP(uexi, ex_index);
-	kex->ex_log_buffer = STRUCT_FGETP(uexi, ex_log_buffer);
-	kex->ex_log_bufferlen = STRUCT_FGET(uexi, ex_log_bufferlen);
-	kex->ex_tag = STRUCT_FGETP(uexi, ex_tag);
-	kex->ex_taglen = STRUCT_FGET(uexi, ex_taglen);
+	kex->ex_path = uexi.ex_path;
+	kex->ex_pathlen = uexi.ex_pathlen;
+	kex->ex_flags = uexi.ex_flags;
+	kex->ex_anon = uexi.ex_anon;
+	kex->ex_secinfo = uexi.ex_secinfo;
+	kex->ex_index = uexi.ex_index;
+	kex->ex_log_buffer = uexi.ex_log_buffer;
+	kex->ex_log_bufferlen = uexi.ex_log_bufferlen;
+	kex->ex_tag = uexi.ex_tag;
+	kex->ex_taglen = uexi.ex_taglen;
 
 	/*
 	 * Copy the exported pathname into
@@ -1539,7 +1539,7 @@ exportfs(struct exportfs_args *args, model_t model, cred_t *cr)
 	/*
 	 * Load the security information for each flavor
 	 */
-	allocsize = kex->ex_seccnt * SIZEOF_STRUCT(secinfo, model);
+	allocsize = kex->ex_seccnt * sizeof (struct secinfo);
 	sp = kmem_zalloc(allocsize, KM_SLEEP);
 	if (copyin(kex->ex_secinfo, sp, allocsize)) {
 		kmem_free(sp, allocsize);
@@ -1551,44 +1551,6 @@ exportfs(struct exportfs_args *args, model_t model, cred_t *cr)
 	 * All of these nested structures need to be converted to
 	 * the kernel native format.
 	 */
-	if (model != DATAMODEL_NATIVE) {
-		size_t allocsize2;
-		struct secinfo *sp2;
-
-		allocsize2 = kex->ex_seccnt * sizeof (struct secinfo);
-		sp2 = kmem_zalloc(allocsize2, KM_SLEEP);
-
-		for (i = 0; i < kex->ex_seccnt; i++) {
-			STRUCT_HANDLE(secinfo, usi);
-
-			STRUCT_SET_HANDLE(usi, model,
-			    (struct secinfo *)((caddr_t)sp +
-			    (i * SIZEOF_STRUCT(secinfo, model))));
-			bcopy(STRUCT_FGET(usi, s_secinfo.sc_name),
-			    sp2[i].s_secinfo.sc_name, MAX_NAME_LEN);
-			sp2[i].s_secinfo.sc_nfsnum =
-			    STRUCT_FGET(usi, s_secinfo.sc_nfsnum);
-			sp2[i].s_secinfo.sc_rpcnum =
-			    STRUCT_FGET(usi, s_secinfo.sc_rpcnum);
-			bcopy(STRUCT_FGET(usi, s_secinfo.sc_gss_mech),
-			    sp2[i].s_secinfo.sc_gss_mech, MAX_NAME_LEN);
-			sp2[i].s_secinfo.sc_gss_mech_type =
-			    STRUCT_FGETP(usi, s_secinfo.sc_gss_mech_type);
-			sp2[i].s_secinfo.sc_qop =
-			    STRUCT_FGET(usi, s_secinfo.sc_qop);
-			sp2[i].s_secinfo.sc_service =
-			    STRUCT_FGET(usi, s_secinfo.sc_service);
-
-			sp2[i].s_flags = STRUCT_FGET(usi, s_flags);
-			sp2[i].s_window = STRUCT_FGET(usi, s_window);
-			sp2[i].s_rootid = STRUCT_FGET(usi, s_rootid);
-			sp2[i].s_rootcnt = STRUCT_FGET(usi, s_rootcnt);
-			sp2[i].s_rootnames = STRUCT_FGETP(usi, s_rootnames);
-		}
-		kmem_free(sp, allocsize);
-		sp = sp2;
-		allocsize = allocsize2;
-	}
 
 	kex->ex_secinfo = sp;
 
@@ -1610,20 +1572,19 @@ exportfs(struct exportfs_args *args, model_t model, cred_t *cr)
 
 		if (exs->s_secinfo.sc_rpcnum == RPCSEC_GSS) {
 			rpc_gss_OID mech_tmp;
-			STRUCT_DECL(rpc_gss_OID_s, umech_tmp);
+			struct rpc_gss_OID_s umech_tmp;
 			caddr_t elements_tmp;
 
 			/* Copyin mechanism type */
-			STRUCT_INIT(umech_tmp, model);
 			mech_tmp = kmem_alloc(sizeof (*mech_tmp), KM_SLEEP);
 			if (copyin(exs->s_secinfo.sc_gss_mech_type,
-			    STRUCT_BUF(umech_tmp), STRUCT_SIZE(umech_tmp))) {
+			    &umech_tmp, sizeof (umech_tmp))) {
 				kmem_free(mech_tmp, sizeof (*mech_tmp));
 				error = EFAULT;
 				goto out5;
 			}
-			mech_tmp->length = STRUCT_FGET(umech_tmp, length);
-			mech_tmp->elements = STRUCT_FGETP(umech_tmp, elements);
+			mech_tmp->length = umech_tmp.length;
+			mech_tmp->elements = umech_tmp.elements;
 
 			elements_tmp = kmem_alloc(mech_tmp->length, KM_SLEEP);
 			if (copyin(mech_tmp->elements, elements_tmp,
@@ -1997,15 +1958,15 @@ nfs_getfh(struct nfs_getfh_args *args, model_t model, cred_t *cr)
 	struct exportinfo *exi;
 	int error;
 	int vers;
-	STRUCT_HANDLE(nfs_getfh_args, uap);
+	struct nfs_getfh_args *uap = NULL;
 
 #ifdef lint
 	model = model;		/* STRUCT macros don't always use it */
 #endif
 
-	STRUCT_SET_HANDLE(uap, model, args);
+	uap = args;
 
-	error = lookupname(STRUCT_FGETP(uap, fname), UIO_USERSPACE,
+	error = lookupname(uap->fname, UIO_USERSPACE,
 	    FOLLOW, &dvp, &vp);
 	if (error == EINVAL) {
 		/*
@@ -2013,7 +1974,7 @@ nfs_getfh(struct nfs_getfh_args *args, model_t model, cred_t *cr)
 		 * since we wanted the parent vnode. Try again
 		 * with NULL dvp.
 		 */
-		error = lookupname(STRUCT_FGETP(uap, fname), UIO_USERSPACE,
+		error = lookupname(uap->fname, UIO_USERSPACE,
 		    FOLLOW, NULL, &vp);
 		dvp = NULL;
 	}
@@ -2054,7 +2015,7 @@ nfs_getfh(struct nfs_getfh_args *args, model_t model, cred_t *cr)
 		}
 	}
 
-	vers = STRUCT_FGET(uap, vers);
+	vers = uap->vers;
 	exi = nfs_vptoexi(dvp, vp, cr, NULL, &error, FALSE);
 	if (!error) {
 		if (vers == NFS_VERSION) {
@@ -2131,13 +2092,13 @@ nfs_getfh(struct nfs_getfh_args *args, model_t model, cred_t *cr)
 		}
 		if (!error && exi->exi_export.ex_flags & EX_LOG) {
 			nfslog_getfh(exi, (fhandle_t *)logptr,
-			    STRUCT_FGETP(uap, fname), UIO_USERSPACE, cr);
+			    uap->fname, UIO_USERSPACE, cr);
 		}
 		exi_rele(exi);
 		if (!error) {
-			if (copyout(&l, STRUCT_FGETP(uap, lenp), sizeof (int)))
+			if (copyout(&l, uap->lenp, sizeof (int)))
 				error = EFAULT;
-			if (copyout(buf, STRUCT_FGETP(uap, fhp), l))
+			if (copyout(buf, uap->fhp, l))
 				error = EFAULT;
 		}
 	}

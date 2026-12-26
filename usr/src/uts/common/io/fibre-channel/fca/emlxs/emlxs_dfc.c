@@ -23,6 +23,7 @@
  * Copyright (c) 2004-2012 Emulex. All rights reserved.
  * Use is subject to license terms.
  * Copyright 2020 RackTop Systems, Inc.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <emlxs.h>
@@ -419,12 +420,6 @@ emlxs_dfc_copyin(emlxs_hba_t *hba, void *arg, dfc_t *dfc1, dfc_t *dfc2,
 	int		rval = 0;
 	uint32_t	use32 = 0;
 
-#ifdef	_MULTI_DATAMODEL
-	if (ddi_model_convert_from(mode & FMODELS) == DDI_MODEL_ILP32) {
-		use32 = 1;
-	}
-#endif	/* _MULTI_DATAMODEL */
-
 	if (use32) {
 		dfc32_t dfc32;
 
@@ -557,12 +552,6 @@ emlxs_dfc_copyout(emlxs_hba_t *hba, void *arg, dfc_t *dfc2, dfc_t *dfc1,
 	emlxs_port_t	*port = &PPORT;
 	int		rval = 0;
 	uint32_t	use32 = 0;
-
-#ifdef	_MULTI_DATAMODEL
-	if (ddi_model_convert_from(mode & FMODELS) == DDI_MODEL_ILP32) {
-		use32 = 1;
-	}
-#endif	/* _MULTI_DATAMODEL */
 
 	/* Copyout data buffers */
 	if (dfc2->buf1) {
@@ -902,9 +891,7 @@ emlxs_fcio_diag(emlxs_port_t *port, fcio_t *fcio, int32_t mode)
 } /* emlxs_fcio_diag() */
 
 
-#ifndef _MULTI_DATAMODEL
 /* ARGSUSED */
-#endif
 static int32_t
 emlxs_fcio_get_host_params(emlxs_port_t *port, fcio_t *fcio, int32_t mode)
 {
@@ -912,12 +899,6 @@ emlxs_fcio_get_host_params(emlxs_port_t *port, fcio_t *fcio, int32_t mode)
 	int32_t		rval = 0;
 	uint32_t	use32 = 0;
 	emlxs_config_t	*cfg  = &CFG;
-
-#ifdef	_MULTI_DATAMODEL
-	if (ddi_model_convert_from(mode & FMODELS) == DDI_MODEL_ILP32) {
-		use32 = 1;
-	}
-#endif	/* _MULTI_DATAMODEL */
 
 	if (use32) {
 		fc_port_dev32_t *port_dev;
@@ -1224,9 +1205,7 @@ done:
 } /* emlxs_fcio_download_fcode() */
 
 
-#ifndef _MULTI_DATAMODEL
 /* ARGSUSED */
-#endif
 static int32_t
 emlxs_fcio_get_adapter_attrs(emlxs_port_t *port, fcio_t *fcio, int32_t mode)
 {
@@ -1234,12 +1213,6 @@ emlxs_fcio_get_adapter_attrs(emlxs_port_t *port, fcio_t *fcio, int32_t mode)
 	int32_t		rval = 0;
 	uint32_t	use32 = 0;
 	emlxs_vpd_t	*vpd = &VPD;
-
-#ifdef	_MULTI_DATAMODEL
-	if (ddi_model_convert_from(mode & FMODELS) == DDI_MODEL_ILP32) {
-		use32 = 1;
-	}
-#endif	/* _MULTI_DATAMODEL */
 
 	if (use32) {
 		fc_hba_adapter_attributes32_t	*hba_attrs;
@@ -1343,9 +1316,7 @@ done:
 } /* emlxs_fcio_get_adapter_attrs() */
 
 
-#ifndef _MULTI_DATAMODEL
 /* ARGSUSED */
-#endif
 static int32_t
 emlxs_fcio_get_adapter_port_attrs(emlxs_port_t *port, fcio_t *fcio,
     int32_t mode)
@@ -1354,12 +1325,6 @@ emlxs_fcio_get_adapter_port_attrs(emlxs_port_t *port, fcio_t *fcio,
 	int32_t		rval = 0;
 	uint32_t	use32 = 0;
 	emlxs_vpd_t	*vpd = &VPD;
-
-#ifdef	_MULTI_DATAMODEL
-	if (ddi_model_convert_from(mode & FMODELS) == DDI_MODEL_ILP32) {
-		use32 = 1;
-	}
-#endif	/* _MULTI_DATAMODEL */
 
 	if (use32) {
 		fc_hba_port_attributes32_t  *port_attrs;
@@ -1765,21 +1730,13 @@ done:
 } /* emlxs_fcio_get_num_devs() */
 
 
-#ifndef _MULTI_DATAMODEL
 /* ARGSUSED */
-#endif
 static int32_t
 emlxs_fcio_get_dev_list(emlxs_port_t *port, fcio_t *fcio, int32_t mode)
 {
 	emlxs_hba_t	*hba = HBA;
 	int32_t		rval = 0;
 	uint32_t	use32 = 0;
-
-#ifdef	_MULTI_DATAMODEL
-	if (ddi_model_convert_from(mode & FMODELS) == DDI_MODEL_ILP32) {
-		use32 = 1;
-	}
-#endif	/* _MULTI_DATAMODEL */
 
 	if (use32) {
 		fc_port_dev32_t *port_dev;
@@ -2161,12 +2118,6 @@ emlxs_fcio_get_disc_port_attrs(emlxs_port_t *port, fcio_t *fcio, int32_t mode)
 	emlxs_node_t	*ndlp;
 	uint32_t	use32 = 0;
 
-#ifdef	_MULTI_DATAMODEL
-	if (ddi_model_convert_from(mode & FMODELS) == DDI_MODEL_ILP32) {
-		use32 = 1;
-	}
-#endif	/* _MULTI_DATAMODEL */
-
 	if (use32) {
 		fc_hba_port_attributes32_t  *port_attrs;
 
@@ -2463,12 +2414,6 @@ emlxs_fcio_get_port_attrs(emlxs_port_t *port, fcio_t *fcio, int32_t mode)
 	emlxs_node_t	*ndlp;
 	uint8_t		*wwpn;
 	uint32_t	use32 = 0;
-
-#ifdef	_MULTI_DATAMODEL
-	if (ddi_model_convert_from(mode & FMODELS) == DDI_MODEL_ILP32) {
-		use32 = 1;
-	}
-#endif	/* _MULTI_DATAMODEL */
 
 	if (use32) {
 		fc_hba_port_attributes32_t  *port_attrs;

@@ -13,8 +13,9 @@
 .\" Copyright (c) 2019 Carlos Neira <cneirabustos@gmail.com>
 .\" Copyright 2020 OmniOS Community Edition (OmniOSce) Association.
 .\" Copyright 2024 Oxide Computer Company
+.\" Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 .\"
-.Dd May 10, 2024
+.Dd December 26, 2026
 .Dt LIBPROC 3LIB
 .Os
 .Sh NAME
@@ -333,14 +334,6 @@ library.
 .It Sy proc_str2sys Ta Sy proc_str2sysset
 .It Sy proc_sysname Ta Sy proc_sysset2str
 .It Sy proc_unctrl_psinfo Ta Sy ""
-.El
-.Ss x86 Specific Routines
-The following routines are specific to the x86, 32-bit and 64-bit,
-versions of the
-.Nm
-library.
-.Bl -column -offset indent ".Sy Pmapping_iter_resolved" ".Sy Psymbol_iter_by_addr"
-.It Sy Pldt Ta Sy proc_get_ldt
 .El
 .Ss SPARC specific Routines
 The following functions are specific to the SPARC, 32-bit and 64-bit,
@@ -1353,9 +1346,6 @@ changes may occur which break both source and binary compatibility.
 .Xr proc_fdinfowalk 3PROC ,
 .Xr proc_fdwalk 3PROC ,
 .Xr proc_walk 3PROC
-.Pp
-.Xr Pldt 3PROC ,
-.Xr proc_get_ldt 3PROC ,
 .Pp
 .Xr Plwp_getgwindows 3PROC ,
 .Xr Plwp_getxregs 3PROC ,

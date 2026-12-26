@@ -29,6 +29,7 @@
  * Copyright 2015 Garrett D'Amore <garrett@damore.org>
  * Copyright 2019 Joyent, Inc.
  * Copyright 2026 Oxide Computer Company
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <sys/types.h>
@@ -97,11 +98,6 @@ static int hold_execsw(struct execsw *);
 uint_t auxv_hwcap = 0;	/* auxv AT_SUN_HWCAP value; determined on the fly */
 uint_t auxv_hwcap_2 = 0;	/* AT_SUN_HWCAP2 */
 uint_t auxv_hwcap_3 = 0;	/* AT_SUN_HWCAP3 */
-#if defined(_SYSCALL32_IMPL)
-uint_t auxv_hwcap32 = 0;	/* 32-bit version of auxv_hwcap */
-uint_t auxv_hwcap32_2 = 0;	/* 32-bit version of auxv_hwcap2 */
-uint_t auxv_hwcap32_3 = 0;	/* 32-bit version of auxv_hwcap3 */
-#endif
 
 #define	PSUIDFLAGS		(SNOCD|SUGID)
 
@@ -1655,25 +1651,16 @@ stk_getptr(uarg_t *args, char *src, char **dst)
 		return (0);
 	}
 
-	if (args->from_model == DATAMODEL_NATIVE) {
-		ulong_t ptr;
-		error = fulword(src, &ptr);
-		*dst = (caddr_t)ptr;
-	} else {
-		uint32_t ptr;
-		error = fuword32(src, &ptr);
-		*dst = (caddr_t)(uintptr_t)ptr;
-	}
+	ulong_t ptr;
+	error = fulword(src, &ptr);
+	*dst = (caddr_t)ptr;
 	return (error);
 }
 
 static int
 stk_putptr(uarg_t *args, char *addr, char *value)
 {
-	if (args->to_model == DATAMODEL_NATIVE)
-		return (sulword(addr, (ulong_t)value));
-	else
-		return (suword32(addr, (uint32_t)(uintptr_t)value));
+	return (sulword(addr, (ulong_t)value));
 }
 
 static int
@@ -1891,29 +1878,15 @@ stk_copyout(uarg_t *args, char *usrstack, void **auxvpp, user_t *up)
 	 * AT_SUN_EMULATOR strings.
 	 */
 	if (auxvpp != NULL && *auxvpp != NULL) {
-		if (args->to_model == DATAMODEL_NATIVE) {
-			auxv_t **a = (auxv_t **)auxvpp;
-			ADDAUX(*a, AT_SUN_PLATFORM, (long)&ustrp[*--offp])
-			ADDAUX(*a, AT_SUN_EXECNAME, (long)&ustrp[*--offp])
-			if (args->brandname != NULL)
-				ADDAUX(*a,
-				    AT_SUN_BRANDNAME, (long)&ustrp[*--offp])
-			if (args->emulator != NULL)
-				ADDAUX(*a,
-				    AT_SUN_EMULATOR, (long)&ustrp[*--offp])
-		} else {
-			auxv32_t **a = (auxv32_t **)auxvpp;
+		auxv_t **a = (auxv_t **)auxvpp;
+		ADDAUX(*a, AT_SUN_PLATFORM, (long)&ustrp[*--offp])
+		ADDAUX(*a, AT_SUN_EXECNAME, (long)&ustrp[*--offp])
+		if (args->brandname != NULL)
 			ADDAUX(*a,
-			    AT_SUN_PLATFORM, (int)(uintptr_t)&ustrp[*--offp])
+			    AT_SUN_BRANDNAME, (long)&ustrp[*--offp])
+		if (args->emulator != NULL)
 			ADDAUX(*a,
-			    AT_SUN_EXECNAME, (int)(uintptr_t)&ustrp[*--offp])
-			if (args->brandname != NULL)
-				ADDAUX(*a, AT_SUN_BRANDNAME,
-				    (int)(uintptr_t)&ustrp[*--offp])
-			if (args->emulator != NULL)
-				ADDAUX(*a, AT_SUN_EMULATOR,
-				    (int)(uintptr_t)&ustrp[*--offp])
-		}
+			    AT_SUN_EMULATOR, (long)&ustrp[*--offp])
 	}
 
 	return (0);
@@ -2030,9 +2003,7 @@ exec_args(execa_t *uap, uarg_t *args, intpdata_t *intp, void **auxvpp)
 	struct as *as;
 	extern int use_stk_lpg;
 	size_t sp_slew;
-#if defined(_LP64)
 	const size_t sg_sz = (stack_guard_seg_sz & PAGEMASK);
-#endif /* defined(_LP64) */
 
 	args->from_model = p->p_model;
 	if (args->argseg == UIO_SYSSPACE) {
@@ -2042,26 +2013,17 @@ exec_args(execa_t *uap, uarg_t *args, intpdata_t *intp, void **auxvpp)
 		 * of the process data model.
 		 */
 		args->from_ptrsize = sizeof (char *);
-	} else if (p->p_model == DATAMODEL_NATIVE) {
-		args->from_ptrsize = sizeof (long);
 	} else {
-		args->from_ptrsize = sizeof (int32_t);
+		args->from_ptrsize = sizeof (long);
 	}
 
-	if (args->to_model == DATAMODEL_NATIVE) {
-		args->to_ptrsize = sizeof (long);
-		args->ncargs = NCARGS;
-		args->stk_align = STACK_ALIGN;
-		if (args->addr32)
-			usrstack = (char *)USRSTACK64_32;
-		else
-			usrstack = (char *)USRSTACK;
-	} else {
-		args->to_ptrsize = sizeof (int32_t);
-		args->ncargs = NCARGS32;
-		args->stk_align = STACK_ALIGN32;
-		usrstack = (char *)USRSTACK32;
-	}
+	args->to_ptrsize = sizeof (long);
+	args->ncargs = NCARGS;
+	args->stk_align = STACK_ALIGN;
+	if (args->addr32)
+		usrstack = (char *)USRSTACK64_32;
+	else
+		usrstack = (char *)USRSTACK;
 
 	ASSERT(P2PHASE((uintptr_t)usrstack, args->stk_align) == 0);
 
@@ -2222,7 +2184,7 @@ exec_args(execa_t *uap, uarg_t *args, intpdata_t *intp, void **auxvpp)
 	as = as_alloc();
 	p->p_as = as;
 	as->a_proc = p;
-	if (p->p_model == DATAMODEL_ILP32 || args->addr32)
+	if (args->addr32)
 		as->a_userlimit = (caddr_t)USERLIMIT32;
 	(void) hat_setup(as->a_hat, HAT_ALLOC);
 	hat_join_srd(as->a_hat, args->ex_vp);
@@ -2231,9 +2193,8 @@ exec_args(execa_t *uap, uarg_t *args, intpdata_t *intp, void **auxvpp)
 	error = stk_copyout(args, usrstack - sp_slew, auxvpp, up);
 	kmem_free(args->stk_base, args->stk_size);
 
-#if defined(_LP64)
 	/* Add stack guard segment (if needed) after successful copyout */
-	if (error == 0 && p->p_model == DATAMODEL_LP64 && sg_sz != 0) {
+	if (error == 0 && sg_sz != 0) {
 		seghole_crargs_t sca;
 		caddr_t addr_end = (caddr_t)(((uintptr_t)usrstack -
 		    p->p_stk_ctl) & PAGEMASK);
@@ -2256,7 +2217,6 @@ exec_args(execa_t *uap, uarg_t *args, intpdata_t *intp, void **auxvpp)
 			p->p_stkg_end = (uintptr_t)addr_start + sg_sz;
 		}
 	}
-#endif /* defined(_LP64) */
 
 	return (error);
 }

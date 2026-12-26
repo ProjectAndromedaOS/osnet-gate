@@ -15,6 +15,7 @@
 # Copyright 2018 Joyent, Inc.
 # Copyright 2019, Carlos Neira <cneirabustos@gmail.com>
 # Copyright 2020 OmniOS Community Edition (OmniOSce) Association.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
 include		$(SRC)/Makefile.master
 
@@ -61,7 +62,6 @@ MANFILES=					\
 		Pgrab.3proc			\
 		Pisprocdir.3proc		\
 		Pissyscall.3proc		\
-		Pldt.3proc			\
 		Plmid.3proc			\
 		Plookup_by_addr.3proc		\
 		Plwp_getasrs.3proc		\

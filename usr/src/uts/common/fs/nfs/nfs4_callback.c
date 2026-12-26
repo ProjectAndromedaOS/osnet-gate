@@ -21,6 +21,7 @@
 /*
  * Copyright 2009 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /* Copyright (c) 1983, 1984, 1985, 1986, 1987, 1988, 1989 AT&T */
@@ -913,18 +914,18 @@ nfs4_dquery(struct nfs4_svc_args *arg, model_t model)
 	vnode_t *vp;
 	rnode4_t *rp;
 	int error;
-	STRUCT_HANDLE(nfs4_svc_args, uap);
+	struct nfs4_svc_args *uap = NULL;
 
-	STRUCT_SET_HANDLE(uap, model, arg);
+	uap = arg;
 
-	if ((fp = getf(STRUCT_FGET(uap, fd))) == NULL)
+	if ((fp = getf(uap->fd)) == NULL)
 		return (EBADF);
 
 	vp = fp->f_vnode;
 
 	if (vp == NULL || vp->v_type != VREG ||
 	    !vn_matchops(vp, nfs4_vnodeops)) {
-		releasef(STRUCT_FGET(uap, fd));
+		releasef(uap->fd);
 		return (EBADF);
 	}
 
@@ -936,8 +937,8 @@ nfs4_dquery(struct nfs4_svc_args *arg, model_t model)
 	 * stale anway, so why bother?
 	 */
 
-	error = suword32(STRUCT_FGETP(uap, netid), rp->r_deleg_type);
-	releasef(STRUCT_FGET(uap, fd));
+	error = suword32(uap->netid, rp->r_deleg_type);
+	releasef(uap->fd);
 	return (error);
 }
 
@@ -961,7 +962,7 @@ nfs4_svc(struct nfs4_svc_args *arg, model_t model)
 	char buf[KNC_STRSIZE], uaddr[KNC_STRSIZE];
 	char protofmly[KNC_STRSIZE], proto[KNC_STRSIZE];
 	size_t len;
-	STRUCT_HANDLE(nfs4_svc_args, uap);
+	struct nfs4_svc_args *uap = NULL;
 	struct netbuf addrmask;
 	int cmd;
 	SVCMASTERXPRT *cb_xprt;
@@ -971,15 +972,15 @@ nfs4_svc(struct nfs4_svc_args *arg, model_t model)
 	model = model;		/* STRUCT macros don't always refer to it */
 #endif
 
-	STRUCT_SET_HANDLE(uap, model, arg);
+	uap = arg;
 
-	if (STRUCT_FGET(uap, cmd) == NFS4_DQUERY)
+	if (uap->cmd == NFS4_DQUERY)
 		return (nfs4_dquery(arg, model));
 
 	if (secpolicy_nfs(CRED()) != 0)
 		return (EPERM);
 
-	if ((fp = getf(STRUCT_FGET(uap, fd))) == NULL)
+	if ((fp = getf(uap->fd)) == NULL)
 		return (EBADF);
 
 	/*
@@ -990,23 +991,23 @@ nfs4_svc(struct nfs4_svc_args *arg, model_t model)
 	if (readsize < RPC_MAXDATASIZE)
 		readsize = RPC_MAXDATASIZE;
 
-	error = copyinstr((const char *)STRUCT_FGETP(uap, netid), buf,
+	error = copyinstr((const char *)uap->netid, buf,
 	    KNC_STRSIZE, &len);
 	if (error) {
-		releasef(STRUCT_FGET(uap, fd));
+		releasef(uap->fd);
 		return (error);
 	}
 
-	cmd = STRUCT_FGET(uap, cmd);
+	cmd = uap->cmd;
 
 	if (cmd & NFS4_KRPC_START) {
-		addrmask.len = STRUCT_FGET(uap, addrmask.len);
-		addrmask.maxlen = STRUCT_FGET(uap, addrmask.maxlen);
+		addrmask.len = uap->addrmask.len;
+		addrmask.maxlen = uap->addrmask.maxlen;
 		addrmask.buf = kmem_alloc(addrmask.maxlen, KM_SLEEP);
-		error = copyin(STRUCT_FGETP(uap, addrmask.buf), addrmask.buf,
+		error = copyin(uap->addrmask.buf, addrmask.buf,
 		    addrmask.len);
 		if (error) {
-			releasef(STRUCT_FGET(uap, fd));
+			releasef(uap->fd);
 			kmem_free(addrmask.buf, addrmask.maxlen);
 			return (error);
 		}
@@ -1014,28 +1015,28 @@ nfs4_svc(struct nfs4_svc_args *arg, model_t model)
 	else
 		addrmask.buf = NULL;
 
-	error = copyinstr((const char *)STRUCT_FGETP(uap, addr), uaddr,
+	error = copyinstr((const char *)uap->addr, uaddr,
 	    sizeof (uaddr), &len);
 	if (error) {
-		releasef(STRUCT_FGET(uap, fd));
+		releasef(uap->fd);
 		if (addrmask.buf)
 			kmem_free(addrmask.buf, addrmask.maxlen);
 		return (error);
 	}
 
-	error = copyinstr((const char *)STRUCT_FGETP(uap, protofmly), protofmly,
+	error = copyinstr((const char *)uap->protofmly, protofmly,
 	    sizeof (protofmly), &len);
 	if (error) {
-		releasef(STRUCT_FGET(uap, fd));
+		releasef(uap->fd);
 		if (addrmask.buf)
 			kmem_free(addrmask.buf, addrmask.maxlen);
 		return (error);
 	}
 
-	error = copyinstr((const char *)STRUCT_FGETP(uap, proto), proto,
+	error = copyinstr((const char *)uap->proto, proto,
 	    sizeof (proto), &len);
 	if (error) {
-		releasef(STRUCT_FGET(uap, fd));
+		releasef(uap->fd);
 		if (addrmask.buf)
 			kmem_free(addrmask.buf, addrmask.maxlen);
 		return (error);
@@ -1059,7 +1060,7 @@ nfs4_svc(struct nfs4_svc_args *arg, model_t model)
 	}
 
 	mutex_exit(&ncg->nfs4_cb_lock);
-	releasef(STRUCT_FGET(uap, fd));
+	releasef(uap->fd);
 	return (error);
 }
 

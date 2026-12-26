@@ -26,6 +26,7 @@
 /*
  * Copyright (c) 2018, Joyent, Inc.
  * Copyright 2021 Oxide Computer Company
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <sys/types.h>
@@ -152,19 +153,6 @@ static int mod_removesys(struct modlsys *, struct modlinkage *);
 struct mod_ops mod_syscallops = {
 	mod_installsys, mod_removesys, mod_infosys
 };
-
-#ifdef _SYSCALL32_IMPL
-/*
- * 32-bit system calls in 64-bit kernel
- */
-static int mod_infosys32(struct modlsys *, struct modlinkage *, int *);
-static int mod_installsys32(struct modlsys *, struct modlinkage *);
-static int mod_removesys32(struct modlsys *, struct modlinkage *);
-
-struct mod_ops mod_syscallops32 = {
-	mod_installsys32, mod_removesys32, mod_infosys32
-};
-#endif	/* _SYSCALL32_IMPL */
 
 /*
  * Filesystems
@@ -877,40 +865,6 @@ mod_removesys(struct modlsys *modl, struct modlinkage *modlp)
 	return (mod_removesys_sysent(modl, modlp, sysent));
 }
 
-#ifdef _SYSCALL32_IMPL
-
-/*
- * 32-bit system call status info
- */
-/*ARGSUSED*/
-static int
-mod_infosys32(struct modlsys *modl, struct modlinkage *modlp, int *p0)
-{
-	*p0 = mod_infosysnum(modlp, sysent32);
-	return (0);
-}
-
-/*
- * Link the 32-bit syscall into the system by setting the proper sysent entry.
- * Also called from the module's _init routine.
- */
-static int
-mod_installsys32(struct modlsys *modl, struct modlinkage *modlp)
-{
-	return (mod_installsys_sysent(modl, modlp, sysent32));
-}
-
-/*
- * Unlink the 32-bit flavor of a system call from the system.
- * Also called from a module's _fini routine.
- */
-static int
-mod_removesys32(struct modlsys *modl, struct modlinkage *modlp)
-{
-	return (mod_removesys_sysent(modl, modlp, sysent32));
-}
-
-#endif	/* _SYSCALL32_IMPL */
 
 /*
  * Filesystem status info

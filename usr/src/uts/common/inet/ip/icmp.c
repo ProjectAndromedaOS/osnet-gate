@@ -24,6 +24,7 @@
  * Copyright 2014, OmniTI Computer Consulting, Inc. All rights reserved.
  * Copyright (c) 2018, Joyent, Inc.
  * Copyright 2024 Oxide Computer Company
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 /* Copyright (c) 1990 Mentat Inc. */
 
@@ -4863,7 +4864,7 @@ icmp_wput_other(queue_t *q, mblk_t *mp)
 			 * below.
 			 */
 			mi_copyin(q, mp, NULL,
-			    SIZEOF_STRUCT(strbuf, iocp->ioc_flag));
+			    sizeof (struct strbuf));
 			return;
 		default:
 			break;
@@ -4887,7 +4888,7 @@ static void
 icmp_wput_iocdata(queue_t *q, mblk_t *mp)
 {
 	mblk_t		*mp1;
-	STRUCT_HANDLE(strbuf, sb);
+	struct strbuf *sb = NULL;
 	uint_t		addrlen;
 	conn_t		*connp = Q_TO_CONN(q);
 	icmp_t		*icmp = connp->conn_icmp;
@@ -4936,15 +4937,14 @@ icmp_wput_iocdata(queue_t *q, mblk_t *mp)
 	 * and TI_GETPEERNAME.  Next we copyout the requested
 	 * address and then we'll copyout the strbuf.
 	 */
-	STRUCT_SET_HANDLE(sb, ((struct iocblk *)mp->b_rptr)->ioc_flag,
-	    (void *)mp1->b_rptr);
+	sb = (void *)mp1->b_rptr;
 
 	if (connp->conn_family == AF_INET)
 		addrlen = sizeof (sin_t);
 	else
 		addrlen = sizeof (sin6_t);
 
-	if (STRUCT_FGET(sb, maxlen) < addrlen) {
+	if (sb->maxlen < addrlen) {
 		mi_copy_done(q, mp, EINVAL);
 		return;
 	}
@@ -4961,11 +4961,11 @@ icmp_wput_iocdata(queue_t *q, mblk_t *mp)
 		mi_copy_done(q, mp, EPROTO);
 		return;
 	}
-	mp1 = mi_copyout_alloc(q, mp, STRUCT_FGETP(sb, buf), addrlen, B_TRUE);
+	mp1 = mi_copyout_alloc(q, mp, sb->buf, addrlen, B_TRUE);
 	if (!mp1)
 		return;
 
-	STRUCT_FSET(sb, len, addrlen);
+	sb->len = addrlen;
 	switch (((struct iocblk *)mp->b_rptr)->ioc_cmd) {
 	case TI_GETMYNAME:
 		(void) conn_getsockname(connp, (struct sockaddr *)mp1->b_wptr,

@@ -21,6 +21,7 @@
 /*
  * Copyright 2009 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -479,9 +480,6 @@ static int
 av1394_ioctl_isoch_init(av1394_inst_t *avp, void *arg, int mode)
 {
 	iec61883_isoch_init_t	ii;
-#ifdef _MULTI_DATAMODEL
-	iec61883_isoch_init32_t	ii32;
-#endif
 	av1394_ic_t		*icp;
 	int			ret;
 
@@ -492,27 +490,10 @@ av1394_ioctl_isoch_init(av1394_inst_t *avp, void *arg, int mode)
 	ret = av1394_ic_init(avp, &ii, &icp);
 
 	if (ret != 0) {
-#ifdef _MULTI_DATAMODEL
-		if (ddi_model_convert_from(mode & FMODELS) == DDI_MODEL_ILP32) {
-			bcopy(&ii, &ii32, sizeof (ii32));
-			ii32.ii_error = ii.ii_error;
-			(void) ddi_copyout(&ii32, arg, sizeof (ii32), mode);
-		} else
-#endif
 		(void) ddi_copyout(&ii, arg, sizeof (ii), mode);
 		return (ret);
 	}
 
-#ifdef _MULTI_DATAMODEL
-	/* fixup 32-bit deviations */
-	if (ddi_model_convert_from(mode & FMODELS) == DDI_MODEL_ILP32) {
-		bcopy(&ii, &ii32, sizeof (ii32));
-		ii32.ii_mmap_off = ii.ii_mmap_off;
-		ii32.ii_rchannel = ii.ii_rchannel;
-		ii32.ii_error = ii.ii_error;
-		ret = ddi_copyout(&ii32, arg, sizeof (ii32), mode);
-	} else
-#endif
 	ret = ddi_copyout(&ii, arg, sizeof (ii), mode);
 	if (ret != 0) {
 		return (ENOMEM);

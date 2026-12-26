@@ -24,6 +24,7 @@
  *
  * Copyright 2018 Joyent, Inc.
  * Copyright 2025 Oxide Computer Company
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #ifndef _KVM_H
@@ -92,12 +93,8 @@ typedef struct kmt_data {
 	struct {
 		GElf_Sym	_kmt_cmnint;
 		GElf_Sym	_kmt_cmntrap;
-		GElf_Sym	_kmt_sysenter;
-		GElf_Sym	_kmt_brand_sysenter;
-#if defined(__amd64)
 		GElf_Sym	_kmt_syscall;
 		GElf_Sym	_kmt_brand_syscall;
-#endif
 	} kmt_intrsyms;
 #endif
 } kmt_data_t;

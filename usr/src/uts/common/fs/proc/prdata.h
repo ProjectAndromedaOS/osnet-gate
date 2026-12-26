@@ -30,6 +30,7 @@
  * Copyright 2018 Joyent, Inc.
  * Copyright 2020 OmniOS Community Edition (OmniOSce) Association.
  * Copyright 2023 Oxide Computer Company
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #ifndef _SYS_PROC_PRDATA_H
@@ -122,9 +123,6 @@ typedef enum prnodetype {
 	PR_CRED,		/* /proc/<pid>/cred			*/
 	PR_SIGACT,		/* /proc/<pid>/sigact			*/
 	PR_AUXV,		/* /proc/<pid>/auxv			*/
-#if defined(__i386) || defined(__amd64)
-	PR_LDT,			/* /proc/<pid>/ldt			*/
-#endif
 	PR_USAGE,		/* /proc/<pid>/usage			*/
 	PR_LUSAGE,		/* /proc/<pid>/lusage			*/
 	PR_PAGEDATA,		/* /proc/<pid>/pagedata			*/
@@ -267,11 +265,6 @@ typedef struct prhusage {
 
 #if defined(_KERNEL)
 
-/* Exclude system processes from this test */
-#define	PROCESS_NOT_32BIT(p)	\
-	(!((p)->p_flag & SSYS) && (p)->p_as != &kas && \
-	(p)->p_model != DATAMODEL_ILP32)
-
 extern	int	prnwatch;	/* number of supported watchpoints */
 extern	int	nproc_highbit;	/* highbit(v.v_nproc) */
 
@@ -319,22 +312,10 @@ extern	int	pr_iol_copyout_and_free(list_t *head, caddr_t *tgt, int errin);
 extern	int	pr_iol_uiomove_and_free(list_t *head, uio_t *uiop, int errin);
 extern	void	pr_iol_freelist(list_t *);
 
-#if defined(_SYSCALL32_IMPL)
-
-extern	int	prwritectl32(vnode_t *, struct uio *, cred_t *);
-extern	void	prgetaction32(proc_t *, user_t *, uint_t, struct sigaction32 *);
-extern	void	prcvtusage32(struct prhusage *, prusage32_t *);
-
-#endif	/* _SYSCALL32_IMPL */
-
 /* kludge to support old /proc interface */
 #if !defined(_SYS_OLD_PROCFS_H)
 extern	int	prgetmap(proc_t *, int, list_t *);
 extern	int	prgetxmap(proc_t *, list_t *);
-#if defined(_SYSCALL32_IMPL)
-extern	int	prgetmap32(proc_t *, int, list_t *);
-extern	int	prgetxmap32(proc_t *, list_t *);
-#endif	/* _SYSCALL32_IMPL */
 #endif /* !_SYS_OLD_PROCFS_H */
 
 extern	proc_t	*pr_p_lock(prnode_t *);
@@ -389,17 +370,6 @@ extern	void	prgethold(kthread_t *, sigset_t *);
  */
 extern	void	prgetprregs(klwp_t *, prgregset_t);
 extern	void	prsetprregs(klwp_t *, prgregset_t, int);
-
-#if defined(_SYSCALL32_IMPL)
-extern	void	prgetprregs32(klwp_t *, prgregset32_t);
-extern	void	prgregset_32ton(klwp_t *, prgregset32_t, prgregset_t);
-extern	void	prgetprfpregs32(klwp_t *, prfpregset32_t *);
-extern	void	prsetprfpregs32(klwp_t *, prfpregset32_t *);
-extern	size_t	prpdsize32(struct as *);
-extern	int	prpdread32(proc_t *, uint_t, struct uio *);
-extern	size_t	oprpdsize32(struct as *);
-extern	int	oprpdread32(struct as *, uint_t, struct uio *);
-#endif	/* _SYSCALL32_IMPL */
 
 extern	void	prpokethread(kthread_t *t);
 extern	int	prgetrvals(klwp_t *, long *, long *);

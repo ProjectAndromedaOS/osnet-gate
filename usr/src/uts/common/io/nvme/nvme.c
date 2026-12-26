@@ -17,6 +17,7 @@
  * Copyright 2026 Oxide Computer Company.
  * Copyright 2022 OmniOS Community Edition (OmniOSce) Association.
  * Copyright 2022 Tintri by DDN, Inc. All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -6734,9 +6735,6 @@ nvme_ioctl_identify(nvme_minor_t *minor, intptr_t arg, int mode, cred_t *cred_p)
 	void *idctl;
 	uint_t model;
 	nvme_ioctl_identify_t id;
-#ifdef	_MULTI_DATAMODEL
-	nvme_ioctl_identify32_t id32;
-#endif
 	boolean_t ns_minor;
 
 	if ((mode & FREAD) == 0)
@@ -6744,19 +6742,6 @@ nvme_ioctl_identify(nvme_minor_t *minor, intptr_t arg, int mode, cred_t *cred_p)
 
 	model = ddi_model_convert_from(mode);
 	switch (model) {
-#ifdef	_MULTI_DATAMODEL
-	case DDI_MODEL_ILP32:
-		bzero(&id, sizeof (id));
-		if (ddi_copyin((void *)arg, &id32, sizeof (id32),
-		    mode & FKIOCTL) != 0) {
-			return (EFAULT);
-		}
-		id.nid_common.nioc_nsid = id32.nid_common.nioc_nsid;
-		id.nid_cns = id32.nid_cns;
-		id.nid_ctrlid = id32.nid_ctrlid;
-		id.nid_data = id32.nid_data;
-		break;
-#endif	/* _MULTI_DATAMODEL */
 	case DDI_MODEL_NONE:
 		if (ddi_copyin((void *)arg, &id, sizeof (id),
 		    mode & FKIOCTL) != 0) {
@@ -6791,16 +6776,6 @@ nvme_ioctl_identify(nvme_minor_t *minor, intptr_t arg, int mode, cred_t *cred_p)
 
 copyout:
 	switch (model) {
-#ifdef	_MULTI_DATAMODEL
-	case DDI_MODEL_ILP32:
-		id32.nid_common = id.nid_common;
-
-		if (ddi_copyout(&id32, (void *)arg, sizeof (id32),
-		    mode & FKIOCTL) != 0) {
-			return (EFAULT);
-		}
-		break;
-#endif	/* _MULTI_DATAMODEL */
 	case DDI_MODEL_NONE:
 		if (ddi_copyout(&id, (void *)arg, sizeof (id),
 		    mode & FKIOCTL) != 0) {
@@ -6906,9 +6881,6 @@ nvme_ioctl_get_logpage(nvme_minor_t *minor, intptr_t arg, int mode,
 	void *buf;
 	nvme_ioctl_get_logpage_t log;
 	uint_t model;
-#ifdef	_MULTI_DATAMODEL
-	nvme_ioctl_get_logpage32_t log32;
-#endif
 
 	if ((mode & FREAD) == 0) {
 		return (EBADF);
@@ -6916,23 +6888,6 @@ nvme_ioctl_get_logpage(nvme_minor_t *minor, intptr_t arg, int mode,
 
 	model = ddi_model_convert_from(mode);
 	switch (model) {
-#ifdef	_MULTI_DATAMODEL
-	case DDI_MODEL_ILP32:
-		bzero(&log, sizeof (log));
-		if (ddi_copyin((void *)arg, &log32, sizeof (log32),
-		    mode & FKIOCTL) != 0) {
-			return (EFAULT);
-		}
-
-		log.nigl_common.nioc_nsid = log32.nigl_common.nioc_nsid;
-		log.nigl_csi = log32.nigl_csi;
-		log.nigl_lid = log32.nigl_lid;
-		log.nigl_lsp = log32.nigl_lsp;
-		log.nigl_len = log32.nigl_len;
-		log.nigl_offset = log32.nigl_offset;
-		log.nigl_data = log32.nigl_data;
-		break;
-#endif	/* _MULTI_DATAMODEL */
 	case DDI_MODEL_NONE:
 		if (ddi_copyin((void *)arg, &log, sizeof (log),
 		    mode & FKIOCTL) != 0) {
@@ -6974,23 +6929,6 @@ nvme_ioctl_get_logpage(nvme_minor_t *minor, intptr_t arg, int mode,
 
 copyout:
 	switch (model) {
-#ifdef	_MULTI_DATAMODEL
-	case DDI_MODEL_ILP32:
-		bzero(&log32, sizeof (log32));
-
-		log32.nigl_common = log.nigl_common;
-		log32.nigl_csi = log.nigl_csi;
-		log32.nigl_lid = log.nigl_lid;
-		log32.nigl_lsp = log.nigl_lsp;
-		log32.nigl_len = log.nigl_len;
-		log32.nigl_offset = log.nigl_offset;
-		log32.nigl_data = log.nigl_data;
-		if (ddi_copyout(&log32, (void *)arg, sizeof (log32),
-		    mode & FKIOCTL) != 0) {
-			return (EFAULT);
-		}
-		break;
-#endif	/* _MULTI_DATAMODEL */
 	case DDI_MODEL_NONE:
 		if (ddi_copyout(&log, (void *)arg, sizeof (log),
 		    mode & FKIOCTL) != 0) {
@@ -7011,9 +6949,6 @@ nvme_ioctl_get_feature(nvme_minor_t *minor, intptr_t arg, int mode,
 	nvme_t *const nvme = minor->nm_ctrl;
 	nvme_ioctl_get_feature_t feat;
 	uint_t model;
-#ifdef	_MULTI_DATAMODEL
-	nvme_ioctl_get_feature32_t feat32;
-#endif
 	nvme_get_features_dw10_t gf_dw10 = { 0 };
 	nvme_ioc_cmd_args_t args = { NULL };
 	nvme_sqe_t sqe = {
@@ -7026,22 +6961,6 @@ nvme_ioctl_get_feature(nvme_minor_t *minor, intptr_t arg, int mode,
 
 	model = ddi_model_convert_from(mode);
 	switch (model) {
-#ifdef	_MULTI_DATAMODEL
-	case DDI_MODEL_ILP32:
-		bzero(&feat, sizeof (feat));
-		if (ddi_copyin((void *)arg, &feat32, sizeof (feat32),
-		    mode & FKIOCTL) != 0) {
-			return (EFAULT);
-		}
-
-		feat.nigf_common.nioc_nsid = feat32.nigf_common.nioc_nsid;
-		feat.nigf_fid = feat32.nigf_fid;
-		feat.nigf_sel = feat32.nigf_sel;
-		feat.nigf_cdw11 = feat32.nigf_cdw11;
-		feat.nigf_data = feat32.nigf_data;
-		feat.nigf_len = feat32.nigf_len;
-		break;
-#endif	/* _MULTI_DATAMODEL */
 	case DDI_MODEL_NONE:
 		if (ddi_copyin((void *)arg, &feat, sizeof (feat),
 		    mode & FKIOCTL) != 0) {
@@ -7084,23 +7003,6 @@ nvme_ioctl_get_feature(nvme_minor_t *minor, intptr_t arg, int mode,
 
 copyout:
 	switch (model) {
-#ifdef	_MULTI_DATAMODEL
-	case DDI_MODEL_ILP32:
-		bzero(&feat32, sizeof (feat32));
-
-		feat32.nigf_common = feat.nigf_common;
-		feat32.nigf_fid = feat.nigf_fid;
-		feat32.nigf_sel = feat.nigf_sel;
-		feat32.nigf_cdw11 = feat.nigf_cdw11;
-		feat32.nigf_data = feat.nigf_data;
-		feat32.nigf_len = feat.nigf_len;
-		feat32.nigf_cdw0 = feat.nigf_cdw0;
-		if (ddi_copyout(&feat32, (void *)arg, sizeof (feat32),
-		    mode & FKIOCTL) != 0) {
-			return (EFAULT);
-		}
-		break;
-#endif	/* _MULTI_DATAMODEL */
 	case DDI_MODEL_NONE:
 		if (ddi_copyout(&feat, (void *)arg, sizeof (feat),
 		    mode & FKIOCTL) != 0) {
@@ -7121,9 +7023,6 @@ nvme_ioctl_set_feature(nvme_minor_t *minor, intptr_t arg, int mode,
 	nvme_t *const nvme = minor->nm_ctrl;
 	nvme_ioctl_set_feature_t feat;
 	uint_t model;
-#ifdef	_MULTI_DATAMODEL
-	nvme_ioctl_set_feature32_t feat32;
-#endif
 	nvme_set_features_dw10_t sf_dw10 = { 0 };
 	nvme_ioc_cmd_args_t args = { NULL };
 	nvme_sqe_t sqe = {
@@ -7139,26 +7038,6 @@ nvme_ioctl_set_feature(nvme_minor_t *minor, intptr_t arg, int mode,
 
 	model = ddi_model_convert_from(mode);
 	switch (model) {
-#ifdef	_MULTI_DATAMODEL
-	case DDI_MODEL_ILP32:
-		bzero(&feat, sizeof (feat));
-		if (ddi_copyin((void *)arg, &feat32, sizeof (feat32),
-		    mode & FKIOCTL) != 0) {
-			return (EFAULT);
-		}
-
-		feat.nisf_common.nioc_nsid = feat32.nisf_common.nioc_nsid;
-		feat.nisf_fid = feat32.nisf_fid;
-		feat.nisf_save = feat32.nisf_save;
-		feat.nisf_cdw11 = feat32.nisf_cdw11;
-		feat.nisf_cdw12 = feat32.nisf_cdw12;
-		feat.nisf_cdw13 = feat32.nisf_cdw13;
-		feat.nisf_cdw15 = feat32.nisf_cdw15;
-		feat.nisf_impact = feat32.nisf_impact;
-		feat.nisf_data = feat32.nisf_data;
-		feat.nisf_len = feat32.nisf_len;
-		break;
-#endif	/* _MULTI_DATAMODEL */
 	case DDI_MODEL_NONE:
 		if (ddi_copyin((void *)arg, &feat, sizeof (feat),
 		    mode & FKIOCTL) != 0) {
@@ -7241,27 +7120,6 @@ nvme_ioctl_set_feature(nvme_minor_t *minor, intptr_t arg, int mode,
 
 copyout:
 	switch (model) {
-#ifdef	_MULTI_DATAMODEL
-	case DDI_MODEL_ILP32:
-		bzero(&feat32, sizeof (feat32));
-
-		feat32.nisf_common = feat.nisf_common;
-		feat32.nisf_fid = feat.nisf_fid;
-		feat32.nisf_save = feat.nisf_save;
-		feat32.nisf_cdw11 = feat.nisf_cdw11;
-		feat32.nisf_cdw12 = feat.nisf_cdw12;
-		feat32.nisf_cdw13 = feat.nisf_cdw13;
-		feat32.nisf_cdw15 = feat.nisf_cdw15;
-		feat32.nisf_impact = feat.nisf_impact;
-		feat32.nisf_data = feat.nisf_data;
-		feat32.nisf_len = feat.nisf_len;
-		feat32.nisf_cdw0 = feat.nisf_cdw0;
-		if (ddi_copyout(&feat32, (void *)arg, sizeof (feat32),
-		    mode & FKIOCTL) != 0) {
-			return (EFAULT);
-		}
-		break;
-#endif	/* _MULTI_DATAMODEL */
 	case DDI_MODEL_NONE:
 		if (ddi_copyout(&feat, (void *)arg, sizeof (feat),
 		    mode & FKIOCTL) != 0) {
@@ -7921,29 +7779,6 @@ static int
 nvme_passthru_copyin_cmd(const void *buf, nvme_ioctl_passthru_t *cmd, int mode)
 {
 	switch (ddi_model_convert_from(mode & FMODELS)) {
-#ifdef _MULTI_DATAMODEL
-	case DDI_MODEL_ILP32: {
-		nvme_ioctl_passthru32_t cmd32;
-
-		if (ddi_copyin(buf, (void*)&cmd32, sizeof (cmd32), mode) != 0)
-			return (EFAULT);
-
-		bzero(cmd, sizeof (nvme_ioctl_passthru_t));
-
-		cmd->npc_common.nioc_nsid = cmd32.npc_common.nioc_nsid;
-		cmd->npc_opcode = cmd32.npc_opcode;
-		cmd->npc_timeout = cmd32.npc_timeout;
-		cmd->npc_flags = cmd32.npc_flags;
-		cmd->npc_impact = cmd32.npc_impact;
-		cmd->npc_cdw12 = cmd32.npc_cdw12;
-		cmd->npc_cdw13 = cmd32.npc_cdw13;
-		cmd->npc_cdw14 = cmd32.npc_cdw14;
-		cmd->npc_cdw15 = cmd32.npc_cdw15;
-		cmd->npc_buflen = cmd32.npc_buflen;
-		cmd->npc_buf = cmd32.npc_buf;
-		break;
-	}
-#endif	/* _MULTI_DATAMODEL */
 	case DDI_MODEL_NONE:
 		if (ddi_copyin(buf, (void *)cmd, sizeof (nvme_ioctl_passthru_t),
 		    mode) != 0) {
@@ -7965,29 +7800,6 @@ static int
 nvme_passthru_copyout_cmd(const nvme_ioctl_passthru_t *cmd, void *buf, int mode)
 {
 	switch (ddi_model_convert_from(mode & FMODELS)) {
-#ifdef _MULTI_DATAMODEL
-	case DDI_MODEL_ILP32: {
-		nvme_ioctl_passthru32_t cmd32;
-
-		bzero(&cmd32, sizeof (nvme_ioctl_passthru32_t));
-
-		cmd32.npc_common = cmd->npc_common;
-		cmd32.npc_opcode = cmd->npc_opcode;
-		cmd32.npc_timeout = cmd->npc_timeout;
-		cmd32.npc_flags = cmd->npc_flags;
-		cmd32.npc_impact = cmd->npc_impact;
-		cmd32.npc_cdw0 = cmd->npc_cdw0;
-		cmd32.npc_cdw12 = cmd->npc_cdw12;
-		cmd32.npc_cdw13 = cmd->npc_cdw13;
-		cmd32.npc_cdw14 = cmd->npc_cdw14;
-		cmd32.npc_cdw15 = cmd->npc_cdw15;
-		cmd32.npc_buflen = (size32_t)cmd->npc_buflen;
-		cmd32.npc_buf = (uintptr32_t)cmd->npc_buf;
-		if (ddi_copyout(&cmd32, buf, sizeof (cmd32), mode) != 0)
-			return (EFAULT);
-		break;
-	}
-#endif	/* _MULTI_DATAMODEL */
 	case DDI_MODEL_NONE:
 		if (ddi_copyout(cmd, buf, sizeof (nvme_ioctl_passthru_t),
 		    mode) != 0) {

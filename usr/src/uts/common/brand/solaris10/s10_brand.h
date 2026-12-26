@@ -22,6 +22,7 @@
 /*
  * Copyright (c) 2013, OmniTI Computer Consulting, Inc. All rights reserved.
  * Copyright (c) 2009, 2010, Oracle and/or its affiliates. All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #ifndef _S10_BRAND_H
@@ -41,19 +42,8 @@ extern "C" {
 #define	S10_LIB_NAME		"s10_brand.so.1"
 #define	S10_LINKER_NAME		"ld.so.1"
 
-#define	S10_LIB32		BRAND_NATIVE_DIR "usr/lib/" S10_LIB_NAME
-#define	S10_LINKER32		"/lib/" S10_LINKER_NAME
-
-#define	S10_LIB64		BRAND_NATIVE_DIR "usr/lib/64/" S10_LIB_NAME
-#define	S10_LINKER64		"/lib/64/" S10_LINKER_NAME
-
-#if defined(_LP64)
-#define	S10_LIB		S10_LIB64
-#define	S10_LINKER	S10_LINKER64
-#else /* !_LP64 */
-#define	S10_LIB		S10_LIB32
-#define	S10_LINKER	S10_LINKER32
-#endif /* !_LP64 */
+#define	S10_LIB		BRAND_NATIVE_DIR "usr/lib/64/" S10_LIB_NAME
+#define	S10_LINKER	"/lib/64/" S10_LINKER_NAME
 
 /*
  * Solaris 10 value of _SIGRTMIN, _SIGRTMAX, MAXSIG, NSIG
@@ -191,15 +181,6 @@ typedef struct s10_zone_data {
 } s10_zone_data_t;
 
 void s10_brand_syscall_callback(void);
-void s10_brand_syscall32_callback(void);
-
-#if !defined(sparc)
-void s10_brand_sysenter_callback(void);
-#endif /* !sparc */
-
-#if defined(__amd64)
-void s10_brand_int91_callback(void);
-#endif /* __amd64 */
 #endif /* _KERNEL */
 
 #ifdef	__cplusplus

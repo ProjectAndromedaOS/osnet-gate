@@ -25,6 +25,7 @@
 /*
  * Copyright (c) 2009,  Intel Corporation.
  * All Rights Reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 
@@ -459,20 +460,19 @@ ppm_ioctl(dev_t dev, int cmd, intptr_t arg, int mode, cred_t *cred_p,
 	switch (cmd) {
 	case PPMGET_DPWR:
 	{
-		STRUCT_DECL(ppm_dpwr, dpwr);
+		struct ppm_dpwr dpwr;
 		struct ppm_unit *unitp;
 		char *domain;
 
-		STRUCT_INIT(dpwr, mode);
-		ret = ddi_copyin((caddr_t)arg, STRUCT_BUF(dpwr),
-		    STRUCT_SIZE(dpwr), mode);
+		ret = ddi_copyin((caddr_t)arg, &dpwr,
+		    sizeof (dpwr), mode);
 		if (ret != 0)
 			return (EFAULT);
 
 		/* copyin domain name */
 		domain = kmem_zalloc(MAXNAMELEN, KM_SLEEP);
 		ret = copyinstr(
-		    STRUCT_FGETP(dpwr, domain), domain, MAXNAMELEN, NULL);
+		    dpwr.domain, domain, MAXNAMELEN, NULL);
 		if (ret != 0) {
 			PPMD(D_IOCTL, ("%s: can't copyin domain, line(%d)\n",
 			    str, __LINE__))
@@ -522,9 +522,9 @@ ppm_ioctl(dev_t dev, int cmd, intptr_t arg, int mode, cred_t *cred_p,
 			goto err_dpwr;
 		}
 
-		STRUCT_FSET(dpwr, level, level);
-		ret = ddi_copyout(STRUCT_BUF(dpwr), (caddr_t)arg,
-		    STRUCT_SIZE(dpwr), mode);
+		dpwr.level = level;
+		ret = ddi_copyout(&dpwr, (caddr_t)arg,
+		    sizeof (dpwr), mode);
 		if (ret != 0) {
 			PPMD(D_IOCTL, ("%s: can't copyout, line(%d)\n",
 			    str, __LINE__))
@@ -538,20 +538,19 @@ err_dpwr:
 
 	case PPMGET_DOMBYDEV:
 	{
-		STRUCT_DECL(ppm_bydev, bydev);
+		struct ppm_bydev bydev;
 		char *path = NULL;
 		size_t   size, l;
 
-		STRUCT_INIT(bydev, mode);
-		ret = ddi_copyin((caddr_t)arg, STRUCT_BUF(bydev),
-		    STRUCT_SIZE(bydev), mode);
+		ret = ddi_copyin((caddr_t)arg, &bydev,
+		    sizeof (bydev), mode);
 		if (ret != 0)
 			return (EFAULT);
 
 		/* copyin .path */
 		path = kmem_zalloc(MAXPATHLEN, KM_SLEEP);
 		ret = copyinstr(
-		    STRUCT_FGETP(bydev, path), path, MAXPATHLEN, NULL);
+		    bydev.path, path, MAXPATHLEN, NULL);
 		if (ret != 0) {
 			PPMD(D_IOCTL, ("%s: can't copyin path, line(%d)\n",
 			    str, __LINE__))
@@ -560,7 +559,7 @@ err_dpwr:
 		}
 
 		/* so far we have up to one domain for a given device */
-		size = STRUCT_FGET(bydev, size);
+		size = bydev.size;
 		domp = ppm_get_domain_by_dev(path);
 		kmem_free(path, MAXPATHLEN);
 		if (domp != NULL) {
@@ -573,7 +572,7 @@ err_dpwr:
 			return (ENODEV);
 
 		ret = copyoutstr(
-		    domp->name, STRUCT_FGETP(bydev, domlist), l, &l);
+		    domp->name, bydev.domlist, l, &l);
 		if (ret != 0) {
 			PPMD(D_IOCTL, ("%s: can't copyout domlist, line(%d)"
 			    " \n", str, __LINE__))
@@ -586,7 +585,7 @@ err_dpwr:
 
 	case PPMGET_DEVBYDOM:
 	{
-		STRUCT_DECL(ppm_bydom, bydom);
+		struct ppm_bydom bydom;
 		char *domain = NULL;
 		char *devlist = NULL;
 		ppm_dev_t *ppmd;
@@ -594,15 +593,14 @@ err_dpwr:
 		char *s, *d;
 		size_t  size, l;
 
-		STRUCT_INIT(bydom, mode);
-		ret = ddi_copyin((caddr_t)arg, STRUCT_BUF(bydom),
-		    STRUCT_SIZE(bydom), mode);
+		ret = ddi_copyin((caddr_t)arg, &bydom,
+		    sizeof (bydom), mode);
 		if (ret != 0)
 			return (EFAULT);
 
 		/* copyin .domain */
 		domain = kmem_zalloc(MAXNAMELEN, KM_SLEEP);
-		ret = copyinstr(STRUCT_FGETP(bydom, domain), domain,
+		ret = copyinstr(bydom.domain, domain,
 		    MAXNAMELEN, NULL);
 		if (ret != 0) {
 			PPMD(D_IOCTL, ("%s: can't copyin domain, line(%d)\n",
@@ -618,7 +616,7 @@ err_dpwr:
 		}
 
 		l = 0;
-		if ((size = STRUCT_FGET(bydom, size)) == 0)
+		if ((size = bydom.size) == 0)
 			ret = EINVAL;
 		else
 			if ((d = devlist = kmem_zalloc(size, KM_SLEEP)) == NULL)
@@ -650,7 +648,7 @@ err_dpwr:
 			goto err_bydom;
 
 		ret = copyoutstr(
-		    devlist, STRUCT_FGETP(bydom, devlist), l, &l);
+		    devlist, bydom.devlist, l, &l);
 		if (ret != 0) {
 			PPMD(D_IOCTL, ("%s: can't copyout devlist, line(%d)"
 			    " \n", str, __LINE__))
@@ -676,23 +674,22 @@ err_bydom:
 	case PPMGET_NORMAL:
 	case PPMSET_NORMAL:
 	{
-		STRUCT_DECL(ppm_norm, norm);
+		struct ppm_norm norm;
 		char *path = NULL;
 		struct pm_component *dcomps;
 		struct pm_comp *pm_comp;
 		ppm_dev_t *ppmd;
 		int i;
 
-		STRUCT_INIT(norm, mode);
-		ret = ddi_copyin((caddr_t)arg, STRUCT_BUF(norm),
-		    STRUCT_SIZE(norm), mode);
+		ret = ddi_copyin((caddr_t)arg, &norm,
+		    sizeof (norm), mode);
 		if (ret != 0)
 			return (EFAULT);
 
 		/* copyin .path */
 		path = kmem_zalloc(MAXPATHLEN, KM_SLEEP);
 		ret = copyinstr(
-		    STRUCT_FGETP(norm, path), path, MAXPATHLEN, NULL);
+		    norm.path, path, MAXPATHLEN, NULL);
 		if (ret != 0) {
 			PPMD(D_IOCTL, ("%s: can't copyin path, line(%d)\n",
 			    str, __LINE__))
@@ -710,7 +707,7 @@ err_bydom:
 		if (cmd == PPMSET_NORMAL) {
 			if (domp->model != PPMD_CPU)
 				return (EINVAL);
-			level = STRUCT_FGET(norm, norm);
+			level = norm.norm;
 			dcomps = DEVI(ppmd->dip)->devi_pm_components;
 			pm_comp = &dcomps[ppmd->cmpt].pmc_comp;
 			for (i = pm_comp->pmc_numlevels; i > 0; i--) {
@@ -725,9 +722,9 @@ err_bydom:
 
 		level = pm_get_normal_power(ppmd->dip, 0);
 
-		STRUCT_FSET(norm, norm, level);
-		ret = ddi_copyout(STRUCT_BUF(norm), (caddr_t)arg,
-		    STRUCT_SIZE(norm), mode);
+		norm.norm = level;
+		ret = ddi_copyout(&norm, (caddr_t)arg,
+		    sizeof (norm), mode);
 		if (ret != 0) {
 			PPMD(D_IOCTL, ("%s: can't copyout, line(%d)\n",
 			    str, __LINE__))

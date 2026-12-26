@@ -21,6 +21,7 @@
 /*
  * Copyright (c) 1990, 2010, Oracle and/or its affiliates. All rights reserved.
  * Copyright 2025 Oxide Computer Company
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #ifndef	_SYS_MODCTL_H
@@ -72,9 +73,6 @@ extern struct mod_ops mod_schedops;
 extern struct mod_ops mod_strmodops;
 extern struct mod_ops mod_syscallops;
 extern struct mod_ops mod_sockmodops;
-#ifdef _SYSCALL32_IMPL
-extern struct mod_ops mod_syscallops32;
-#endif
 extern struct mod_ops mod_dacfops;
 extern struct mod_ops mod_ippops;
 extern struct mod_ops mod_pcbeops;

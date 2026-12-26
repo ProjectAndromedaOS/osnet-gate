@@ -25,6 +25,7 @@
 
 /*
  * Copyright 2018 Nexenta Systems, Inc.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <sys/cred.h>
@@ -1115,34 +1116,34 @@ nfsl_flush(struct nfsl_flush_args *args, model_t model)
 	struct nfsl_flush_args *nfsl_args;
 	int error = 0;
 	ulong_t buffer_len;
-	STRUCT_HANDLE(nfsl_flush_args, uap);
+	struct nfsl_flush_args *uap = NULL;
 
-	STRUCT_SET_HANDLE(uap, model, args);
+	uap = args;
 
 	tparams = (struct flush_thread_params *)
 	    kmem_zalloc(sizeof (*tparams), KM_SLEEP);
 
 	nfsl_args = &tparams->tp_args;
-	nfsl_args->version =  STRUCT_FGET(uap, version);
+	nfsl_args->version =  uap->version;
 	if (nfsl_args->version != NFSL_FLUSH_ARGS_VERS) {
 		cmn_err(CE_WARN, "nfsl_flush: exected version %d, got %d",
 		    NFSL_FLUSH_ARGS_VERS, nfsl_args->version);
 		return (EIO);
 	}
 
-	nfsl_args->directive = STRUCT_FGET(uap, directive);
+	nfsl_args->directive = uap->directive;
 	if ((nfsl_args->directive & NFSL_ALL) == 0) {
 		/*
 		 * Process a specific buffer
 		 */
-		nfsl_args->buff_len = STRUCT_FGET(uap, buff_len);
+		nfsl_args->buff_len = uap->buff_len;
 
 		nfsl_args->buff = (char *)
 		    kmem_alloc(nfsl_args->buff_len, KM_NOSLEEP);
 		if (nfsl_args->buff == NULL)
 			return (ENOMEM);
 
-		error = copyinstr((const char *)STRUCT_FGETP(uap, buff),
+		error = copyinstr((const char *)uap->buff,
 		    nfsl_args->buff, nfsl_args->buff_len, &buffer_len);
 		if (error)
 			return (EFAULT);

@@ -30,6 +30,7 @@
 /*
  * Copyright 2019 Joyent, Inc.
  * Copyright 2026 Oxide Computer Company
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #ifndef _SYS_EXEC_H
@@ -199,7 +200,6 @@ extern short intpmagic;
 extern short javamagic;
 extern short nomagic;
 
-extern char elf32magicstr[];
 extern char elf64magicstr[];
 extern char intpmagicstr[];
 extern char javamagicstr[];
@@ -230,27 +230,12 @@ extern void exec_set_sp(size_t);
 /*
  * Utility functions for branded process executing
  */
-#if !defined(_ELF32_COMPAT)
-/*
- * When compiling 64-bit kernels we don't want these definitions included
- * when compiling the 32-bit compatability elf code in the elfexec module.
- */
 extern int elfexec(vnode_t *, execa_t *, uarg_t *, intpdata_t *, int,
     size_t *, int, caddr_t, cred_t *, int);
 extern int mapexec_brand(vnode_t *, uarg_t *, Ehdr *, Addr *,
     intptr_t *, caddr_t, int *, caddr_t *, caddr_t *, size_t *, uintptr_t *);
 extern int elfreadhdr(vnode_t *, cred_t *, Ehdr *, uint_t *, caddr_t *,
     size_t *);
-#endif /* !_ELF32_COMPAT */
-
-#if defined(_LP64)
-extern int elf32exec(vnode_t *, execa_t *, uarg_t *, intpdata_t *, int,
-    size_t *, int, caddr_t, cred_t *, int);
-extern int mapexec32_brand(vnode_t *, uarg_t *, Elf32_Ehdr *, Elf32_Addr *,
-    intptr_t *, caddr_t, int *, caddr_t *, caddr_t *, size_t *, uintptr_t *);
-extern int elf32readhdr(vnode_t *, cred_t *, Elf32_Ehdr *, uint_t *, caddr_t *,
-    size_t *);
-#endif  /* _LP64 */
 
 /*
  * Utility functions for exec module core routines:

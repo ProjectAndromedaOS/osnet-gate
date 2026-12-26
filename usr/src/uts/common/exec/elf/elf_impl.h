@@ -24,6 +24,7 @@
  */
 /*
  * Copyright 2019 Joyent, Inc.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #ifndef _ELF_ELF_IMPL_H
@@ -32,19 +33,6 @@
 #ifdef	__cplusplus
 extern "C" {
 #endif
-
-#if	!defined(_LP64) || defined(_ELF32_COMPAT)
-
-/*
- * Definitions for ELF32, native 32-bit or 32-bit compatibility mode.
- */
-#define	ELFCLASS	ELFCLASS32
-typedef	unsigned int	aux_val_t;
-typedef	auxv32_t	aux_entry_t;
-
-#define	USR_LIB_RTLD	"/usr/lib/ld.so.1"
-
-#else	/* !_LP64 || _ELF32_COMPAT */
 
 /*
  * Definitions for native 64-bit ELF
@@ -61,8 +49,6 @@ typedef	auxv_t		aux_entry_t;
 #if defined(__amd64)
 #define	USR_LIB_RTLD	"/usr/lib/amd64/ld.so.1"
 #endif
-
-#endif	/* !_LP64 || _ELF32_COMPAT */
 
 /*
  * Start of an ELF Note.
@@ -82,46 +68,6 @@ typedef struct {
 	void		*ecc_buf;
 	size_t		ecc_bufsz;
 } elf_core_ctx_t;
-
-#ifdef	_ELF32_COMPAT
-/*
- * These are defined only for the 32-bit compatibility
- * compilation mode of the 64-bit kernel.
- */
-#define	elfexec	elf32exec
-#define	elfnote	elf32note
-#define	elfcore	elf32core
-#define	elfreadhdr		elf32readhdr
-#define	mapexec_brand		mapexec32_brand
-#define	setup_note_header	setup_note_header32
-#define	write_elfnotes		write_elfnotes32
-
-#if defined(__sparc)
-#define	gwindows_t	gwindows32_t
-#define	rwindow		rwindow32
-#endif
-
-#define	psinfo_t	psinfo32_t
-#define	pstatus_t	pstatus32_t
-#define	lwpsinfo_t	lwpsinfo32_t
-#define	lwpstatus_t	lwpstatus32_t
-
-#define	prgetpsinfo	prgetpsinfo32
-#define	prgetstatus	prgetstatus32
-#define	prgetlwpsinfo	prgetlwpsinfo32
-#define	prgetlwpstatus	prgetlwpstatus32
-#define	prgetwindows	prgetwindows32
-
-#define	prpsinfo_t	prpsinfo32_t
-#define	prstatus_t	prstatus32_t
-#if defined(prfpregset_t)
-#undef prfpregset_t
-#endif
-#define	prfpregset_t	prfpregset32_t
-
-#define	prgetprfpregs	prgetprfpregs32
-
-#endif	/*	_ELF32_COMPAT	*/
 
 extern int elfnote(vnode_t *, offset_t *, int, int, void *, rlim64_t, cred_t *);
 extern void setup_note_header(Phdr *, proc_t *);

@@ -20,6 +20,7 @@
  */
 /*
  * Copyright (c) 2006, 2010, Oracle and/or its affiliates. All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #ifndef _SN1_BRAND_H
@@ -39,32 +40,12 @@ extern "C" {
 #define	SN1_LIB_NAME		"sn1_brand.so.1"
 #define	SN1_LINKER_NAME		"ld.so.1"
 
-#define	SN1_LIB32		BRAND_NATIVE_DIR "usr/lib/" SN1_LIB_NAME
-#define	SN1_LINKER32		"/lib/" SN1_LINKER_NAME
-
-#define	SN1_LIB64		BRAND_NATIVE_DIR "usr/lib/64/" SN1_LIB_NAME
-#define	SN1_LINKER64		"/lib/64/" SN1_LINKER_NAME
-
-#if defined(_LP64)
-#define	SN1_LIB		SN1_LIB64
-#define	SN1_LINKER	SN1_LINKER64
-#else /* !_LP64 */
-#define	SN1_LIB		SN1_LIB32
-#define	SN1_LINKER	SN1_LINKER32
-#endif /* !_LP64 */
+#define	SN1_LIB		BRAND_NATIVE_DIR "usr/lib/64/" SN1_LIB_NAME
+#define	SN1_LINKER	"/lib/64/" SN1_LINKER_NAME
 
 #if defined(_KERNEL)
 
 void sn1_brand_syscall_callback(void);
-void sn1_brand_syscall32_callback(void);
-
-#if !defined(sparc)
-void sn1_brand_sysenter_callback(void);
-#endif /* !sparc */
-
-#if defined(__amd64)
-void sn1_brand_int91_callback(void);
-#endif /* __amd64 */
 #endif /* _KERNEL */
 
 #ifdef	__cplusplus

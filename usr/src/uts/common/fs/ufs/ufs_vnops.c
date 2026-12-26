@@ -23,6 +23,7 @@
  * Copyright (c) 1984, 2010, Oracle and/or its affiliates. All rights reserved.
  * Copyright 2018 Joyent, Inc.
  * Copyright (c) 2016 by Delphix. All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*	Copyright (c) 1983, 1984, 1985, 1986, 1987, 1988, 1989 AT&T	*/
@@ -1498,26 +1499,9 @@ ufs_ioctl(
 			if (secpolicy_fs_config(cr, ufsvfsp->vfs_vfs) != 0)
 				return (EPERM);
 
-			if ((flag & DATAMODEL_MASK) == DATAMODEL_NATIVE) {
-				if (copyin((caddr_t)arg, &lockfs,
-				    sizeof (struct lockfs)))
-					return (EFAULT);
-			}
-#ifdef _SYSCALL32_IMPL
-			else {
-				struct lockfs32	lockfs32;
-				/* Translate ILP32 lockfs to LP64 lockfs */
-				if (copyin((caddr_t)arg, &lockfs32,
-				    sizeof (struct lockfs32)))
-					return (EFAULT);
-				lockfs.lf_lock = (ulong_t)lockfs32.lf_lock;
-				lockfs.lf_flags = (ulong_t)lockfs32.lf_flags;
-				lockfs.lf_key = (ulong_t)lockfs32.lf_key;
-				lockfs.lf_comlen = (ulong_t)lockfs32.lf_comlen;
-				lockfs.lf_comment =
-				    (caddr_t)(uintptr_t)lockfs32.lf_comment;
-			}
-#endif /* _SYSCALL32_IMPL */
+			if (copyin((caddr_t)arg, &lockfs,
+			    sizeof (struct lockfs)))
+				return (EFAULT);
 
 			if (lockfs.lf_comlen) {
 				if (lockfs.lf_comlen > LOCKFS_MAXCOMMENTLEN)
@@ -1535,30 +1519,8 @@ ufs_ioctl(
 			if ((error = ufs_fiolfs(vp, &lockfs, 0)) == 0) {
 				lockfs.lf_comment = original_comment;
 
-				if ((flag & DATAMODEL_MASK) ==
-				    DATAMODEL_NATIVE) {
-					(void) copyout(&lockfs, (caddr_t)arg,
-					    sizeof (struct lockfs));
-				}
-#ifdef _SYSCALL32_IMPL
-				else {
-					struct lockfs32	lockfs32;
-					/* Translate LP64 to ILP32 lockfs */
-					lockfs32.lf_lock =
-					    (uint32_t)lockfs.lf_lock;
-					lockfs32.lf_flags =
-					    (uint32_t)lockfs.lf_flags;
-					lockfs32.lf_key =
-					    (uint32_t)lockfs.lf_key;
-					lockfs32.lf_comlen =
-					    (uint32_t)lockfs.lf_comlen;
-					lockfs32.lf_comment =
-					    (uint32_t)(uintptr_t)
-					    lockfs.lf_comment;
-					(void) copyout(&lockfs32, (caddr_t)arg,
-					    sizeof (struct lockfs32));
-				}
-#endif /* _SYSCALL32_IMPL */
+				(void) copyout(&lockfs, (caddr_t)arg,
+				    sizeof (struct lockfs));
 
 			} else {
 				if (lockfs.lf_comlen)
@@ -1571,26 +1533,9 @@ ufs_ioctl(
 			 * get file system locking status
 			 */
 
-			if ((flag & DATAMODEL_MASK) == DATAMODEL_NATIVE) {
-				if (copyin((caddr_t)arg, &lockfs,
-				    sizeof (struct lockfs)))
-					return (EFAULT);
-			}
-#ifdef _SYSCALL32_IMPL
-			else {
-				struct lockfs32	lockfs32;
-				/* Translate ILP32 lockfs to LP64 lockfs */
-				if (copyin((caddr_t)arg, &lockfs32,
-				    sizeof (struct lockfs32)))
-					return (EFAULT);
-				lockfs.lf_lock = (ulong_t)lockfs32.lf_lock;
-				lockfs.lf_flags = (ulong_t)lockfs32.lf_flags;
-				lockfs.lf_key = (ulong_t)lockfs32.lf_key;
-				lockfs.lf_comlen = (ulong_t)lockfs32.lf_comlen;
-				lockfs.lf_comment =
-				    (caddr_t)(uintptr_t)lockfs32.lf_comment;
-			}
-#endif /* _SYSCALL32_IMPL */
+			if (copyin((caddr_t)arg, &lockfs,
+			    sizeof (struct lockfs)))
+				return (EFAULT);
 
 			if (error =  ufs_fiolfss(vp, &lockfs_out))
 				return (error);
@@ -1600,26 +1545,9 @@ ufs_ioctl(
 			lockfs.lf_comlen = MIN(lockfs.lf_comlen,
 			    lockfs_out.lf_comlen);
 
-			if ((flag & DATAMODEL_MASK) == DATAMODEL_NATIVE) {
-				if (copyout(&lockfs, (caddr_t)arg,
-				    sizeof (struct lockfs)))
-					return (EFAULT);
-			}
-#ifdef _SYSCALL32_IMPL
-			else {
-				/* Translate LP64 to ILP32 lockfs */
-				struct lockfs32	lockfs32;
-				lockfs32.lf_lock = (uint32_t)lockfs.lf_lock;
-				lockfs32.lf_flags = (uint32_t)lockfs.lf_flags;
-				lockfs32.lf_key = (uint32_t)lockfs.lf_key;
-				lockfs32.lf_comlen = (uint32_t)lockfs.lf_comlen;
-				lockfs32.lf_comment =
-				    (uint32_t)(uintptr_t)lockfs.lf_comment;
-				if (copyout(&lockfs32, (caddr_t)arg,
-				    sizeof (struct lockfs32)))
-					return (EFAULT);
-			}
-#endif /* _SYSCALL32_IMPL */
+			if (copyout(&lockfs, (caddr_t)arg,
+			    sizeof (struct lockfs)))
+				return (EFAULT);
 
 			if (lockfs.lf_comlen &&
 			    lockfs.lf_comment && lockfs_out.lf_comment)

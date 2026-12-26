@@ -26,6 +26,7 @@
  * All rights reserved.
  * Copyright 2019, Joyent, Inc.
  * Copyright 2026 OmniOS Community Edition (OmniOSce) Association.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /* Copyright (c) 1984, 1986, 1987, 1988, 1989 AT&T */
@@ -580,9 +581,7 @@ pagefault(
 	faultcode_t res;
 	caddr_t base;
 	size_t len;
-	int err;
 	int mapped_red;
-	uintptr_t ea;
 
 	ASSERT_STACK_ALIGNED();
 
@@ -629,38 +628,6 @@ pagefault(
 			res = FC_NOMAP;
 			goto out;
 		}
-	}
-
-	/*
-	 * the rest of this function implements a 3.X 4.X 5.X compatibility
-	 * This code is probably not needed anymore
-	 */
-	if (p->p_model == DATAMODEL_ILP32) {
-
-		/* expand the gap to the page boundaries on each side */
-		ea = P2ROUNDUP((uintptr_t)base + len, MMU_PAGESIZE);
-		base = (caddr_t)P2ALIGN((uintptr_t)base, MMU_PAGESIZE);
-		len = ea - (uintptr_t)base;
-
-		as_rangelock(as);
-		if (as_gap(as, MMU_PAGESIZE, &base, &len, AH_CONTAIN, addr) ==
-		    0) {
-			err = as_map(as, base, len, segvn_create, zfod_argsp);
-			as_rangeunlock(as);
-			if (err) {
-				res = FC_MAKE_ERR(err);
-				goto out;
-			}
-		} else {
-			/*
-			 * This page is already mapped by another thread after
-			 * we returned from as_fault() above.  We just fall
-			 * through as_fault() below.
-			 */
-			as_rangeunlock(as);
-		}
-
-		res = as_fault(hat, as, addr, 1, F_INVAL, rw);
 	}
 
 out:
@@ -738,43 +705,39 @@ map_addr_proc(
 	ASSERT32(userlimit == as->a_userlimit);
 
 	base = p->p_brkbase;
-	if (p->p_model == DATAMODEL_NATIVE) {
-		if (userlimit < as->a_userlimit) {
-			/*
-			 * This happens when a program wants to map
-			 * something in a range that's accessible to a
-			 * program in a smaller address space.  For example,
-			 * a 64-bit program calling mmap32(2) to guarantee
-			 * that the returned address is below 4Gbytes.
-			 */
-			ASSERT((uintptr_t)userlimit < ADDRESS_C(0xffffffff));
+	if (userlimit < as->a_userlimit) {
+		/*
+		 * This happens when a program wants to map
+		 * something in a range that's accessible to a
+		 * program in a smaller address space.  For example,
+		 * a 64-bit program calling mmap32(2) to guarantee
+		 * that the returned address is below 4Gbytes.
+		 */
+		ASSERT((uintptr_t)userlimit < ADDRESS_C(0xffffffff));
 
-			if (userlimit > base)
-				slen = userlimit - base;
-			else {
-				*addrp = NULL;
-				return;
-			}
-		} else {
-			/*
-			 * With the stack positioned at a higher address than
-			 * the heap for 64-bit processes, it is necessary to be
-			 * mindful of its location and potential size.
-			 *
-			 * Unallocated space above the top of the stack (that
-			 * is, at a lower address) but still within the bounds
-			 * of the stack limit should be considered unavailable.
-			 *
-			 * As the 64-bit stack guard is mapped in immediately
-			 * adjacent to the stack limit boundary, this prevents
-			 * new mappings from having accidentally dangerous
-			 * proximity to the stack.
-			 */
-			slen = p->p_usrstack - base -
-			    ((p->p_stk_ctl + PAGEOFFSET) & PAGEMASK);
+		if (userlimit > base)
+			slen = userlimit - base;
+		else {
+			*addrp = NULL;
+			return;
 		}
 	} else {
-		slen = userlimit - base;
+		/*
+		 * With the stack positioned at a higher address than
+		 * the heap for 64-bit processes, it is necessary to be
+		 * mindful of its location and potential size.
+		 *
+		 * Unallocated space above the top of the stack (that
+		 * is, at a lower address) but still within the bounds
+		 * of the stack limit should be considered unavailable.
+		 *
+		 * As the 64-bit stack guard is mapped in immediately
+		 * adjacent to the stack limit boundary, this prevents
+		 * new mappings from having accidentally dangerous
+		 * proximity to the stack.
+		 */
+		slen = p->p_usrstack - base -
+		    ((p->p_stk_ctl + PAGEOFFSET) & PAGEMASK);
 	}
 
 	/* Make len be a multiple of PAGESIZE */
@@ -793,14 +756,7 @@ map_addr_proc(
 		 */
 		align_amount = ELF_386_MAXPGSZ;
 	} else {
-		/*
-		 * For 32-bit processes, only those which have specified
-		 * MAP_ALIGN and an addr will be aligned on a larger page size.
-		 * Not doing so can potentially waste up to 1G of process
-		 * address space.
-		 */
-		int lvl = (p->p_model == DATAMODEL_ILP32) ? 1 :
-		    mmu.umax_page_level;
+		int lvl = mmu.umax_page_level;
 
 		while (lvl && len < LEVEL_SIZE(lvl))
 			--lvl;

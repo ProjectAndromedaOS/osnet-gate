@@ -27,6 +27,7 @@
 /*
  *  	Copyright (c) 1983,1984,1985,1986,1987,1988,1989  AT&T.
  *	All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <sys/types.h>
@@ -47,16 +48,15 @@ rpcsys(enum rpcsys_op opcode, void *arg)
 	case KRPC_REVAUTH:
 		/* revoke the cached credentials for the given uid */
 		{
-		STRUCT_DECL(krpc_revauth, nra);
+		struct krpc_revauth nra;
 		int result;
 
-		STRUCT_INIT(nra, get_udatamodel());
-		if (copyin(arg, STRUCT_BUF(nra), STRUCT_SIZE(nra)))
+		if (copyin(arg, &nra, sizeof (nra)))
 			return (set_errno(EFAULT));
 
-		result = sec_clnt_revoke(STRUCT_FGET(nra, rpcsec_flavor_1),
-				STRUCT_FGET(nra, uid_1), CRED(),
-				STRUCT_FGETP(nra, flavor_data_1),
+		result = sec_clnt_revoke(nra.rpcsec_flavor_1,
+				nra.uid_1, CRED(),
+				nra.flavor_data_1,
 				get_udatamodel());
 		return ((result != 0) ? set_errno(result) : 0);
 		}

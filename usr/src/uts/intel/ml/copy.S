@@ -37,6 +37,7 @@
 
 /*
  * Copyright 2020 Joyent, Inc.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <sys/errno.h>
@@ -103,7 +104,7 @@
  * comes into existence and whether it's a user thread. In general, when the
  * kernel takes a trap, it always will set ourselves to a known set of flags,
  * mainly as part of ENABLE_INTR_FLAGS and F_OFF and F_ON. These ensure that
- * PS_ACHK is cleared for us. In addition, when using the sysenter instruction,
+ * PS_ACHK is cleared for us. In addition, when using the syscall instruction,
  * we mask off PS_ACHK off via the AMD_SFMASK MSR. See init_cpu_syscall() for
  * where that gets masked off.
  */

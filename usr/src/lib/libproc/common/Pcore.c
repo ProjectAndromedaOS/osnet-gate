@@ -30,6 +30,7 @@
  * Copyright 2020 OmniOS Community Edition (OmniOSce) Association.
  * Copyright 2026 Oxide Computer Company
  * Copyright 2025 Edgecast Cloud LLC.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <sys/types.h>
@@ -242,10 +243,6 @@ Pfini_core(struct ps_prochandle *P, void *data)
 			free(core->core_upanic);
 		if (core->core_cwd != NULL)
 			free(core->core_cwd);
-#ifdef __x86
-		if (core->core_ldt != NULL)
-			free(core->core_ldt);
-#endif
 
 		free(core);
 	}
@@ -315,29 +312,6 @@ Pcwd_core(struct ps_prochandle *P, prcwd_t **cwdp, void *data)
 	return (0);
 }
 
-#ifdef __x86
-static int
-Pldt_core(struct ps_prochandle *P, struct ssd *pldt, int nldt, void *data)
-{
-	core_info_t *core = data;
-
-	if (pldt == NULL || nldt == 0)
-		return (core->core_nldt);
-
-	if (core->core_ldt != NULL) {
-		nldt = MIN(nldt, core->core_nldt);
-
-		(void) memcpy(pldt, core->core_ldt,
-		    nldt * sizeof (struct ssd));
-
-		return (nldt);
-	}
-
-	errno = ENODATA;
-	return (-1);
-}
-#endif
-
 static const ps_ops_t P_core_ops = {
 	.pop_pread	= Pread_core,
 	.pop_pwrite	= Pwrite_core,
@@ -350,9 +324,6 @@ static const ps_ops_t P_core_ops = {
 	.pop_zonename	= Pzonename_core,
 	.pop_secflags	= Psecflags_core,
 	.pop_cwd	= Pcwd_core,
-#ifdef __x86
-	.pop_ldt	= Pldt_core
-#endif
 };
 
 /*
@@ -935,35 +906,6 @@ note_cred(struct ps_prochandle *P, size_t nbytes)
 	return (0);
 }
 
-#ifdef __x86
-static int
-note_ldt(struct ps_prochandle *P, size_t nbytes)
-{
-	core_info_t *core = P->data;
-	struct ssd *pldt;
-	uint_t nldt;
-
-	if (core->core_ldt != NULL || nbytes < sizeof (struct ssd))
-		return (0);	/* Already seen or bad size */
-
-	nldt = nbytes / sizeof (struct ssd);
-	nbytes = nldt * sizeof (struct ssd);
-
-	if ((pldt = malloc(nbytes)) == NULL)
-		return (-1);
-
-	if (read(P->asfd, pldt, nbytes) != nbytes) {
-		Pdprintf("Pgrab_core: failed to read NT_LDT\n");
-		free(pldt);
-		return (-1);
-	}
-
-	core->core_ldt = pldt;
-	core->core_nldt = nldt;
-	return (0);
-}
-#endif	/* __i386 */
-
 static int
 note_priv(struct ps_prochandle *P, size_t nbytes)
 {
@@ -1315,9 +1257,6 @@ static int (*nhdlrs[NT_NUM + 1])(struct ps_prochandle *, size_t) = {
 #ifdef __sparcv9
 	[NT_ASRS] = note_asrs,
 #endif
-#endif
-#ifdef __x86
-	[NT_LDT] = note_ldt,
 #endif
 	[NT_PSTATUS] = note_pstatus,
 	[NT_PSINFO] = note_psinfo,

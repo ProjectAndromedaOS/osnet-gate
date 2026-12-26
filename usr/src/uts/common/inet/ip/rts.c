@@ -22,6 +22,7 @@
  * Copyright 2010 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
  * Copyright 2018 Toomas Soome <tsoome@me.com>
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <sys/types.h>
@@ -1062,7 +1063,7 @@ rts_wput_other(queue_t *q, mblk_t *mp)
 			break;
 		case TI_GETPEERNAME:
 			mi_copyin(q, mp, NULL,
-			    SIZEOF_STRUCT(strbuf, iocp->ioc_flag));
+			    sizeof (struct strbuf));
 			return;
 		default:
 			break;
@@ -1085,7 +1086,7 @@ rts_wput_iocdata(queue_t *q, mblk_t *mp)
 {
 	struct sockaddr	*rtsaddr;
 	mblk_t	*mp1;
-	STRUCT_HANDLE(strbuf, sb);
+	struct strbuf *sb = NULL;
 	struct iocblk	*iocp	= (struct iocblk *)mp->b_rptr;
 
 	/* Make sure it is one of ours. */
@@ -1113,8 +1114,8 @@ rts_wput_iocdata(queue_t *q, mblk_t *mp)
 		mi_copy_done(q, mp, EPROTO);
 		return;
 	}
-	STRUCT_SET_HANDLE(sb, iocp->ioc_flag, (void *)mp1->b_rptr);
-	if (STRUCT_FGET(sb, maxlen) < (int)sizeof (sin_t)) {
+	sb = (void *)mp1->b_rptr;
+	if (sb->maxlen < (int)sizeof (sin_t)) {
 		mi_copy_done(q, mp, EINVAL);
 		return;
 	}
@@ -1125,11 +1126,11 @@ rts_wput_iocdata(queue_t *q, mblk_t *mp)
 		mi_copy_done(q, mp, EPROTO);
 		return;
 	}
-	mp1 = mi_copyout_alloc(q, mp, STRUCT_FGETP(sb, buf), sizeof (sin_t),
+	mp1 = mi_copyout_alloc(q, mp, sb->buf, sizeof (sin_t),
 	    B_TRUE);
 	if (mp1 == NULL)
 		return;
-	STRUCT_FSET(sb, len, (int)sizeof (sin_t));
+	sb->len = (int)sizeof (sin_t);
 	rtsaddr = (struct sockaddr *)mp1->b_rptr;
 	mp1->b_wptr = (uchar_t *)&rtsaddr[1];
 	bzero(rtsaddr, sizeof (struct sockaddr));

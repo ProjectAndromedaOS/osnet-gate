@@ -23,6 +23,7 @@
  * Copyright 2026 OmniOS Community Edition (OmniOSce) Association.
  * Copyright 2019 Joyent, Inc.
  * Copyright 2026 Oxide Computer Co.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <mdb/mdb_modapi.h>
@@ -433,9 +434,6 @@ static struct {
 	char *t_name;
 	int (*t_hdlr)(trap_trace_rec_t *);
 } ttrace_hdlr[] = {
-	{ TT_SYSCALL, "sysc", ttrace_syscall },
-	{ TT_SYSENTER, "syse", ttrace_syscall },
-	{ TT_SYSC, "asys", ttrace_syscall },
 	{ TT_SYSC64, "sc64", ttrace_syscall },
 	{ TT_INTERRUPT, "intr", ttrace_interrupt },
 	{ TT_TRAP, "trap", ttrace_trap },

@@ -25,6 +25,7 @@
  */
 /*
  * Copyright 2010 Sun Microsystems, Inc.  All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  * Use is subject to license terms.
  */
 
@@ -1033,7 +1034,7 @@ typedef	Elf64_Word	Elf64_Capchain;
  * The following routine checks the processor-specific
  * fields of an ELF header.
  */
-int	elfheadcheck(unsigned char, Elf32_Half, Elf32_Word);
+int	elfheadcheck(unsigned char, Elf64_Half, Elf64_Word);
 #endif
 
 #ifdef	__cplusplus

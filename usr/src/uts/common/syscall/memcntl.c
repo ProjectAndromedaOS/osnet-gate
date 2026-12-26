@@ -22,6 +22,7 @@
  * Copyright 2006 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
  * Copyright (c) 2015 Joyent, Inc.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*	Copyright (c) 1984, 1986, 1987, 1988, 1989 AT&T	*/
@@ -64,7 +65,7 @@ memcntl(caddr_t addr, size_t len, int cmd, caddr_t arg, int attr, int mask)
 	int error = 0;
 	faultcode_t fc;
 	uintptr_t iarg;
-	STRUCT_DECL(memcntl_mha, mha);
+	struct memcntl_mha mha;
 
 	if (mask)
 		return (set_errno(EINVAL));
@@ -145,12 +146,11 @@ memcntl(caddr_t addr, size_t len, int cmd, caddr_t arg, int attr, int mask)
 		/*
 		 * Set prefered page size.
 		 */
-		STRUCT_INIT(mha, get_udatamodel());
-		if (copyin(arg, STRUCT_BUF(mha), STRUCT_SIZE(mha))) {
+		if (copyin(arg, &mha, sizeof (mha))) {
 			return (set_errno(EFAULT));
 		}
 
-		pgcmd = STRUCT_FGET(mha, mha_cmd);
+		pgcmd = mha.mha_cmd;
 
 		/*
 		 * Currently only MHA_MAPSIZE_VA, MHA_MAPSIZE_STACK
@@ -159,10 +159,10 @@ memcntl(caddr_t addr, size_t len, int cmd, caddr_t arg, int attr, int mask)
 		 */
 		if ((~(MHA_MAPSIZE_VA|MHA_MAPSIZE_STACK|MHA_MAPSIZE_BSSBRK) &
 		    pgcmd) || pgcmd == 0 || !ISP2(pgcmd) ||
-		    STRUCT_FGET(mha, mha_flags))
+		    mha.mha_flags)
 			return (set_errno(EINVAL));
 
-		pgsz = STRUCT_FGET(mha, mha_pagesize);
+		pgsz = mha.mha_pagesize;
 
 		/*
 		 * call platform specific map_pgsz() routine to get the

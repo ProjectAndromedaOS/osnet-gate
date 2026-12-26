@@ -30,6 +30,7 @@
  * Copyright 2019, Carlos Neira <cneirabustos@gmail.com>
  * Copyright 2020 OmniOS Community Edition (OmniOSce) Association.
  * Copyright 2024 Oxide Computer Company
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -208,9 +209,6 @@ typedef int (*pop_uname_t)(struct ps_prochandle *, struct utsname *, void *);
 typedef char *(*pop_zonename_t)(struct ps_prochandle *, char *, size_t, void *);
 typedef char *(*pop_execname_t)(struct ps_prochandle *, char *, size_t, void *);
 typedef int (*pop_cwd_t)(struct ps_prochandle *, prcwd_t **, void *);
-#if defined(__i386) || defined(__amd64)
-typedef int (*pop_ldt_t)(struct ps_prochandle *, struct ssd *, int, void *);
-#endif
 
 typedef struct ps_ops {
 	pop_pread_t		pop_pread;
@@ -230,9 +228,6 @@ typedef struct ps_ops {
 	pop_execname_t		pop_execname;
 	pop_secflags_t		pop_secflags;
 	pop_cwd_t		pop_cwd;
-#if defined(__i386) || defined(__amd64)
-	pop_ldt_t		pop_ldt;
-#endif
 } ps_ops_t;
 
 /*
@@ -444,11 +439,6 @@ extern int Plwp_setasrs(struct ps_prochandle *, lwpid_t, const asrset_t);
 #endif	/* __sparcv9 */
 
 #endif	/* __sparc */
-
-#if defined(__i386) || defined(__amd64)
-extern	int	Pldt(struct ps_prochandle *, struct ssd *, int);
-extern	int	proc_get_ldt(pid_t, struct ssd *, int);
-#endif	/* __i386 || __amd64 */
 
 extern int Plwp_getname(struct ps_prochandle *, lwpid_t, char *, size_t);
 extern int Plwp_getpsinfo(struct ps_prochandle *, lwpid_t, lwpsinfo_t *);

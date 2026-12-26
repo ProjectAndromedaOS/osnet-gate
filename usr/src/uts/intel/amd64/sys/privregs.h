@@ -27,6 +27,7 @@
 /*
  * Copyright 2019 Joyent, Inc.
  * Copyright 2026 OmniOS Community Edition (OmniOSce) Association.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #ifndef	_AMD64_SYS_PRIVREGS_H
@@ -206,13 +207,10 @@ struct regs {
 6:	lfence	/* swapgs mitigation */
 
 #define	INTR_POP			\
-	leaq	sys_lcall32(%rip), %r11;\
-	cmpq	%r11, REGOFF_RIP(%rsp);	\
 	__RESTORE_REGS;			\
-	je	5f;			\
 	cmpw	$KCS_SEL, REGOFF_CS(%rsp);\
 	je	8f;			\
-5:	SWAPGS;				\
+	SWAPGS;				\
 8:	lfence; /* swapgs mitigation */	\
 	addq	$REGOFF_RIP, %rsp
 

@@ -24,6 +24,7 @@
  *
  * Copyright 2018 Joyent, Inc.
  * Copyright 2025 Oxide Computer Company
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -592,13 +593,7 @@ kmt_startup_isadep(mdb_tgt_t *t)
 	(void) mdb_tgt_lookup_by_name(t, MDB_TGT_OBJ_EXEC,
 	    "cmntrap", &kmt->kmt_intrsyms._kmt_cmntrap, NULL);
 	(void) mdb_tgt_lookup_by_name(t, MDB_TGT_OBJ_EXEC,
-	    "sys_sysenter", &kmt->kmt_intrsyms._kmt_sysenter, NULL);
-	(void) mdb_tgt_lookup_by_name(t, MDB_TGT_OBJ_EXEC,
-	    "brand_sys_sysenter", &kmt->kmt_intrsyms._kmt_brand_sysenter, NULL);
-#if defined(__amd64)
-	(void) mdb_tgt_lookup_by_name(t, MDB_TGT_OBJ_EXEC,
 	    "sys_syscall", &kmt->kmt_intrsyms._kmt_syscall, NULL);
 	(void) mdb_tgt_lookup_by_name(t, MDB_TGT_OBJ_EXEC,
 	    "brand_sys_syscall", &kmt->kmt_intrsyms._kmt_brand_syscall, NULL);
-#endif
 }

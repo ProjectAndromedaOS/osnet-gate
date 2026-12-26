@@ -25,6 +25,7 @@
  * Copyright 2016 Nexenta Systems, Inc.  All rights reserved.
  * Copyright 2022 Garrett D'Amore
  * Copyright 2024 Oxide Computer Company
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <sys/types.h>
@@ -5010,7 +5011,6 @@ sotpi_getsockopt(struct sonode *so, int level, int option_name,
 	t_uscalar_t		len;
 	uint32_t		value;
 	struct timeval		tmo_val; /* used for SO_RCVTIMEO, SO_SNDTIMEO */
-	struct timeval32	tmo_val32;
 	struct so_snd_bufinfo	snd_bufinfo;	/* used for zero copy */
 
 	dprintso(so, 1, ("sotpi_getsockopt(%p, 0x%x, 0x%x, %p, %p) %s\n",
@@ -5058,20 +5058,10 @@ sotpi_getsockopt(struct sonode *so, int level, int option_name,
 			break;
 		case SO_RCVTIMEO:
 		case SO_SNDTIMEO:
-			if (get_udatamodel() == DATAMODEL_NONE ||
-			    get_udatamodel() == DATAMODEL_NATIVE) {
-				if (maxlen < sizeof (struct timeval)) {
-					error = EINVAL;
-					eprintsoline(so, error);
-					goto done2;
-				}
-			} else {
-				if (maxlen < sizeof (struct timeval32)) {
-					error = EINVAL;
-					eprintsoline(so, error);
-					goto done2;
-				}
-
+			if (maxlen < sizeof (struct timeval)) {
+				error = EINVAL;
+				eprintsoline(so, error);
+				goto done2;
 			}
 			break;
 		case SO_LINGER:
@@ -5243,15 +5233,8 @@ sotpi_getsockopt(struct sonode *so, int level, int option_name,
 				val = drv_hztousec(so->so_sndtimeo);
 			tmo_val.tv_sec = val / (1000 * 1000);
 			tmo_val.tv_usec = val % (1000 * 1000);
-			if (get_udatamodel() == DATAMODEL_NONE ||
-			    get_udatamodel() == DATAMODEL_NATIVE) {
-				option = &tmo_val;
-				len = sizeof (struct timeval);
-			} else {
-				TIMEVAL_TO_TIMEVAL32(&tmo_val32, &tmo_val);
-				option = &tmo_val32;
-				len = sizeof (struct timeval32);
-			}
+			option = &tmo_val;
+			len = sizeof (struct timeval);
 			break;
 		}
 		case SO_SND_BUFINFO: {
@@ -5444,19 +5427,10 @@ done:
 			break;
 		case SO_SNDTIMEO:
 		case SO_RCVTIMEO:
-			if (get_udatamodel() == DATAMODEL_NONE ||
-			    get_udatamodel() == DATAMODEL_NATIVE) {
-				if (optlen != sizeof (struct timeval)) {
-					error = EINVAL;
-					eprintsoline(so, error);
-					goto done2;
-				}
-			} else {
-				if (optlen != sizeof (struct timeval32)) {
-					error = EINVAL;
-					eprintsoline(so, error);
-					goto done2;
-				}
+			if (optlen != sizeof (struct timeval)) {
+				error = EINVAL;
+				eprintsoline(so, error);
+				goto done2;
 			}
 			ASSERT(optval);
 			handled = B_TRUE;
@@ -5560,14 +5534,8 @@ done:
 			struct timeval tl;
 			clock_t val;
 
-			if (get_udatamodel() == DATAMODEL_NONE ||
-			    get_udatamodel() == DATAMODEL_NATIVE) {
-				bcopy((struct timeval *)optval, &tl,
-				    sizeof (struct timeval));
-			} else {
-				TIMEVAL32_TO_TIMEVAL(&tl,
-				    (struct timeval32 *)optval);
-			}
+			bcopy((struct timeval *)optval, &tl,
+			    sizeof (struct timeval));
 			val = tl.tv_sec * 1000 * 1000 + tl.tv_usec;
 			if (option_name == SO_RCVTIMEO)
 				so->so_rcvtimeo = drv_usectohz(val);
@@ -5974,8 +5942,7 @@ socktpi_plumbioctl(struct vnode *vp, int cmd, intptr_t arg, int mode,
 		ssize_t		kstrlistsize;
 		int		i, nmods;
 
-		STRUCT_DECL(str_list, ustrlist);
-		STRUCT_INIT(ustrlist, mode);
+		struct str_list ustrlist;
 
 		if (arg == 0) {
 			error = strioctl(vp, cmd, arg, mode, U_TO_K, cr, rvalp);
@@ -5984,12 +5951,12 @@ socktpi_plumbioctl(struct vnode *vp, int cmd, intptr_t arg, int mode,
 			return (error);
 		}
 
-		error = so_copyin((void *)arg, STRUCT_BUF(ustrlist),
-		    STRUCT_SIZE(ustrlist), mode & FKIOCTL);
+		error = so_copyin((void *)arg, &ustrlist,
+		    sizeof (ustrlist), mode & FKIOCTL);
 		if (error != 0)
 			return (error);
 
-		nmods = STRUCT_FGET(ustrlist, sl_nmods);
+		nmods = ustrlist.sl_nmods;
 		if (nmods <= 0)
 			return (EINVAL);
 		/*
@@ -6025,7 +5992,7 @@ socktpi_plumbioctl(struct vnode *vp, int cmd, intptr_t arg, int mode,
 		 * Copy all of the entries out to ustrlist.
 		 */
 		kmlistp = kstrlist.sl_modlist;
-		umlistp = STRUCT_FGETP(ustrlist, sl_modlist);
+		umlistp = ustrlist.sl_modlist;
 		for (i = 0; i < nmods && i < kstrlist.sl_nmods; i++) {
 			error = so_copyout(kmlistp++, umlistp++,
 			    sizeof (struct str_mlist), mode & FKIOCTL);

@@ -20,6 +20,7 @@
  */
 /*
  * Copyright (c) 2003, 2010, Oracle and/or its affiliates. All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <sys/param.h>
@@ -111,24 +112,6 @@ gss_clnt_loadinfo(caddr_t usrdata, caddr_t *kdata, model_t model)
 	/* map opaque data to gss specific structure */
 	data = kmem_alloc(sizeof (*data), KM_SLEEP);
 
-#ifdef _SYSCALL32_IMPL
-	if (model != DATAMODEL_NATIVE) {
-		struct gss_clnt_data32 gd32;
-
-		if (copyin(usrdata, &gd32, sizeof (gd32)) == -1) {
-			error = EFAULT;
-		} else {
-			data->mechanism.length = gd32.mechanism.length;
-			data->mechanism.elements =
-			    (caddr_t)(uintptr_t)gd32.mechanism.elements;
-			data->service = gd32.service;
-			bcopy(gd32.uname, data->uname, sizeof (gd32.uname));
-			bcopy(gd32.inst, data->inst, sizeof (gd32.inst));
-			bcopy(gd32.realm, data->realm, sizeof (gd32.realm));
-			data->qop = gd32.qop;
-		}
-	} else
-#endif /* _SYSCALL32_IMPL */
 	if (copyin(usrdata, data, sizeof (*data)))
 		error = EFAULT;
 
@@ -170,24 +153,6 @@ dh_k4_clnt_loadinfo(caddr_t usrdata, caddr_t *kdata, model_t model)
 	/* map opaque data to des specific strucutre */
 	data = kmem_alloc(sizeof (*data), KM_SLEEP);
 
-#ifdef _SYSCALL32_IMPL
-	if (model != DATAMODEL_NATIVE) {
-		struct des_clnt_data32 data32;
-
-		if (copyin(usrdata, &data32, sizeof (data32)) == -1) {
-			error = EFAULT;
-		} else {
-			data->syncaddr.maxlen = data32.syncaddr.maxlen;
-			data->syncaddr.len = data32.syncaddr.len;
-			data->syncaddr.buf =
-			    (caddr_t)(uintptr_t)data32.syncaddr.buf;
-			data->knconf =
-			    (struct knetconfig *)(uintptr_t)data32.knconf;
-			data->netname = (caddr_t)(uintptr_t)data32.netname;
-			data->netnamelen = data32.netnamelen;
-		}
-	} else
-#endif /* _SYSCALL32_IMPL */
 	if (copyin(usrdata, data, sizeof (*data)))
 		error = EFAULT;
 
@@ -222,27 +187,6 @@ dh_k4_clnt_loadinfo(caddr_t usrdata, caddr_t *kdata, model_t model)
 		 * its strings and copy in from user-land.
 		 */
 		knconf = kmem_alloc(sizeof (*knconf), KM_SLEEP);
-#ifdef _SYSCALL32_IMPL
-		if (model != DATAMODEL_NATIVE) {
-			struct knetconfig32 knconf32;
-
-			if (copyin(data->knconf, &knconf32,
-			    sizeof (knconf32)) == -1) {
-				kmem_free(knconf, sizeof (*knconf));
-				kmem_free(syncaddr->buf, syncaddr->len);
-				syncaddr->buf = NULL;
-				kmem_free(data->netname, nlen);
-				error = EFAULT;
-			} else {
-				knconf->knc_semantics = knconf32.knc_semantics;
-				knconf->knc_protofmly =
-				    (caddr_t)(uintptr_t)knconf32.knc_protofmly;
-				knconf->knc_proto =
-				    (caddr_t)(uintptr_t)knconf32.knc_proto;
-				knconf->knc_rdev = expldev(knconf32.knc_rdev);
-			}
-		} else
-#endif /* _SYSCALL32_IMPL */
 		if (copyin(data->knconf, knconf, sizeof (*knconf))) {
 			kmem_free(knconf, sizeof (*knconf));
 			kmem_free(syncaddr->buf, syncaddr->len);
@@ -333,22 +277,6 @@ sec_clnt_loadinfo(struct sec_data *in, struct sec_data **out, model_t model)
 	int	error = 0;
 
 	secdata = kmem_alloc(sizeof (*secdata), KM_SLEEP);
-
-#ifdef _SYSCALL32_IMPL
-	if (model != DATAMODEL_NATIVE) {
-		struct sec_data32 sd32;
-
-		if (copyin(in, &sd32, sizeof (sd32)) == -1) {
-			error = EFAULT;
-		} else {
-			secdata->secmod = sd32.secmod;
-			secdata->rpcflavor = sd32.rpcflavor;
-			secdata->uid = sd32.uid;
-			secdata->flags = sd32.flags;
-			secdata->data = (caddr_t)(uintptr_t)sd32.data;
-		}
-	} else
-#endif /* _SYSCALL32_IMPL */
 
 	if (copyin(in, secdata, sizeof (*secdata)) == -1) {
 		error = EFAULT;
@@ -726,19 +654,6 @@ sec_clnt_revoke(int rpcflavor, uid_t uid, cred_t *cr, void *mechanism,
 
 		/* copyin the gss mechanism type */
 		mech = kmem_alloc(sizeof (rpc_gss_OID_desc), KM_SLEEP);
-#ifdef _SYSCALL32_IMPL
-		if (model != DATAMODEL_NATIVE) {
-			gss_OID_desc32 mech32;
-
-			if (copyin(mechanism, &mech32,
-			    sizeof (gss_OID_desc32))) {
-				kmem_free(mech, sizeof (rpc_gss_OID_desc));
-				return (EFAULT);
-			}
-			mech->length = mech32.length;
-			mech->elements = (caddr_t)(uintptr_t)mech32.elements;
-		} else
-#endif /* _SYSCALL32_IMPL */
 		if (copyin(mechanism, mech, sizeof (rpc_gss_OID_desc))) {
 			kmem_free(mech, sizeof (rpc_gss_OID_desc));
 			return (EFAULT);

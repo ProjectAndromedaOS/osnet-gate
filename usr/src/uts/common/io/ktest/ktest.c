@@ -12,6 +12,7 @@
 /*
  * Copyright 2025 Oxide Computer Company
  * Copyright 2024 Ryan Zezeski
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -1283,9 +1284,6 @@ ktest_ioctl(dev_t dev, int cmd, intptr_t arg, int mode, cred_t *credp,
 	 *
 	 *  2. The the ktest command is 64-bit.
 	 */
-	if (ddi_model_convert_from(mode) != DDI_MODEL_NONE) {
-		return (ENOSYS);
-	}
 
 	switch (cmd) {
 	case KTEST_IOCTL_RUN_TEST:

@@ -11,6 +11,7 @@
 
 /*
  * Copyright 2019 Joyent, Inc.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -229,21 +230,9 @@ ufmtest_do_setfw(intptr_t data, int mode)
 	uint_t model;
 	ufmtest_ioc_setfw_t setfw;
 	char *nvlbuf = NULL;
-#ifdef _MULTI_DATAMODEL
-	ufmtest_ioc_setfw32_t setfw32;
-#endif
 	model = ddi_model_convert_from(mode);
 
 	switch (model) {
-#ifdef _MULTI_DATAMODEL
-	case DDI_MODEL_ILP32:
-		if (ddi_copyin((void *)data, &setfw32,
-		    sizeof (ufmtest_ioc_setfw32_t), mode) != 0)
-			return (EFAULT);
-		setfw.utsw_bufsz = setfw32.utsw_bufsz;
-		setfw.utsw_buf = (caddr_t)(uintptr_t)setfw32.utsw_buf;
-		break;
-#endif /* _MULTI_DATAMODEL */
 	case DDI_MODEL_NONE:
 	default:
 		if (ddi_copyin((void *)data, &setfw,

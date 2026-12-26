@@ -22,6 +22,7 @@
 /*
  * Copyright (c) 2006, 2010, Oracle and/or its affiliates. All rights reserved.
  * Copyright 2019 Joyent, Inc.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <sys/errno.h>
@@ -82,35 +83,9 @@ struct brand_ops sn1_brops = {
 	NSIG,
 };
 
-#ifdef	sparc
-
 struct brand_mach_ops sn1_mops = {
-	sn1_brand_syscall_callback,
-	sn1_brand_syscall32_callback
+	sn1_brand_syscall_callback
 };
-
-#else	/* sparc */
-
-#ifdef	__amd64
-
-struct brand_mach_ops sn1_mops = {
-	sn1_brand_sysenter_callback,
-	sn1_brand_int91_callback,
-	sn1_brand_syscall_callback,
-	sn1_brand_syscall32_callback
-};
-
-#else	/* ! __amd64 */
-
-struct brand_mach_ops sn1_mops = {
-	sn1_brand_sysenter_callback,
-	NULL,
-	sn1_brand_syscall_callback,
-	NULL
-};
-#endif	/* __amd64 */
-
-#endif	/* _sparc */
 
 struct brand	sn1_brand = {
 	BRAND_VER_1,
@@ -226,7 +201,7 @@ sn1_elfexec(vnode_t *vp, execa_t *uap, uarg_t *args, intpdata_t *idatap,
 {
 	return (brand_solaris_elfexec(vp, uap, args, idatap, level, execsz,
 	    setid, exec_file, cred, brand_action, &sn1_brand, SN1_BRANDNAME,
-	    SN1_LIB, SN1_LIB32, SN1_LINKER, SN1_LINKER32));
+	    SN1_LIB, SN1_LINKER));
 }
 
 int

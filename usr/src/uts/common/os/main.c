@@ -29,6 +29,7 @@
 /*
  * Copyright 2019 Joyent, Inc.
  * Copyright 2026 Oxide Computer Company
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <sys/types.h>
@@ -240,21 +241,6 @@ exec_init(const char *initpath, const char *args)
 	ucp -= alen;
 	error |= copyout(scratchargs, (caddr_t)ucp, alen);
 
-	if (p->p_model == DATAMODEL_ILP32) {
-		uintptr32_t *argv32;
-
-		argv32 = kmem_zalloc(argvlen / 2, KM_SLEEP);
-
-		for (i = 0; i < argc; i++)
-			argv32[i] = (uintptr32_t)argv[i];
-
-		kmem_free(argv, argvlen);
-		argv = (uintptr_t *)argv32;
-		argvlen /= 2;
-
-		wlen = sizeof (uintptr32_t);
-	}
-
 	uap = P2ALIGN(ucp, wlen);
 	/* advance to be below the word we're in */
 	uap -= wlen;
@@ -333,8 +319,6 @@ again:
  * This routine does all of the common setup for invoking init; global
  * and non-global zones employ this routine for the functionality which is
  * in common.
- *
- * This program (init, presumably) must be a 32-bit process.
  */
 int
 start_init_common()
@@ -344,8 +328,8 @@ start_init_common()
 	p->p_zone->zone_proc_initpid = p->p_pid;
 
 	p->p_cstime = p->p_stime = p->p_cutime = p->p_utime = 0;
-	p->p_usrstack = (caddr_t)USRSTACK32;
-	p->p_model = DATAMODEL_ILP32;
+	p->p_usrstack = (caddr_t)USRSTACK;
+	p->p_model = DATAMODEL_NATIVE;
 	p->p_stkprot = PROT_ZFOD & ~PROT_EXEC;
 	p->p_datprot = PROT_ZFOD & ~PROT_EXEC;
 	p->p_stk_ctl = INT32_MAX;

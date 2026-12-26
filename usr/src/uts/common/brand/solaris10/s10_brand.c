@@ -23,6 +23,7 @@
  * Copyright (c) 2013, OmniTI Computer Consulting, Inc. All rights reserved.
  * Copyright (c) 2009, 2010, Oracle and/or its affiliates. All rights reserved.
  * Copyright 2019 Joyent, Inc.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <sys/errno.h>
@@ -87,35 +88,9 @@ struct brand_ops s10_brops = {
 	S10_NSIG,
 };
 
-#ifdef	sparc
-
 struct brand_mach_ops s10_mops = {
-	s10_brand_syscall_callback,
-	s10_brand_syscall32_callback
+	s10_brand_syscall_callback
 };
-
-#else	/* sparc */
-
-#ifdef	__amd64
-
-struct brand_mach_ops s10_mops = {
-	s10_brand_sysenter_callback,
-	s10_brand_int91_callback,
-	s10_brand_syscall_callback,
-	s10_brand_syscall32_callback
-};
-
-#else	/* ! __amd64 */
-
-struct brand_mach_ops s10_mops = {
-	s10_brand_sysenter_callback,
-	NULL,
-	s10_brand_syscall_callback,
-	NULL
-};
-#endif	/* __amd64 */
-
-#endif	/* _sparc */
 
 struct brand	s10_brand = {
 	BRAND_VER_1,
@@ -193,13 +168,11 @@ s10_setattr(zone_t *zone, int attr, void *buf, size_t bufsize)
 static void
 s10_amd64_correct_fsreg(klwp_t *l)
 {
-	if (lwp_getdatamodel(l) == DATAMODEL_NATIVE) {
-		kpreempt_disable();
-		l->lwp_pcb.pcb_fs = LWPFS_SEL;
-		PCB_SET_UPDATE_SEGS(&l->lwp_pcb);
-		lwptot(l)->t_post_sys = 1;	/* Guarantee update_sregs() */
-		kpreempt_enable();
-	}
+	kpreempt_disable();
+	l->lwp_pcb.pcb_fs = LWPFS_SEL;
+	PCB_SET_UPDATE_SEGS(&l->lwp_pcb);
+	lwptot(l)->t_post_sys = 1;	/* Guarantee update_sregs() */
+	kpreempt_enable();
 }
 #endif	/* __amd64 */
 
@@ -395,7 +368,7 @@ s10_elfexec(vnode_t *vp, execa_t *uap, uarg_t *args, intpdata_t *idatap,
 {
 	return (brand_solaris_elfexec(vp, uap, args, idatap, level, execsz,
 	    setid, exec_file, cred, brand_action, &s10_brand, S10_BRANDNAME,
-	    S10_LIB, S10_LIB32, S10_LINKER, S10_LINKER32));
+	    S10_LIB, S10_LINKER));
 }
 
 void

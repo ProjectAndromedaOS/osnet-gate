@@ -24,6 +24,7 @@
  * Copyright (c) 2014, 2017 by Delphix. All rights reserved.
  * Copyright 2020 Joyent, Inc.
  * Copyright 2024 Oxide Computer Company
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /* This file contains all TCP output processing functions. */
@@ -194,7 +195,7 @@ tcp_wput(queue_t *q, mblk_t *mp)
 		case TI_GETPEERNAME:
 		case TI_GETMYNAME:
 			mi_copyin(q, mp, NULL,
-			    SIZEOF_STRUCT(strbuf, iocp->ioc_flag));
+			    sizeof (struct strbuf));
 			return (0);
 
 		default:
@@ -732,7 +733,7 @@ tcp_wput_iocdata(tcp_t *tcp, mblk_t *mp)
 {
 	mblk_t		*mp1;
 	struct iocblk	*iocp = (struct iocblk *)mp->b_rptr;
-	STRUCT_HANDLE(strbuf, sb);
+	struct strbuf *sb = NULL;
 	uint_t		addrlen;
 	conn_t		*connp = tcp->tcp_connp;
 	queue_t		*q = connp->conn_wq;
@@ -786,14 +787,14 @@ tcp_wput_iocdata(tcp_t *tcp, mblk_t *mp)
 		return;
 	}
 
-	STRUCT_SET_HANDLE(sb, iocp->ioc_flag, (void *)mp1->b_rptr);
+	sb = (void *)mp1->b_rptr;
 
 	if (connp->conn_family == AF_INET)
 		addrlen = sizeof (sin_t);
 	else
 		addrlen = sizeof (sin6_t);
 
-	if (STRUCT_FGET(sb, maxlen) < addrlen) {
+	if (sb->maxlen < addrlen) {
 		mi_copy_done(q, mp, EINVAL);
 		return;
 	}
@@ -808,11 +809,11 @@ tcp_wput_iocdata(tcp_t *tcp, mblk_t *mp)
 		}
 		break;
 	}
-	mp1 = mi_copyout_alloc(q, mp, STRUCT_FGETP(sb, buf), addrlen, B_TRUE);
+	mp1 = mi_copyout_alloc(q, mp, sb->buf, addrlen, B_TRUE);
 	if (!mp1)
 		return;
 
-	STRUCT_FSET(sb, len, addrlen);
+	sb->len = addrlen;
 	switch (((struct iocblk *)mp->b_rptr)->ioc_cmd) {
 	case TI_GETMYNAME:
 		(void) conn_getsockname(connp, (struct sockaddr *)mp1->b_wptr,

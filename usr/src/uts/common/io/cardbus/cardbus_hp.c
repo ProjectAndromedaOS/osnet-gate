@@ -31,6 +31,7 @@
 
 /*
  * Copyright 2023 Oxide Computer Company
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -1395,26 +1396,11 @@ cardbus_ioctl(dev_t dev, int cmd, intptr_t arg, int mode, cred_t *credp,
 		 */
 
 		/* copy user ioctl data first */
-#ifdef _MULTI_DATAMODEL
-		if (ddi_model_convert_from(mode & FMODELS) == DDI_MODEL_ILP32) {
-			struct hpc_control32_data hpc_ctrldata32;
-
-			if (copyin((void *)arg, (void *)&hpc_ctrldata32,
-			    sizeof (struct hpc_control32_data)) != 0) {
-				rv = EFAULT;
-				break;
-			}
-			hpc_ctrldata.cmd = hpc_ctrldata32.cmd;
-			hpc_ctrldata.data =
-			    (void *)(intptr_t)hpc_ctrldata32.data;
-		}
-#else
 		if (copyin((void *)arg, (void *)&hpc_ctrldata,
 		    sizeof (struct hpc_control_data)) != 0) {
 			rv = EFAULT;
 			break;
 		}
-#endif
 
 #ifdef CARDBUS_DEBUG
 {

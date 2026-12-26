@@ -11,6 +11,7 @@
 
 #
 # Copyright 2026 Oxide Computer Company
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 # Common binary names...
@@ -198,6 +199,7 @@ os-tests/tests/ddi_ufm/ufm-test-cleanup
 os-tests/tests/ddi_ufm/ufm-test-setup
 os-tests/tests/i386/badseg
 os-tests/tests/i386/badseg_exec
+os-tests/tests/i386/exec32
 os-tests/tests/i386/ldt
 os-tests/tests/imc/imc_test
 os-tests/tests/libtopo/digraph-test

@@ -26,6 +26,7 @@
  * Copyright (c) 2016 by Delphix. All rights reserved.
  * Copyright 2023 Oxide Computer Company
  * Copyright 2024 RackTop Systems, Inc.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -6437,37 +6438,9 @@ vhci_get_iocdata(const void *data, sv_iocdata_t *pioc, int mode, caddr_t s)
 {
 	int	retval = 0;
 
-#ifdef  _MULTI_DATAMODEL
-	switch (ddi_model_convert_from(mode & FMODELS)) {
-	case DDI_MODEL_ILP32:
-	{
-		sv_iocdata32_t	ioc32;
-
-		if (ddi_copyin(data, &ioc32, sizeof (ioc32), mode)) {
-			retval = EFAULT;
-			break;
-		}
-		pioc->client	= (caddr_t)(uintptr_t)ioc32.client;
-		pioc->phci	= (caddr_t)(uintptr_t)ioc32.phci;
-		pioc->addr	= (caddr_t)(uintptr_t)ioc32.addr;
-		pioc->buf_elem	= (uint_t)ioc32.buf_elem;
-		pioc->ret_buf	= (sv_path_info_t *)(uintptr_t)ioc32.ret_buf;
-		pioc->ret_elem	= (uint_t *)(uintptr_t)ioc32.ret_elem;
-		break;
-	}
-
-	case DDI_MODEL_NONE:
-		if (ddi_copyin(data, pioc, sizeof (*pioc), mode)) {
-			retval = EFAULT;
-			break;
-		}
-		break;
-	}
-#else   /* _MULTI_DATAMODEL */
 	if (ddi_copyin(data, pioc, sizeof (*pioc), mode)) {
 		retval = EFAULT;
 	}
-#endif  /* _MULTI_DATAMODEL */
 
 #ifdef DEBUG
 	if (retval) {
@@ -6490,32 +6463,9 @@ vhci_get_iocswitchdata(const void *data, sv_switch_to_cntlr_iocdata_t *piocsc,
 {
 	int	retval = 0;
 
-#ifdef  _MULTI_DATAMODEL
-	switch (ddi_model_convert_from(mode & FMODELS)) {
-	case DDI_MODEL_ILP32:
-	{
-		sv_switch_to_cntlr_iocdata32_t	ioc32;
-
-		if (ddi_copyin(data, &ioc32, sizeof (ioc32), mode)) {
-			retval = EFAULT;
-			break;
-		}
-		piocsc->client	= (caddr_t)(uintptr_t)ioc32.client;
-		piocsc->class	= (caddr_t)(uintptr_t)ioc32.class;
-		break;
-	}
-
-	case DDI_MODEL_NONE:
-		if (ddi_copyin(data, piocsc, sizeof (*piocsc), mode)) {
-			retval = EFAULT;
-		}
-		break;
-	}
-#else   /* _MULTI_DATAMODEL */
 	if (ddi_copyin(data, piocsc, sizeof (*piocsc), mode)) {
 		retval = EFAULT;
 	}
-#endif  /* _MULTI_DATAMODEL */
 
 #ifdef DEBUG
 	if (retval) {
@@ -6565,44 +6515,10 @@ vhci_ioc_alloc_pathinfo(sv_path_info_t **upibuf, sv_path_info_t **kpibuf,
 	 * Size of these buffers will be equal to the size of buffers
 	 * in the user space.
 	 */
-#ifdef  _MULTI_DATAMODEL
-	switch (ddi_model_convert_from(mode & FMODELS)) {
-	case DDI_MODEL_ILP32:
-	{
-		sv_path_info32_t	*src;
-		sv_path_info32_t	pi32;
-
-		src  = (sv_path_info32_t *)pioc->ret_buf;
-		pi = (sv_path_info_t *)*upibuf;
-		for (index = 0; index < num_paths; index++, src++, pi++) {
-			if (ddi_copyin(src, &pi32, sizeof (pi32), mode)) {
-				retval = EFAULT;
-				break;
-			}
-
-			pi->ret_prop.buf_size	=
-			    (uint_t)pi32.ret_prop.buf_size;
-			pi->ret_prop.ret_buf_size =
-			    (uint_t *)(uintptr_t)pi32.ret_prop.ret_buf_size;
-			pi->ret_prop.buf	=
-			    (caddr_t)(uintptr_t)pi32.ret_prop.buf;
-		}
-		break;
-	}
-
-	case DDI_MODEL_NONE:
-		if (ddi_copyin(pioc->ret_buf, *upibuf,
-		    sizeof (sv_path_info_t) * num_paths, mode)) {
-			retval = EFAULT;
-		}
-		break;
-	}
-#else   /* _MULTI_DATAMODEL */
 	if (ddi_copyin(pioc->ret_buf, *upibuf,
 	    sizeof (sv_path_info_t) * num_paths, mode)) {
 		retval = EFAULT;
 	}
-#endif  /* _MULTI_DATAMODEL */
 
 	if (retval != 0) {
 		VHCI_DEBUG(2, (CE_WARN, NULL, "!vhci_alloc_path_info: "
@@ -6685,19 +6601,7 @@ vhci_ioc_send_pathinfo(sv_path_info_t *upibuf, sv_path_info_t *kpibuf,
 	sv_path_info_t		*upi_ptr;
 	sv_path_info32_t	*upi32_ptr;
 
-#ifdef  _MULTI_DATAMODEL
-	switch (ddi_model_convert_from(mode & FMODELS)) {
-	case DDI_MODEL_ILP32:
-		goto copy_32bit;
-
-	case DDI_MODEL_NONE:
-		goto copy_normal;
-	}
-#else   /* _MULTI_DATAMODEL */
-
 	goto copy_normal;
-
-#endif  /* _MULTI_DATAMODEL */
 
 copy_normal:
 

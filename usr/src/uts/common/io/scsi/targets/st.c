@@ -22,6 +22,7 @@
 /*
  *  Copyright (c) 1990, 2010, Oracle and/or its affiliates. All rights reserved.
  *  Copyright (c) 2011 Bayard G. Bell. All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -4962,14 +4963,6 @@ check_commands:
 	switch (cmd) {
 	case MTIOCGET:
 	{
-#ifdef _MULTI_DATAMODEL
-		/*
-		 * For use when a 32 bit app makes a call into a
-		 * 64 bit ioctl
-		 */
-		struct mtget32		mtg_local32;
-		struct mtget32		*mtget_32 = &mtg_local32;
-#endif /* _MULTI_DATAMODEL */
 
 			/* Get tape status */
 		struct mtget mtg_local;
@@ -5065,40 +5058,9 @@ check_commands:
 		un->un_err_resid = 0;
 		tmp = sizeof (struct mtget);
 
-#ifdef _MULTI_DATAMODEL
-
-		switch (ddi_model_convert_from(flag & FMODELS)) {
-		case DDI_MODEL_ILP32:
-			/*
-			 * Convert 64 bit back to 32 bit before doing
-			 * copyout. This is what the ILP32 app expects.
-			 */
-			mtget_32->mt_erreg = mtget->mt_erreg;
-			mtget_32->mt_resid = mtget->mt_resid;
-			mtget_32->mt_dsreg = mtget->mt_dsreg;
-			mtget_32->mt_fileno = (daddr32_t)mtget->mt_fileno;
-			mtget_32->mt_blkno = (daddr32_t)mtget->mt_blkno;
-			mtget_32->mt_type = mtget->mt_type;
-			mtget_32->mt_flags = mtget->mt_flags;
-			mtget_32->mt_bf = mtget->mt_bf;
-
-			if (ddi_copyout(mtget_32, (void *)arg,
-			    sizeof (struct mtget32), flag)) {
-				rval = EFAULT;
-			}
-			break;
-
-		case DDI_MODEL_NONE:
-			if (ddi_copyout(mtget, (void *)arg, tmp, flag)) {
-				rval = EFAULT;
-			}
-			break;
-		}
-#else /* ! _MULTI_DATAMODE */
 		if (ddi_copyout(mtget, (void *)arg, tmp, flag)) {
 			rval = EFAULT;
 		}
-#endif /* _MULTI_DATAMODE */
 
 		break;
 	}
@@ -5145,13 +5107,6 @@ check_commands:
 
 	case MTIOCGETDRIVETYPE:
 		{
-#ifdef _MULTI_DATAMODEL
-		/*
-		 * For use when a 32 bit app makes a call into a
-		 * 64 bit ioctl
-		 */
-		struct mtdrivetype_request32	mtdtrq32;
-#endif /* _MULTI_DATAMODEL */
 
 			/*
 			 * return mtdrivetype
@@ -5164,38 +5119,11 @@ check_commands:
 			ST_DEBUG4(ST_DEVINFO, st_label, SCSI_DEBUG,
 			    "st_ioctl: MTIOCGETDRIVETYPE\n");
 
-#ifdef _MULTI_DATAMODEL
-		switch (ddi_model_convert_from(flag & FMODELS)) {
-		case DDI_MODEL_ILP32:
-		{
-			if (ddi_copyin((void *)arg, &mtdtrq32,
-			    sizeof (struct mtdrivetype_request32), flag)) {
-				rval = EFAULT;
-				break;
-			}
-			mtdtrq.size = mtdtrq32.size;
-			mtdtrq.mtdtp =
-			    (struct  mtdrivetype *)(uintptr_t)mtdtrq32.mtdtp;
-			ST_DEBUG4(ST_DEVINFO, st_label, SCSI_DEBUG,
-			    "st_ioctl: size 0x%x\n", mtdtrq.size);
-			break;
-		}
-		case DDI_MODEL_NONE:
-			if (ddi_copyin((void *)arg, &mtdtrq,
-			    sizeof (struct mtdrivetype_request), flag)) {
-				rval = EFAULT;
-				break;
-			}
-			break;
-		}
-
-#else /* ! _MULTI_DATAMODEL */
 		if (ddi_copyin((void *)arg, &mtdtrq,
 		    sizeof (struct mtdrivetype_request), flag)) {
 			rval = EFAULT;
 			break;
 		}
-#endif /* _MULTI_DATAMODEL */
 
 			/*
 			 * if requested size is < 0 then return
@@ -5557,13 +5485,6 @@ exit:
 static int
 st_mtioctop(struct scsi_tape *un, intptr_t arg, int flag)
 {
-#ifdef _MULTI_DATAMODEL
-	/*
-	 * For use when a 32 bit app makes a call into a
-	 * 64 bit ioctl
-	 */
-	struct mtop32	mtop_32_for_64;
-#endif /* _MULTI_DATAMODEL */
 	struct mtop passed;
 	struct mtlop local;
 	int rval = 0;
@@ -5572,67 +5493,15 @@ st_mtioctop(struct scsi_tape *un, intptr_t arg, int flag)
 
 	ASSERT(mutex_owned(ST_MUTEX));
 
-#ifdef _MULTI_DATAMODEL
-	switch (ddi_model_convert_from(flag & FMODELS)) {
-	case DDI_MODEL_ILP32:
-		if (ddi_copyin((void *)arg, &mtop_32_for_64,
-		    sizeof (struct mtop32), flag)) {
-			return (EFAULT);
-		}
-		local.mt_op = mtop_32_for_64.mt_op;
-		local.mt_count =  (int64_t)mtop_32_for_64.mt_count;
-		break;
-
-	case DDI_MODEL_NONE:
-		if (ddi_copyin((void *)arg, &passed, sizeof (passed), flag)) {
-			return (EFAULT);
-		}
-		local.mt_op = passed.mt_op;
-		/* prevent sign extention */
-		local.mt_count = (UINT32_MAX & passed.mt_count);
-		break;
-	}
-
-#else /* ! _MULTI_DATAMODEL */
 	if (ddi_copyin((void *)arg, &passed, sizeof (passed), flag)) {
 		return (EFAULT);
 	}
 	local.mt_op = passed.mt_op;
 	/* prevent sign extention */
 	local.mt_count = (UINT32_MAX & passed.mt_count);
-#endif /* _MULTI_DATAMODEL */
 
 	rval = st_do_mtioctop(un, &local);
 
-#ifdef _MULTI_DATAMODEL
-	switch (ddi_model_convert_from(flag & FMODELS)) {
-	case DDI_MODEL_ILP32:
-		if (((uint64_t)local.mt_count) > UINT32_MAX) {
-			rval = ERANGE;
-			break;
-		}
-		/*
-		 * Convert 64 bit back to 32 bit before doing
-		 * copyout. This is what the ILP32 app expects.
-		 */
-		mtop_32_for_64.mt_op = local.mt_op;
-		mtop_32_for_64.mt_count = local.mt_count;
-
-		if (ddi_copyout(&mtop_32_for_64, (void *)arg,
-		    sizeof (struct mtop32), flag)) {
-			rval = EFAULT;
-		}
-		break;
-
-	case DDI_MODEL_NONE:
-		passed.mt_count = local.mt_count;
-		passed.mt_op = local.mt_op;
-		if (ddi_copyout(&passed, (void *)arg, sizeof (passed), flag)) {
-			rval = EFAULT;
-		}
-		break;
-	}
-#else /* ! _MULTI_DATAMODE */
 	if (((uint64_t)local.mt_count) > UINT32_MAX) {
 		rval = ERANGE;
 	} else {
@@ -5642,7 +5511,6 @@ st_mtioctop(struct scsi_tape *un, intptr_t arg, int flag)
 			rval = EFAULT;
 		}
 	}
-#endif /* _MULTI_DATAMODE */
 
 
 	ST_DEBUG6(ST_DEVINFO, st_label, SCSI_DEBUG,
@@ -10189,13 +10057,6 @@ exit:
 static int
 st_get_error_entry(struct scsi_tape *un, intptr_t arg, int flag)
 {
-#ifdef _MULTI_DATAMODEL
-	/*
-	 * For use when a 32 bit app makes a call into a
-	 * 64 bit ioctl
-	 */
-	struct mterror_entry32 err_entry32;
-#endif /* _MULTI_DATAMODEL */
 
 	int rval = 0;
 	struct mterror_entry err_entry;
@@ -10226,93 +10087,6 @@ st_get_error_entry(struct scsi_tape *un, intptr_t arg, int flag)
 	arq_status_len_kr =
 	    err_link_entry_p->mtees_entry.mtee_arq_status_len;
 
-#ifdef _MULTI_DATAMODEL
-	switch (ddi_model_convert_from(flag & FMODELS)) {
-	case DDI_MODEL_ILP32:
-		if (ddi_copyin((void *)arg, &err_entry32,
-		    MTERROR_ENTRY_SIZE_32, flag)) {
-			rval = EFAULT;
-			goto ret;
-		}
-
-		arq_status_len_in =
-		    (size_t)err_entry32.mtee_arq_status_len;
-
-		err_entry32.mtee_cdb_len =
-		    (size32_t)err_link_entry_p->mtees_entry.mtee_cdb_len;
-
-		if (arq_status_len_in > arq_status_len_kr)
-			err_entry32.mtee_arq_status_len =
-			    (size32_t)arq_status_len_kr;
-
-		if (ddi_copyout(
-		    err_link_entry_p->mtees_entry.mtee_cdb_buf,
-		    (void *)(uintptr_t)err_entry32.mtee_cdb_buf,
-		    err_entry32.mtee_cdb_len, flag)) {
-			ST_DEBUG4(ST_DEVINFO, st_label, SCSI_DEBUG,
-			    "st_get_error_entry: Copy cdb buffer error!");
-			rval = EFAULT;
-		}
-
-		if (ddi_copyout(
-		    err_link_entry_p->mtees_entry.mtee_arq_status,
-		    (void *)(uintptr_t)err_entry32.mtee_arq_status,
-		    err_entry32.mtee_arq_status_len, flag)) {
-			ST_DEBUG4(ST_DEVINFO, st_label, SCSI_DEBUG,
-			    "st_get_error_entry: copy arq status error!");
-			rval = EFAULT;
-		}
-
-		if (ddi_copyout(&err_entry32, (void *)arg,
-		    MTERROR_ENTRY_SIZE_32, flag)) {
-			ST_DEBUG4(ST_DEVINFO, st_label, SCSI_DEBUG,
-			    "st_get_error_entry: copy arq status out error!");
-			rval = EFAULT;
-		}
-		break;
-
-	case DDI_MODEL_NONE:
-		if (ddi_copyin((void *)arg, &err_entry,
-		    MTERROR_ENTRY_SIZE_64, flag)) {
-			rval = EFAULT;
-			goto ret;
-		}
-		arq_status_len_in = err_entry.mtee_arq_status_len;
-
-		err_entry.mtee_cdb_len =
-		    err_link_entry_p->mtees_entry.mtee_cdb_len;
-
-		if (arq_status_len_in > arq_status_len_kr)
-			err_entry.mtee_arq_status_len =
-			    arq_status_len_kr;
-
-		if (ddi_copyout(
-		    err_link_entry_p->mtees_entry.mtee_cdb_buf,
-		    err_entry.mtee_cdb_buf,
-		    err_entry.mtee_cdb_len, flag)) {
-			ST_DEBUG4(ST_DEVINFO, st_label, SCSI_DEBUG,
-			    "st_get_error_entry: Copy cdb buffer error!");
-			rval = EFAULT;
-		}
-
-		if (ddi_copyout(
-		    err_link_entry_p->mtees_entry.mtee_arq_status,
-		    err_entry.mtee_arq_status,
-		    err_entry.mtee_arq_status_len, flag)) {
-			ST_DEBUG4(ST_DEVINFO, st_label, SCSI_DEBUG,
-			    "st_get_error_entry: copy arq status error!");
-			rval = EFAULT;
-		}
-
-		if (ddi_copyout(&err_entry, (void *)arg,
-		    MTERROR_ENTRY_SIZE_64, flag)) {
-			ST_DEBUG4(ST_DEVINFO, st_label, SCSI_DEBUG,
-			    "st_get_error_entry: copy arq status out error!");
-			rval = EFAULT;
-		}
-		break;
-	}
-#else /* _MULTI_DATAMODEL */
 	if (ddi_copyin((void *)arg, &err_entry,
 	    MTERROR_ENTRY_SIZE_64, flag)) {
 		rval = EFAULT;
@@ -10351,7 +10125,6 @@ st_get_error_entry(struct scsi_tape *un, intptr_t arg, int flag)
 		    "st_get_error_entry: copy arq status out error!");
 		rval = EFAULT;
 	}
-#endif /* _MULTI_DATAMODEL */
 
 	/*
 	 * update stack

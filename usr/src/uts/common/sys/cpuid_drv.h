@@ -26,6 +26,7 @@
 /*
  * Copyright 2019 Joyent, Inc.
  * Copyright 2022 Oxide Computer Company
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #ifndef	_SYS_CPUID_DRV_H
@@ -76,17 +77,6 @@ struct cpuid_rdmsr {
 	uint64_t cr_msr_nr;
 	uint64_t cr_msr_val;
 };
-
-#if defined(_SYSCALL32_IMPL)
-
-#include <sys/types32.h>
-
-struct cpuid_get_hwcap32 {
-	caddr32_t cgh_archname;
-	uint32_t cgh_hwcap[3];
-};
-
-#endif	/* _SYSCALL32_IMPL */
 
 #ifdef __cplusplus
 }

@@ -43,6 +43,7 @@
  * Copyright 2018 Joyent, Inc.
  * Copyright 2026 Oxide Computer Company
  * Copyright 2022 MNX Cloud, Inc.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <sys/cdefs.h>
@@ -851,11 +852,11 @@ vmx_vcpu_init(void *arg, struct vcpu *vcpu1)
 	vmcs_write(VMCS_HOST_TR_SELECTOR, vmm_get_host_tsssel());
 
 	/*
-	 * Configure host sysenter MSRs to be restored on VM exit.
-	 * The thread-specific MSR_INTC_SEP_ESP value is loaded in
-	 * vmx_run.
+	 * Configure host sysenter MSRs to be restored on VM exit.  The host
+	 * does not use sysenter: its SYSENTER_CS is zero.
 	 */
-	vmcs_write(VMCS_HOST_IA32_SYSENTER_CS, KCS_SEL);
+	vmcs_write(VMCS_HOST_IA32_SYSENTER_CS, 0);
+	vmcs_write(VMCS_HOST_IA32_SYSENTER_ESP, rdmsr(MSR_SYSENTER_ESP_MSR));
 	vmcs_write(VMCS_HOST_IA32_SYSENTER_EIP, rdmsr(MSR_SYSENTER_EIP_MSR));
 
 	/* instruction pointer */
@@ -1062,14 +1063,6 @@ static void
 vmx_set_pcpu_defaults(struct vmx_vcpu *vcpu)
 {
 	struct vmxstate *vmxstate;
-
-	/*
-	 * Regardless of whether the VM appears to have migrated between CPUs,
-	 * save the host sysenter stack pointer.  As it points to the kernel
-	 * stack of each thread, the correct value must be maintained for every
-	 * trip into the critical section.
-	 */
-	vmcs_write(VMCS_HOST_IA32_SYSENTER_ESP, rdmsr(MSR_SYSENTER_ESP_MSR));
 
 	/*
 	 * Perform any needed TSC_OFFSET adjustment based on TSC_MSR writes or
@@ -2940,21 +2933,9 @@ vmx_run(void *vcpui, uint64_t rip)
 		 * IDT is 255, restoring its limits from the post-VMX-exit
 		 * default of 0xffff is not a concern.
 		 *
-		 * Only 64-bit hypervisor callers are allowed, which forgoes
-		 * the need to restore any LDT descriptor.  Toss an error to
-		 * anyone attempting to break that rule.
+		 * No process has an LDT, so there is no LDT descriptor to
+		 * restore.
 		 */
-		if (curproc->p_model != DATAMODEL_LP64) {
-			smt_release();
-			enable_intr();
-			bzero(vmexit, sizeof (*vmexit));
-			vmexit->rip = rip;
-			vmexit->exitcode = VM_EXITCODE_VMX;
-			vmexit->u.vmx.status = VM_FAIL_INVALID;
-			handled = UNHANDLED;
-			break;
-		}
-
 		if (tpr_shadow_active) {
 			vmx_tpr_shadow_enter(vlapic);
 		}

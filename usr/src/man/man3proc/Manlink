@@ -11,6 +11,7 @@
 
 #
 # Copyright 2025 Oxide Computer Company
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 Paddr_to_ctf.3proc
@@ -42,8 +43,6 @@ Pgrab_core.3proc
 	Pfgrab_core.3proc
 Pissyscall.3proc
 	Pissyscall_prev.3proc
-Pldt.3proc
-	proc_get_ldt.3proc
 Plookup_by_addr.3proc
 	Plookup_by_name.3proc
 	Pxlookup_by_addr.3proc

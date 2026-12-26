@@ -12,6 +12,7 @@
 /*
  * Copyright 2016 Joyent, Inc.
  * Copyright 2022 MNX Cloud, Inc.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -766,27 +767,13 @@ overlay_target_pkt_copyin(const void *ubuf, void **outp, size_t *bsize,
     int flags)
 {
 	overlay_targ_pkt_t *pkt;
-	overlay_targ_pkt32_t *pkt32;
 
 	pkt = kmem_alloc(sizeof (overlay_targ_pkt_t), KM_SLEEP);
 	*outp = pkt;
 	*bsize = sizeof (overlay_targ_pkt_t);
-	if (ddi_model_convert_from(flags & FMODELS) == DDI_MODEL_ILP32) {
-		uintptr_t addr;
-
-		if (ddi_copyin(ubuf, pkt, sizeof (overlay_targ_pkt32_t),
-		    flags & FKIOCTL) != 0) {
-			kmem_free(pkt, *bsize);
-			return (EFAULT);
-		}
-		pkt32 = (overlay_targ_pkt32_t *)pkt;
-		addr = pkt32->otp_buf;
-		pkt->otp_buf = (void *)addr;
-	} else {
-		if (ddi_copyin(ubuf, pkt, *bsize, flags & FKIOCTL) != 0) {
-			kmem_free(pkt, *bsize);
-			return (EFAULT);
-		}
+	if (ddi_copyin(ubuf, pkt, *bsize, flags & FKIOCTL) != 0) {
+		kmem_free(pkt, *bsize);
+		return (EFAULT);
 	}
 	return (0);
 }
@@ -795,18 +782,8 @@ static int
 overlay_target_pkt_copyout(void *ubuf, void *buf, size_t bufsize,
     int flags)
 {
-	if (ddi_model_convert_from(flags & FMODELS) == DDI_MODEL_ILP32) {
-		overlay_targ_pkt_t *pkt = buf;
-		overlay_targ_pkt32_t *pkt32 = buf;
-		uintptr_t addr = (uintptr_t)pkt->otp_buf;
-		pkt32->otp_buf = (caddr32_t)addr;
-		if (ddi_copyout(buf, ubuf, sizeof (overlay_targ_pkt32_t),
-		    flags & FKIOCTL) != 0)
-			return (EFAULT);
-	} else {
-		if (ddi_copyout(buf, ubuf, bufsize, flags & FKIOCTL) != 0)
-			return (EFAULT);
-	}
+	if (ddi_copyout(buf, ubuf, bufsize, flags & FKIOCTL) != 0)
+		return (EFAULT);
 	return (0);
 }
 

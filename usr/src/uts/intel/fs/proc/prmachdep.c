@@ -29,6 +29,7 @@
 
 /*
  * Copyright 2023 Oxide Computer Company
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <sys/types.h>
@@ -115,55 +116,6 @@ prsetprregs(klwp_t *lwp, prgregset_t prp, int initial)
 	(void) setgregs(lwp, prp);
 }
 
-#ifdef _SYSCALL32_IMPL
-
-/*
- * Convert prgregset32 to native prgregset
- */
-void
-prgregset_32ton(klwp_t *lwp, prgregset32_t src, prgregset_t dst)
-{
-	struct regs *rp = lwptoregs(lwp);
-
-	dst[REG_GSBASE] = lwp->lwp_pcb.pcb_gsbase;
-	dst[REG_FSBASE] = lwp->lwp_pcb.pcb_fsbase;
-
-	dst[REG_DS] = (uint16_t)src[DS];
-	dst[REG_ES] = (uint16_t)src[ES];
-
-	dst[REG_GS] = (uint16_t)src[GS];
-	dst[REG_FS] = (uint16_t)src[FS];
-	dst[REG_SS] = (uint16_t)src[SS];
-	dst[REG_RSP] = (uint32_t)src[UESP];
-	dst[REG_RFL] =
-	    (rp->r_ps & ~PSL_USERMASK) | (src[EFL] & PSL_USERMASK);
-	dst[REG_CS] = (uint16_t)src[CS];
-	dst[REG_RIP] = (uint32_t)src[EIP];
-	dst[REG_ERR] = (uint32_t)src[ERR];
-	dst[REG_TRAPNO] = (uint32_t)src[TRAPNO];
-	dst[REG_RAX] = (uint32_t)src[EAX];
-	dst[REG_RCX] = (uint32_t)src[ECX];
-	dst[REG_RDX] = (uint32_t)src[EDX];
-	dst[REG_RBX] = (uint32_t)src[EBX];
-	dst[REG_RBP] = (uint32_t)src[EBP];
-	dst[REG_RSI] = (uint32_t)src[ESI];
-	dst[REG_RDI] = (uint32_t)src[EDI];
-	dst[REG_R8] = dst[REG_R9] = dst[REG_R10] = dst[REG_R11] =
-	    dst[REG_R12] = dst[REG_R13] = dst[REG_R14] = dst[REG_R15] = 0;
-}
-
-/*
- * Return 32-bit general registers
- */
-void
-prgetprregs32(klwp_t *lwp, prgregset32_t prp)
-{
-	ASSERT(MUTEX_NOT_HELD(&lwptoproc(lwp)->p_lock));
-	getgregs32(lwp, prp);
-}
-
-#endif	/* _SYSCALL32_IMPL */
-
 /*
  * Get the syscall return values for the lwp.
  */
@@ -177,13 +129,6 @@ prgetrvals(klwp_t *lwp, long *rval1, long *rval2)
 	if (lwp->lwp_eosys == JUSTRETURN) {
 		*rval1 = 0;
 		*rval2 = 0;
-	} else if (lwp_getdatamodel(lwp) != DATAMODEL_NATIVE) {
-		/*
-		 * XX64	Not sure we -really- need to do this, because the
-		 *	syscall return already masks off the bottom values ..?
-		 */
-		*rval1 = r->r_r0 & (uint32_t)0xffffffffu;
-		*rval2 = r->r_r1 & (uint32_t)0xffffffffu;
 	} else {
 		*rval1 = r->r_r0;
 		*rval2 = r->r_r1;
@@ -213,15 +158,6 @@ prgetprfpregs(klwp_t *lwp, prfpregset_t *pfp)
 	getfpregs(lwp, pfp);
 }
 
-#if defined(_SYSCALL32_IMPL)
-void
-prgetprfpregs32(klwp_t *lwp, prfpregset32_t *pfp)
-{
-	bzero(pfp, sizeof (*pfp));
-	getfpregs32(lwp, pfp);
-}
-#endif	/* _SYSCALL32_IMPL */
-
 /*
  * Set floating-point registers.
  * (Note: This can be an alias to setfpregs().)
@@ -231,14 +167,6 @@ prsetprfpregs(klwp_t *lwp, prfpregset_t *pfp)
 {
 	setfpregs(lwp, pfp);
 }
-
-#if defined(_SYSCALL32_IMPL)
-void
-prsetprfpregs32(klwp_t *lwp, prfpregset32_t *pfp)
-{
-	setfpregs32(lwp, pfp);
-}
-#endif	/* _SYSCALL32_IMPL */
 
 /*
  * This is a general function that the main part of /proc and the rest of the
@@ -677,61 +605,4 @@ pr_watch_emul(struct regs *rp, caddr_t addr, enum seg_rw rw)
 	}
 #endif
 	return (0);
-}
-
-/*
- * Return the number of active entries in the local descriptor table.
- */
-int
-prnldt(proc_t *p)
-{
-	int limit, i, n;
-	user_desc_t *udp;
-
-	ASSERT(MUTEX_HELD(&p->p_ldtlock));
-
-	/*
-	 * Currently 64 bit processes cannot have private LDTs.
-	 */
-	ASSERT(p->p_model != DATAMODEL_LP64 || p->p_ldt == NULL);
-
-	if (p->p_ldt == NULL)
-		return (0);
-	n = 0;
-	limit = p->p_ldtlimit;
-	ASSERT(limit >= 0 && limit < MAXNLDT);
-
-	/*
-	 * Count all present user descriptors.
-	 */
-	for (i = LDT_UDBASE, udp = &p->p_ldt[i]; i <= limit; i++, udp++)
-		if (udp->usd_type != 0 || udp->usd_dpl != 0 || udp->usd_p != 0)
-			n++;
-	return (n);
-}
-
-/*
- * Fetch the active entries from the local descriptor table.
- */
-void
-prgetldt(proc_t *p, struct ssd *ssd)
-{
-	int i, limit;
-	user_desc_t *udp;
-
-	ASSERT(MUTEX_HELD(&p->p_ldtlock));
-
-	if (p->p_ldt == NULL)
-		return;
-
-	limit = p->p_ldtlimit;
-	ASSERT(limit >= 0 && limit < MAXNLDT);
-
-	/*
-	 * All present user descriptors.
-	 */
-	for (i = LDT_UDBASE, udp = &p->p_ldt[i]; i <= limit; i++, udp++)
-		if (udp->usd_type != 0 || udp->usd_dpl != 0 ||
-		    udp->usd_p != 0)
-			usd_to_ssd(udp, ssd++, SEL_LDT(i));
 }

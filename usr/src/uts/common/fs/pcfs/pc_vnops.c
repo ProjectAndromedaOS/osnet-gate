@@ -26,6 +26,7 @@
  * Copyright 2015 Nexenta Systems, Inc.  All rights reserved.
  * Copyright (c) 2017 by Delphix. All rights reserved.
  * Copyright 2024 MNX Cloud, Inc.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <sys/param.h>
@@ -649,11 +650,6 @@ pcfs_getattr(
 		if (unixtime > INT32_MAX)
 			DTRACE_PROBE1(pcfs__mtimeclamped, int64_t, unixtime);
 		unixtime = MIN(unixtime, INT32_MAX);
-	} else if (unixtime > INT32_MAX &&
-	    get_udatamodel() == DATAMODEL_ILP32) {
-		pc_unlockfs(fsp);
-		DTRACE_PROBE1(pcfs__mtimeoverflowed, int64_t, unixtime);
-		return (EOVERFLOW);
 	}
 
 	vap->va_mtime.tv_sec = (time_t)unixtime;
@@ -680,11 +676,6 @@ pcfs_getattr(
 		if (unixtime > INT32_MAX)
 			DTRACE_PROBE1(pcfs__atimeclamped, int64_t, unixtime);
 		unixtime = MIN(unixtime, INT32_MAX);
-	} else if (unixtime > INT32_MAX &&
-	    get_udatamodel() == DATAMODEL_ILP32) {
-		pc_unlockfs(fsp);
-		DTRACE_PROBE1(pcfs__atimeoverflowed, int64_t, unixtime);
-		return (EOVERFLOW);
 	}
 
 	vap->va_atime.tv_sec = (time_t)unixtime;

@@ -27,6 +27,7 @@
 /*
  * Copyright (c) 2015 Joyent, Inc.  All rights reserved.
  * Copyright 2022 Oxide Computer Company
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <sys/types.h>
@@ -396,31 +397,9 @@ static struct modlsys modlsys = {
 	&mod_syscallops, "event ports", &port_sysent
 };
 
-#ifdef _SYSCALL32_IMPL
-
-static int64_t
-portfs32(uint32_t arg1, int32_t arg2, uint32_t arg3, uint32_t arg4,
-    uint32_t arg5, uint32_t arg6);
-
-static struct sysent port_sysent32 = {
-	6,
-	SE_ARGC | SE_64RVAL | SE_NOUNLOAD,
-	(int (*)())(uintptr_t)portfs32,
-};
-
-static struct modlsys modlsys32 = {
-	&mod_syscallops32,
-	"32-bit event ports syscalls",
-	&port_sysent32
-};
-#endif	/* _SYSCALL32_IMPL */
-
 static struct modlinkage modlinkage = {
 	MODREV_1,
 	&modlsys,
-#ifdef _SYSCALL32_IMPL
-	&modlsys32,
-#endif
 	NULL
 };
 
@@ -467,10 +446,6 @@ static void port_check_return_cond(port_queue_t *);
 static void port_dequeue_thread(port_queue_t *, portget_t *);
 static portget_t *port_queue_thread(port_queue_t *, uint_t);
 static void port_kstat_init(void);
-
-#ifdef	_SYSCALL32_IMPL
-static int port_copy_event32(port_event32_t *, port_kevent_t *, list_t *);
-#endif
 
 int
 _init(void)
@@ -521,31 +496,6 @@ _info(struct modinfo *modinfop)
 {
 	return (mod_info(&modlinkage, modinfop));
 }
-
-/*
- * System call wrapper for all port related system calls from 32-bit programs.
- */
-#ifdef _SYSCALL32_IMPL
-static int64_t
-portfs32(uint32_t opcode, int32_t a0, uint32_t a1, uint32_t a2, uint32_t a3,
-    uint32_t a4)
-{
-	int64_t	error;
-
-	switch (opcode & PORT_CODE_MASK) {
-	case PORT_GET:
-		error = portfs(PORT_GET, a0, a1, (int)a2, (int)a3, a4);
-		break;
-	case PORT_SENDN:
-		error = portfs(opcode, (uint32_t)a0, a1, a2, a3, a4);
-		break;
-	default:
-		error = portfs(opcode, a0, a1, a2, a3, a4);
-		break;
-	}
-	return (error);
-}
-#endif	/* _SYSCALL32_IMPL */
 
 /*
  * System entry point for port functions.
@@ -1181,7 +1131,6 @@ port_getn(port_t *pp, port_event_t *uevp, uint_t max, uint_t *nget,
 	timespec_t	*rqtp = NULL;
 	portget_t	*pgetp;
 	void		*results;
-	model_t		model = get_udatamodel();
 
 	flag = pgt->pgt_flags;
 
@@ -1383,100 +1332,49 @@ portnowait:
 	portq->portq_flags |= PORTQ_WAIT_EVENTS; /* detect incoming events */
 	mutex_exit(&portq->portq_mutex);    /* event queue can be reused now */
 
-	if (model == DATAMODEL_NATIVE) {
-		eventsz = sizeof (port_event_t);
+	eventsz = sizeof (port_event_t);
 
-		if (nmax == 0) {
-			kevp = NULL;
-		} else {
-			kevp = kmem_alloc(eventsz * nmax, KM_NOSLEEP);
-			if (kevp == NULL) {
-				if (nmax > pp->port_max_list)
-					nmax = pp->port_max_list;
-				kevp = kmem_alloc(eventsz * nmax, KM_SLEEP);
-			}
-		}
-
-		results = kevp;
-		lev = NULL;	/* start with first event in the queue */
-		for (nevents = 0; nevents < nmax; ) {
-			pev = port_get_kevent(glist, lev);
-			if (pev == NULL)	/* no more events available */
-				break;
-			if (pev->portkev_flags & PORT_KEV_FREE) {
-				/* Just discard event */
-				list_remove(glist, pev);
-				pev->portkev_flags &= ~(PORT_CLEANUP_DONE);
-				if (PORT_FREE_EVENT(pev))
-					port_free_event_local(pev, 0);
-				tnent--;
-				continue;
-			}
-
-			/* move event data to copyout list */
-			if (port_copy_event(&kevp[nevents], pev, glist)) {
-				/*
-				 * Event can not be delivered to the
-				 * current process.
-				 */
-				if (lev != NULL)
-					list_insert_after(glist, lev, pev);
-				else
-					list_insert_head(glist, pev);
-				lev = pev;  /* last checked event */
-			} else {
-				nevents++;	/* # of events ready */
-			}
-		}
-#ifdef	_SYSCALL32_IMPL
+	if (nmax == 0) {
+		kevp = NULL;
 	} else {
-		port_event32_t	*kevp32;
+		kevp = kmem_alloc(eventsz * nmax, KM_NOSLEEP);
+		if (kevp == NULL) {
+			if (nmax > pp->port_max_list)
+				nmax = pp->port_max_list;
+			kevp = kmem_alloc(eventsz * nmax, KM_SLEEP);
+		}
+	}
 
-		eventsz = sizeof (port_event32_t);
+	results = kevp;
+	lev = NULL;	/* start with first event in the queue */
+	for (nevents = 0; nevents < nmax; ) {
+		pev = port_get_kevent(glist, lev);
+		if (pev == NULL)	/* no more events available */
+			break;
+		if (pev->portkev_flags & PORT_KEV_FREE) {
+			/* Just discard event */
+			list_remove(glist, pev);
+			pev->portkev_flags &= ~(PORT_CLEANUP_DONE);
+			if (PORT_FREE_EVENT(pev))
+				port_free_event_local(pev, 0);
+			tnent--;
+			continue;
+		}
 
-		if (nmax == 0) {
-			kevp32 = NULL;
+		/* move event data to copyout list */
+		if (port_copy_event(&kevp[nevents], pev, glist)) {
+			/*
+			 * Event can not be delivered to the
+			 * current process.
+			 */
+			if (lev != NULL)
+				list_insert_after(glist, lev, pev);
+			else
+				list_insert_head(glist, pev);
+			lev = pev;  /* last checked event */
 		} else {
-			kevp32 = kmem_alloc(eventsz * nmax, KM_NOSLEEP);
-			if (kevp32 == NULL) {
-				if (nmax > pp->port_max_list)
-					nmax = pp->port_max_list;
-				kevp32 = kmem_alloc(eventsz * nmax, KM_SLEEP);
-			}
+			nevents++;	/* # of events ready */
 		}
-
-		results = kevp32;
-		lev = NULL;	/* start with first event in the queue */
-		for (nevents = 0; nevents < nmax; ) {
-			pev = port_get_kevent(glist, lev);
-			if (pev == NULL)	/* no more events available */
-				break;
-			if (pev->portkev_flags & PORT_KEV_FREE) {
-				/* Just discard event */
-				list_remove(glist, pev);
-				pev->portkev_flags &= ~(PORT_CLEANUP_DONE);
-				if (PORT_FREE_EVENT(pev))
-					port_free_event_local(pev, 0);
-				tnent--;
-				continue;
-			}
-
-			/* move event data to copyout list */
-			if (port_copy_event32(&kevp32[nevents], pev, glist)) {
-				/*
-				 * Event can not be delivered to the
-				 * current process.
-				 */
-				if (lev != NULL)
-					list_insert_after(glist, lev, pev);
-				else
-					list_insert_head(glist, pev);
-				lev = pev;  /* last checked event */
-			} else {
-				nevents++;	/* # of events ready */
-			}
-		}
-#endif	/* _SYSCALL32_IMPL */
 	}
 
 	/*
@@ -1632,61 +1530,6 @@ port_copy_event(port_event_t *puevp, port_kevent_t *pkevp, list_t *list)
 	return (0);
 }
 
-#ifdef	_SYSCALL32_IMPL
-/*
- * 1. copy kernel event structure to user event structure.
- * 2. PORT_KEV_WIRED event structures will be reused by the "source"
- * 3. Remove PORT_KEV_DONEQ flag (event removed from the event queue)
- * 4. Other types of event structures can be delivered back to the port cache
- *    (port_free_event_local()).
- * 5. The event source callback function is the last opportunity for the
- *    event source to update events, to free local resources associated with
- *    the event or to deny the delivery of the event.
- */
-static int
-port_copy_event32(port_event32_t *puevp, port_kevent_t *pkevp, list_t *list)
-{
-	int	free_event = 0;
-	int	error;
-	int	flags;
-
-	puevp->portev_source = pkevp->portkev_source;
-	puevp->portev_object = (daddr32_t)pkevp->portkev_object;
-	puevp->portev_user = (caddr32_t)(uintptr_t)pkevp->portkev_user;
-	puevp->portev_events = pkevp->portkev_events;
-
-	/* remove event from the queue */
-	list_remove(list, pkevp);
-
-	/*
-	 * Events if type PORT_KEV_WIRED remain allocated by the
-	 * sub-system (source).
-	 */
-
-	flags = pkevp->portkev_flags;
-	if (pkevp->portkev_flags & PORT_KEV_WIRED)
-		pkevp->portkev_flags &= ~PORT_KEV_DONEQ;
-	else
-		free_event = 1;
-
-	if (pkevp->portkev_callback != NULL) {
-		error = (*pkevp->portkev_callback)(pkevp->portkev_arg,
-		    &puevp->portev_events, pkevp->portkev_pid,
-		    PORT_CALLBACK_DEFAULT, pkevp);
-		if (error) {
-			/*
-			 * Event can not be delivered.
-			 * Caller must reinsert the event into the queue.
-			 */
-			pkevp->portkev_flags = flags;
-			return (error);
-		}
-	}
-	if (free_event)
-		port_free_event_local(pkevp, 0);
-	return (0);
-}
-#endif	/* _SYSCALL32_IMPL */
 
 /*
  * copyout alert event.
@@ -1694,28 +1537,15 @@ port_copy_event32(port_event32_t *puevp, port_kevent_t *pkevp, list_t *list)
 static int
 port_get_alert(port_alert_t *pa, port_event_t *uevp)
 {
-	model_t	model = get_udatamodel();
 
 	/* copyout alert event structures to user space */
-	if (model == DATAMODEL_NATIVE) {
-		port_event_t	uev;
-		uev.portev_source = PORT_SOURCE_ALERT;
-		uev.portev_object = pa->portal_object;
-		uev.portev_events = pa->portal_events;
-		uev.portev_user = pa->portal_user;
-		if (copyout(&uev, uevp, sizeof (port_event_t)))
-			return (EFAULT);
-#ifdef	_SYSCALL32_IMPL
-	} else {
-		port_event32_t	uev32;
-		uev32.portev_source = PORT_SOURCE_ALERT;
-		uev32.portev_object = (daddr32_t)pa->portal_object;
-		uev32.portev_events = pa->portal_events;
-		uev32.portev_user = (daddr32_t)(uintptr_t)pa->portal_user;
-		if (copyout(&uev32, uevp, sizeof (port_event32_t)))
-			return (EFAULT);
-#endif	/* _SYSCALL32_IMPL */
-	}
+	port_event_t	uev;
+	uev.portev_source = PORT_SOURCE_ALERT;
+	uev.portev_object = pa->portal_object;
+	uev.portev_events = pa->portal_events;
+	uev.portev_user = pa->portal_user;
+	if (copyout(&uev, uevp, sizeof (port_event_t)))
+		return (EFAULT);
 	return (0);
 }
 
@@ -1765,7 +1595,6 @@ static int
 port_get_timeout(timespec_t *timeout, timespec_t *rqtime, timespec_t **rqtp,
     int *blocking, int kerneldata)
 {
-	model_t	model = get_udatamodel();
 
 	*rqtp = NULL;
 	if (timeout == NULL) {
@@ -1776,18 +1605,8 @@ port_get_timeout(timespec_t *timeout, timespec_t *rqtime, timespec_t **rqtp,
 	if (kerneldata) {
 		*rqtime = *timeout;
 	} else {
-		if (model == DATAMODEL_NATIVE) {
-			if (copyin(timeout, rqtime, sizeof (*rqtime)))
-				return (EFAULT);
-#ifdef	_SYSCALL32_IMPL
-		} else {
-			timespec32_t	wait_time_32;
-			if (copyin(timeout, &wait_time_32,
-			    sizeof (wait_time_32)))
-				return (EFAULT);
-			TIMESPEC32_TO_TIMESPEC(rqtime, &wait_time_32);
-#endif  /* _SYSCALL32_IMPL */
-		}
+		if (copyin(timeout, rqtime, sizeof (*rqtime)))
+			return (EFAULT);
 	}
 
 	if (rqtime->tv_sec == 0 && rqtime->tv_nsec == 0) {

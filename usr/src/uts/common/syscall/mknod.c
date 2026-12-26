@@ -21,6 +21,7 @@
 
 /*
  * Copyright (c) 1994, 2010, Oracle and/or its affiliates. All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*	Copyright (c) 1983, 1984, 1985, 1986, 1987, 1988, 1989 AT&T	*/
@@ -82,8 +83,6 @@ mknodat(int fd, char *fname, mode_t fmode, dev_t dev)
 	vattr.va_mode = fmode & MODEMASK;
 	vattr.va_mask = AT_TYPE|AT_MODE;
 	if (vattr.va_type == VCHR || vattr.va_type == VBLK) {
-		if (get_udatamodel() != DATAMODEL_NATIVE)
-			dev = expldev(dev);
 		if (dev == NODEV || (getemajor(dev)) == (major_t)NODEV)
 			return (set_errno(EINVAL));
 		vattr.va_rdev = dev;

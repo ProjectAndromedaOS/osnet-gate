@@ -21,6 +21,7 @@
 /*
  * Copyright 2010 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #ifndef	_SYS_CPC_IMPL_H
@@ -29,10 +30,6 @@
 #include <sys/types.h>
 #include <sys/time.h>
 #include <sys/ksynch.h>
-
-#if defined(_KERNEL) && defined(_MULTI_DATAMODEL)
-#include <sys/types32.h>
-#endif
 
 #ifdef	__cplusplus
 extern "C" {
@@ -150,14 +147,6 @@ typedef struct __cpc_args {
 } __cpc_args_t;
 
 #ifdef _KERNEL
-
-#ifdef _MULTI_DATAMODEL
-typedef struct __cpc_args32 {
-	caddr32_t udata1;
-	caddr32_t udata2;
-	caddr32_t udata3;
-} __cpc_args32_t;
-#endif /* _MULTI_DATAMODEL */
 
 #define	KCPC_LOG2_HASH_BUCKETS	6	/* => 64 buckets for now */
 #define	CPC_HASH_BUCKETS		(1l << KCPC_LOG2_HASH_BUCKETS)

@@ -22,6 +22,7 @@
  * Copyright 2007 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
  * Copyright (c) 2018, Joyent, Inc.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <sys/param.h>
@@ -82,30 +83,18 @@ lwp_setprivate(klwp_t *lwp, int which, uintptr_t base)
 
 	switch (which) {
 	case _LWP_FSBASE:
-		if (lwp_getdatamodel(lwp) == DATAMODEL_NATIVE) {
-			set_usegd(&pcb->pcb_fsdesc, SDP_LONG, 0, 0,
-			    SDT_MEMRWA, SEL_UPL, SDP_BYTES, SDP_OP32);
-			rval = pcb->pcb_fs = 0;	/* null gdt descriptor */
-		} else {
-			set_usegd(&pcb->pcb_fsdesc, SDP_SHORT, (void *)base, -1,
-			    SDT_MEMRWA, SEL_UPL, SDP_PAGES, SDP_OP32);
-			rval = pcb->pcb_fs = LWPFS_SEL;
-		}
+		set_usegd(&pcb->pcb_fsdesc, SDP_LONG, 0, 0,
+		    SDT_MEMRWA, SEL_UPL, SDP_BYTES, SDP_OP32);
+		rval = pcb->pcb_fs = 0;	/* null gdt descriptor */
 		if (thisthread)
 			gdt_update_usegd(GDT_LWPFS, &pcb->pcb_fsdesc);
 
 		pcb->pcb_fsbase = base;
 		break;
 	case _LWP_GSBASE:
-		if (lwp_getdatamodel(lwp) == DATAMODEL_NATIVE) {
-			set_usegd(&pcb->pcb_gsdesc, SDP_LONG, 0, 0,
-			    SDT_MEMRWA, SEL_UPL, SDP_BYTES, SDP_OP32);
-			rval = pcb->pcb_gs = 0;	/* null gdt descriptor */
-		} else {
-			set_usegd(&pcb->pcb_gsdesc, SDP_SHORT, (void *)base, -1,
-			    SDT_MEMRWA, SEL_UPL, SDP_PAGES, SDP_OP32);
-			rval = pcb->pcb_gs = LWPGS_SEL;
-		}
+		set_usegd(&pcb->pcb_gsdesc, SDP_LONG, 0, 0,
+		    SDT_MEMRWA, SEL_UPL, SDP_BYTES, SDP_OP32);
+		rval = pcb->pcb_gs = 0;	/* null gdt descriptor */
 		if (thisthread)
 			gdt_update_usegd(GDT_LWPGS, &pcb->pcb_gsdesc);
 
@@ -135,44 +124,24 @@ lwp_getprivate(klwp_t *lwp, int which, uintptr_t base)
 	switch (which) {
 	case _LWP_FSBASE:
 		if ((sbase = pcb->pcb_fsbase) != 0) {
-			if (lwp_getdatamodel(lwp) == DATAMODEL_NATIVE) {
-				if (PCB_NEED_UPDATE_SEGS(pcb)) {
-					if (pcb->pcb_fs == 0)
-						break;
-				} else {
-					if (rp->r_fs == 0)
-						break;
-				}
+			if (PCB_NEED_UPDATE_SEGS(pcb)) {
+				if (pcb->pcb_fs == 0)
+					break;
 			} else {
-				if (PCB_NEED_UPDATE_SEGS(pcb)) {
-					if (pcb->pcb_fs == LWPFS_SEL)
-						break;
-				} else {
-					if (rp->r_fs == LWPFS_SEL)
-						break;
-				}
+				if (rp->r_fs == 0)
+					break;
 			}
 		}
 		error = EINVAL;
 		break;
 	case _LWP_GSBASE:
 		if ((sbase = pcb->pcb_gsbase) != 0) {
-			if (lwp_getdatamodel(lwp) == DATAMODEL_NATIVE) {
-				if (PCB_NEED_UPDATE_SEGS(pcb)) {
-					if (pcb->pcb_gs == 0)
-						break;
-				} else {
-					if (rp->r_gs == 0)
-						break;
-				}
+			if (PCB_NEED_UPDATE_SEGS(pcb)) {
+				if (pcb->pcb_gs == 0)
+					break;
 			} else {
-				if (PCB_NEED_UPDATE_SEGS(pcb)) {
-					if (pcb->pcb_gs == LWPGS_SEL)
-						break;
-				} else {
-					if (rp->r_gs == LWPGS_SEL)
-						break;
-				}
+				if (rp->r_gs == 0)
+					break;
 			}
 		}
 		error = EINVAL;
@@ -188,15 +157,8 @@ lwp_getprivate(klwp_t *lwp, int which, uintptr_t base)
 	if (error != 0)
 		return (error);
 
-	if (lwp_getdatamodel(lwp) == DATAMODEL_NATIVE) {
-		if (sulword((void *)base, sbase) == -1)
-			error = EFAULT;
-#if defined(_SYSCALL32_IMPL)
-	} else {
-		if (suword32((void *)base, (uint32_t)sbase) == -1)
-			error = EFAULT;
-#endif
-	}
+	if (sulword((void *)base, sbase) == -1)
+		error = EFAULT;
 	return (error);
 }
 

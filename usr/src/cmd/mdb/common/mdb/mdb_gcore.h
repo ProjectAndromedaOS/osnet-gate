@@ -10,6 +10,7 @@
  */
 /*
  * Copyright (c) 2013 by Delphix. All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #ifndef	_MDB_GCORE_H
@@ -40,7 +41,6 @@ typedef struct mdb_proc {
 	uintptr_t	p_agenttp;
 	uintptr_t	p_tlist;
 	uintptr_t	p_zone;
-	uintptr_t	p_ldt;
 	kcondvar_t	p_holdlwps;
 	int		p_lwpcnt;
 	uintptr_t	p_lwpdir;
@@ -56,7 +56,6 @@ typedef struct mdb_proc {
 	uintptr_t	p_pool;
 	model_t		p_model;
 	char		p_wcode;
-	ushort_t	p_ldtlimit;
 	uintptr_t	p_exec;
 	uint_t		p_proc_flag;
 	ushort_t	p_pidflag;

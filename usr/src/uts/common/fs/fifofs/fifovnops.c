@@ -31,6 +31,7 @@
  * Copyright 2015, Joyent, Inc.
  * Copyright (c) 2017 by Delphix. All rights reserved.
  * Copyright 2024 Oxide Computer Company
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -1237,38 +1238,36 @@ fifo_fastioctl(vnode_t *vp, int cmd, intptr_t arg, int mode, cred_t *cr,
 
 	case I_PEEK:
 	{
-		STRUCT_DECL(strpeek, strpeek);
+		struct strpeek strpeek;
 		struct uio	uio;
 		struct iovec	iov;
 		int		count;
 		mblk_t		*bp;
 		int		len;
 
-		STRUCT_INIT(strpeek, mode);
-
 		if (fnp->fn_count == 0) {
 			*rvalp = 0;
 			break;
 		}
 
-		error = copyin((caddr_t)arg, STRUCT_BUF(strpeek),
-		    STRUCT_SIZE(strpeek));
+		error = copyin((caddr_t)arg, &strpeek,
+		    sizeof (strpeek));
 		if (error)
 			break;
 
 		/*
 		 * can't have any high priority message when in fast mode
 		 */
-		if (STRUCT_FGET(strpeek, flags) & RS_HIPRI) {
+		if (strpeek.flags & RS_HIPRI) {
 			*rvalp = 0;
 			break;
 		}
 
-		len = STRUCT_FGET(strpeek, databuf.maxlen);
+		len = strpeek.databuf.maxlen;
 		if (len <= 0) {
-			STRUCT_FSET(strpeek, databuf.len, len);
+			strpeek.databuf.len = len;
 		} else {
-			iov.iov_base = STRUCT_FGETP(strpeek, databuf.buf);
+			iov.iov_base = strpeek.databuf.buf;
 			iov.iov_len = len;
 			uio.uio_iov = &iov;
 			uio.uio_iovcnt = 1;
@@ -1289,13 +1288,13 @@ fifo_fastioctl(vnode_t *vp, int cmd, intptr_t arg, int mode, cred_t *cr,
 				count -= cnt;
 				bp = bp->b_cont;
 			}
-			STRUCT_FSET(strpeek, databuf.len, len - uio.uio_resid);
+			strpeek.databuf.len = len - uio.uio_resid;
 		}
-		STRUCT_FSET(strpeek, flags, 0);
-		STRUCT_FSET(strpeek, ctlbuf.len, -1);
+		strpeek.flags = 0;
+		strpeek.ctlbuf.len = -1;
 
-		error = copyout(STRUCT_BUF(strpeek), (caddr_t)arg,
-		    STRUCT_SIZE(strpeek));
+		error = copyout(&strpeek, (caddr_t)arg,
+		    sizeof (strpeek));
 		if (error == 0 && len >= 0)
 			*rvalp = 1;
 		break;

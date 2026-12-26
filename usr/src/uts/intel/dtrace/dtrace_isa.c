@@ -27,6 +27,7 @@
 /*
  * Copyright (c) 2013, 2014 by Delphix. All rights reserved.
  * Copyright (c) 2017 Joyent, Inc.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <sys/dtrace_impl.h>
@@ -116,7 +117,6 @@ dtrace_getustack_common(uint64_t *pcstack, int pcstack_limit, uintptr_t pc,
     uintptr_t sp)
 {
 	klwp_t *lwp = ttolwp(curthread);
-	proc_t *p = curproc;
 	uintptr_t oldcontext = lwp->lwp_oldcontext;
 	uintptr_t oldsp;
 	volatile uint16_t *flags =
@@ -127,13 +127,8 @@ dtrace_getustack_common(uint64_t *pcstack, int pcstack_limit, uintptr_t pc,
 	ASSERT(pcstack == NULL || pcstack_limit > 0);
 	ASSERT(dtrace_ustackdepth_max > 0);
 
-	if (p->p_model == DATAMODEL_NATIVE) {
-		s1 = sizeof (struct frame) + 2 * sizeof (long);
-		s2 = s1 + sizeof (siginfo_t);
-	} else {
-		s1 = sizeof (struct frame32) + 3 * sizeof (int);
-		s2 = s1 + sizeof (siginfo32_t);
-	}
+	s1 = sizeof (struct frame) + 2 * sizeof (long);
+	s2 = s1 + sizeof (siginfo_t);
 
 	while (pc != 0) {
 		/*
@@ -159,35 +154,18 @@ dtrace_getustack_common(uint64_t *pcstack, int pcstack_limit, uintptr_t pc,
 		oldsp = sp;
 
 		if (oldcontext == sp + s1 || oldcontext == sp + s2) {
-			if (p->p_model == DATAMODEL_NATIVE) {
-				ucontext_t *ucp = (ucontext_t *)oldcontext;
-				greg_t *gregs = ucp->uc_mcontext.gregs;
+			ucontext_t *ucp = (ucontext_t *)oldcontext;
+			greg_t *gregs = ucp->uc_mcontext.gregs;
 
-				sp = dtrace_fulword(&gregs[REG_FP]);
-				pc = dtrace_fulword(&gregs[REG_PC]);
+			sp = dtrace_fulword(&gregs[REG_FP]);
+			pc = dtrace_fulword(&gregs[REG_PC]);
 
-				oldcontext = dtrace_fulword(&ucp->uc_link);
-			} else {
-				ucontext32_t *ucp = (ucontext32_t *)oldcontext;
-				greg32_t *gregs = ucp->uc_mcontext.gregs;
-
-				sp = dtrace_fuword32(&gregs[EBP]);
-				pc = dtrace_fuword32(&gregs[EIP]);
-
-				oldcontext = dtrace_fuword32(&ucp->uc_link);
-			}
+			oldcontext = dtrace_fulword(&ucp->uc_link);
 		} else {
-			if (p->p_model == DATAMODEL_NATIVE) {
-				struct frame *fr = (struct frame *)sp;
+			struct frame *fr = (struct frame *)sp;
 
-				pc = dtrace_fulword(&fr->fr_savpc);
-				sp = dtrace_fulword(&fr->fr_savfp);
-			} else {
-				struct frame32 *fr = (struct frame32 *)sp;
-
-				pc = dtrace_fuword32(&fr->fr_savpc);
-				sp = dtrace_fuword32(&fr->fr_savfp);
-			}
+			pc = dtrace_fulword(&fr->fr_savpc);
+			sp = dtrace_fulword(&fr->fr_savfp);
 		}
 
 		if (sp == oldsp) {
@@ -248,10 +226,7 @@ dtrace_getupcstack(uint64_t *pcstack, int pcstack_limit)
 		if (pcstack_limit <= 0)
 			return;
 
-		if (p->p_model == DATAMODEL_NATIVE)
-			pc = dtrace_fulword((void *)rp->r_sp);
-		else
-			pc = dtrace_fuword32((void *)rp->r_sp);
+		pc = dtrace_fulword((void *)rp->r_sp);
 	}
 
 	n = dtrace_getustack_common(pcstack, pcstack_limit, pc, sp);
@@ -287,10 +262,7 @@ dtrace_getustackdepth(void)
 	if (DTRACE_CPUFLAG_ISSET(CPU_DTRACE_ENTRY)) {
 		n++;
 
-		if (p->p_model == DATAMODEL_NATIVE)
-			pc = dtrace_fulword((void *)rp->r_sp);
-		else
-			pc = dtrace_fuword32((void *)rp->r_sp);
+		pc = dtrace_fulword((void *)rp->r_sp);
 	}
 
 	n += dtrace_getustack_common(NULL, 0, pc, sp);
@@ -331,13 +303,8 @@ dtrace_getufpstack(uint64_t *pcstack, uint64_t *fpstack, int pcstack_limit)
 	sp = rp->r_fp;
 	oldcontext = lwp->lwp_oldcontext;
 
-	if (p->p_model == DATAMODEL_NATIVE) {
-		s1 = sizeof (struct frame) + 2 * sizeof (long);
-		s2 = s1 + sizeof (siginfo_t);
-	} else {
-		s1 = sizeof (struct frame32) + 3 * sizeof (int);
-		s2 = s1 + sizeof (siginfo32_t);
-	}
+	s1 = sizeof (struct frame) + 2 * sizeof (long);
+	s2 = s1 + sizeof (siginfo_t);
 
 	if (DTRACE_CPUFLAG_ISSET(CPU_DTRACE_ENTRY)) {
 		*pcstack++ = (uint64_t)pc;
@@ -346,10 +313,7 @@ dtrace_getufpstack(uint64_t *pcstack, uint64_t *fpstack, int pcstack_limit)
 		if (pcstack_limit <= 0)
 			return;
 
-		if (p->p_model == DATAMODEL_NATIVE)
-			pc = dtrace_fulword((void *)rp->r_sp);
-		else
-			pc = dtrace_fuword32((void *)rp->r_sp);
+		pc = dtrace_fulword((void *)rp->r_sp);
 	}
 
 	while (pc != 0) {
@@ -363,35 +327,18 @@ dtrace_getufpstack(uint64_t *pcstack, uint64_t *fpstack, int pcstack_limit)
 			break;
 
 		if (oldcontext == sp + s1 || oldcontext == sp + s2) {
-			if (p->p_model == DATAMODEL_NATIVE) {
-				ucontext_t *ucp = (ucontext_t *)oldcontext;
-				greg_t *gregs = ucp->uc_mcontext.gregs;
+			ucontext_t *ucp = (ucontext_t *)oldcontext;
+			greg_t *gregs = ucp->uc_mcontext.gregs;
 
-				sp = dtrace_fulword(&gregs[REG_FP]);
-				pc = dtrace_fulword(&gregs[REG_PC]);
+			sp = dtrace_fulword(&gregs[REG_FP]);
+			pc = dtrace_fulword(&gregs[REG_PC]);
 
-				oldcontext = dtrace_fulword(&ucp->uc_link);
-			} else {
-				ucontext_t *ucp = (ucontext_t *)oldcontext;
-				greg_t *gregs = ucp->uc_mcontext.gregs;
-
-				sp = dtrace_fuword32(&gregs[EBP]);
-				pc = dtrace_fuword32(&gregs[EIP]);
-
-				oldcontext = dtrace_fuword32(&ucp->uc_link);
-			}
+			oldcontext = dtrace_fulword(&ucp->uc_link);
 		} else {
-			if (p->p_model == DATAMODEL_NATIVE) {
-				struct frame *fr = (struct frame *)sp;
+			struct frame *fr = (struct frame *)sp;
 
-				pc = dtrace_fulword(&fr->fr_savpc);
-				sp = dtrace_fulword(&fr->fr_savfp);
-			} else {
-				struct frame32 *fr = (struct frame32 *)sp;
-
-				pc = dtrace_fuword32(&fr->fr_savpc);
-				sp = dtrace_fuword32(&fr->fr_savfp);
-			}
+			pc = dtrace_fulword(&fr->fr_savpc);
+			sp = dtrace_fulword(&fr->fr_savfp);
 		}
 
 		/*

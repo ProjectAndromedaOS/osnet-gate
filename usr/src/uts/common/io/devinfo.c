@@ -25,6 +25,7 @@
 
 /*
  * Copyright 2023 Oxide Computer Company
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -805,32 +806,11 @@ di_ioctl(dev_t dev, int cmd, intptr_t arg, int mode, cred_t *credp, int *rvalp)
 	if (st->command & DINFOPRIVDATA) {
 		arg += sizeof (((struct dinfo_io *)(NULL))->root_path);
 
-#ifdef _MULTI_DATAMODEL
-		switch (ddi_model_convert_from(mode & FMODELS)) {
-		case DDI_MODEL_ILP32: {
-			/*
-			 * Cannot copy private data from 64-bit kernel
-			 * to 32-bit app
-			 */
-			di_freemem(st);
-			(void) di_setstate(st, IOC_IDLE);
-			return (EINVAL);
-		}
-		case DDI_MODEL_NONE:
-			if ((off = di_copyformat(off, st, arg, mode)) == 0) {
-				di_freemem(st);
-				(void) di_setstate(st, IOC_IDLE);
-				return (EFAULT);
-			}
-			break;
-		}
-#else /* !_MULTI_DATAMODEL */
 		if ((off = di_copyformat(off, st, arg, mode)) == 0) {
 			di_freemem(st);
 			(void) di_setstate(st, IOC_IDLE);
 			return (EFAULT);
 		}
-#endif /* _MULTI_DATAMODEL */
 	}
 
 	all->top_devinfo = DI_ALIGN(off);

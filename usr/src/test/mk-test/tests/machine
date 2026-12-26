@@ -121,6 +121,45 @@ for bits in 32 64; do
 	    "$lddir/Makefile.targ"
 done
 
+# Retired ILP32 execution.  The kernel runs only LP64 processes, which
+# never have a private LDT; ELF32 remains a format for the link-editor.
+mt_rejects_pattern() {
+	mr_p=$1
+	shift
+	grep -Eq -- "$mr_p" "$@"
+	test "$?" = 1
+}
+mt_check "the kernel is built without the 32-bit system call implementation" \
+    mt_rejects_pattern '_SYSCALL32_IMPL' "$MT_SRC/uts/Makefile.uts"
+mt_check "the kernel has no 32-bit system call entry points" \
+    mt_rejects_pattern '\<(sys_syscall32|sys_sysenter|sys_lcall32|brand_sys_syscall32|brand_sys_sysenter)\>' \
+    "$MT_SRC/uts/intel/sys/archsystm.h" \
+    "$MT_SRC/uts/i86pc/ml/syscall_asm_amd64.S" \
+    "$MT_SRC/uts/intel/brand/common/brand_solaris.S"
+mt_check "the kernel has no 32-bit system call table" \
+    mt_rejects_pattern '\<sysent32\>' "$MT_SRC/uts/common/os/sysent.c" \
+    "$MT_SRC/uts/common/sys/systm.h"
+mt_check "processes and CPUs have no LDT" \
+    mt_rejects_pattern '\<(p_ldt|p_ldtlimit|mcpu_ldt|LDT_VA|ULDT_SEL)\>' \
+    "$MT_SRC/uts/common/sys/proc.h" "$MT_SRC/uts/i86pc/sys/machcpuvar.h" \
+    "$MT_SRC/uts/i86pc/sys/machparam.h" "$MT_SRC/uts/intel/sys/segments.h"
+mt_check "/proc has no ldt file" \
+    mt_rejects_pattern '\<(PR_LDT|pr_read_ldt)\>' \
+    "$MT_SRC/uts/common/fs/proc/prdata.h" "$MT_SRC/uts/common/fs/proc/prvnops.c"
+mt_check "libproc and the debugger have no LDT interfaces" \
+    mt_rejects_pattern '\<(Pldt|proc_get_ldt|ps_lgetLDT|pop_ldt|p_ldt)\>' \
+    "$MT_SRC/lib/libproc/common/libproc.h" \
+    "$MT_SRC/lib/libproc/common/mapfile-vers" "$MT_SRC/head/proc_service.h" \
+    "$MT_SRC/cmd/mdb/common/mdb/mdb_gcore.h"
+mt_check "exec accepts only ELFCLASS64 objects" \
+    grep -Fq 'ehdr->e_ident[EI_CLASS] != ELFCLASS64 ||' \
+    "$MT_SRC/uts/common/exec/elf/elf.c"
+mt_check "the IA-32 ELF relocation engine remains for the link-editor" \
+    test -f "$MT_SRC/uts/intel/ia32/krtld/doreloc.c"
+mt_check "the OS tests cover the retired IA-32 execution" \
+    grep -Fxq "tests = ['ldt', 'exec32', 'badseg']" \
+    "$MT_SRC/test/os-tests/runfiles/default.run"
+
 # The host.
 hm=
 ! mt_needmake ||

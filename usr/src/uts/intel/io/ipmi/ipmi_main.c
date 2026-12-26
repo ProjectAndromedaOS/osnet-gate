@@ -22,6 +22,7 @@
 /*
  * Copyright 2019 Joyent, Inc.
  * Copyright 2013 Nexenta Systems, Inc.  All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -240,7 +241,6 @@ ipmi_ioctl(dev_t dv, int cmd, intptr_t data, int flags, cred_t *cr, int *rvalp)
 	struct ipmi_recv32 recv32;
 	struct ipmi_addr addr;
 	int error, len;
-	model_t model;
 	int orig_cmd = 0;
 	uchar_t	t_lun;
 
@@ -250,54 +250,16 @@ ipmi_ioctl(dev_t dv, int cmd, intptr_t data, int flags, cred_t *cr, int *rvalp)
 	if ((dev = lookup_ipmidev_by_dev(dv)) == NULL)
 		return (ENODEV);
 
-	model = get_udatamodel();
-	if (model == DATAMODEL_NATIVE) {
-		switch (cmd) {
-		case IPMICTL_SEND_COMMAND:
-			if (copyin((void *)data, &req, sizeof (req)))
-				return (EFAULT);
-			break;
-		case IPMICTL_RECEIVE_MSG_TRUNC:
-		case IPMICTL_RECEIVE_MSG:
-			if (copyin((void *)data, &recv, sizeof (recv)))
-				return (EFAULT);
-			break;
-		}
-	} else {
-		/* Convert 32-bit structures to native. */
-		struct ipmi_req32 req32;
-
-		switch (cmd) {
-		case IPMICTL_SEND_COMMAND_32:
-			if (copyin((void *)data, &req32, sizeof (req32)))
-				return (EFAULT);
-
-			req.addr = PTRIN(req32.addr);
-			req.addr_len = req32.addr_len;
-			req.msgid = req32.msgid;
-			req.msg.netfn = req32.msg.netfn;
-			req.msg.cmd = req32.msg.cmd;
-			req.msg.data_len = req32.msg.data_len;
-			req.msg.data = PTRIN(req32.msg.data);
-
-			cmd = IPMICTL_SEND_COMMAND;
-			break;
-
-		case IPMICTL_RECEIVE_MSG_TRUNC_32:
-		case IPMICTL_RECEIVE_MSG_32:
-			if (copyin((void *)data, &recv32, sizeof (recv32)))
-				return (EFAULT);
-
-			recv.addr = PTRIN(recv32.addr);
-			recv.addr_len = recv32.addr_len;
-			recv.msg.data_len = recv32.msg.data_len;
-			recv.msg.data = PTRIN(recv32.msg.data);
-
-			orig_cmd = cmd;
-			cmd = (cmd == IPMICTL_RECEIVE_MSG_TRUNC_32) ?
-			    IPMICTL_RECEIVE_MSG_TRUNC : IPMICTL_RECEIVE_MSG;
-			break;
-		}
+	switch (cmd) {
+	case IPMICTL_SEND_COMMAND:
+		if (copyin((void *)data, &req, sizeof (req)))
+			return (EFAULT);
+		break;
+	case IPMICTL_RECEIVE_MSG_TRUNC:
+	case IPMICTL_RECEIVE_MSG:
+		if (copyin((void *)data, &recv, sizeof (recv)))
+			return (EFAULT);
+		break;
 	}
 
 	switch (cmd) {

@@ -21,6 +21,7 @@
 /*
  * Copyright 2009 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 
@@ -2284,20 +2285,7 @@ ecpp_srvioc(queue_t *q, mblk_t *mp)
 		stp = (struct ecpp_copystate *)csp->cp_private->b_rptr;
 		dp = (struct ecpp_device_id *)mp->b_cont->b_rptr;
 
-#ifdef _MULTI_DATAMODEL
-		if (IOC_CONVERT_FROM(iocbp) == IOC_ILP32) {
-			struct ecpp_device_id32 *dp32;
-
-			dp32 = (struct ecpp_device_id32 *)dp;
-			id.mode = dp32->mode;
-			id.len = dp32->len;
-			id.addr = (char *)(uintptr_t)dp32->addr;
-		} else {
-#endif /* _MULTI_DATAMODEL */
-			id = *dp;
-#ifdef _MULTI_DATAMODEL
-		}
-#endif /* _MULTI_DATAMODEL */
+		id = *dp;
 
 		ecpp_srvioc_devid(q, mp, &id, &stp->un.devid.rlen);
 		break;
@@ -2316,20 +2304,8 @@ ecpp_srvioc(queue_t *q, mblk_t *mp)
 		/* imitate struct ecpp_device_id */
 		id.mode = ECPP_NIBBLE_MODE;
 
-#ifdef _MULTI_DATAMODEL
-		if (IOC_CONVERT_FROM(iocbp) == IOC_ILP32) {
-			struct prn_1284_device_id32 *dp32;
-
-			dp32 = (struct prn_1284_device_id32 *)dp;
-			id.len = dp32->id_len;
-			id.addr = (char *)(uintptr_t)dp32->id_data;
-		} else {
-#endif /* _MULTI_DATAMODEL */
-			id.len = dp->id_len;
-			id.addr = (char *)dp->id_data;
-#ifdef _MULTI_DATAMODEL
-		}
-#endif /* _MULTI_DATAMODEL */
+		id.len = dp->id_len;
+		id.addr = (char *)dp->id_data;
 
 		ecpp_srvioc_devid(q, mp, &id,
 		    (int *)&stp->un.prn_devid.id_rlen);
@@ -2485,27 +2461,12 @@ ecpp_srvioc_prnif(queue_t *q, mblk_t *mp)
 	struct prn_interface_info	*ip;
 	struct prn_interface_info	info;
 	mblk_t				*datamp;
-#ifdef _MULTI_DATAMODEL
-	struct iocblk		*iocbp = (struct iocblk *)mp->b_rptr;
-#endif
 
 	csp = (struct copyresp *)mp->b_rptr;
 	stp = (struct ecpp_copystate *)csp->cp_private->b_rptr;
 	ip = (struct prn_interface_info *)mp->b_cont->b_rptr;
 
-#ifdef _MULTI_DATAMODEL
-	if (IOC_CONVERT_FROM(iocbp) == IOC_ILP32) {
-		struct prn_interface_info32 *ip32;
-
-		ip32 = (struct prn_interface_info32 *)ip;
-		info.if_len = ip32->if_len;
-		info.if_data = (char *)(uintptr_t)ip32->if_data;
-	} else {
-#endif /* _MULTI_DATAMODEL */
-		info = *ip;
-#ifdef _MULTI_DATAMODEL
-	}
-#endif /* _MULTI_DATAMODEL */
+	info = *ip;
 
 	len = strlen(prn_ifinfo);
 	stp->un.prn_if.if_rlen = len;

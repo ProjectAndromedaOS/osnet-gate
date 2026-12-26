@@ -21,6 +21,7 @@
 /*
  * Copyright (c) 1999, 2010, Oracle and/or its affiliates. All rights reserved.
  * Copyright 2026 OmniOS Community Edition (OmniOSce) Association.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #ifndef _SYS_TRAPTRACE_H
@@ -276,10 +277,7 @@ extern trap_trace_rec_t	trap_trace_postmort;	/* Entry used after death */
 
 #endif	/* _ASM */
 
-#define	TT_SYSCALL	0xaa	/* system call via lcall */
-#define	TT_SYSENTER	0xab	/* system call via sysenter */
-#define	TT_SYSC		0xad	/* system call via syscall (32-bit) */
-#define	TT_SYSC64	0xae	/* system call via syscall (64-bit) */
+#define	TT_SYSC64	0xae	/* system call via syscall */
 #define	TT_INTERRUPT	0xbb
 #define	TT_TRAP		0xcc
 #define	TT_INTTRAP	0xdd

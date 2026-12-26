@@ -10,6 +10,7 @@
  */
 /*
  * Copyright (c) 2012, Joyent, Inc. All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -811,16 +812,15 @@ ipd_ioctl_list(intptr_t arg, cred_t *cr)
 	ipd_netstack_t *ins;
 	uint_t azones, rzones, nzones, cur;
 	int rval = 0;
-	STRUCT_DECL(ipd_ioc_list, h);
+	struct ipd_ioc_list h;
 
-	STRUCT_INIT(h, get_udatamodel());
-	if (ddi_copyin((void *)arg, STRUCT_BUF(h),
-	    STRUCT_SIZE(h), 0) != 0)
+	if (ddi_copyin((void *)arg, &h,
+	    sizeof (h), 0) != 0)
 		return (EFAULT);
 
 	zid = crgetzoneid(cr);
 
-	rzones = STRUCT_FGET(h, ipil_nzones);
+	rzones = h.ipil_nzones;
 	if (rzones == 0) {
 		if (zid == GLOBAL_ZONEID) {
 			mutex_enter(&ipd_nactive_lock);
@@ -829,9 +829,9 @@ ipd_ioctl_list(intptr_t arg, cred_t *cr)
 		} else {
 			rzones = 1;
 		}
-		STRUCT_FSET(h, ipil_nzones, rzones);
-		if (ddi_copyout(STRUCT_BUF(h), (void *)arg,
-		    STRUCT_SIZE(h), 0) != 0)
+		h.ipil_nzones = rzones;
+		if (ddi_copyout(&h, (void *)arg,
+		    sizeof (h), 0) != 0)
 			return (EFAULT);
 
 		return (0);
@@ -873,19 +873,19 @@ ipd_ioctl_list(intptr_t arg, cred_t *cr)
 	ASSERT(zid != GLOBAL_ZONEID || cur == azones);
 
 	if (cur == 0)
-		STRUCT_FSET(h, ipil_nzones, 0);
+		h.ipil_nzones = 0;
 	else
-		STRUCT_FSET(h, ipil_nzones, cur);
+		h.ipil_nzones = cur;
 
 	nzones = MIN(cur, rzones);
 	if (nzones > 0) {
-		if (ddi_copyout(configs, STRUCT_FGETP(h, ipil_info),
+		if (ddi_copyout(configs, h.ipil_info,
 		    nzones * sizeof (ipd_ioc_info_t), 0) != 0)
 			rval = EFAULT;
 	}
 
 	kmem_free(configs, sizeof (ipd_ioc_info_t) * azones);
-	if (ddi_copyout(STRUCT_BUF(h), (void *)arg, STRUCT_SIZE(h), 0) != 0)
+	if (ddi_copyout(&h, (void *)arg, sizeof (h), 0) != 0)
 		return (EFAULT);
 
 	return (rval);

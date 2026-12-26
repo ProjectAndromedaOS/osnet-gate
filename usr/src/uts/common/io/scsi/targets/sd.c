@@ -34,6 +34,7 @@
  */
 /*
  * Copyright 2011 cyril.galibern@opensvc.com
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -23091,14 +23092,7 @@ sd_get_media_info_ext(dev_t dev, caddr_t arg, int flag)
 	if (rval)
 		return (rval);
 
-	switch (ddi_model_convert_from(flag & FMODELS)) {
-	case DDI_MODEL_ILP32:
-		len = sizeof (struct dk_minfo_ext32);
-		break;
-	default:
-		len = sizeof (struct dk_minfo_ext);
-		break;
-	}
+	len = sizeof (struct dk_minfo_ext);
 
 	if (ddi_copyout(&mie, arg, len, flag))
 		rval = EFAULT;
@@ -24074,45 +24068,6 @@ sd_mhdioc_inkeys(dev_t dev, caddr_t arg, int flag)
 		return (ENXIO);
 	}
 
-#ifdef _MULTI_DATAMODEL
-	switch (ddi_model_convert_from(flag & FMODELS)) {
-	case DDI_MODEL_ILP32: {
-		struct mhioc_inkeys32	inkeys32;
-
-		if (ddi_copyin(arg, &inkeys32,
-		    sizeof (struct mhioc_inkeys32), flag) != 0) {
-			return (EFAULT);
-		}
-		inkeys.li = (mhioc_key_list_t *)(uintptr_t)inkeys32.li;
-		if ((rval = sd_persistent_reservation_in_read_keys(un,
-		    &inkeys, flag)) != 0) {
-			return (rval);
-		}
-		inkeys32.generation = inkeys.generation;
-		if (ddi_copyout(&inkeys32, arg, sizeof (struct mhioc_inkeys32),
-		    flag) != 0) {
-			return (EFAULT);
-		}
-		break;
-	}
-	case DDI_MODEL_NONE:
-		if (ddi_copyin(arg, &inkeys, sizeof (mhioc_inkeys_t),
-		    flag) != 0) {
-			return (EFAULT);
-		}
-		if ((rval = sd_persistent_reservation_in_read_keys(un,
-		    &inkeys, flag)) != 0) {
-			return (rval);
-		}
-		if (ddi_copyout(&inkeys, arg, sizeof (mhioc_inkeys_t),
-		    flag) != 0) {
-			return (EFAULT);
-		}
-		break;
-	}
-
-#else /* ! _MULTI_DATAMODEL */
-
 	if (ddi_copyin(arg, &inkeys, sizeof (mhioc_inkeys_t), flag) != 0) {
 		return (EFAULT);
 	}
@@ -24123,8 +24078,6 @@ sd_mhdioc_inkeys(dev_t dev, caddr_t arg, int flag)
 	if (ddi_copyout(&inkeys, arg, sizeof (mhioc_inkeys_t), flag) != 0) {
 		return (EFAULT);
 	}
-
-#endif /* _MULTI_DATAMODEL */
 
 	return (rval);
 }
@@ -24158,46 +24111,6 @@ sd_mhdioc_inresv(dev_t dev, caddr_t arg, int flag)
 		return (ENXIO);
 	}
 
-#ifdef _MULTI_DATAMODEL
-
-	switch (ddi_model_convert_from(flag & FMODELS)) {
-	case DDI_MODEL_ILP32: {
-		struct mhioc_inresvs32	inresvs32;
-
-		if (ddi_copyin(arg, &inresvs32,
-		    sizeof (struct mhioc_inresvs32), flag) != 0) {
-			return (EFAULT);
-		}
-		inresvs.li = (mhioc_resv_desc_list_t *)(uintptr_t)inresvs32.li;
-		if ((rval = sd_persistent_reservation_in_read_resv(un,
-		    &inresvs, flag)) != 0) {
-			return (rval);
-		}
-		inresvs32.generation = inresvs.generation;
-		if (ddi_copyout(&inresvs32, arg,
-		    sizeof (struct mhioc_inresvs32), flag) != 0) {
-			return (EFAULT);
-		}
-		break;
-	}
-	case DDI_MODEL_NONE:
-		if (ddi_copyin(arg, &inresvs,
-		    sizeof (mhioc_inresvs_t), flag) != 0) {
-			return (EFAULT);
-		}
-		if ((rval = sd_persistent_reservation_in_read_resv(un,
-		    &inresvs, flag)) != 0) {
-			return (rval);
-		}
-		if (ddi_copyout(&inresvs, arg,
-		    sizeof (mhioc_inresvs_t), flag) != 0) {
-			return (EFAULT);
-		}
-		break;
-	}
-
-#else /* ! _MULTI_DATAMODEL */
-
 	if (ddi_copyin(arg, &inresvs, sizeof (mhioc_inresvs_t), flag) != 0) {
 		return (EFAULT);
 	}
@@ -24208,8 +24121,6 @@ sd_mhdioc_inresv(dev_t dev, caddr_t arg, int flag)
 	if (ddi_copyout(&inresvs, arg, sizeof (mhioc_inresvs_t), flag)) {
 		return (EFAULT);
 	}
-
-#endif /* ! _MULTI_DATAMODEL */
 
 	return (rval);
 }
@@ -25981,9 +25892,6 @@ static int
 sd_persistent_reservation_in_read_keys(struct sd_lun *un,
     mhioc_inkeys_t *usrp, int flag)
 {
-#ifdef _MULTI_DATAMODEL
-	struct mhioc_key_list32	li32;
-#endif
 	sd_prin_readkeys_t	*in;
 	mhioc_inkeys_t		*ptr;
 	mhioc_key_list_t	li;
@@ -26003,34 +25911,6 @@ sd_persistent_reservation_in_read_keys(struct sd_lun *un,
 	/*
 	 * Get the listsize from user
 	 */
-#ifdef _MULTI_DATAMODEL
-	switch (ddi_model_convert_from(flag & FMODELS)) {
-	case DDI_MODEL_ILP32:
-		copysz = sizeof (struct mhioc_key_list32);
-		if (ddi_copyin(ptr->li, &li32, copysz, flag)) {
-			SD_ERROR(SD_LOG_IOCTL_MHD, un,
-			    "sd_persistent_reservation_in_read_keys: "
-			    "failed ddi_copyin: mhioc_key_list32_t\n");
-			rval = EFAULT;
-			goto done;
-		}
-		li.listsize = li32.listsize;
-		li.list = (mhioc_resv_key_t *)(uintptr_t)li32.list;
-		break;
-
-	case DDI_MODEL_NONE:
-		copysz = sizeof (mhioc_key_list_t);
-		if (ddi_copyin(ptr->li, &li, copysz, flag)) {
-			SD_ERROR(SD_LOG_IOCTL_MHD, un,
-			    "sd_persistent_reservation_in_read_keys: "
-			    "failed ddi_copyin: mhioc_key_list_t\n");
-			rval = EFAULT;
-			goto done;
-		}
-		break;
-	}
-
-#else /* ! _MULTI_DATAMODEL */
 	copysz = sizeof (mhioc_key_list_t);
 	if (ddi_copyin(ptr->li, &li, copysz, flag)) {
 		SD_ERROR(SD_LOG_IOCTL_MHD, un,
@@ -26039,7 +25919,6 @@ sd_persistent_reservation_in_read_keys(struct sd_lun *un,
 		rval = EFAULT;
 		goto done;
 	}
-#endif
 
 	data_len  = li.listsize * MHIOC_RESV_KEY_SIZE;
 	data_len += (sizeof (sd_prin_readkeys_t) - sizeof (caddr_t));
@@ -26061,32 +25940,6 @@ sd_persistent_reservation_in_read_keys(struct sd_lun *un,
 	/*
 	 * Return the min(listsize, listlen) keys
 	 */
-#ifdef _MULTI_DATAMODEL
-
-	switch (ddi_model_convert_from(flag & FMODELS)) {
-	case DDI_MODEL_ILP32:
-		li32.listlen = li.listlen;
-		if (ddi_copyout(&li32, ptr->li, copysz, flag)) {
-			SD_ERROR(SD_LOG_IOCTL_MHD, un,
-			    "sd_persistent_reservation_in_read_keys: "
-			    "failed ddi_copyout: mhioc_key_list32_t\n");
-			rval = EFAULT;
-			goto done;
-		}
-		break;
-
-	case DDI_MODEL_NONE:
-		if (ddi_copyout(&li, ptr->li, copysz, flag)) {
-			SD_ERROR(SD_LOG_IOCTL_MHD, un,
-			    "sd_persistent_reservation_in_read_keys: "
-			    "failed ddi_copyout: mhioc_key_list_t\n");
-			rval = EFAULT;
-			goto done;
-		}
-		break;
-	}
-
-#else /* ! _MULTI_DATAMODEL */
 
 	if (ddi_copyout(&li, ptr->li, copysz, flag)) {
 		SD_ERROR(SD_LOG_IOCTL_MHD, un,
@@ -26095,8 +25948,6 @@ sd_persistent_reservation_in_read_keys(struct sd_lun *un,
 		rval = EFAULT;
 		goto done;
 	}
-
-#endif /* _MULTI_DATAMODEL */
 
 	copysz = min(li.listlen * MHIOC_RESV_KEY_SIZE,
 	    li.listsize * MHIOC_RESV_KEY_SIZE);
@@ -26141,9 +25992,6 @@ static int
 sd_persistent_reservation_in_read_resv(struct sd_lun *un,
     mhioc_inresvs_t *usrp, int flag)
 {
-#ifdef _MULTI_DATAMODEL
-	struct mhioc_resv_desc_list32 resvlist32;
-#endif
 	sd_prin_readresv_t	*in;
 	mhioc_inresvs_t		*ptr;
 	sd_readresv_desc_t	*readresv_ptr;
@@ -26166,33 +26014,6 @@ sd_persistent_reservation_in_read_resv(struct sd_lun *un,
 	/*
 	 * Get the listsize from user
 	 */
-#ifdef _MULTI_DATAMODEL
-	switch (ddi_model_convert_from(flag & FMODELS)) {
-	case DDI_MODEL_ILP32:
-		copysz = sizeof (struct mhioc_resv_desc_list32);
-		if (ddi_copyin(ptr->li, &resvlist32, copysz, flag)) {
-			SD_ERROR(SD_LOG_IOCTL_MHD, un,
-			    "sd_persistent_reservation_in_read_resv: "
-			    "failed ddi_copyin: mhioc_resv_desc_list_t\n");
-			rval = EFAULT;
-			goto done;
-		}
-		resvlist.listsize = resvlist32.listsize;
-		resvlist.list = (mhioc_resv_desc_t *)(uintptr_t)resvlist32.list;
-		break;
-
-	case DDI_MODEL_NONE:
-		copysz = sizeof (mhioc_resv_desc_list_t);
-		if (ddi_copyin(ptr->li, &resvlist, copysz, flag)) {
-			SD_ERROR(SD_LOG_IOCTL_MHD, un,
-			    "sd_persistent_reservation_in_read_resv: "
-			    "failed ddi_copyin: mhioc_resv_desc_list_t\n");
-			rval = EFAULT;
-			goto done;
-		}
-		break;
-	}
-#else /* ! _MULTI_DATAMODEL */
 	copysz = sizeof (mhioc_resv_desc_list_t);
 	if (ddi_copyin(ptr->li, &resvlist, copysz, flag)) {
 		SD_ERROR(SD_LOG_IOCTL_MHD, un,
@@ -26201,7 +26022,6 @@ sd_persistent_reservation_in_read_resv(struct sd_lun *un,
 		rval = EFAULT;
 		goto done;
 	}
-#endif /* ! _MULTI_DATAMODEL */
 
 	data_len  = resvlist.listsize * SCSI3_RESV_DESC_LEN;
 	data_len += (sizeof (sd_prin_readresv_t) - sizeof (caddr_t));
@@ -26223,32 +26043,6 @@ sd_persistent_reservation_in_read_resv(struct sd_lun *un,
 	/*
 	 * Return the min(listsize, listlen( keys
 	 */
-#ifdef _MULTI_DATAMODEL
-
-	switch (ddi_model_convert_from(flag & FMODELS)) {
-	case DDI_MODEL_ILP32:
-		resvlist32.listlen = resvlist.listlen;
-		if (ddi_copyout(&resvlist32, ptr->li, copysz, flag)) {
-			SD_ERROR(SD_LOG_IOCTL_MHD, un,
-			    "sd_persistent_reservation_in_read_resv: "
-			    "failed ddi_copyout: mhioc_resv_desc_list_t\n");
-			rval = EFAULT;
-			goto done;
-		}
-		break;
-
-	case DDI_MODEL_NONE:
-		if (ddi_copyout(&resvlist, ptr->li, copysz, flag)) {
-			SD_ERROR(SD_LOG_IOCTL_MHD, un,
-			    "sd_persistent_reservation_in_read_resv: "
-			    "failed ddi_copyout: mhioc_resv_desc_list_t\n");
-			rval = EFAULT;
-			goto done;
-		}
-		break;
-	}
-
-#else /* ! _MULTI_DATAMODEL */
 
 	if (ddi_copyout(&resvlist, ptr->li, copysz, flag)) {
 		SD_ERROR(SD_LOG_IOCTL_MHD, un,
@@ -26257,8 +26051,6 @@ sd_persistent_reservation_in_read_resv(struct sd_lun *un,
 		rval = EFAULT;
 		goto done;
 	}
-
-#endif /* ! _MULTI_DATAMODEL */
 
 	readresv_ptr = (sd_readresv_desc_t *)&in->readresv_desc;
 	bufp = resvlist.list;
@@ -27013,11 +26805,6 @@ sr_read_all_subcodes(dev_t dev, caddr_t data, int flag)
 	size_t			buflen;
 	char			cdb[CDB_GROUP5];
 
-#ifdef _MULTI_DATAMODEL
-	/* To support ILP32 applications in an LP64 world */
-	struct cdrom_subcode32		cdrom_subcode32;
-	struct cdrom_subcode32		*cdsc32 = &cdrom_subcode32;
-#endif
 	if (data == NULL) {
 		return (EINVAL);
 	}
@@ -27028,36 +26815,12 @@ sr_read_all_subcodes(dev_t dev, caddr_t data, int flag)
 
 	subcode = kmem_zalloc(sizeof (struct cdrom_subcode), KM_SLEEP);
 
-#ifdef _MULTI_DATAMODEL
-	switch (ddi_model_convert_from(flag & FMODELS)) {
-	case DDI_MODEL_ILP32:
-		if (ddi_copyin(data, cdsc32, sizeof (*cdsc32), flag)) {
-			scsi_log(SD_DEVINFO(un), sd_label, CE_WARN,
-			    "sr_read_all_subcodes: ddi_copyin Failed\n");
-			kmem_free(subcode, sizeof (struct cdrom_subcode));
-			return (EFAULT);
-		}
-		/* Convert the ILP32 uscsi data from the application to LP64 */
-		cdrom_subcode32tocdrom_subcode(cdsc32, subcode);
-		break;
-	case DDI_MODEL_NONE:
-		if (ddi_copyin(data, subcode,
-		    sizeof (struct cdrom_subcode), flag)) {
-			scsi_log(SD_DEVINFO(un), sd_label, CE_WARN,
-			    "sr_read_all_subcodes: ddi_copyin Failed\n");
-			kmem_free(subcode, sizeof (struct cdrom_subcode));
-			return (EFAULT);
-		}
-		break;
-	}
-#else /* ! _MULTI_DATAMODEL */
 	if (ddi_copyin(data, subcode, sizeof (struct cdrom_subcode), flag)) {
 		scsi_log(SD_DEVINFO(un), sd_label, CE_WARN,
 		    "sr_read_all_subcodes: ddi_copyin Failed\n");
 		kmem_free(subcode, sizeof (struct cdrom_subcode));
 		return (EFAULT);
 	}
-#endif /* _MULTI_DATAMODEL */
 
 	/*
 	 * Since MMC-2 expects max 3 bytes for length, check if the
@@ -27526,12 +27289,6 @@ sr_read_mode1(dev_t dev, caddr_t data, int flag)
 	int			rval;
 	sd_ssc_t		*ssc;
 
-#ifdef _MULTI_DATAMODEL
-	/* To support ILP32 applications in an LP64 world */
-	struct cdrom_read32	cdrom_read32;
-	struct cdrom_read32	*cdrd32 = &cdrom_read32;
-#endif /* _MULTI_DATAMODEL */
-
 	if (data == NULL) {
 		return (EINVAL);
 	}
@@ -27544,25 +27301,9 @@ sr_read_mode1(dev_t dev, caddr_t data, int flag)
 	SD_TRACE(SD_LOG_ATTACH_DETACH, un,
 	    "sd_read_mode1: entry: un:0x%p\n", un);
 
-#ifdef _MULTI_DATAMODEL
-	switch (ddi_model_convert_from(flag & FMODELS)) {
-	case DDI_MODEL_ILP32:
-		if (ddi_copyin(data, cdrd32, sizeof (*cdrd32), flag) != 0) {
-			return (EFAULT);
-		}
-		/* Convert the ILP32 uscsi data from the application to LP64 */
-		cdrom_read32tocdrom_read(cdrd32, mode1);
-		break;
-	case DDI_MODEL_NONE:
-		if (ddi_copyin(data, mode1, sizeof (struct cdrom_read), flag)) {
-			return (EFAULT);
-		}
-	}
-#else /* ! _MULTI_DATAMODEL */
 	if (ddi_copyin(data, mode1, sizeof (struct cdrom_read), flag)) {
 		return (EFAULT);
 	}
-#endif /* _MULTI_DATAMODEL */
 
 	ssc = sd_ssc_init(un);
 	rval = sd_send_scsi_READ(ssc, mode1->cdread_bufaddr,
@@ -27606,11 +27347,6 @@ sr_read_cd_mode2(dev_t dev, caddr_t data, int flag)
 	uchar_t			cdb[CDB_GROUP5];
 	int			nblocks;
 	int			rval;
-#ifdef _MULTI_DATAMODEL
-	/*  To support ILP32 applications in an LP64 world */
-	struct cdrom_read32	cdrom_read32;
-	struct cdrom_read32	*cdrd32 = &cdrom_read32;
-#endif /* _MULTI_DATAMODEL */
 
 	if (data == NULL) {
 		return (EINVAL);
@@ -27621,27 +27357,9 @@ sr_read_cd_mode2(dev_t dev, caddr_t data, int flag)
 		return (ENXIO);
 	}
 
-#ifdef _MULTI_DATAMODEL
-	switch (ddi_model_convert_from(flag & FMODELS)) {
-	case DDI_MODEL_ILP32:
-		if (ddi_copyin(data, cdrd32, sizeof (*cdrd32), flag) != 0) {
-			return (EFAULT);
-		}
-		/* Convert the ILP32 uscsi data from the application to LP64 */
-		cdrom_read32tocdrom_read(cdrd32, mode2);
-		break;
-	case DDI_MODEL_NONE:
-		if (ddi_copyin(data, mode2, sizeof (*mode2), flag) != 0) {
-			return (EFAULT);
-		}
-		break;
-	}
-
-#else /* ! _MULTI_DATAMODEL */
 	if (ddi_copyin(data, mode2, sizeof (*mode2), flag) != 0) {
 		return (EFAULT);
 	}
-#endif /* _MULTI_DATAMODEL */
 
 	bzero(cdb, sizeof (cdb));
 	if (un->un_f_cfg_read_cd_xd4 == TRUE) {
@@ -27719,12 +27437,6 @@ sr_read_mode2(dev_t dev, caddr_t data, int flag)
 	uchar_t			cdb[CDB_GROUP0];
 	int			nblocks;
 
-#ifdef _MULTI_DATAMODEL
-	/* To support ILP32 applications in an LP64 world */
-	struct cdrom_read32	cdrom_read32;
-	struct cdrom_read32	*cdrd32 = &cdrom_read32;
-#endif /* _MULTI_DATAMODEL */
-
 	if (data == NULL) {
 		return (EINVAL);
 	}
@@ -27753,26 +27465,9 @@ sr_read_mode2(dev_t dev, caddr_t data, int flag)
 	SD_TRACE(SD_LOG_ATTACH_DETACH, un,
 	    "sd_read_mode2: entry: un:0x%p\n", un);
 
-#ifdef _MULTI_DATAMODEL
-	switch (ddi_model_convert_from(flag & FMODELS)) {
-	case DDI_MODEL_ILP32:
-		if (ddi_copyin(data, cdrd32, sizeof (*cdrd32), flag) != 0) {
-			return (EFAULT);
-		}
-		/* Convert the ILP32 uscsi data from the application to LP64 */
-		cdrom_read32tocdrom_read(cdrd32, mode2);
-		break;
-	case DDI_MODEL_NONE:
-		if (ddi_copyin(data, mode2, sizeof (*mode2), flag) != 0) {
-			return (EFAULT);
-		}
-		break;
-	}
-#else /* ! _MULTI_DATAMODEL */
 	if (ddi_copyin(data, mode2, sizeof (*mode2), flag)) {
 		return (EFAULT);
 	}
-#endif /* _MULTI_DATAMODEL */
 
 	/* Store the current target block size for restoration later */
 	restore_blksize = un->un_tgt_blocksize;
@@ -27955,12 +27650,6 @@ sr_read_cdda(dev_t dev, caddr_t data, int flag)
 	size_t				buflen;
 	char				cdb[CDB_GROUP5];
 
-#ifdef _MULTI_DATAMODEL
-	/* To support ILP32 applications in an LP64 world */
-	struct cdrom_cdda32	cdrom_cdda32;
-	struct cdrom_cdda32	*cdda32 = &cdrom_cdda32;
-#endif /* _MULTI_DATAMODEL */
-
 	if (data == NULL) {
 		return (EINVAL);
 	}
@@ -27971,35 +27660,12 @@ sr_read_cdda(dev_t dev, caddr_t data, int flag)
 
 	cdda = kmem_zalloc(sizeof (struct cdrom_cdda), KM_SLEEP);
 
-#ifdef _MULTI_DATAMODEL
-	switch (ddi_model_convert_from(flag & FMODELS)) {
-	case DDI_MODEL_ILP32:
-		if (ddi_copyin(data, cdda32, sizeof (*cdda32), flag)) {
-			scsi_log(SD_DEVINFO(un), sd_label, CE_WARN,
-			    "sr_read_cdda: ddi_copyin Failed\n");
-			kmem_free(cdda, sizeof (struct cdrom_cdda));
-			return (EFAULT);
-		}
-		/* Convert the ILP32 uscsi data from the application to LP64 */
-		cdrom_cdda32tocdrom_cdda(cdda32, cdda);
-		break;
-	case DDI_MODEL_NONE:
-		if (ddi_copyin(data, cdda, sizeof (struct cdrom_cdda), flag)) {
-			scsi_log(SD_DEVINFO(un), sd_label, CE_WARN,
-			    "sr_read_cdda: ddi_copyin Failed\n");
-			kmem_free(cdda, sizeof (struct cdrom_cdda));
-			return (EFAULT);
-		}
-		break;
-	}
-#else /* ! _MULTI_DATAMODEL */
 	if (ddi_copyin(data, cdda, sizeof (struct cdrom_cdda), flag)) {
 		scsi_log(SD_DEVINFO(un), sd_label, CE_WARN,
 		    "sr_read_cdda: ddi_copyin Failed\n");
 		kmem_free(cdda, sizeof (struct cdrom_cdda));
 		return (EFAULT);
 	}
-#endif /* _MULTI_DATAMODEL */
 
 	/*
 	 * Since MMC-2 expects max 3 bytes for length, check if the
@@ -28124,12 +27790,6 @@ sr_read_cdxa(dev_t dev, caddr_t data, int flag)
 	char			cdb[CDB_GROUP5];
 	uchar_t			read_flags;
 
-#ifdef _MULTI_DATAMODEL
-	/* To support ILP32 applications in an LP64 world */
-	struct cdrom_cdxa32		cdrom_cdxa32;
-	struct cdrom_cdxa32		*cdxa32 = &cdrom_cdxa32;
-#endif /* _MULTI_DATAMODEL */
-
 	if (data == NULL) {
 		return (EINVAL);
 	}
@@ -28140,32 +27800,10 @@ sr_read_cdxa(dev_t dev, caddr_t data, int flag)
 
 	cdxa = kmem_zalloc(sizeof (struct cdrom_cdxa), KM_SLEEP);
 
-#ifdef _MULTI_DATAMODEL
-	switch (ddi_model_convert_from(flag & FMODELS)) {
-	case DDI_MODEL_ILP32:
-		if (ddi_copyin(data, cdxa32, sizeof (*cdxa32), flag)) {
-			kmem_free(cdxa, sizeof (struct cdrom_cdxa));
-			return (EFAULT);
-		}
-		/*
-		 * Convert the ILP32 uscsi data from the
-		 * application to LP64 for internal use.
-		 */
-		cdrom_cdxa32tocdrom_cdxa(cdxa32, cdxa);
-		break;
-	case DDI_MODEL_NONE:
-		if (ddi_copyin(data, cdxa, sizeof (struct cdrom_cdxa), flag)) {
-			kmem_free(cdxa, sizeof (struct cdrom_cdxa));
-			return (EFAULT);
-		}
-		break;
-	}
-#else /* ! _MULTI_DATAMODEL */
 	if (ddi_copyin(data, cdxa, sizeof (struct cdrom_cdxa), flag)) {
 		kmem_free(cdxa, sizeof (struct cdrom_cdxa));
 		return (EFAULT);
 	}
-#endif /* _MULTI_DATAMODEL */
 
 	/*
 	 * Since MMC-2 expects max 3 bytes for length, check if the

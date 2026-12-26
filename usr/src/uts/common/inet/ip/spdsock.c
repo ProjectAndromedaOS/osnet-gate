@@ -22,6 +22,7 @@
  * Copyright (c) 2001, 2010, Oracle and/or its affiliates. All rights reserved.
  * Copyright (c) 2012 Nexenta Systems, Inc. All rights reserved.
  * Copyright 2019, Joyent, Inc.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <sys/param.h>
@@ -3426,7 +3427,7 @@ spdsock_wput_other(queue_t *q, mblk_t *mp)
 			 * this.
 			 */
 			mi_copyin(q, mp, NULL,
-			    SIZEOF_STRUCT(strbuf, iocp->ioc_flag));
+			    sizeof (struct strbuf));
 			return;
 		case ND_SET:
 		case ND_GET:

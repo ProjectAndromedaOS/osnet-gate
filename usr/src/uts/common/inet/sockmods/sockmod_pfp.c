@@ -22,6 +22,7 @@
 /*
  * Copyright (c) 2009, 2010, Oracle and/or its affiliates. All rights reserved.
  * Copyright 2015 Joyent, Inc. All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <sys/types.h>
@@ -944,18 +945,8 @@ sdpfp_ioctl(sock_lower_handle_t handle, int cmd, intptr_t arg, int mod,
 	case SIOCGSTAMP :
 		tival.tv_sec = (time_t)ps->ps_timestamp.tv_sec;
 		tival.tv_usec = ps->ps_timestamp.tv_nsec / 1000;
-		if (get_udatamodel() == DATAMODEL_NATIVE) {
-			error = ddi_copyout(&tival, (void *)arg,
-			    sizeof (tival), mod);
-		}
-#ifdef _SYSCALL32_IMPL
-		else {
-			struct timeval32 tv32;
-			TIMEVAL_TO_TIMEVAL32(&tv32, &tival);
-			error = ddi_copyout(&tv32, (void *)arg,
-			    sizeof (tv32), mod);
-		}
-#endif
+		error = ddi_copyout(&tival, (void *)arg,
+		    sizeof (tival), mod);
 		return (error);
 	}
 
@@ -1346,7 +1337,6 @@ pfp_setsocket_sockopt(sock_lower_handle_t handle, int option_name,
 
 	switch (option_name) {
 	case SO_ATTACH_FILTER :
-#ifdef _LP64
 		if (optlen == sizeof (struct bpf_program32)) {
 			struct bpf_program32 prog32;
 
@@ -1354,7 +1344,6 @@ pfp_setsocket_sockopt(sock_lower_handle_t handle, int option_name,
 			prog.bf_len = prog32.bf_len;
 			prog.bf_insns = (void *)(uint64_t)prog32.bf_insns;
 		} else
-#endif
 		if (optlen == sizeof (struct bpf_program)) {
 			bcopy(optval, &prog, sizeof (prog));
 		} else if (optlen != sizeof (struct bpf_program)) {

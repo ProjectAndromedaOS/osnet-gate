@@ -21,6 +21,7 @@
 /*
  * Copyright 2008 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 
@@ -209,13 +210,6 @@ pool_ioctl(dev_t dev, int cmd, intptr_t arg, int  mode, cred_t *credp,
 	pool_bindq_t bindq;
 	pool_query_t query;
 	pool_bind_t bind;
-#ifdef	_MULTI_DATAMODEL
-	pool_xtransfer32_t xtransfer32;
-	pool_propput32_t propput32;
-	pool_propget32_t propget32;
-	pool_proprm32_t proprm32;
-	pool_query32_t query32;
-#endif	/* _MULTI_DATAMODEL */
 	char *kbuf = NULL;
 	size_t kbufsz = 0;
 	int snapshot = 0;
@@ -276,15 +270,6 @@ pool_ioctl(dev_t dev, int cmd, intptr_t arg, int  mode, cred_t *credp,
 		break;
 	case POOL_QUERY:
 		switch (model) {
-#ifdef _MULTI_DATAMODEL
-		case DDI_MODEL_ILP32:
-			if (ddi_copyin((void *)arg, &query32,
-			    sizeof (pool_query32_t), mode) != 0)
-				return (EFAULT);
-			query.pq_io_bufsize = query32.pq_io_bufsize;
-			query.pq_io_buf = (char *)(uintptr_t)query32.pq_io_buf;
-			break;
-#endif	/* _MULTI_DATAMODEL */
 		default:
 		case DDI_MODEL_NONE:
 			if (ddi_copyin((void *)arg, &query,
@@ -322,14 +307,6 @@ pool_ioctl(dev_t dev, int cmd, intptr_t arg, int  mode, cred_t *credp,
 		}
 		if (ret == 0) {
 			switch (model) {
-#ifdef	_MULTI_DATAMODEL
-			case DDI_MODEL_ILP32:
-				query32.pq_io_bufsize = size;
-				if (ddi_copyout((caddr_t)&query32, (void *)arg,
-				    sizeof (pool_query32_t), mode) != 0)
-					ret = EFAULT;
-				break;
-#endif	/* _MULTI_DATAMODEL */
 			default:
 			case DDI_MODEL_NONE:
 				query.pq_io_bufsize = size;
@@ -399,20 +376,6 @@ pool_ioctl(dev_t dev, int cmd, intptr_t arg, int  mode, cred_t *credp,
 		break;
 	case POOL_XTRANSFER:
 		switch (model) {
-#ifdef _MULTI_DATAMODEL
-		case DDI_MODEL_ILP32:
-			if (ddi_copyin((void *)arg, &xtransfer32,
-			    sizeof (pool_xtransfer32_t), mode) != 0)
-				return (EFAULT);
-			xtransfer.px_o_id_type = xtransfer32.px_o_id_type;
-			xtransfer.px_o_src_id = xtransfer32.px_o_src_id;
-			xtransfer.px_o_tgt_id = xtransfer32.px_o_tgt_id;
-			xtransfer.px_o_complist_size =
-			    xtransfer32.px_o_complist_size;
-			xtransfer.px_o_comp_list =
-			    (id_t *)(uintptr_t)xtransfer32.px_o_comp_list;
-			break;
-#endif /* _MULTI_DATAMODEL */
 		default:
 		case DDI_MODEL_NONE:
 			if (ddi_copyin((void *)arg, &xtransfer,
@@ -470,23 +433,6 @@ pool_ioctl(dev_t dev, int cmd, intptr_t arg, int  mode, cred_t *credp,
 		break;
 	case POOL_PROPGET:
 		switch (model) {
-#ifdef _MULTI_DATAMODEL
-		case DDI_MODEL_ILP32:
-			if (ddi_copyin((void *)arg, &propget32,
-			    sizeof (pool_propget32_t), mode) != 0)
-				return (EFAULT);
-			propget.pp_o_id = propget32.pp_o_id;
-			propget.pp_o_id_type = propget32.pp_o_id_type;
-			propget.pp_o_id_subtype = propget32.pp_o_id_subtype;
-			propget.pp_o_prop_name =
-			    (char *)(uintptr_t)propget32.pp_o_prop_name;
-			propget.pp_o_prop_name_size =
-			    propget32.pp_o_prop_name_size;
-			propget.pp_i_buf =
-			    (char *)(uintptr_t)propget32.pp_i_buf;
-			propget.pp_i_bufsize = propget32.pp_i_bufsize;
-			break;
-#endif	/* _MULTI_DATAMODEL */
 		default:
 		case DDI_MODEL_NONE:
 			if (ddi_copyin((void *)arg, &propget,
@@ -519,14 +465,6 @@ pool_ioctl(dev_t dev, int cmd, intptr_t arg, int  mode, cred_t *credp,
 			return (ret);
 		}
 		switch (model) {
-#ifdef	_MULTI_DATAMODEL
-		case DDI_MODEL_ILP32:
-			propget32.pp_i_bufsize = kbufsz;
-			if (ddi_copyout((caddr_t)&propget32, (void *)arg,
-			    sizeof (pool_propget32_t), mode) != 0)
-				ret = EFAULT;
-			break;
-#endif	/* _MULTI_DATAMODEL */
 		default:
 		case DDI_MODEL_NONE:
 			if (ddi_copyout(&propget, (void *)arg,
@@ -549,19 +487,6 @@ pool_ioctl(dev_t dev, int cmd, intptr_t arg, int  mode, cred_t *credp,
 		break;
 	case POOL_PROPPUT:
 		switch (model) {
-#ifdef _MULTI_DATAMODEL
-		case DDI_MODEL_ILP32:
-			if (ddi_copyin((void *)arg, &propput32,
-			    sizeof (pool_propput32_t), mode) != 0)
-				return (EFAULT);
-			propput.pp_o_id_type = propput32.pp_o_id_type;
-			propput.pp_o_id_sub_type = propput32.pp_o_id_sub_type;
-			propput.pp_o_id = propput32.pp_o_id;
-			propput.pp_o_bufsize = propput32.pp_o_bufsize;
-			propput.pp_o_buf =
-			    (char *)(uintptr_t)propput32.pp_o_buf;
-			break;
-#endif	/* _MULTI_DATAMODEL */
 		default:
 		case DDI_MODEL_NONE:
 			if (ddi_copyin((void *)arg, &propput,
@@ -603,20 +528,6 @@ pool_ioctl(dev_t dev, int cmd, intptr_t arg, int  mode, cred_t *credp,
 		break;
 	case POOL_PROPRM:
 		switch (model) {
-#ifdef _MULTI_DATAMODEL
-		case DDI_MODEL_ILP32:
-			if (ddi_copyin((void *)arg, &proprm32,
-			    sizeof (pool_proprm32_t), mode) != 0)
-				return (EFAULT);
-			proprm.pp_o_id_type = proprm32.pp_o_id_type;
-			proprm.pp_o_id_sub_type = proprm32.pp_o_id_sub_type;
-			proprm.pp_o_id = proprm32.pp_o_id;
-			proprm.pp_o_prop_name_size =
-			    proprm32.pp_o_prop_name_size;
-			proprm.pp_o_prop_name =
-			    (void *)(uintptr_t)proprm32.pp_o_prop_name;
-			break;
-#endif	/* _MULTI_DATAMODEL */
 		default:
 		case DDI_MODEL_NONE:
 			if (ddi_copyin((void *)arg, &proprm,

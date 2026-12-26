@@ -22,6 +22,7 @@
 /*
  * Copyright (c) 1992, 2010, Oracle and/or its affiliates. All rights reserved.
  * Copyright 2019 Joyent, Inc.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <sys/param.h>
@@ -65,19 +66,10 @@ static kmutex_t systrace_lock;		/* syscall tracing lock */
 #define	syscalltrace 0
 #endif /* SYSCALLTRACE */
 
-typedef	int64_t (*llfcn_t)();	/* function returning long long */
-
 int pre_syscall(void);
 void post_syscall(long rval1, long rval2);
 static krwlock_t *lock_syscall(struct sysent *, uint_t);
 void deferred_singlestep_trap(caddr_t);
-
-#ifdef _SYSCALL32_IMPL
-#define	LWP_GETSYSENT(lwp)	\
-	(lwp_getdatamodel(lwp) == DATAMODEL_NATIVE ? sysent : sysent32)
-#else
-#define	LWP_GETSYSENT(lwp)	(sysent)
-#endif
 
 /*
  * If watchpoints are active, don't make copying in of
@@ -91,137 +83,6 @@ copyin_args(struct regs *rp, long *ap, uint_t nargs)
 	ASSERT(nargs <= MAXSYSARGS);
 
 	return (copyin_nowatch(sp, ap, nargs * sizeof (*sp)));
-}
-
-#if defined(_SYSCALL32_IMPL)
-static int
-copyin_args32(struct regs *rp, long *ap, uint_t nargs)
-{
-	greg32_t *sp = 1 + (greg32_t *)rp->r_sp;	/* skip ret addr */
-	uint32_t a32[MAXSYSARGS];
-	int rc;
-
-	ASSERT(nargs <= MAXSYSARGS);
-
-	if ((rc = copyin_nowatch(sp, a32, nargs * sizeof (*sp))) == 0) {
-		uint32_t *a32p = &a32[0];
-
-		while (nargs--)
-			*ap++ = (ulong_t)*a32p++;
-	}
-	return (rc);
-}
-#define	COPYIN_ARGS32	copyin_args32
-#else
-#define	COPYIN_ARGS32	copyin_args
-#endif
-
-/*
- * Error handler for system calls where arg copy gets fault.
- */
-static longlong_t
-syscall_err()
-{
-	return (0);
-}
-
-/*
- * Corresponding sysent entry to allow syscall_entry caller
- * to invoke syscall_err.
- */
-static struct sysent sysent_err =  {
-	0, SE_32RVAL1, NULL, NULL, (llfcn_t)syscall_err
-};
-
-/*
- * Called from syscall() when a non-trivial 32-bit system call occurs.
- *	Sets up the args and returns a pointer to the handler.
- */
-struct sysent *
-syscall_entry(kthread_t *t, long *argp)
-{
-	klwp_t *lwp = ttolwp(t);
-	struct regs *rp = lwptoregs(lwp);
-	unsigned int code;
-	struct sysent *callp;
-	struct sysent *se = LWP_GETSYSENT(lwp);
-	int error = 0;
-	uint_t nargs;
-
-	ASSERT(t == curthread && curthread->t_schedflag & TS_DONT_SWAP);
-
-	lwp->lwp_ru.sysc++;
-	lwp->lwp_eosys = NORMALRETURN;	/* assume this will be normal */
-
-	/*
-	 * Set lwp_ap to point to the args, even if none are needed for this
-	 * system call.  This is for the loadable-syscall case where the
-	 * number of args won't be known until the system call is loaded, and
-	 * also maintains a non-NULL lwp_ap setup for get_syscall_args(). Note
-	 * that lwp_ap MUST be set to a non-NULL value _BEFORE_ t_sysnum is
-	 * set to non-zero; otherwise get_syscall_args(), seeing a non-zero
-	 * t_sysnum for this thread, will charge ahead and dereference lwp_ap.
-	 */
-	lwp->lwp_ap = argp;		/* for get_syscall_args */
-
-	code = rp->r_r0;
-	t->t_sysnum = (short)code;
-	callp = code >= NSYSCALL ? &nosys_ent : se + code;
-
-	if ((t->t_pre_sys | syscalltrace) != 0) {
-		error = pre_syscall();
-
-		/*
-		 * pre_syscall() has taken care so that lwp_ap is current;
-		 * it either points to syscall-entry-saved amd64 regs,
-		 * or it points to lwp_arg[], which has been re-copied from
-		 * the ia32 ustack, but either way, it's a current copy after
-		 * /proc has possibly mucked with the syscall args.
-		 */
-
-		if (error)
-			return (&sysent_err);	/* use dummy handler */
-	}
-
-	/*
-	 * Fetch the system call arguments to the kernel stack copy used
-	 * for syscall handling.
-	 * Note: for loadable system calls the number of arguments required
-	 * may not be known at this point, and will be zero if the system call
-	 * was never loaded.  Once the system call has been loaded, the number
-	 * of args is not allowed to be changed.
-	 */
-	if ((nargs = (uint_t)callp->sy_narg) != 0 &&
-	    COPYIN_ARGS32(rp, argp, nargs)) {
-		(void) set_errno(EFAULT);
-		return (&sysent_err);	/* use dummy handler */
-	}
-
-	return (callp);		/* return sysent entry for caller */
-}
-
-void
-syscall_exit(kthread_t *t, long rval1, long rval2)
-{
-	/*
-	 * Handle signals and other post-call events if necessary.
-	 */
-	if ((t->t_post_sys_ast | syscalltrace) == 0) {
-		klwp_t *lwp = ttolwp(t);
-		struct regs *rp = lwptoregs(lwp);
-
-		/*
-		 * Normal return.
-		 * Clear error indication and set return values.
-		 */
-		rp->r_ps &= ~PS_C;	/* reset carry bit */
-		rp->r_r0 = rval1;
-		rp->r_r1 = rval2;
-		lwp->lwp_state = LWP_USER;
-	} else {
-		post_syscall(rval1, rval2);
-	}
-	t->t_sysnum = 0;		/* invalidate args */
 }
 
 /*
@@ -247,23 +108,13 @@ pre_syscall()
 
 #if defined(DEBUG)
 	/*
-	 * On the i386 kernel, lwp_ap points at the piece of the thread
-	 * stack that we copy the users arguments into.
-	 *
-	 * On the amd64 kernel, the syscall arguments in the rdi..r9
-	 * registers should be pointed at by lwp_ap.  If the args need to
-	 * be copied so that those registers can be changed without losing
-	 * the ability to get the args for /proc, they can be saved by
-	 * save_syscall_args(), and lwp_ap will be restored by post_syscall().
+	 * The syscall arguments in the rdi..r9 registers should be pointed
+	 * at by lwp_ap.  If the args need to be copied so that those
+	 * registers can be changed without losing the ability to get the
+	 * args for /proc, they can be saved by save_syscall_args(), and
+	 * lwp_ap will be restored by post_syscall().
 	 */
-	if (lwp_getdatamodel(lwp) == DATAMODEL_NATIVE) {
-#if defined(_LP64)
-		ASSERT(lwp->lwp_ap == (long *)&lwptoregs(lwp)->r_rdi);
-	} else {
-#endif
-		ASSERT((caddr_t)lwp->lwp_ap > t->t_stkbase &&
-		    (caddr_t)lwp->lwp_ap < t->t_stk);
-	}
+	ASSERT(lwp->lwp_ap == (long *)&lwptoregs(lwp)->r_rdi);
 #endif	/* DEBUG */
 
 	/*
@@ -299,42 +150,24 @@ pre_syscall()
 				stop(PR_SYSENTRY, code);
 
 				/*
-				 * /proc may have modified syscall args,
-				 * either in regs for amd64 or on ustack
-				 * for ia32.  Either way, arrange to
-				 * copy them again, both for the syscall
-				 * handler and for other consumers in
-				 * post_syscall (like audit).  Here, we
-				 * only do amd64, and just set lwp_ap
-				 * back to the kernel-entry stack copy;
-				 * the syscall ml code redoes
-				 * move-from-regs to set up for the
-				 * syscall handler after we return.  For
-				 * ia32, save_syscall_args() below makes
-				 * an lwp_ap-accessible copy.
+				 * /proc may have modified syscall args
+				 * in regs.  Arrange to copy them again,
+				 * both for the syscall handler and for
+				 * other consumers in post_syscall (like
+				 * audit): set lwp_ap back to the
+				 * kernel-entry stack copy; the syscall
+				 * ml code redoes move-from-regs to set
+				 * up for the syscall handler after we
+				 * return.
 				 */
-#if defined(_LP64)
-				if (lwp_getdatamodel(lwp) == DATAMODEL_NATIVE) {
-					lwp->lwp_argsaved = 0;
-					lwp->lwp_ap =
-					    (long *)&lwptoregs(lwp)->r_rdi;
-				}
-#endif
+				lwp->lwp_argsaved = 0;
+				lwp->lwp_ap =
+				    (long *)&lwptoregs(lwp)->r_rdi;
 			}
 			mutex_exit(&p->p_lock);
 		}
 		repost = 1;
 	}
-
-	/*
-	 * ia32 kernel, or ia32 proc on amd64 kernel: keep args in
-	 * lwp_arg for post-syscall processing, regardless of whether
-	 * they might have been changed in /proc above.
-	 */
-#if defined(_LP64)
-	if (lwp_getdatamodel(lwp) != DATAMODEL_NATIVE)
-#endif
-		(void) save_syscall_args();
 
 	if (lwp->lwp_sysabort) {
 		/*
@@ -378,7 +211,7 @@ pre_syscall()
 		if (code >= NSYSCALL)
 			callp = &nosys_ent;	/* nosys has no args */
 		else
-			callp = LWP_GETSYSENT(lwp) + code;
+			callp = sysent + code;
 		(void) save_syscall_args();
 		mutex_enter(&systrace_lock);
 		printf("%d: ", p->p_pid);
@@ -447,9 +280,8 @@ post_syscall(long rval1, long rval2)
 		goto sig_check;
 	/*
 	 * If the trace flag is set, mark the lwp to take a single-step trap
-	 * on return to user level (below). The x86 lcall interface and
-	 * sysenter has already done this, and turned off the flag, but
-	 * amd64 syscall interface has not.
+	 * on return to user level (below).  The syscall instruction does not
+	 * do this itself.
 	 */
 	if (rp->r_ps & PS_T) {
 		lwp->lwp_pcb.pcb_flags |= DEBUG_PENDING;
@@ -482,8 +314,7 @@ post_syscall(long rval1, long rval2)
 	 */
 	if (PTOU(p)->u_systrap) {
 		if (prismember(&PTOU(p)->u_exitmask, code)) {
-			if (lwp_getdatamodel(lwp) == DATAMODEL_LP64)
-				(void) save_syscall_args();
+			(void) save_syscall_args();
 			proc_stop = 1;
 		}
 		repost = 1;
@@ -494,8 +325,7 @@ post_syscall(long rval1, long rval2)
 	 */
 	if (curthread->t_rprof != NULL &&
 	    curthread->t_rprof->rp_anystate != 0) {
-		if (lwp_getdatamodel(lwp) == DATAMODEL_LP64)
-			(void) save_syscall_args();
+		(void) save_syscall_args();
 		sigprof = 1;
 	}
 
@@ -655,7 +485,7 @@ sig_check:
 
 		if (sigprof) {
 			int nargs = (code > 0 && code < NSYSCALL)?
-			    LWP_GETSYSENT(lwp)[code].sy_narg : 0;
+			    sysent[code].sy_narg : 0;
 			realsigprof(code, nargs, error);
 			t->t_sig_check = 1;	/* recheck next time */
 		}
@@ -722,18 +552,12 @@ sig_check:
 	thread_lock(t);
 	t->t_sysnum = 0;		/* no longer in a system call */
 
-	if (lwp_getdatamodel(lwp) == DATAMODEL_NATIVE) {
-#if defined(_LP64)
-		/*
-		 * In case the args were copied to the lwp, reset the
-		 * pointer so the next syscall will have the right
-		 * lwp_ap pointer.
-		 */
-		lwp->lwp_ap = (long *)&rp->r_rdi;
-	} else {
-#endif
-		lwp->lwp_ap = NULL;	/* reset on every syscall entry */
-	}
+	/*
+	 * In case the args were copied to the lwp, reset the
+	 * pointer so the next syscall will have the right
+	 * lwp_ap pointer.
+	 */
+	lwp->lwp_ap = (long *)&rp->r_rdi;
 	thread_unlock(t);
 
 	lwp->lwp_argsaved = 0;
@@ -853,40 +677,6 @@ nosys32(void)
 }
 
 /*
- * Execute a 32-bit system call on behalf of the current thread.
- */
-void
-dosyscall(void)
-{
-	/*
-	 * Need space on the stack to store syscall arguments.
-	 */
-	long		syscall_args[MAXSYSARGS];
-	struct sysent	*se;
-	int64_t		ret;
-
-	syscall_mstate(LMS_TRAP, LMS_SYSTEM);
-
-	ASSERT(curproc->p_model == DATAMODEL_ILP32);
-
-	CPU_STATS_ENTER_K();
-	CPU_STATS_ADDQ(CPU, sys, syscall, 1);
-	CPU_STATS_EXIT_K();
-
-	se = syscall_entry(curthread, syscall_args);
-
-	/*
-	 * syscall_entry() copied all 8 arguments into syscall_args.
-	 */
-	ret = se->sy_callc(syscall_args[0], syscall_args[1], syscall_args[2],
-	    syscall_args[3], syscall_args[4], syscall_args[5], syscall_args[6],
-	    syscall_args[7]);
-
-	syscall_exit(curthread, (int)ret & 0xffffffffu, (int)(ret >> 32));
-	syscall_mstate(LMS_SYSTEM, LMS_TRAP);
-}
-
-/*
  * Get the arguments to the current system call. See comment atop
  * save_syscall_args() regarding lwp_ap usage.
  */
@@ -900,10 +690,7 @@ get_syscall_args(klwp_t *lwp, long *argp, int *nargsp)
 	long	*ap;
 	int	nargs;
 
-#if defined(_LP64)
-	if (lwp_getdatamodel(lwp) == DATAMODEL_LP64)
-		mask = 0xfffffffffffffffful;
-#endif
+	mask = 0xfffffffffffffffful;
 
 	/*
 	 * The thread lock must be held while looking at the arguments to ensure
@@ -920,7 +707,7 @@ get_syscall_args(klwp_t *lwp, long *argp, int *nargsp)
 	thread_unlock(t);
 
 	if (code != 0 && code < NSYSCALL) {
-		nargs = LWP_GETSYSENT(lwp)[code].sy_narg;
+		nargs = sysent[code].sy_narg;
 
 		ASSERT(nargs <= MAXSYSARGS);
 
@@ -934,55 +721,18 @@ get_syscall_args(klwp_t *lwp, long *argp, int *nargsp)
 	return (code);
 }
 
-#ifdef _SYSCALL32_IMPL
-/*
- * Get the arguments to the current 32-bit system call.
- */
-uint_t
-get_syscall32_args(klwp_t *lwp, int *argp, int *nargsp)
-{
-	long args[MAXSYSARGS];
-	uint_t i, code;
-
-	code = get_syscall_args(lwp, args, nargsp);
-
-	for (i = 0; i != *nargsp; i++)
-		*argp++ = (int)args[i];
-	return (code);
-}
-#endif
 
 /*
  * Save the system call arguments in a safe place.
  *
- * On the i386 kernel:
+ * lwp->lwp_ap normally points to %rdi..%r9 in the reg structure.  If the
+ * user is going to change the argument registers, rax, or the stack and
+ * might want to get the args (for /proc tracing), it must copy the args
+ * elsewhere via save_syscall_args().
  *
- *	Copy the users args prior to changing the stack or stack pointer.
- *	This is so /proc will be able to get a valid copy of the
- *	args from the user stack even after the user stack has been changed.
- *	Note that the kernel stack copy of the args may also have been
- *	changed by a system call handler which takes C-style arguments.
- *
- *	Note that this may be called by stop() from trap().  In that case
- *	t_sysnum will be zero (syscall_exit clears it), so no args will be
- *	copied.
- *
- * On the amd64 kernel:
- *
- *	For 64-bit applications, lwp->lwp_ap normally points to %rdi..%r9
- *	in the reg structure. If the user is going to change the argument
- *	registers, rax, or the stack and might want to get the args (for
- *	/proc tracing), it must copy the args elsewhere via save_syscall_args().
- *
- *	For 32-bit applications, lwp->lwp_ap normally points to a copy of
- *	the system call arguments on the kernel stack made from the user
- *	stack.  Copy the args prior to change the stack or stack pointer.
- *	This is so /proc will be able to get a valid copy of the args
- *	from the user stack even after that stack has been changed.
- *
- *	This may be called from stop() even when we're not in a system call.
- *	Since there's no easy way to tell, this must be safe (not panic).
- *	If the copyins get data faults, return non-zero.
+ * This may be called from stop() even when we're not in a system call.
+ * Since there's no easy way to tell, this must be safe (not panic).
+ * If the copyins get data faults, return non-zero.
  */
 int
 save_syscall_args()
@@ -998,7 +748,7 @@ save_syscall_args()
 	if (code >= NSYSCALL) {
 		nargs = 0;		/* illegal syscall */
 	} else {
-		struct sysent *se = LWP_GETSYSENT(lwp);
+		struct sysent *se = sysent;
 		struct sysent *callp = se + code;
 
 		nargs = callp->sy_narg;
@@ -1030,23 +780,16 @@ save_syscall_args()
 
 	ASSERT(nargs <= MAXSYSARGS);
 
-	if (lwp_getdatamodel(lwp) == DATAMODEL_NATIVE) {
-#if defined(_LP64)
-		struct regs *rp = lwptoregs(lwp);
+	struct regs *rp = lwptoregs(lwp);
 
-		lwp->lwp_arg[0] = rp->r_rdi;
-		lwp->lwp_arg[1] = rp->r_rsi;
-		lwp->lwp_arg[2] = rp->r_rdx;
-		lwp->lwp_arg[3] = rp->r_rcx;
-		lwp->lwp_arg[4] = rp->r_r8;
-		lwp->lwp_arg[5] = rp->r_r9;
-		if (nargs > 6 && copyin_args(rp, &lwp->lwp_arg[6], nargs - 6))
-			return (-1);
-	} else {
-#endif
-		if (COPYIN_ARGS32(lwptoregs(lwp), lwp->lwp_arg, nargs))
-			return (-1);
-	}
+	lwp->lwp_arg[0] = rp->r_rdi;
+	lwp->lwp_arg[1] = rp->r_rsi;
+	lwp->lwp_arg[2] = rp->r_rdx;
+	lwp->lwp_arg[3] = rp->r_rcx;
+	lwp->lwp_arg[4] = rp->r_r8;
+	lwp->lwp_arg[5] = rp->r_r9;
+	if (nargs > 6 && copyin_args(rp, &lwp->lwp_arg[6], nargs - 6))
+		return (-1);
 out:
 	lwp->lwp_ap = lwp->lwp_arg;
 	lwp->lwp_argsaved = 1;
@@ -1075,7 +818,7 @@ syscall_ap(void)
 	klwp_t	*lwp = ttolwp(t);
 	struct regs *rp = lwptoregs(lwp);
 
-	callp = LWP_GETSYSENT(lwp) + t->t_sysnum;
+	callp = sysent + t->t_sysnum;
 
 	/*
 	 * If the arguments don't fit in registers %rdi-%r9, make sure they
@@ -1164,12 +907,11 @@ loadable_syscall(
     long a0, long a1, long a2, long a3,
     long a4, long a5, long a6, long a7)
 {
-	klwp_t *lwp = ttolwp(curthread);
 	int64_t	rval;
 	struct sysent *callp;
-	struct sysent *se = LWP_GETSYSENT(lwp);
+	struct sysent *se = sysent;
 	krwlock_t *module_lock;
-	int code, error = 0;
+	int code;
 
 	code = curthread->t_sysnum;
 	callp = se + code;
@@ -1183,30 +925,11 @@ loadable_syscall(
 	 * we've locked either the loaded syscall or nosys
 	 */
 
-	if (lwp_getdatamodel(lwp) == DATAMODEL_NATIVE) {
-#if defined(_LP64)
-		if (callp->sy_flags & SE_ARGC) {
-			rval = (int64_t)(*callp->sy_call)(a0, a1, a2, a3,
-			    a4, a5);
-		} else {
-			rval = syscall_ap();
-		}
+	if (callp->sy_flags & SE_ARGC) {
+		rval = (int64_t)(*callp->sy_call)(a0, a1, a2, a3,
+		    a4, a5);
 	} else {
-#endif
-		/*
-		 * Now that it's loaded, make sure enough args were copied.
-		 */
-		if (COPYIN_ARGS32(lwptoregs(lwp), lwp->lwp_ap, callp->sy_narg))
-			error = EFAULT;
-		if (error) {
-			rval = set_errno(error);
-		} else if (callp->sy_flags & SE_ARGC) {
-			rval = (int64_t)(*callp->sy_call)(lwp->lwp_ap[0],
-			    lwp->lwp_ap[1], lwp->lwp_ap[2], lwp->lwp_ap[3],
-			    lwp->lwp_ap[4], lwp->lwp_ap[5]);
-		} else {
-			rval = syscall_ap();
-		}
+		rval = syscall_ap();
 	}
 
 	rw_exit(module_lock);

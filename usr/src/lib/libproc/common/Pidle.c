@@ -24,6 +24,7 @@
  */
 /*
  * Copyright (c) 2013 by Delphix. All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <stdlib.h>
@@ -117,9 +118,6 @@ static const ps_ops_t P_idle_ops = {
 	.pop_platform	= (pop_platform_t)Pidle_voidp,
 	.pop_uname	= (pop_uname_t)Pidle_int,
 	.pop_zonename	= (pop_zonename_t)Pidle_voidp,
-#if defined(__i386) || defined(__amd64)
-	.pop_ldt	= (pop_ldt_t)Pidle_int
-#endif
 };
 
 static int

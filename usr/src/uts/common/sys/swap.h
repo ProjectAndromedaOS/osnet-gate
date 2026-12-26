@@ -21,6 +21,7 @@
 /*
  * Copyright 2014 Garrett D'Amore <garrett@damore.org>
  * Copyright (c) 1987, 2010, Oracle and/or its affiliates. All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*	Copyright (c) 1983, 1984, 1985, 1986, 1987, 1988, 1989 AT&T	*/
@@ -109,9 +110,6 @@ typedef struct	swaptable32 {
 
 #if defined(_KERNEL)
 extern int swapctl(int, void *, int *);
-#if defined(_LP64) && defined(_SYSCALL32)
-extern int swapctl32(int, void *, int *);
-#endif /* _LP64 && _SYSCALL32 */
 #else /* !_KERNEL */
 extern int swapctl(int, void *);
 #endif /* _KERNEL */

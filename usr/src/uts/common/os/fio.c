@@ -23,6 +23,7 @@
  * Copyright (c) 1989, 2010, Oracle and/or its affiliates. All rights reserved.
  * Copyright 2015, Joyent Inc.
  * Copyright 2026 Oxide Computer Company
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*	Copyright (c) 1984, 1986, 1987, 1988, 1989 AT&T	*/
@@ -1614,8 +1615,7 @@ f_badfd(int start, int *fdp, int action)
 
 #ifdef _LP64
 	/* No restrictions on 64 bit _file */
-	if (get_udatamodel() != DATAMODEL_ILP32)
-		return (EINVAL);
+	return (EINVAL);
 #endif
 
 	if (start > BADFD_MAX || start < BADFD_MIN)

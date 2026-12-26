@@ -21,6 +21,7 @@
 /*
  * Copyright (c) 2006, 2010, Oracle and/or its affiliates. All rights reserved.
  * Copyright 2020 OmniOS Community Edition (OmniOSce) Association.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #ifndef _COMMON_BRAND_ASM_H
@@ -41,9 +42,8 @@ extern "C" {
 
 #ifdef _ASM	/* The remainder of this file is only for assembly files */
 
-#if defined(__amd64)
 /*
- * Common to all 64-bit callbacks:
+ * Common to all callbacks:
  *
  * We're running on the kernel's %gs.
  *
@@ -59,7 +59,7 @@ extern "C" {
  * userlevel emulation code, the callback should restore %r15 if the emulation
  * depends on the original userlevel value.
  *
- * 64-BIT INTERPOSITION STACK
+ * INTERPOSITION STACK
  * On entry to the callback the stack looks like this:
  *         --------------------------------------
  *      32 | callback pointer			|
@@ -81,62 +81,6 @@ extern "C" {
 #define	SCR_REG		%r15
 #define	SCR_REGB	%r15b
 #define	SYSCALL_REG	%rax
-
-/*
- * 64-BIT INT STACK
- * For int callbacks (e.g. int91) the saved stack pointer (V_SSP) points at
- * the state saved when we took the interrupt:
- *	   --------------------------------------
- *    | 32 | user's %ss				|
- *    | 24 | user's %esp			|
- *    | 16 | EFLAGS register			|
- *    v  8 | user's %cs				|
- *       0 | user's %eip (user return address)	|
- *	   --------------------------------------
- */
-#define	V_U_EIP		(CLONGSIZE * 0)
-
-#else	/* !__amd64 */
-/*
- * 32-BIT INTERPOSITION STACK
- * When our syscall interposition callback entry point gets invoked the
- * stack looks like this:
- *         --------------------------------------
- *    | 16 | 'scratch space'			|
- *    | 12 | user's %ebx			|
- *    |  8 | user's %gs selector		|
- *    v  4 | lwp pointer			|
- *       0 | callback wrapper return addr	|
- *         --------------------------------------
- */
-
-#define	V_COUNT	5
-#define	V_END		(CLONGSIZE * 5)
-#define	V_U_EBX		(CLONGSIZE * 3)
-#define	V_LWP		(CLONGSIZE * 1)
-#define	V_CB_ADDR	(CLONGSIZE * 0)
-
-#define	SP_REG		%esp
-#define	SCR_REG		%ebx
-#define	SCR_REGB	%bl
-#define	SYSCALL_REG	%eax
-
-/*
- * 32-BIT INT STACK
- * For the lcall handler for 32-bit OS (i.e. xxx_brand_syscall_callback)
- * above the stack contents common to all callbacks is the int/lcall-specific
- * state:
- *	   --------------------------------------
- *    | 36 | user's %ss				|
- *    | 32 | user's %esp			|
- *    | 28 | EFLAGS register			|
- *    v 24 | user's %cs				|
- *      20 | user's %eip (user return address)	|
- *	   --------------------------------------
- */
-#define	V_U_EIP		(V_END + (CLONGSIZE * 0))
-
-#endif	/* !__amd64 */
 
 /*
  * The following macros allow us to access to variables/parameters passed

@@ -20,6 +20,7 @@
  */
 /*
  * Copyright (c) 2006, 2010, Oracle and/or its affiliates. All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #ifndef _SYS_MACHBRAND_H
@@ -34,18 +35,12 @@ extern "C" {
 #include <sys/model.h>
 
 struct brand_mach_ops {
-	void	(*b_sysenter)(void);
-	void	(*b_int91)(void);
 	void	(*b_syscall)(void);
-	void	(*b_syscall32)(void);
 };
 
 #endif	/* _ASM */
 
-#define	BRAND_CB_SYSENTER	0
-#define	BRAND_CB_INT91		1
-#define	BRAND_CB_SYSCALL	2
-#define	BRAND_CB_SYSCALL32	3
+#define	BRAND_CB_SYSCALL	0
 
 #ifdef	__cplusplus
 }

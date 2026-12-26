@@ -21,6 +21,7 @@
 /*
  * Copyright 2007 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <sys/types.h>
@@ -63,58 +64,3 @@ getpagesizes(int legacy, size_t *buf, int nelem)
 	kmem_free(pgsza, sizeof (*pgsza) * nelem);
 	return (nelem);
 }
-
-#if defined(_SYSCALL32_IMPL)
-
-/*
- * Some future platforms will support page sizes larger than
- * a 32-bit address space.
- */
-int
-getpagesizes32(int legacy, size32_t *buf, int nelem)
-{
-	int i, pagesizes = page_num_user_pagesizes(legacy);
-	size32_t *pgsza32;
-	size_t pgsz;
-	int rc;
-
-	if (nelem < 0) {
-		return (set_errno(EINVAL));
-	}
-	if (nelem == 0 && buf != NULL) {
-		return (set_errno(EINVAL));
-	}
-
-	pgsza32 = kmem_alloc(sizeof (*pgsza32) * pagesizes, KM_SLEEP);
-	for (i = 0; i < pagesizes; i++) {
-		pgsz = page_get_user_pagesize(i);
-		pgsza32[i] = (size32_t)pgsz;
-		if (pgsz > (size32_t)-1) {
-			pagesizes = i - 1;
-			break;
-		}
-	}
-	ASSERT(pagesizes > 0);
-	ASSERT(page_get_user_pagesize(pagesizes - 1) <= (size32_t)-1);
-	if (nelem > pagesizes) {
-		nelem = pagesizes;
-	}
-	if (nelem == 0 && buf == NULL) {
-		rc = pagesizes;
-		goto done;
-	}
-	if (buf == NULL) {
-		rc = set_errno(EINVAL);
-		goto done;
-	}
-	if (copyout(pgsza32, buf, nelem * sizeof (*pgsza32)) != 0) {
-		rc = set_errno(EFAULT);
-		goto done;
-	}
-	rc = nelem;
-done:
-	kmem_free(pgsza32, sizeof (*pgsza32) *
-	    page_num_user_pagesizes(legacy));
-	return (rc);
-}
-#endif

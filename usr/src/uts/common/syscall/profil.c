@@ -23,6 +23,7 @@
  * Copyright (c) 1998, Sun Microsystems, Inc.
  * All rights reserved.
  * Copyright 2012 Milan Jurik. All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*	Copyright (c) 1984, 1986, 1987, 1988, 1989 AT&T	*/
@@ -74,8 +75,7 @@ pcsample(void *buf, long nsamples)
 	struct proc *p = ttoproc(curthread);
 	long count = 0;
 
-	if (nsamples < 0 ||
-	    ((get_udatamodel() != DATAMODEL_NATIVE) && (nsamples > INT32_MAX)))
+	if (nsamples < 0)
 		return (set_errno(EINVAL));
 
 	mutex_enter(&p->p_pflock);

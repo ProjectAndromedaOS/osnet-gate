@@ -22,6 +22,7 @@
  * Copyright (c) 2008, 2010, Oracle and/or its affiliates. All rights reserved.
  * Copyright 2022 Tintri by DDN, Inc. All rights reserved.
  * Copyright (c) 2017, Joyent, Inc.  All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <sys/cpuvar.h>
@@ -440,7 +441,6 @@ iscsit_drv_ioctl(dev_t drv, int cmd, intptr_t argp, int flag, cred_t *cred,
     int *retval)
 {
 	iscsit_ioc_set_config_t		setcfg;
-	iscsit_ioc_set_config32_t	setcfg32;
 	char				*cfg_pnvlist = NULL;
 	nvlist_t			*cfg_nvlist = NULL;
 	it_config_t			*cfg = NULL;
@@ -499,19 +499,6 @@ iscsit_drv_ioctl(dev_t drv, int cmd, intptr_t argp, int flag, cred_t *cred,
 	case ISCSIT_IOC_SET_CONFIG:
 		/* Any errors must set state back to ISE_ENABLED */
 		switch (ddi_model_convert_from(flag & FMODELS)) {
-		case DDI_MODEL_ILP32:
-			if (ddi_copyin((void *)argp, &setcfg32,
-			    sizeof (iscsit_ioc_set_config32_t), flag) != 0) {
-				rc = EFAULT;
-				goto cleanup;
-			}
-
-			setcfg.set_cfg_pnvlist =
-			    (char *)((uintptr_t)setcfg32.set_cfg_pnvlist);
-			setcfg.set_cfg_vers = setcfg32.set_cfg_vers;
-			setcfg.set_cfg_pnvlist_len =
-			    setcfg32.set_cfg_pnvlist_len;
-			break;
 		case DDI_MODEL_NONE:
 			if (ddi_copyin((void *)argp, &setcfg,
 			    sizeof (iscsit_ioc_set_config_t), flag) != 0) {

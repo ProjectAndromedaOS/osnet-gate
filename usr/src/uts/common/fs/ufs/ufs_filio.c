@@ -21,6 +21,7 @@
 /*
  * Copyright (c) 1991, 2010, Oracle and/or its affiliates. All rights reserved.
  * Copyright 2024 Oxide Computer Company
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <sys/types.h>
@@ -97,7 +98,7 @@ ufs_fioio(
 	struct file	*fpio	= NULL;	/* file  for inode open */
 	struct inode	*ip;		/* inode for file system */
 	struct fs	*fs;		/* fs    for file system */
-	STRUCT_DECL(fioio, fio);	/* copy of user's fioio struct */
+	struct fioio fio;	/* copy of user's fioio struct */
 
 	/*
 	 * must be privileged
@@ -105,12 +106,10 @@ ufs_fioio(
 	if (secpolicy_fs_config(cr, vp->v_vfsp) != 0)
 		return (EPERM);
 
-	STRUCT_INIT(fio, flag & DATAMODEL_MASK);
-
 	/*
 	 * get user's copy of fioio struct
 	 */
-	if (copyin(fiou, STRUCT_BUF(fio), STRUCT_SIZE(fio)))
+	if (copyin(fiou, &fio, sizeof (fio)))
 		return (EFAULT);
 
 	ip = VTOI(vp);
@@ -119,9 +118,9 @@ ufs_fioio(
 	/*
 	 * check the inode number against the fs's inode number bounds
 	 */
-	if (STRUCT_FGET(fio, fio_ino) < UFSROOTINO)
+	if (fio.fio_ino < UFSROOTINO)
 		return (ESRCH);
-	if (STRUCT_FGET(fio, fio_ino) >= fs->fs_ncg * fs->fs_ipg)
+	if (fio.fio_ino >= fs->fs_ncg * fs->fs_ipg)
 		return (ESRCH);
 
 	rw_enter(&ip->i_ufsvfs->vfs_dqrwlock, RW_READER);
@@ -129,7 +128,7 @@ ufs_fioio(
 	/*
 	 * get the inode
 	 */
-	error = ufs_iget(ip->i_vfs, STRUCT_FGET(fio, fio_ino), &ipio, cr);
+	error = ufs_iget(ip->i_vfs, fio.fio_ino, &ipio, cr);
 
 	rw_exit(&ip->i_ufsvfs->vfs_dqrwlock);
 
@@ -140,7 +139,7 @@ ufs_fioio(
 	 * check the generation number
 	 */
 	rw_enter(&ipio->i_contents, RW_READER);
-	if (ipio->i_gen != STRUCT_FGET(fio, fio_gen)) {
+	if (ipio->i_gen != fio.fio_gen) {
 		error = ESTALE;
 		rw_exit(&ipio->i_contents);
 		goto errout;
@@ -161,7 +160,7 @@ ufs_fioio(
 	 *	Large Files: We open this file descriptor with FOFFMAX flag
 	 *	set so that it will be like a large file open.
 	 */
-	if (falloc(NULL, (FREAD|FOFFMAX), &fpio, STRUCT_FADDR(fio, fio_fd)))
+	if (falloc(NULL, (FREAD|FOFFMAX), &fpio, &fio.fio_fd))
 		goto errout;
 
 	/*
@@ -182,11 +181,11 @@ ufs_fioio(
 	/*
 	 * return the fd
 	 */
-	if (copyout(STRUCT_BUF(fio), fiou, STRUCT_SIZE(fio))) {
+	if (copyout(&fio, fiou, sizeof (fio))) {
 		error = EFAULT;
 		goto errout;
 	}
-	setf(STRUCT_FGET(fio, fio_fd), fpio);
+	setf(fio.fio_fd, fpio);
 	mutex_exit(&fpio->f_tlock);
 	return (0);
 errout:
@@ -194,7 +193,7 @@ errout:
 	 * free the file struct and fd
 	 */
 	if (fpio) {
-		setf(STRUCT_FGET(fio, fio_fd), NULL);
+		setf(fio.fio_fd, NULL);
 		unfalloc(fpio);
 	}
 
@@ -235,18 +234,13 @@ ufs_fiosatime(
 	if (tvu == NULL) {
 		now = 1;
 	} else {
-		if ((flag & DATAMODEL_MASK) == DATAMODEL_ILP32) {
-			if (copyin(tvu, &tv, sizeof (tv)))
-				return (EFAULT);
-		} else {
-			struct timeval tv64;
+		struct timeval tv64;
 
-			if (copyin(tvu, &tv64, sizeof (tv64)))
-				return (EFAULT);
-			if (TIMEVAL_OVERFLOW(&tv64))
-				return (EOVERFLOW);
-			TIMEVAL_TO_TIMEVAL32(&tv, &tv64);
-		}
+		if (copyin(tvu, &tv64, sizeof (tv64)))
+			return (EFAULT);
+		if (TIMEVAL_OVERFLOW(&tv64))
+			return (EOVERFLOW);
+		TIMEVAL_TO_TIMEVAL32(&tv, &tv64);
 
 		if (tv.tv_usec < 0 || tv.tv_usec >= 1000000)
 			return (EINVAL);

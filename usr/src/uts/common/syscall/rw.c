@@ -23,6 +23,7 @@
  * Copyright 2008 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
  * Copyright 2020, Joyent, Inc.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*	Copyright (c) 1983, 1984, 1985, 1986, 1987, 1988, 1989 AT&T	*/
@@ -346,12 +347,7 @@ pread(int fdes, void *cbuf, size_t count, off_t offset)
 	ssize_t bcount;
 	int error = 0;
 	u_offset_t fileoff = (u_offset_t)(ulong_t)offset;
-#ifdef _SYSCALL32_IMPL
-	u_offset_t maxoff = get_udatamodel() == DATAMODEL_ILP32 ?
-	    MAXOFF32_T : MAXOFFSET_T;
-#else
-	const u_offset_t maxoff = MAXOFF32_T;
-#endif
+	const u_offset_t maxoff = MAXOFFSET_T;
 	int in_crit = 0;
 
 	if ((bcount = (ssize_t)count) < 0)
@@ -486,12 +482,7 @@ pwrite(int fdes, void *cbuf, size_t count, off_t offset)
 	ssize_t bcount;
 	int error = 0;
 	u_offset_t fileoff = (u_offset_t)(ulong_t)offset;
-#ifdef _SYSCALL32_IMPL
-	u_offset_t maxoff = get_udatamodel() == DATAMODEL_ILP32 ?
-	    MAXOFF32_T : MAXOFFSET_T;
-#else
-	const u_offset_t maxoff = MAXOFF32_T;
-#endif
+	const u_offset_t maxoff = MAXOFFSET_T;
 	int in_crit = 0;
 
 	if ((bcount = (ssize_t)count) < 0)
@@ -632,49 +623,6 @@ readv(int fdes, struct iovec *iovp, int iovcnt)
 		aiov = kmem_alloc(aiovlen, KM_SLEEP);
 	}
 
-#ifdef _SYSCALL32_IMPL
-	/*
-	 * 32-bit callers need to have their iovec expanded,
-	 * while ensuring that they can't move more than 2Gbytes
-	 * of data in a single call.
-	 */
-	if (get_udatamodel() == DATAMODEL_ILP32) {
-		struct iovec32 buf32[IOV_MAX_STACK], *aiov32 = buf32;
-		int aiov32len;
-		ssize32_t count32;
-
-		aiov32len = iovcnt * sizeof (iovec32_t);
-		if (aiovlen != 0)
-			aiov32 = kmem_alloc(aiov32len, KM_SLEEP);
-
-		if (copyin(iovp, aiov32, aiov32len)) {
-			if (aiovlen != 0) {
-				kmem_free(aiov32, aiov32len);
-				kmem_free(aiov, aiovlen);
-			}
-			return (set_errno(EFAULT));
-		}
-
-		count32 = 0;
-		for (i = 0; i < iovcnt; i++) {
-			ssize32_t iovlen32 = aiov32[i].iov_len;
-			count32 += iovlen32;
-			if (iovlen32 < 0 || count32 < 0) {
-				if (aiovlen != 0) {
-					kmem_free(aiov32, aiov32len);
-					kmem_free(aiov, aiovlen);
-				}
-				return (set_errno(EINVAL));
-			}
-			aiov[i].iov_len = iovlen32;
-			aiov[i].iov_base =
-			    (caddr_t)(uintptr_t)aiov32[i].iov_base;
-		}
-
-		if (aiovlen != 0)
-			kmem_free(aiov32, aiov32len);
-	} else
-#endif
 	if (copyin(iovp, aiov, iovcnt * sizeof (iovec_t))) {
 		if (aiovlen != 0)
 			kmem_free(aiov, aiovlen);
@@ -825,48 +773,6 @@ writev(int fdes, struct iovec *iovp, int iovcnt)
 		aiov = kmem_alloc(aiovlen, KM_SLEEP);
 	}
 
-#ifdef _SYSCALL32_IMPL
-	/*
-	 * 32-bit callers need to have their iovec expanded,
-	 * while ensuring that they can't move more than 2Gbytes
-	 * of data in a single call.
-	 */
-	if (get_udatamodel() == DATAMODEL_ILP32) {
-		struct iovec32 buf32[IOV_MAX_STACK], *aiov32 = buf32;
-		int aiov32len;
-		ssize32_t count32;
-
-		aiov32len = iovcnt * sizeof (iovec32_t);
-		if (aiovlen != 0)
-			aiov32 = kmem_alloc(aiov32len, KM_SLEEP);
-
-		if (copyin(iovp, aiov32, aiov32len)) {
-			if (aiovlen != 0) {
-				kmem_free(aiov32, aiov32len);
-				kmem_free(aiov, aiovlen);
-			}
-			return (set_errno(EFAULT));
-		}
-
-		count32 = 0;
-		for (i = 0; i < iovcnt; i++) {
-			ssize32_t iovlen = aiov32[i].iov_len;
-			count32 += iovlen;
-			if (iovlen < 0 || count32 < 0) {
-				if (aiovlen != 0) {
-					kmem_free(aiov32, aiov32len);
-					kmem_free(aiov, aiovlen);
-				}
-				return (set_errno(EINVAL));
-			}
-			aiov[i].iov_len = iovlen;
-			aiov[i].iov_base =
-			    (caddr_t)(uintptr_t)aiov32[i].iov_base;
-		}
-		if (aiovlen != 0)
-			kmem_free(aiov32, aiov32len);
-	} else
-#endif
 	if (copyin(iovp, aiov, iovcnt * sizeof (iovec_t))) {
 		if (aiovlen != 0)
 			kmem_free(aiov, aiovlen);
@@ -1011,12 +917,7 @@ preadv(int fdes, struct iovec *iovp, int iovcnt, off_t offset,
 	 * because we convert it to an unsigned value which will be larger than
 	 * the maximum valid offset.
 	 */
-#if defined(_SYSCALL32_IMPL) || defined(_ILP32)
-	u_offset_t fileoff = ((u_offset_t)extended_offset << 32) |
-	    (u_offset_t)offset;
-#else /* _SYSCALL32_IMPL || _ILP32 */
 	u_offset_t fileoff = (u_offset_t)(ulong_t)offset;
-#endif /* _SYSCALL32_IMPR || _ILP32 */
 
 	int in_crit = 0;
 
@@ -1028,53 +929,11 @@ preadv(int fdes, struct iovec *iovp, int iovcnt, off_t offset,
 		aiov = kmem_alloc(aiovlen, KM_SLEEP);
 	}
 
-#ifdef _SYSCALL32_IMPL
-	/*
-	 * 32-bit callers need to have their iovec expanded,
-	 * while ensuring that they can't move more than 2Gbytes
-	 * of data in a single call.
-	 */
-	if (get_udatamodel() == DATAMODEL_ILP32) {
-		struct iovec32 buf32[IOV_MAX_STACK], *aiov32 = buf32;
-		int aiov32len;
-		ssize32_t count32;
-
-		aiov32len = iovcnt * sizeof (iovec32_t);
+	if (copyin(iovp, aiov, iovcnt * sizeof (iovec_t))) {
 		if (aiovlen != 0)
-			aiov32 = kmem_alloc(aiov32len, KM_SLEEP);
-
-		if (copyin(iovp, aiov32, aiov32len)) {
-			if (aiovlen != 0) {
-				kmem_free(aiov32, aiov32len);
-				kmem_free(aiov, aiovlen);
-			}
-			return (set_errno(EFAULT));
-		}
-
-		count32 = 0;
-		for (i = 0; i < iovcnt; i++) {
-			ssize32_t iovlen32 = aiov32[i].iov_len;
-			count32 += iovlen32;
-			if (iovlen32 < 0 || count32 < 0) {
-				if (aiovlen != 0) {
-					kmem_free(aiov32, aiov32len);
-					kmem_free(aiov, aiovlen);
-				}
-				return (set_errno(EINVAL));
-			}
-			aiov[i].iov_len = iovlen32;
-			aiov[i].iov_base =
-			    (caddr_t)(uintptr_t)aiov32[i].iov_base;
-		}
-		if (aiovlen != 0)
-			kmem_free(aiov32, aiov32len);
-	} else
-#endif /* _SYSCALL32_IMPL */
-		if (copyin(iovp, aiov, iovcnt * sizeof (iovec_t))) {
-			if (aiovlen != 0)
-				kmem_free(aiov, aiovlen);
-			return (set_errno(EFAULT));
-		}
+			kmem_free(aiov, aiovlen);
+		return (set_errno(EFAULT));
+	}
 
 	count = 0;
 	for (i = 0; i < iovcnt; i++) {
@@ -1212,12 +1071,7 @@ pwritev(int fdes, struct iovec *iovp, int iovcnt, off_t offset,
 	/*
 	 * See the comment in preadv for how the offset is handled.
 	 */
-#if defined(_SYSCALL32_IMPL) || defined(_ILP32)
-	u_offset_t fileoff = ((u_offset_t)extended_offset << 32) |
-	    (u_offset_t)offset;
-#else /* _SYSCALL32_IMPL || _ILP32 */
 	u_offset_t fileoff = (u_offset_t)(ulong_t)offset;
-#endif /* _SYSCALL32_IMPR || _ILP32 */
 
 	int in_crit = 0;
 
@@ -1229,53 +1083,11 @@ pwritev(int fdes, struct iovec *iovp, int iovcnt, off_t offset,
 		aiov = kmem_alloc(aiovlen, KM_SLEEP);
 	}
 
-#ifdef _SYSCALL32_IMPL
-	/*
-	 * 32-bit callers need to have their iovec expanded,
-	 * while ensuring that they can't move more than 2Gbytes
-	 * of data in a single call.
-	 */
-	if (get_udatamodel() == DATAMODEL_ILP32) {
-		struct iovec32 buf32[IOV_MAX_STACK], *aiov32 = buf32;
-		int aiov32len;
-		ssize32_t count32;
-
-		aiov32len = iovcnt * sizeof (iovec32_t);
+	if (copyin(iovp, aiov, iovcnt * sizeof (iovec_t))) {
 		if (aiovlen != 0)
-			aiov32 = kmem_alloc(aiov32len, KM_SLEEP);
-
-		if (copyin(iovp, aiov32, aiov32len)) {
-			if (aiovlen != 0) {
-				kmem_free(aiov32, aiov32len);
-				kmem_free(aiov, aiovlen);
-			}
-			return (set_errno(EFAULT));
-		}
-
-		count32 = 0;
-		for (i = 0; i < iovcnt; i++) {
-			ssize32_t iovlen32 = aiov32[i].iov_len;
-			count32 += iovlen32;
-			if (iovlen32 < 0 || count32 < 0) {
-				if (aiovlen != 0) {
-					kmem_free(aiov32, aiov32len);
-					kmem_free(aiov, aiovlen);
-				}
-				return (set_errno(EINVAL));
-			}
-			aiov[i].iov_len = iovlen32;
-			aiov[i].iov_base =
-			    (caddr_t)(uintptr_t)aiov32[i].iov_base;
-		}
-		if (aiovlen != 0)
-			kmem_free(aiov32, aiov32len);
-	} else
-#endif /* _SYSCALL32_IMPL */
-		if (copyin(iovp, aiov, iovcnt * sizeof (iovec_t))) {
-			if (aiovlen != 0)
-				kmem_free(aiov, aiovlen);
-			return (set_errno(EFAULT));
-		}
+			kmem_free(aiov, aiovlen);
+		return (set_errno(EFAULT));
+	}
 
 	count = 0;
 	for (i = 0; i < iovcnt; i++) {
@@ -1407,322 +1219,3 @@ out:
 		return (set_errno(error));
 	return (count);
 }
-
-#if defined(_SYSCALL32_IMPL) || defined(_ILP32)
-
-/*
- * This syscall supplies 64-bit file offsets to 32-bit applications only.
- */
-ssize32_t
-pread64(int fdes, void *cbuf, size32_t count, uint32_t offset_1,
-    uint32_t offset_2)
-{
-	struct uio auio;
-	struct iovec aiov;
-	file_t *fp;
-	register vnode_t *vp;
-	struct cpu *cp;
-	int fflag, ioflag, rwflag;
-	ssize_t bcount;
-	int error = 0;
-	u_offset_t fileoff;
-	int in_crit = 0;
-
-#if defined(_LITTLE_ENDIAN)
-	fileoff = ((u_offset_t)offset_2 << 32) | (u_offset_t)offset_1;
-#else
-	fileoff = ((u_offset_t)offset_1 << 32) | (u_offset_t)offset_2;
-#endif
-
-	if ((bcount = (ssize_t)count) < 0 || bcount > INT32_MAX)
-		return (set_errno(EINVAL));
-
-	if ((fp = getf(fdes)) == NULL)
-		return (set_errno(EBADF));
-	if (((fflag = fp->f_flag) & (FREAD)) == 0) {
-		error = EBADF;
-		goto out;
-	}
-
-	rwflag = 0;
-	vp = fp->f_vnode;
-
-	if (vp->v_type == VREG) {
-
-		if (bcount == 0)
-			goto out;
-
-		/*
-		 * Same as pread. See comments in pread.
-		 */
-
-		if (fileoff > MAXOFFSET_T) {
-			error = EINVAL;
-			goto out;
-		}
-		if (fileoff + bcount > MAXOFFSET_T)
-			bcount = (ssize_t)(MAXOFFSET_T - fileoff);
-	} else if (vp->v_type == VFIFO) {
-		error = ESPIPE;
-		goto out;
-	}
-
-	/*
-	 * We have to enter the critical region before calling VOP_RWLOCK
-	 * to avoid a deadlock with ufs.
-	 */
-	if (nbl_need_check(vp)) {
-		int svmand;
-
-		nbl_start_crit(vp, RW_READER);
-		in_crit = 1;
-		error = nbl_svmand(vp, fp->f_cred, &svmand);
-		if (error != 0)
-			goto out;
-		if (nbl_conflict(vp, NBL_READ, fileoff, bcount, svmand,
-		    NULL)) {
-			error = EACCES;
-			goto out;
-		}
-	}
-
-	aiov.iov_base = cbuf;
-	aiov.iov_len = bcount;
-	(void) VOP_RWLOCK(vp, rwflag, NULL);
-	auio.uio_loffset = fileoff;
-
-	/*
-	 * Note: File size can never be greater than MAXOFFSET_T.
-	 * If ever we start supporting 128 bit files the code
-	 * similar to the one in pread at this place should be here.
-	 * Here we avoid the unnecessary VOP_GETATTR() when we
-	 * know that fileoff == MAXOFFSET_T implies that it is always
-	 * greater than or equal to file size.
-	 */
-	auio.uio_iov = &aiov;
-	auio.uio_iovcnt = 1;
-	auio.uio_resid = bcount;
-	auio.uio_segflg = UIO_USERSPACE;
-	auio.uio_llimit = MAXOFFSET_T;
-	auio.uio_fmode = fflag;
-	auio.uio_extflg = UIO_COPY_CACHED;
-
-	ioflag = auio.uio_fmode & (FAPPEND|FSYNC|FDSYNC|FRSYNC);
-
-	/* If read sync is not asked for, filter sync flags */
-	if ((ioflag & FRSYNC) == 0)
-		ioflag &= ~(FSYNC|FDSYNC);
-	error = VOP_READ(vp, &auio, ioflag, fp->f_cred, NULL);
-	bcount -= auio.uio_resid;
-	CPU_STATS_ENTER_K();
-	cp = CPU;
-	CPU_STATS_ADDQ(cp, sys, sysread, 1);
-	CPU_STATS_ADDQ(cp, sys, readch, (ulong_t)bcount);
-	CPU_STATS_EXIT_K();
-	ttolwp(curthread)->lwp_ru.ioch += (ulong_t)bcount;
-	VOP_RWUNLOCK(vp, rwflag, NULL);
-
-	if (error == EINTR && bcount != 0)
-		error = 0;
-out:
-	if (in_crit)
-		nbl_end_crit(vp);
-	releasef(fdes);
-	if (error)
-		return (set_errno(error));
-	return (bcount);
-}
-
-/*
- * This syscall supplies 64-bit file offsets to 32-bit applications only.
- */
-ssize32_t
-pwrite64(int fdes, void *cbuf, size32_t count, uint32_t offset_1,
-    uint32_t offset_2)
-{
-	struct uio auio;
-	struct iovec aiov;
-	file_t *fp;
-	register vnode_t *vp;
-	struct cpu *cp;
-	int fflag, ioflag, rwflag;
-	ssize_t bcount;
-	int error = 0;
-	u_offset_t fileoff;
-	int in_crit = 0;
-
-#if defined(_LITTLE_ENDIAN)
-	fileoff = ((u_offset_t)offset_2 << 32) | (u_offset_t)offset_1;
-#else
-	fileoff = ((u_offset_t)offset_1 << 32) | (u_offset_t)offset_2;
-#endif
-
-	if ((bcount = (ssize_t)count) < 0 || bcount > INT32_MAX)
-		return (set_errno(EINVAL));
-	if ((fp = getf(fdes)) == NULL)
-		return (set_errno(EBADF));
-	if (((fflag = fp->f_flag) & (FWRITE)) == 0) {
-		error = EBADF;
-		goto out;
-	}
-
-	rwflag = 1;
-	vp = fp->f_vnode;
-
-	if (vp->v_type == VREG) {
-
-		if (bcount == 0)
-			goto out;
-
-		/*
-		 * See comments in pwrite.
-		 */
-		if (fileoff > MAXOFFSET_T) {
-			error = EINVAL;
-			goto out;
-		}
-		if (fileoff >= curproc->p_fsz_ctl) {
-			mutex_enter(&curproc->p_lock);
-			(void) rctl_action(rctlproc_legacy[RLIMIT_FSIZE],
-			    curproc->p_rctls, curproc, RCA_SAFE);
-			mutex_exit(&curproc->p_lock);
-			error = EFBIG;
-			goto out;
-		}
-		if (fileoff == MAXOFFSET_T) {
-			error = EFBIG;
-			goto out;
-		}
-		if (fileoff + bcount > MAXOFFSET_T)
-			bcount = (ssize_t)((u_offset_t)MAXOFFSET_T - fileoff);
-	} else if (vp->v_type == VFIFO) {
-		error = ESPIPE;
-		goto out;
-	}
-
-	/*
-	 * We have to enter the critical region before calling VOP_RWLOCK
-	 * to avoid a deadlock with ufs.
-	 */
-	if (nbl_need_check(vp)) {
-		int svmand;
-
-		nbl_start_crit(vp, RW_READER);
-		in_crit = 1;
-		error = nbl_svmand(vp, fp->f_cred, &svmand);
-		if (error != 0)
-			goto out;
-		if (nbl_conflict(vp, NBL_WRITE, fileoff, bcount, svmand,
-		    NULL)) {
-			error = EACCES;
-			goto out;
-		}
-	}
-
-	aiov.iov_base = cbuf;
-	aiov.iov_len = bcount;
-	(void) VOP_RWLOCK(vp, rwflag, NULL);
-	auio.uio_loffset = fileoff;
-	auio.uio_iov = &aiov;
-	auio.uio_iovcnt = 1;
-	auio.uio_resid = bcount;
-	auio.uio_segflg = UIO_USERSPACE;
-	auio.uio_llimit = curproc->p_fsz_ctl;
-	auio.uio_fmode = fflag;
-	auio.uio_extflg = UIO_COPY_CACHED;
-
-	/*
-	 * The SUSv4 POSIX specification states:
-	 *	The pwrite() function shall be equivalent to write(), except
-	 *	that it writes into a given position and does not change
-	 *	the file offset (regardless of whether O_APPEND is set).
-	 * To make this be true, we omit the FAPPEND flag from ioflag.
-	 */
-	ioflag = auio.uio_fmode & (FSYNC|FDSYNC|FRSYNC);
-
-	error = VOP_WRITE(vp, &auio, ioflag, fp->f_cred, NULL);
-	bcount -= auio.uio_resid;
-	CPU_STATS_ENTER_K();
-	cp = CPU;
-	CPU_STATS_ADDQ(cp, sys, syswrite, 1);
-	CPU_STATS_ADDQ(cp, sys, writech, (ulong_t)bcount);
-	CPU_STATS_EXIT_K();
-	ttolwp(curthread)->lwp_ru.ioch += (ulong_t)bcount;
-	VOP_RWUNLOCK(vp, rwflag, NULL);
-
-	if (error == EINTR && bcount != 0)
-		error = 0;
-out:
-	if (in_crit)
-		nbl_end_crit(vp);
-	releasef(fdes);
-	if (error)
-		return (set_errno(error));
-	return (bcount);
-}
-
-#endif	/* _SYSCALL32_IMPL || _ILP32 */
-
-#ifdef _SYSCALL32_IMPL
-/*
- * Tail-call elimination of xxx32() down to xxx()
- *
- * A number of xxx32 system calls take a len (or count) argument and
- * return a number in the range [0,len] or -1 on error.
- * Given an ssize32_t input len, the downcall xxx() will return
- * a 64-bit value that is -1 or in the range [0,len] which actually
- * is a proper return value for the xxx32 call. So even if the xxx32
- * calls can be considered as returning a ssize32_t, they are currently
- * declared as returning a ssize_t as this enables tail-call elimination.
- *
- * The cast of len (or count) to ssize32_t is needed to ensure we pass
- * down negative input values as such and let the downcall handle error
- * reporting. Functions covered by this comments are:
- *
- * rw.c:           read32, write32, pread32, pwrite32, readv32, writev32.
- * socksyscall.c:  recv32, recvfrom32, send32, sendto32.
- * readlink.c:     readlink32.
- */
-
-ssize_t
-read32(int32_t fdes, caddr32_t cbuf, size32_t count)
-{
-	return (read(fdes,
-	    (void *)(uintptr_t)cbuf, (ssize32_t)count));
-}
-
-ssize_t
-write32(int32_t fdes, caddr32_t cbuf, size32_t count)
-{
-	return (write(fdes,
-	    (void *)(uintptr_t)cbuf, (ssize32_t)count));
-}
-
-ssize_t
-pread32(int32_t fdes, caddr32_t cbuf, size32_t count, off32_t offset)
-{
-	return (pread(fdes,
-	    (void *)(uintptr_t)cbuf, (ssize32_t)count,
-	    (off_t)(uint32_t)offset));
-}
-
-ssize_t
-pwrite32(int32_t fdes, caddr32_t cbuf, size32_t count, off32_t offset)
-{
-	return (pwrite(fdes,
-	    (void *)(uintptr_t)cbuf, (ssize32_t)count,
-	    (off_t)(uint32_t)offset));
-}
-
-ssize_t
-readv32(int32_t fdes, caddr32_t iovp, int32_t iovcnt)
-{
-	return (readv(fdes, (void *)(uintptr_t)iovp, iovcnt));
-}
-
-ssize_t
-writev32(int32_t fdes, caddr32_t iovp, int32_t iovcnt)
-{
-	return (writev(fdes, (void *)(uintptr_t)iovp, iovcnt));
-}
-#endif	/* _SYSCALL32_IMPL */

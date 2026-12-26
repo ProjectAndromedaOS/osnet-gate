@@ -20,6 +20,7 @@
  */
 /*
  * Copyright (c) 1992, 2010, Oracle and/or its affiliates. All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -315,17 +316,7 @@ audit_finish(
 			}
 
 			/* Add a return token */
-#ifdef	_SYSCALL32_IMPL
-			if (lwp_getdatamodel(ttolwp(curthread)) ==
-			    DATAMODEL_NATIVE) {
-				sy_flags = sysent[scid].sy_flags & SE_RVAL_MASK;
-			} else {
-				sy_flags =
-				    sysent32[scid].sy_flags & SE_RVAL_MASK;
-			}
-#else	/* _SYSCALL64_IMPL */
 			sy_flags = sysent[scid].sy_flags & SE_RVAL_MASK;
-#endif   /* _SYSCALL32_IMPL */
 
 			if (sy_flags == SE_32RVAL1) {
 				if (type == 0) {

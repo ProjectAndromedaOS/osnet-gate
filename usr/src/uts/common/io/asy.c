@@ -29,6 +29,7 @@
  * Copyright (c) 2016 by Delphix. All rights reserved.
  * Copyright 2026 Oxide Computer Company
  * Copyright 2024 Hans Rosenfeld
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 
@@ -4161,9 +4162,6 @@ async_ioctl(struct asyncline *async, queue_t *wq, mblk_t *mp)
 			 */
 			mblk_t *bp;
 			void *buf;
-#ifdef _SYSCALL32_IMPL
-			struct ppsclockev32 p32;
-#endif
 			struct ppsclockev ppsclockev;
 
 			if (mp->b_cont != NULL) {
@@ -4181,14 +4179,6 @@ async_ioctl(struct asyncline *async, queue_t *wq, mblk_t *mp)
 			ppsclockev = asy_ppsev;
 			mutex_exit(&asy->asy_excl_hi);
 
-#ifdef _SYSCALL32_IMPL
-			if ((iocp->ioc_flag & IOC_MODELS) != IOC_NATIVE) {
-				TIMEVAL_TO_TIMEVAL32(&p32.tv, &ppsclockev.tv);
-				p32.serial = ppsclockev.serial;
-				buf = &p32;
-				iocp->ioc_count = sizeof (struct ppsclockev32);
-			} else
-#endif
 			{
 				buf = &ppsclockev;
 				iocp->ioc_count = sizeof (struct ppsclockev);

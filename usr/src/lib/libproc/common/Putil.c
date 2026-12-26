@@ -25,6 +25,7 @@
  */
 /*
  * Copyright (c) 2013 by Delphix. All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <limits.h>
@@ -165,9 +166,6 @@ static const ps_ops_t P_default_ops = {
 	.pop_execname	= (pop_execname_t)Pdefault_voidp,
 	.pop_secflags	= (pop_secflags_t)Pdefault_int,
 	.pop_cwd	= (pop_cwd_t)Pdefault_int,
-#if defined(__i386) || defined(__amd64)
-	.pop_ldt	= (pop_ldt_t)Pdefault_int
-#endif
 };
 
 /*
@@ -214,8 +212,4 @@ Pinit_ops(ps_ops_t *dst, const ps_ops_t *src)
 		dst->pop_secflags = src->pop_secflags;
 	if (src->pop_cwd != NULL)
 		dst->pop_cwd = src->pop_cwd;
-#if defined(__i386) || defined(__amd64)
-	if (src->pop_ldt != NULL)
-		dst->pop_ldt = src->pop_ldt;
-#endif
 }

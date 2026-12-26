@@ -23,6 +23,7 @@
  * Use is subject to license terms.
  *
  * Copyright 2015 Nexenta Systems, Inc.  All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #ifndef	_SYS_KSTAT_H
@@ -458,9 +459,6 @@ typedef struct kstat_named {
 		struct {
 			union {
 				char 		*ptr;	/* NULL-term string */
-#if defined(_KERNEL) && defined(_MULTI_DATAMODEL)
-				caddr32_t	ptr32;
-#endif
 				char 		__pad[8]; /* 64-bit padding */
 			} addr;
 			uint32_t	len;	/* # bytes for strlen + '\0' */

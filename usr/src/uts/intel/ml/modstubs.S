@@ -26,6 +26,7 @@
  * Copyright 2022 Garrett D'Amore <garrett@damore.org>
  * Copyright 2026 Oxide Computer Company
  * Copyright 2023 MNX Cloud, Inc.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <sys/asm_linkage.h>
@@ -316,12 +317,6 @@ fcnname##_info:							\
 	NO_UNLOAD_STUB(sockfs, send,		nomod_zero);
 	NO_UNLOAD_STUB(sockfs, sendmsg,		nomod_zero);
 	NO_UNLOAD_STUB(sockfs, sendto,		nomod_zero);
-#ifdef _SYSCALL32_IMPL
-	NO_UNLOAD_STUB(sockfs, recv32,		nomod_zero);
-	NO_UNLOAD_STUB(sockfs, recvfrom32,	nomod_zero);
-	NO_UNLOAD_STUB(sockfs, send32,		nomod_zero);
-	NO_UNLOAD_STUB(sockfs, sendto32,	nomod_zero);
-#endif	/* _SYSCALL32_IMPL */
 	NO_UNLOAD_STUB(sockfs, getpeername,	nomod_zero);
 	NO_UNLOAD_STUB(sockfs, getsockname,	nomod_zero);
 	NO_UNLOAD_STUB(sockfs, getsockopt,	nomod_zero);
@@ -500,14 +495,6 @@ fcnname##_info:							\
 	NO_UNLOAD_STUB(procfs, prgetlwpstatus,	nomod_zero);
 	NO_UNLOAD_STUB(procfs, prgetpsinfo,	nomod_zero);
 	NO_UNLOAD_STUB(procfs, prgetlwpsinfo,	nomod_zero);
-#ifdef _SYSCALL32_IMPL
-	NO_UNLOAD_STUB(procfs, prgetstatus32,	nomod_zero);
-	NO_UNLOAD_STUB(procfs, prgetlwpstatus32, nomod_zero);
-	NO_UNLOAD_STUB(procfs, prgetpsinfo32,	nomod_zero);
-	NO_UNLOAD_STUB(procfs, prgetlwpsinfo32,	nomod_zero);
-	NO_UNLOAD_STUB(procfs, psinfo_kto32,	nomod_zero);
-	NO_UNLOAD_STUB(procfs, lwpsinfo_kto32,	nomod_zero);
-#endif	/* _SYSCALL32_IMPL */
 	NO_UNLOAD_STUB(procfs, prnotify,	nomod_zero);
 	NO_UNLOAD_STUB(procfs, prexecstart,	nomod_zero);
 	NO_UNLOAD_STUB(procfs, prexecend,	nomod_zero);
@@ -1118,8 +1105,6 @@ fcnname##_info:							\
 	MODULE(elfexec,exec);
 	STUB(elfexec, elfexec,		nomod_einval);
 	STUB(elfexec, mapexec_brand,	nomod_einval);
-	STUB(elfexec, elf32exec,	nomod_einval);
-	STUB(elfexec, mapexec32_brand,	nomod_einval);
 	END_MODULE(elfexec);
 
 /*

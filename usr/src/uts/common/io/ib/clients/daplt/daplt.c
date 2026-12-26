@@ -22,6 +22,7 @@
 /*
  * Copyright 2009 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  *
  * UDAPL kernel agent
  */
@@ -2835,26 +2836,6 @@ daplka_event_poll_copyin(intptr_t inarg, dapl_event_poll_t *outarg, int mode)
 {
 	int	retval;
 
-#ifdef _MULTI_DATAMODEL
-	if ((mode & DATAMODEL_MASK) == DATAMODEL_ILP32) {
-		dapl_event_poll32_t	args32;
-
-		retval = ddi_copyin((void *)inarg, &args32,
-		    sizeof (dapl_event_poll32_t), mode);
-		if (retval != 0) {
-			DERR("event_poll_copyin: 32bit error %d\n", retval);
-			return (EFAULT);
-		}
-
-		outarg->evp_evd_hkey = args32.evp_evd_hkey;
-		outarg->evp_threshold = args32.evp_threshold;
-		outarg->evp_timeout = args32.evp_timeout;
-		outarg->evp_ep = (dapl_ib_event_t *)(uintptr_t)args32.evp_ep;
-		outarg->evp_num_ev = args32.evp_num_ev;
-		outarg->evp_num_polled = args32.evp_num_polled;
-		return (0);
-	}
-#endif
 	retval = ddi_copyin((void *)inarg, outarg, sizeof (dapl_event_poll_t),
 	    mode);
 	if (retval != 0) {
@@ -2874,26 +2855,6 @@ daplka_event_poll_copyout(dapl_event_poll_t *inarg, intptr_t outarg, int mode)
 {
 	int	retval;
 
-#ifdef _MULTI_DATAMODEL
-	if ((mode & DATAMODEL_MASK) == DATAMODEL_ILP32) {
-		dapl_event_poll32_t	args32;
-
-		args32.evp_evd_hkey = inarg->evp_evd_hkey;
-		args32.evp_threshold = inarg->evp_threshold;
-		args32.evp_timeout = inarg->evp_timeout;
-		args32.evp_ep = (caddr32_t)(uintptr_t)inarg->evp_ep;
-		args32.evp_num_ev = inarg->evp_num_ev;
-		args32.evp_num_polled = inarg->evp_num_polled;
-
-		retval = ddi_copyout((void *)&args32, (void *)outarg,
-		    sizeof (dapl_event_poll32_t), mode);
-		if (retval != 0) {
-			DERR("event_poll_copyout: 32bit error %d\n", retval);
-			return (EFAULT);
-		}
-		return (0);
-	}
-#endif
 	retval = ddi_copyout((void *)inarg, (void *)outarg,
 	    sizeof (dapl_event_poll_t), mode);
 	if (retval != 0) {

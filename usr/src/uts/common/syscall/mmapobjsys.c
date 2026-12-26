@@ -21,6 +21,7 @@
 /*
  * Copyright 2008 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <sys/types.h>
@@ -71,7 +72,6 @@ mmapobjsys(int fd, uint_t flags, mmapobj_result_t *storage,
 	mmapobj_result_t *mrp = stack_mr;
 	struct file *fp;
 	struct vnode *vp;
-	model_t model;
 	int convert_64to32 = 0;
 	uint_t alloc_num = 0;
 
@@ -103,11 +103,6 @@ mmapobjsys(int fd, uint_t flags, mmapobj_result_t *storage,
 	}
 
 	num_in = num_mapped;
-	model = get_udatamodel();
-	if (model != DATAMODEL_NATIVE) {
-		ASSERT(model == DATAMODEL_ILP32);
-		convert_64to32 = 1;
-	}
 
 	if (flags & MMOBJ_PADDING) {
 		if (convert_64to32) {

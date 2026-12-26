@@ -22,6 +22,7 @@
  * Copyright 2009 Sun Microsystems, Inc.  All rights reserved.
  * Copyright 2017 Sebastian Wiedenroth
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <sys/types.h>
@@ -307,11 +308,7 @@ ip6_asp_replace(mblk_t *mp, ip6_asp_t *new_table, size_t new_size,
 	uint_t			count;
 	queue_t			*q;
 	struct iocblk		*iocp;
-#if defined(_SYSCALL32_IMPL) && _LONG_LONG_ALIGNMENT_32 == 4
-	size_t ip6_asp_size = SIZEOF_STRUCT(ip6_asp, datamodel);
-#else
 	const size_t ip6_asp_size = sizeof (ip6_asp_t);
-#endif
 
 	if (new_size % ip6_asp_size != 0) {
 		ip1dbg(("ip6_asp_replace: invalid table size\n"));
@@ -379,46 +376,7 @@ ip6_asp_replace(mblk_t *mp, ip6_asp_t *new_table, size_t new_size,
 		goto unlock_end;
 	}
 
-#if defined(_SYSCALL32_IMPL) && _LONG_LONG_ALIGNMENT_32 == 4
-
-	/*
-	 * If 'new_table' -actually- originates from a 32-bit process
-	 * then the nicely aligned ip6_asp_label array will be
-	 * subtlely misaligned on this kernel, because the structure
-	 * is 8 byte aligned in the kernel, but only 4 byte aligned in
-	 * userland.  Fix it up here.
-	 *
-	 * XX64	See the notes in ip_sioctl_ip6addrpolicy.  Perhaps we could
-	 *	do the datamodel transformation (below) there instead of here?
-	 */
-	if (datamodel == IOC_ILP32) {
-		ip6_asp_t *dst;
-		ip6_asp32_t *src;
-		int i;
-
-		if ((dst = kmem_zalloc(count * sizeof (*dst),
-		    KM_NOSLEEP)) == NULL) {
-			kmem_free(tmp_table, count * sizeof (ip6_asp_t));
-			ret_val = ENOMEM;
-			goto unlock_end;
-		}
-
-		/*
-		 * Copy each element of the table from ip6_asp32_t
-		 * format into ip6_asp_t format.  Fortunately, since
-		 * we're just dealing with a trailing structure pad,
-		 * we can do this straightforwardly with a flurry of
-		 * bcopying.
-		 */
-		src = (void *)new_table;
-		for (i = 0; i < count; i++)
-			bcopy(src + i, dst + i, sizeof (*src));
-
-		ip6_asp_copy(dst, tmp_table, count);
-		kmem_free(dst, count * sizeof (*dst));
-	} else
-#endif
-		ip6_asp_copy(new_table, tmp_table, count);
+	ip6_asp_copy(new_table, tmp_table, count);
 
 	/* Make sure the last entry is the default entry */
 	if (!IN6_IS_ADDR_UNSPECIFIED(&tmp_table[count - 1].ip6_asp_prefix) ||

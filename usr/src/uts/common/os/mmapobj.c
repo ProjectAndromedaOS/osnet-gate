@@ -23,6 +23,7 @@
  * Use is subject to license terms.
  * Copyright 2014 Joyent, Inc.  All rights reserved.
  * Copyright 2022 Garrett D'Amore <garrett@damore.org>
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <sys/types.h>
@@ -155,14 +156,12 @@ struct mobj_stats {
 	uint_t	mobjs_e2big_et_rel;
 	uint_t	mobjs_et_rel_mapped;
 	uint_t	mobjs_unknown_elf_type;
-	uint_t	mobjs_phent32_too_small;
 	uint_t	mobjs_phent64_too_small;
 	uint_t	mobjs_inval_elf_class;
 	uint_t	mobjs_too_many_phdrs;
 	uint_t	mobjs_no_phsize;
 	uint_t	mobjs_phsize_large;
 	uint_t	mobjs_phsize_xtralarge;
-	uint_t	mobjs_fast_wrong_model;
 	uint_t	mobjs_fast_e2big;
 	uint_t	mobjs_fast;
 	uint_t	mobjs_fast_success;
@@ -171,7 +170,6 @@ struct mobj_stats {
 	uint_t	mobjs_read_error;
 	uint_t	mobjs_unsupported;
 	uint_t	mobjs_flat_e2big;
-	uint_t	mobjs_phent_align32;
 	uint_t	mobjs_phent_align64;
 	uint_t	mobjs_lib_va_find_hit;
 	uint_t	mobjs_lib_va_find_delay_delete;
@@ -189,22 +187,17 @@ struct mobj_stats {
 
 /*
  * Check if addr is at or above the address space reserved for the stack.
- * The stack is at the top of the address space for all sparc processes
- * and 64 bit x86 processes.  For 32 bit x86, the stack is not at the top
- * of the address space and thus this check wil always return false for
- * 32 bit x86 processes.
+ * The stack is at the top of the address space.
  */
 #if defined(__sparc)
 #define	OVERLAPS_STACK(addr, p)						\
 	(addr >= (p->p_usrstack - ((p->p_stk_ctl + PAGEOFFSET) & PAGEMASK)))
 #elif defined(__amd64)
 #define	OVERLAPS_STACK(addr, p)						\
-	((p->p_model == DATAMODEL_LP64) &&				\
-	(addr >= (p->p_usrstack - ((p->p_stk_ctl + PAGEOFFSET) & PAGEMASK))))
+	(addr >= (p->p_usrstack - ((p->p_stk_ctl + PAGEOFFSET) & PAGEMASK)))
 #endif
 
 /* lv_flags values - bitmap */
-#define	LV_ELF32	0x1		/* 32 bit ELF file */
 #define	LV_ELF64	0x2		/* 64 bit ELF file */
 #define	LV_DEL		0x4		/* delete when lv_refcnt hits zero */
 
@@ -264,22 +257,14 @@ static kmutex_t lib_va_hash_mutex[LIB_VA_SIZE >> LIB_VA_MUTEX_SHIFT];
  * to use the same VA as previous mappings of that library.
  * In order to map libraries at the same VA in many processes, we need to carve
  * out our own address space for them which is unique across many processes.
- * We use different arenas for 32 bit and 64 bit libraries.
- *
- * Since the 32 bit address space is relatively small, we limit the number of
- * libraries which try to use consistent virtual addresses to lib_threshold.
- * For 64 bit libraries there is no such limit since the address space is large.
  */
-static vmem_t *lib_va_32_arena;
 static vmem_t *lib_va_64_arena;
-uint_t lib_threshold = 20;	/* modifiable via /etc/system */
 
 static kmutex_t lib_va_init_mutex;	/* no need to initialize */
 
 /*
- * Number of 32 bit and 64 bit libraries in lib_va hash.
+ * Number of libraries in lib_va hash.
  */
-static uint_t libs_mapped_32 = 0;
 static uint_t libs_mapped_64 = 0;
 
 /*
@@ -290,17 +275,11 @@ static uint_t libs_mapped_64 = 0;
 void
 lib_va_free(struct lib_va *lvp)
 {
-	int is_64bit = lvp->lv_flags & LV_ELF64;
 	ASSERT(lvp->lv_refcnt == 0);
 
 	if (lvp->lv_base_va != NULL) {
-		vmem_xfree(is_64bit ? lib_va_64_arena : lib_va_32_arena,
-		    lvp->lv_base_va, lvp->lv_len);
-		if (is_64bit) {
-			atomic_dec_32(&libs_mapped_64);
-		} else {
-			atomic_dec_32(&libs_mapped_32);
-		}
+		vmem_xfree(lib_va_64_arena, lvp->lv_base_va, lvp->lv_len);
+		atomic_dec_32(&libs_mapped_64);
 	}
 	kmem_free(lvp, sizeof (struct lib_va));
 }
@@ -380,11 +359,9 @@ lib_va_add_hash(caddr_t base_va, ssize_t len, size_t align, vattr_t *vap)
 {
 	struct lib_va *lvp;
 	uint_t index;
-	model_t model;
 	struct lib_va **tmp;
 	struct lib_va *del = NULL;
 
-	model = get_udatamodel();
 	index = LIB_VA_HASH(vap->va_nodeid);
 
 	lvp = kmem_alloc(sizeof (struct lib_va), KM_SLEEP);
@@ -451,20 +428,10 @@ lib_va_add_hash(caddr_t base_va, ssize_t len, size_t align, vattr_t *vap)
 	/* Caller responsible for filling this and lv_mps out */
 	lvp->lv_num_segs = 0;
 
-	if (model == DATAMODEL_LP64) {
-		lvp->lv_flags = LV_ELF64;
-	} else {
-		ASSERT(model == DATAMODEL_ILP32);
-		lvp->lv_flags = LV_ELF32;
-	}
+	lvp->lv_flags = LV_ELF64;
 
 	if (base_va != NULL) {
-		if (model == DATAMODEL_LP64) {
-			atomic_inc_32(&libs_mapped_64);
-		} else {
-			ASSERT(model == DATAMODEL_ILP32);
-			atomic_inc_32(&libs_mapped_32);
-		}
+		atomic_inc_32(&libs_mapped_64);
 	}
 	ASSERT(*tmp == NULL);
 	*tmp = lvp;
@@ -637,7 +604,7 @@ mmapobj_lookup_start_addr(struct lib_va *lvp)
 	struct as *as = p->p_as;
 	struct segvn_crargs crargs = SEGVN_ZFOD_ARGS(PROT_USER, PROT_ALL);
 	int error;
-	uint_t ma_flags = _MAP_LOW32;
+	uint_t ma_flags = 0;
 	caddr_t base = NULL;
 	size_t len;
 	size_t align;
@@ -658,10 +625,6 @@ mmapobj_lookup_start_addr(struct lib_va *lvp)
 	if (base == NULL || as_gap(as, len, &base, &len, 0, NULL) ||
 	    valid_usr_range(base, len, PROT_ALL, as, as->a_userlimit) !=
 	    RANGE_OKAY || OVERLAPS_STACK(base + len, p)) {
-		if (lvp->lv_flags & LV_ELF64) {
-			ma_flags = 0;
-		}
-
 		align = lvp->lv_align;
 		if (align > 1) {
 			ma_flags |= MAP_ALIGN;
@@ -711,8 +674,7 @@ mmapobj_alloc_start_addr(struct lib_va **lvpp, size_t len, int use_lib_va,
 	struct as *as = p->p_as;
 	struct segvn_crargs crargs = SEGVN_ZFOD_ARGS(PROT_USER, PROT_ALL);
 	int error;
-	model_t model;
-	uint_t ma_flags = _MAP_LOW32;
+	uint_t ma_flags = 0;
 	caddr_t base = NULL;
 	vmem_t *model_vmem;
 	size_t lib_va_start;
@@ -723,15 +685,8 @@ mmapobj_alloc_start_addr(struct lib_va **lvpp, size_t len, int use_lib_va,
 	ASSERT((randomize & use_lib_va) != 1);
 
 	MOBJ_STAT_ADD(alloc_start);
-	model = get_udatamodel();
 
-	if (model == DATAMODEL_LP64) {
-		ma_flags = 0;
-		model_vmem = lib_va_64_arena;
-	} else {
-		ASSERT(model == DATAMODEL_ILP32);
-		model_vmem = lib_va_32_arena;
-	}
+	model_vmem = lib_va_64_arena;
 
 	if (align > 1) {
 		ma_flags |= MAP_ALIGN;
@@ -750,7 +705,7 @@ mmapobj_alloc_start_addr(struct lib_va **lvpp, size_t len, int use_lib_va,
 		 * for lib_va addresses but we do not prevent any allocations
 		 * in this range from other allocation paths.
 		 */
-		if (lib_va_64_arena == NULL && model == DATAMODEL_LP64) {
+		if (lib_va_64_arena == NULL) {
 			mutex_enter(&lib_va_init_mutex);
 			if (lib_va_64_arena == NULL) {
 				base = (caddr_t)align;
@@ -789,41 +744,11 @@ mmapobj_alloc_start_addr(struct lib_va **lvpp, size_t len, int use_lib_va,
 			}
 			model_vmem = lib_va_64_arena;
 			mutex_exit(&lib_va_init_mutex);
-		} else if (lib_va_32_arena == NULL &&
-		    model == DATAMODEL_ILP32) {
-			mutex_enter(&lib_va_init_mutex);
-			if (lib_va_32_arena == NULL) {
-				base = (caddr_t)align;
-				as_rangelock(as);
-				map_addr(&base, len, 0, 1, ma_flags);
-				as_rangeunlock(as);
-				if (base == NULL) {
-					mutex_exit(&lib_va_init_mutex);
-					MOBJ_STAT_ADD(lib_va_create_failure);
-					goto nolibva;
-				}
-				lib_va_end = (size_t)base + len;
-				lib_va_len = lib_va_end >> 1;
-				lib_va_len = P2ROUNDUP(lib_va_len, PAGESIZE);
-				lib_va_start = lib_va_end - lib_va_len;
-				lib_va_32_arena = vmem_create("lib_va_32",
-				    (void *)lib_va_start, lib_va_len, PAGESIZE,
-				    NULL, NULL, NULL, 0,
-				    VM_NOSLEEP | VMC_IDENTIFIER);
-				if (lib_va_32_arena == NULL) {
-					mutex_exit(&lib_va_init_mutex);
-					goto nolibva;
-				}
-			}
-			model_vmem = lib_va_32_arena;
-			mutex_exit(&lib_va_init_mutex);
 		}
 
-		if (model == DATAMODEL_LP64 || libs_mapped_32 < lib_threshold) {
-			base = vmem_xalloc(model_vmem, len, align, 0, 0, NULL,
-			    NULL, VM_NOSLEEP | VM_ENDALLOC);
-			MOBJ_STAT_ADD(alloc_vmem);
-		}
+		base = vmem_xalloc(model_vmem, len, align, 0, 0, NULL,
+		    NULL, VM_NOSLEEP | VM_ENDALLOC);
+		MOBJ_STAT_ADD(alloc_vmem);
 
 		/*
 		 * Even if the address fails to fit in our address space,
@@ -902,13 +827,9 @@ mmapobj_map_flat(vnode_t *vp, mmapobj_result_t *mrp, size_t padding,
 	size_t len;
 	size_t pad_len;
 	int prot = PROT_USER | PROT_READ;
-	uint_t ma_flags = _MAP_LOW32;
+	uint_t ma_flags = 0;
 	vattr_t vattr;
 	struct segvn_crargs crargs = SEGVN_ZFOD_ARGS(PROT_USER, PROT_ALL);
-
-	if (get_udatamodel() == DATAMODEL_LP64) {
-		ma_flags = 0;
-	}
 
 	vattr.va_mask = AT_SIZE;
 	error = VOP_GETATTR(vp, &vattr, 0, fcred, NULL);
@@ -1006,7 +927,6 @@ mmapobj_map_ptload(struct vnode *vp, caddr_t addr, size_t len,
 	size_t zfoddiff;
 	label_t ljb;
 	struct as *as = curproc->p_as;
-	model_t model;
 	int full_page;
 
 	/*
@@ -1016,7 +936,6 @@ mmapobj_map_ptload(struct vnode *vp, caddr_t addr, size_t len,
 	full_page = (((uintptr_t)addr & PAGEOFFSET) ==
 	    ((uintptr_t)offset & PAGEOFFSET));
 
-	model = get_udatamodel();
 
 	oldaddr = addr;
 	addr = (caddr_t)((uintptr_t)addr & (uintptr_t)PAGEMASK);
@@ -1025,9 +944,6 @@ mmapobj_map_ptload(struct vnode *vp, caddr_t addr, size_t len,
 		int preread;
 		uint_t mflag = MAP_PRIVATE | MAP_FIXED;
 
-		if (model == DATAMODEL_ILP32) {
-			mflag |= _MAP_LOW32;
-		}
 		/* We may need to map in extra bytes */
 		oldlen = len;
 		len += ((size_t)oldaddr & PAGEOFFSET);
@@ -1304,7 +1220,6 @@ calc_loadable(Ehdr *ehdrp, caddr_t phdrbase, int nphdrs, size_t *len,
 {
 	int i;
 	int hsize;
-	model_t model;
 	ushort_t e_type = ehdrp->e_type;	/* same offset 32 and 64 bit */
 	uint_t p_type;
 	offset_t p_offset;
@@ -1316,7 +1231,7 @@ calc_loadable(Ehdr *ehdrp, caddr_t phdrbase, int nphdrs, size_t *len,
 	caddr_t p_end = NULL;
 	size_t max_align = 0;
 	size_t min_align = PAGESIZE;	/* needed for vmem_xalloc */
-	STRUCT_HANDLE(myphdr, mph);
+	struct myphdr *mph = NULL;
 #if defined(__sparc)
 	extern int vac_size;
 
@@ -1327,21 +1242,12 @@ calc_loadable(Ehdr *ehdrp, caddr_t phdrbase, int nphdrs, size_t *len,
 	min_align = MAX(PAGESIZE, vac_size);
 #endif
 
-	model = get_udatamodel();
-	STRUCT_SET_HANDLE(mph, model, (struct myphdr *)phdrbase);
+	mph = (struct myphdr *)phdrbase;
 
 	/* hsize alignment should have been checked before calling this func */
-	if (model == DATAMODEL_LP64) {
-		hsize = ehdrp->e_phentsize;
-		if (hsize & 7) {
-			return (ENOTSUP);
-		}
-	} else {
-		ASSERT(model == DATAMODEL_ILP32);
-		hsize = ((Elf32_Ehdr *)ehdrp)->e_phentsize;
-		if (hsize & 3) {
-			return (ENOTSUP);
-		}
+	hsize = ehdrp->e_phentsize;
+	if (hsize & 7) {
+		return (ENOTSUP);
 	}
 
 	/*
@@ -1349,19 +1255,18 @@ calc_loadable(Ehdr *ehdrp, caddr_t phdrbase, int nphdrs, size_t *len,
 	 * number of loadable segments.
 	 */
 	for (i = 0; i < nphdrs; i++) {
-		p_type = STRUCT_FGET(mph, x.p_type);
+		p_type = mph->x.p_type;
 		if (p_type == PT_LOAD || p_type == PT_SUNWBSS) {
-			vaddr = (caddr_t)(uintptr_t)STRUCT_FGET(mph, x.p_vaddr);
-			p_memsz = STRUCT_FGET(mph, x.p_memsz);
+			vaddr = (caddr_t)(uintptr_t)mph->x.p_vaddr;
+			p_memsz = mph->x.p_memsz;
 
 			/*
 			 * Skip this header if it requests no memory to be
 			 * mapped.
 			 */
 			if (p_memsz == 0) {
-				STRUCT_SET_HANDLE(mph, model,
-				    (struct myphdr *)((size_t)STRUCT_BUF(mph) +
-				    hsize));
+				mph = (struct myphdr *)((size_t)mph +
+				    hsize);
 				MOBJ_STAT_ADD(nomem_header);
 				continue;
 			}
@@ -1385,7 +1290,7 @@ calc_loadable(Ehdr *ehdrp, caddr_t phdrbase, int nphdrs, size_t *len,
 				 * adjust the size of the mapping to include
 				 * this memory.
 				 */
-				p_offset = STRUCT_FGET(mph, x.p_offset);
+				p_offset = mph->x.p_offset;
 			} else {
 				p_offset = 0;
 			}
@@ -1401,7 +1306,7 @@ calc_loadable(Ehdr *ehdrp, caddr_t phdrbase, int nphdrs, size_t *len,
 			p_end = vaddr + p_memsz + p_offset;
 			p_end = (caddr_t)P2ROUNDUP((size_t)p_end, PAGESIZE);
 
-			p_align = STRUCT_FGET(mph, x.p_align);
+			p_align = mph->x.p_align;
 			if (p_align > 1 && p_align > max_align) {
 				max_align = p_align;
 				if (max_align < min_align) {
@@ -1410,8 +1315,7 @@ calc_loadable(Ehdr *ehdrp, caddr_t phdrbase, int nphdrs, size_t *len,
 				}
 			}
 		}
-		STRUCT_SET_HANDLE(mph, model,
-		    (struct myphdr *)((size_t)STRUCT_BUF(mph) + hsize));
+		mph = (struct myphdr *)((size_t)mph + hsize);
 	}
 
 	/*
@@ -1422,8 +1326,7 @@ calc_loadable(Ehdr *ehdrp, caddr_t phdrbase, int nphdrs, size_t *len,
 	if (max_align > 0 && !ISP2(max_align)) {
 		MOBJ_STAT_ADD(np2_align);
 		*align = 2 * (1L << (highbit(max_align) - 1));
-		if (*align < max_align ||
-		    (*align > UINT_MAX && model == DATAMODEL_ILP32)) {
+		if (*align < max_align) {
 			MOBJ_STAT_ADD(np2_align_overflow);
 			*align = 1L << (highbit(max_align) - 1);
 		}
@@ -1559,33 +1462,21 @@ process_phdrs(Ehdr *ehdrp, caddr_t phdrbase, int nphdrs, mmapobj_result_t *mrp,
 	size_t p_filesz;
 	uint_t p_flags;
 	int hsize;
-	model_t model;
-	STRUCT_HANDLE(myphdr, mph);
+	struct myphdr *mph = NULL;
 
-	model = get_udatamodel();
-	STRUCT_SET_HANDLE(mph, model, (struct myphdr *)phdrbase);
+	mph = (struct myphdr *)phdrbase;
 
 	/*
-	 * Need to make sure that hsize is aligned properly.
-	 * For 32bit processes, 4 byte alignment is required.
-	 * For 64bit processes, 8 byte alignment is required.
+	 * Need to make sure that hsize is aligned properly: 8 byte
+	 * alignment is required.
 	 * If the alignment isn't correct, we need to return failure
 	 * since it could cause an alignment error panic while walking
 	 * the phdr array.
 	 */
-	if (model == DATAMODEL_LP64) {
-		hsize = ehdrp->e_phentsize;
-		if (hsize & 7) {
-			MOBJ_STAT_ADD(phent_align64);
-			return (ENOTSUP);
-		}
-	} else {
-		ASSERT(model == DATAMODEL_ILP32);
-		hsize = ((Elf32_Ehdr *)ehdrp)->e_phentsize;
-		if (hsize & 3) {
-			MOBJ_STAT_ADD(phent_align32);
-			return (ENOTSUP);
-		}
+	hsize = ehdrp->e_phentsize;
+	if (hsize & 7) {
+		MOBJ_STAT_ADD(phent_align64);
+		return (ENOTSUP);
 	}
 
 	if ((padding != 0) || secflag_enabled(curproc, PROC_SEC_ASLR)) {
@@ -1769,24 +1660,23 @@ process_phdrs(Ehdr *ehdrp, caddr_t phdrbase, int nphdrs, mmapobj_result_t *mrp,
 	}
 
 	/* Now fill out the mrp structs from the program headers */
-	STRUCT_SET_HANDLE(mph, model, (struct myphdr *)phdrbase);
+	mph = (struct myphdr *)phdrbase;
 	for (i = 0; i < nphdrs; i++) {
-		p_type = STRUCT_FGET(mph, x.p_type);
+		p_type = mph->x.p_type;
 		if (p_type == PT_LOAD || p_type == PT_SUNWBSS) {
-			vaddr = (caddr_t)(uintptr_t)STRUCT_FGET(mph, x.p_vaddr);
-			p_memsz = STRUCT_FGET(mph, x.p_memsz);
-			p_filesz = STRUCT_FGET(mph, x.p_filesz);
-			p_offset = STRUCT_FGET(mph, x.p_offset);
-			p_flags = STRUCT_FGET(mph, x.p_flags);
+			vaddr = (caddr_t)(uintptr_t)mph->x.p_vaddr;
+			p_memsz = mph->x.p_memsz;
+			p_filesz = mph->x.p_filesz;
+			p_offset = mph->x.p_offset;
+			p_flags = mph->x.p_flags;
 
 			/*
 			 * Skip this header if it requests no memory to be
 			 * mapped.
 			 */
 			if (p_memsz == 0) {
-				STRUCT_SET_HANDLE(mph, model,
-				    (struct myphdr *)((size_t)STRUCT_BUF(mph) +
-				    hsize));
+				mph = (struct myphdr *)((size_t)mph +
+				    hsize);
 				MOBJ_STAT_ADD(no_mem_map_sz);
 				continue;
 			}
@@ -1846,9 +1736,8 @@ process_phdrs(Ehdr *ehdrp, caddr_t phdrbase, int nphdrs, mmapobj_result_t *mrp,
 		}
 
 		/* Move to next phdr */
-		STRUCT_SET_HANDLE(mph, model,
-		    (struct myphdr *)((size_t)STRUCT_BUF(mph) +
-		    hsize));
+		mph = (struct myphdr *)((size_t)mph +
+		    hsize);
 	}
 
 	/* Now fill out the padding segments */
@@ -1931,12 +1820,9 @@ doelfwork(Ehdr *ehdrp, vnode_t *vp, mmapobj_result_t *mrp,
 	ssize_t phsizep;
 	caddr_t phbasep;
 	int to_map;
-	model_t model;
 
 	ei_class = ehdrp->e_ident[EI_CLASS];
-	model = get_udatamodel();
-	if ((model == DATAMODEL_ILP32 && ei_class == ELFCLASS64) ||
-	    (model == DATAMODEL_LP64 && ei_class == ELFCLASS32)) {
+	if (ei_class == ELFCLASS32) {
 		MOBJ_STAT_ADD(wrong_model);
 		return (ENOTSUP);
 	}
@@ -1974,19 +1860,8 @@ doelfwork(Ehdr *ehdrp, vnode_t *vp, mmapobj_result_t *mrp,
 		return (ENOTSUP);
 	}
 
-	if (ei_class == ELFCLASS32) {
-		Elf32_Ehdr *e32hdr = (Elf32_Ehdr *)ehdrp;
-		ASSERT(model == DATAMODEL_ILP32);
-		nphdrs = e32hdr->e_phnum;
-		phentsize = e32hdr->e_phentsize;
-		if (phentsize < sizeof (Elf32_Phdr)) {
-			MOBJ_STAT_ADD(phent32_too_small);
-			return (ENOTSUP);
-		}
-		phoff = e32hdr->e_phoff;
-	} else if (ei_class == ELFCLASS64) {
+	if (ei_class == ELFCLASS64) {
 		Elf64_Ehdr *e64hdr = (Elf64_Ehdr *)ehdrp;
-		ASSERT(model == DATAMODEL_LP64);
 		nphdrs = e64hdr->e_phnum;
 		phentsize = e64hdr->e_phentsize;
 		if (phentsize < sizeof (Elf64_Phdr)) {
@@ -2065,7 +1940,6 @@ mmapobj_map_interpret(vnode_t *vp, mmapobj_result_t *mrp,
 	vattr_t vattr;
 	struct lib_va *lvp;
 	caddr_t start_addr;
-	model_t model;
 
 	/*
 	 * header has to be aligned to the native size of ulong_t in order
@@ -2092,15 +1966,6 @@ mmapobj_map_interpret(vnode_t *vp, mmapobj_result_t *mrp,
 	    ((lvp = lib_va_find(&vattr)) != NULL)) {
 		int num_segs;
 
-		model = get_udatamodel();
-		if ((model == DATAMODEL_ILP32 &&
-		    lvp->lv_flags & LV_ELF64) ||
-		    (model == DATAMODEL_LP64 &&
-		    lvp->lv_flags & LV_ELF32)) {
-			lib_va_release(lvp);
-			MOBJ_STAT_ADD(fast_wrong_model);
-			return (ENOTSUP);
-		}
 		num_segs = lvp->lv_num_segs;
 		if (*num_mapped < num_segs) {
 			*num_mapped = num_segs;

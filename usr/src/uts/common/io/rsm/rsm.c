@@ -24,6 +24,7 @@
  * Copyright 2012 Milan Jurik. All rights reserved.
  * Copyright (c) 2016 by Delphix. All rights reserved.
  * Copyright 2017 Joyent, Inc.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 
@@ -2392,19 +2393,6 @@ rsm_bind(rsmseg_t *seg, rsm_ioctlmsg_t *msg, intptr_t dataptr, int mode)
 
 	if (e == RSM_SUCCESS) {
 		/* copyout the resource number */
-#ifdef _MULTI_DATAMODEL
-		if ((mode & DATAMODEL_MASK) == DATAMODEL_ILP32) {
-			rsm_ioctlmsg32_t msg32;
-
-			msg32.rnum = msg->rnum;
-			if (ddi_copyout((caddr_t)&msg32.rnum,
-			    (caddr_t)&((rsm_ioctlmsg32_t *)dataptr)->rnum,
-			    sizeof (minor_t), mode)) {
-				rsmka_release_adapter(adapter);
-				e = RSMERR_BAD_ADDR;
-			}
-		}
-#endif
 		if (ddi_copyout((caddr_t)&msg->rnum,
 		    (caddr_t)&((rsm_ioctlmsg_t *)dataptr)->rnum,
 		    sizeof (minor_t), mode)) {
@@ -3074,17 +3062,6 @@ skipdriver:
 	 */
 	if (msg->key == 0) {
 		msg->key = segment_id;
-#ifdef _MULTI_DATAMODEL
-		if ((mode & DATAMODEL_MASK) == DATAMODEL_ILP32) {
-			rsm_ioctlmsg32_t msg32;
-
-			msg32.key = msg->key;
-			DBG_PRINTF((category, RSM_DEBUG_VERBOSE,
-			    "rsm_publish done\n"));
-			return (ddi_copyout((caddr_t)&msg32,
-			    (caddr_t)dataptr, sizeof (msg32), mode));
-		}
-#endif
 		DBG_PRINTF((category, RSM_DEBUG_VERBOSE,
 		    "rsm_publish done\n"));
 		return (ddi_copyout((caddr_t)msg,
@@ -6464,29 +6441,6 @@ rsm_connect(rsmseg_t *seg, rsm_ioctlmsg_t *msg, cred_t *cred,
 
 	/* Return back to user the segment size & perm in case it's needed */
 
-#ifdef _MULTI_DATAMODEL
-	if ((mode & DATAMODEL_MASK) == DATAMODEL_ILP32) {
-		rsm_ioctlmsg32_t msg32;
-
-		if (msg->len > UINT_MAX)
-			msg32.len = RSM_MAXSZ_PAGE_ALIGNED;
-		else
-			msg32.len = msg->len;
-		msg32.off = msg->off;
-		msg32.perm = msg->perm;
-		msg32.gnum = msg->gnum;
-		msg32.rnum = msg->rnum;
-
-		DBG_PRINTF((category, RSM_DEBUG_VERBOSE,
-		    "rsm_connect done\n"));
-
-		if (ddi_copyout((caddr_t)&msg32, (caddr_t)dataptr,
-		    sizeof (msg32), mode))
-			return (RSMERR_BAD_ADDR);
-		else
-			return (RSM_SUCCESS);
-	}
-#endif
 	DBG_PRINTF((category, RSM_DEBUG_VERBOSE, "rsm_connect done\n"));
 
 	if (ddi_copyout((caddr_t)msg, (caddr_t)dataptr, sizeof (*msg),
@@ -6959,24 +6913,6 @@ rsmbar_ioctl(rsmseg_t *seg, rsm_ioctlmsg_t *msg, int cmd, intptr_t arg,
 	}
 
 	if (e == RSM_SUCCESS) {
-#ifdef _MULTI_DATAMODEL
-		if ((mode & DATAMODEL_MASK) == DATAMODEL_ILP32) {
-			rsm_ioctlmsg32_t msg32;
-			int i;
-
-			for (i = 0; i < 4; i++) {
-				msg32.bar.comp[i].u64 = msg->bar.comp[i].u64;
-			}
-
-			DBG_PRINTF((category, RSM_DEBUG_VERBOSE,
-			    "rsmbar_ioctl done\n"));
-			if (ddi_copyout((caddr_t)&msg32, (caddr_t)arg,
-			    sizeof (msg32), mode))
-				return (RSMERR_BAD_ADDR);
-			else
-				return (RSM_SUCCESS);
-		}
-#endif
 		DBG_PRINTF((category, RSM_DEBUG_VERBOSE,
 		    "rsmbar_ioctl done\n"));
 		if (ddi_copyout((caddr_t)&msg->bar, (caddr_t)arg,
@@ -7064,78 +7000,6 @@ rsm_consumeevent_copyin(caddr_t arg, rsm_consume_event_msg_t *msgp,
 	size_t			evlistsz;
 	DBG_DEFINE(category, RSM_KERNEL_AGENT | RSM_IOCTL);
 
-#ifdef _MULTI_DATAMODEL
-	if ((mode & DATAMODEL_MASK) == DATAMODEL_ILP32) {
-		int i;
-		rsm_consume_event_msg32_t cemsg32 = {0};
-		rsm_poll_event32_t	event32[RSM_MAX_POLLFDS];
-		rsm_poll_event32_t	*evlist32;
-		size_t			evlistsz32;
-
-		/* copyin the ioctl message */
-		if (ddi_copyin(arg, (caddr_t)&cemsg32,
-		    sizeof (rsm_consume_event_msg32_t), mode)) {
-			DBG_PRINTF((category, RSM_ERR,
-			    "consumeevent_copyin msgp: RSMERR_BAD_ADDR\n"));
-			return (RSMERR_BAD_ADDR);
-		}
-		msgp->seglist = (caddr_t)(uintptr_t)cemsg32.seglist;
-		msgp->numents = (int)cemsg32.numents;
-
-		evlistsz32 = sizeof (rsm_poll_event32_t) * msgp->numents;
-		/*
-		 * If numents is large alloc events list on heap otherwise
-		 * use the address of array that was passed in.
-		 */
-		if (msgp->numents > RSM_MAX_POLLFDS) {
-			if (msgp->numents > max_segs) { /* validate numents */
-				DBG_PRINTF((category, RSM_ERR,
-				    "consumeevent_copyin: "
-				    "RSMERR_BAD_ARGS_ERRORS\n"));
-				return (RSMERR_BAD_ARGS_ERRORS);
-			}
-			evlist32 = kmem_zalloc(evlistsz32, KM_SLEEP);
-		} else {
-			evlist32 = event32;
-		}
-
-		/* copyin the seglist into the rsm_poll_event32_t array */
-		if (ddi_copyin((caddr_t)msgp->seglist, (caddr_t)evlist32,
-		    evlistsz32, mode)) {
-			if ((msgp->numents > RSM_MAX_POLLFDS) && evlist32) {
-				kmem_free(evlist32, evlistsz32);
-			}
-			DBG_PRINTF((category, RSM_ERR,
-			    "consumeevent_copyin evlist: RSMERR_BAD_ADDR\n"));
-			return (RSMERR_BAD_ADDR);
-		}
-
-		/* evlist and evlistsz are based on rsm_poll_event_t type */
-		evlistsz = sizeof (rsm_poll_event_t)* msgp->numents;
-
-		if (msgp->numents > RSM_MAX_POLLFDS) {
-			evlist = kmem_zalloc(evlistsz, KM_SLEEP);
-			*eventspp = evlist;
-		} else {
-			evlist = *eventspp;
-		}
-		/*
-		 * copy the rsm_poll_event32_t array to the rsm_poll_event_t
-		 * array
-		 */
-		for (i = 0; i < msgp->numents; i++) {
-			evlist[i].rnum = evlist32[i].rnum;
-			evlist[i].fdsidx = evlist32[i].fdsidx;
-			evlist[i].revent = evlist32[i].revent;
-		}
-		/* free the temp 32-bit event list */
-		if ((msgp->numents > RSM_MAX_POLLFDS) && evlist32) {
-			kmem_free(evlist32, evlistsz32);
-		}
-
-		return (RSM_SUCCESS);
-	}
-#endif
 	/* copyin the ioctl message */
 	if (ddi_copyin(arg, (caddr_t)msgp, sizeof (rsm_consume_event_msg_t),
 	    mode)) {
@@ -7187,55 +7051,6 @@ rsm_consumeevent_copyout(rsm_consume_event_msg_t *msgp,
 	    "consumeevent_copyout enter: numents(%d) eventsp(%p)\n",
 	    msgp->numents, eventsp));
 
-#ifdef _MULTI_DATAMODEL
-	if ((mode & DATAMODEL_MASK) == DATAMODEL_ILP32) {
-		int i;
-		rsm_poll_event32_t	event32[RSM_MAX_POLLFDS];
-		rsm_poll_event32_t	*evlist32;
-		size_t			evlistsz32;
-
-		evlistsz32 = sizeof (rsm_poll_event32_t)*msgp->numents;
-		if (msgp->numents > RSM_MAX_POLLFDS) {
-			evlist32 = kmem_zalloc(evlistsz32, KM_SLEEP);
-		} else {
-			evlist32 = event32;
-		}
-
-		/*
-		 * copy the rsm_poll_event_t array to the rsm_poll_event32_t
-		 * array
-		 */
-		for (i = 0; i < msgp->numents; i++) {
-			evlist32[i].rnum = eventsp[i].rnum;
-			evlist32[i].fdsidx = eventsp[i].fdsidx;
-			evlist32[i].revent = eventsp[i].revent;
-		}
-
-		if (ddi_copyout((caddr_t)evlist32, (caddr_t)msgp->seglist,
-		    evlistsz32, mode)) {
-			err = RSMERR_BAD_ADDR;
-		}
-
-		if (msgp->numents > RSM_MAX_POLLFDS) {
-			if (evlist32) {	/* free the temp 32-bit event list */
-				kmem_free(evlist32, evlistsz32);
-			}
-			/*
-			 * eventsp and evlistsz are based on rsm_poll_event_t
-			 * type
-			 */
-			evlistsz = sizeof (rsm_poll_event_t)*msgp->numents;
-			/* event list on the heap and needs to be freed here */
-			if (eventsp) {
-				kmem_free(eventsp, evlistsz);
-			}
-		}
-
-		DBG_PRINTF((category, RSM_DEBUG_VERBOSE,
-		    "consumeevent_copyout done: err=%d\n", err));
-		return (err);
-	}
-#endif
 	evlistsz = sizeof (rsm_poll_event_t)*msgp->numents;
 
 	if (ddi_copyout((caddr_t)eventsp, (caddr_t)msgp->seglist, evlistsz,
@@ -7306,41 +7121,6 @@ iovec_copyin(caddr_t user_vec, rsmka_iovec_t *iovec, int count, int mode)
 
 	DBG_PRINTF((category, RSM_DEBUG_VERBOSE, "iovec_copyin enter\n"));
 
-#ifdef _MULTI_DATAMODEL
-	if ((mode & DATAMODEL_MASK) == DATAMODEL_ILP32) {
-		rsmka_iovec32_t	*iovec32, *iovec32_base;
-		int i;
-
-		size = count * sizeof (rsmka_iovec32_t);
-		iovec32_base = iovec32 = kmem_zalloc(size, KM_SLEEP);
-		if (ddi_copyin((caddr_t)user_vec,
-		    (caddr_t)iovec32, size, mode)) {
-			kmem_free(iovec32, size);
-			DBG_PRINTF((category, RSM_DEBUG,
-			    "iovec_copyin: returning RSMERR_BAD_ADDR\n"));
-			return (RSMERR_BAD_ADDR);
-		}
-
-		for (i = 0; i < count; i++, iovec++, iovec32++) {
-			iovec->io_type = (int)iovec32->io_type;
-			if (iovec->io_type == RSM_HANDLE_TYPE)
-				iovec->local.segid = (rsm_memseg_id_t)
-				    iovec32->local;
-			else
-				iovec->local.vaddr =
-				    (caddr_t)(uintptr_t)iovec32->local;
-			iovec->local_offset = (size_t)iovec32->local_offset;
-			iovec->remote_offset = (size_t)iovec32->remote_offset;
-			iovec->transfer_len = (size_t)iovec32->transfer_len;
-
-		}
-		kmem_free(iovec32_base, size);
-		DBG_PRINTF((category, RSM_DEBUG_VERBOSE,
-		    "iovec_copyin done\n"));
-		return (DDI_SUCCESS);
-	}
-#endif
-
 	size = count * sizeof (rsmka_iovec_t);
 	if (ddi_copyin((caddr_t)user_vec, (caddr_t)iovec, size, mode)) {
 		DBG_PRINTF((category, RSM_DEBUG_VERBOSE,
@@ -7361,28 +7141,6 @@ sgio_copyin(caddr_t arg, rsmka_scat_gath_t *sg_io, int mode)
 
 	DBG_PRINTF((category, RSM_DEBUG_VERBOSE, "sgio_copyin enter\n"));
 
-#ifdef _MULTI_DATAMODEL
-	if ((mode & DATAMODEL_MASK) == DATAMODEL_ILP32) {
-		rsmka_scat_gath32_t sg_io32;
-
-		if (ddi_copyin(arg, (caddr_t)&sg_io32, sizeof (sg_io32),
-		    mode)) {
-			DBG_PRINTF((category, RSM_DEBUG,
-			    "sgio_copyin done: returning EFAULT\n"));
-			return (RSMERR_BAD_ADDR);
-		}
-		sg_io->local_nodeid = (rsm_node_id_t)sg_io32.local_nodeid;
-		sg_io->io_request_count =  (size_t)sg_io32.io_request_count;
-		sg_io->io_residual_count = (size_t)sg_io32.io_residual_count;
-		sg_io->flags = (size_t)sg_io32.flags;
-		sg_io->remote_handle = (rsm_memseg_import_handle_t)
-		    (uintptr_t)sg_io32.remote_handle;
-		sg_io->iovec = (rsmka_iovec_t *)(uintptr_t)sg_io32.iovec;
-		DBG_PRINTF((category, RSM_DEBUG_VERBOSE,
-		    "sgio_copyin done\n"));
-		return (DDI_SUCCESS);
-	}
-#endif
 	if (ddi_copyin(arg, (caddr_t)sg_io, sizeof (rsmka_scat_gath_t),
 	    mode)) {
 		DBG_PRINTF((category, RSM_DEBUG,
@@ -7401,35 +7159,6 @@ sgio_resid_copyout(caddr_t arg, rsmka_scat_gath_t *sg_io, int mode)
 	DBG_PRINTF((category, RSM_DEBUG_VERBOSE,
 	    "sgio_resid_copyout enter\n"));
 
-#ifdef _MULTI_DATAMODEL
-	if ((mode & DATAMODEL_MASK) == DATAMODEL_ILP32) {
-		rsmka_scat_gath32_t sg_io32;
-
-		sg_io32.io_residual_count = sg_io->io_residual_count;
-		sg_io32.flags = sg_io->flags;
-
-		if (ddi_copyout((caddr_t)&sg_io32.io_residual_count,
-		    (caddr_t)&((rsmka_scat_gath32_t *)arg)->io_residual_count,
-		    sizeof (uint32_t), mode)) {
-
-			DBG_PRINTF((category, RSM_ERR,
-			    "sgio_resid_copyout error: rescnt\n"));
-			return (RSMERR_BAD_ADDR);
-		}
-
-		if (ddi_copyout((caddr_t)&sg_io32.flags,
-		    (caddr_t)&((rsmka_scat_gath32_t *)arg)->flags,
-		    sizeof (uint32_t), mode)) {
-
-			DBG_PRINTF((category, RSM_ERR,
-			    "sgio_resid_copyout error: flags\n"));
-			return (RSMERR_BAD_ADDR);
-		}
-		DBG_PRINTF((category, RSM_DEBUG_VERBOSE,
-		    "sgio_resid_copyout done\n"));
-		return (DDI_SUCCESS);
-	}
-#endif
 	if (ddi_copyout((caddr_t)&sg_io->io_residual_count,
 	    (caddr_t)&((rsmka_scat_gath_t *)arg)->io_residual_count,
 	    sizeof (ulong_t), mode)) {
@@ -7807,37 +7536,6 @@ rsm_ddi_copyin(caddr_t arg, rsm_ioctlmsg_t *msg, int mode)
 
 	DBG_PRINTF((category, RSM_DEBUG_VERBOSE, "rsm_ddi_copyin enter\n"));
 
-#ifdef _MULTI_DATAMODEL
-
-	if ((mode & DATAMODEL_MASK) == DATAMODEL_ILP32) {
-		rsm_ioctlmsg32_t msg32;
-		int i;
-
-		if (ddi_copyin(arg, (caddr_t)&msg32, sizeof (msg32), mode)) {
-			DBG_PRINTF((category, RSM_DEBUG_VERBOSE,
-			    "rsm_ddi_copyin done: EFAULT\n"));
-			return (RSMERR_BAD_ADDR);
-		}
-		msg->len = msg32.len;
-		msg->vaddr = (caddr_t)(uintptr_t)msg32.vaddr;
-		msg->arg = (caddr_t)(uintptr_t)msg32.arg;
-		msg->key = msg32.key;
-		msg->acl_len = msg32.acl_len;
-		msg->acl = (rsmapi_access_entry_t *)(uintptr_t)msg32.acl;
-		msg->cnum = msg32.cnum;
-		msg->cname = (caddr_t)(uintptr_t)msg32.cname;
-		msg->cname_len = msg32.cname_len;
-		msg->nodeid = msg32.nodeid;
-		msg->hwaddr = msg32.hwaddr;
-		msg->perm = msg32.perm;
-		for (i = 0; i < 4; i++) {
-			msg->bar.comp[i].u64 = msg32.bar.comp[i].u64;
-		}
-		DBG_PRINTF((category, RSM_DEBUG_VERBOSE,
-		    "rsm_ddi_copyin done\n"));
-		return (RSM_SUCCESS);
-	}
-#endif
 	DBG_PRINTF((category, RSM_DEBUG_VERBOSE, "rsm_ddi_copyin done\n"));
 	if (ddi_copyin(arg, (caddr_t)msg, sizeof (*msg), mode))
 		return (RSMERR_BAD_ADDR);
@@ -7858,71 +7556,6 @@ rsmattr_ddi_copyout(adapter_t *adapter, caddr_t arg, int mode)
 	 * need to copy appropriate data from rsm_controller_attr_t
 	 * to rsmka_int_controller_attr_t
 	 */
-#ifdef	_MULTI_DATAMODEL
-	if ((mode & DATAMODEL_MASK) == DATAMODEL_ILP32) {
-		rsmka_int_controller_attr32_t rsm_cattr32;
-
-		rsm_cattr32.attr_direct_access_sizes =
-		    adapter->rsm_attr.attr_direct_access_sizes;
-		rsm_cattr32.attr_atomic_sizes =
-		    adapter->rsm_attr.attr_atomic_sizes;
-		rsm_cattr32.attr_page_size =
-		    adapter->rsm_attr.attr_page_size;
-		if (adapter->rsm_attr.attr_max_export_segment_size >
-		    UINT_MAX)
-			rsm_cattr32.attr_max_export_segment_size =
-			    RSM_MAXSZ_PAGE_ALIGNED;
-		else
-			rsm_cattr32.attr_max_export_segment_size =
-			    adapter->rsm_attr.attr_max_export_segment_size;
-		if (adapter->rsm_attr.attr_tot_export_segment_size >
-		    UINT_MAX)
-			rsm_cattr32.attr_tot_export_segment_size =
-			    RSM_MAXSZ_PAGE_ALIGNED;
-		else
-			rsm_cattr32.attr_tot_export_segment_size =
-			    adapter->rsm_attr.attr_tot_export_segment_size;
-		if (adapter->rsm_attr.attr_max_export_segments >
-		    UINT_MAX)
-			rsm_cattr32.attr_max_export_segments =
-			    UINT_MAX;
-		else
-			rsm_cattr32.attr_max_export_segments =
-			    adapter->rsm_attr.attr_max_export_segments;
-		if (adapter->rsm_attr.attr_max_import_map_size >
-		    UINT_MAX)
-			rsm_cattr32.attr_max_import_map_size =
-			    RSM_MAXSZ_PAGE_ALIGNED;
-		else
-			rsm_cattr32.attr_max_import_map_size =
-			    adapter->rsm_attr.attr_max_import_map_size;
-		if (adapter->rsm_attr.attr_tot_import_map_size >
-		    UINT_MAX)
-			rsm_cattr32.attr_tot_import_map_size =
-			    RSM_MAXSZ_PAGE_ALIGNED;
-		else
-			rsm_cattr32.attr_tot_import_map_size =
-			    adapter->rsm_attr.attr_tot_import_map_size;
-		if (adapter->rsm_attr.attr_max_import_segments >
-		    UINT_MAX)
-			rsm_cattr32.attr_max_import_segments =
-			    UINT_MAX;
-		else
-			rsm_cattr32.attr_max_import_segments =
-			    adapter->rsm_attr.attr_max_import_segments;
-		rsm_cattr32.attr_controller_addr =
-		    adapter->rsm_attr.attr_controller_addr;
-
-		DBG_PRINTF((category, RSM_DEBUG_VERBOSE,
-		    "rsmattr_ddi_copyout done\n"));
-		if (ddi_copyout((caddr_t)&rsm_cattr32, arg,
-		    sizeof (rsmka_int_controller_attr32_t), mode)) {
-			return (RSMERR_BAD_ADDR);
-		}
-		else
-			return (RSM_SUCCESS);
-	}
-#endif
 	rsm_cattr.attr_direct_access_sizes =
 	    adapter->rsm_attr.attr_direct_access_sizes;
 	rsm_cattr.attr_atomic_sizes =
@@ -8018,24 +7651,6 @@ rsm_ioctl(dev_t dev, int cmd, intptr_t arg, int mode, cred_t *credp,
 		/* Return library off,len of barrier page */
 		msg.off = barrier_offset;
 		msg.len = (int)barrier_size;
-#ifdef _MULTI_DATAMODEL
-		if ((mode & DATAMODEL_MASK) == DATAMODEL_ILP32) {
-			rsm_ioctlmsg32_t msg32;
-
-			if (msg.len > UINT_MAX)
-				msg.len = RSM_MAXSZ_PAGE_ALIGNED;
-			else
-				msg32.len = (int32_t)msg.len;
-			msg32.off = (int32_t)msg.off;
-			DBG_PRINTF((category, RSM_DEBUG_VERBOSE,
-			    "rsm_ioctl done\n"));
-			if (ddi_copyout((caddr_t)&msg32, (caddr_t)arg,
-			    sizeof (msg32), mode))
-				return (RSMERR_BAD_ADDR);
-			else
-				return (RSM_SUCCESS);
-		}
-#endif
 		DBG_PRINTF((category, RSM_DEBUG_VERBOSE,
 		    "rsm_ioctl done\n"));
 		if (ddi_copyout((caddr_t)&msg, (caddr_t)arg,
@@ -8049,22 +7664,6 @@ rsm_ioctl(dev_t dev, int cmd, intptr_t arg, int mode, cred_t *credp,
 		/* map the nodeid or hwaddr */
 		error = rsmaddr_ioctl(cmd, &msg, mode);
 		if (error == RSM_SUCCESS) {
-#ifdef _MULTI_DATAMODEL
-			if ((mode & DATAMODEL_MASK) == DATAMODEL_ILP32) {
-				rsm_ioctlmsg32_t msg32;
-
-				msg32.hwaddr = (uint64_t)msg.hwaddr;
-				msg32.nodeid = (uint32_t)msg.nodeid;
-
-				DBG_PRINTF((category, RSM_DEBUG_VERBOSE,
-				    "rsm_ioctl done\n"));
-				if (ddi_copyout((caddr_t)&msg32, (caddr_t)arg,
-				    sizeof (msg32), mode))
-					return (RSMERR_BAD_ADDR);
-				else
-					return (RSM_SUCCESS);
-			}
-#endif
 			DBG_PRINTF((category, RSM_DEBUG_VERBOSE,
 			    "rsm_ioctl done\n"));
 			if (ddi_copyout((caddr_t)&msg, (caddr_t)arg,

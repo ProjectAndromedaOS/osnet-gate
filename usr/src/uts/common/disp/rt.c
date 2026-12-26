@@ -23,6 +23,7 @@
  * Copyright 2008 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
  * Copyright 2013 Joyent, Inc.  All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*	Copyright (c) 1984, 1986, 1987, 1988, 1989 AT&T	*/
@@ -225,22 +226,8 @@ rt_admin(caddr_t uaddr, cred_t *reqpcredp)
 	size_t		rtdpsz;
 	int		i;
 
-	if (get_udatamodel() == DATAMODEL_NATIVE) {
-		if (copyin(uaddr, &rtadmin, sizeof (rtadmin_t)))
-			return (EFAULT);
-	}
-#ifdef _SYSCALL32_IMPL
-	else {
-		/* rtadmin struct from ILP32 callers */
-		rtadmin32_t rtadmin32;
-		if (copyin(uaddr, &rtadmin32, sizeof (rtadmin32_t)))
-			return (EFAULT);
-		rtadmin.rt_dpents =
-		    (struct rtdpent *)(uintptr_t)rtadmin32.rt_dpents;
-		rtadmin.rt_ndpents = rtadmin32.rt_ndpents;
-		rtadmin.rt_cmd = rtadmin32.rt_cmd;
-	}
-#endif /* _SYSCALL32_IMPL */
+	if (copyin(uaddr, &rtadmin, sizeof (rtadmin_t)))
+		return (EFAULT);
 
 	rtdpsz = (rt_maxpri + 1) * sizeof (rtdpent_t);
 
@@ -249,22 +236,8 @@ rt_admin(caddr_t uaddr, cred_t *reqpcredp)
 	case RT_GETDPSIZE:
 		rtadmin.rt_ndpents = rt_maxpri + 1;
 
-		if (get_udatamodel() == DATAMODEL_NATIVE) {
-			if (copyout(&rtadmin, uaddr, sizeof (rtadmin_t)))
-				return (EFAULT);
-		}
-#ifdef _SYSCALL32_IMPL
-		else {
-			/* return rtadmin struct to ILP32 callers */
-			rtadmin32_t rtadmin32;
-			rtadmin32.rt_dpents =
-			    (caddr32_t)(uintptr_t)rtadmin.rt_dpents;
-			rtadmin32.rt_ndpents = rtadmin.rt_ndpents;
-			rtadmin32.rt_cmd = rtadmin.rt_cmd;
-			if (copyout(&rtadmin32, uaddr, sizeof (rtadmin32_t)))
-				return (EFAULT);
-		}
-#endif /* _SYSCALL32_IMPL */
+		if (copyout(&rtadmin, uaddr, sizeof (rtadmin_t)))
+			return (EFAULT);
 
 		break;
 
@@ -275,22 +248,8 @@ rt_admin(caddr_t uaddr, cred_t *reqpcredp)
 			return (EFAULT);
 		rtadmin.rt_ndpents = userdpsz / sizeof (rtdpent_t);
 
-		if (get_udatamodel() == DATAMODEL_NATIVE) {
-			if (copyout(&rtadmin, uaddr, sizeof (rtadmin_t)))
-				return (EFAULT);
-		}
-#ifdef _SYSCALL32_IMPL
-		else {
-			/* return rtadmin struct to ILP32 callers */
-			rtadmin32_t rtadmin32;
-			rtadmin32.rt_dpents =
-			    (caddr32_t)(uintptr_t)rtadmin.rt_dpents;
-			rtadmin32.rt_ndpents = rtadmin.rt_ndpents;
-			rtadmin32.rt_cmd = rtadmin.rt_cmd;
-			if (copyout(&rtadmin32, uaddr, sizeof (rtadmin32_t)))
-				return (EFAULT);
-		}
-#endif /* _SYSCALL32_IMPL */
+		if (copyout(&rtadmin, uaddr, sizeof (rtadmin_t)))
+			return (EFAULT);
 		break;
 
 	case RT_SETDPTBL:

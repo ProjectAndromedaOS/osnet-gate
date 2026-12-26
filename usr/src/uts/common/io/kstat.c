@@ -22,6 +22,7 @@
  * Copyright 2008 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
  * Copyright 2015 Nexenta Systems, Inc. All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 
@@ -62,24 +63,12 @@ static int
 read_kstat_data(int *rvalp, void *user_ksp, int flag)
 {
 	kstat_t user_kstat, *ksp;
-#ifdef _MULTI_DATAMODEL
-	kstat32_t user_kstat32;
-#endif
 	void *kbuf = NULL;
 	size_t kbufsize, ubufsize, copysize;
 	int error = 0;
 	uint_t model;
 
 	switch (model = ddi_model_convert_from(flag & FMODELS)) {
-#ifdef _MULTI_DATAMODEL
-	case DDI_MODEL_ILP32:
-		if (copyin(user_ksp, &user_kstat32, sizeof (kstat32_t)) != 0)
-			return (EFAULT);
-		user_kstat.ks_kid = user_kstat32.ks_kid;
-		user_kstat.ks_data = (void *)(uintptr_t)user_kstat32.ks_data;
-		user_kstat.ks_data_size = (size_t)user_kstat32.ks_data_size;
-		break;
-#endif
 	default:
 	case DDI_MODEL_NONE:
 		if (copyin(user_ksp, &user_kstat, sizeof (kstat_t)) != 0)
@@ -171,133 +160,6 @@ read_kstat_data(int *rvalp, void *user_ksp, int flag)
 
 	switch (model) {
 	int i;
-#ifdef _MULTI_DATAMODEL
-	kstat32_t *k32;
-	kstat_t *k;
-
-	case DDI_MODEL_ILP32:
-
-		if (ksp->ks_type == KSTAT_TYPE_NAMED) {
-			kstat_named_t *kn = kbuf;
-			char *strbuf = (char *)((kstat_named_t *)kn +
-			    ksp->ks_ndata);
-
-			for (i = 0; i < user_kstat.ks_ndata; kn++, i++)
-				switch (kn->data_type) {
-				/*
-				 * Named statistics have fields of type 'long'.
-				 * For a 32-bit application looking at a 64-bit
-				 * kernel, forcibly truncate these 64-bit
-				 * quantities to 32-bit values.
-				 */
-				case KSTAT_DATA_LONG:
-					kn->value.i32 = (int32_t)kn->value.l;
-					kn->data_type = KSTAT_DATA_INT32;
-					break;
-				case KSTAT_DATA_ULONG:
-					kn->value.ui32 = (uint32_t)kn->value.ul;
-					kn->data_type = KSTAT_DATA_UINT32;
-					break;
-				/*
-				 * Long strings must be massaged before being
-				 * copied out to userland.  Do that here.
-				 */
-				case KSTAT_DATA_STRING:
-					if (KSTAT_NAMED_STR_PTR(kn) == NULL)
-						break;
-					/*
-					 * If the string lies outside of kbuf
-					 * copy it there and update the pointer.
-					 */
-					if (KSTAT_NAMED_STR_PTR(kn) <
-					    (char *)kbuf ||
-					    KSTAT_NAMED_STR_PTR(kn) +
-					    KSTAT_NAMED_STR_BUFLEN(kn) >
-					    (char *)kbuf + kbufsize + 1) {
-						bcopy(KSTAT_NAMED_STR_PTR(kn),
-						    strbuf,
-						    KSTAT_NAMED_STR_BUFLEN(kn));
-
-						KSTAT_NAMED_STR_PTR(kn) =
-						    strbuf;
-						strbuf +=
-						    KSTAT_NAMED_STR_BUFLEN(kn);
-						ASSERT(strbuf <=
-						    (char *)kbuf +
-						    kbufsize + 1);
-					}
-					/*
-					 * The offsets within the buffers are
-					 * the same, so add the offset to the
-					 * beginning of the new buffer to fix
-					 * the pointer.
-					 */
-					KSTAT_NAMED_STR_PTR(kn) =
-					    (char *)user_kstat.ks_data +
-					    (KSTAT_NAMED_STR_PTR(kn) -
-					    (char *)kbuf);
-					/*
-					 * Make sure the string pointer lies
-					 * within the allocated buffer.
-					 */
-					ASSERT(KSTAT_NAMED_STR_PTR(kn) +
-					    KSTAT_NAMED_STR_BUFLEN(kn) <=
-					    ((char *)user_kstat.ks_data +
-					    ubufsize));
-					ASSERT(KSTAT_NAMED_STR_PTR(kn) >=
-					    (char *)((kstat_named_t *)
-					    user_kstat.ks_data +
-					    user_kstat.ks_ndata));
-					/*
-					 * Cast 64-bit ptr to 32-bit.
-					 */
-					kn->value.str.addr.ptr32 =
-					    (caddr32_t)(uintptr_t)
-					    KSTAT_NAMED_STR_PTR(kn);
-					break;
-				default:
-					break;
-				}
-		}
-
-		if (user_kstat.ks_kid != 0)
-			break;
-
-		/*
-		 * This is the special case of the kstat header
-		 * list for the entire system.  Reshape the
-		 * array in place, then copy it out.
-		 */
-		k32 = kbuf;
-		k = kbuf;
-		for (i = 0; i < user_kstat.ks_ndata; k32++, k++, i++) {
-			k32->ks_crtime		= k->ks_crtime;
-			k32->ks_next		= 0;
-			k32->ks_kid		= k->ks_kid;
-			(void) strcpy(k32->ks_module, k->ks_module);
-			k32->ks_resv		= k->ks_resv;
-			k32->ks_instance	= k->ks_instance;
-			(void) strcpy(k32->ks_name, k->ks_name);
-			k32->ks_type		= k->ks_type;
-			(void) strcpy(k32->ks_class, k->ks_class);
-			k32->ks_flags		= k->ks_flags;
-			k32->ks_data		= 0;
-			k32->ks_ndata		= k->ks_ndata;
-			if (k->ks_data_size > UINT32_MAX) {
-				error = EOVERFLOW;
-				break;
-			}
-			k32->ks_data_size = (size32_t)k->ks_data_size;
-			k32->ks_snaptime	= k->ks_snaptime;
-		}
-
-		/*
-		 * XXX	In this case we copy less data than is
-		 *	claimed in the header.
-		 */
-		copysize = user_kstat.ks_ndata * sizeof (kstat32_t);
-		break;
-#endif	/* _MULTI_DATAMODEL */
 	default:
 	case DDI_MODEL_NONE:
 		if (ksp->ks_type == KSTAT_TYPE_NAMED) {
@@ -373,21 +235,6 @@ out:
 	 * ks_snaptime fields of the user kstat; now copy it back to userland.
 	 */
 	switch (model) {
-#ifdef _MULTI_DATAMODEL
-	case DDI_MODEL_ILP32:
-		if (kbufsize > UINT32_MAX) {
-			error = EOVERFLOW;
-			break;
-		}
-		user_kstat32.ks_ndata		= user_kstat.ks_ndata;
-		user_kstat32.ks_data_size	= (size32_t)kbufsize;
-		user_kstat32.ks_flags		= user_kstat.ks_flags;
-		user_kstat32.ks_snaptime	= user_kstat.ks_snaptime;
-		if (copyout(&user_kstat32, user_ksp, sizeof (kstat32_t)) &&
-		    error == 0)
-			error = EFAULT;
-		break;
-#endif
 	default:
 	case DDI_MODEL_NONE:
 		if (copyout(&user_kstat, user_ksp, sizeof (kstat_t)) &&
@@ -411,21 +258,6 @@ write_kstat_data(int *rvalp, void *user_ksp, int flag, cred_t *cred)
 		return (EPERM);
 
 	switch (ddi_model_convert_from(flag & FMODELS)) {
-#ifdef _MULTI_DATAMODEL
-		kstat32_t user_kstat32;
-
-	case DDI_MODEL_ILP32:
-		if (copyin(user_ksp, &user_kstat32, sizeof (kstat32_t)))
-			return (EFAULT);
-		/*
-		 * These are the only fields we actually look at.
-		 */
-		user_kstat.ks_kid = user_kstat32.ks_kid;
-		user_kstat.ks_data = (void *)(uintptr_t)user_kstat32.ks_data;
-		user_kstat.ks_data_size = (size_t)user_kstat32.ks_data_size;
-		user_kstat.ks_ndata = user_kstat32.ks_ndata;
-		break;
-#endif
 	default:
 	case DDI_MODEL_NONE:
 		if (copyin(user_ksp, &user_kstat, sizeof (kstat_t)))
@@ -486,10 +318,6 @@ write_kstat_data(int *rvalp, void *user_ksp, int flag, cred_t *cred)
 		kstat_named_t *knew = buf;
 		int i;
 
-#ifdef	_MULTI_DATAMODEL
-		int model = ddi_model_convert_from(flag & FMODELS);
-#endif
-
 		/*
 		 * Since ksp->ks_data may be NULL, we need to take a snapshot
 		 * of the published data to look at the types.
@@ -519,58 +347,6 @@ write_kstat_data(int *rvalp, void *user_ksp, int flag, cred_t *cred)
 		 */
 		for (i = 0; i < ksp->ks_ndata; i++, kold++, knew++) {
 			switch (kold->data_type) {
-#ifdef	_MULTI_DATAMODEL
-			case KSTAT_DATA_LONG:
-				switch (model) {
-				case DDI_MODEL_ILP32:
-					if (knew->data_type ==
-					    KSTAT_DATA_INT32) {
-						knew->value.l =
-						    (long)knew->value.i32;
-						knew->data_type =
-						    KSTAT_DATA_LONG;
-					}
-					break;
-				default:
-				case DDI_MODEL_NONE:
-#ifdef _LP64
-					if (knew->data_type ==
-					    KSTAT_DATA_INT64) {
-						knew->value.l =
-						    (long)knew->value.i64;
-						knew->data_type =
-						    KSTAT_DATA_LONG;
-					}
-#endif /* _LP64 */
-					break;
-				}
-				break;
-			case KSTAT_DATA_ULONG:
-				switch (model) {
-				case DDI_MODEL_ILP32:
-					if (knew->data_type ==
-					    KSTAT_DATA_UINT32) {
-						knew->value.ul =
-						    (ulong_t)knew->value.ui32;
-						knew->data_type =
-						    KSTAT_DATA_ULONG;
-					}
-					break;
-				default:
-				case DDI_MODEL_NONE:
-#ifdef _LP64
-					if (knew->data_type ==
-					    KSTAT_DATA_UINT64) {
-						knew->value.ul =
-						    (ulong_t)knew->value.ui64;
-						knew->data_type =
-						    KSTAT_DATA_ULONG;
-					}
-#endif /* _LP64 */
-					break;
-				}
-				break;
-#endif /* _MULTI_DATAMODEL */
 			case KSTAT_DATA_STRING:
 				if (knew->data_type != KSTAT_DATA_STRING) {
 					KSTAT_EXIT(ksp);
@@ -580,12 +356,6 @@ write_kstat_data(int *rvalp, void *user_ksp, int flag, cred_t *cred)
 					return (EINVAL);
 				}
 
-#ifdef _MULTI_DATAMODEL
-				if (model == DDI_MODEL_ILP32)
-					KSTAT_NAMED_STR_PTR(knew) =
-					    (char *)(uintptr_t)
-						knew->value.str.addr.ptr32;
-#endif
 				/*
 				 * Nothing special for NULL
 				 */

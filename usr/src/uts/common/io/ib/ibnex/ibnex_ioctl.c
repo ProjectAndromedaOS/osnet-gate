@@ -24,6 +24,7 @@
 
 /*
  * Copyright 2023 Oxide Computer Company
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -279,25 +280,6 @@ ibnex_devctl(dev_t dev, int cmd, intptr_t arg, int mode, cred_t *credp,
 		ibnex_ioctl_data_t	ioc;	/* for 64-bit copies only */
 
 		msg = "\tdevctl: DEVCTL_AP_CONTROL";
-#ifdef	_MULTI_DATAMODEL
-		if (ddi_model_convert_from(mode & FMODELS) == DDI_MODEL_ILP32) {
-			ibnex_ioctl_data_32_t ioc32;
-
-			if (ddi_copyin((void *)arg, &ioc32,
-			    sizeof (ioc32), mode) != 0) {
-				IBTF_DPRINTF_L2("ibnex",
-				    "%s: ddi_copyin err 1", msg);
-				rv = EFAULT;
-				break;
-			}
-			ioc.cmd		= (uint_t)ioc32.cmd;
-			ioc.buf		= (caddr_t)(uintptr_t)ioc32.buf;
-			ioc.bufsiz	= (uint_t)ioc32.bufsiz;
-			ioc.ap_id	= (caddr_t)(uintptr_t)ioc32.ap_id;
-			ioc.ap_id_len	= (uint_t)ioc32.ap_id_len;
-			ioc.misc_arg	= (uint_t)ioc32.misc_arg;
-		}
-#else
 		if (ddi_copyin((void *)arg, &ioc, sizeof (ioc),
 		    mode) != 0) {
 			IBTF_DPRINTF_L2("ibnex",
@@ -305,7 +287,6 @@ ibnex_devctl(dev_t dev, int cmd, intptr_t arg, int mode, cred_t *credp,
 			rv = EFAULT;
 			break;
 		}
-#endif	/* _MULTI_DATAMODEL */
 
 		IBTF_DPRINTF_L4("ibnex", "%s: \n\tioc: cmd=%x buf=%p, "
 		    "bufsiz=%d", msg, ioc.cmd, ioc.buf, ioc.bufsiz);
@@ -2826,23 +2807,6 @@ ibnex_ctl_get_hca_list(dev_t dev, int cmd, intptr_t arg, int mode,
 	    "mode=%x, cred=%p, rval=%p, dev=0x%x", cmd, arg, mode, credp,
 	    rvalp, dev);
 
-#ifdef	_MULTI_DATAMODEL
-	if (ddi_model_convert_from(mode & FMODELS) == DDI_MODEL_ILP32) {
-		ibnex_ctl_get_hca_list_32_t hca_list_32;
-
-		if (ddi_copyin((void *)arg, &hca_list_32,
-		    sizeof (ibnex_ctl_get_hca_list_32_t), mode) != 0) {
-			IBTF_DPRINTF_L2("ibnex",
-			    "\tctl_get_hca_list: ddi_copyin err 1");
-			return (EFAULT);
-		}
-
-		hca_list.hca_guids_alloc_sz = hca_list_32.hca_guids_alloc_sz;
-		hca_list.hca_guids =
-		    (ib_guid_t *)(uintptr_t)hca_list_32.hca_guids;
-		in_nhcasp = &((ibnex_ctl_get_hca_list_32_t *)arg)->nhcas;
-	} else
-#endif
 	{
 		if (ddi_copyin((void *)arg, &hca_list,
 		    sizeof (ibnex_ctl_get_hca_list_t), mode) != 0) {
@@ -2957,9 +2921,6 @@ ibnex_ctl_query_hca(dev_t dev, int cmd, intptr_t arg, int mode,
 {
 	int			rv = 0;
 	ibnex_ctl_query_hca_t	*query_hca = NULL;
-#ifdef	_MULTI_DATAMODEL
-	ibnex_ctl_query_hca_32_t *query_hca_32 = NULL;
-#endif
 	ibt_hca_attr_t		*hca_attr = NULL;
 	char			driver_name[MAX_HCA_DRVNAME_LEN];
 	int			instance;
@@ -2974,24 +2935,6 @@ ibnex_ctl_query_hca(dev_t dev, int cmd, intptr_t arg, int mode,
 	    rvalp, dev);
 
 	switch (model = ddi_model_convert_from(mode & FMODELS)) {
-#ifdef	_MULTI_DATAMODEL
-	case DDI_MODEL_ILP32:
-		query_hca_32 = kmem_zalloc(
-		    sizeof (ibnex_ctl_query_hca_32_t), KM_SLEEP);
-
-		if (ddi_copyin((void *)arg, query_hca_32,
-		    sizeof (ibnex_ctl_query_hca_32_t), mode) != 0) {
-			IBTF_DPRINTF_L2("ibnex",
-			    "\tctl_query_hca: ddi_copyin err 1");
-			rv = EFAULT;
-			goto out;
-		}
-
-		hca_guid = query_hca_32->hca_guid;
-		device_path = (char *)(uintptr_t)query_hca_32->hca_device_path;
-		device_path_alloc_sz = query_hca_32->hca_device_path_alloc_sz;
-		break;
-#endif
 	default:
 		query_hca = kmem_zalloc(sizeof (ibnex_ctl_query_hca_t),
 		    KM_SLEEP);
@@ -3024,30 +2967,6 @@ ibnex_ctl_query_hca(dev_t dev, int cmd, intptr_t arg, int mode,
 
 	switch (model) {
 		char		*device_path64;
-#ifdef	_MULTI_DATAMODEL
-		caddr32_t	device_path32;
-	case DDI_MODEL_ILP32:
-
-		if (device_path_alloc_sz >= hca_device_path_len)
-			device_path32 = (uintptr_t)device_path;
-		else
-			device_path32 = (uintptr_t)NULL;
-
-		IBNEX_CTL_CP_HCA_INFO(&query_hca_32->hca_info, hca_attr,
-		    driver_name, instance, device_path32,
-		    device_path_alloc_sz, hca_device_path_len);
-
-		/* copy hca information to the user space */
-		if (ddi_copyout(&query_hca_32->hca_info,
-		    &((ibnex_ctl_query_hca_32_t *)arg)->hca_info,
-		    sizeof (ibnex_ctl_hca_info_32_t), mode) != 0) {
-			IBTF_DPRINTF_L2("ibnex",
-			    "\tctl_query_hca: ddi_copyout err 1");
-			rv = EFAULT;
-			goto out;
-		}
-		break;
-#endif
 	default:
 		if (device_path_alloc_sz >= hca_device_path_len)
 			device_path64 = device_path;
@@ -3083,10 +3002,6 @@ ibnex_ctl_query_hca(dev_t dev, int cmd, intptr_t arg, int mode,
 out:
 	if (query_hca)
 		kmem_free(query_hca, sizeof (ibnex_ctl_query_hca_t));
-#ifdef	_MULTI_DATAMODEL
-	if (query_hca_32)
-		kmem_free(query_hca_32, sizeof (ibnex_ctl_query_hca_32_t));
-#endif
 	if (hca_attr)
 		kmem_free(hca_attr, sizeof (ibt_hca_attr_t));
 	if (hca_device_path)
@@ -3149,34 +3064,6 @@ ibnex_ctl_query_hca_port(dev_t dev, int cmd, intptr_t arg, int mode,
 	query_hca_port = kmem_zalloc(sizeof (ibnex_ctl_query_hca_port_t),
 	    KM_SLEEP);
 
-#ifdef	_MULTI_DATAMODEL
-	if (ddi_model_convert_from(mode & FMODELS) == DDI_MODEL_ILP32) {
-		query_hca_port_32 = kmem_zalloc(
-		    sizeof (ibnex_ctl_query_hca_port_32_t), KM_SLEEP);
-
-		if (ddi_copyin((void *)arg, query_hca_port_32,
-		    sizeof (ibnex_ctl_query_hca_port_32_t), mode) != 0) {
-			IBTF_DPRINTF_L2("ibnex",
-			    "\tctl_query_hca_port: ddi_copyin err 1");
-			rv = EFAULT;
-			goto out;
-		}
-
-		query_hca_port->hca_guid = query_hca_port_32->hca_guid;
-		query_hca_port->port_num = query_hca_port_32->port_num;
-
-		query_hca_port->sgid_tbl =
-		    (ib_gid_t *)(uintptr_t)query_hca_port_32->sgid_tbl;
-		query_hca_port->sgid_tbl_alloc_sz =
-		    query_hca_port_32->sgid_tbl_alloc_sz;
-
-		query_hca_port->pkey_tbl =
-		    (ib_pkey_t *)(uintptr_t)query_hca_port_32->pkey_tbl;
-		query_hca_port->pkey_tbl_alloc_sz =
-		    query_hca_port_32->pkey_tbl_alloc_sz;
-
-	} else
-#endif
 	{
 		if (ddi_copyin((void *)arg, query_hca_port,
 		    sizeof (ibnex_ctl_query_hca_port_t), mode) != 0) {
@@ -3215,31 +3102,6 @@ ibnex_ctl_query_hca_port(dev_t dev, int cmd, intptr_t arg, int mode,
 	pkey_tbl_sz = MIN(query_hca_port->pkey_tbl_alloc_sz,
 	    ibt_pi->p_pkey_tbl_sz);
 
-#ifdef	_MULTI_DATAMODEL
-	if (ddi_model_convert_from(mode & FMODELS) == DDI_MODEL_ILP32) {
-		IBNEX_CTL_CP_PORT_INFO(
-		    &query_hca_port_32->port_info, ibt_pi,
-		    query_hca_port_32->sgid_tbl, query_hca_port_32->pkey_tbl);
-
-		if (ddi_copyout(&query_hca_port_32->port_info,
-		    &((ibnex_ctl_query_hca_port_32_t *)arg)->port_info,
-		    sizeof (ibnex_ctl_hca_port_info_32_t), mode) != 0 ||
-
-		    ddi_copyout(ibt_pi->p_sgid_tbl,
-		    query_hca_port->sgid_tbl,
-		    sgid_tbl_sz * sizeof (ib_gid_t), mode) != 0 ||
-
-		    ddi_copyout(ibt_pi->p_pkey_tbl,
-		    query_hca_port->pkey_tbl,
-		    pkey_tbl_sz * sizeof (ib_pkey_t), mode) != 0) {
-
-			IBTF_DPRINTF_L2("ibnex",
-			    "\tctl_query_hca_port: ddi_copyout err 2");
-			rv = EFAULT;
-			goto out;
-		}
-	} else
-#endif
 	{
 		IBNEX_CTL_CP_PORT_INFO(
 		    &query_hca_port->port_info, ibt_pi,

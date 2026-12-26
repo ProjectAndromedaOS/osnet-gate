@@ -21,6 +21,7 @@
 /*
  * Copyright (c) 1994, 2010, Oracle and/or its affiliates. All rights reserved.
  * Copyright 2020 The University of Queensland
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <sys/systm.h>
@@ -168,15 +169,12 @@ setauid(caddr_t auid_p)
 int
 getaudit(caddr_t info_p)
 {
-	STRUCT_DECL(auditinfo, info);
+	struct auditinfo info;
 	const auditinfo_addr_t	*ainfo;
-	model_t	model;
 
 	if (secpolicy_audit_getattr(CRED(), B_FALSE) != 0)
 		return (EPERM);
 
-	model = get_udatamodel();
-	STRUCT_INIT(info, model);
 
 	ainfo = crgetauinfo(CRED());
 	if (ainfo == NULL)
@@ -186,25 +184,17 @@ getaudit(caddr_t info_p)
 	if (ainfo->ai_termid.at_type == AU_IPv6)
 		return (EOVERFLOW);
 
-	STRUCT_FSET(info, ai_auid, ainfo->ai_auid);
-	STRUCT_FSET(info, ai_mask, ainfo->ai_mask);
+	info.ai_auid = ainfo->ai_auid;
+	info.ai_mask = ainfo->ai_mask;
 #ifdef _LP64
-	if (model == DATAMODEL_ILP32) {
-		dev32_t dev;
-		/* convert internal 64 bit form to 32 bit version */
-		if (cmpldev(&dev, ainfo->ai_termid.at_port) == 0) {
-			return (EOVERFLOW);
-		}
-		STRUCT_FSET(info, ai_termid.port, dev);
-	} else
-		STRUCT_FSET(info, ai_termid.port, ainfo->ai_termid.at_port);
+	info.ai_termid.port = ainfo->ai_termid.at_port;
 #else
-	STRUCT_FSET(info, ai_termid.port, ainfo->ai_termid.at_port);
+	info.ai_termid.port = ainfo->ai_termid.at_port;
 #endif
-	STRUCT_FSET(info, ai_termid.machine, ainfo->ai_termid.at_addr[0]);
-	STRUCT_FSET(info, ai_asid, ainfo->ai_asid);
+	info.ai_termid.machine = ainfo->ai_termid.at_addr[0];
+	info.ai_asid = ainfo->ai_asid;
 
-	if (copyout(STRUCT_BUF(info), info_p, STRUCT_SIZE(info)))
+	if (copyout(&info, info_p, sizeof (info)))
 		return (EFAULT);
 
 	return (0);
@@ -217,17 +207,14 @@ getaudit(caddr_t info_p)
 int
 getaudit_addr(caddr_t info_p, int len)
 {
-	STRUCT_DECL(auditinfo_addr, info);
+	struct auditinfo_addr info;
 	const auditinfo_addr_t	*ainfo;
-	model_t	model;
 
 	if (secpolicy_audit_getattr(CRED(), B_FALSE) != 0)
 		return (EPERM);
 
-	model = get_udatamodel();
-	STRUCT_INIT(info, model);
 
-	if (len < STRUCT_SIZE(info))
+	if (len < sizeof (info))
 		return (EOVERFLOW);
 
 	ainfo = crgetauinfo(CRED());
@@ -235,29 +222,21 @@ getaudit_addr(caddr_t info_p, int len)
 	if (ainfo == NULL)
 		return (EINVAL);
 
-	STRUCT_FSET(info, ai_auid, ainfo->ai_auid);
-	STRUCT_FSET(info, ai_mask, ainfo->ai_mask);
+	info.ai_auid = ainfo->ai_auid;
+	info.ai_mask = ainfo->ai_mask;
 #ifdef _LP64
-	if (model == DATAMODEL_ILP32) {
-		dev32_t dev;
-		/* convert internal 64 bit form to 32 bit version */
-		if (cmpldev(&dev, ainfo->ai_termid.at_port) == 0) {
-			return (EOVERFLOW);
-		}
-		STRUCT_FSET(info, ai_termid.at_port, dev);
-	} else
-		STRUCT_FSET(info, ai_termid.at_port, ainfo->ai_termid.at_port);
+	info.ai_termid.at_port = ainfo->ai_termid.at_port;
 #else
-	STRUCT_FSET(info, ai_termid.at_port, ainfo->ai_termid.at_port);
+	info.ai_termid.at_port = ainfo->ai_termid.at_port;
 #endif
-	STRUCT_FSET(info, ai_termid.at_type, ainfo->ai_termid.at_type);
-	STRUCT_FSET(info, ai_termid.at_addr[0], ainfo->ai_termid.at_addr[0]);
-	STRUCT_FSET(info, ai_termid.at_addr[1], ainfo->ai_termid.at_addr[1]);
-	STRUCT_FSET(info, ai_termid.at_addr[2], ainfo->ai_termid.at_addr[2]);
-	STRUCT_FSET(info, ai_termid.at_addr[3], ainfo->ai_termid.at_addr[3]);
-	STRUCT_FSET(info, ai_asid, ainfo->ai_asid);
+	info.ai_termid.at_type = ainfo->ai_termid.at_type;
+	info.ai_termid.at_addr[0] = ainfo->ai_termid.at_addr[0];
+	info.ai_termid.at_addr[1] = ainfo->ai_termid.at_addr[1];
+	info.ai_termid.at_addr[2] = ainfo->ai_termid.at_addr[2];
+	info.ai_termid.at_addr[3] = ainfo->ai_termid.at_addr[3];
+	info.ai_asid = ainfo->ai_asid;
 
-	if (copyout(STRUCT_BUF(info), info_p, STRUCT_SIZE(info)))
+	if (copyout(&info, info_p, sizeof (info)))
 		return (EFAULT);
 
 	return (0);
@@ -270,19 +249,16 @@ getaudit_addr(caddr_t info_p, int len)
 int
 setaudit(caddr_t info_p)
 {
-	STRUCT_DECL(auditinfo, info);
+	struct auditinfo info;
 	proc_t *p;
 	cred_t	*newcred;
-	model_t	model;
 	auditinfo_addr_t *ainfo;
 
 	if (secpolicy_audit_config(CRED()) != 0)
 		return (EPERM);
 
-	model = get_udatamodel();
-	STRUCT_INIT(info, model);
 
-	if (copyin(info_p, STRUCT_BUF(info), STRUCT_SIZE(info)))
+	if (copyin(info_p, &info, sizeof (info)))
 		return (EFAULT);
 
 	newcred = cralloc();
@@ -298,21 +274,12 @@ setaudit(caddr_t info_p)
 	p->p_cred = newcred;
 
 	/* Set audit mask, id, termid and session id as specified */
-	ainfo->ai_auid = STRUCT_FGET(info, ai_auid);
-#ifdef _LP64
-	/* only convert to 64 bit if coming from a 32 bit binary */
-	if (model == DATAMODEL_ILP32)
-		ainfo->ai_termid.at_port =
-		    DEVEXPL(STRUCT_FGET(info, ai_termid.port));
-	else
-		ainfo->ai_termid.at_port = STRUCT_FGET(info, ai_termid.port);
-#else
-	ainfo->ai_termid.at_port = STRUCT_FGET(info, ai_termid.port);
-#endif
+	ainfo->ai_auid = info.ai_auid;
+	ainfo->ai_termid.at_port = info.ai_termid.port;
 	ainfo->ai_termid.at_type = AU_IPv4;
-	ainfo->ai_termid.at_addr[0] = STRUCT_FGET(info, ai_termid.machine);
-	ainfo->ai_asid = STRUCT_FGET(info, ai_asid);
-	ainfo->ai_mask = STRUCT_FGET(info, ai_mask);
+	ainfo->ai_termid.at_addr[0] = info.ai_termid.machine;
+	ainfo->ai_asid = info.ai_asid;
+	ainfo->ai_mask = info.ai_mask;
 
 	/* unlock and broadcast the cred changes */
 	mutex_exit(&p->p_crlock);
@@ -328,10 +295,9 @@ setaudit(caddr_t info_p)
 int
 setaudit_addr(caddr_t info_p, int len)
 {
-	STRUCT_DECL(auditinfo_addr, info);
+	struct auditinfo_addr info;
 	proc_t *p;
 	cred_t	*newcred;
-	model_t	model;
 	int i;
 	int type;
 	auditinfo_addr_t *ainfo;
@@ -339,16 +305,14 @@ setaudit_addr(caddr_t info_p, int len)
 	if (secpolicy_audit_config(CRED()) != 0)
 		return (EPERM);
 
-	model = get_udatamodel();
-	STRUCT_INIT(info, model);
 
-	if (len < STRUCT_SIZE(info))
+	if (len < sizeof (info))
 		return (EOVERFLOW);
 
-	if (copyin(info_p, STRUCT_BUF(info), STRUCT_SIZE(info)))
+	if (copyin(info_p, &info, sizeof (info)))
 		return (EFAULT);
 
-	type = STRUCT_FGET(info, ai_termid.at_type);
+	type = info.ai_termid.at_type;
 	if ((type != AU_IPv4) && (type != AU_IPv6))
 		return (EINVAL);
 
@@ -365,23 +329,14 @@ setaudit_addr(caddr_t info_p, int len)
 	p->p_cred = newcred;
 
 	/* Set audit mask, id, termid and session id as specified */
-	ainfo->ai_auid = STRUCT_FGET(info, ai_auid);
-	ainfo->ai_mask = STRUCT_FGET(info, ai_mask);
-#ifdef _LP64
-	/* only convert to 64 bit if coming from a 32 bit binary */
-	if (model == DATAMODEL_ILP32)
-		ainfo->ai_termid.at_port =
-		    DEVEXPL(STRUCT_FGET(info, ai_termid.at_port));
-	else
-		ainfo->ai_termid.at_port = STRUCT_FGET(info, ai_termid.at_port);
-#else
-	ainfo->ai_termid.at_port = STRUCT_FGET(info, ai_termid.at_port);
-#endif
+	ainfo->ai_auid = info.ai_auid;
+	ainfo->ai_mask = info.ai_mask;
+	ainfo->ai_termid.at_port = info.ai_termid.at_port;
 	ainfo->ai_termid.at_type = type;
 	bzero(&ainfo->ai_termid.at_addr[0], sizeof (ainfo->ai_termid.at_addr));
 	for (i = 0; i < (type/sizeof (int)); i++)
 		ainfo->ai_termid.at_addr[i] =
-		    STRUCT_FGET(info, ai_termid.at_addr[i]);
+		    info.ai_termid.at_addr[i];
 
 	if (ainfo->ai_termid.at_type == AU_IPv6 &&
 	    IN6_IS_ADDR_V4MAPPED(((in6_addr_t *)ainfo->ai_termid.at_addr))) {
@@ -392,7 +347,7 @@ setaudit_addr(caddr_t info_p, int len)
 		ainfo->ai_termid.at_addr[3] = 0;
 	}
 
-	ainfo->ai_asid = STRUCT_FGET(info, ai_asid);
+	ainfo->ai_asid = info.ai_asid;
 
 	/* unlock and broadcast the cred changes */
 	mutex_exit(&p->p_crlock);
@@ -557,47 +512,28 @@ setkmask(caddr_t data)
 static int
 getkaudit(caddr_t info_p, int len)
 {
-	STRUCT_DECL(auditinfo_addr, info);
-	model_t model;
+	struct auditinfo_addr info;
 	au_kcontext_t	*kctx = GET_KCTX_PZ;
 
-	model = get_udatamodel();
-	STRUCT_INIT(info, model);
 
-	if (len < STRUCT_SIZE(info))
+	if (len < sizeof (info))
 		return (EOVERFLOW);
 
-	STRUCT_FSET(info, ai_auid, kctx->auk_info.ai_auid);
-	STRUCT_FSET(info, ai_mask, kctx->auk_info.ai_namask);
+	info.ai_auid = kctx->auk_info.ai_auid;
+	info.ai_mask = kctx->auk_info.ai_namask;
 #ifdef _LP64
-	if (model == DATAMODEL_ILP32) {
-		dev32_t dev;
-		/* convert internal 64 bit form to 32 bit version */
-		if (cmpldev(&dev, kctx->auk_info.ai_termid.at_port) == 0) {
-			return (EOVERFLOW);
-		}
-		STRUCT_FSET(info, ai_termid.at_port, dev);
-	} else {
-		STRUCT_FSET(info, ai_termid.at_port,
-		    kctx->auk_info.ai_termid.at_port);
-	}
+	info.ai_termid.at_port = kctx->auk_info.ai_termid.at_port;
 #else
-	STRUCT_FSET(info, ai_termid.at_port,
-	    kctx->auk_info.ai_termid.at_port);
+	info.ai_termid.at_port = kctx->auk_info.ai_termid.at_port;
 #endif
-	STRUCT_FSET(info, ai_termid.at_type,
-	    kctx->auk_info.ai_termid.at_type);
-	STRUCT_FSET(info, ai_termid.at_addr[0],
-	    kctx->auk_info.ai_termid.at_addr[0]);
-	STRUCT_FSET(info, ai_termid.at_addr[1],
-	    kctx->auk_info.ai_termid.at_addr[1]);
-	STRUCT_FSET(info, ai_termid.at_addr[2],
-	    kctx->auk_info.ai_termid.at_addr[2]);
-	STRUCT_FSET(info, ai_termid.at_addr[3],
-	    kctx->auk_info.ai_termid.at_addr[3]);
-	STRUCT_FSET(info, ai_asid, kctx->auk_info.ai_asid);
+	info.ai_termid.at_type = kctx->auk_info.ai_termid.at_type;
+	info.ai_termid.at_addr[0] = kctx->auk_info.ai_termid.at_addr[0];
+	info.ai_termid.at_addr[1] = kctx->auk_info.ai_termid.at_addr[1];
+	info.ai_termid.at_addr[2] = kctx->auk_info.ai_termid.at_addr[2];
+	info.ai_termid.at_addr[3] = kctx->auk_info.ai_termid.at_addr[3];
+	info.ai_asid = kctx->auk_info.ai_asid;
 
-	if (copyout(STRUCT_BUF(info), info_p, STRUCT_SIZE(info)))
+	if (copyout(&info, info_p, sizeof (info)))
 		return (EFAULT);
 
 	return (0);
@@ -610,8 +546,7 @@ getkaudit(caddr_t info_p, int len)
 static int
 setkaudit(caddr_t info_p, int len)
 {
-	STRUCT_DECL(auditinfo_addr, info);
-	model_t model;
+	struct auditinfo_addr info;
 	au_kcontext_t	*kctx;
 
 	if (!(audit_policy & AUDIT_PERZONE) && !INGLOBALZONE(curproc))
@@ -619,45 +554,33 @@ setkaudit(caddr_t info_p, int len)
 
 	kctx = GET_KCTX_NGZ;
 
-	model = get_udatamodel();
-	STRUCT_INIT(info, model);
 
-	if (len < STRUCT_SIZE(info))
+	if (len < sizeof (info))
 		return (EOVERFLOW);
 
-	if (copyin(info_p, STRUCT_BUF(info), STRUCT_SIZE(info)))
+	if (copyin(info_p, &info, sizeof (info)))
 		return (EFAULT);
 
-	if ((STRUCT_FGET(info, ai_termid.at_type) != AU_IPv4) &&
-	    (STRUCT_FGET(info, ai_termid.at_type) != AU_IPv6))
+	if ((info.ai_termid.at_type != AU_IPv4) &&
+	    (info.ai_termid.at_type != AU_IPv6))
 		return (EINVAL);
 
 	/* Set audit mask, termid and session id as specified */
-	kctx->auk_info.ai_auid = STRUCT_FGET(info, ai_auid);
-	kctx->auk_info.ai_namask = STRUCT_FGET(info, ai_mask);
-#ifdef _LP64
-	/* only convert to 64 bit if coming from a 32 bit binary */
-	if (model == DATAMODEL_ILP32)
-		kctx->auk_info.ai_termid.at_port =
-		    DEVEXPL(STRUCT_FGET(info, ai_termid.at_port));
-	else
-		kctx->auk_info.ai_termid.at_port =
-		    STRUCT_FGET(info, ai_termid.at_port);
-#else
-	kctx->auk_info.ai_termid.at_port = STRUCT_FGET(info, ai_termid.at_port);
-#endif
-	kctx->auk_info.ai_termid.at_type = STRUCT_FGET(info, ai_termid.at_type);
+	kctx->auk_info.ai_auid = info.ai_auid;
+	kctx->auk_info.ai_namask = info.ai_mask;
+	kctx->auk_info.ai_termid.at_port = info.ai_termid.at_port;
+	kctx->auk_info.ai_termid.at_type = info.ai_termid.at_type;
 	bzero(&kctx->auk_info.ai_termid.at_addr[0],
 	    sizeof (kctx->auk_info.ai_termid.at_addr));
 	kctx->auk_info.ai_termid.at_addr[0] =
-	    STRUCT_FGET(info, ai_termid.at_addr[0]);
+	    info.ai_termid.at_addr[0];
 	kctx->auk_info.ai_termid.at_addr[1] =
-	    STRUCT_FGET(info, ai_termid.at_addr[1]);
+	    info.ai_termid.at_addr[1];
 	kctx->auk_info.ai_termid.at_addr[2] =
-	    STRUCT_FGET(info, ai_termid.at_addr[2]);
+	    info.ai_termid.at_addr[2];
 	kctx->auk_info.ai_termid.at_addr[3] =
-	    STRUCT_FGET(info, ai_termid.at_addr[3]);
-	kctx->auk_info.ai_asid = STRUCT_FGET(info, ai_asid);
+	    info.ai_termid.at_addr[3];
+	kctx->auk_info.ai_asid = info.ai_asid;
 
 	if (kctx->auk_info.ai_termid.at_type == AU_IPv6 &&
 	    IN6_IS_ADDR_V4MAPPED(
@@ -684,17 +607,16 @@ static int
 getqctrl(caddr_t data)
 {
 	au_kcontext_t	*kctx = GET_KCTX_PZ;
-	STRUCT_DECL(au_qctrl, qctrl);
-	STRUCT_INIT(qctrl, get_udatamodel());
+	struct au_qctrl qctrl;
 
 	mutex_enter(&(kctx->auk_queue.lock));
-	STRUCT_FSET(qctrl, aq_hiwater, kctx->auk_queue.hiwater);
-	STRUCT_FSET(qctrl, aq_lowater, kctx->auk_queue.lowater);
-	STRUCT_FSET(qctrl, aq_bufsz, kctx->auk_queue.bufsz);
-	STRUCT_FSET(qctrl, aq_delay, kctx->auk_queue.delay);
+	qctrl.aq_hiwater = kctx->auk_queue.hiwater;
+	qctrl.aq_lowater = kctx->auk_queue.lowater;
+	qctrl.aq_bufsz = kctx->auk_queue.bufsz;
+	qctrl.aq_delay = kctx->auk_queue.delay;
 	mutex_exit(&(kctx->auk_queue.lock));
 
-	if (copyout(STRUCT_BUF(qctrl), data, STRUCT_SIZE(qctrl)))
+	if (copyout(&qctrl, data, sizeof (qctrl)))
 		return (EFAULT);
 
 	return (0);
@@ -705,20 +627,19 @@ setqctrl(caddr_t data)
 {
 	au_kcontext_t	*kctx;
 	struct au_qctrl qctrl_tmp;
-	STRUCT_DECL(au_qctrl, qctrl);
-	STRUCT_INIT(qctrl, get_udatamodel());
+	struct au_qctrl qctrl;
 
 	if (!(audit_policy & AUDIT_PERZONE) && !INGLOBALZONE(curproc))
 		return (EINVAL);
 	kctx = GET_KCTX_NGZ;
 
-	if (copyin(data, STRUCT_BUF(qctrl), STRUCT_SIZE(qctrl)))
+	if (copyin(data, &qctrl, sizeof (qctrl)))
 		return (EFAULT);
 
-	qctrl_tmp.aq_hiwater = (size_t)STRUCT_FGET(qctrl, aq_hiwater);
-	qctrl_tmp.aq_lowater = (size_t)STRUCT_FGET(qctrl, aq_lowater);
-	qctrl_tmp.aq_bufsz = (size_t)STRUCT_FGET(qctrl, aq_bufsz);
-	qctrl_tmp.aq_delay = (clock_t)STRUCT_FGET(qctrl, aq_delay);
+	qctrl_tmp.aq_hiwater = (size_t)qctrl.aq_hiwater;
+	qctrl_tmp.aq_lowater = (size_t)qctrl.aq_lowater;
+	qctrl_tmp.aq_bufsz = (size_t)qctrl.aq_bufsz;
+	qctrl_tmp.aq_delay = (clock_t)qctrl.aq_delay;
 
 	/* enforce sane values */
 
@@ -879,19 +800,16 @@ setstat(caddr_t data)
 static int
 setumask(caddr_t data)
 {
-	STRUCT_DECL(auditinfo, user_info);
+	struct auditinfo user_info;
 	struct proc *p;
 	const auditinfo_addr_t	*ainfo;
-	model_t	model;
 
 	/* setumask not applicable in non-global zones without perzone policy */
 	if (!(audit_policy & AUDIT_PERZONE) && (!INGLOBALZONE(curproc)))
 		return (EINVAL);
 
-	model = get_udatamodel();
-	STRUCT_INIT(user_info, model);
 
-	if (copyin(data, STRUCT_BUF(user_info), STRUCT_SIZE(user_info)))
+	if (copyin(data, &user_info, sizeof (user_info)))
 		return (EFAULT);
 
 	mutex_enter(&pidlock);	/* lock the process queue against updates */
@@ -921,7 +839,7 @@ setumask(caddr_t data)
 			continue;
 		}
 
-		if (ainfo->ai_auid == STRUCT_FGET(user_info, ai_auid)) {
+		if (ainfo->ai_auid == user_info.ai_auid) {
 			au_mask_t	mask;
 			int		err;
 
@@ -931,7 +849,7 @@ setumask(caddr_t data)
 			 * save the new mask in the pad, to be picked up
 			 * next syscall.
 			 */
-			mask = STRUCT_FGET(user_info, ai_mask);
+			mask = user_info.ai_mask;
 			err = bcmp(&mask, &ainfo->ai_mask, sizeof (au_mask_t));
 			crfree(cr);
 			if (err != 0) {
@@ -962,19 +880,16 @@ setumask(caddr_t data)
 static int
 setsmask(caddr_t data)
 {
-	STRUCT_DECL(auditinfo, user_info);
+	struct auditinfo user_info;
 	struct proc *p;
 	const auditinfo_addr_t	*ainfo;
-	model_t	model;
 
 	/* setsmask not applicable in non-global zones without perzone policy */
 	if (!(audit_policy & AUDIT_PERZONE) && (!INGLOBALZONE(curproc)))
 		return (EINVAL);
 
-	model = get_udatamodel();
-	STRUCT_INIT(user_info, model);
 
-	if (copyin(data, STRUCT_BUF(user_info), STRUCT_SIZE(user_info)))
+	if (copyin(data, &user_info, sizeof (user_info)))
 		return (EFAULT);
 
 	mutex_enter(&pidlock);	/* lock the process queue against updates */
@@ -1004,7 +919,7 @@ setsmask(caddr_t data)
 			continue;
 		}
 
-		if (ainfo->ai_asid == STRUCT_FGET(user_info, ai_asid)) {
+		if (ainfo->ai_asid == user_info.ai_asid) {
 			au_mask_t	mask;
 			int		err;
 
@@ -1014,7 +929,7 @@ setsmask(caddr_t data)
 			 * save the new mask in the pad, to be picked up
 			 * next syscall.
 			 */
-			mask = STRUCT_FGET(user_info, ai_mask);
+			mask = user_info.ai_mask;
 			err = bcmp(&mask, &ainfo->ai_mask, sizeof (au_mask_t));
 			crfree(cr);
 			if (err != 0) {
@@ -1155,22 +1070,19 @@ setclass(caddr_t data)
 static int
 getpinfo(caddr_t data)
 {
-	STRUCT_DECL(auditpinfo, apinfo);
+	struct auditpinfo apinfo;
 	proc_t *proc;
 	const auditinfo_addr_t	*ainfo;
-	model_t	model;
 	cred_t	*cr, *newcred;
 
-	model = get_udatamodel();
-	STRUCT_INIT(apinfo, model);
 
-	if (copyin(data, STRUCT_BUF(apinfo), STRUCT_SIZE(apinfo)))
+	if (copyin(data, &apinfo, sizeof (apinfo)))
 		return (EFAULT);
 
 	newcred = cralloc();
 
 	mutex_enter(&pidlock);
-	if ((proc = prfind(STRUCT_FGET(apinfo, ap_pid))) == NULL) {
+	if ((proc = prfind(apinfo.ap_pid)) == NULL) {
 		mutex_exit(&pidlock);
 		crfree(newcred);
 		return (ESRCH);		/* no such process */
@@ -1197,28 +1109,19 @@ getpinfo(caddr_t data)
 		return (EOVERFLOW);
 	}
 
-	STRUCT_FSET(apinfo, ap_auid, ainfo->ai_auid);
-	STRUCT_FSET(apinfo, ap_asid, ainfo->ai_asid);
+	apinfo.ap_auid = ainfo->ai_auid;
+	apinfo.ap_asid = ainfo->ai_asid;
 #ifdef _LP64
-	if (model == DATAMODEL_ILP32) {
-		dev32_t dev;
-		/* convert internal 64 bit form to 32 bit version */
-		if (cmpldev(&dev, ainfo->ai_termid.at_port) == 0) {
-			crfree(cr);
-			return (EOVERFLOW);
-		}
-		STRUCT_FSET(apinfo, ap_termid.port, dev);
-	} else
-		STRUCT_FSET(apinfo, ap_termid.port, ainfo->ai_termid.at_port);
+	apinfo.ap_termid.port = ainfo->ai_termid.at_port;
 #else
-	STRUCT_FSET(apinfo, ap_termid.port, ainfo->ai_termid.at_port);
+	apinfo.ap_termid.port = ainfo->ai_termid.at_port;
 #endif
-	STRUCT_FSET(apinfo, ap_termid.machine, ainfo->ai_termid.at_addr[0]);
-	STRUCT_FSET(apinfo, ap_mask, ainfo->ai_mask);
+	apinfo.ap_termid.machine = ainfo->ai_termid.at_addr[0];
+	apinfo.ap_mask = ainfo->ai_mask;
 
 	crfree(cr);
 
-	if (copyout(STRUCT_BUF(apinfo), data, STRUCT_SIZE(apinfo)))
+	if (copyout(&apinfo, data, sizeof (apinfo)))
 		return (EFAULT);
 
 	return (0);
@@ -1227,25 +1130,22 @@ getpinfo(caddr_t data)
 static int
 getpinfo_addr(caddr_t data, int len)
 {
-	STRUCT_DECL(auditpinfo_addr, apinfo);
+	struct auditpinfo_addr apinfo;
 	proc_t *proc;
 	const auditinfo_addr_t	*ainfo;
-	model_t	model;
 	cred_t	*cr, *newcred;
 
-	model = get_udatamodel();
-	STRUCT_INIT(apinfo, model);
 
-	if (len < STRUCT_SIZE(apinfo))
+	if (len < sizeof (apinfo))
 		return (EOVERFLOW);
 
-	if (copyin(data, STRUCT_BUF(apinfo), STRUCT_SIZE(apinfo)))
+	if (copyin(data, &apinfo, sizeof (apinfo)))
 		return (EFAULT);
 
 	newcred = cralloc();
 
 	mutex_enter(&pidlock);
-	if ((proc = prfind(STRUCT_FGET(apinfo, ap_pid))) == NULL) {
+	if ((proc = prfind(apinfo.ap_pid)) == NULL) {
 		mutex_exit(&pidlock);
 		crfree(newcred);
 		return (ESRCH);
@@ -1266,33 +1166,23 @@ getpinfo_addr(caddr_t data, int len)
 		return (EINVAL);
 	}
 
-	STRUCT_FSET(apinfo, ap_auid, ainfo->ai_auid);
-	STRUCT_FSET(apinfo, ap_asid, ainfo->ai_asid);
+	apinfo.ap_auid = ainfo->ai_auid;
+	apinfo.ap_asid = ainfo->ai_asid;
 #ifdef _LP64
-	if (model == DATAMODEL_ILP32) {
-		dev32_t dev;
-		/* convert internal 64 bit form to 32 bit version */
-		if (cmpldev(&dev, ainfo->ai_termid.at_port) == 0) {
-			crfree(cr);
-			return (EOVERFLOW);
-		}
-		STRUCT_FSET(apinfo, ap_termid.at_port, dev);
-	} else
-		STRUCT_FSET(apinfo, ap_termid.at_port,
-		    ainfo->ai_termid.at_port);
+	apinfo.ap_termid.at_port = ainfo->ai_termid.at_port;
 #else
-	STRUCT_FSET(apinfo, ap_termid.at_port, ainfo->ai_termid.at_port);
+	apinfo.ap_termid.at_port = ainfo->ai_termid.at_port;
 #endif
-	STRUCT_FSET(apinfo, ap_termid.at_type, ainfo->ai_termid.at_type);
-	STRUCT_FSET(apinfo, ap_termid.at_addr[0], ainfo->ai_termid.at_addr[0]);
-	STRUCT_FSET(apinfo, ap_termid.at_addr[1], ainfo->ai_termid.at_addr[1]);
-	STRUCT_FSET(apinfo, ap_termid.at_addr[2], ainfo->ai_termid.at_addr[2]);
-	STRUCT_FSET(apinfo, ap_termid.at_addr[3], ainfo->ai_termid.at_addr[3]);
-	STRUCT_FSET(apinfo, ap_mask, ainfo->ai_mask);
+	apinfo.ap_termid.at_type = ainfo->ai_termid.at_type;
+	apinfo.ap_termid.at_addr[0] = ainfo->ai_termid.at_addr[0];
+	apinfo.ap_termid.at_addr[1] = ainfo->ai_termid.at_addr[1];
+	apinfo.ap_termid.at_addr[2] = ainfo->ai_termid.at_addr[2];
+	apinfo.ap_termid.at_addr[3] = ainfo->ai_termid.at_addr[3];
+	apinfo.ap_mask = ainfo->ai_mask;
 
 	crfree(cr);
 
-	if (copyout(STRUCT_BUF(apinfo), data, STRUCT_SIZE(apinfo)))
+	if (copyout(&apinfo, data, sizeof (apinfo)))
 		return (EFAULT);
 
 	return (0);
@@ -1301,22 +1191,19 @@ getpinfo_addr(caddr_t data, int len)
 static int
 setpmask(caddr_t data)
 {
-	STRUCT_DECL(auditpinfo, apinfo);
+	struct auditpinfo apinfo;
 	proc_t *proc;
 	cred_t	*newcred;
 	auditinfo_addr_t	*ainfo;
 	struct p_audit_data	*pad;
 
-	model_t	model;
 
-	model = get_udatamodel();
-	STRUCT_INIT(apinfo, model);
 
-	if (copyin(data, STRUCT_BUF(apinfo), STRUCT_SIZE(apinfo)))
+	if (copyin(data, &apinfo, sizeof (apinfo)))
 		return (EFAULT);
 
 	mutex_enter(&pidlock);
-	if ((proc = prfind(STRUCT_FGET(apinfo, ap_pid))) == NULL) {
+	if ((proc = prfind(apinfo.ap_pid)) == NULL) {
 		mutex_exit(&pidlock);
 		return (ESRCH);
 	}
@@ -1334,7 +1221,7 @@ setpmask(caddr_t data)
 	crcopy_to(proc->p_cred, newcred);
 	proc->p_cred = newcred;
 
-	ainfo->ai_mask = STRUCT_FGET(apinfo, ap_mask);
+	ainfo->ai_mask = apinfo.ap_mask;
 
 	/*
 	 * Unlock. No need to broadcast changes via set_proc_pre_sys(),

@@ -33,6 +33,7 @@
  * Copyright (c) 1992 Terrence R. Lambert.
  * Copyright (c) 1990 The Regents of the University of California.
  * All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  *
  * This code is derived from software contributed to Berkeley by
  * William Jolitz.
@@ -108,13 +109,6 @@ user_desc_t	zero_udesc;		/* base zero user desc native procs */
 user_desc_t	null_udesc;		/* null user descriptor */
 system_desc_t	null_sdesc;		/* null system descriptor */
 
-user_desc_t	zero_u32desc;		/* 32-bit compatibility procs */
-
-user_desc_t	ucs_on;
-user_desc_t	ucs_off;
-user_desc_t	ucs32_on;
-user_desc_t	ucs32_off;
-
 /*
  * If the size of this is changed, you must update hat_pcp_setup() and the
  * definitions in exception.s
@@ -138,22 +132,6 @@ void (*(fasttable[]))(void) = {
 	(void (*)())(uintptr_t)get_hrestime,	/* T_GETHRESTIME */
 	(void (*)())(uintptr_t)getlgrp		/* T_GETLGRP */
 };
-
-/*
- * Structure containing pre-computed descriptors to allow us to temporarily
- * interpose on a standard handler.
- */
-struct interposing_handler {
-	int ih_inum;
-	gate_desc_t ih_interp_desc;
-	gate_desc_t ih_default_desc;
-};
-
-/*
- * The brand infrastructure interposes on two handlers, and we use one as a
- * NULL signpost.
- */
-static struct interposing_handler brand_tbl[2];
 
 /*
  * software prototypes for default local descriptor table
@@ -341,36 +319,6 @@ gdt_update_usegd(uint_t sidx, user_desc_t *udp)
 }
 
 /*
- * Writes single descriptor pointed to by udp into a processes
- * LDT entry pointed to by ldp.
- */
-int
-ldt_update_segd(user_desc_t *ldp, user_desc_t *udp)
-{
-#if defined(DEBUG)
-	/* This should never be a "system" segment, but it might be null. */
-	if (udp->usd_p != 0 || udp->usd_type != 0) {
-		ASSERT3U(udp->usd_type & SDT_S, !=, 0);
-	}
-	/*
-	 * We should always set the "accessed" bit (SDT_A), otherwise the CPU
-	 * will write to the LDT whenever we change segment registers around.
-	 * With KPTI on, the LDT is read-only in the user page table, which
-	 * causes crashes if we don't set this.
-	 */
-	if (udp->usd_p != 0 || udp->usd_type != 0) {
-		ASSERT3U(udp->usd_type & SDT_A, !=, 0);
-	}
-#endif
-
-	*ldp = *udp;
-
-	return (0);
-}
-
-
-
-/*
  * Build kernel GDT.
  */
 
@@ -410,19 +358,11 @@ init_gdt_common(user_desc_t *gdt)
 	    SDP_PAGES, SDP_OP32);
 
 	/*
-	 * 32-bit user code segment.
+	 * GDT_U32CODE stays a null descriptor.  SYSRET derives the user
+	 * selectors from its position (see init_cpu_syscall()), but no
+	 * compatibility mode code segment exists, so any attempt to load
+	 * U32CS_SEL into %cs faults.
 	 */
-	set_usegd(&gdt[GDT_U32CODE], SDP_SHORT, NULL, SDP_LIMIT_MAX, SDT_MEMERA,
-	    SEL_UPL, SDP_PAGES, SDP_OP32);
-
-	/*
-	 * See gdt_ucode32() and gdt_ucode_native().
-	 */
-	ucs_on = ucs_off = gdt[GDT_UCODE];
-	ucs_off.usd_p = 0;	/* forces #np fault */
-
-	ucs32_on = ucs32_off = gdt[GDT_U32CODE];
-	ucs32_off.usd_p = 0;	/* forces #np fault */
 
 	/*
 	 * 32 and 64 bit data segments can actually share the same descriptor.
@@ -472,8 +412,6 @@ init_gdt_common(user_desc_t *gdt)
 	 */
 	set_usegd(&zero_udesc, SDP_LONG, 0, 0, SDT_MEMRWA, SEL_UPL,
 	    SDP_BYTES, SDP_OP32);
-	set_usegd(&zero_u32desc, SDP_SHORT, 0, SDP_LIMIT_MAX, SDT_MEMRWA,
-	    SEL_UPL, SDP_PAGES, SDP_OP32);
 }
 
 
@@ -612,32 +550,11 @@ init_idt_common(gate_desc_t *idt)
 	    KCS_SEL, SDT_SYSIGT, TRP_UPL, idt_vector_to_ist(T_FASTTRAP));
 
 	/*
-	 * System call handler.
-	 */
-	set_gatesegd(&idt[T_SYSCALLINT],
-	    (kpti_enable == 1) ? &tr_sys_syscall_int : &sys_syscall_int,
-	    KCS_SEL, SDT_SYSIGT, TRP_UPL, idt_vector_to_ist(T_SYSCALLINT));
-
-	/*
 	 * Install the DTrace interrupt handler for the pid provider.
 	 */
 	set_gatesegd(&idt[T_DTRACE_RET],
 	    (kpti_enable == 1) ? &tr_dtrace_ret : &dtrace_ret,
 	    KCS_SEL, SDT_SYSIGT, TRP_UPL, idt_vector_to_ist(T_DTRACE_RET));
-
-	/*
-	 * Prepare interposing descriptor for the syscall handler
-	 * and cache copy of the default descriptor.
-	 */
-	brand_tbl[0].ih_inum = T_SYSCALLINT;
-	brand_tbl[0].ih_default_desc = idt0[T_SYSCALLINT];
-
-	set_gatesegd(&(brand_tbl[0].ih_interp_desc),
-	    (kpti_enable == 1) ? &tr_brand_sys_syscall_int :
-	    &brand_sys_syscall_int, KCS_SEL, SDT_SYSIGT, TRP_UPL,
-	    idt_vector_to_ist(T_SYSCALLINT));
-
-	brand_tbl[1].ih_inum = 0;
 }
 
 
@@ -687,17 +604,15 @@ init_idt(gate_desc_t *idt)
 
 	/*
 	 * Now install the common ones. Note that it will overlay some
-	 * entries installed above like T_SYSCALLINT, T_FASTTRAP etc.
+	 * entries installed above like T_FASTTRAP.
 	 */
 	init_idt_common(idt);
 }
 
 
 /*
- * The kernel does not deal with LDTs unless a user explicitly creates
- * one. Under normal circumstances, the LDTR contains 0. Any process attempting
- * to reference the LDT will therefore cause a #gp. System calls made via the
- * obsolete lcall mechanism are emulated by the #gp fault handler.
+ * The kernel does not use an LDT.  The LDTR contains 0, so any process
+ * attempting to reference the LDT will cause a #gp.
  */
 static void
 init_ldt(void)
@@ -782,14 +697,6 @@ init_desctbls(void)
 	CPU->cpu_gdt = gdt;
 
 	/*
-	 * Initialize this CPU's LDT.
-	 */
-	CPU->cpu_m.mcpu_ldt = BOP_ALLOC(bootops, (caddr_t)LDT_VA,
-	    LDT_CPU_SIZE, PAGESIZE);
-	bzero(CPU->cpu_m.mcpu_ldt, LDT_CPU_SIZE);
-	CPU->cpu_m.mcpu_ldt_len = 0;
-
-	/*
 	 * Setup and install our IDT.
 	 */
 	init_idt(idt0);
@@ -872,78 +779,38 @@ init_boot_gdt(user_desc_t *bgdt)
 }
 
 /*
- * Enable interpositioning on the system call path by rewriting the
- * sys{call|enter} MSRs and the syscall-related entries in the IDT to use
- * the branded entry points.
+ * Enable interpositioning on the system call path by rewriting the syscall
+ * MSR to use the branded entry point.
  */
 void
 brand_interpositioning_enable(void *arg __unused)
 {
-	gate_desc_t	*idt = CPU->cpu_idt;
-	int		i;
-
 	ASSERT(curthread->t_preempt != 0 || getpil() >= DISP_LEVEL);
-
-	for (i = 0; brand_tbl[i].ih_inum; i++) {
-		idt[brand_tbl[i].ih_inum] = brand_tbl[i].ih_interp_desc;
-	}
-
 
 	if (is_x86_feature(x86_featureset, X86FSET_ASYSC)) {
 		if (kpti_enable == 1) {
 			wrmsr(MSR_AMD_LSTAR, (uintptr_t)tr_brand_sys_syscall);
-			wrmsr(MSR_AMD_CSTAR, (uintptr_t)tr_brand_sys_syscall32);
 		} else {
 			wrmsr(MSR_AMD_LSTAR, (uintptr_t)brand_sys_syscall);
-			wrmsr(MSR_AMD_CSTAR, (uintptr_t)brand_sys_syscall32);
-		}
-	}
-
-
-	if (is_x86_feature(x86_featureset, X86FSET_SEP)) {
-		if (kpti_enable == 1) {
-			wrmsr(MSR_INTC_SEP_EIP,
-			    (uintptr_t)tr_brand_sys_sysenter);
-		} else {
-			wrmsr(MSR_INTC_SEP_EIP, (uintptr_t)brand_sys_sysenter);
 		}
 	}
 }
 
 /*
- * Disable interpositioning on the system call path by rewriting the
- * sys{call|enter} MSRs and the syscall-related entries in the IDT to use
- * the standard entry points, which bypass the interpositioning hooks.
+ * Disable interpositioning on the system call path by rewriting the syscall
+ * MSR to use the standard entry point, which bypasses the interpositioning
+ * hooks.
  */
 void
 brand_interpositioning_disable(void *arg __unused)
 {
-	gate_desc_t	*idt = CPU->cpu_idt;
-	int i;
-
 	ASSERT(curthread->t_preempt != 0 || getpil() >= DISP_LEVEL);
-
-	for (i = 0; brand_tbl[i].ih_inum; i++) {
-		idt[brand_tbl[i].ih_inum] = brand_tbl[i].ih_default_desc;
-	}
-
 
 	if (is_x86_feature(x86_featureset, X86FSET_ASYSC)) {
 		if (kpti_enable == 1) {
 			wrmsr(MSR_AMD_LSTAR, (uintptr_t)tr_sys_syscall);
-			wrmsr(MSR_AMD_CSTAR, (uintptr_t)tr_sys_syscall32);
 		} else {
 			wrmsr(MSR_AMD_LSTAR, (uintptr_t)sys_syscall);
-			wrmsr(MSR_AMD_CSTAR, (uintptr_t)sys_syscall32);
-		}
-	}
-
-
-	if (is_x86_feature(x86_featureset, X86FSET_SEP)) {
-		if (kpti_enable == 1) {
-			wrmsr(MSR_INTC_SEP_EIP, (uintptr_t)tr_sys_sysenter);
-		} else {
-			wrmsr(MSR_INTC_SEP_EIP, (uintptr_t)sys_sysenter);
 		}
 	}
 }

@@ -26,6 +26,7 @@
 /*
  * Copyright (c) 2018, Joyent, Inc.
  * Copyright 2022 Oxide Computer Company
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -738,13 +739,7 @@ port_fop_getdvp(void *objptr, vnode_t **vp, vnode_t **dvp, char **cname,
 	struct pathname pn;
 	char *fname;
 
-	if (get_udatamodel() == DATAMODEL_NATIVE) {
-		fname = ((file_obj_t *)objptr)->fo_name;
-#ifdef  _SYSCALL32_IMPL
-	} else {
-		fname = (caddr_t)(uintptr_t)((file_obj32_t *)objptr)->fo_name;
-#endif	/* _SYSCALL32_IMPL */
-	}
+	fname = ((file_obj_t *)objptr)->fo_name;
 
 	/*
 	 * lookuppn may fail with EINVAL, if dvp is  non-null(like when
@@ -829,37 +824,18 @@ port_check_timestamp(portfop_cache_t *pfcp, vnode_t *vp, vnode_t *dvp,
 	 * If time stamps are specified, get attributes and compare.
 	 */
 	vatt.va_mask = AT_ATIME|AT_MTIME|AT_CTIME;
-	if (get_udatamodel() == DATAMODEL_NATIVE) {
-		fobj = (file_obj_t *)objptr;
-		if (fobj->fo_atime.tv_sec || fobj->fo_atime.tv_nsec ||
-		    fobj->fo_mtime.tv_sec || fobj->fo_mtime.tv_nsec ||
-		    fobj->fo_ctime.tv_sec || fobj->fo_ctime.tv_nsec) {
-			if (VOP_GETATTR(vp, &vatt, 0, CRED(), NULL)) {
-				return;
-			}
-		} else {
-			/*
-			 * timestamp not specified, all 0's,
-			 */
+	fobj = (file_obj_t *)objptr;
+	if (fobj->fo_atime.tv_sec || fobj->fo_atime.tv_nsec ||
+	    fobj->fo_mtime.tv_sec || fobj->fo_mtime.tv_nsec ||
+	    fobj->fo_ctime.tv_sec || fobj->fo_ctime.tv_nsec) {
+		if (VOP_GETATTR(vp, &vatt, 0, CRED(), NULL)) {
 			return;
 		}
-#ifdef  _SYSCALL32_IMPL
 	} else {
-		file_obj32_t	*fobj32;
-		fobj32 = (file_obj32_t *)objptr;
-		if (fobj32->fo_atime.tv_sec || fobj32->fo_atime.tv_nsec ||
-		    fobj32->fo_mtime.tv_sec || fobj32->fo_mtime.tv_nsec ||
-		    fobj32->fo_ctime.tv_sec || fobj32->fo_ctime.tv_nsec) {
-			if (VOP_GETATTR(vp, &vatt, 0, CRED(), NULL)) {
-				return;
-			}
-		} else {
-			/*
-			 * timestamp not specified, all 0.
-			 */
-			return;
-		}
-#endif /* _SYSCALL32_IMPL */
+		/*
+		 * timestamp not specified, all 0's,
+		 */
+		return;
 	}
 
 	/*
@@ -891,51 +867,24 @@ port_check_timestamp(portfop_cache_t *pfcp, vnode_t *vp, vnode_t *dvp,
 	 */
 	if (pfp->pfop_flags & PORT_FOP_ACTIVE &&
 	    !(pfp->pfop_flags & PORT_FOP_REMOVING)) {
-		if (get_udatamodel() == DATAMODEL_NATIVE) {
-			fobj = (file_obj_t *)objptr;
-			if (pfp->pfop_events & FILE_ACCESS &&
-			    (fobj->fo_atime.tv_sec || fobj->fo_atime.tv_nsec) &&
-			    (vatt.va_atime.tv_sec != fobj->fo_atime.tv_sec ||
-			    vatt.va_atime.tv_nsec != fobj->fo_atime.tv_nsec))
-				events |= FILE_ACCESS;
+		fobj = (file_obj_t *)objptr;
+		if (pfp->pfop_events & FILE_ACCESS &&
+		    (fobj->fo_atime.tv_sec || fobj->fo_atime.tv_nsec) &&
+		    (vatt.va_atime.tv_sec != fobj->fo_atime.tv_sec ||
+		    vatt.va_atime.tv_nsec != fobj->fo_atime.tv_nsec))
+			events |= FILE_ACCESS;
 
-			if (pfp->pfop_events & FILE_MODIFIED &&
-			    (fobj->fo_mtime.tv_sec || fobj->fo_mtime.tv_nsec) &&
-			    (vatt.va_mtime.tv_sec != fobj->fo_mtime.tv_sec ||
-			    vatt.va_mtime.tv_nsec != fobj->fo_mtime.tv_nsec))
-				events |= FILE_MODIFIED;
+		if (pfp->pfop_events & FILE_MODIFIED &&
+		    (fobj->fo_mtime.tv_sec || fobj->fo_mtime.tv_nsec) &&
+		    (vatt.va_mtime.tv_sec != fobj->fo_mtime.tv_sec ||
+		    vatt.va_mtime.tv_nsec != fobj->fo_mtime.tv_nsec))
+			events |= FILE_MODIFIED;
 
-			if (pfp->pfop_events & FILE_ATTRIB &&
-			    (fobj->fo_ctime.tv_sec || fobj->fo_ctime.tv_nsec) &&
-			    (vatt.va_ctime.tv_sec != fobj->fo_ctime.tv_sec ||
-			    vatt.va_ctime.tv_nsec != fobj->fo_ctime.tv_nsec))
-				events |= FILE_ATTRIB;
-#ifdef  _SYSCALL32_IMPL
-		} else {
-			file_obj32_t	*fobj32;
-			fobj32 = (file_obj32_t *)objptr;
-			if (pfp->pfop_events & FILE_ACCESS &&
-			    (fobj32->fo_atime.tv_sec ||
-			    fobj32->fo_atime.tv_nsec) &&
-			    (vatt.va_atime.tv_sec != fobj32->fo_atime.tv_sec ||
-			    vatt.va_atime.tv_nsec != fobj32->fo_atime.tv_nsec))
-				events |= FILE_ACCESS;
-
-			if (pfp->pfop_events & FILE_MODIFIED &&
-			    (fobj32->fo_mtime.tv_sec ||
-			    fobj32->fo_mtime.tv_nsec) &&
-			    (vatt.va_mtime.tv_sec != fobj32->fo_mtime.tv_sec ||
-			    vatt.va_mtime.tv_nsec != fobj32->fo_mtime.tv_nsec))
-				events |= FILE_MODIFIED;
-
-			if (pfp->pfop_events & FILE_ATTRIB &&
-			    (fobj32->fo_ctime.tv_sec ||
-			    fobj32->fo_ctime.tv_nsec) &&
-			    (vatt.va_ctime.tv_sec != fobj32->fo_ctime.tv_sec ||
-			    vatt.va_ctime.tv_nsec != fobj32->fo_ctime.tv_nsec))
-				events |= FILE_ATTRIB;
-#endif /* _SYSCALL32_IMPL */
-		}
+		if (pfp->pfop_events & FILE_ATTRIB &&
+		    (fobj->fo_ctime.tv_sec || fobj->fo_ctime.tv_nsec) &&
+		    (vatt.va_ctime.tv_sec != fobj->fo_ctime.tv_sec ||
+		    vatt.va_ctime.tv_nsec != fobj->fo_ctime.tv_nsec))
+			events |= FILE_ATTRIB;
 
 		/*
 		 * No events to deliver
@@ -1273,18 +1222,9 @@ port_associate_fop(port_t *pp, int source, uintptr_t object, int events,
 	if ((events & ~FILE_EVENTS_MASK) != 0)
 		return (EINVAL);
 
-	if (get_udatamodel() == DATAMODEL_NATIVE) {
-		if (copyin((void *)object, &fobj, sizeof (file_obj_t)))
-			return (EFAULT);
-		objptr = (void *)&fobj;
-#ifdef  _SYSCALL32_IMPL
-	} else {
-		file_obj32_t	fobj32;
-		if (copyin((void *)object, &fobj32, sizeof (file_obj32_t)))
-			return (EFAULT);
-		objptr = (void *)&fobj32;
-#endif  /* _SYSCALL32_IMPL */
-	}
+	if (copyin((void *)object, &fobj, sizeof (file_obj_t)))
+		return (EFAULT);
+	objptr = (void *)&fobj;
 
 	vp = dvp = NULL;
 

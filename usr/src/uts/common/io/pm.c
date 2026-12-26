@@ -21,6 +21,7 @@
 /*
  * Copyright 2009 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -940,12 +941,6 @@ pm_ioctl(dev_t dev, int cmd, intptr_t arg, int mode, cred_t *cr, int *rval_p)
 	char		*dep, i_dep_buf[MAXNAMELEN];
 	char		pathbuf[MAXNAMELEN];
 	struct pm_component *cp;
-#ifdef	_MULTI_DATAMODEL
-	pm_state_change32_t		*pscp32;
-	pm_state_change32_t		psc32;
-	pm_searchargs32_t		psa32;
-	size_t				copysize32;
-#endif
 	pm_state_change_t		*pscp;
 	pm_state_change_t		psc;
 	pm_searchargs_t		psa;
@@ -988,128 +983,6 @@ pm_ioctl(dev_t dev, int cmd, intptr_t arg, int mode, cred_t *cr, int *rval_p)
 	switch (pcip->str_type) {
 	case PM_REQ:
 	{
-#ifdef	_MULTI_DATAMODEL
-		if ((mode & DATAMODEL_MASK) == DATAMODEL_ILP32) {
-			pm_req32_t	req32;
-
-			if (ddi_copyin((caddr_t)arg, &req32,
-			    sizeof (req32), mode) != 0) {
-				PMD(PMD_ERROR, ("ioctl: %s: ddi_copyin "
-				    "EFAULT\n\n", cmdstr))
-				ret = EFAULT;
-				break;
-			}
-			req.component = req32.component;
-			req.value = req32.value;
-			req.datasize = req32.datasize;
-			if (pcip->inargs & INWHO) {
-				ret = copyinstr((char *)(uintptr_t)
-				    req32.physpath, who, MAXNAMELEN, &wholen);
-				if (ret) {
-					PMD(PMD_ERROR, ("ioctl: %s: "
-					    "copyinstr fails returning %d\n",
-					    cmdstr, ret))
-					break;
-				}
-				req.physpath = who;
-				PMD(PMD_IOCTL, ("ioctl: %s: physpath=%s\n",
-				    cmdstr, req.physpath))
-			}
-			if (pcip->inargs & INDATA) {
-				req.data = (void *)(uintptr_t)req32.data;
-				req.datasize = req32.datasize;
-			} else {
-				req.data = NULL;
-				req.datasize = 0;
-			}
-			switch (pcip->diptype) {
-			case DIP:
-				if (!(dip =
-				    pm_name_to_dip(req.physpath, 1))) {
-					PMD(PMD_ERROR, ("ioctl: %s: "
-					    "pm_name_to_dip for %s failed\n",
-					    cmdstr, req.physpath))
-					return (ENODEV);
-				}
-				ASSERT(!dipheld);
-				dipheld++;
-				break;
-			case NODIP:
-				break;
-			default:
-				/*
-				 * Internal error, invalid ioctl description
-				 * force debug entry even if pm_debug not set
-				 */
-#ifdef	DEBUG
-				pm_log("invalid diptype %d for cmd %d (%s)\n",
-				    pcip->diptype, cmd, pcip->name);
-#endif
-				ASSERT(0);
-				return (EIO);
-			}
-			if (pcip->inargs & INDATAINT) {
-				int32_t int32buf;
-				int32_t *i32p;
-				int *ip;
-				icount = req32.datasize / sizeof (int32_t);
-				if (icount <= 0) {
-					PMD(PMD_ERROR, ("ioctl: %s: datasize"
-					    " 0 or neg EFAULT\n\n", cmdstr))
-					ret = EFAULT;
-					break;
-				}
-				ASSERT(!(pcip->inargs & INDATASTRING));
-				req.datasize = icount * sizeof (int);
-				req.data = kmem_alloc(req.datasize, KM_SLEEP);
-				ip = req.data;
-				ret = 0;
-				for (i = 0,
-				    i32p = (int32_t *)(uintptr_t)req32.data;
-				    i < icount; i++, i32p++) {
-					if (ddi_copyin((void *)i32p, &int32buf,
-					    sizeof (int32_t), mode)) {
-						kmem_free(req.data,
-						    req.datasize);
-						PMD(PMD_ERROR, ("ioctl: %s: "
-						    "entry %d EFAULT\n",
-						    cmdstr, i))
-						ret = EFAULT;
-						break;
-					}
-					*ip++ = (int)int32buf;
-				}
-				if (ret)
-					break;
-			}
-			if (pcip->inargs & INDATASTRING) {
-				ASSERT(!(pcip->inargs & INDATAINT));
-				ASSERT(pcip->deptype == DEP);
-				if (req32.data != 0) {
-					if (copyinstr((void *)(uintptr_t)
-					    req32.data, dep, deplen, NULL)) {
-						PMD(PMD_ERROR, ("ioctl: %s: "
-						    "0x%p dep size %lx, EFAULT"
-						    "\n", cmdstr,
-						    (void *)req.data, deplen))
-						ret = EFAULT;
-						break;
-					}
-#ifdef DEBUG
-					else {
-						PMD(PMD_DEP, ("ioctl: %s: "
-						    "dep %s\n", cmdstr, dep))
-					}
-#endif
-				} else {
-					PMD(PMD_ERROR, ("ioctl: %s: no "
-					    "dependent\n", cmdstr))
-					ret = EINVAL;
-					break;
-				}
-			}
-		} else
-#endif /* _MULTI_DATAMODEL */
 		{
 			if (ddi_copyin((caddr_t)arg,
 			    &req, sizeof (req), mode) != 0) {
@@ -1804,11 +1677,6 @@ pm_ioctl(dev_t dev, int cmd, intptr_t arg, int mode, cred_t *cr, int *rval_p)
 			caddr_t vaddr;	/* address to copyout from */
 			int j;
 
-#ifdef	_MULTI_DATAMODEL
-			if ((mode & DATAMODEL_MASK) == DATAMODEL_ILP32) {
-				wordsize = sizeof (int32_t);
-			} else
-#endif /* _MULTI_DATAMODEL */
 			{
 				wordsize = sizeof (int);
 			}
@@ -1913,11 +1781,6 @@ pm_ioctl(dev_t dev, int cmd, intptr_t arg, int mode, cred_t *cr, int *rval_p)
 			int musthave;
 			int wordsize;
 
-#ifdef	_MULTI_DATAMODEL
-			if ((mode & DATAMODEL_MASK) == DATAMODEL_ILP32) {
-				wordsize = sizeof (int32_t);
-			} else
-#endif /* _MULTI_DATAMODEL */
 			{
 				wordsize = sizeof (int);
 			}
@@ -2111,11 +1974,6 @@ pm_ioctl(dev_t dev, int cmd, intptr_t arg, int mode, cred_t *cr, int *rval_p)
 			int numlevels;
 			int wordsize;
 
-#ifdef	_MULTI_DATAMODEL
-			if ((mode & DATAMODEL_MASK) == DATAMODEL_ILP32) {
-				wordsize = sizeof (int32_t);
-			} else
-#endif /* _MULTI_DATAMODEL */
 			{
 				wordsize = sizeof (int);
 			}
@@ -2250,20 +2108,6 @@ pm_ioctl(dev_t dev, int cmd, intptr_t arg, int mode, cred_t *cr, int *rval_p)
 		/*
 		 * Commands that require pm_state_change_t as arg
 		 */
-#ifdef	_MULTI_DATAMODEL
-		if ((mode & DATAMODEL_MASK) == DATAMODEL_ILP32) {
-			pscp32 = (pm_state_change32_t *)arg;
-			if (ddi_copyin((caddr_t)arg, &psc32,
-			    sizeof (psc32), mode) != 0) {
-				PMD(PMD_ERROR, ("ioctl: %s: ddi_copyin "
-				    "EFAULT\n\n", cmdstr))
-				ASSERT(!dipheld);
-				return (EFAULT);
-			}
-			psc.physpath = (caddr_t)(uintptr_t)psc32.physpath;
-			psc.size = psc32.size;
-		} else
-#endif /* _MULTI_DATAMODEL */
 		{
 			pscp = (pm_state_change_t *)arg;
 			if (ddi_copyin((caddr_t)arg, &psc,
@@ -2343,26 +2187,6 @@ pm_ioctl(dev_t dev, int cmd, intptr_t arg, int mode, cred_t *cr, int *rval_p)
 			}
 
 			p = pscep->psce_out;
-#ifdef	_MULTI_DATAMODEL
-			if ((mode & DATAMODEL_MASK) == DATAMODEL_ILP32) {
-#ifdef DEBUG
-				size_t usrcopysize;
-#endif
-				psc32.flags = (ushort_t)p->flags;
-				psc32.event = (ushort_t)p->event;
-				psc32.timestamp = (int32_t)p->timestamp;
-				psc32.component = (int32_t)p->component;
-				psc32.old_level = (int32_t)p->old_level;
-				psc32.new_level = (int32_t)p->new_level;
-				copysize32 = ((intptr_t)&psc32.size -
-				    (intptr_t)&psc32.component);
-#ifdef DEBUG
-				usrcopysize = ((intptr_t)&pscp32->size -
-				    (intptr_t)&pscp32->component);
-				ASSERT(usrcopysize == copysize32);
-#endif
-			} else
-#endif /* _MULTI_DATAMODEL */
 			{
 				psc.flags = p->flags;
 				psc.event = p->event;
@@ -2394,18 +2218,6 @@ pm_ioctl(dev_t dev, int cmd, intptr_t arg, int mode, cred_t *cr, int *rval_p)
 				break;
 			}
 
-#ifdef	_MULTI_DATAMODEL
-			if ((mode & DATAMODEL_MASK) == DATAMODEL_ILP32) {
-				if (ddi_copyout(&psc32.component,
-				    &pscp32->component, copysize32, mode)
-				    != 0) {
-					PMD(PMD_ERROR, ("ioctl: %s: copyout "
-					    "failed--EFAULT\n", cmdstr))
-					ret = EFAULT;
-					break;
-				}
-			} else
-#endif	/* _MULTI_DATAMODEL */
 			{
 				if (ddi_copyout(&psc.component,
 				    &pscp->component, copysize, mode) != 0) {
@@ -2467,29 +2279,6 @@ pm_ioctl(dev_t dev, int cmd, intptr_t arg, int mode, cred_t *cr, int *rval_p)
 			    (void *) physpath, physlen);
 
 			p = pscep->psce_out;
-#ifdef	_MULTI_DATAMODEL
-			if ((mode & DATAMODEL_MASK) == DATAMODEL_ILP32) {
-#ifdef DEBUG
-				size_t usrcopysize;
-#endif
-				psc32.component = (int32_t)p->component;
-				psc32.flags = (ushort_t)p->flags;
-				psc32.event = (ushort_t)p->event;
-				psc32.timestamp = (int32_t)p->timestamp;
-				psc32.old_level = (int32_t)p->old_level;
-				psc32.new_level = (int32_t)p->new_level;
-				copysize32 = (intptr_t)&psc32.size -
-				    (intptr_t)&psc32.component;
-				PMD(PMD_DPM, ("ioctl: %s: PDN32 %s, comp %d "
-				    "%d -> %d\n", cmdstr, physpath,
-				    p->component, p->old_level, p->new_level))
-#ifdef DEBUG
-				usrcopysize = (intptr_t)&pscp32->size -
-				    (intptr_t)&pscp32->component;
-				ASSERT(usrcopysize == copysize32);
-#endif
-			} else
-#endif
 			{
 				psc.component = p->component;
 				psc.flags = p->flags;
@@ -2529,18 +2318,6 @@ pm_ioctl(dev_t dev, int cmd, intptr_t arg, int mode, cred_t *cr, int *rval_p)
 				break;
 			}
 
-#ifdef	_MULTI_DATAMODEL
-			if ((mode & DATAMODEL_MASK) == DATAMODEL_ILP32) {
-				if (ddi_copyout(&psc32.component,
-				    &pscp32->component, copysize32, mode)
-				    != 0) {
-					PMD(PMD_ERROR, ("ioctl: %s: copyout "
-					    "failed--EFAULT\n", cmdstr))
-					ret = EFAULT;
-					break;
-				}
-			} else
-#endif	/* _MULTI_DATAMODEL */
 			{
 				if (ddi_copyout(&psc.component,
 				    &pscp->component, copysize, mode) != 0) {
@@ -2578,43 +2355,6 @@ pm_ioctl(dev_t dev, int cmd, intptr_t arg, int mode, cred_t *cr, int *rval_p)
 			break;
 		}
 
-#ifdef	_MULTI_DATAMODEL
-		if ((mode & DATAMODEL_MASK) == DATAMODEL_ILP32) {
-			if (ddi_copyin((caddr_t)arg, &psa32,
-			    sizeof (psa32), mode) != 0) {
-				PMD(PMD_ERROR, ("ioctl: %s: ddi_copyin "
-				    "EFAULT\n\n", cmdstr))
-				return (EFAULT);
-			}
-			if (copyinstr((void *)(uintptr_t)psa32.pms_listname,
-			    listname, MAXCOPYBUF, NULL)) {
-				PMD(PMD_ERROR, ("ioctl: %s: 0x%p MAXCOPYBUF "
-				    "%d, " "EFAULT\n", cmdstr,
-				    (void *)(uintptr_t)psa32.pms_listname,
-				    MAXCOPYBUF))
-				ret = EFAULT;
-				break;
-			}
-			if (copyinstr((void *)(uintptr_t)psa32.pms_manufacturer,
-			    manufacturer, MAXCOPYBUF, NULL)) {
-				PMD(PMD_ERROR, ("ioctl: %s: 0x%p MAXCOPYBUF "
-				    "%d, " "EFAULT\n", cmdstr,
-				    (void *)(uintptr_t)psa32.pms_manufacturer,
-				    MAXCOPYBUF))
-				ret = EFAULT;
-				break;
-			}
-			if (copyinstr((void *)(uintptr_t)psa32.pms_product,
-			    product, MAXCOPYBUF, NULL)) {
-				PMD(PMD_ERROR, ("ioctl: %s: 0x%p MAXCOPYBUF "
-				    "%d, " "EFAULT\n", cmdstr,
-				    (void *)(uintptr_t)psa32.pms_product,
-				    MAXCOPYBUF))
-				ret = EFAULT;
-				break;
-			}
-		} else
-#endif /* _MULTI_DATAMODEL */
 		{
 			if (ddi_copyin((caddr_t)arg, &psa,
 			    sizeof (psa), mode) != 0) {

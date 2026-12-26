@@ -22,6 +22,7 @@
 /*
  * Copyright (c) 2003, 2010, Oracle and/or its affiliates. All rights reserved.
  * Copyright 2022 Garrett D'Amore
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -8416,9 +8417,6 @@ ibd_get_partition_info(void *karg, intptr_t arg, int mode, cred_t *cred,
 	ibd_ioctl_t		cmd;
 	ibpart_ioctl_t		partioc;
 	ibport_ioctl_t		portioc;
-#ifdef _MULTI_DATAMODEL
-	ibport_ioctl32_t	portioc32;
-#endif
 	ibd_state_t		*state, *port_state;
 	int			size;
 	ibt_hca_portinfo_t	*pinfop = NULL;
@@ -8486,85 +8484,6 @@ ibd_get_partition_info(void *karg, intptr_t arg, int mode, cred_t *cred,
 		if ((ibt_status != IBT_SUCCESS) || (psize != 1)) {
 			return (EINVAL);
 		}
-#ifdef _MULTI_DATAMODEL
-		switch (ddi_model_convert_from(mode & FMODELS)) {
-		case DDI_MODEL_ILP32: {
-			size = sizeof (ibport_ioctl32_t);
-			if (ddi_copyin((void *)arg, &portioc32, size, mode)) {
-				rval = EFAULT;
-				goto fail;
-			}
-			portioc32.ibdioc.ioc_status = 0;
-			portioc32.ibdioc.ioc_portnum = port_state->id_port;
-			portioc32.ibdioc.ioc_hcaguid =
-			    port_state->id_hca_guid;
-			portioc32.ibdioc.ioc_portguid =
-			    port_state->id_port_guid;
-			if (portioc32.ioc_pkey_tbl_sz !=
-			    pinfop->p_pkey_tbl_sz) {
-				rval = EINVAL;
-				size = sizeof (ibd_ioctl_t);
-				portioc32.ibdioc.ioc_status =
-				    IBD_INVALID_PKEY_TBL_SIZE;
-				if (ddi_copyout((void *)&portioc32.ibdioc,
-				    (void *)arg, size, mode)) {
-					rval = EFAULT;
-					goto fail;
-				}
-				goto fail;
-			}
-			size = pinfop->p_pkey_tbl_sz * sizeof (ib_pkey_t);
-			if (ddi_copyout((void *)pinfop->p_pkey_tbl,
-			    (void *)(uintptr_t)portioc32.ioc_pkeys, size,
-			    mode)) {
-				rval = EFAULT;
-				goto fail;
-			}
-			size = sizeof (ibport_ioctl32_t);
-			if (ddi_copyout((void *)&portioc32, (void *)arg, size,
-			    mode)) {
-				rval = EFAULT;
-				goto fail;
-			}
-			break;
-		}
-		case DDI_MODEL_NONE:
-			size = sizeof (ibport_ioctl_t);
-			if (ddi_copyin((void *)arg, &portioc, size, mode)) {
-				rval = EFAULT;
-				goto fail;
-			}
-			portioc.ibdioc.ioc_status = 0;
-			portioc.ibdioc.ioc_portnum = port_state->id_port;
-			portioc.ibdioc.ioc_hcaguid = port_state->id_hca_guid;
-			portioc.ibdioc.ioc_portguid = port_state->id_port_guid;
-			if (portioc.ioc_pkey_tbl_sz != pinfop->p_pkey_tbl_sz) {
-				rval = EINVAL;
-				size = sizeof (ibd_ioctl_t);
-				portioc.ibdioc.ioc_status =
-				    IBD_INVALID_PKEY_TBL_SIZE;
-				if (ddi_copyout((void *)&portioc.ibdioc,
-				    (void *)arg, size, mode)) {
-					rval = EFAULT;
-					goto fail;
-				}
-				goto fail;
-			}
-			size = pinfop->p_pkey_tbl_sz * sizeof (ib_pkey_t);
-			if (ddi_copyout((void *)pinfop->p_pkey_tbl,
-			    (void *)(portioc.ioc_pkeys), size, mode)) {
-				rval = EFAULT;
-				goto fail;
-			}
-			size = sizeof (ibport_ioctl_t);
-			if (ddi_copyout((void *)&portioc, (void *)arg, size,
-			    mode)) {
-				rval = EFAULT;
-				goto fail;
-			}
-			break;
-		}
-#else /* ! _MULTI_DATAMODEL */
 		size = sizeof (ibport_ioctl_t);
 		if (ddi_copyin((void *)arg, &portioc, size, mode)) {
 			rval = EFAULT;
@@ -8597,7 +8516,6 @@ ibd_get_partition_info(void *karg, intptr_t arg, int mode, cred_t *cred,
 			rval = EFAULT;
 			goto fail;
 		}
-#endif /* _MULTI_DATAMODEL */
 
 		break;
 
@@ -8619,47 +8537,6 @@ ibd_get_partition_info(void *karg, intptr_t arg, int mode, cred_t *cred,
 		if ((ibt_status != IBT_SUCCESS) || (psize != 1)) {
 			return (EINVAL);
 		}
-#ifdef _MULTI_DATAMODEL
-		switch (ddi_model_convert_from(mode & FMODELS)) {
-		case DDI_MODEL_ILP32: {
-			size = sizeof (ibport_ioctl32_t);
-			if (ddi_copyin((void *)arg, &portioc32, size, mode)) {
-				rval = EFAULT;
-				goto fail;
-			}
-			portioc32.ibdioc.ioc_status = 0;
-			portioc32.ibdioc.ioc_portnum = port_state->id_port;
-			portioc32.ibdioc.ioc_hcaguid =
-			    port_state->id_hca_guid;
-			portioc32.ibdioc.ioc_portguid =
-			    port_state->id_port_guid;
-			portioc32.ioc_pkey_tbl_sz = pinfop->p_pkey_tbl_sz;
-			if (ddi_copyout((void *)&portioc32, (void *)arg, size,
-			    mode)) {
-				rval = EFAULT;
-				goto fail;
-			}
-			break;
-		}
-		case DDI_MODEL_NONE:
-			size = sizeof (ibport_ioctl_t);
-			if (ddi_copyin((void *)arg, &portioc, size, mode)) {
-				rval = EFAULT;
-				goto fail;
-			}
-			portioc.ibdioc.ioc_status = 0;
-			portioc.ibdioc.ioc_portnum = port_state->id_port;
-			portioc.ibdioc.ioc_hcaguid = port_state->id_hca_guid;
-			portioc.ibdioc.ioc_portguid = port_state->id_port_guid;
-			portioc.ioc_pkey_tbl_sz = pinfop->p_pkey_tbl_sz;
-			if (ddi_copyout((void *)&portioc, (void *)arg, size,
-			    mode)) {
-				rval = EFAULT;
-				goto fail;
-			}
-			break;
-		}
-#else /* ! _MULTI_DATAMODEL */
 		size = sizeof (ibport_ioctl_t);
 		if (ddi_copyin((void *)arg, &portioc, size, mode)) {
 			rval = EFAULT;
@@ -8675,7 +8552,6 @@ ibd_get_partition_info(void *karg, intptr_t arg, int mode, cred_t *cred,
 			rval = EFAULT;
 			goto fail;
 		}
-#endif /* _MULTI_DATAMODEL */
 		break;
 
 	default:

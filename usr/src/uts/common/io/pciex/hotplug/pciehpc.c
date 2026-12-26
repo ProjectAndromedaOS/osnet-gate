@@ -23,6 +23,7 @@
  * Copyright (c) 2005, 2010, Oracle and/or its affiliates. All rights reserved.
  * Copyright 2019 Joyent, Inc.
  * Copyright 2024 Oxide Computer Company
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -3066,18 +3067,6 @@ static bool
 pciehpc_slot_prop_copyin(uintptr_t arg, ddi_hp_property_t *prop)
 {
 	switch (ddi_model_convert_from(get_udatamodel())) {
-#ifdef	_MULTI_DATAMODEL
-	case DDI_MODEL_ILP32: {
-		ddi_hp_property32_t prop32;
-		if (ddi_copyin((void *)arg, &prop32, sizeof (prop32), 0) != 0) {
-			return (false);
-		}
-		bzero(prop, sizeof (prop));
-		prop->nvlist_buf = (void *)(uintptr_t)prop32.nvlist_buf;
-		prop->buf_size = prop32.buf_size;
-		break;
-	}
-#endif
 	case DDI_MODEL_NONE:
 		if (ddi_copyin((void *)arg, prop, sizeof (*prop), 0) != 0) {
 			return (false);
@@ -3094,24 +3083,6 @@ static bool
 pciehpc_slot_prop_copyout(uintptr_t dest, const ddi_hp_property_t *prop)
 {
 	switch (ddi_model_convert_from(get_udatamodel())) {
-#ifdef	_MULTI_DATAMODEL
-	case DDI_MODEL_ILP32: {
-		ddi_hp_property32_t prop32;
-
-		if ((uintptr_t)prop->nvlist_buf > UINT32_MAX ||
-		    prop->buf_size > UINT32_MAX) {
-			return (false);
-		}
-		bzero(&prop32, sizeof (prop32));
-		prop32.nvlist_buf = (caddr32_t)(uintptr_t)prop->nvlist_buf;
-		prop32.buf_size = (uint32_t)prop->buf_size;
-		if (ddi_copyout(&prop32, (void *)dest, sizeof (prop32), 0) !=
-		    0) {
-			return (false);
-		}
-		break;
-	}
-#endif
 	case DDI_MODEL_NONE:
 		if (ddi_copyout(prop, (void *)dest, sizeof (ddi_hp_property_t),
 		    0) != 0) {

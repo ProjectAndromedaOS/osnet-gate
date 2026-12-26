@@ -25,6 +25,7 @@
  * Copyright (c) 2016, Joyent, Inc. All rights reserved.
  * Copyright (c) 2014, OmniTI Computer Consulting, Inc. All rights reserved.
  * Copyright 2025 Oxide Computer Company
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -7326,7 +7327,7 @@ int
 ip_sioctl_get_ifconf(ipif_t *dummy_ipif, sin_t *dummy_sin, queue_t *q,
     mblk_t *mp, ip_ioctl_cmd_t *ipip, void *ifreq)
 {
-	STRUCT_HANDLE(ifconf, ifc);
+	struct ifconf *ifc = NULL;
 	mblk_t *mp1;
 	struct iocblk *iocp;
 	struct ifreq *ifr;
@@ -7366,8 +7367,8 @@ ip_sioctl_get_ifconf(ipif_t *dummy_ipif, sin_t *dummy_sin, queue_t *q,
 	 * output buffer is and where to copy out to.  Sure no problem...
 	 *
 	 */
-	STRUCT_SET_HANDLE(ifc, iocp->ioc_flag, NULL);
-	if ((mp1->b_wptr - mp1->b_rptr) == STRUCT_SIZE(ifc)) {
+	ifc = NULL;
+	if ((mp1->b_wptr - mp1->b_rptr) == sizeof (*ifc)) {
 		int numifs = 0;
 		size_t ifc_bufsize;
 
@@ -7375,8 +7376,7 @@ ip_sioctl_get_ifconf(ipif_t *dummy_ipif, sin_t *dummy_sin, queue_t *q,
 		 * Must be (better be!) continuation of a TRANSPARENT
 		 * IOCTL.  We just copied in the ifconf structure.
 		 */
-		STRUCT_SET_HANDLE(ifc, iocp->ioc_flag,
-		    (struct ifconf *)mp1->b_rptr);
+		ifc = (struct ifconf *)mp1->b_rptr;
 
 		/*
 		 * Allocate a buffer to hold requested information.
@@ -7394,7 +7394,7 @@ ip_sioctl_get_ifconf(ipif_t *dummy_ipif, sin_t *dummy_sin, queue_t *q,
 		 */
 		numifs = ip_get_numifs(zoneid, ipst);
 
-		ifclen = STRUCT_FGET(ifc, ifc_len);
+		ifclen = ifc->ifc_len;
 		ifc_bufsize = numifs * sizeof (struct ifreq);
 		if (ifc_bufsize > ifclen) {
 			if (iocp->ioc_cmd == O_SIOCGIFCONF) {
@@ -7406,7 +7406,7 @@ ip_sioctl_get_ifconf(ipif_t *dummy_ipif, sin_t *dummy_sin, queue_t *q,
 		}
 
 		mp1 = mi_copyout_alloc(q, mp,
-		    STRUCT_FGETP(ifc, ifc_buf), ifc_bufsize, B_FALSE);
+		    ifc->ifc_buf, ifc_bufsize, B_FALSE);
 		if (mp1 == NULL)
 			return (ENOMEM);
 
@@ -7454,9 +7454,8 @@ if_copydone:
 	rw_exit(&ipst->ips_ill_g_lock);
 	mp1->b_wptr = (uchar_t *)ifr;
 
-	if (STRUCT_BUF(ifc) != NULL) {
-		STRUCT_FSET(ifc, ifc_len,
-		    (int)((uchar_t *)ifr - mp1->b_rptr));
+	if (ifc != NULL) {
+		ifc->ifc_len = (int)((uchar_t *)ifr - mp1->b_rptr);
 	}
 	return (0);
 }
@@ -7476,13 +7475,12 @@ ip_sioctl_get_lifsrcof(ipif_t *dummy_ipif, sin_t *dummy_sin, queue_t *q,
 	int	numlifs = 0;
 	size_t	lifs_bufsize, lifsmaxlen;
 	struct	lifreq *lifr;
-	struct iocblk *iocp = (struct iocblk *)mp->b_rptr;
 	uint_t	ifindex;
 	zoneid_t zoneid;
 	boolean_t isv6 = B_FALSE;
 	struct	sockaddr_in	*sin;
 	struct	sockaddr_in6	*sin6;
-	STRUCT_HANDLE(lifsrcof, lifs);
+	struct lifsrcof *lifs = NULL;
 	ip_stack_t		*ipst;
 
 	ipst = CONNQ_TO_IPST(q);
@@ -7498,13 +7496,12 @@ ip_sioctl_get_lifsrcof(ipif_t *dummy_ipif, sin_t *dummy_sin, queue_t *q,
 	 * Must be (better be!) continuation of a TRANSPARENT
 	 * IOCTL.  We just copied in the lifsrcof structure.
 	 */
-	STRUCT_SET_HANDLE(lifs, iocp->ioc_flag,
-	    (struct lifsrcof *)mp1->b_rptr);
+	lifs = (struct lifsrcof *)mp1->b_rptr;
 
-	if (MBLKL(mp1) != STRUCT_SIZE(lifs))
+	if (MBLKL(mp1) != sizeof (*lifs))
 		return (EINVAL);
 
-	ifindex = STRUCT_FGET(lifs, lifs_ifindex);
+	ifindex = lifs->lifs_ifindex;
 	isv6 = (Q_TO_CONN(q))->conn_family == AF_INET6;
 	ipif = ipif_lookup_on_ifindex(ifindex, isv6, zoneid, ipst);
 	if (ipif == NULL) {
@@ -7516,9 +7513,9 @@ ip_sioctl_get_lifsrcof(ipif_t *dummy_ipif, sin_t *dummy_sin, queue_t *q,
 	/* Allocate a buffer to hold requested information */
 	numlifs = ip_get_lifsrcofnum(ipif->ipif_ill);
 	lifs_bufsize = numlifs * sizeof (struct lifreq);
-	lifsmaxlen =  STRUCT_FGET(lifs, lifs_maxlen);
+	lifsmaxlen =  lifs->lifs_maxlen;
 	/* The actual size needed is always returned in lifs_len */
-	STRUCT_FSET(lifs, lifs_len, lifs_bufsize);
+	lifs->lifs_len = lifs_bufsize;
 
 	/* If the amount we need is more than what is passed in, abort */
 	if (lifs_bufsize > lifsmaxlen || lifs_bufsize == 0) {
@@ -7527,7 +7524,7 @@ ip_sioctl_get_lifsrcof(ipif_t *dummy_ipif, sin_t *dummy_sin, queue_t *q,
 	}
 
 	mp1 = mi_copyout_alloc(q, mp,
-	    STRUCT_FGETP(lifs, lifs_buf), lifs_bufsize, B_FALSE);
+	    lifs->lifs_buf, lifs_bufsize, B_FALSE);
 	if (mp1 == NULL) {
 		ipif_refrele(ipif);
 		return (ENOMEM);
@@ -7575,7 +7572,7 @@ ip_sioctl_get_lifsrcof(ipif_t *dummy_ipif, sin_t *dummy_sin, queue_t *q,
 	rw_exit(&ipst->ips_ill_g_usesrc_lock);
 	ipif_refrele(orig_ipif);
 	mp1->b_wptr = (uchar_t *)lifr;
-	STRUCT_FSET(lifs, lifs_len, (int)((uchar_t *)lifr - mp1->b_rptr));
+	lifs->lifs_len = (int)((uchar_t *)lifr - mp1->b_rptr);
 
 	return (0);
 }
@@ -7600,7 +7597,7 @@ ip_sioctl_get_lifconf(ipif_t *dummy_ipif, sin_t *dummy_sin, queue_t *q,
 	struct iocblk *iocp = (struct iocblk *)mp->b_rptr;
 	int32_t	lifclen;
 	zoneid_t zoneid;
-	STRUCT_HANDLE(lifconf, lifc);
+	struct lifconf *lifc = NULL;
 	ip_stack_t *ipst = CONNQ_TO_IPST(q);
 
 	ip1dbg(("ip_sioctl_get_lifconf"));
@@ -7625,19 +7622,19 @@ ip_sioctl_get_lifconf(ipif_t *dummy_ipif, sin_t *dummy_sin, queue_t *q,
 	 * not IPIF_UP interfaces are omitted. LIFC_EXTERNAL_SOURCE
 	 * has priority over LIFC_NOXMIT.
 	 */
-	STRUCT_SET_HANDLE(lifc, iocp->ioc_flag, NULL);
+	lifc = NULL;
 
-	if ((mp1->b_wptr - mp1->b_rptr) != STRUCT_SIZE(lifc))
+	if ((mp1->b_wptr - mp1->b_rptr) != sizeof (*lifc))
 		return (EINVAL);
 
 	/*
 	 * Must be (better be!) continuation of a TRANSPARENT
 	 * IOCTL.  We just copied in the lifconf structure.
 	 */
-	STRUCT_SET_HANDLE(lifc, iocp->ioc_flag, (struct lifconf *)mp1->b_rptr);
+	lifc = (struct lifconf *)mp1->b_rptr;
 
-	family = STRUCT_FGET(lifc, lifc_family);
-	flags = STRUCT_FGET(lifc, lifc_flags);
+	family = lifc->lifc_family;
+	flags = lifc->lifc_flags;
 
 	switch (family) {
 	case AF_UNSPEC:
@@ -7673,7 +7670,7 @@ ip_sioctl_get_lifconf(ipif_t *dummy_ipif, sin_t *dummy_sin, queue_t *q,
 	 */
 	numlifs = ip_get_numlifs(family, flags, zoneid, ipst);
 	lifc_bufsize = numlifs * sizeof (struct lifreq);
-	lifclen = STRUCT_FGET(lifc, lifc_len);
+	lifclen = lifc->lifc_len;
 	if (lifc_bufsize > lifclen) {
 		if (iocp->ioc_cmd == O_SIOCGLIFCONF)
 			return (EINVAL);
@@ -7682,7 +7679,7 @@ ip_sioctl_get_lifconf(ipif_t *dummy_ipif, sin_t *dummy_sin, queue_t *q,
 	}
 
 	mp1 = mi_copyout_alloc(q, mp,
-	    STRUCT_FGETP(lifc, lifc_buf), lifc_bufsize, B_FALSE);
+	    lifc->lifc_buf, lifc_bufsize, B_FALSE);
 	if (mp1 == NULL)
 		return (ENOMEM);
 
@@ -7763,9 +7760,8 @@ lif_copydone:
 	rw_exit(&ipst->ips_ill_g_lock);
 
 	mp1->b_wptr = (uchar_t *)lifr;
-	if (STRUCT_BUF(lifc) != NULL) {
-		STRUCT_FSET(lifc, lifc_len,
-		    (int)((uchar_t *)lifr - mp1->b_rptr));
+	if (lifc != NULL) {
+		lifc->lifc_len = (int)((uchar_t *)lifr - mp1->b_rptr);
 	}
 	return (0);
 }
@@ -7822,46 +7818,11 @@ ip_sioctl_ip6addrpolicy(queue_t *q, mblk_t *mp)
 		iocp->ioc_rval = ip6_asp_get(table, table_size, ipst);
 		if (iocp->ioc_rval == -1)
 			iocp->ioc_error = EINVAL;
-#if defined(_SYSCALL32_IMPL) && _LONG_LONG_ALIGNMENT_32 == 4
-		else if (table != NULL &&
-		    (iocp->ioc_flag & IOC_MODELS) == IOC_ILP32) {
-			ip6_asp_t *src = table;
-			ip6_asp32_t *dst = (void *)table;
-			int count = table_size / sizeof (ip6_asp_t);
-			int i;
-
-			/*
-			 * We need to do an in-place shrink of the array
-			 * to match the alignment attributes of the
-			 * 32-bit ABI looking at it.
-			 */
-			/* LINTED: logical expression always true: op "||" */
-			ASSERT(sizeof (*src) > sizeof (*dst));
-			for (i = 1; i < count; i++)
-				bcopy(src + i, dst + i, sizeof (*dst));
-		}
-#endif
 		break;
 
 	case SIOCSIP6ADDRPOLICY:
 		ASSERT(mp->b_prev == NULL);
 		mp->b_prev = (void *)q;
-#if defined(_SYSCALL32_IMPL) && _LONG_LONG_ALIGNMENT_32 == 4
-		/*
-		 * We pass in the datamodel here so that the ip6_asp_replace()
-		 * routine can handle converting from 32-bit to native formats
-		 * where necessary.
-		 *
-		 * A better way to handle this might be to convert the inbound
-		 * data structure here, and hang it off a new 'mp'; thus the
-		 * ip6_asp_replace() logic would always be dealing with native
-		 * format data structures..
-		 *
-		 * (An even simpler way to handle these ioctls is to just
-		 * add a 32-bit trailing 'pad' field to the ip6_asp_t structure
-		 * and just recompile everything that depends on it.)
-		 */
-#endif
 		ip6_asp_replace(mp, table, table_size, B_FALSE, ipst,
 		    iocp->ioc_flag & IOC_MODELS);
 		return;
@@ -9120,8 +9081,7 @@ ip_sioctl_copyin_setup(queue_t *q, mblk_t *mp)
 		 * ip_sioctl_get_ifconf for the story.
 		 */
 		if (iocp->ioc_count == TRANSPARENT)
-			copyin_size = SIZEOF_STRUCT(ifconf,
-			    iocp->ioc_flag);
+			copyin_size = sizeof (struct ifconf);
 		else
 			copyin_size = iocp->ioc_count;
 		mi_copyin(q, mp, NULL, copyin_size);
@@ -9129,12 +9089,12 @@ ip_sioctl_copyin_setup(queue_t *q, mblk_t *mp)
 
 	case O_SIOCGLIFCONF:
 	case SIOCGLIFCONF:
-		copyin_size = SIZEOF_STRUCT(lifconf, iocp->ioc_flag);
+		copyin_size = sizeof (struct lifconf);
 		mi_copyin(q, mp, NULL, copyin_size);
 		return;
 
 	case SIOCGLIFSRCOF:
-		copyin_size = SIZEOF_STRUCT(lifsrcof, iocp->ioc_flag);
+		copyin_size = sizeof (struct lifsrcof);
 		mi_copyin(q, mp, NULL, copyin_size);
 		return;
 

@@ -23,6 +23,7 @@
  * Copyright (c) 1988, 2010, Oracle and/or its affiliates. All rights reserved.
  * Copyright 2021 Joyent, Inc.
  * Copyright 2026 Oxide Computer Company
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*	Copyright (c) 1984, 1986, 1987, 1988, 1989 AT&T	*/
@@ -298,16 +299,6 @@ typedef struct	proc {
 
 	pctxop_t	*p_pctx;
 
-#if defined(__x86)
-	/*
-	 * LDT support.
-	 */
-	kmutex_t	p_ldtlock;	/* protects the following fields */
-	user_desc_t	*p_ldt;		/* Pointer to private LDT */
-	uint64_t	p_unused1;	/* no longer used */
-	uint64_t	p_unused2;	/* no longer used */
-	ushort_t	p_ldtlimit;	/* highest selector used */
-#endif
 	size_t p_swrss;			/* resident set size before last swap */
 	struct aio	*p_aio;		/* pointer to async I/O struct */
 	struct itimer	**p_itimer;	/* interval timers */
@@ -855,9 +846,6 @@ extern sigqueue_t *sigprepend(k_sigset_t *, sigqueue_t *,
 extern void winfo(proc_t *, k_siginfo_t *, int);
 extern int wstat(int, int);
 extern int sendsig(int, k_siginfo_t *, void (*)());
-#if defined(_SYSCALL32_IMPL)
-extern int sendsig32(int, k_siginfo_t *, void (*)());
-#endif
 
 #endif	/* _KERNEL */
 

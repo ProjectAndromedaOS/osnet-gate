@@ -20,6 +20,7 @@
  */
 /*
  * Copyright (c) 2010, Oracle and/or its affiliates. All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <sys/file.h>
@@ -1358,36 +1359,6 @@ mntfs_import_addr(char *uaddr, char *ubufp, char *kbufp, size_t bufsize)
 }
 
 /*
- * These 32-bit versions are to support STRUCT_DECL(9F) etc. in
- * mntfs_copyout_element() and mntioctl().
- */
-#ifdef _SYSCALL32_IMPL
-typedef struct extmnttab32 {
-	uint32_t	mnt_special;
-	uint32_t	mnt_mountp;
-	uint32_t	mnt_fstype;
-	uint32_t	mnt_mntopts;
-	uint32_t	mnt_time;
-	uint_t		mnt_major;
-	uint_t		mnt_minor;
-} extmnttab32_t;
-
-typedef struct mnttab32 {
-	uint32_t	mnt_special;
-	uint32_t	mnt_mountp;
-	uint32_t	mnt_fstype;
-	uint32_t	mnt_mntopts;
-	uint32_t	mnt_time;
-} mnttab32_t;
-
-struct mntentbuf32 {
-	uint32_t	mbuf_emp;
-	uint_t		mbuf_bufsize;
-	uint32_t	mbuf_buf;
-};
-#endif
-
-/*
  * mntfs_copyout_element() is common code for the MNTIOC_GETMNTENT,
  * MNTIOC_GETEXTMNTENT and MNTIOC_GETMNTANY ioctls. Having identifed the
  * database element desired by the user, this function copies out the text and
@@ -1396,71 +1367,64 @@ struct mntentbuf32 {
  */
 int
 mntfs_copyout_elem(mntelem_t *elemp, struct extmnttab *uemp,
-    char *ubufp, int cmd, int datamodel)
+    char *ubufp, int cmd)
 {
-		STRUCT_DECL(extmnttab, ktab);
-		char *dbbufp = elemp->mnte_text;
-		size_t dbbufsize = elemp->mnte_text_size;
-		struct extmnttab *dbtabp = &elemp->mnte_tab;
-		size_t ssize;
-		char *kbufp;
-		int error = 0;
+	struct extmnttab ktab;
+	char *dbbufp = elemp->mnte_text;
+	size_t dbbufsize = elemp->mnte_text_size;
+	struct extmnttab *dbtabp = &elemp->mnte_tab;
+	size_t ssize;
+	char *kbufp;
+	int error = 0;
 
+	/*
+	 * We create a struct extmnttab within the kernel. We then populate
+	 * its fields by combining the start address of the text buffer
+	 * supplied by the user, ubufp, with the offsets stored for
+	 * this database element within dbtabp, a pointer to a struct
+	 * extmnttab.
+	 *
+	 * Note that if the corresponding field is "-" this signifies
+	 * no real content, and we set the address to NULL. This does
+	 * not apply to mnt_time.
+	 */
+	ktab.mnt_special = MNTFS_REAL_FIELD(dbbufp) ? ubufp : NULL;
+	ktab.mnt_mountp = MNTFS_REAL_FIELD(dbbufp + (off_t)dbtabp->mnt_mountp) ?
+	    ubufp + (off_t)dbtabp->mnt_mountp : NULL;
+	ktab.mnt_fstype = MNTFS_REAL_FIELD(dbbufp + (off_t)dbtabp->mnt_fstype) ?
+	    ubufp + (off_t)dbtabp->mnt_fstype : NULL;
+	ktab.mnt_mntopts =
+	    MNTFS_REAL_FIELD(dbbufp + (off_t)dbtabp->mnt_mntopts) ?
+	    ubufp + (off_t)dbtabp->mnt_mntopts : NULL;
+	ktab.mnt_time = ubufp + (off_t)dbtabp->mnt_time;
+	if (cmd == MNTIOC_GETEXTMNTENT) {
+		ktab.mnt_major = dbtabp->mnt_major;
+		ktab.mnt_minor = dbtabp->mnt_minor;
+		ssize = sizeof (struct extmnttab);
+	} else {
+		ssize = sizeof (struct mnttab);
+	}
+	if (copyout(&ktab, uemp, ssize))
+		return (EFAULT);
 
-		/*
-		 * We create a struct extmnttab within the kernel of the size
-		 * determined by the user's data model. We then populate its
-		 * fields by combining the start address of the text buffer
-		 * supplied by the user, ubufp, with the offsets stored for
-		 * this database element within dbtabp, a pointer to a struct
-		 * extmnttab.
-		 *
-		 * Note that if the corresponding field is "-" this signifies
-		 * no real content, and we set the address to NULL. This does
-		 * not apply to mnt_time.
-		 */
-		STRUCT_INIT(ktab, datamodel);
-		STRUCT_FSETP(ktab, mnt_special,
-		    MNTFS_REAL_FIELD(dbbufp) ? ubufp : NULL);
-		STRUCT_FSETP(ktab, mnt_mountp,
-		    MNTFS_REAL_FIELD(dbbufp + (off_t)dbtabp->mnt_mountp) ?
-		    ubufp + (off_t)dbtabp->mnt_mountp : NULL);
-		STRUCT_FSETP(ktab, mnt_fstype,
-		    MNTFS_REAL_FIELD(dbbufp + (off_t)dbtabp->mnt_fstype) ?
-		    ubufp + (off_t)dbtabp->mnt_fstype : NULL);
-		STRUCT_FSETP(ktab, mnt_mntopts,
-		    MNTFS_REAL_FIELD(dbbufp + (off_t)dbtabp->mnt_mntopts) ?
-		    ubufp + (off_t)dbtabp->mnt_mntopts : NULL);
-		STRUCT_FSETP(ktab, mnt_time,
-		    ubufp + (off_t)dbtabp->mnt_time);
-		if (cmd == MNTIOC_GETEXTMNTENT) {
-			STRUCT_FSETP(ktab, mnt_major, dbtabp->mnt_major);
-			STRUCT_FSETP(ktab, mnt_minor, dbtabp->mnt_minor);
-			ssize = SIZEOF_STRUCT(extmnttab, datamodel);
-		} else {
-			ssize = SIZEOF_STRUCT(mnttab, datamodel);
-		}
-		if (copyout(STRUCT_BUF(ktab), uemp, ssize))
-			return (EFAULT);
+	/*
+	 * We create a text buffer in the kernel into which we copy the
+	 * /etc/mnttab entry for this element. We change the tab and
+	 * new-line delimiters to null bytes before copying out the
+	 * buffer.
+	 */
+	kbufp = kmem_alloc(dbbufsize, KM_SLEEP);
+	bcopy(elemp->mnte_text, kbufp, dbbufsize);
+	*(kbufp + (off_t)dbtabp->mnt_mountp - 1) =
+	    *(kbufp + (off_t)dbtabp->mnt_fstype - 1) =
+	    *(kbufp + (off_t)dbtabp->mnt_mntopts - 1) =
+	    *(kbufp + (off_t)dbtabp->mnt_time - 1) =
+	    *(kbufp + dbbufsize - 1) = '\0';
+	if (copyout(kbufp, ubufp, dbbufsize))
+		error = EFAULT;
 
-		/*
-		 * We create a text buffer in the kernel into which we copy the
-		 * /etc/mnttab entry for this element. We change the tab and
-		 * new-line delimiters to null bytes before copying out the
-		 * buffer.
-		 */
-		kbufp = kmem_alloc(dbbufsize, KM_SLEEP);
-		bcopy(elemp->mnte_text, kbufp, dbbufsize);
-		*(kbufp + (off_t)dbtabp->mnt_mountp - 1) =
-		    *(kbufp + (off_t)dbtabp->mnt_fstype - 1) =
-		    *(kbufp + (off_t)dbtabp->mnt_mntopts - 1) =
-		    *(kbufp + (off_t)dbtabp->mnt_time - 1) =
-		    *(kbufp + dbbufsize - 1) = '\0';
-		if (copyout(kbufp, ubufp, dbbufsize))
-			error = EFAULT;
-
-		kmem_free(kbufp, dbbufsize);
-		return (error);
+	kmem_free(kbufp, dbbufsize);
+	return (error);
 }
 
 /* ARGSUSED */
@@ -1474,7 +1438,6 @@ mntioctl(struct vnode *vp, int cmd, intptr_t arg, int flag, cred_t *cr,
 	int error = 0;
 	zone_t *zonep = MTOD(mnp)->mnt_zone_ref.zref_zone;
 	krwlock_t *dblockp = &zonep->zone_mntfs_db_lock;
-	model_t datamodel = flag & DATAMODEL_MASK;
 
 	switch (cmd) {
 
@@ -1546,7 +1509,7 @@ mntioctl(struct vnode *vp, int cmd, intptr_t arg, int flag, cred_t *cr,
 	case MNTIOC_CLRTAG:		/* clear tag on mounted file system */
 	{
 		struct mnttagdesc *dp = (struct mnttagdesc *)arg;
-		STRUCT_DECL(mnttagdesc, tagdesc);
+		struct mnttagdesc tagdesc;
 		char *cptr;
 		uint32_t major, minor;
 		char tagbuf[MAX_MNTOPT_TAG];
@@ -1556,8 +1519,7 @@ mntioctl(struct vnode *vp, int cmd, intptr_t arg, int flag, cred_t *cr,
 		mntdata_t *mntdata = MTOD(mnp);
 		zone_t *zone = mntdata->mnt_zone_ref.zref_zone;
 
-		STRUCT_INIT(tagdesc, flag & DATAMODEL_MASK);
-		if (copyin(dp, STRUCT_BUF(tagdesc), STRUCT_SIZE(tagdesc))) {
+		if (copyin(dp, &tagdesc, sizeof (tagdesc))) {
 			error = EFAULT;
 			break;
 		}
@@ -1568,7 +1530,7 @@ mntioctl(struct vnode *vp, int cmd, intptr_t arg, int flag, cred_t *cr,
 			start = zone->zone_rootpathlen - 2;
 			ASSERT(pbuf[start] == '/');
 		}
-		cptr = STRUCT_FGETP(tagdesc, mtd_mntpt);
+		cptr = tagdesc.mtd_mntpt;
 		error = copyinstr(cptr, pbuf + start, MAXPATHLEN - start, &len);
 		if (error) {
 			kmem_free(pbuf, MAXPATHLEN);
@@ -1579,13 +1541,13 @@ mntioctl(struct vnode *vp, int cmd, intptr_t arg, int flag, cred_t *cr,
 			error = EINVAL;
 			break;
 		}
-		cptr = STRUCT_FGETP(tagdesc, mtd_tag);
+		cptr = tagdesc.mtd_tag;
 		if ((error = copyinstr(cptr, tagbuf, MAX_MNTOPT_TAG, &len))) {
 			kmem_free(pbuf, MAXPATHLEN);
 			break;
 		}
-		major = STRUCT_FGET(tagdesc, mtd_major);
-		minor = STRUCT_FGET(tagdesc, mtd_minor);
+		major = tagdesc.mtd_major;
+		minor = tagdesc.mtd_minor;
 		if (cmd == MNTIOC_SETTAG)
 			error = vfs_settag(major, minor, pbuf, tagbuf, cr);
 		else
@@ -1604,8 +1566,8 @@ mntioctl(struct vnode *vp, int cmd, intptr_t arg, int flag, cred_t *cr,
 
 	case MNTIOC_GETMNTANY:
 	{
-		STRUCT_DECL(mntentbuf, embuf);	/* Our copy of user's embuf */
-		STRUCT_DECL(extmnttab, ktab);	/* Out copy of user's emp */
+		struct mntentbuf embuf;	/* Our copy of user's embuf */
+		struct extmnttab ktab;	/* Out copy of user's emp */
 		struct extmnttab *uemp;		/* uaddr of user's emp */
 		char *ubufp;			/* uaddr of user's text buf */
 		size_t ubufsize;		/* size of the above */
@@ -1622,15 +1584,14 @@ mntioctl(struct vnode *vp, int cmd, intptr_t arg, int flag, cred_t *cr,
 		 * embuf is a struct embuf within the kernel. We copy into it
 		 * the struct embuf supplied by the user.
 		 */
-		STRUCT_INIT(embuf, datamodel);
-		if (copyin((void *) arg, STRUCT_BUF(embuf),
-		    STRUCT_SIZE(embuf))) {
+		if (copyin((void *) arg, &embuf,
+		    sizeof (embuf))) {
 			error = EFAULT;
 			break;
 		}
-		uemp = STRUCT_FGETP(embuf, mbuf_emp);
-		ubufp = STRUCT_FGETP(embuf, mbuf_buf);
-		ubufsize = STRUCT_FGET(embuf, mbuf_bufsize);
+		uemp = embuf.mbuf_emp;
+		ubufp = embuf.mbuf_buf;
+		ubufsize = embuf.mbuf_bufsize;
 
 		/*
 		 * Check that the text buffer offered by the user is the
@@ -1653,9 +1614,8 @@ mntioctl(struct vnode *vp, int cmd, intptr_t arg, int flag, cred_t *cr,
 		*(prefbuf + MNT_LINE_MAX - 1) = 0;
 
 		/* Copy in the user-supplied mpref */
-		STRUCT_INIT(ktab, datamodel);
-		if (copyin(uemp, STRUCT_BUF(ktab),
-		    SIZEOF_STRUCT(mnttab, datamodel))) {
+		if (copyin(uemp, &ktab,
+		    sizeof (struct mnttab))) {
 			kmem_free(prefbuf, MNT_LINE_MAX);
 			error = EFAULT;
 			break;
@@ -1666,16 +1626,16 @@ mntioctl(struct vnode *vp, int cmd, intptr_t arg, int flag, cred_t *cr,
 		 * struct. The pointers need to be offset and verified to
 		 * ensure that they lie within the bounds of the buffer.
 		 */
-		preftab.mnt_special = mntfs_import_addr(STRUCT_FGETP(ktab,
-		    mnt_special), ubufp, prefbuf, MNT_LINE_MAX);
-		preftab.mnt_mountp = mntfs_import_addr(STRUCT_FGETP(ktab,
-		    mnt_mountp), ubufp, prefbuf, MNT_LINE_MAX);
-		preftab.mnt_fstype = mntfs_import_addr(STRUCT_FGETP(ktab,
-		    mnt_fstype), ubufp, prefbuf, MNT_LINE_MAX);
-		preftab.mnt_mntopts = mntfs_import_addr(STRUCT_FGETP(ktab,
-		    mnt_mntopts), ubufp, prefbuf, MNT_LINE_MAX);
-		preftab.mnt_time = mntfs_import_addr(STRUCT_FGETP(ktab,
-		    mnt_time), ubufp, prefbuf, MNT_LINE_MAX);
+		preftab.mnt_special = mntfs_import_addr(ktab.mnt_special,
+		    ubufp, prefbuf, MNT_LINE_MAX);
+		preftab.mnt_mountp = mntfs_import_addr(ktab.mnt_mountp,
+		    ubufp, prefbuf, MNT_LINE_MAX);
+		preftab.mnt_fstype = mntfs_import_addr(ktab.mnt_fstype,
+		    ubufp, prefbuf, MNT_LINE_MAX);
+		preftab.mnt_mntopts = mntfs_import_addr(ktab.mnt_mntopts,
+		    ubufp, prefbuf, MNT_LINE_MAX);
+		preftab.mnt_time = mntfs_import_addr(ktab.mnt_time,
+		    ubufp, prefbuf, MNT_LINE_MAX);
 
 		/*
 		 * If the user specifies a mounted resource that is a special
@@ -1777,7 +1737,7 @@ mntioctl(struct vnode *vp, int cmd, intptr_t arg, int flag, cred_t *cr,
 		 * Populate the user's struct mnttab and text buffer using the
 		 * element's contents.
 		 */
-		if (mntfs_copyout_elem(elemp, uemp, ubufp, cmd, datamodel)) {
+		if (mntfs_copyout_elem(elemp, uemp, ubufp, cmd)) {
 			error = EFAULT;
 		} else {
 			rw_enter(dblockp, RW_READER);
@@ -1792,7 +1752,7 @@ mntioctl(struct vnode *vp, int cmd, intptr_t arg, int flag, cred_t *cr,
 	case MNTIOC_GETMNTENT:
 	case MNTIOC_GETEXTMNTENT:
 	{
-		STRUCT_DECL(mntentbuf, embuf);	/* Our copy of user's embuf */
+		struct mntentbuf embuf;	/* Our copy of user's embuf */
 		struct extmnttab *uemp;		/* uaddr of user's emp */
 		char *ubufp;			/* uaddr of user's text buf */
 		size_t ubufsize;		/* size of the above */
@@ -1813,16 +1773,15 @@ mntioctl(struct vnode *vp, int cmd, intptr_t arg, int flag, cred_t *cr,
 		 * embuf is a struct embuf within the kernel. We copy into it
 		 * the struct embuf supplied by the user.
 		 */
-		STRUCT_INIT(embuf, datamodel);
-		if (copyin((void *) arg, STRUCT_BUF(embuf),
-		    STRUCT_SIZE(embuf))) {
+		if (copyin((void *) arg, &embuf,
+		    sizeof (embuf))) {
 			rw_exit(&mnp->mnt_contents);
 			error = EFAULT;
 			break;
 		}
-		uemp = STRUCT_FGETP(embuf, mbuf_emp);
-		ubufp = STRUCT_FGETP(embuf, mbuf_buf);
-		ubufsize = STRUCT_FGET(embuf, mbuf_bufsize);
+		uemp = embuf.mbuf_emp;
+		ubufp = embuf.mbuf_buf;
+		ubufsize = embuf.mbuf_bufsize;
 
 		/*
 		 * Check that the text buffer offered by the user will be large
@@ -1838,7 +1797,7 @@ mntioctl(struct vnode *vp, int cmd, intptr_t arg, int flag, cred_t *cr,
 		 * Populate the user's struct mnttab and text buffer using the
 		 * element's contents.
 		 */
-		if (mntfs_copyout_elem(elemp, uemp, ubufp, cmd, datamodel)) {
+		if (mntfs_copyout_elem(elemp, uemp, ubufp, cmd)) {
 			error = EFAULT;
 		} else {
 			rw_enter(dblockp, RW_READER);

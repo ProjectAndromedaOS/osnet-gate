@@ -31,6 +31,7 @@
  * Copyright (c) 2012, 2016 by Delphix. All rights reserved.
  * Copyright 2015, Joyent, Inc.
  * Copyright 2026 Oxide Computer Company
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -669,21 +670,12 @@ pollsys(pollfd_t *fds, nfds_t nfds, timespec_t *timeoutp, sigset_t *setp)
 	sigset_t set;
 	k_sigset_t kset;
 	k_sigset_t *ksetp;
-	model_t datamodel = get_udatamodel();
 
 	if (timeoutp == NULL)
 		tsp = NULL;
 	else {
-		if (datamodel == DATAMODEL_NATIVE) {
-			if (copyin(timeoutp, &ts, sizeof (ts)))
-				return (set_errno(EFAULT));
-		} else {
-			timespec32_t ts32;
-
-			if (copyin(timeoutp, &ts32, sizeof (ts32)))
-				return (set_errno(EFAULT));
-			TIMESPEC32_TO_TIMESPEC(&ts, &ts32)
-		}
+		if (copyin(timeoutp, &ts, sizeof (ts)))
+			return (set_errno(EFAULT));
 
 		if (itimerspecfix(&ts))
 			return (set_errno(EINVAL));

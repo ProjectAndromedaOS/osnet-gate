@@ -730,13 +730,12 @@ wc_getterm(mblk_t *mp)
 	intptr_t arg;
 	int flag = ((struct iocblk *)(void *)mp->b_rptr)->ioc_flag;
 
-	STRUCT_DECL(cons_getterm, wcterm);
-	STRUCT_INIT(wcterm, flag);
+	struct cons_getterm wcterm;
 
 	arg = *((intptr_t *)(void *)mp->b_cont->b_rptr);
 
-	if (ddi_copyin((void *)arg, STRUCT_BUF(wcterm),
-	    STRUCT_SIZE(wcterm), flag) != 0) {
+	if (ddi_copyin((void *)arg, &wcterm,
+	    sizeof (wcterm), flag) != 0) {
 		return (EFAULT);
 	}
 
@@ -749,13 +748,13 @@ wc_getterm(mblk_t *mp)
 		term = "sun-color";
 	}
 
-	if (STRUCT_FGET(wcterm, cn_term_len) <
+	if (wcterm.cn_term_len <
 	    strlen(term) + 1) {
 		return (EOVERFLOW);
 	}
 
 	if (ddi_copyout(term,
-	    STRUCT_FGETP(wcterm, cn_term_type),
+	    wcterm.cn_term_type,
 	    strlen(term) + 1, flag) != 0) {
 		return (EFAULT);
 	}

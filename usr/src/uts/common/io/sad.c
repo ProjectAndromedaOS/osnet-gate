@@ -21,6 +21,7 @@
 /*
  * Copyright 2008 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 
@@ -630,7 +631,7 @@ vml_ioctl(
 	}
 	ASSERT(SAD_CMD(iocp->ioc_cmd) == SAD_VML);
 	mcopyin(mp, (void *)GETSTRUCT,
-	    SIZEOF_STRUCT(str_list, iocp->ioc_flag), NULL);
+	    sizeof (struct str_list), NULL);
 	qreply(qp, mp);
 }
 
@@ -648,7 +649,7 @@ vml_iocdata(
 	int	nmods;
 	struct copyresp *csp;
 	struct str_mlist *lp;
-	STRUCT_HANDLE(str_list, slp);
+	struct str_list *slp = NULL;
 	struct saddev *sadp;
 
 	csp = (struct copyresp *)mp->b_rptr;
@@ -661,9 +662,8 @@ vml_iocdata(
 	sadp = (struct saddev *)qp->q_ptr;
 	switch ((long)csp->cp_private) {
 	case GETSTRUCT:
-		STRUCT_SET_HANDLE(slp, csp->cp_flag,
-		    (struct str_list *)mp->b_cont->b_rptr);
-		nmods = STRUCT_FGET(slp, sl_nmods);
+		slp = (struct str_list *)mp->b_cont->b_rptr;
+		nmods = slp->sl_nmods;
 		if (nmods <= 0) {
 			miocnak(qp, mp, 0, EINVAL);
 			break;
@@ -671,7 +671,7 @@ vml_iocdata(
 		sadp->sa_addr = (caddr_t)(uintptr_t)nmods;
 
 		mcopyin(mp, (void *)GETLIST, nmods * sizeof (struct str_mlist),
-		    STRUCT_FGETP(slp, sl_modlist));
+		    slp->sl_modlist);
 		qreply(qp, mp);
 		break;
 

@@ -30,6 +30,7 @@
  * Copyright (c) 2013, OmniTI Computer Consulting, Inc. All rights reserved.
  * Copyright 2021 OmniOS Community Edition (OmniOSce) Association.
  * Copyright 2026 Oxide Computer Company
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 /*
  * Portions of this source code were derived from Berkeley 4.3 BSD
@@ -292,11 +293,7 @@ out:
 #define	OPENMODE32(fmode)	(((fmode) & (FSEARCH | FEXEC))? \
 				    (fmode) : (fmode) - FOPEN)
 #define	OPENMODE64(fmode)	(OPENMODE32(fmode) | FOFFMAX)
-#ifdef _LP64
 #define	OPENMODE(fmode)		OPENMODE64(fmode)
-#else
-#define	OPENMODE(fmode)		OPENMODE32(fmode)
-#endif
 
 /*
  * Kernel-callable open of a kernel-resident path, used to apply spawn(2)
@@ -313,10 +310,7 @@ kopenat(int startfd, char *path, int fmode, int cmode, model_t model)
 	klwp_t *lwp = ttolwp(curthread);
 	int fd;
 
-	if (model == DATAMODEL_ILP32)
-		fmode = OPENMODE32(fmode);
-	else
-		fmode = OPENMODE64(fmode);
+	fmode = OPENMODE64(fmode);
 
 	lwp->lwp_errno = 0;
 	fd = copen(startfd, path, fmode, cmode, UIO_SYSSPACE);
@@ -340,39 +334,3 @@ open(char *path, int fmode, int cmode)
 {
 	return (openat(AT_FDCWD, path, fmode, cmode));
 }
-
-#if defined(_ILP32) || defined(_SYSCALL32_IMPL)
-/*
- * Open for large files in 32-bit environment. Sets the FOFFMAX flag.
- */
-int
-openat64(int fd, char *path, int fmode, int cmode)
-{
-	return (copen(fd, path, OPENMODE64(fmode), cmode, UIO_USERSPACE));
-}
-
-int
-open64(char *path, int fmode, int cmode)
-{
-	return (openat64(AT_FDCWD, path, fmode, cmode));
-}
-
-#endif	/* _ILP32 || _SYSCALL32_IMPL */
-
-#ifdef _SYSCALL32_IMPL
-/*
- * Open for 32-bit compatibility on 64-bit kernel
- */
-int
-openat32(int fd, char *path, int fmode, int cmode)
-{
-	return (copen(fd, path, OPENMODE32(fmode), cmode, UIO_USERSPACE));
-}
-
-int
-open32(char *path, int fmode, int cmode)
-{
-	return (openat32(AT_FDCWD, path, fmode, cmode));
-}
-
-#endif	/* _SYSCALL32_IMPL */

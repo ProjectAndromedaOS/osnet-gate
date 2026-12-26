@@ -22,6 +22,7 @@
  * Copyright 2010 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
  * Copyright 2019 Joyent, Inc.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -364,9 +365,6 @@ pcishpc_slot_get_property(pcie_hp_slot_t *slot_p, ddi_hp_property_t *arg,
     ddi_hp_property_t *rval)
 {
 	ddi_hp_property_t request, result;
-#ifdef _SYSCALL32_IMPL
-	ddi_hp_property32_t request32, result32;
-#endif
 	pcie_hp_ctrl_t	*ctrl_p = slot_p->hs_ctrl;
 	nvlist_t	*prop_list;
 	nvlist_t	*prop_rlist; /* nvlist for return values */
@@ -376,24 +374,9 @@ pcishpc_slot_get_property(pcie_hp_slot_t *slot_p, ddi_hp_property_t *arg,
 	int		i, n;
 	boolean_t	get_all_prop = B_FALSE;
 
-	if (get_udatamodel() == DATAMODEL_NATIVE) {
-		if (copyin(arg, &request, sizeof (ddi_hp_property_t)) ||
-		    copyin(rval, &result, sizeof (ddi_hp_property_t)))
-			return (DDI_FAILURE);
-	}
-#ifdef _SYSCALL32_IMPL
-	else {
-		bzero(&request, sizeof (request));
-		bzero(&result, sizeof (result));
-		if (copyin(arg, &request32, sizeof (ddi_hp_property32_t)) ||
-		    copyin(rval, &result32, sizeof (ddi_hp_property32_t)))
-			return (DDI_FAILURE);
-		request.nvlist_buf = (char *)(uintptr_t)request32.nvlist_buf;
-		request.buf_size = request32.buf_size;
-		result.nvlist_buf = (char *)(uintptr_t)result32.nvlist_buf;
-		result.buf_size = result32.buf_size;
-	}
-#endif
+	if (copyin(arg, &request, sizeof (ddi_hp_property_t)) ||
+	    copyin(rval, &result, sizeof (ddi_hp_property_t)))
+		return (DDI_FAILURE);
 
 	if ((ret = pcie_copyin_nvlist(request.nvlist_buf, request.buf_size,
 	    &prop_list)) != DDI_SUCCESS)
@@ -536,24 +519,10 @@ pcishpc_slot_get_property(pcie_hp_slot_t *slot_p, ddi_hp_property_t *arg,
 	    &result.buf_size)) != DDI_SUCCESS) {
 		goto get_prop_cleanup2;
 	}
-	if (get_udatamodel() == DATAMODEL_NATIVE) {
-		if (copyout(&result, rval, sizeof (ddi_hp_property_t))) {
-			ret = DDI_FAILURE;
-			goto get_prop_cleanup2;
-		}
+	if (copyout(&result, rval, sizeof (ddi_hp_property_t))) {
+		ret = DDI_FAILURE;
+		goto get_prop_cleanup2;
 	}
-#ifdef _SYSCALL32_IMPL
-	else {
-		if (result.buf_size > UINT32_MAX) {
-			ret = DDI_FAILURE;
-		} else {
-			result32.buf_size = (uint32_t)result.buf_size;
-			if (copyout(&result32, rval,
-			    sizeof (ddi_hp_property32_t)))
-				ret = DDI_FAILURE;
-		}
-	}
-#endif
 
 get_prop_cleanup2:
 	mutex_exit(&ctrl_p->hc_mutex);
@@ -569,9 +538,6 @@ pcishpc_slot_set_property(pcie_hp_slot_t *slot_p, ddi_hp_property_t *arg,
     ddi_hp_property_t *rval)
 {
 	ddi_hp_property_t request, result;
-#ifdef _SYSCALL32_IMPL
-	ddi_hp_property32_t request32, result32;
-#endif
 	pcie_hp_ctrl_t		*ctrl_p = slot_p->hs_ctrl;
 	nvlist_t		*prop_list;
 	nvlist_t		*prop_rlist;
@@ -580,31 +546,11 @@ pcishpc_slot_set_property(pcie_hp_slot_t *slot_p, ddi_hp_property_t *arg,
 	pcie_hp_led_state_t	led_state;
 	int			ret = DDI_SUCCESS;
 
-	if (get_udatamodel() == DATAMODEL_NATIVE) {
-		if (copyin(arg, &request, sizeof (ddi_hp_property_t)))
-			return (DDI_FAILURE);
-		if (rval &&
-		    copyin(rval, &result, sizeof (ddi_hp_property_t)))
-			return (DDI_FAILURE);
-	}
-#ifdef _SYSCALL32_IMPL
-	else {
-		bzero(&request, sizeof (request));
-		bzero(&result, sizeof (result));
-		if (copyin(arg, &request32, sizeof (ddi_hp_property32_t)))
-			return (DDI_FAILURE);
-		if (rval &&
-		    copyin(rval, &result32, sizeof (ddi_hp_property32_t)))
-			return (DDI_FAILURE);
-		request.nvlist_buf = (char *)(uintptr_t)request32.nvlist_buf;
-		request.buf_size = request32.buf_size;
-		if (rval) {
-			result.nvlist_buf =
-			    (char *)(uintptr_t)result32.nvlist_buf;
-			result.buf_size = result32.buf_size;
-		}
-	}
-#endif
+	if (copyin(arg, &request, sizeof (ddi_hp_property_t)))
+		return (DDI_FAILURE);
+	if (rval &&
+	    copyin(rval, &result, sizeof (ddi_hp_property_t)))
+		return (DDI_FAILURE);
 
 	if ((ret = pcie_copyin_nvlist(request.nvlist_buf, request.buf_size,
 	    &prop_list)) != DDI_SUCCESS)
@@ -633,28 +579,11 @@ pcishpc_slot_set_property(pcie_hp_slot_t *slot_p, ddi_hp_property_t *arg,
 		    &result.buf_size)) != DDI_SUCCESS) {
 			goto set_prop_cleanup1;
 		}
-		if (get_udatamodel() == DATAMODEL_NATIVE) {
-			if (copyout(&result, rval,
-			    sizeof (ddi_hp_property_t))) {
-				ret =  DDI_FAILURE;
-				goto set_prop_cleanup1;
-			}
+		if (copyout(&result, rval,
+		    sizeof (ddi_hp_property_t))) {
+			ret =  DDI_FAILURE;
+			goto set_prop_cleanup1;
 		}
-#ifdef _SYSCALL32_IMPL
-		else {
-			if (result.buf_size > UINT32_MAX) {
-				ret =  DDI_FAILURE;
-				goto set_prop_cleanup1;
-			} else {
-				result32.buf_size = (uint32_t)result.buf_size;
-				if (copyout(&result32, rval,
-				    sizeof (ddi_hp_property32_t))) {
-					ret =  DDI_FAILURE;
-					goto set_prop_cleanup1;
-				}
-			}
-		}
-#endif
 set_prop_cleanup1:
 		nvlist_free(prop_rlist);
 		nvlist_free(prop_list);
@@ -719,19 +648,9 @@ set_prop_cleanup1:
 		}
 	}
 	if (rval) {
-		if (get_udatamodel() == DATAMODEL_NATIVE) {
-			result.buf_size = 0;
-			if (copyout(&result, rval, sizeof (ddi_hp_property_t)))
-				ret =  DDI_FAILURE;
-		}
-#ifdef _SYSCALL32_IMPL
-		else {
-			result32.buf_size = 0;
-			if (copyout(&result32, rval,
-			    sizeof (ddi_hp_property32_t)))
-				ret =  DDI_FAILURE;
-		}
-#endif
+		result.buf_size = 0;
+		if (copyout(&result, rval, sizeof (ddi_hp_property_t)))
+			ret =  DDI_FAILURE;
 	}
 
 	mutex_exit(&ctrl_p->hc_mutex);

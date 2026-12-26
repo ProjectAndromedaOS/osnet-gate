@@ -13,6 +13,7 @@
 # Copyright 2018 Joyent, Inc.
 # Copyright (c) 2019 Carlos Neira <cneirabustos@gmail.com>
 # Copyright 2020 OmniOS Community Edition (OmniOSce) Association.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 link path=usr/share/man/man3proc/Lalt_stack.3proc target=Plwp_stack.3proc
@@ -84,7 +85,6 @@ file path=usr/share/man/man3proc/Pgrab_file.3proc
 file path=usr/share/man/man3proc/Pisprocdir.3proc
 file path=usr/share/man/man3proc/Pissyscall.3proc
 link path=usr/share/man/man3proc/Pissyscall_prev.3proc target=Pissyscall.3proc
-file path=usr/share/man/man3proc/Pldt.3proc
 file path=usr/share/man/man3proc/Plmid.3proc
 link path=usr/share/man/man3proc/Plmid_to_ctf.3proc target=Paddr_to_ctf.3proc
 link path=usr/share/man/man3proc/Plmid_to_loadobj.3proc \
@@ -251,7 +251,6 @@ link path=usr/share/man/man3proc/proc_free_priv.3proc target=proc_get_priv.3proc
 file path=usr/share/man/man3proc/proc_get_auxv.3proc
 file path=usr/share/man/man3proc/proc_get_cred.3proc
 file path=usr/share/man/man3proc/proc_get_fdinfo.3proc
-link path=usr/share/man/man3proc/proc_get_ldt.3proc target=Pldt.3proc
 file path=usr/share/man/man3proc/proc_get_lwpsinfo.3proc
 link path=usr/share/man/man3proc/proc_get_lwpstatus.3proc \
     target=proc_get_lwpsinfo.3proc

@@ -42,6 +42,7 @@
  * Copyright 2019 Joyent, Inc.
  * Copyright 2022 OmniOS Community Edition (OmniOSce) Association.
  * Copyright 2026 Oxide Computer Company
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <sys/cdefs.h>
@@ -361,11 +362,6 @@ ppt_devmap(dev_t dev, devmap_cookie_t dhp, offset_t off, size_t len,
 
 	if ((ppt = ddi_get_soft_state(ppt_state, minor)) == NULL)
 		return (ENXIO);
-
-#ifdef _MULTI_DATAMODEL
-	if (ddi_model_convert_from(model) != DDI_MODEL_NONE)
-		return (ENXIO);
-#endif
 
 	if (off < 0 || off != P2ALIGN(off, PAGESIZE))
 		return (EINVAL);

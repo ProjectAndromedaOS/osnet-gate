@@ -26,6 +26,7 @@
 /*
  * Copyright 2018 Nexenta Systems, Inc.
  * Copyright 2020 Joyent, Inc.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <sys/types.h>
@@ -51,7 +52,7 @@
  * from user-land.
  */
 #define	SHARETAB_COPYIN(field)						\
-	if (copyinstr(STRUCT_FGETP(u_sh, sh_##field),			\
+	if (copyinstr(u_sh.sh_##field,			\
 	    buf,							\
 	    bufsz + 1,	/* Add one for extra NUL */			\
 	    &len)) {							\
@@ -355,11 +356,10 @@ sharefs_impl(enum sharefs_sys_op opcode, share_t *sh_in, uint32_t iMaxLen)
 	size_t		bufsz;
 	share_t		*sh;
 	sharefs_lens_t	shl;
-	model_t		model;
 	char		*buf = NULL;
 	sharetab_globals_t *sg = sharetab_get_globals(curzone);
 
-	STRUCT_DECL(share, u_sh);
+	struct share u_sh;
 
 	bufsz = iMaxLen;
 
@@ -382,13 +382,11 @@ sharefs_impl(enum sharefs_sys_op opcode, share_t *sh_in, uint32_t iMaxLen)
 	}
 	rw_exit(&sg->sharetab_lock);
 
-	model = get_udatamodel();
 
 	/*
 	 * Initialize the data pointers.
 	 */
-	STRUCT_INIT(u_sh, model);
-	if (copyin(sh_in, STRUCT_BUF(u_sh), STRUCT_SIZE(u_sh)))
+	if (copyin(sh_in, &u_sh, sizeof (u_sh)))
 		return (set_errno(EFAULT));
 
 	/* Get the share */

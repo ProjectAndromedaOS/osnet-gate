@@ -20,6 +20,7 @@
  */
 /*
  * Copyright (c) 2001, 2010, Oracle and/or its affiliates. All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <sys/atomic.h>
@@ -945,10 +946,7 @@ rctl_val_list_free(rctl_val_t *rval)
 rctl_qty_t
 rctl_model_maximum(rctl_dict_entry_t *rde, struct proc *p)
 {
-	if (p->p_model == DATAMODEL_NATIVE)
-		return (rde->rcd_max_native);
-
-	return (rde->rcd_max_ilp32);
+	return (rde->rcd_max_native);
 }
 
 /*
@@ -2295,7 +2293,7 @@ rctl_rlimit_set(rctl_hndl_t rc, struct proc *p, struct rlimit64 *rlp64,
 
 /*
  * rctl_hndl_t rctl_register(const char *, rctl_entity_t, int, rlim64_t,
- *   rlim64_t, rctl_ops_t *)
+ *   rctl_ops_t *)
  *
  * Overview
  *   rctl_register() performs a look-up in the dictionary of rctls
@@ -2308,10 +2306,9 @@ rctl_rlimit_set(rctl_hndl_t rc, struct proc *p, struct rlimit64 *rlp64,
  *
  *   Each registered rctl has a requirement that a RCPRIV_SYSTEM limit be
  *   defined.  This limit contains the highest possible value for this quantity
- *   on the system.  Furthermore, the registered control must provide infinite
- *   values for all applicable address space models supported by the operating
- *   system.  Attempts to set resource control values beyond the system limit
- *   will fail.
+ *   on the system.  Furthermore, the registered control must provide an
+ *   infinite value for the native address space model.  Attempts to set
+ *   resource control values beyond the system limit will fail.
  *
  * Return values
  *   The rctl's ID.
@@ -2325,7 +2322,6 @@ rctl_register(
     rctl_entity_t entity,
     int global_flags,
     rlim64_t max_native,
-    rlim64_t max_ilp32,
     rctl_ops_t *ops)
 {
 	rctl_t *rctl = kmem_cache_alloc(rctl_cache, KM_SLEEP);
@@ -2359,7 +2355,6 @@ rctl_register(
 	rctl_de->rcd_name = (char *)name;
 	rctl_de->rcd_default_value = rctl_val;
 	rctl_de->rcd_max_native = max_native;
-	rctl_de->rcd_max_ilp32 = max_ilp32;
 	rctl_de->rcd_entity = entity;
 	rctl_de->rcd_ops = ops;
 	rctl_de->rcd_flagaction = global_flags;

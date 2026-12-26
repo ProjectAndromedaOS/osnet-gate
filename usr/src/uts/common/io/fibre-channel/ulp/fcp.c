@@ -26,6 +26,7 @@
 
 /*
  * Copyright 2023 Oxide Computer Company
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <sys/scsi/scsi.h>
@@ -1447,34 +1448,10 @@ fcp_setup_device_data_ioctl(int cmd, struct fcp_ioctl *data, int mode,
 	int			i, error;
 	struct fcp_ioctl	fioctl;
 
-#ifdef	_MULTI_DATAMODEL
-	switch (ddi_model_convert_from(mode & FMODELS)) {
-	case DDI_MODEL_ILP32: {
-		struct fcp32_ioctl f32_ioctl;
-
-		if (ddi_copyin((void *)data, (void *)&f32_ioctl,
-		    sizeof (struct fcp32_ioctl), mode)) {
-			return (EFAULT);
-		}
-		fioctl.fp_minor = f32_ioctl.fp_minor;
-		fioctl.listlen = f32_ioctl.listlen;
-		fioctl.list = (caddr_t)(long)f32_ioctl.list;
-		break;
-	}
-	case DDI_MODEL_NONE:
-		if (ddi_copyin((void *)data, (void *)&fioctl,
-		    sizeof (struct fcp_ioctl), mode)) {
-			return (EFAULT);
-		}
-		break;
-	}
-
-#else	/* _MULTI_DATAMODEL */
 	if (ddi_copyin((void *)data, (void *)&fioctl,
 	    sizeof (struct fcp_ioctl), mode)) {
 		return (EFAULT);
 	}
-#endif	/* _MULTI_DATAMODEL */
 
 	/*
 	 * Right now we can assume that the minor number matches with
@@ -1528,33 +1505,10 @@ fcp_setup_device_data_ioctl(int cmd, struct fcp_ioctl *data, int mode,
 			}
 			kmem_free(dev_data,
 			    sizeof (*dev_data) * fioctl.listlen);
-#ifdef	_MULTI_DATAMODEL
-			switch (ddi_model_convert_from(mode & FMODELS)) {
-			case DDI_MODEL_ILP32: {
-				struct fcp32_ioctl f32_ioctl;
-				f32_ioctl.fp_minor = fioctl.fp_minor;
-				f32_ioctl.listlen = fioctl.listlen;
-				f32_ioctl.list = (caddr32_t)(long)fioctl.list;
-				if (ddi_copyout((void *)&f32_ioctl,
-				    (void *)data,
-				    sizeof (struct fcp32_ioctl), mode)) {
-					return (EFAULT);
-				}
-				break;
-			}
-			case DDI_MODEL_NONE:
-				if (ddi_copyout((void *)&fioctl, (void *)data,
-				    sizeof (struct fcp_ioctl), mode)) {
-					return (EFAULT);
-				}
-				break;
-			}
-#else	/* _MULTI_DATAMODEL */
 			if (ddi_copyout((void *)&fioctl, (void *)data,
 			    sizeof (struct fcp_ioctl), mode)) {
 				return (EFAULT);
 			}
-#endif	/* _MULTI_DATAMODEL */
 			return (0);
 		}
 	}
@@ -1703,34 +1657,10 @@ fcp_setup_device_data_ioctl(int cmd, struct fcp_ioctl *data, int mode,
 	}
 	kmem_free(dev_data, sizeof (*dev_data) * fioctl.listlen);
 
-#ifdef	_MULTI_DATAMODEL
-	switch (ddi_model_convert_from(mode & FMODELS)) {
-	case DDI_MODEL_ILP32: {
-		struct fcp32_ioctl f32_ioctl;
-
-		f32_ioctl.fp_minor = fioctl.fp_minor;
-		f32_ioctl.listlen = fioctl.listlen;
-		f32_ioctl.list = (caddr32_t)(long)fioctl.list;
-		if (ddi_copyout((void *)&f32_ioctl, (void *)data,
-		    sizeof (struct fcp32_ioctl), mode)) {
-			return (EFAULT);
-		}
-		break;
-	}
-	case DDI_MODEL_NONE:
-		if (ddi_copyout((void *)&fioctl, (void *)data,
-		    sizeof (struct fcp_ioctl), mode)) {
-			return (EFAULT);
-		}
-		break;
-	}
-#else	/* _MULTI_DATAMODEL */
-
 	if (ddi_copyout((void *)&fioctl, (void *)data,
 	    sizeof (struct fcp_ioctl), mode)) {
 		return (EFAULT);
 	}
-#endif	/* _MULTI_DATAMODEL */
 
 	return (0);
 }
@@ -1755,34 +1685,10 @@ fcp_get_target_mappings(struct fcp_ioctl *data,
 	char			    *path;
 	fcp_ent_addr_t		    sam_lun_addr;
 
-#ifdef	_MULTI_DATAMODEL
-	switch (ddi_model_convert_from(mode & FMODELS)) {
-	case DDI_MODEL_ILP32: {
-		struct fcp32_ioctl f32_ioctl;
-
-		if (ddi_copyin((void *)data, (void *)&f32_ioctl,
-		    sizeof (struct fcp32_ioctl), mode)) {
-			return (EFAULT);
-		}
-		fioctl.fp_minor = f32_ioctl.fp_minor;
-		fioctl.listlen = f32_ioctl.listlen;
-		fioctl.list = (caddr_t)(long)f32_ioctl.list;
-		break;
-	}
-	case DDI_MODEL_NONE:
-		if (ddi_copyin((void *)data, (void *)&fioctl,
-		    sizeof (struct fcp_ioctl), mode)) {
-			return (EFAULT);
-		}
-		break;
-	}
-
-#else	/* _MULTI_DATAMODEL */
 	if (ddi_copyin((void *)data, (void *)&fioctl,
 	    sizeof (struct fcp_ioctl), mode)) {
 		return (EFAULT);
 	}
-#endif	/* _MULTI_DATAMODEL */
 
 	/*
 	 * Right now we can assume that the minor number matches with
@@ -1914,34 +1820,10 @@ fcp_get_target_mappings(struct fcp_ioctl *data,
 	}
 	kmem_free(mappings, mappingSize);
 
-#ifdef	_MULTI_DATAMODEL
-	switch (ddi_model_convert_from(mode & FMODELS)) {
-	case DDI_MODEL_ILP32: {
-		struct fcp32_ioctl f32_ioctl;
-
-		f32_ioctl.fp_minor = fioctl.fp_minor;
-		f32_ioctl.listlen = fioctl.listlen;
-		f32_ioctl.list = (caddr32_t)(long)fioctl.list;
-		if (ddi_copyout((void *)&f32_ioctl, (void *)data,
-		    sizeof (struct fcp32_ioctl), mode)) {
-			return (EFAULT);
-		}
-		break;
-	}
-	case DDI_MODEL_NONE:
-		if (ddi_copyout((void *)&fioctl, (void *)data,
-		    sizeof (struct fcp_ioctl), mode)) {
-			return (EFAULT);
-		}
-		break;
-	}
-#else	/* _MULTI_DATAMODEL */
-
 	if (ddi_copyout((void *)&fioctl, (void *)data,
 	    sizeof (struct fcp_ioctl), mode)) {
 		return (EFAULT);
 	}
-#endif	/* _MULTI_DATAMODEL */
 
 	return (0);
 }
@@ -2148,38 +2030,6 @@ fcp_setup_scsi_ioctl(struct fcp_scsi_cmd *u_fscsi,
 static int
 fcp_copyin_scsi_cmd(caddr_t base_addr, struct fcp_scsi_cmd *fscsi, int mode)
 {
-#ifdef	_MULTI_DATAMODEL
-	struct fcp32_scsi_cmd	f32scsi;
-
-	switch (ddi_model_convert_from(mode & FMODELS)) {
-	case DDI_MODEL_ILP32:
-		/*
-		 * Copy data from user address space
-		 */
-		if (ddi_copyin((void *)base_addr,
-		    &f32scsi,
-		    sizeof (struct fcp32_scsi_cmd),
-		    mode)) {
-			return (EFAULT);
-		}
-		/*
-		 * Convert from 32 bit to 64 bit
-		 */
-		FCP32_SCSI_CMD_TO_FCP_SCSI_CMD(&f32scsi, fscsi);
-		break;
-	case DDI_MODEL_NONE:
-		/*
-		 * Copy data from user address space
-		 */
-		if (ddi_copyin((void *)base_addr,
-		    fscsi,
-		    sizeof (struct fcp_scsi_cmd),
-		    mode)) {
-			return (EFAULT);
-		}
-		break;
-	}
-#else	/* _MULTI_DATAMODEL */
 	/*
 	 * Copy data from user address space
 	 */
@@ -2189,7 +2039,6 @@ fcp_copyin_scsi_cmd(caddr_t base_addr, struct fcp_scsi_cmd *fscsi, int mode)
 	    mode)) {
 		return (EFAULT);
 	}
-#endif	/* _MULTI_DATAMODEL */
 
 	return (0);
 }
@@ -2217,38 +2066,6 @@ fcp_copyin_scsi_cmd(caddr_t base_addr, struct fcp_scsi_cmd *fscsi, int mode)
 static int
 fcp_copyout_scsi_cmd(struct fcp_scsi_cmd *fscsi, caddr_t base_addr, int mode)
 {
-#ifdef	_MULTI_DATAMODEL
-	struct fcp32_scsi_cmd	f32scsi;
-
-	switch (ddi_model_convert_from(mode & FMODELS)) {
-	case DDI_MODEL_ILP32:
-		/*
-		 * Convert from 64 bit to 32 bit
-		 */
-		FCP_SCSI_CMD_TO_FCP32_SCSI_CMD(fscsi, &f32scsi);
-		/*
-		 * Copy data to user address space
-		 */
-		if (ddi_copyout(&f32scsi,
-		    (void *)base_addr,
-		    sizeof (struct fcp32_scsi_cmd),
-		    mode)) {
-			return (EFAULT);
-		}
-		break;
-	case DDI_MODEL_NONE:
-		/*
-		 * Copy data to user address space
-		 */
-		if (ddi_copyout(fscsi,
-		    (void *)base_addr,
-		    sizeof (struct fcp_scsi_cmd),
-		    mode)) {
-			return (EFAULT);
-		}
-		break;
-	}
-#else	/* _MULTI_DATAMODEL */
 	/*
 	 * Copy data to user address space
 	 */
@@ -2258,7 +2075,6 @@ fcp_copyout_scsi_cmd(struct fcp_scsi_cmd *fscsi, caddr_t base_addr, int mode)
 	    mode)) {
 		return (EFAULT);
 	}
-#endif	/* _MULTI_DATAMODEL */
 
 	return (0);
 }
@@ -3064,34 +2880,10 @@ fcp_get_statec_count(struct fcp_ioctl *data, int mode, int *rval)
 		return (EFAULT);
 	}
 
-#ifdef	_MULTI_DATAMODEL
-	switch (ddi_model_convert_from(mode & FMODELS)) {
-	case DDI_MODEL_ILP32: {
-		struct fcp32_ioctl f32_ioctl;
-
-		f32_ioctl.fp_minor = fioctl.fp_minor;
-		f32_ioctl.listlen = fioctl.listlen;
-		f32_ioctl.list = (caddr32_t)(long)fioctl.list;
-		if (ddi_copyout((void *)&f32_ioctl, (void *)data,
-		    sizeof (struct fcp32_ioctl), mode)) {
-			return (EFAULT);
-		}
-		break;
-	}
-	case DDI_MODEL_NONE:
-		if (ddi_copyout((void *)&fioctl, (void *)data,
-		    sizeof (struct fcp_ioctl), mode)) {
-			return (EFAULT);
-		}
-		break;
-	}
-#else	/* _MULTI_DATAMODEL */
-
 	if (ddi_copyout((void *)&fioctl, (void *)data,
 	    sizeof (struct fcp_ioctl), mode)) {
 		return (EFAULT);
 	}
-#endif	/* _MULTI_DATAMODEL */
 
 	return (0);
 }
@@ -3107,34 +2899,10 @@ fcp_copyin_fcp_ioctl_data(struct fcp_ioctl *data, int mode, int *rval,
 {
 	struct fcp_port	*t_pptr;
 
-#ifdef	_MULTI_DATAMODEL
-	switch (ddi_model_convert_from(mode & FMODELS)) {
-	case DDI_MODEL_ILP32: {
-		struct fcp32_ioctl f32_ioctl;
-
-		if (ddi_copyin((void *)data, (void *)&f32_ioctl,
-		    sizeof (struct fcp32_ioctl), mode)) {
-			return (EFAULT);
-		}
-		fioctl->fp_minor = f32_ioctl.fp_minor;
-		fioctl->listlen = f32_ioctl.listlen;
-		fioctl->list = (caddr_t)(long)f32_ioctl.list;
-		break;
-	}
-	case DDI_MODEL_NONE:
-		if (ddi_copyin((void *)data, (void *)fioctl,
-		    sizeof (struct fcp_ioctl), mode)) {
-			return (EFAULT);
-		}
-		break;
-	}
-
-#else	/* _MULTI_DATAMODEL */
 	if (ddi_copyin((void *)data, (void *)fioctl,
 	    sizeof (struct fcp_ioctl), mode)) {
 		return (EFAULT);
 	}
-#endif	/* _MULTI_DATAMODEL */
 
 	/*
 	 * Right now we can assume that the minor number matches with

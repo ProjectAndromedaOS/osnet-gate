@@ -35,6 +35,7 @@
  * Copyright 2026 Oxide Computer Company
  * Copyright 2024 MNX Cloud, Inc.
  * Copyright 2026 OmniOS Community Edition (OmniOSce) Association.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #ifndef _SYS_X86_ARCHEXT_H
@@ -1781,9 +1782,6 @@ extern ulong_t getcr4(void);
 extern void setcr4(ulong_t);
 
 extern void mtrr_sync(void);
-
-extern void cpu_fast_syscall_enable(void);
-extern void cpu_fast_syscall_disable(void);
 
 typedef enum cpuid_pass {
 	CPUID_PASS_NONE = 0,

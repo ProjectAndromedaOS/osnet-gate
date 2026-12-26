@@ -3,6 +3,7 @@
 .\" Copyright 2019, Joyent, Inc.
 .\" Copyright 2020 OmniOS Community Edition (OmniOSce) Association.
 .\" Copyright 2023 Oxide computer Company
+.\" Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 .\"
 .\" The contents of this file are subject to the terms of the
 .\" Common Development and Distribution License (the "License").
@@ -19,7 +20,7 @@
 .\" fields enclosed by brackets "[]" replaced with your own identifying
 .\" information: Portions Copyright [yyyy] [name of copyright owner]
 .\"
-.Dd July 13, 2025
+.Dd December 26, 2026
 .Dt PROC 5
 .Os
 .Sh NAME
@@ -1178,19 +1179,6 @@ structures (see
 .In sys/auxv.h ) .
 The values are those that were passed by the operating system as startup
 information to the dynamic linker.
-.Ss ldt
-This file exists only on x86-based machines.
-It is non-empty only if the process has established a local descriptor table
-.Pq Sy LDT .
-If non-empty, the file contains the array of currently active
-.Sy LDT
-entries in an array of elements of type
-.Vt struct ssd ,
-defined in
-.In sys/sysi86.h ,
-one element for each active
-.Sy LDT
-entry.
 .Ss map, xmap
 Contain information about the virtual address map of the process.
 The map file contains an array of
@@ -3217,10 +3205,6 @@ process privileges
 process signal actions
 .It Pa /proc/ Ns Em pid Ns Pa /auxv
 process aux vector
-.It Pa /proc/ Ns Em pid Ns Pa /ldt
-process
-.Sy LDT
-(x86 only)
 .It Pa /proc/ Ns Em pid Ns Pa /usage
 process usage
 .It Pa /proc/ Ns Em pid Ns Pa /lusage

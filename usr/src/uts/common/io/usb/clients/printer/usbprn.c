@@ -20,6 +20,7 @@
  *
  * Copyright 2009 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 
@@ -43,9 +44,6 @@
 
 #if defined(lint) && !defined(DEBUG)
 #define	DEBUG
-#endif
-#ifdef __lock_lint
-#define	_MULTI_DATAMODEL
 #endif
 
 #define	USBDRV_MAJOR_VER	2
@@ -1377,82 +1375,6 @@ usbprn_ioctl(dev_t dev, int cmd, intptr_t arg, int flag,
 		bzero(&usbprn_devid, sizeof (usbprn_devid));
 
 		ASSERT(!(mutex_owned(&usbprnp->usbprn_mutex)));
-#ifdef _MULTI_DATAMODEL
-		switch (ddi_model_convert_from(flag & FMODELS)) {
-		case DDI_MODEL_ILP32: {
-			struct ecpp_device_id32	usbprn_devid32;
-
-			if (ddi_copyin((caddr_t)arg, &usbprn_devid32,
-			    sizeof (struct ecpp_device_id32), flag)) {
-				err = EFAULT;
-
-				break;
-			}
-
-			if (usbprnp->usbprn_device_id == NULL) {
-				err = EIO;
-
-				break;
-			}
-			ASSERT(usbprnp->usbprn_device_id_len > 2);
-
-			usbprn_devid32.rlen = usbprnp->usbprn_device_id_len - 2;
-			len = min(usbprn_devid32.len, usbprn_devid32.rlen);
-
-			if (ddi_copyout(usbprnp->usbprn_device_id + 2,
-			    (caddr_t)(uintptr_t)usbprn_devid32.addr,
-			    len, flag)) {
-				err = EFAULT;
-
-				break;
-			}
-
-			if (ddi_copyout(&usbprn_devid32, (caddr_t)arg,
-			    sizeof (struct ecpp_device_id32), flag)) {
-				err = EFAULT;
-
-				break;
-			}
-
-			break;
-		}
-		case DDI_MODEL_NONE:
-			if (ddi_copyin((caddr_t)arg, &usbprn_devid,
-			    sizeof (struct ecpp_device_id), flag)) {
-				err = EFAULT;
-
-				break;
-			}
-
-			if (usbprnp->usbprn_device_id == NULL) {
-				err = EIO;
-
-				break;
-			}
-			ASSERT(usbprnp->usbprn_device_id_len > 2);
-
-			usbprn_devid.rlen = usbprnp->usbprn_device_id_len - 2;
-			len = min(usbprn_devid.len, usbprn_devid.rlen);
-
-			if (ddi_copyout(usbprnp->usbprn_device_id + 2,
-			    usbprn_devid.addr, len, flag)) {
-				err = EFAULT;
-
-				break;
-			}
-
-			if (ddi_copyout(&usbprn_devid, (caddr_t)arg,
-			    sizeof (struct ecpp_device_id), flag)) {
-				err = EFAULT;
-
-				break;
-			}
-
-			break;
-		}
-
-		break;
-#else
 		if (ddi_copyin((caddr_t)arg, &usbprn_devid,
 		    sizeof (struct ecpp_device_id), flag)) {
 			err = EFAULT;
@@ -1486,7 +1408,6 @@ usbprn_ioctl(dev_t dev, int cmd, intptr_t arg, int flag,
 		}
 
 		break;
-#endif
 	case ECPPIOC_SETPARMS:
 		err = usbprn_setparms(usbprnp, arg, flag);
 
@@ -2038,65 +1959,28 @@ usbprn_prnio_get_ifinfo(usbprn_state_t *usbprnp, intptr_t arg, int flag)
 
 	rlen = strlen(usbprn_prnio_ifinfo);
 
-#ifdef _MULTI_DATAMODEL
 	ASSERT(!(mutex_owned(&usbprnp->usbprn_mutex)));
 
-	switch (ddi_model_convert_from(flag & FMODELS)) {
-	case DDI_MODEL_ILP32: {
-		struct prn_interface_info32	prn_info32;
+	if (ddi_copyin((caddr_t)arg, &prn_info,
+	    sizeof (struct prn_interface_info), flag)) {
 
-		if (ddi_copyin((caddr_t)arg, &prn_info32,
-		    sizeof (struct prn_interface_info32), flag)) {
-
-			return (EFAULT);
-		}
-
-		prn_info32.if_rlen = rlen;
-		len = min(rlen, prn_info32.if_len);
-
-		if (ddi_copyout(&usbprn_prnio_ifinfo[0],
-		    (caddr_t)(uintptr_t)prn_info32.if_data, len, flag)) {
-
-			return (EFAULT);
-		}
-
-		if (ddi_copyout(&prn_info32, (caddr_t)arg,
-		    sizeof (struct prn_interface_info32), flag)) {
-
-			return (EFAULT);
-		}
-
-		break;
+		return (EFAULT);
 	}
-	case DDI_MODEL_NONE:
-#endif /* _MULTI_DATAMODEL */
-		ASSERT(!(mutex_owned(&usbprnp->usbprn_mutex)));
 
-		if (ddi_copyin((caddr_t)arg, &prn_info,
-		    sizeof (struct prn_interface_info), flag)) {
+	prn_info.if_rlen = rlen;
+	len = min(rlen, prn_info.if_len);
 
-			return (EFAULT);
-		}
+	if (ddi_copyout(&usbprn_prnio_ifinfo[0],
+	    prn_info.if_data, len, flag)) {
 
-		prn_info.if_rlen = rlen;
-		len = min(rlen, prn_info.if_len);
-
-		if (ddi_copyout(&usbprn_prnio_ifinfo[0],
-		    prn_info.if_data, len, flag)) {
-
-			return (EFAULT);
-		}
-
-		if (ddi_copyout(&prn_info, (caddr_t)arg,
-		    sizeof (struct prn_interface_info), flag)) {
-
-			return (EFAULT);
-		}
-#ifdef _MULTI_DATAMODEL
-
-		break;
+		return (EFAULT);
 	}
-#endif /* _MULTI_DATAMODEL */
+
+	if (ddi_copyout(&prn_info, (caddr_t)arg,
+	    sizeof (struct prn_interface_info), flag)) {
+
+		return (EFAULT);
+	}
 
 	return (0);
 }
@@ -2114,61 +1998,26 @@ usbprn_prnio_get_1284_devid(usbprn_state_t *usbprnp, intptr_t arg, int flag)
 
 	ASSERT(!(mutex_owned(&usbprnp->usbprn_mutex)));
 
-#ifdef _MULTI_DATAMODEL
-	switch (ddi_model_convert_from(flag & FMODELS)) {
-	case DDI_MODEL_ILP32: {
-		struct prn_1284_device_id32	prn_devid32;
+	if (ddi_copyin((caddr_t)arg, &prn_devid,
+	    sizeof (struct prn_1284_device_id), flag)) {
 
-		if (ddi_copyin((caddr_t)arg, &prn_devid32,
-		    sizeof (struct prn_1284_device_id32), flag)) {
-
-			return (EFAULT);
-		}
-
-		prn_devid32.id_rlen = usbprnp->usbprn_device_id_len - 2;
-		len = min(prn_devid32.id_rlen, prn_devid32.id_len);
-
-		if (ddi_copyout(usbprnp->usbprn_device_id + 2,
-		    (caddr_t)(uintptr_t)prn_devid32.id_data, len, flag)) {
-
-			return (EFAULT);
-		}
-
-		if (ddi_copyout(&prn_devid32, (caddr_t)arg,
-		    sizeof (struct prn_1284_device_id32), flag)) {
-
-			return (EFAULT);
-		}
-
-		break;
+		return (EFAULT);
 	}
-	case DDI_MODEL_NONE:
-#endif /* _MULTI_DATAMODEL */
-		if (ddi_copyin((caddr_t)arg, &prn_devid,
-		    sizeof (struct prn_1284_device_id), flag)) {
 
-			return (EFAULT);
-		}
+	prn_devid.id_rlen = usbprnp->usbprn_device_id_len - 2;
+	len = min(prn_devid.id_rlen, prn_devid.id_len);
 
-		prn_devid.id_rlen = usbprnp->usbprn_device_id_len - 2;
-		len = min(prn_devid.id_rlen, prn_devid.id_len);
+	if (ddi_copyout(usbprnp->usbprn_device_id + 2,
+	    prn_devid.id_data, len, flag)) {
 
-		if (ddi_copyout(usbprnp->usbprn_device_id + 2,
-		    prn_devid.id_data, len, flag)) {
-
-			return (EFAULT);
-		}
-
-		if (ddi_copyout(&prn_devid, (caddr_t)arg,
-		    sizeof (struct prn_1284_device_id), flag)) {
-
-			return (EFAULT);
-		}
-#ifdef _MULTI_DATAMODEL
-
-		break;
+		return (EFAULT);
 	}
-#endif /* _MULTI_DATAMODEL */
+
+	if (ddi_copyout(&prn_devid, (caddr_t)arg,
+	    sizeof (struct prn_1284_device_id), flag)) {
+
+		return (EFAULT);
+	}
 
 	return (0);
 }

@@ -27,6 +27,7 @@
  * Use is subject to license terms.
  * Copyright 2016 Nexenta Systems, Inc.
  * Copyright 2025 Oxide Computer Company
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #ifndef _SYS_SYSTM_H
@@ -374,9 +375,6 @@ struct sysent {
 };
 
 extern struct sysent	sysent[];
-#ifdef _SYSCALL32_IMPL
-extern struct sysent	sysent32[];
-#endif
 
 extern struct sysent	nosys_ent;	/* entry for invalid system call */
 
@@ -423,9 +421,6 @@ typedef union rval rval_t;
 extern void reset_syscall_args(void);
 extern int save_syscall_args(void);
 extern uint_t get_syscall_args(klwp_t *lwp, long *argp, int *nargsp);
-#ifdef _SYSCALL32_IMPL
-extern uint_t get_syscall32_args(klwp_t *lwp, int *argp, int *nargp);
-#endif
 
 extern uint_t set_errno(uint_t error);
 

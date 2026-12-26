@@ -24,6 +24,7 @@
  * Copyright (c) 2016 by Delphix. All rights reserved.
  * Copyright 2024 MNX Cloud, Inc.
  * Copyright 2026 OmniOS Community Edition (OmniOSce) Association.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <sys/asm_linkage.h>
@@ -46,41 +47,12 @@
 #include "assym.h"
 
 /*
- * We implement five flavours of system call entry points
+ * System calls enter the kernel through the syscall/sysretq mechanism.
+ * The handler keeps the bare minimum of assembler and gets to the C
+ * handlers as quickly as possible; arguments are passed in registers.
  *
- * -	syscall/sysretq		(amd64 generic)
- * -	syscall/sysretl		(i386 plus SYSC bit)
- * -	sysenter/sysexit	(i386 plus SEP bit)
- * -	int/iret		(i386 generic)
- * -	lcall/iret		(i386 generic)
+ * Notes about segment register usage
  *
- * The current libc included in Solaris uses int/iret as the base unoptimized
- * kernel entry method. Older libc implementations and legacy binaries may use
- * the lcall call gate, so it must continue to be supported.
- *
- * System calls that use an lcall call gate are processed in trap() via a
- * segment-not-present trap, i.e. lcalls are extremely slow(!).
- *
- * The basic pattern used in the 32-bit SYSC handler at this point in time is
- * to have the bare minimum of assembler, and get to the C handlers as
- * quickly as possible.
- *
- * The 64-bit handler is much closer to the sparcv9 handler; that's
- * because of passing arguments in registers.  The 32-bit world still
- * passes arguments on the stack -- that makes that handler substantially
- * more complex.
- *
- * The two handlers share a few code fragments which are broken
- * out into preprocessor macros below.
- *
- * XX64	come back and speed all this up later.  The 32-bit stuff looks
- * especially easy to speed up the argument copying part ..
- *
- *
- * Notes about segment register usage (c.f. the 32-bit kernel)
- *
- * In the 32-bit kernel, segment registers are dutifully saved and
- * restored on all mode transitions because the kernel uses them directly.
  * When the processor is running in 64-bit mode, segment registers are
  * largely ignored.
  *
@@ -98,10 +70,9 @@
  *	The kernel only depends on %gs, and controls its own gsbase via swapgs
  *
  * Note that loading segment registers is still costly because the GDT
- * lookup still happens (this is because the hardware can't know that we're
- * not setting up these segment registers for a 32-bit program).  Thus we
- * avoid doing this in the syscall path, and defer them to lwp context switch
- * handlers, so the register values remain virtualized to the lwp.
+ * lookup still happens.  Thus we avoid doing this in the syscall path, and
+ * defer them to lwp context switch handlers, so the register values remain
+ * virtualized to the lwp.
  */
 
 #if defined(SYSCALLTRACE)
@@ -112,10 +83,8 @@
 #endif
 
 /*
- * In the 32-bit kernel, we do absolutely nothing before getting into the
- * brand callback checks.  In 64-bit land, we do swapgs and then come here.
- * We assume that the %rsp- and %r15-stashing fields in the CPU structure
- * are still unused.
+ * We do swapgs and then come here.  We assume that the %rsp- and
+ * %r15-stashing fields in the CPU structure are still unused.
  *
  * Check if a brand_mach_ops callback is defined for the specified callback_id
  * type.  If so invoke it with the kernel's %gs value loaded and the following
@@ -131,27 +100,11 @@
  *
  * Since we're pushing the userland return address onto the kernel stack
  * we need to get that address without accessing the user's stack (since we
- * can't trust that data).  There are different ways to get the userland
- * return address depending on how the syscall trap was made:
+ * can't trust that data).  For sys_syscall the return address is in %rcx;
+ * the 2nd parameter to the BRAND_CALLBACK macro, BRAND_URET_FROM_REG,
+ * generates the code that pushes it.
  *
- * a) For sys_syscall and sys_syscall32 the return address is in %rcx.
- * b) For sys_sysenter the return address is in %rdx.
- * c) For sys_int80 and sys_syscall_int (int91), upon entry into the macro,
- *    the stack pointer points at the state saved when we took the interrupt:
- *	 ------------------------
- *    |  | user's %ss		|
- *    |  | user's %esp		|
- *    |  | EFLAGS register	|
- *    v  | user's %cs		|
- *       | user's %eip		|
- *	 ------------------------
- *
- * The 2nd parameter to the BRAND_CALLBACK macro is either the
- * BRAND_URET_FROM_REG or BRAND_URET_FROM_INTR_STACK macro.  These macros are
- * used to generate the proper code to get the userland return address for
- * each syscall entry point.
- *
- * The interface to the brand callbacks on the 64-bit kernel assumes %r15
+ * The interface to the brand callbacks assumes %r15
  * is available as a scratch register within the callback.  If the callback
  * returns within the kernel then this macro will restore %r15.  If the
  * callback is going to return directly to userland then it should restore
@@ -159,14 +112,6 @@
  */
 #define BRAND_URET_FROM_REG(rip_reg)					\
 	pushq	rip_reg			/* push the return address	*/
-
-/*
- * The interrupt stack pointer we saved on entry to the BRAND_CALLBACK macro
- * is currently pointing at the user return address (%eip).
- */
-#define BRAND_URET_FROM_INTR_STACK()					\
-	movq	%gs:CPU_RTMP_RSP, %r15	/* grab the intr. stack pointer	*/ ;\
-	pushq	(%r15)			/* push the return address	*/
 
 #define	BRAND_CALLBACK(callback_id, push_userland_ret)			    \
 	movq	%rsp, %gs:CPU_RTMP_RSP	/* save the stack pointer	*/ ;\
@@ -343,17 +288,8 @@ __bad_ts_msg:
 	movl	%eax, TTR_SYSNUM(%rdi);				\
 	movq	REGOFF_RDI(%rsp), %rdi
 
-#define	SYSCALL_TRAPTRACE32(ttype)				\
-	SYSCALL_TRAPTRACE(ttype);				\
-	/* paranoia: clean the top 32-bits of the registers */	\
-	orl	%eax, %eax;					\
-	orl	%ebx, %ebx;					\
-	orl	%ecx, %ecx;					\
-	orl	%edx, %edx;					\
-	orl	%edi, %edi
 #else	/* TRAPTRACE */
 #define	SYSCALL_TRAPTRACE(ttype)
-#define	SYSCALL_TRAPTRACE32(ttype)
 #endif	/* TRAPTRACE */
 
 /*
@@ -661,558 +597,6 @@ _syscall_post_call:
 	SET_SIZE(sys_syscall)
 	SET_SIZE(brand_sys_syscall)
 
-	ENTRY_NP(brand_sys_syscall32)
-	SWAPGS				/* kernel gsbase */
-	BRAND_CALLBACK(BRAND_CB_SYSCALL32, BRAND_URET_FROM_REG(%rcx))
-	jmp	nopop_sys_syscall32
-
-	ALTENTRY(sys_syscall32)
-	SWAPGS				/* kernel gsbase */
-
-nopop_sys_syscall32:
-	movl	%esp, %r10d
-	movq	%gs:CPU_THREAD, %r15
-	movq	T_STACK(%r15), %rsp
-	movl	%eax, %eax
-
-	movl	$U32CS_SEL, REGOFF_CS(%rsp)
-	movl	%ecx, REGOFF_RIP(%rsp)		/* syscall: %rip -> %rcx */
-	movq	%r11, REGOFF_RFL(%rsp)		/* syscall: %rfl -> %r11d */
-	movq	%r10, REGOFF_RSP(%rsp)
-	movl	$UDS_SEL, REGOFF_SS(%rsp)
-
-_syscall32_save:
-	movl	%edi, REGOFF_RDI(%rsp)
-	movl	%esi, REGOFF_RSI(%rsp)
-	movl	%ebp, REGOFF_RBP(%rsp)
-	movl	%ebx, REGOFF_RBX(%rsp)
-	movl	%edx, REGOFF_RDX(%rsp)
-	movl	%ecx, REGOFF_RCX(%rsp)
-	movl	%eax, REGOFF_RAX(%rsp)		/* wrapper: sysc# -> %eax */
-	movq	$0, REGOFF_SAVFP(%rsp)
-	movq	$0, REGOFF_SAVPC(%rsp)
-
-	/*
-	 * Copy these registers here in case we end up stopped with
-	 * someone (like, say, /proc) messing with our register state.
-	 * We don't -restore- them unless we have to in update_sregs.
-	 *
-	 * Since userland -can't- change fsbase or gsbase directly,
-	 * we don't bother to capture them here.
-	 */
-	xorl	%ebx, %ebx
-	movw	%ds, %bx
-	movq	%rbx, REGOFF_DS(%rsp)
-	movw	%es, %bx
-	movq	%rbx, REGOFF_ES(%rsp)
-	movw	%fs, %bx
-	movq	%rbx, REGOFF_FS(%rsp)
-	movw	%gs, %bx
-	movq	%rbx, REGOFF_GS(%rsp)
-
-	/*
-	 * If we're trying to use TRAPTRACE though, I take that back: we're
-	 * probably debugging some problem in the SWAPGS logic and want to know
-	 * what the incoming gsbase was.
-	 *
-	 * Since we already did SWAPGS, record the KGSBASE.
-	 */
-#if defined(DEBUG) && defined(TRAPTRACE)
-	movl	$MSR_AMD_KGSBASE, %ecx
-	rdmsr
-	movl	%eax, REGOFF_GSBASE(%rsp)
-	movl	%edx, REGOFF_GSBASE+4(%rsp)
-#endif
-
-	/*
-	 * Application state saved in the regs structure on the stack
-	 * %eax is the syscall number
-	 * %rsp is the thread's stack, %r15 is curthread
-	 * REG_RSP(%rsp) is the user's stack
-	 */
-
-	SYSCALL_TRAPTRACE32($TT_SYSC)
-
-	movq	%rsp, %rbp
-
-	movq	T_LWP(%r15), %r14
-	ASSERT_NO_RUPDATE_PENDING(%r14)
-
-	ENABLE_INTR_FLAGS
-
-	MSTATE_TRANSITION(LMS_USER, LMS_SYSTEM)
-	movl	REGOFF_RAX(%rsp), %eax	/* (%rax damaged by mstate call) */
-
-	ASSERT_LWPTOREGS(%r14, %rsp)
-
-	incq	 %gs:CPU_STATS_SYS_SYSCALL
-
-	/*
-	 * Make some space for MAXSYSARGS (currently 8) 32-bit args placed
-	 * into 64-bit (long) arg slots, maintaining 16 byte alignment.  Or
-	 * more succinctly:
-	 *
-	 *	SA(MAXSYSARGS * sizeof (long)) == 64
-	 */
-#define	SYS_DROP	64			/* drop for args */
-	subq	$SYS_DROP, %rsp
-	movb	$LWP_SYS, LWP_STATE(%r14)
-	movq	%r15, %rdi
-	movq	%rsp, %rsi
-	call	syscall_entry
-
-	/*
-	 * Fetch the arguments copied onto the kernel stack and put
-	 * them in the right registers to invoke a C-style syscall handler.
-	 * %rax contains the handler address.
-	 *
-	 * Ideas for making all this go faster of course include simply
-	 * forcibly fetching 6 arguments from the user stack under lofault
-	 * protection, reverting to copyin_args only when watchpoints
-	 * are in effect.
-	 *
-	 * (If we do this, make sure that exec and libthread leave
-	 * enough space at the top of the stack to ensure that we'll
-	 * never do a fetch from an invalid page.)
-	 *
-	 * Lots of ideas here, but they won't really help with bringup B-)
-	 * Correctness can't wait, performance can wait a little longer ..
-	 */
-
-	movq	%rax, %rbx
-	movl	0(%rsp), %edi
-	movl	8(%rsp), %esi
-	movl	0x10(%rsp), %edx
-	movl	0x18(%rsp), %ecx
-	movl	0x20(%rsp), %r8d
-	movl	0x28(%rsp), %r9d
-
-	movq	SY_CALLC(%rbx), %rax
-	INDIRECT_CALL_REG(rax)
-
-	movq	%rbp, %rsp	/* pop the args */
-
-	/*
-	 * amd64 syscall handlers -always- return a 64-bit value in %rax.
-	 * On the 32-bit kernel, they always return that value in %eax:%edx
-	 * as required by the 32-bit ABI.
-	 *
-	 * Simulate the same behaviour by unconditionally splitting the
-	 * return value in the same way.
-	 */
-	movq	%rax, %r13
-	shrq	$32, %r13	/* upper 32-bits into %edx */
-	movl	%eax, %r12d	/* lower 32-bits into %eax */
-
-	/*
-	 * Optimistically assume that there's no post-syscall
-	 * work to do.  (This is to avoid having to call syscall_mstate()
-	 * with interrupts disabled)
-	 */
-	MSTATE_TRANSITION(LMS_SYSTEM, LMS_USER)
-
-	/*
-	 * We must protect ourselves from being descheduled here;
-	 * If we were, and we ended up on another cpu, or another
-	 * lwp got in ahead of us, it could change the segment
-	 * registers without us noticing before we return to userland.
-	 */
-	CLI(%r14)
-	CHECK_POSTSYS_NE(%r15, %r14, %ebx)
-	jne	_full_syscall_postsys32
-	SIMPLE_SYSCALL_POSTSYS(%r15, %r14, %bx)
-
-	/*
-	 * Clobber %r11 as we check CR0.TS.
-	 */
-	ASSERT_CR0TS_ZERO(%r11)
-
-	/*
-	 * To get back to userland, we need to put the return %rip in %rcx and
-	 * the return %rfl in %r11d.  The sysret instruction also arranges
-	 * to fix up %cs and %ss; everything else is our responsibility.
-	 */
-
-	movl	%r12d, %eax			/* %eax: rval1 */
-	movl	REGOFF_RBX(%rsp), %ebx
-	/* %ecx used for return pointer */
-	movl	%r13d, %edx			/* %edx: rval2 */
-	movl	REGOFF_RBP(%rsp), %ebp
-	movl	REGOFF_RSI(%rsp), %esi
-	movl	REGOFF_RDI(%rsp), %edi
-
-	movl	REGOFF_RFL(%rsp), %r11d		/* %r11 -> eflags */
-	movl	REGOFF_RIP(%rsp), %ecx		/* %ecx -> %eip */
-	/*
-	 * Unlike other cases, because we need to restore the user stack pointer
-	 * before exiting the kernel we must clear the microarch state before
-	 * getting here. This should be safe because it means that the only
-	 * values on the bus after this are based on the user's registers and
-	 * potentially the addresses where we stored them. Given the constraints
-	 * of sysret, that's how it has to be.
-	 */
-	call	x86_md_clear
-
-	movl	REGOFF_RSP(%rsp), %esp
-
-        ALTENTRY(nopop_sys_syscall32_swapgs_sysretl)
-	jmp	tr_sysretl
-        SET_SIZE(nopop_sys_syscall32_swapgs_sysretl)
-	/*NOTREACHED*/
-
-_full_syscall_postsys32:
-	STI
-	/*
-	 * Sigh, our optimism wasn't justified, put it back to LMS_SYSTEM
-	 * so that we can account for the extra work it takes us to finish.
-	 */
-	MSTATE_TRANSITION(LMS_USER, LMS_SYSTEM)
-	movq	%r15, %rdi
-	movq	%r12, %rsi			/* rval1 - %eax */
-	movq	%r13, %rdx			/* rval2 - %edx */
-	call	syscall_exit
-	MSTATE_TRANSITION(LMS_SYSTEM, LMS_USER)
-	jmp	_sys_rtt
-	SET_SIZE(sys_syscall32)
-	SET_SIZE(brand_sys_syscall32)
-
-/*
- * System call handler via the sysenter instruction
- * Used only for 32-bit system calls on the 64-bit kernel.
- *
- * The caller in userland has arranged that:
- *
- * -	%eax contains the syscall number
- * -	%ecx contains the user %esp
- * -	%edx contains the return %eip
- * -	the user stack contains the args to the syscall
- *
- * Hardware and (privileged) initialization code have arranged that by
- * the time the sysenter instructions completes:
- *
- * - %rip is pointing to sys_sysenter (below).
- * - %cs and %ss are set to kernel text and stack (data) selectors.
- * - %rsp is pointing at the lwp's stack
- * - interrupts have been disabled.
- *
- * Note that we are unable to return both "rvals" to userland with
- * this call, as %edx is used by the sysexit instruction.
- *
- * One final complication in this routine is its interaction with
- * single-stepping in a debugger.  For most of the system call mechanisms, the
- * CPU automatically clears the single-step flag before we enter the kernel.
- * The sysenter mechanism does not clear the flag, so a user single-stepping
- * through a libc routine may suddenly find themself single-stepping through the
- * kernel.  To detect this, kmdb and trap() both compare the trap %pc to the
- * [brand_]sys_enter addresses on each single-step trap.  If it finds that we
- * have single-stepped to a sysenter entry point, it explicitly clears the flag
- * and executes the sys_sysenter routine.
- *
- * One final complication in this final complication is the fact that we have
- * two different entry points for sysenter: brand_sys_sysenter and sys_sysenter.
- * If we enter at brand_sys_sysenter and start single-stepping through the
- * kernel with kmdb, we will eventually hit the instruction at sys_sysenter.
- * kmdb cannot distinguish between that valid single-step and the undesirable
- * one mentioned above.  To avoid this situation, we simply add a jump over the
- * instruction at sys_sysenter to make it impossible to single-step to it.
- */
-
-	ENTRY_NP(brand_sys_sysenter)
-	SWAPGS				/* kernel gsbase */
-	ALTENTRY(_brand_sys_sysenter_post_swapgs)
-
-	BRAND_CALLBACK(BRAND_CB_SYSENTER, BRAND_URET_FROM_REG(%rdx))
-	/*
-	 * Jump over sys_sysenter to allow single-stepping as described
-	 * above.
-	 */
-	jmp	_sys_sysenter_post_swapgs
-
-	ALTENTRY(sys_sysenter)
-	SWAPGS				/* kernel gsbase */
-	ALTENTRY(_sys_sysenter_post_swapgs)
-
-	movq	%gs:CPU_THREAD, %r15
-
-	movl	$U32CS_SEL, REGOFF_CS(%rsp)
-	movl	%ecx, REGOFF_RSP(%rsp)		/* wrapper: %esp -> %ecx */
-	movl	%edx, REGOFF_RIP(%rsp)		/* wrapper: %eip -> %edx */
-	/*
-	 * NOTE: none of the instructions that run before we get here should
-	 * clobber bits in (R)FLAGS! This includes the kpti trampoline.
-	 */
-	pushfq
-	popq	%r10
-	movl	$UDS_SEL, REGOFF_SS(%rsp)
-
-	/*
-	 * Set the interrupt flag before storing the flags to the
-	 * flags image on the stack so we can return to user with
-	 * interrupts enabled if we return via sys_rtt_syscall32
-	 */
-	orq	$PS_IE, %r10
-	movq	%r10, REGOFF_RFL(%rsp)
-
-	movl	%edi, REGOFF_RDI(%rsp)
-	movl	%esi, REGOFF_RSI(%rsp)
-	movl	%ebp, REGOFF_RBP(%rsp)
-	movl	%ebx, REGOFF_RBX(%rsp)
-	movl	%edx, REGOFF_RDX(%rsp)
-	movl	%ecx, REGOFF_RCX(%rsp)
-	movl	%eax, REGOFF_RAX(%rsp)		/* wrapper: sysc# -> %eax */
-	movq	$0, REGOFF_SAVFP(%rsp)
-	movq	$0, REGOFF_SAVPC(%rsp)
-
-	/*
-	 * Copy these registers here in case we end up stopped with
-	 * someone (like, say, /proc) messing with our register state.
-	 * We don't -restore- them unless we have to in update_sregs.
-	 *
-	 * Since userland -can't- change fsbase or gsbase directly,
-	 * we don't bother to capture them here.
-	 */
-	xorl	%ebx, %ebx
-	movw	%ds, %bx
-	movq	%rbx, REGOFF_DS(%rsp)
-	movw	%es, %bx
-	movq	%rbx, REGOFF_ES(%rsp)
-	movw	%fs, %bx
-	movq	%rbx, REGOFF_FS(%rsp)
-	movw	%gs, %bx
-	movq	%rbx, REGOFF_GS(%rsp)
-
-	/*
-	 * If we're trying to use TRAPTRACE though, I take that back: we're
-	 * probably debugging some problem in the SWAPGS logic and want to know
-	 * what the incoming gsbase was.
-	 *
-	 * Since we already did SWAPGS, record the KGSBASE.
-	 */
-#if defined(DEBUG) && defined(TRAPTRACE)
-	movl	$MSR_AMD_KGSBASE, %ecx
-	rdmsr
-	movl	%eax, REGOFF_GSBASE(%rsp)
-	movl	%edx, REGOFF_GSBASE+4(%rsp)
-#endif
-
-	/*
-	 * Application state saved in the regs structure on the stack
-	 * %eax is the syscall number
-	 * %rsp is the thread's stack, %r15 is curthread
-	 * REG_RSP(%rsp) is the user's stack
-	 */
-
-	SYSCALL_TRAPTRACE($TT_SYSENTER)
-
-	movq	%rsp, %rbp
-
-	movq	T_LWP(%r15), %r14
-	ASSERT_NO_RUPDATE_PENDING(%r14)
-
-	ENABLE_INTR_FLAGS
-
-	/*
-	 * Catch 64-bit process trying to issue sysenter instruction
-	 * on Nocona based systems.
-	 */
-	movq	LWP_PROCP(%r14), %rax
-	cmpq	$DATAMODEL_ILP32, P_MODEL(%rax)
-	je	7f
-
-	/*
-	 * For a non-32-bit process, simulate a #ud, since that's what
-	 * native hardware does.  The traptrace entry (above) will
-	 * let you know what really happened.
-	 */
-	movq	$T_ILLINST, REGOFF_TRAPNO(%rsp)
-	movq	REGOFF_CS(%rsp), %rdi
-	movq	%rdi, REGOFF_ERR(%rsp)
-	movq	%rsp, %rdi
-	movq	REGOFF_RIP(%rsp), %rsi
-	movl	%gs:CPU_ID, %edx
-	call	trap
-	jmp	_sys_rtt
-7:
-
-	MSTATE_TRANSITION(LMS_USER, LMS_SYSTEM)
-	movl	REGOFF_RAX(%rsp), %eax	/* (%rax damaged by mstate calls) */
-
-	ASSERT_LWPTOREGS(%r14, %rsp)
-
-	incq	%gs:CPU_STATS_SYS_SYSCALL
-
-	/*
-	 * Make some space for MAXSYSARGS (currently 8) 32-bit args
-	 * placed into 64-bit (long) arg slots, plus one 64-bit
-	 * (long) arg count, maintaining 16 byte alignment.
-	 */
-	subq	$SYS_DROP, %rsp
-	movb	$LWP_SYS, LWP_STATE(%r14)
-	movq	%r15, %rdi
-	movq	%rsp, %rsi
-	call	syscall_entry
-
-	/*
-	 * Fetch the arguments copied onto the kernel stack and put
-	 * them in the right registers to invoke a C-style syscall handler.
-	 * %rax contains the handler address.
-	 */
-	movq	%rax, %rbx
-	movl	0(%rsp), %edi
-	movl	8(%rsp), %esi
-	movl	0x10(%rsp), %edx
-	movl	0x18(%rsp), %ecx
-	movl	0x20(%rsp), %r8d
-	movl	0x28(%rsp), %r9d
-
-	movq	SY_CALLC(%rbx), %rax
-	INDIRECT_CALL_REG(rax)
-
-	movq	%rbp, %rsp	/* pop the args */
-
-	/*
-	 * amd64 syscall handlers -always- return a 64-bit value in %rax.
-	 * On the 32-bit kernel, the always return that value in %eax:%edx
-	 * as required by the 32-bit ABI.
-	 *
-	 * Simulate the same behaviour by unconditionally splitting the
-	 * return value in the same way.
-	 */
-	movq	%rax, %r13
-	shrq	$32, %r13	/* upper 32-bits into %edx */
-	movl	%eax, %r12d	/* lower 32-bits into %eax */
-
-	/*
-	 * Optimistically assume that there's no post-syscall
-	 * work to do.  (This is to avoid having to call syscall_mstate()
-	 * with interrupts disabled)
-	 */
-	MSTATE_TRANSITION(LMS_SYSTEM, LMS_USER)
-
-	/*
-	 * We must protect ourselves from being descheduled here;
-	 * If we were, and we ended up on another cpu, or another
-	 * lwp got int ahead of us, it could change the segment
-	 * registers without us noticing before we return to userland.
-	 *
-	 * This cli is undone in the tr_sysexit trampoline code.
-	 */
-	cli
-	CHECK_POSTSYS_NE(%r15, %r14, %ebx)
-	jne	_full_syscall_postsys32
-	SIMPLE_SYSCALL_POSTSYS(%r15, %r14, %bx)
-
-	/*
-	 * To get back to userland, load up the 32-bit registers and
-	 * sysexit back where we came from.
-	 */
-
-	/*
-	 * Interrupts will be turned on by the 'sti' executed just before
-	 * sysexit.  The following ensures that restoring the user's rflags
-	 * doesn't enable interrupts too soon.
-	 */
-	andq	$_BITNOT(PS_IE), REGOFF_RFL(%rsp)
-
-	/*
-	 * Clobber %r11 as we check CR0.TS.
-	 */
-	ASSERT_CR0TS_ZERO(%r11)
-
-	/*
-	 * (There's no point in loading up %edx because the sysexit
-	 * mechanism smashes it.)
-	 */
-	movl	%r12d, %eax
-	movl	REGOFF_RBX(%rsp), %ebx
-	movl	REGOFF_RBP(%rsp), %ebp
-	movl	REGOFF_RSI(%rsp), %esi
-	movl	REGOFF_RDI(%rsp), %edi
-
-	movl	REGOFF_RIP(%rsp), %edx	/* sysexit: %edx -> %eip */
-	pushq	REGOFF_RFL(%rsp)
-	popfq
-	movl	REGOFF_RSP(%rsp), %ecx	/* sysexit: %ecx -> %esp */
-        ALTENTRY(sys_sysenter_swapgs_sysexit)
-	call	x86_md_clear
-	jmp	tr_sysexit
-	SET_SIZE(sys_sysenter_swapgs_sysexit)
-	SET_SIZE(sys_sysenter)
-	SET_SIZE(_sys_sysenter_post_swapgs)
-	SET_SIZE(brand_sys_sysenter)
-
-/*
- * This is the destination of the "int $T_SYSCALLINT" interrupt gate, used by
- * the generic i386 libc to do system calls. We do a small amount of setup
- * before jumping into the existing sys_syscall32 path.
- */
-
-	ENTRY_NP(brand_sys_syscall_int)
-	SWAPGS				/* kernel gsbase */
-	call	smap_enable
-	BRAND_CALLBACK(BRAND_CB_INT91, BRAND_URET_FROM_INTR_STACK())
-	jmp	nopop_syscall_int
-
-	ALTENTRY(sys_syscall_int)
-	SWAPGS				/* kernel gsbase */
-	call	smap_enable
-
-nopop_syscall_int:
-	movq	%gs:CPU_THREAD, %r15
-	movq	T_STACK(%r15), %rsp
-	movl	%eax, %eax
-	/*
-	 * Set t_post_sys on this thread to force ourselves out via the slow
-	 * path. It might be possible at some later date to optimize this out
-	 * and use a faster return mechanism.
-	 */
-	movb	$1, T_POST_SYS(%r15)
-	jmp	_syscall32_save
-	/*
-	 * There should be no instructions between this label and SWAPGS/IRET
-	 * or we could end up breaking branded zone support. See the usage of
-	 * this label in lx_brand_int80_callback and sn1_brand_int91_callback
-	 * for examples.
-	 *
-	 * We want to swapgs to maintain the invariant that all entries into
-	 * tr_iret_user are done on the user gsbase.
-	 */
-	ALTENTRY(sys_sysint_swapgs_iret)
-	call	x86_md_clear
-	SWAPGS
-	jmp	tr_iret_user
-	/*NOTREACHED*/
-	SET_SIZE(sys_sysint_swapgs_iret)
-	SET_SIZE(sys_syscall_int)
-	SET_SIZE(brand_sys_syscall_int)
-
-/*
- * Legacy 32-bit applications and old libc implementations do lcalls;
- * we should never get here because the LDT entry containing the syscall
- * segment descriptor has the "segment present" bit cleared, which means
- * we end up processing those system calls in trap() via a not-present trap.
- *
- * We do it this way because a call gate unhelpfully does -nothing- to the
- * interrupt flag bit, so an interrupt can run us just after the lcall
- * completes, but just before the swapgs takes effect.   Thus the INTR_PUSH and
- * INTR_POP paths would have to be slightly more complex to dance around
- * this problem, and end up depending explicitly on the first
- * instruction of this handler being either swapgs or cli.
- */
-
-	ENTRY_NP(sys_lcall32)
-	SWAPGS				/* kernel gsbase */
-	pushq	$0
-	pushq	%rbp
-	movq	%rsp, %rbp
-	leaq	__lcall_panic_str(%rip), %rdi
-	xorl	%eax, %eax
-	call	panic
-	SET_SIZE(sys_lcall32)
-
-__lcall_panic_str:
-	.string	"sys_lcall32: shouldn't be here!"
-
 /*
  * Declare a uintptr_t which covers the entire pc range of syscall
  * handlers for the stack walkers that need this.
@@ -1223,33 +607,3 @@ __lcall_panic_str:
 _allsyscalls_size:
 	.NWORD	. - _allsyscalls
 	SET_SIZE(_allsyscalls_size)
-
-/*
- * These are the thread context handlers for lwps using sysenter/sysexit.
- */
-
-	/*
-	 * setting this value to zero as we switch away causes the
-	 * stack-pointer-on-sysenter to be NULL, ensuring that we
-	 * don't silently corrupt another (preempted) thread stack
-	 * when running an lwp that (somehow) didn't get sep_restore'd
-	 */
-	ENTRY_NP(sep_save)
-	xorl	%edx, %edx
-	xorl	%eax, %eax
-	movl	$MSR_INTC_SEP_ESP, %ecx
-	wrmsr
-	ret
-	SET_SIZE(sep_save)
-
-	/*
-	 * Update the kernel stack pointer as we resume onto this cpu.
-	 */
-	ENTRY_NP(sep_restore)
-	movq	%rdi, %rdx
-	shrq	$32, %rdx
-	movl	%edi, %eax
-	movl	$MSR_INTC_SEP_ESP, %ecx
-	wrmsr
-	ret
-	SET_SIZE(sep_restore)

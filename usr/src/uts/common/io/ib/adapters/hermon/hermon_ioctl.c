@@ -21,6 +21,7 @@
 
 /*
  * Copyright (c) 2008, 2010, Oracle and/or its affiliates. All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -256,21 +257,6 @@ hermon_ioctl_flash_read(hermon_state_t *state, dev_t dev, intptr_t arg,
 	}
 
 	/* copy user struct to kernel */
-#ifdef _MULTI_DATAMODEL
-	if (ddi_model_convert_from(mode & FMODELS) == DDI_MODEL_ILP32) {
-		hermon_flash_ioctl32_t info32;
-
-		if (ddi_copyin((void *)arg, &info32,
-		    sizeof (hermon_flash_ioctl32_t), mode) != 0) {
-			mutex_exit(&state->hs_fw_flashlock);
-			return (EFAULT);
-		}
-		ioctl_info.af_type = info32.af_type;
-		ioctl_info.af_sector = (caddr_t)(uintptr_t)info32.af_sector;
-		ioctl_info.af_sector_num = info32.af_sector_num;
-		ioctl_info.af_addr = info32.af_addr;
-	} else
-#endif /* _MULTI_DATAMODEL */
 	if (ddi_copyin((void *)arg, &ioctl_info, sizeof (hermon_flash_ioctl_t),
 	    mode) != 0) {
 		mutex_exit(&state->hs_fw_flashlock);
@@ -328,23 +314,6 @@ hermon_ioctl_flash_read(hermon_state_t *state, dev_t dev, intptr_t arg,
 	}
 
 	/* copy results back to userland */
-#ifdef _MULTI_DATAMODEL
-	if (ddi_model_convert_from(mode & FMODELS) == DDI_MODEL_ILP32) {
-		hermon_flash_ioctl32_t info32;
-
-		info32.af_quadlet = ioctl_info.af_quadlet;
-		info32.af_type = ioctl_info.af_type;
-		info32.af_sector_num = ioctl_info.af_sector_num;
-		info32.af_sector = (caddr32_t)(uintptr_t)ioctl_info.af_sector;
-		info32.af_addr = ioctl_info.af_addr;
-
-		if (ddi_copyout(&info32, (void *)arg,
-		    sizeof (hermon_flash_ioctl32_t), mode) != 0) {
-			mutex_exit(&state->hs_fw_flashlock);
-			return (EFAULT);
-		}
-	} else
-#endif /* _MULTI_DATAMODEL */
 	if (ddi_copyout(&ioctl_info, (void *)arg,
 	    sizeof (hermon_flash_ioctl_t), mode) != 0) {
 		mutex_exit(&state->hs_fw_flashlock);
@@ -377,22 +346,6 @@ hermon_ioctl_flash_write(hermon_state_t *state, dev_t dev, intptr_t arg,
 	}
 
 	/* copy user struct to kernel */
-#ifdef _MULTI_DATAMODEL
-	if (ddi_model_convert_from(mode & FMODELS) == DDI_MODEL_ILP32) {
-		hermon_flash_ioctl32_t info32;
-
-		if (ddi_copyin((void *)arg, &info32,
-		    sizeof (hermon_flash_ioctl32_t), mode) != 0) {
-			mutex_exit(&state->hs_fw_flashlock);
-			return (EFAULT);
-		}
-		ioctl_info.af_type = info32.af_type;
-		ioctl_info.af_sector = (caddr_t)(uintptr_t)info32.af_sector;
-		ioctl_info.af_sector_num = info32.af_sector_num;
-		ioctl_info.af_addr = info32.af_addr;
-		ioctl_info.af_byte = info32.af_byte;
-	} else
-#endif /* _MULTI_DATAMODEL */
 	if (ddi_copyin((void *)arg, &ioctl_info,
 	    sizeof (hermon_flash_ioctl_t), mode) != 0) {
 		mutex_exit(&state->hs_fw_flashlock);
@@ -479,19 +432,6 @@ hermon_ioctl_flash_erase(hermon_state_t *state, dev_t dev, intptr_t arg,
 	}
 
 	/* copy user struct to kernel */
-#ifdef _MULTI_DATAMODEL
-	if (ddi_model_convert_from(mode & FMODELS) == DDI_MODEL_ILP32) {
-		hermon_flash_ioctl32_t info32;
-
-		if (ddi_copyin((void *)arg, &info32,
-		    sizeof (hermon_flash_ioctl32_t), mode) != 0) {
-			mutex_exit(&state->hs_fw_flashlock);
-			return (EFAULT);
-		}
-		ioctl_info.af_type = info32.af_type;
-		ioctl_info.af_sector_num = info32.af_sector_num;
-	} else
-#endif /* _MULTI_DATAMODEL */
 	if (ddi_copyin((void *)arg, &ioctl_info, sizeof (hermon_flash_ioctl_t),
 	    mode) != 0) {
 		mutex_exit(&state->hs_fw_flashlock);
@@ -838,21 +778,6 @@ hermon_ioctl_ports(hermon_state_t *state, intptr_t arg, int mode)
 	}
 
 	/* copyin the user struct to kernel */
-#ifdef _MULTI_DATAMODEL
-	if (ddi_model_convert_from(mode & FMODELS) == DDI_MODEL_ILP32) {
-		hermon_ports_ioctl32_t info32;
-
-		if (ddi_copyin((void *)arg, &info32,
-		    sizeof (hermon_ports_ioctl32_t), mode) != 0) {
-			return (EFAULT);
-		}
-		info.ap_revision  = info32.ap_revision;
-		info.ap_ports	  =
-		    (hermon_stat_port_ioctl_t *)(uintptr_t)info32.ap_ports;
-		info.ap_num_ports = info32.ap_num_ports;
-
-	} else
-#endif /* _MULTI_DATAMODEL */
 	if (ddi_copyin((void *)arg, &info, sizeof (hermon_ports_ioctl_t),
 	    mode) != 0) {
 		return (EFAULT);
@@ -915,20 +840,6 @@ hermon_ioctl_ports(hermon_state_t *state, intptr_t arg, int mode)
 	kmem_free(pkey_tbl, tbl_size * sizeof (ib_pkey_t));
 
 	/* Copy ioctl results back to user struct */
-#ifdef _MULTI_DATAMODEL
-	if (ddi_model_convert_from(mode & FMODELS) == DDI_MODEL_ILP32) {
-		hermon_ports_ioctl32_t info32;
-
-		info32.ap_revision  = info.ap_revision;
-		info32.ap_ports	    = (caddr32_t)(uintptr_t)info.ap_ports;
-		info32.ap_num_ports = info.ap_num_ports;
-
-		if (ddi_copyout(&info32, (void *)arg,
-		    sizeof (hermon_ports_ioctl32_t), mode) != 0) {
-			return (EFAULT);
-		}
-	} else
-#endif /* _MULTI_DATAMODEL */
 	if (ddi_copyout(&info, (void *)arg, sizeof (hermon_ports_ioctl_t),
 	    mode) != 0) {
 		return (EFAULT);
@@ -961,26 +872,6 @@ hermon_ioctl_loopback(hermon_state_t *state, intptr_t arg, int mode)
 	}
 
 	/* copyin the user struct to kernel */
-#ifdef _MULTI_DATAMODEL
-	if (ddi_model_convert_from(mode & FMODELS) == DDI_MODEL_ILP32) {
-		hermon_loopback_ioctl32_t lb32;
-
-		if (ddi_copyin((void *)arg, &lb32,
-		    sizeof (hermon_loopback_ioctl32_t), mode) != 0) {
-			return (EFAULT);
-		}
-		lb.alb_revision	    = lb32.alb_revision;
-		lb.alb_send_buf	    = (caddr_t)(uintptr_t)lb32.alb_send_buf;
-		lb.alb_fail_buf	    = (caddr_t)(uintptr_t)lb32.alb_fail_buf;
-		lb.alb_buf_sz	    = lb32.alb_buf_sz;
-		lb.alb_num_iter	    = lb32.alb_num_iter;
-		lb.alb_pass_done    = lb32.alb_pass_done;
-		lb.alb_timeout	    = lb32.alb_timeout;
-		lb.alb_error_type   = lb32.alb_error_type;
-		lb.alb_port_num	    = lb32.alb_port_num;
-		lb.alb_num_retry    = lb32.alb_num_retry;
-	} else
-#endif /* _MULTI_DATAMODEL */
 	if (ddi_copyin((void *)arg, &lb, sizeof (hermon_loopback_ioctl_t),
 	    mode) != 0) {
 		return (EFAULT);
@@ -1379,22 +1270,6 @@ hermon_ioctl_write_boot_addr(hermon_state_t *state, dev_t dev, intptr_t arg,
 	}
 
 	/* copy user struct to kernel */
-#ifdef _MULTI_DATAMODEL
-	if (ddi_model_convert_from(mode & FMODELS) == DDI_MODEL_ILP32) {
-		hermon_flash_ioctl32_t info32;
-
-		if (ddi_copyin((void *)arg, &info32,
-		    sizeof (hermon_flash_ioctl32_t), mode) != 0) {
-			mutex_exit(&state->hs_fw_flashlock);
-			return (EFAULT);
-		}
-		ioctl_info.af_type = info32.af_type;
-		ioctl_info.af_sector = (caddr_t)(uintptr_t)info32.af_sector;
-		ioctl_info.af_sector_num = info32.af_sector_num;
-		ioctl_info.af_addr = info32.af_addr;
-		ioctl_info.af_byte = info32.af_byte;
-	} else
-#endif /* _MULTI_DATAMODEL */
 	if (ddi_copyin((void *)arg, &ioctl_info,
 	    sizeof (hermon_flash_ioctl_t), mode) != 0) {
 		mutex_exit(&state->hs_fw_flashlock);
@@ -3031,29 +2906,6 @@ hermon_loopback_modify_qp(hermon_loopback_state_t *lstate,
 static int
 hermon_loopback_copyout(hermon_loopback_ioctl_t *lb, intptr_t arg, int mode)
 {
-#ifdef _MULTI_DATAMODEL
-	if (ddi_model_convert_from(mode & FMODELS) == DDI_MODEL_ILP32) {
-		hermon_loopback_ioctl32_t lb32;
-
-		lb32.alb_revision	= lb->alb_revision;
-		lb32.alb_send_buf	=
-		    (caddr32_t)(uintptr_t)lb->alb_send_buf;
-		lb32.alb_fail_buf	=
-		    (caddr32_t)(uintptr_t)lb->alb_fail_buf;
-		lb32.alb_buf_sz		= lb->alb_buf_sz;
-		lb32.alb_num_iter	= lb->alb_num_iter;
-		lb32.alb_pass_done	= lb->alb_pass_done;
-		lb32.alb_timeout	= lb->alb_timeout;
-		lb32.alb_error_type	= lb->alb_error_type;
-		lb32.alb_port_num	= lb->alb_port_num;
-		lb32.alb_num_retry	= lb->alb_num_retry;
-
-		if (ddi_copyout(&lb32, (void *)arg,
-		    sizeof (hermon_loopback_ioctl32_t), mode) != 0) {
-			return (EFAULT);
-		}
-	} else
-#endif /* _MULTI_DATAMODEL */
 	if (ddi_copyout(lb, (void *)arg, sizeof (hermon_loopback_ioctl_t),
 	    mode) != 0) {
 		return (EFAULT);

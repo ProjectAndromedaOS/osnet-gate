@@ -28,6 +28,7 @@
  * Copyright 2018 Joyent, Inc.
  * Copyright 2020 OmniOS Community Edition (OmniOSce) Association.
  * Copyright 2026 Oxide Computer Company
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #ifndef	_PCONTROL_H
@@ -175,8 +176,6 @@ typedef struct core_info {	/* information specific to core files */
 	prupanic_t *core_upanic; /* upanic from core file */
 	prcwd_t *core_cwd;	/* cwd from core file */
 #if defined(__i386) || defined(__amd64)
-	struct ssd *core_ldt;	/* LDT entries from core file */
-	uint_t core_nldt;	/* number of LDT entries in core file */
 #endif
 } core_info_t;
 

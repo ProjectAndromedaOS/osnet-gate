@@ -25,6 +25,7 @@
 /*
  * Copyright 2015, Joyent, Inc.
  * Copyright 2024 Oxide Computer Company
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <stdio.h>
@@ -122,46 +123,6 @@ proc_get_priv(pid_t pid)
 	}
 	return (rv);
 }
-
-#if defined(__i386) || defined(__amd64)
-/*
- * Fill in a pointer to a process LDT structure.
- * The caller provides a buffer of size 'nldt * sizeof (struct ssd)';
- * If pldt == NULL or nldt == 0, we return the number of existing LDT entries.
- * Otherwise we return the actual number of LDT entries fetched (<= nldt).
- */
-int
-proc_get_ldt(pid_t pid, struct ssd *pldt, int nldt)
-{
-	char fname[PATH_MAX];
-	int fd;
-	struct stat statb;
-	size_t size;
-	ssize_t ssize;
-
-	(void) snprintf(fname, sizeof (fname), "%s/%d/ldt",
-	    procfs_path, (int)pid);
-	if ((fd = open(fname, O_RDONLY)) < 0)
-		return (-1);
-
-	if (pldt == NULL || nldt == 0) {
-		nldt = 0;
-		if (fstat(fd, &statb) == 0)
-			nldt = statb.st_size / sizeof (struct ssd);
-		(void) close(fd);
-		return (nldt);
-	}
-
-	size = nldt * sizeof (struct ssd);
-	if ((ssize = read(fd, pldt, size)) < 0)
-		nldt = -1;
-	else
-		nldt = ssize / sizeof (struct ssd);
-
-	(void) close(fd);
-	return (nldt);
-}
-#endif	/* __i386 || __amd64 */
 
 int
 proc_get_psinfo(pid_t pid, psinfo_t *psp)

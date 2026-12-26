@@ -27,6 +27,7 @@
  * Copyright (c) 2015, Joyent, Inc.  All rights reserved.
  * Copyright 2019 OmniOS Community Edition (OmniOSce) Association.
  * Copyright 2022 Garrett D'Amore
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <sys/types.h>
@@ -786,22 +787,12 @@ so_setsockopt(struct sonode *so, int level, int option_name,
 			 */
 			clock_t t_usec;
 
-			if (get_udatamodel() == DATAMODEL_NONE ||
-			    get_udatamodel() == DATAMODEL_NATIVE) {
-				if (optlen != sizeof (struct timeval)) {
-					error = EINVAL;
-					goto done;
-				}
-				bcopy((struct timeval *)optval, &tl,
-				    sizeof (struct timeval));
-			} else {
-				if (optlen != sizeof (struct timeval32)) {
-					error = EINVAL;
-					goto done;
-				}
-				TIMEVAL32_TO_TIMEVAL(&tl,
-				    (struct timeval32 *)optval);
+			if (optlen != sizeof (struct timeval)) {
+				error = EINVAL;
+				goto done;
 			}
+			bcopy((struct timeval *)optval, &tl,
+			    sizeof (struct timeval));
 			opt = &tl;
 			optlen = sizeof (tl);
 			t_usec = tl.tv_sec * 1000 * 1000 + tl.tv_usec;

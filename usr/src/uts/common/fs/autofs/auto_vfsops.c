@@ -22,6 +22,7 @@
  * Copyright (c) 1992, 2010, Oracle and/or its affiliates. All rights reserved.
  * Copyright (c) 2011 Bayard G. Bell. All rights reserved.
  * Copyright (c) 2017 by Delphix. All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <sys/param.h>
@@ -77,14 +78,6 @@ static struct modlsys modlsys = {
 	&autofssysent
 };
 
-#ifdef	_SYSCALL32_IMPL
-static struct modlsys  modlsys32 = {
-	&mod_syscallops32,
-	"AUTOFS syscall (32-bit)",
-	&autofssysent
-};
-#endif	/* _SYSCALL32_IMPL */
-
 static vfsdef_t vfw = {
 	VFSDEF_VERSION,
 	"autofs",
@@ -104,9 +97,6 @@ static struct modlinkage modlinkage = {
 	MODREV_1,
 	&modlfs,
 	&modlsys,
-#ifdef	_SYSCALL32_IMPL
-	&modlsys32,
-#endif
 	NULL
 };
 
@@ -405,29 +395,9 @@ auto_mount(vfs_t *vfsp, vnode_t *vp, struct mounta *uap, cred_t *cr)
 			return (EINVAL);
 		error = kcopy(data, &args, sizeof (args));
 	} else {
-		if (get_udatamodel() == DATAMODEL_NATIVE) {
-			if (datalen != sizeof (args))
-				return (EINVAL);
-			error = copyin(data, &args, sizeof (args));
-		} else {
-			struct autofs_args32 args32;
-
-			if (datalen != sizeof (args32))
-				return (EINVAL);
-			error = copyin(data, &args32, sizeof (args32));
-
-			args.addr.maxlen = args32.addr.maxlen;
-			args.addr.len = args32.addr.len;
-			args.addr.buf = (char *)(uintptr_t)args32.addr.buf;
-			args.path = (char *)(uintptr_t)args32.path;
-			args.opts = (char *)(uintptr_t)args32.opts;
-			args.map = (char *)(uintptr_t)args32.map;
-			args.subdir = (char *)(uintptr_t)args32.subdir;
-			args.key = (char *)(uintptr_t)args32.key;
-			args.mount_to = args32.mount_to;
-			args.rpc_to = args32.rpc_to;
-			args.direct = args32.direct;
-		}
+		if (datalen != sizeof (args))
+			return (EINVAL);
+		error = copyin(data, &args, sizeof (args));
 	}
 	if (error)
 		return (EFAULT);

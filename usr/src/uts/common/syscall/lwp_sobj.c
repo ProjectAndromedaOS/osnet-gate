@@ -24,6 +24,7 @@
  * Use is subject to license terms.
  * Copyright 2015 Joyent, Inc.
  * Copyright 2026 Oxide Computer Company
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*	Copyright (c) 1984, 1986, 1987, 1988, 1989 AT&T	*/
@@ -1039,12 +1040,10 @@ set_owner_pid(lwp_mutex_t *lp, uintptr_t owner, pid_t pid)
 	un.word64 = (uint64_t)owner;
 
 	suword32_noerr(&lp->mutex_ownerpid, pid);
-#if defined(_LP64)
 	if (((uintptr_t)lp & (_LONG_LONG_ALIGNMENT - 1)) == 0) { /* aligned */
 		suword64_noerr(&lp->mutex_owner, un.word64);
 		return;
 	}
-#endif
 	/* mutex is unaligned or we are running on a 32-bit kernel */
 	suword32_noerr((uint32_t *)&lp->mutex_owner, un.word32[0]);
 	suword32_noerr((uint32_t *)&lp->mutex_owner + 1, un.word32[1]);
@@ -3019,13 +3018,7 @@ lwp_mutex_register(lwp_mutex_t *lp, caddr_t uaddr)
 static void
 lwp_mutex_unregister(void *uaddr)
 {
-	if (get_udatamodel() == DATAMODEL_NATIVE) {
-		(void) sulword(uaddr, (ulong_t)-1);
-#ifdef _SYSCALL32_IMPL
-	} else {
-		(void) suword32(uaddr, (uint32_t)-1);
-#endif
-	}
+	(void) sulword(uaddr, (ulong_t)-1);
 }
 
 int

@@ -21,6 +21,7 @@
 /*
  * Copyright 2009 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -1433,44 +1434,11 @@ fcsm_ioctl(dev_t dev, int cmd, intptr_t arg, int mode, cred_t *credp,
 	case FCSMIO_CMD: {
 		fcio_t	fcio;
 		int	status;
-#ifdef	_MULTI_DATAMODEL
-		switch (ddi_model_convert_from(mode & FMODELS)) {
-		case DDI_MODEL_ILP32: {
-			struct fcio32 fcio32;
-
-			if (status = ddi_copyin((void *)arg, (void *)&fcio32,
-			    sizeof (struct fcio32), mode)) {
-				retval = EFAULT;
-				break;
-			}
-			fcio.fcio_xfer = fcio32.fcio_xfer;
-			fcio.fcio_cmd = fcio32.fcio_cmd;
-			fcio.fcio_flags = fcio32.fcio_flags;
-			fcio.fcio_cmd_flags = fcio32.fcio_cmd_flags;
-			fcio.fcio_ilen = (size_t)fcio32.fcio_ilen;
-			fcio.fcio_ibuf = (caddr_t)(long)fcio32.fcio_ibuf;
-			fcio.fcio_olen = (size_t)fcio32.fcio_olen;
-			fcio.fcio_obuf = (caddr_t)(long)fcio32.fcio_obuf;
-			fcio.fcio_alen = (size_t)fcio32.fcio_alen;
-			fcio.fcio_abuf = (caddr_t)(long)fcio32.fcio_abuf;
-			fcio.fcio_errno = fcio32.fcio_errno;
-			break;
-		}
-
-		case DDI_MODEL_NONE:
-			if (status = ddi_copyin((void *)arg, (void *)&fcio,
-			    sizeof (fcio_t), mode)) {
-				retval = EFAULT;
-			}
-			break;
-		}
-#else	/* _MULTI_DATAMODEL */
 		if (status = ddi_copyin((void *)arg, (void *)&fcio,
 		    sizeof (fcio_t), mode)) {
 			retval = EFAULT;
 			break;
 		}
-#endif	/* _MULTI_DATAMODEL */
 		if (!status) {
 			retval = fcsm_fciocmd(arg, mode, credp, &fcio);
 		}
@@ -1683,35 +1651,7 @@ fcsm_fcio_copyout(fcio_t *fcio, intptr_t arg, int mode)
 {
 	int status;
 
-#ifdef	_MULTI_DATAMODEL
-	switch (ddi_model_convert_from(mode & FMODELS)) {
-	case DDI_MODEL_ILP32: {
-		struct fcio32 fcio32;
-
-		fcio32.fcio_xfer = fcio->fcio_xfer;
-		fcio32.fcio_cmd = fcio->fcio_cmd;
-		fcio32.fcio_flags = fcio->fcio_flags;
-		fcio32.fcio_cmd_flags = fcio->fcio_cmd_flags;
-		fcio32.fcio_ilen = fcio->fcio_ilen;
-		fcio32.fcio_ibuf = (caddr32_t)(long)fcio->fcio_ibuf;
-		fcio32.fcio_olen = fcio->fcio_olen;
-		fcio32.fcio_obuf = (caddr32_t)(long)fcio->fcio_obuf;
-		fcio32.fcio_alen = fcio->fcio_alen;
-		fcio32.fcio_abuf = (caddr32_t)(long)fcio->fcio_abuf;
-		fcio32.fcio_errno = fcio->fcio_errno;
-
-		status = ddi_copyout((void *)&fcio32, (void *)arg,
-		    sizeof (struct fcio32), mode);
-		break;
-	}
-	case DDI_MODEL_NONE:
-		status = ddi_copyout((void *)fcio, (void *)arg,
-		    sizeof (fcio_t), mode);
-		break;
-	}
-#else	/* _MULTI_DATAMODEL */
 	status = ddi_copyout((void *)fcio, (void *)arg, sizeof (fcio_t), mode);
-#endif	/* _MULTI_DATAMODEL */
 
 	return (status);
 }

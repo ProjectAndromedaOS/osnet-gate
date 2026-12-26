@@ -23,6 +23,7 @@
  * Copyright 2004 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
  * Copyright 2012 Milan Jurik. All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -2761,22 +2762,8 @@ get_topology_size(int mode)
 		listhead = listhead->next_listhead;
 	}
 
-#ifdef	_MULTI_DATAMODEL
-	if ((mode & DATAMODEL_MASK) == DATAMODEL_ILP32)
-		/*
-		 * Add extra 4-bytes to make sure connections header
-		 * is double-word aligned
-		 */
-		pointer_area_size =
-		    (total_num_of_adapters + total_num_of_adapters%2) *
-		    sizeof (caddr32_t);
-	else
-		pointer_area_size = total_num_of_adapters * sizeof (caddr_t);
-#else	/* _MULTI_DATAMODEL */
 	mode = mode;
 	pointer_area_size = total_num_of_adapters * sizeof (caddr_t);
-#endif	/* _MULTI_DATAMODEL */
-
 
 	topology_size = sizeof (rsmka_topology_hdr_t) +
 	    pointer_area_size +
@@ -2803,11 +2790,7 @@ get_topology(caddr_t arg, char *bufp, int mode)
 	rsmka_remote_cntlr_t	*rem_cntlr;
 	int			total_num_of_adapters;
 
-#ifdef	_MULTI_DATAMODEL
-	rsmka_topology32_t	*tp32 = (rsmka_topology32_t *)bufp;
-#else
 	mode = mode;
-#endif	/* _MULTI_DATAMODEL */
 
 	DBG_PRINTF((category, RSM_DEBUG_VERBOSE, "get_topology enter\n"));
 
@@ -2828,16 +2811,7 @@ get_topology(caddr_t arg, char *bufp, int mode)
 	bufp = (char *)&tp->connections[0];
 
 	/* leave room for connection pointer area */
-#ifdef	_MULTI_DATAMODEL
-	if ((mode & DATAMODEL_MASK) == DATAMODEL_ILP32)
-		/* make sure bufp is double-word aligned */
-		bufp += (total_num_of_adapters + total_num_of_adapters%2) *
-		    sizeof (caddr32_t);
-	else
-		bufp += total_num_of_adapters * sizeof (caddr_t);
-#else	/* _MULTI_DATAMODEL */
 	bufp += total_num_of_adapters * sizeof (caddr_t);
-#endif	/* _MULTI_DATAMODEL */
 
 	/* fill topology from the adapter and path data */
 	listhead = adapter_listhead_base.next;
@@ -2845,22 +2819,9 @@ get_topology(caddr_t arg, char *bufp, int mode)
 		adapter = listhead->next_adapter;
 		while (adapter != NULL) {
 			/* fill in user based connection pointer */
-#ifdef	_MULTI_DATAMODEL
-			if ((mode & DATAMODEL_MASK) == DATAMODEL_ILP32) {
-				ulong_t delta = (ulong_t)bufp - (ulong_t)tp32;
-				caddr32_t userbase = (caddr32_t)((ulong_t)arg &
-				    0xffffffff);
-				tp32->connections[cntlr++] = userbase + delta;
-			} else {
-				tp->connections[cntlr++] = arg +
-				    (ulong_t)bufp -
-				    (ulong_t)tp;
-			}
-#else	/* _MULTI_DATAMODEL */
-				tp->connections[cntlr++] = arg +
-				    (ulong_t)bufp -
-				    (ulong_t)tp;
-#endif	/* _MULTI_DATAMODEL */
+			tp->connections[cntlr++] = arg +
+			    (ulong_t)bufp -
+			    (ulong_t)tp;
 			connection = (rsmka_connections_t *)bufp;
 			(void) snprintf(connection->hdr.cntlr_name,
 			    MAXNAMELEN, "%s%d",

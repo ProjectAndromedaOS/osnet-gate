@@ -21,6 +21,7 @@
 
 /*
  * Copyright (c) 2013, 2016 by Delphix. All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #ifndef _SYS_TIME_H
@@ -380,10 +381,6 @@ extern	void		dtrace_hres_tick(void);
 
 extern clock_t		ddi_get_lbolt(void);
 extern int64_t		ddi_get_lbolt64(void);
-
-#if defined(_SYSCALL32)
-extern	void		hrt2ts32(hrtime_t, timestruc32_t *);
-#endif
 
 #endif /* _KERNEL */
 

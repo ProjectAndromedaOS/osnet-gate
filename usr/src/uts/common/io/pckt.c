@@ -22,6 +22,7 @@
 /*
  * Copyright 2004 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*	Copyright (c) 1984, 1986, 1987, 1988, 1989 AT&T	*/
@@ -175,9 +176,6 @@ static struct streamtab pcktinfo = {
 struct pckt_info {
 	queue_t		*pi_qptr;		/* back pointer to q */
 	bufcall_id_t	pi_bufcall_id;
-#ifdef _MULTI_DATAMODEL
-	model_t		model;
-#endif /* _MULTI_DATAMODEL */
 };
 
 /*
@@ -223,10 +221,6 @@ pcktopen(
 	 * Allocate state structure.
 	 */
 	pip = kmem_zalloc(sizeof (*pip), KM_SLEEP);
-
-#ifdef _MULTI_DATAMODEL
-	pip->model = ddi_model_convert_from(get_udatamodel());
-#endif /* _MULTI_DATAMODEL */
 
 	/*
 	 * Cross-link.
@@ -487,57 +481,6 @@ pcktwput(
 	return (0);
 }
 
-#ifdef _MULTI_DATAMODEL
-/*
- * reallocb - copy the data block from the given message block into a new block.
- * This function is used in case data block had another message block
- * pointing to it (and hence we just copy this one data block).
- *
- * Returns new message block if successful. On failure it returns NULL.
- * It also tries to do a qbufcall and if that also fails,
- * it frees the message block.
- */
-static mblk_t *
-pckt_reallocb(
-	queue_t *q,	/* Pointer to the read queue */
-	mblk_t *mp)	/* Pointer to the message block to be changed */
-{
-	mblk_t	*nmp;
-
-	ASSERT(mp->b_datap->db_ref >= 1);
-
-	/*
-	 * No reallocation is needed if there is only one reference
-	 * to this data block.
-	 */
-	if (mp->b_datap->db_ref == 1)
-		return (mp);
-
-	if ((nmp = copyb(mp)) == NULL) {
-		struct pckt_info	*pip = (struct pckt_info *)q->q_ptr;
-
-		noenable(q);
-		if (pip->pi_bufcall_id = qbufcall(q, mp->b_wptr - mp->b_rptr,
-		    BPRI_MED, add_ctl_wkup, q)) {
-			/*
-			 * Put the message back onto the q.
-			 */
-			(void) putq(q, mp);
-		} else {
-			/*
-			 * Things are pretty bad and serious if bufcall fails!
-			 * Drop the message in this case.
-			 */
-			freemsg(mp);
-		}
-		return ((mblk_t *)0);
-	}
-
-	nmp->b_cont = mp->b_cont;
-	freeb(mp);
-	return (nmp);
-}
-#endif /* _MULTI_DATAMODEL */
 
 /*
  * add_ctl_info: add message control information to in coming
@@ -598,72 +541,6 @@ add_ctl_info(
 	bp->b_datap->db_type = M_PROTO;
 	*(unsigned char *)bp->b_rptr = mp->b_datap->db_type;
 	bp->b_wptr++;
-
-#ifdef _MULTI_DATAMODEL
-	/*
-	 * Check the datamodel and if the calling program is
-	 * an ILP32 application then we covert the M_IOCTLs and M_READs
-	 * into the native ILP32 format before passing them upstream
-	 * to user mode.
-	 */
-	switch (pip->model) {
-	case DDI_MODEL_ILP32:
-		switch (mp->b_datap->db_type) {
-			/*
-			 * This structure must have the same shape as
-			 * the * ILP32 compilation of `struct iocblk'
-			 * from <sys/stream.h>.
-			 */
-			struct iocblk32 {
-				int32_t		ioc_cmd;
-				caddr32_t	ioc_cr;
-				uint32_t	ioc_id;
-				int32_t		ioc_count;
-				int32_t		ioc_error;
-				int32_t		ioc_rval;
-				int32_t		ioc_fill1;
-				uint32_t	ioc_flag;
-				int32_t		ioc_filler[2];
-			} niocblk_32;
-			struct iocblk		*iocblk_64;
-
-		case M_IOCTL:
-			if ((mp = pckt_reallocb(q, mp)) == (mblk_t *)0)
-				return ((mblk_t *)0);
-
-			bzero(&niocblk_32, sizeof (niocblk_32));
-			iocblk_64 = (struct iocblk *)mp->b_rptr;
-
-			/* Leave the pointer to cred_t structure as it is. */
-			niocblk_32.ioc_cmd = iocblk_64->ioc_cmd;
-			niocblk_32.ioc_cr = (caddr32_t)(uintptr_t)
-			    iocblk_64->ioc_cr;
-			niocblk_32.ioc_id = iocblk_64->ioc_id;
-			niocblk_32.ioc_count = iocblk_64->ioc_count;
-			niocblk_32.ioc_error = iocblk_64->ioc_error;
-			niocblk_32.ioc_rval = iocblk_64->ioc_rval;
-			niocblk_32.ioc_flag = iocblk_64->ioc_flag;
-
-			/* Copy the iocblk structure for ILP32 back */
-			*(struct iocblk32 *)mp->b_rptr = niocblk_32;
-			mp->b_wptr = mp->b_rptr + sizeof (struct iocblk32);
-			break;
-
-		case M_READ:
-			if ((mp = pckt_reallocb(q, mp)) == (mblk_t *)0)
-				return ((mblk_t *)0);
-
-			/* change the size_t to size32_t for ILP32 */
-			*(size32_t *)mp->b_rptr = *(size_t *)mp->b_rptr;
-			mp->b_wptr = mp->b_rptr + sizeof (size32_t);
-			break;
-		}
-		break;
-
-	case DATAMODEL_NONE:
-		break;
-	}
-#endif /* _MULTI_DATAMODEL */
 
 	/*
 	 * Now change the orginal message type to M_DATA and tie them up.

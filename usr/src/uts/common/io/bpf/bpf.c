@@ -41,6 +41,7 @@
  * Copyright 2009 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
  * Copyright 2017 Joyent, Inc.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -1055,87 +1056,6 @@ bpfioctl(dev_t dev, int cmd, intptr_t addr, int mode, cred_t *cred, int *rval)
 		error = bpf_setif(d, lifreq.lifr_name,
 		    sizeof (lifreq.lifr_name));
 		break;
-
-#ifdef _SYSCALL32_IMPL
-	/*
-	 * Set read timeout.
-	 */
-	case BIOCSRTIMEOUT32:
-		{
-			struct timeval32 tv;
-
-			if (copyin((void *)addr, &tv, sizeof (tv)) != 0) {
-				error = EFAULT;
-				break;
-			}
-
-			/* Convert the timeout in microseconds to ticks */
-			d->bd_rtout = drv_usectohz(tv.tv_sec * 1000000 +
-			    tv.tv_usec);
-			if ((d->bd_rtout == 0) && (tv.tv_usec != 0))
-				d->bd_rtout = 1;
-			break;
-		}
-
-	/*
-	 * Get read timeout.
-	 */
-	case BIOCGRTIMEOUT32:
-		{
-			struct timeval32 tv;
-			clock_t ticks;
-
-			ticks = drv_hztousec(d->bd_rtout);
-			tv.tv_sec = ticks / 1000000;
-			tv.tv_usec = ticks - (tv.tv_sec * 1000000);
-			error = copyout(&tv, (void *)addr, sizeof (tv));
-			break;
-		}
-
-	/*
-	 * Get a list of supported device parameters.
-	 */
-	case BIOCGDLTLIST32:
-		if (d->bd_bif == 0) {
-			error = EINVAL;
-		} else {
-			struct bpf_dltlist32 lst32;
-			struct bpf_dltlist list;
-
-			if (copyin((void *)addr, &lst32, sizeof (lst32)) != 0) {
-				error = EFAULT;
-				break;
-			}
-
-			list.bfl_len = lst32.bfl_len;
-			list.bfl_list = (void *)(uint64_t)lst32.bfl_list;
-			error = bpf_getdltlist(d, &list);
-			if (error == 0) {
-				lst32.bfl_len = list.bfl_len;
-
-				if (copyout(&lst32, (void *)addr,
-				    sizeof (lst32)) != 0)
-					error = EFAULT;
-			}
-		}
-		break;
-
-	/*
-	 * Set link layer read filter.
-	 */
-	case BIOCSETF32: {
-		struct bpf_program32 prog32;
-
-		if (ddi_copyin((void *)addr, &prog32, sizeof (prog), mode)) {
-			error = EFAULT;
-			break;
-		}
-		prog.bf_len = prog32.bf_len;
-		prog.bf_insns = (void *)(uint64_t)prog32.bf_insns;
-		error = bpf_setf(d, &prog);
-		break;
-	}
-#endif
 
 	/*
 	 * Set read timeout.

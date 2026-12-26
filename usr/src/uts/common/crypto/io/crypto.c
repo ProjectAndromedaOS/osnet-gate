@@ -23,6 +23,7 @@
  * Copyright 2015 Nexenta Systems, Inc.  All rights reserved.
  * Copyright 2018, Joyent, Inc.
  * Copyright 2023-2025 RackTop Systems, Inc.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 
@@ -936,25 +937,23 @@ release_minor:
 static int
 get_mechanism_number(dev_t dev, caddr_t arg, int mode, int *rval)
 {
-	STRUCT_DECL(crypto_get_mechanism_number, get_number);
+	struct crypto_get_mechanism_number get_number;
 	crypto_mech_type_t number;
 	size_t len;
 	char *mechanism_name;
 	int rv;
 
-	STRUCT_INIT(get_number, mode);
-
-	if (copyin(arg, STRUCT_BUF(get_number), STRUCT_SIZE(get_number)) != 0)
+	if (copyin(arg, &get_number, sizeof (get_number)) != 0)
 		return (EFAULT);
 
-	len = STRUCT_FGET(get_number, pn_mechanism_len);
+	len = get_number.pn_mechanism_len;
 	if (len == 0 || len > CRYPTO_MAX_MECH_NAME) {
 		rv = CRYPTO_ARGUMENTS_BAD;
 		goto out;
 	}
 	mechanism_name = kmem_alloc(len, KM_SLEEP);
 
-	if (copyin(STRUCT_FGETP(get_number, pn_mechanism_string),
+	if (copyin(get_number.pn_mechanism_string,
 	    mechanism_name, len) != 0) {
 		kmem_free(mechanism_name, len);
 		return (EFAULT);
@@ -971,15 +970,15 @@ get_mechanism_number(dev_t dev, caddr_t arg, int mode, int *rval)
 		goto out;
 	}
 
-	bcopy((char *)&number, (char *)STRUCT_FADDR(get_number,
-	    pn_internal_number), sizeof (number));
+	bcopy((char *)&number, (char *)&get_number.pn_internal_number,
+	    sizeof (number));
 
 	rv = CRYPTO_SUCCESS;
 out:
-	STRUCT_FSET(get_number, pn_return_value, rv);
+	get_number.pn_return_value = rv;
 
-	if (copyout(STRUCT_BUF(get_number), arg,
-	    STRUCT_SIZE(get_number)) != 0) {
+	if (copyout(&get_number, arg,
+	    sizeof (get_number)) != 0) {
 		return (EFAULT);
 	}
 	return (0);
@@ -993,7 +992,7 @@ out:
 static int
 get_mechanism_list(dev_t dev, caddr_t arg, int mode, int *rval)
 {
-	STRUCT_DECL(crypto_get_mechanism_list, get_list);
+	struct crypto_get_mechanism_list get_list;
 	crypto_mech_name_t *entries;
 	size_t copyout_size;
 	uint_t req_count;
@@ -1001,27 +1000,25 @@ get_mechanism_list(dev_t dev, caddr_t arg, int mode, int *rval)
 	ulong_t offset;
 	int error = 0;
 
-	STRUCT_INIT(get_list, mode);
-
-	if (copyin(arg, STRUCT_BUF(get_list), STRUCT_SIZE(get_list)) != 0) {
+	if (copyin(arg, &get_list, sizeof (get_list)) != 0) {
 		return (EFAULT);
 	}
 
 	entries = crypto_get_mech_list(&count, KM_SLEEP);
 
 	/* Number of entries caller thinks we have */
-	req_count = STRUCT_FGET(get_list, ml_count);
+	req_count = get_list.ml_count;
 
-	STRUCT_FSET(get_list, ml_count, count);
-	STRUCT_FSET(get_list, ml_return_value, CRYPTO_SUCCESS);
+	get_list.ml_count = count;
+	get_list.ml_return_value = CRYPTO_SUCCESS;
 
 	/* check if buffer is too small */
 	if (count > req_count) {
-		STRUCT_FSET(get_list, ml_return_value, CRYPTO_BUFFER_TOO_SMALL);
+		get_list.ml_return_value = CRYPTO_BUFFER_TOO_SMALL;
 	}
 
 	/* copyout the first stuff */
-	if (copyout(STRUCT_BUF(get_list), arg, STRUCT_SIZE(get_list)) != 0) {
+	if (copyout(&get_list, arg, sizeof (get_list)) != 0) {
 		error = EFAULT;
 	}
 
@@ -1036,8 +1033,8 @@ get_mechanism_list(dev_t dev, caddr_t arg, int mode, int *rval)
 	copyout_size = count * sizeof (crypto_mech_name_t);
 
 	/* copyout entries */
-	offset = (ulong_t)STRUCT_FADDR(get_list, ml_list);
-	offset -= (ulong_t)STRUCT_BUF(get_list);
+	offset = (ulong_t)&get_list.ml_list;
+	offset -= (ulong_t)&get_list;
 	if (copyout(entries, arg + offset, copyout_size) != 0) {
 		error = EFAULT;
 	}
@@ -1055,7 +1052,7 @@ static int
 copyout_mechinfos(int mode, caddr_t out, uint_t count,
     crypto_mechanism_info_t *k_minfos, caddr_t u_minfos)
 {
-	STRUCT_DECL(crypto_mechanism_info, mi);
+	struct crypto_mechanism_info mi;
 	caddr_t p;
 	size_t len;
 	int i;
@@ -1063,19 +1060,17 @@ copyout_mechinfos(int mode, caddr_t out, uint_t count,
 	if (count == 0)
 		return (0);
 
-	STRUCT_INIT(mi, mode);
-
-	len = count * STRUCT_SIZE(mi);
+	len = count * sizeof (mi);
 
 	ASSERT(u_minfos != NULL);
 	p = u_minfos;
 	for (i = 0; i < count; i++) {
-		STRUCT_FSET(mi, mi_min_key_size, k_minfos[i].mi_min_key_size);
-		STRUCT_FSET(mi, mi_max_key_size, k_minfos[i].mi_max_key_size);
-		STRUCT_FSET(mi, mi_keysize_unit, k_minfos[i].mi_keysize_unit);
-		STRUCT_FSET(mi, mi_usage, k_minfos[i].mi_usage);
-		bcopy(STRUCT_BUF(mi), p, STRUCT_SIZE(mi));
-		p += STRUCT_SIZE(mi);
+		mi.mi_min_key_size = k_minfos[i].mi_min_key_size;
+		mi.mi_max_key_size = k_minfos[i].mi_max_key_size;
+		mi.mi_keysize_unit = k_minfos[i].mi_keysize_unit;
+		mi.mi_usage = k_minfos[i].mi_usage;
+		bcopy(&mi, p, sizeof (mi));
+		p += sizeof (mi);
 	}
 
 	if (copyout(u_minfos, out, len) != 0)
@@ -1091,12 +1086,12 @@ copyout_mechinfos(int mode, caddr_t out, uint_t count,
 static int
 get_all_mechanism_info(dev_t dev, caddr_t arg, int mode, int *rval)
 {
-	STRUCT_DECL(crypto_get_all_mechanism_info, get_all_mech);
+	struct crypto_get_all_mechanism_info get_all_mech;
 #ifdef _LP64
-	STRUCT_DECL(crypto_mechanism_info, mi);
+	struct crypto_mechanism_info mi;
 #else
 	/* LINTED E_FUNC_SET_NOT_USED */
-	STRUCT_DECL(crypto_mechanism_info, mi);
+	struct crypto_mechanism_info mi;
 #endif
 	crypto_mech_name_t mech_name;
 	crypto_mech_type_t mech_type;
@@ -1109,15 +1104,13 @@ get_all_mechanism_info(dev_t dev, caddr_t arg, int mode, int *rval)
 	int rv;
 
 	req_count = 0;
-	STRUCT_INIT(get_all_mech, mode);
-	STRUCT_INIT(mi, mode);
 
-	if (copyin(arg, STRUCT_BUF(get_all_mech),
-	    STRUCT_SIZE(get_all_mech)) != 0) {
+	if (copyin(arg, &get_all_mech,
+	    sizeof (get_all_mech)) != 0) {
 		return (EFAULT);
 	}
 
-	(void) strncpy(mech_name, STRUCT_FGET(get_all_mech, mi_mechanism_name),
+	(void) strncpy(mech_name, get_all_mech.mi_mechanism_name,
 	    CRYPTO_MAX_MECH_NAME);
 	mech_type = crypto_mech2id(mech_name);
 
@@ -1134,9 +1127,9 @@ get_all_mechanism_info(dev_t dev, caddr_t arg, int mode, int *rval)
 	/* rv is CRYPTO_SUCCESS at this point */
 
 	/* Number of entries caller thinks we have */
-	req_count = STRUCT_FGET(get_all_mech, mi_count);
+	req_count = get_all_mech.mi_count;
 
-	STRUCT_FSET(get_all_mech, mi_count, num_mech_infos);
+	get_all_mech.mi_count = num_mech_infos;
 
 	/* check if buffer is too small */
 	if (num_mech_infos > req_count) {
@@ -1144,11 +1137,11 @@ get_all_mechanism_info(dev_t dev, caddr_t arg, int mode, int *rval)
 	}
 
 out1:
-	STRUCT_FSET(get_all_mech, mi_return_value, rv);
+	get_all_mech.mi_return_value = rv;
 
 	/* copy the first part */
-	if (copyout(STRUCT_BUF(get_all_mech), arg,
-	    STRUCT_SIZE(get_all_mech)) != 0) {
+	if (copyout(&get_all_mech, arg,
+	    sizeof (get_all_mech)) != 0) {
 		error = EFAULT;
 	}
 
@@ -1163,13 +1156,13 @@ out1:
 	}
 
 	/* copyout mech_infos */
-	offset = (ulong_t)STRUCT_FADDR(get_all_mech, mi_list);
-	offset -= (ulong_t)STRUCT_BUF(get_all_mech);
+	offset = (ulong_t)&get_all_mech.mi_list;
+	offset -= (ulong_t)&get_all_mech;
 
-	u_minfos = kmem_alloc(num_mech_infos * STRUCT_SIZE(mi), KM_SLEEP);
+	u_minfos = kmem_alloc(num_mech_infos * sizeof (mi), KM_SLEEP);
 	error = copyout_mechinfos(mode, arg + offset, num_mech_infos,
 	    mech_infos, u_minfos);
-	kmem_free(u_minfos, num_mech_infos * STRUCT_SIZE(mi));
+	kmem_free(u_minfos, num_mech_infos * sizeof (mi));
 out2:
 	if (mech_infos != NULL)
 		crypto_free_all_mech_info(mech_infos, num_mech_infos);
@@ -1242,7 +1235,7 @@ crypto_get_provider_list(crypto_minor_t *cm, uint_t *count,
 static int
 get_provider_list(dev_t dev, caddr_t arg, int mode, int *rval)
 {
-	STRUCT_DECL(crypto_get_provider_list, get_list);
+	struct crypto_get_provider_list get_list;
 	crypto_provider_entry_t *entries;
 	crypto_minor_t *cm;
 	size_t copyout_size;
@@ -1251,14 +1244,12 @@ get_provider_list(dev_t dev, caddr_t arg, int mode, int *rval)
 	ulong_t offset;
 	int rv;
 
-	STRUCT_INIT(get_list, mode);
-
 	if ((cm = crypto_hold_minor(getminor(dev))) == NULL) {
 		cmn_err(CE_WARN, "get_provider_list: failed holding minor");
 		return (ENXIO);
 	}
 
-	if (copyin(arg, STRUCT_BUF(get_list), STRUCT_SIZE(get_list)) != 0) {
+	if (copyin(arg, &get_list, sizeof (get_list)) != 0) {
 		crypto_release_minor(cm);
 		return (EFAULT);
 	}
@@ -1266,9 +1257,9 @@ get_provider_list(dev_t dev, caddr_t arg, int mode, int *rval)
 	rv = crypto_get_provider_list(cm, &count, &entries, RETURN_LIST);
 	if (rv != CRYPTO_SUCCESS) {
 		crypto_release_minor(cm);
-		STRUCT_FSET(get_list, pl_return_value, rv);
-		if (copyout(STRUCT_BUF(get_list), arg,
-		    STRUCT_SIZE(get_list)) != 0) {
+		get_list.pl_return_value = rv;
+		if (copyout(&get_list, arg,
+		    sizeof (get_list)) != 0) {
 			return (EFAULT);
 		}
 		return (0);
@@ -1276,42 +1267,42 @@ get_provider_list(dev_t dev, caddr_t arg, int mode, int *rval)
 	crypto_release_minor(cm);
 
 	/* Number of slots caller thinks we have */
-	req_count = STRUCT_FGET(get_list, pl_count);
+	req_count = get_list.pl_count;
 
 	/* Check if only requesting number of slots */
 	if (req_count == 0) {
 
-		STRUCT_FSET(get_list, pl_count, count);
-		STRUCT_FSET(get_list, pl_return_value, CRYPTO_SUCCESS);
+		get_list.pl_count = count;
+		get_list.pl_return_value = CRYPTO_SUCCESS;
 
 		crypto_free_provider_list(entries, count);
-		if (copyout(STRUCT_BUF(get_list), arg,
-		    STRUCT_SIZE(get_list)) != 0) {
+		if (copyout(&get_list, arg,
+		    sizeof (get_list)) != 0) {
 			return (EFAULT);
 		}
 		return (0);
 	}
 
 	/* check if buffer is too small */
-	req_count = STRUCT_FGET(get_list, pl_count);
+	req_count = get_list.pl_count;
 	if (count > req_count) {
-		STRUCT_FSET(get_list, pl_count, count);
-		STRUCT_FSET(get_list, pl_return_value, CRYPTO_BUFFER_TOO_SMALL);
+		get_list.pl_count = count;
+		get_list.pl_return_value = CRYPTO_BUFFER_TOO_SMALL;
 		crypto_free_provider_list(entries, count);
-		if (copyout(STRUCT_BUF(get_list), arg,
-		    STRUCT_SIZE(get_list)) != 0) {
+		if (copyout(&get_list, arg,
+		    sizeof (get_list)) != 0) {
 			return (EFAULT);
 		}
 		return (0);
 	}
 
-	STRUCT_FSET(get_list, pl_count, count);
-	STRUCT_FSET(get_list, pl_return_value, CRYPTO_SUCCESS);
+	get_list.pl_count = count;
+	get_list.pl_return_value = CRYPTO_SUCCESS;
 
 	copyout_size = count * sizeof (crypto_provider_entry_t);
 
 	/* copyout the first stuff */
-	if (copyout(STRUCT_BUF(get_list), arg, STRUCT_SIZE(get_list)) != 0) {
+	if (copyout(&get_list, arg, sizeof (get_list)) != 0) {
 		crypto_free_provider_list(entries, count);
 		return (EFAULT);
 	}
@@ -1322,8 +1313,8 @@ get_provider_list(dev_t dev, caddr_t arg, int mode, int *rval)
 	}
 
 	/* copyout entries */
-	offset = (ulong_t)STRUCT_FADDR(get_list, pl_list);
-	offset -= (ulong_t)STRUCT_BUF(get_list);
+	offset = (ulong_t)&get_list.pl_list;
+	offset -= (ulong_t)&get_list;
 	if (copyout(entries, arg + offset, copyout_size) != 0) {
 		crypto_free_provider_list(entries, count);
 		return (EFAULT);
@@ -1337,20 +1328,17 @@ static void
 ext_to_provider_data(int mode, kcf_provider_desc_t *provider,
     crypto_provider_ext_info_t *ei, void *out)
 {
-	STRUCT_DECL(crypto_provider_data, pd);
-	STRUCT_DECL(crypto_version, version);
+	struct crypto_provider_data pd;
+	struct crypto_version version;
 
-	STRUCT_INIT(pd, mode);
-	STRUCT_INIT(version, mode);
-
-	bcopy(provider->pd_description, STRUCT_FGET(pd, pd_prov_desc),
+	bcopy(provider->pd_description, pd.pd_prov_desc,
 	    CRYPTO_PROVIDER_DESCR_MAX_LEN);
 
-	bcopy(ei->ei_label, STRUCT_FGET(pd, pd_label), CRYPTO_EXT_SIZE_LABEL);
-	bcopy(ei->ei_manufacturerID, STRUCT_FGET(pd, pd_manufacturerID),
+	bcopy(ei->ei_label, pd.pd_label, CRYPTO_EXT_SIZE_LABEL);
+	bcopy(ei->ei_manufacturerID, pd.pd_manufacturerID,
 	    CRYPTO_EXT_SIZE_MANUF);
-	bcopy(ei->ei_model, STRUCT_FGET(pd, pd_model), CRYPTO_EXT_SIZE_MODEL);
-	bcopy(ei->ei_serial_number, STRUCT_FGET(pd, pd_serial_number),
+	bcopy(ei->ei_model, pd.pd_model, CRYPTO_EXT_SIZE_MODEL);
+	bcopy(ei->ei_serial_number, pd.pd_serial_number,
 	    CRYPTO_EXT_SIZE_SERIAL);
 	/*
 	 * We do not support ioctls for dual-function crypto operations yet.
@@ -1358,27 +1346,27 @@ ext_to_provider_data(int mode, kcf_provider_desc_t *provider,
 	 */
 	ei->ei_flags &= ~CRYPTO_EXTF_DUAL_CRYPTO_OPERATIONS;
 
-	STRUCT_FSET(pd, pd_flags, ei->ei_flags);
-	STRUCT_FSET(pd, pd_max_session_count, ei->ei_max_session_count);
-	STRUCT_FSET(pd, pd_session_count, (int)CRYPTO_UNAVAILABLE_INFO);
-	STRUCT_FSET(pd, pd_max_rw_session_count, ei->ei_max_session_count);
-	STRUCT_FSET(pd, pd_rw_session_count, (int)CRYPTO_UNAVAILABLE_INFO);
-	STRUCT_FSET(pd, pd_max_pin_len, ei->ei_max_pin_len);
-	STRUCT_FSET(pd, pd_min_pin_len, ei->ei_min_pin_len);
-	STRUCT_FSET(pd, pd_total_public_memory, ei->ei_total_public_memory);
-	STRUCT_FSET(pd, pd_free_public_memory, ei->ei_free_public_memory);
-	STRUCT_FSET(pd, pd_total_private_memory, ei->ei_total_private_memory);
-	STRUCT_FSET(pd, pd_free_private_memory, ei->ei_free_private_memory);
-	STRUCT_FSET(version, cv_major, ei->ei_hardware_version.cv_major);
-	STRUCT_FSET(version, cv_minor, ei->ei_hardware_version.cv_minor);
-	bcopy(STRUCT_BUF(version), STRUCT_FADDR(pd, pd_hardware_version),
-	    STRUCT_SIZE(version));
-	STRUCT_FSET(version, cv_major, ei->ei_firmware_version.cv_major);
-	STRUCT_FSET(version, cv_minor, ei->ei_firmware_version.cv_minor);
-	bcopy(STRUCT_BUF(version), STRUCT_FADDR(pd, pd_firmware_version),
-	    STRUCT_SIZE(version));
-	bcopy(ei->ei_time, STRUCT_FGET(pd, pd_time), CRYPTO_EXT_SIZE_TIME);
-	bcopy(STRUCT_BUF(pd), out, STRUCT_SIZE(pd));
+	pd.pd_flags = ei->ei_flags;
+	pd.pd_max_session_count = ei->ei_max_session_count;
+	pd.pd_session_count = (int)CRYPTO_UNAVAILABLE_INFO;
+	pd.pd_max_rw_session_count = ei->ei_max_session_count;
+	pd.pd_rw_session_count = (int)CRYPTO_UNAVAILABLE_INFO;
+	pd.pd_max_pin_len = ei->ei_max_pin_len;
+	pd.pd_min_pin_len = ei->ei_min_pin_len;
+	pd.pd_total_public_memory = ei->ei_total_public_memory;
+	pd.pd_free_public_memory = ei->ei_free_public_memory;
+	pd.pd_total_private_memory = ei->ei_total_private_memory;
+	pd.pd_free_private_memory = ei->ei_free_private_memory;
+	version.cv_major = ei->ei_hardware_version.cv_major;
+	version.cv_minor = ei->ei_hardware_version.cv_minor;
+	bcopy(&version, &pd.pd_hardware_version,
+	    sizeof (version));
+	version.cv_major = ei->ei_firmware_version.cv_major;
+	version.cv_minor = ei->ei_firmware_version.cv_minor;
+	bcopy(&version, &pd.pd_firmware_version,
+	    sizeof (version));
+	bcopy(ei->ei_time, pd.pd_time, CRYPTO_EXT_SIZE_TIME);
+	bcopy(&pd, out, sizeof (pd));
 }
 
 /*
@@ -1425,7 +1413,7 @@ fabricate_ext_info(kcf_provider_desc_t *provider,
 static int
 get_provider_info(dev_t dev, caddr_t arg, int mode, int *rval)
 {
-	STRUCT_DECL(crypto_get_provider_info, get_info);
+	struct crypto_get_provider_info get_info;
 	crypto_minor_t *cm;
 	crypto_provider_id_t provider_id;
 	kcf_provider_desc_t *provider, *real_provider;
@@ -1435,14 +1423,12 @@ get_provider_info(dev_t dev, caddr_t arg, int mode, int *rval)
 	int rv;
 	kcf_req_params_t params;
 
-	STRUCT_INIT(get_info, mode);
-
 	if ((cm = crypto_hold_minor(getminor(dev))) == NULL) {
 		cmn_err(CE_WARN, "get_provider_info: failed holding minor");
 		return (ENXIO);
 	}
 
-	if (copyin(arg, STRUCT_BUF(get_info), STRUCT_SIZE(get_info)) != 0) {
+	if (copyin(arg, &get_info, sizeof (get_info)) != 0) {
 		crypto_release_minor(cm);
 		return (EFAULT);
 	}
@@ -1463,7 +1449,7 @@ get_provider_info(dev_t dev, caddr_t arg, int mode, int *rval)
 
 	ext_info = kmem_zalloc(need, KM_SLEEP);
 
-	provider_id = STRUCT_FGET(get_info, gi_provider_id);
+	provider_id = get_info.gi_provider_id;
 	mutex_enter(&cm->cm_lock);
 	/* index must be less than count of providers */
 	if (provider_id >= cm->cm_provider_count) {
@@ -1499,7 +1485,7 @@ get_provider_info(dev_t dev, caddr_t arg, int mode, int *rval)
 
 	if (rv == CRYPTO_SUCCESS) {
 		ext_to_provider_data(mode, provider, ext_info,
-		    STRUCT_FADDR(get_info, gi_provider_data));
+		    &get_info.gi_provider_data);
 	}
 
 release_minor:
@@ -1512,8 +1498,8 @@ release_minor:
 	if (error != 0)
 		return (error);
 
-	STRUCT_FSET(get_info, gi_return_value, rv);
-	if (copyout(STRUCT_BUF(get_info), arg, STRUCT_SIZE(get_info)) != 0) {
+	get_info.gi_return_value = rv;
+	if (copyout(&get_info, arg, sizeof (get_info)) != 0) {
 		return (EFAULT);
 	}
 	return (0);
@@ -1528,7 +1514,7 @@ release_minor:
 static int
 get_provider_mechanisms(dev_t dev, caddr_t arg, int mode, int *rval)
 {
-	STRUCT_DECL(crypto_get_provider_mechanisms, get_mechanisms);
+	struct crypto_get_provider_mechanisms get_mechanisms;
 	crypto_mech_name_t *entries;
 	crypto_minor_t *cm;
 	size_t copyout_size;
@@ -1537,44 +1523,42 @@ get_provider_mechanisms(dev_t dev, caddr_t arg, int mode, int *rval)
 	ulong_t offset;
 	int err;
 
-	STRUCT_INIT(get_mechanisms, mode);
-
 	if ((cm = crypto_hold_minor(getminor(dev))) == NULL) {
 		cmn_err(CE_WARN,
 		    "get_provider_mechanisms: failed holding minor");
 		return (ENXIO);
 	}
 
-	if (copyin(arg, STRUCT_BUF(get_mechanisms),
-	    STRUCT_SIZE(get_mechanisms)) != 0) {
+	if (copyin(arg, &get_mechanisms,
+	    sizeof (get_mechanisms)) != 0) {
 		crypto_release_minor(cm);
 		return (EFAULT);
 	}
 
 	/* get array of mechanisms from the core module */
 	if ((err = crypto_get_provider_mechanisms(cm,
-	    STRUCT_FGET(get_mechanisms, pm_provider_id),
+	    get_mechanisms.pm_provider_id,
 	    &count, &entries)) != 0) {
 		crypto_release_minor(cm);
-		STRUCT_FSET(get_mechanisms, pm_return_value, err);
-		if (copyout(STRUCT_BUF(get_mechanisms), arg,
-		    STRUCT_SIZE(get_mechanisms)) != 0) {
+		get_mechanisms.pm_return_value = err;
+		if (copyout(&get_mechanisms, arg,
+		    sizeof (get_mechanisms)) != 0) {
 			return (EFAULT);
 		}
 		return (0);
 	}
 	crypto_release_minor(cm);
 	/* Number of mechs caller thinks we have */
-	req_count = STRUCT_FGET(get_mechanisms, pm_count);
+	req_count = get_mechanisms.pm_count;
 
 	/* Check if caller is just requesting a count of mechanisms */
 	if (req_count == 0) {
-		STRUCT_FSET(get_mechanisms, pm_count, count);
-		STRUCT_FSET(get_mechanisms, pm_return_value, CRYPTO_SUCCESS);
+		get_mechanisms.pm_count = count;
+		get_mechanisms.pm_return_value = CRYPTO_SUCCESS;
 
 		crypto_free_mech_list(entries, count);
-		if (copyout(STRUCT_BUF(get_mechanisms), arg,
-		    STRUCT_SIZE(get_mechanisms)) != 0) {
+		if (copyout(&get_mechanisms, arg,
+		    sizeof (get_mechanisms)) != 0) {
 			return (EFAULT);
 		}
 		return (0);
@@ -1582,25 +1566,24 @@ get_provider_mechanisms(dev_t dev, caddr_t arg, int mode, int *rval)
 
 	/* check if buffer is too small */
 	if (count > req_count) {
-		STRUCT_FSET(get_mechanisms, pm_count, count);
-		STRUCT_FSET(get_mechanisms, pm_return_value,
-		    CRYPTO_BUFFER_TOO_SMALL);
+		get_mechanisms.pm_count = count;
+		get_mechanisms.pm_return_value = CRYPTO_BUFFER_TOO_SMALL;
 		crypto_free_mech_list(entries, count);
-		if (copyout(STRUCT_BUF(get_mechanisms), arg,
-		    STRUCT_SIZE(get_mechanisms)) != 0) {
+		if (copyout(&get_mechanisms, arg,
+		    sizeof (get_mechanisms)) != 0) {
 			return (EFAULT);
 		}
 		return (0);
 	}
 
-	STRUCT_FSET(get_mechanisms, pm_count, count);
-	STRUCT_FSET(get_mechanisms, pm_return_value, CRYPTO_SUCCESS);
+	get_mechanisms.pm_count = count;
+	get_mechanisms.pm_return_value = CRYPTO_SUCCESS;
 
 	copyout_size = count * sizeof (crypto_mech_name_t);
 
 	/* copyout the first stuff */
-	if (copyout(STRUCT_BUF(get_mechanisms), arg,
-	    STRUCT_SIZE(get_mechanisms)) != 0) {
+	if (copyout(&get_mechanisms, arg,
+	    sizeof (get_mechanisms)) != 0) {
 		crypto_free_mech_list(entries, count);
 		return (EFAULT);
 	}
@@ -1610,8 +1593,8 @@ get_provider_mechanisms(dev_t dev, caddr_t arg, int mode, int *rval)
 	}
 
 	/* copyout entries */
-	offset = (ulong_t)STRUCT_FADDR(get_mechanisms, pm_list);
-	offset -= (ulong_t)STRUCT_BUF(get_mechanisms);
+	offset = (ulong_t)&get_mechanisms.pm_list;
+	offset -= (ulong_t)&get_mechanisms;
 	if (copyout(entries, arg + offset, copyout_size) != 0) {
 		crypto_free_mech_list(entries, count);
 		return (EFAULT);
@@ -2170,18 +2153,17 @@ copyin_mech(int mode, crypto_session_data_t *sp, crypto_mechanism_t *in_mech,
     crypto_mechanism_t *out_mech, size_t *out_rctl_bytes,
     boolean_t *out_rctl_chk, int *out_rv, int *out_error)
 {
-	STRUCT_DECL(crypto_mechanism, mech);
+	struct crypto_mechanism mech;
 	caddr_t param;
 	size_t param_len;
 	size_t rctl_bytes = 0;
 	int error = 0;
 	int rv = 0;
 
-	STRUCT_INIT(mech, mode);
-	bcopy(in_mech, STRUCT_BUF(mech), STRUCT_SIZE(mech));
-	param = STRUCT_FGETP(mech, cm_param);
-	param_len = STRUCT_FGET(mech, cm_param_len);
-	out_mech->cm_type = STRUCT_FGET(mech, cm_type);
+	bcopy(in_mech, &mech, sizeof (mech));
+	param = mech.cm_param;
+	param_len = mech.cm_param_len;
+	out_mech->cm_type = mech.cm_type;
 	out_mech->cm_param = NULL;
 	out_mech->cm_param_len = 0;
 	if (param != NULL && param_len != 0) {
@@ -2321,7 +2303,7 @@ copyin_attributes(int mode, crypto_session_data_t *sp,
     caddr_t *u_attrs_out, int *out_rv, int *out_error, size_t *out_rctl_bytes,
     boolean_t *out_rctl_chk, boolean_t copyin_value)
 {
-	STRUCT_DECL(crypto_object_attribute, oa);
+	struct crypto_object_attribute oa;
 	crypto_object_attribute_t *k_attrs = NULL;
 	caddr_t attrs = NULL, ap, p, value;
 	caddr_t k_attrs_buf;
@@ -2336,8 +2318,6 @@ copyin_attributes(int mode, crypto_session_data_t *sp,
 	int rv = 0;
 	int i;
 
-	STRUCT_INIT(oa, mode);
-
 	if (count == 0) {
 		rv = CRYPTO_SUCCESS;
 		goto out;
@@ -2349,7 +2329,7 @@ copyin_attributes(int mode, crypto_session_data_t *sp,
 	}
 
 	/* compute size of crypto_object_attribute array */
-	len = count * STRUCT_SIZE(oa);
+	len = count * sizeof (oa);
 
 	/* this allocation is not charged against the user's resource limit */
 	attrs = kmem_alloc(len, KM_SLEEP);
@@ -2361,8 +2341,8 @@ copyin_attributes(int mode, crypto_session_data_t *sp,
 	/* figure out how much memory to allocate for all of the attributes */
 	ap = attrs;
 	for (i = 0; i < count; i++) {
-		bcopy(ap, STRUCT_BUF(oa), STRUCT_SIZE(oa));
-		tmp_len = roundup(STRUCT_FGET(oa, oa_value_len),
+		bcopy(ap, &oa, sizeof (oa));
+		tmp_len = roundup(oa.oa_value_len,
 		    sizeof (caddr_t));
 		if (tmp_len > crypto_max_buffer_len) {
 			cmn_err(CE_NOTE, "copyin_attributes: buffer greater "
@@ -2371,9 +2351,9 @@ copyin_attributes(int mode, crypto_session_data_t *sp,
 			rv = CRYPTO_ARGUMENTS_BAD;
 			goto out;
 		}
-		if (STRUCT_FGETP(oa, oa_value) != NULL)
+		if (oa.oa_value != NULL)
 			k_attrs_buf_len += tmp_len;
-		ap += STRUCT_SIZE(oa);
+		ap += sizeof (oa);
 	}
 
 	k_attrs_len = count * sizeof (crypto_object_attribute_t);
@@ -2392,10 +2372,10 @@ copyin_attributes(int mode, crypto_session_data_t *sp,
 	ap = attrs;
 	p = k_attrs_buf;
 	for (i = 0; i < count; i++) {
-		bcopy(ap, STRUCT_BUF(oa), STRUCT_SIZE(oa));
-		k_attrs[i].oa_type = STRUCT_FGET(oa, oa_type);
-		value = STRUCT_FGETP(oa, oa_value);
-		value_len = STRUCT_FGET(oa, oa_value_len);
+		bcopy(ap, &oa, sizeof (oa));
+		k_attrs[i].oa_type = oa.oa_type;
+		value = oa.oa_value;
+		value_len = oa.oa_value_len;
 		if (value != NULL && value_len != 0 && copyin_value) {
 			if (copyin(value, p, value_len) != 0) {
 				kmem_free(k_attrs, k_attrs_total_len);
@@ -2412,7 +2392,7 @@ copyin_attributes(int mode, crypto_session_data_t *sp,
 			k_attrs[i].oa_value = NULL;
 		}
 		k_attrs[i].oa_value_len = value_len;
-		ap += STRUCT_SIZE(oa);
+		ap += sizeof (oa);
 	}
 out:
 	if (attrs != NULL) {
@@ -2448,7 +2428,7 @@ copyin_key(int mode, crypto_session_data_t *sp, crypto_key_t *in_key,
     crypto_key_t *out_key, size_t *out_rctl_bytes,
     boolean_t *out_rctl_chk, int *out_rv, int *out_error)
 {
-	STRUCT_DECL(crypto_key, key);
+	struct crypto_key key;
 	crypto_object_attribute_t *k_attrs = NULL;
 	size_t key_bits;
 	size_t key_bytes = 0;
@@ -2457,12 +2437,11 @@ copyin_key(int mode, crypto_session_data_t *sp, crypto_key_t *in_key,
 	int error = 0;
 	int rv = CRYPTO_SUCCESS;
 
-	STRUCT_INIT(key, mode);
-	bcopy(in_key, STRUCT_BUF(key), STRUCT_SIZE(key));
-	out_key->ck_format = STRUCT_FGET(key, ck_format);
+	bcopy(in_key, &key, sizeof (key));
+	out_key->ck_format = key.ck_format;
 	switch (out_key->ck_format) {
 	case CRYPTO_KEY_RAW:
-		key_bits = STRUCT_FGET(key, ck_length);
+		key_bits = key.ck_length;
 		if (key_bits != 0) {
 			if (key_bits >
 			    (CRYPTO_BYTES2BITS(crypto_max_buffer_len))) {
@@ -2483,7 +2462,7 @@ copyin_key(int mode, crypto_session_data_t *sp, crypto_key_t *in_key,
 
 			out_key->ck_data = kmem_alloc(key_bytes, KM_SLEEP);
 
-			if (copyin((char *)STRUCT_FGETP(key, ck_data),
+			if (copyin((char *)key.ck_data,
 			    out_key->ck_data, key_bytes) != 0) {
 				kmem_free(out_key->ck_data, key_bytes);
 				out_key->ck_data = NULL;
@@ -2496,10 +2475,10 @@ copyin_key(int mode, crypto_session_data_t *sp, crypto_key_t *in_key,
 		break;
 
 	case CRYPTO_KEY_ATTR_LIST:
-		count = STRUCT_FGET(key, ck_count);
+		count = key.ck_count;
 
 		if (copyin_attributes(mode, sp, count,
-		    (caddr_t)STRUCT_FGETP(key, ck_attrs), &k_attrs, NULL, NULL,
+		    (caddr_t)key.ck_attrs, &k_attrs, NULL, NULL,
 		    &rv, &error, &rctl_bytes, out_rctl_chk, B_TRUE)) {
 			out_key->ck_count = count;
 			out_key->ck_attrs = k_attrs;
@@ -2511,7 +2490,7 @@ copyin_key(int mode, crypto_session_data_t *sp, crypto_key_t *in_key,
 		break;
 
 	case CRYPTO_KEY_REFERENCE:
-		out_key->ck_obj_id = STRUCT_FGET(key, ck_obj_id);
+		out_key->ck_obj_id = key.ck_obj_id;
 		break;
 
 	default:
@@ -2696,7 +2675,7 @@ cipher_init(dev_t dev, caddr_t arg, int mode, int (*init)(crypto_provider_t,
     crypto_session_id_t, crypto_mechanism_t *, crypto_key_t *,
     crypto_ctx_template_t, crypto_context_t *, crypto_call_req_t *))
 {
-	STRUCT_DECL(crypto_encrypt_init, encrypt_init);
+	struct crypto_encrypt_init encrypt_init;
 	kcf_provider_desc_t *real_provider = NULL;
 	crypto_session_id_t session_id;
 	crypto_mechanism_t mech;
@@ -2714,15 +2693,13 @@ cipher_init(dev_t dev, caddr_t arg, int mode, int (*init)(crypto_provider_t,
 	boolean_t allocated_by_crypto_module = B_FALSE;
 	crypto_func_group_t fg;
 
-	STRUCT_INIT(encrypt_init, mode);
-
 	if ((cm = crypto_hold_minor(getminor(dev))) == NULL) {
 		cmn_err(CE_WARN, "cipher_init: failed holding minor");
 		return (ENXIO);
 	}
 
-	if (copyin(arg, STRUCT_BUF(encrypt_init),
-	    STRUCT_SIZE(encrypt_init)) != 0) {
+	if (copyin(arg, &encrypt_init,
+	    sizeof (encrypt_init)) != 0) {
 		crypto_release_minor(cm);
 		return (EFAULT);
 	}
@@ -2730,13 +2707,13 @@ cipher_init(dev_t dev, caddr_t arg, int mode, int (*init)(crypto_provider_t,
 	mech.cm_param = NULL;
 	bzero(&key, sizeof (crypto_key_t));
 
-	session_id = STRUCT_FGET(encrypt_init, ei_session);
+	session_id = encrypt_init.ei_session;
 
 	if (!get_session_ptr(session_id, cm, &sp, &error, &rv)) {
 		goto out;
 	}
 
-	bcopy(STRUCT_FADDR(encrypt_init, ei_mech), &mech.cm_type,
+	bcopy(&encrypt_init.ei_mech, &mech.cm_type,
 	    sizeof (crypto_mech_type_t));
 
 	if (init == crypto_encrypt_init_prov) {
@@ -2746,7 +2723,7 @@ cipher_init(dev_t dev, caddr_t arg, int mode, int (*init)(crypto_provider_t,
 	}
 
 	/* We need the key length for provider selection so copy it in now. */
-	if (!copyin_key(mode, sp, STRUCT_FADDR(encrypt_init, ei_key), &key,
+	if (!copyin_key(mode, sp, &encrypt_init.ei_key, &key,
 	    &key_rctl_bytes, &key_rctl_chk, &rv, &error)) {
 		goto out;
 	}
@@ -2758,11 +2735,11 @@ cipher_init(dev_t dev, caddr_t arg, int mode, int (*init)(crypto_provider_t,
 	}
 
 	rv = crypto_provider_copyin_mech_param(real_provider,
-	    STRUCT_FADDR(encrypt_init, ei_mech), &mech, mode, &error);
+	    &encrypt_init.ei_mech, &mech, mode, &error);
 
 	if (rv == CRYPTO_NOT_SUPPORTED) {
 		allocated_by_crypto_module = B_TRUE;
-		if (!copyin_mech(mode, sp, STRUCT_FADDR(encrypt_init, ei_mech),
+		if (!copyin_mech(mode, sp, &encrypt_init.ei_mech,
 		    &mech, &mech_rctl_bytes, &mech_rctl_chk, &rv, &error)) {
 			goto out;
 		}
@@ -2803,9 +2780,9 @@ out:
 		/* XXX free context */
 		return (error);
 
-	STRUCT_FSET(encrypt_init, ei_return_value, rv);
-	if (copyout(STRUCT_BUF(encrypt_init), arg,
-	    STRUCT_SIZE(encrypt_init)) != 0) {
+	encrypt_init.ei_return_value = rv;
+	if (copyout(&encrypt_init, arg,
+	    sizeof (encrypt_init)) != 0) {
 		/* XXX free context */
 		return (EFAULT);
 	}
@@ -2835,7 +2812,7 @@ cipher(dev_t dev, caddr_t arg, int mode,
     int (*single)(crypto_context_t, crypto_data_t *, crypto_data_t *,
     crypto_call_req_t *))
 {
-	STRUCT_DECL(crypto_encrypt, encrypt);
+	struct crypto_encrypt encrypt;
 	crypto_session_id_t session_id;
 	crypto_minor_t *cm;
 	crypto_session_data_t *sp = NULL;
@@ -2849,14 +2826,13 @@ cipher(dev_t dev, caddr_t arg, int mode,
 	boolean_t rctl_chk = B_FALSE;
 
 	do_inplace = B_FALSE;
-	STRUCT_INIT(encrypt, mode);
 
 	if ((cm = crypto_hold_minor(getminor(dev))) == NULL) {
 		cmn_err(CE_WARN, "cipher: failed holding minor");
 		return (ENXIO);
 	}
 
-	if (copyin(arg, STRUCT_BUF(encrypt), STRUCT_SIZE(encrypt)) != 0) {
+	if (copyin(arg, &encrypt, sizeof (encrypt)) != 0) {
 		crypto_release_minor(cm);
 		return (EFAULT);
 	}
@@ -2864,14 +2840,14 @@ cipher(dev_t dev, caddr_t arg, int mode,
 	data.cd_raw.iov_base = NULL;
 	encr.cd_raw.iov_base = NULL;
 
-	datalen = STRUCT_FGET(encrypt, ce_datalen);
-	encrlen = STRUCT_FGET(encrypt, ce_encrlen);
+	datalen = encrypt.ce_datalen;
+	encrlen = encrypt.ce_encrlen;
 
 	/*
 	 * Don't allocate output buffer unless both buffer pointer and
 	 * buffer length are not NULL or 0 (length).
 	 */
-	encrbuf = STRUCT_FGETP(encrypt, ce_encrbuf);
+	encrbuf = encrypt.ce_encrbuf;
 	if (encrbuf == NULL || encrlen == 0) {
 		encrlen = 0;
 	}
@@ -2884,13 +2860,13 @@ cipher(dev_t dev, caddr_t arg, int mode,
 		goto release_minor;
 	}
 
-	session_id = STRUCT_FGET(encrypt, ce_session);
+	session_id = encrypt.ce_session;
 
 	if (!get_session_ptr(session_id, cm, &sp, &error, &rv))  {
 		goto release_minor;
 	}
 
-	do_inplace = (STRUCT_FGET(encrypt, ce_flags) &
+	do_inplace = (encrypt.ce_flags &
 	    CRYPTO_INPLACE_OPERATION) != 0;
 	need = do_inplace ? datalen : datalen + encrlen;
 
@@ -2903,7 +2879,7 @@ cipher(dev_t dev, caddr_t arg, int mode,
 	INIT_RAW_CRYPTO_DATA(data, datalen);
 	data.cd_miscdata = NULL;
 
-	if (datalen != 0 && copyin(STRUCT_FGETP(encrypt, ce_databuf),
+	if (datalen != 0 && copyin(encrypt.ce_databuf,
 	    data.cd_raw.iov_base, datalen) != 0) {
 		error = EFAULT;
 		goto release_minor;
@@ -2935,8 +2911,7 @@ cipher(dev_t dev, caddr_t arg, int mode,
 			error = EFAULT;
 			goto release_minor;
 		}
-		STRUCT_FSET(encrypt, ce_encrlen,
-		    (ulong_t)encr.cd_length);
+		encrypt.ce_encrlen = (ulong_t)encr.cd_length;
 	}
 
 	if (rv == CRYPTO_BUFFER_TOO_SMALL) {
@@ -2945,10 +2920,9 @@ cipher(dev_t dev, caddr_t arg, int mode,
 		 * of section 11.2 of the pkcs11 spec. We catch it here and
 		 * provide the correct pkcs11 return value.
 		 */
-		if (STRUCT_FGETP(encrypt, ce_encrbuf) == NULL)
+		if (encrypt.ce_encrbuf == NULL)
 			rv = CRYPTO_SUCCESS;
-		STRUCT_FSET(encrypt, ce_encrlen,
-		    (ulong_t)encr.cd_length);
+		encrypt.ce_encrlen = (ulong_t)encr.cd_length;
 	}
 
 release_minor:
@@ -2965,8 +2939,8 @@ release_minor:
 	if (error != 0)
 		return (error);
 
-	STRUCT_FSET(encrypt, ce_return_value, rv);
-	if (copyout(STRUCT_BUF(encrypt), arg, STRUCT_SIZE(encrypt)) != 0) {
+	encrypt.ce_return_value = rv;
+	if (copyout(&encrypt, arg, sizeof (encrypt)) != 0) {
 		return (EFAULT);
 	}
 	return (0);
@@ -2995,7 +2969,7 @@ cipher_update(dev_t dev, caddr_t arg, int mode,
     int (*update)(crypto_context_t, crypto_data_t *, crypto_data_t *,
     crypto_call_req_t *))
 {
-	STRUCT_DECL(crypto_encrypt_update, encrypt_update);
+	struct crypto_encrypt_update encrypt_update;
 	crypto_session_id_t session_id;
 	crypto_minor_t *cm;
 	crypto_session_data_t *sp = NULL;
@@ -3009,15 +2983,14 @@ cipher_update(dev_t dev, caddr_t arg, int mode,
 	boolean_t rctl_chk = B_FALSE;
 
 	do_inplace = B_FALSE;
-	STRUCT_INIT(encrypt_update, mode);
 
 	if ((cm = crypto_hold_minor(getminor(dev))) == NULL) {
 		cmn_err(CE_WARN, "cipher_update: failed holding minor");
 		return (ENXIO);
 	}
 
-	if (copyin(arg, STRUCT_BUF(encrypt_update),
-	    STRUCT_SIZE(encrypt_update)) != 0) {
+	if (copyin(arg, &encrypt_update,
+	    sizeof (encrypt_update)) != 0) {
 		crypto_release_minor(cm);
 		return (EFAULT);
 	}
@@ -3025,14 +2998,14 @@ cipher_update(dev_t dev, caddr_t arg, int mode,
 	data.cd_raw.iov_base = NULL;
 	encr.cd_raw.iov_base = NULL;
 
-	datalen = STRUCT_FGET(encrypt_update, eu_datalen);
-	encrlen = STRUCT_FGET(encrypt_update, eu_encrlen);
+	datalen = encrypt_update.eu_datalen;
+	encrlen = encrypt_update.eu_encrlen;
 
 	/*
 	 * Don't allocate output buffer unless both buffer pointer and
 	 * buffer length are not NULL or 0 (length).
 	 */
-	encrbuf = STRUCT_FGETP(encrypt_update, eu_encrbuf);
+	encrbuf = encrypt_update.eu_encrbuf;
 	if (encrbuf == NULL || encrlen == 0) {
 		encrlen = 0;
 	}
@@ -3045,13 +3018,13 @@ cipher_update(dev_t dev, caddr_t arg, int mode,
 		goto out;
 	}
 
-	session_id = STRUCT_FGET(encrypt_update, eu_session);
+	session_id = encrypt_update.eu_session;
 
 	if (!get_session_ptr(session_id, cm, &sp, &error, &rv))  {
 		goto out;
 	}
 
-	do_inplace = (STRUCT_FGET(encrypt_update, eu_flags) &
+	do_inplace = (encrypt_update.eu_flags &
 	    CRYPTO_INPLACE_OPERATION) != 0;
 	need = do_inplace ? datalen : datalen + encrlen;
 
@@ -3064,7 +3037,7 @@ cipher_update(dev_t dev, caddr_t arg, int mode,
 	INIT_RAW_CRYPTO_DATA(data, datalen);
 	data.cd_miscdata = NULL;
 
-	if (datalen != 0 && copyin(STRUCT_FGETP(encrypt_update, eu_databuf),
+	if (datalen != 0 && copyin(encrypt_update.eu_databuf,
 	    data.cd_raw.iov_base, datalen) != 0) {
 		error = EFAULT;
 		goto out;
@@ -3101,11 +3074,10 @@ cipher_update(dev_t dev, caddr_t arg, int mode,
 			 * We catch it here and provide the correct pkcs11
 			 * return value.
 			 */
-			if (STRUCT_FGETP(encrypt_update, eu_encrbuf) == NULL)
+			if (encrypt_update.eu_encrbuf == NULL)
 				rv = CRYPTO_SUCCESS;
 		}
-		STRUCT_FSET(encrypt_update, eu_encrlen,
-		    (ulong_t)encr.cd_length);
+		encrypt_update.eu_encrlen = (ulong_t)encr.cd_length;
 	} else {
 		CRYPTO_CANCEL_CTX(ctxpp);
 	}
@@ -3123,9 +3095,9 @@ out:
 	if (error != 0)
 		return (error);
 
-	STRUCT_FSET(encrypt_update, eu_return_value, rv);
-	if (copyout(STRUCT_BUF(encrypt_update), arg,
-	    STRUCT_SIZE(encrypt_update)) != 0) {
+	encrypt_update.eu_return_value = rv;
+	if (copyout(&encrypt_update, arg,
+	    sizeof (encrypt_update)) != 0) {
 		return (EFAULT);
 	}
 	return (0);
@@ -3153,7 +3125,7 @@ static int
 common_final(dev_t dev, caddr_t arg, int mode,
     int (*final)(crypto_context_t, crypto_data_t *, crypto_call_req_t *))
 {
-	STRUCT_DECL(crypto_encrypt_final, encrypt_final);
+	struct crypto_encrypt_final encrypt_final;
 	crypto_session_id_t session_id;
 	crypto_minor_t *cm;
 	crypto_session_data_t *sp = NULL;
@@ -3165,15 +3137,13 @@ common_final(dev_t dev, caddr_t arg, int mode,
 	int rv;
 	boolean_t rctl_chk = B_FALSE;
 
-	STRUCT_INIT(encrypt_final, mode);
-
 	if ((cm = crypto_hold_minor(getminor(dev))) == NULL) {
 		cmn_err(CE_WARN, "common_final: failed holding minor");
 		return (ENXIO);
 	}
 
-	if (copyin(arg, STRUCT_BUF(encrypt_final),
-	    STRUCT_SIZE(encrypt_final)) != 0) {
+	if (copyin(arg, &encrypt_final,
+	    sizeof (encrypt_final)) != 0) {
 		crypto_release_minor(cm);
 		return (EFAULT);
 	}
@@ -3181,13 +3151,13 @@ common_final(dev_t dev, caddr_t arg, int mode,
 	encr.cd_format = CRYPTO_DATA_RAW;
 	encr.cd_raw.iov_base = NULL;
 
-	encrlen = STRUCT_FGET(encrypt_final, ef_encrlen);
+	encrlen = encrypt_final.ef_encrlen;
 
 	/*
 	 * Don't allocate output buffer unless both buffer pointer and
 	 * buffer length are not NULL or 0 (length).
 	 */
-	encrbuf = STRUCT_FGETP(encrypt_final, ef_encrbuf);
+	encrbuf = encrypt_final.ef_encrbuf;
 	if (encrbuf == NULL || encrlen == 0) {
 		encrlen = 0;
 	}
@@ -3199,7 +3169,7 @@ common_final(dev_t dev, caddr_t arg, int mode,
 		goto release_minor;
 	}
 
-	session_id = STRUCT_FGET(encrypt_final, ef_session);
+	session_id = encrypt_final.ef_session;
 
 	if (!get_session_ptr(session_id, cm, &sp, &error, &rv)) {
 		goto release_minor;
@@ -3243,8 +3213,7 @@ common_final(dev_t dev, caddr_t arg, int mode,
 			error = EFAULT;
 			goto release_minor;
 		}
-		STRUCT_FSET(encrypt_final, ef_encrlen,
-		    (ulong_t)encr.cd_length);
+		encrypt_final.ef_encrlen = (ulong_t)encr.cd_length;
 	}
 
 	if (rv == CRYPTO_BUFFER_TOO_SMALL) {
@@ -3253,10 +3222,9 @@ common_final(dev_t dev, caddr_t arg, int mode,
 		 * of section 11.2 of the pkcs11 spec. We catch it here and
 		 * provide the correct pkcs11 return value.
 		 */
-		if (STRUCT_FGETP(encrypt_final, ef_encrbuf) == NULL)
+		if (encrypt_final.ef_encrbuf == NULL)
 			rv = CRYPTO_SUCCESS;
-		STRUCT_FSET(encrypt_final, ef_encrlen,
-		    (ulong_t)encr.cd_length);
+		encrypt_final.ef_encrlen = (ulong_t)encr.cd_length;
 	}
 
 release_minor:
@@ -3270,9 +3238,9 @@ release_minor:
 	if (error != 0)
 		return (error);
 
-	STRUCT_FSET(encrypt_final, ef_return_value, rv);
-	if (copyout(STRUCT_BUF(encrypt_final), arg,
-	    STRUCT_SIZE(encrypt_final)) != 0) {
+	encrypt_final.ef_return_value = rv;
+	if (copyout(&encrypt_final, arg,
+	    sizeof (encrypt_final)) != 0) {
 		return (EFAULT);
 	}
 	return (0);
@@ -3282,7 +3250,7 @@ release_minor:
 static int
 digest_init(dev_t dev, caddr_t arg, int mode, int *rval)
 {
-	STRUCT_DECL(crypto_digest_init, digest_init);
+	struct crypto_digest_init digest_init;
 	kcf_provider_desc_t *real_provider = NULL;
 	crypto_session_id_t session_id;
 	crypto_mechanism_t mech;
@@ -3294,28 +3262,26 @@ digest_init(dev_t dev, caddr_t arg, int mode, int *rval)
 	int error = 0;
 	int rv;
 
-	STRUCT_INIT(digest_init, mode);
-
 	if ((cm = crypto_hold_minor(getminor(dev))) == NULL) {
 		cmn_err(CE_WARN, "digest_init: failed holding minor");
 		return (ENXIO);
 	}
 
-	if (copyin(arg, STRUCT_BUF(digest_init),
-	    STRUCT_SIZE(digest_init)) != 0) {
+	if (copyin(arg, &digest_init,
+	    sizeof (digest_init)) != 0) {
 		crypto_release_minor(cm);
 		return (EFAULT);
 	}
 
 	mech.cm_param = NULL;
 
-	session_id = STRUCT_FGET(digest_init, di_session);
+	session_id = digest_init.di_session;
 
 	if (!get_session_ptr(session_id, cm, &sp, &error, &rv))  {
 		goto out;
 	}
 
-	if (!copyin_mech(mode, sp, STRUCT_FADDR(digest_init, di_mech), &mech,
+	if (!copyin_mech(mode, sp, &digest_init.di_mech, &mech,
 	    &rctl_bytes, &rctl_chk, &rv, &error)) {
 		goto out;
 	}
@@ -3350,9 +3316,9 @@ out:
 	if (error != 0)
 		return (error);
 
-	STRUCT_FSET(digest_init, di_return_value, rv);
-	if (copyout(STRUCT_BUF(digest_init), arg,
-	    STRUCT_SIZE(digest_init)) != 0) {
+	digest_init.di_return_value = rv;
+	if (copyout(&digest_init, arg,
+	    sizeof (digest_init)) != 0) {
 		return (EFAULT);
 	}
 	return (0);
@@ -3362,7 +3328,7 @@ out:
 static int
 digest_update(dev_t dev, caddr_t arg, int mode, int *rval)
 {
-	STRUCT_DECL(crypto_digest_update, digest_update);
+	struct crypto_digest_update digest_update;
 	crypto_session_id_t session_id;
 	crypto_minor_t *cm;
 	crypto_session_data_t *sp = NULL;
@@ -3372,15 +3338,13 @@ digest_update(dev_t dev, caddr_t arg, int mode, int *rval)
 	int rv;
 	boolean_t rctl_chk = B_FALSE;
 
-	STRUCT_INIT(digest_update, mode);
-
 	if ((cm = crypto_hold_minor(getminor(dev))) == NULL) {
 		cmn_err(CE_WARN, "digest_update: failed holding minor");
 		return (ENXIO);
 	}
 
-	if (copyin(arg, STRUCT_BUF(digest_update),
-	    STRUCT_SIZE(digest_update)) != 0) {
+	if (copyin(arg, &digest_update,
+	    sizeof (digest_update)) != 0) {
 		crypto_release_minor(cm);
 		return (EFAULT);
 	}
@@ -3388,7 +3352,7 @@ digest_update(dev_t dev, caddr_t arg, int mode, int *rval)
 	data.cd_format = CRYPTO_DATA_RAW;
 	data.cd_raw.iov_base = NULL;
 
-	datalen = STRUCT_FGET(digest_update, du_datalen);
+	datalen = digest_update.du_datalen;
 	if (datalen > crypto_max_buffer_len) {
 		cmn_err(CE_NOTE, "digest_update: buffer greater than %ld "
 		    "bytes, pid = %d", crypto_max_buffer_len, curproc->p_pid);
@@ -3396,7 +3360,7 @@ digest_update(dev_t dev, caddr_t arg, int mode, int *rval)
 		goto release_minor;
 	}
 
-	session_id = STRUCT_FGET(digest_update, du_session);
+	session_id = digest_update.du_session;
 
 	if (!get_session_ptr(session_id, cm, &sp, &error, &rv))  {
 		goto release_minor;
@@ -3411,7 +3375,7 @@ digest_update(dev_t dev, caddr_t arg, int mode, int *rval)
 	data.cd_raw.iov_base = kmem_alloc(datalen, KM_SLEEP);
 	data.cd_raw.iov_len = datalen;
 
-	if (datalen != 0 && copyin(STRUCT_FGETP(digest_update, du_databuf),
+	if (datalen != 0 && copyin(digest_update.du_databuf,
 	    data.cd_raw.iov_base, datalen) != 0) {
 		error = EFAULT;
 		goto release_minor;
@@ -3435,9 +3399,9 @@ release_minor:
 	if (error != 0)
 		return (error);
 
-	STRUCT_FSET(digest_update, du_return_value, rv);
-	if (copyout(STRUCT_BUF(digest_update), arg,
-	    STRUCT_SIZE(digest_update)) != 0) {
+	digest_update.du_return_value = rv;
+	if (copyout(&digest_update, arg,
+	    sizeof (digest_update)) != 0) {
 		return (EFAULT);
 	}
 	return (0);
@@ -3447,7 +3411,7 @@ release_minor:
 static int
 digest_key(dev_t dev, caddr_t arg, int mode, int *rval)
 {
-	STRUCT_DECL(crypto_digest_key, digest_key);
+	struct crypto_digest_key digest_key;
 	crypto_session_id_t session_id;
 	crypto_key_t key;
 	crypto_minor_t *cm;
@@ -3457,27 +3421,25 @@ digest_key(dev_t dev, caddr_t arg, int mode, int *rval)
 	int error = 0;
 	int rv;
 
-	STRUCT_INIT(digest_key, mode);
-
 	if ((cm = crypto_hold_minor(getminor(dev))) == NULL) {
 		cmn_err(CE_WARN, "digest_key: failed holding minor");
 		return (ENXIO);
 	}
 
-	if (copyin(arg, STRUCT_BUF(digest_key), STRUCT_SIZE(digest_key)) != 0) {
+	if (copyin(arg, &digest_key, sizeof (digest_key)) != 0) {
 		crypto_release_minor(cm);
 		return (EFAULT);
 	}
 
 	bzero(&key, sizeof (crypto_key_t));
 
-	session_id = STRUCT_FGET(digest_key, dk_session);
+	session_id = digest_key.dk_session;
 
 	if (!get_session_ptr(session_id, cm, &sp, &error, &rv))  {
 		goto out;
 	}
 
-	if (!copyin_key(mode, sp, STRUCT_FADDR(digest_key, dk_key), &key,
+	if (!copyin_key(mode, sp, &digest_key.dk_key, &key,
 	    &rctl_bytes, &key_rctl_chk, &rv, &error)) {
 		goto out;
 	}
@@ -3495,9 +3457,9 @@ out:
 	if (error != 0)
 		return (error);
 
-	STRUCT_FSET(digest_key, dk_return_value, rv);
-	if (copyout(STRUCT_BUF(digest_key), arg,
-	    STRUCT_SIZE(digest_key)) != 0) {
+	digest_key.dk_return_value = rv;
+	if (copyout(&digest_key, arg,
+	    sizeof (digest_key)) != 0) {
 		return (EFAULT);
 	}
 	return (0);
@@ -3555,7 +3517,7 @@ common_digest(dev_t dev, caddr_t arg, int mode,
     int (*single)(crypto_context_t, crypto_data_t *, crypto_data_t *,
     crypto_call_req_t *))
 {
-	STRUCT_DECL(crypto_digest, crypto_digest);
+	struct crypto_digest crypto_digest;
 	crypto_session_id_t session_id;
 	crypto_minor_t *cm;
 	crypto_session_data_t *sp = NULL;
@@ -3567,15 +3529,13 @@ common_digest(dev_t dev, caddr_t arg, int mode,
 	int rv;
 	boolean_t rctl_chk = B_FALSE;
 
-	STRUCT_INIT(crypto_digest, mode);
-
 	if ((cm = crypto_hold_minor(getminor(dev))) == NULL) {
 		cmn_err(CE_WARN, "common_digest: failed holding minor");
 		return (ENXIO);
 	}
 
-	if (copyin(arg, STRUCT_BUF(crypto_digest),
-	    STRUCT_SIZE(crypto_digest)) != 0) {
+	if (copyin(arg, &crypto_digest,
+	    sizeof (crypto_digest)) != 0) {
 		crypto_release_minor(cm);
 		return (EFAULT);
 	}
@@ -3585,14 +3545,14 @@ common_digest(dev_t dev, caddr_t arg, int mode,
 	data.cd_miscdata = NULL;
 	digest.cd_miscdata = NULL;
 
-	datalen = STRUCT_FGET(crypto_digest, cd_datalen);
-	digestlen = STRUCT_FGET(crypto_digest, cd_digestlen);
+	datalen = crypto_digest.cd_datalen;
+	digestlen = crypto_digest.cd_digestlen;
 
 	/*
 	 * Don't allocate output buffer unless both buffer pointer and
 	 * buffer length are not NULL or 0 (length).
 	 */
-	digestbuf = STRUCT_FGETP(crypto_digest, cd_digestbuf);
+	digestbuf = crypto_digest.cd_digestbuf;
 	if (digestbuf == NULL || digestlen == 0) {
 		digestlen = 0;
 	}
@@ -3605,7 +3565,7 @@ common_digest(dev_t dev, caddr_t arg, int mode,
 		goto release_minor;
 	}
 
-	session_id = STRUCT_FGET(crypto_digest, cd_session);
+	session_id = crypto_digest.cd_session;
 
 	if (!get_session_ptr(session_id, cm, &sp, &error, &rv))  {
 		goto release_minor;
@@ -3620,7 +3580,7 @@ common_digest(dev_t dev, caddr_t arg, int mode,
 
 	INIT_RAW_CRYPTO_DATA(data, datalen);
 
-	if (datalen != 0 && copyin(STRUCT_FGETP(crypto_digest, cd_databuf),
+	if (datalen != 0 && copyin(crypto_digest.cd_databuf,
 	    data.cd_raw.iov_base, datalen) != 0) {
 		error = EFAULT;
 		goto release_minor;
@@ -3656,8 +3616,7 @@ common_digest(dev_t dev, caddr_t arg, int mode,
 			error = EFAULT;
 			goto release_minor;
 		}
-		STRUCT_FSET(crypto_digest, cd_digestlen,
-		    (ulong_t)digest.cd_length);
+		crypto_digest.cd_digestlen = (ulong_t)digest.cd_length;
 	}
 
 	if (rv == CRYPTO_BUFFER_TOO_SMALL) {
@@ -3666,10 +3625,9 @@ common_digest(dev_t dev, caddr_t arg, int mode,
 		 * of section 11.2 of the pkcs11 spec. We catch it here and
 		 * provide the correct pkcs11 return value.
 		 */
-		if (STRUCT_FGETP(crypto_digest, cd_digestbuf) == NULL)
+		if (crypto_digest.cd_digestbuf == NULL)
 			rv = CRYPTO_SUCCESS;
-		STRUCT_FSET(crypto_digest, cd_digestlen,
-		    (ulong_t)digest.cd_length);
+		crypto_digest.cd_digestlen = (ulong_t)digest.cd_length;
 	}
 
 release_minor:
@@ -3686,9 +3644,9 @@ release_minor:
 	if (error != 0)
 		return (error);
 
-	STRUCT_FSET(crypto_digest, cd_return_value, rv);
-	if (copyout(STRUCT_BUF(crypto_digest), arg,
-	    STRUCT_SIZE(crypto_digest)) != 0) {
+	crypto_digest.cd_return_value = rv;
+	if (copyout(&crypto_digest, arg,
+	    sizeof (crypto_digest)) != 0) {
 		return (EFAULT);
 	}
 	return (0);
@@ -3730,7 +3688,7 @@ out:
 static int
 set_pin(dev_t dev, caddr_t arg, int mode, int *rval)
 {
-	STRUCT_DECL(crypto_set_pin, set_pin);
+	struct crypto_set_pin set_pin;
 	kcf_provider_desc_t *real_provider;
 	kcf_req_params_t params;
 	crypto_minor_t *cm;
@@ -3742,34 +3700,32 @@ set_pin(dev_t dev, caddr_t arg, int mode, int *rval)
 	int error = 0;
 	int rv;
 
-	STRUCT_INIT(set_pin, mode);
-
 	if ((cm = crypto_hold_minor(getminor(dev))) == NULL) {
 		cmn_err(CE_WARN, "set_pin: failed holding minor");
 		return (ENXIO);
 	}
 
-	if (copyin(arg, STRUCT_BUF(set_pin),
-	    STRUCT_SIZE(set_pin)) != 0) {
+	if (copyin(arg, &set_pin,
+	    sizeof (set_pin)) != 0) {
 		crypto_release_minor(cm);
 		return (EFAULT);
 	}
 
-	old_pin_len = STRUCT_FGET(set_pin, sp_old_len);
+	old_pin_len = set_pin.sp_old_len;
 
-	if (get_pin_and_session_ptr(STRUCT_FGETP(set_pin, sp_old_pin),
-	    &old_pin, old_pin_len, cm, STRUCT_FGET(set_pin, sp_session),
+	if (get_pin_and_session_ptr(set_pin.sp_old_pin,
+	    &old_pin, old_pin_len, cm, set_pin.sp_session,
 	    &sp, &rv, &error) != 0)
 		goto release_minor;
 
-	new_pin_len = STRUCT_FGET(set_pin, sp_new_len);
+	new_pin_len = set_pin.sp_new_len;
 	if (new_pin_len > KCF_MAX_PIN_LEN) {
 		rv = CRYPTO_PIN_LEN_RANGE;
 		goto out;
 	}
 	new_pin = kmem_alloc(new_pin_len, KM_SLEEP);
 
-	if (new_pin_len != 0 && copyin(STRUCT_FGETP(set_pin, sp_new_pin),
+	if (new_pin_len != 0 && copyin(set_pin.sp_new_pin,
 	    new_pin, new_pin_len) != 0) {
 		error = EFAULT;
 		goto out;
@@ -3807,8 +3763,8 @@ release_minor:
 	if (error != 0)
 		return (error);
 
-	STRUCT_FSET(set_pin, sp_return_value, rv);
-	if (copyout(STRUCT_BUF(set_pin), arg, STRUCT_SIZE(set_pin)) != 0) {
+	set_pin.sp_return_value = rv;
+	if (copyout(&set_pin, arg, sizeof (set_pin)) != 0) {
 		return (EFAULT);
 	}
 	return (0);
@@ -3818,7 +3774,7 @@ release_minor:
 static int
 login(dev_t dev, caddr_t arg, int mode, int *rval)
 {
-	STRUCT_DECL(crypto_login, login);
+	struct crypto_login login;
 	kcf_provider_desc_t *real_provider;
 	kcf_req_params_t params;
 	crypto_minor_t *cm;
@@ -3829,24 +3785,22 @@ login(dev_t dev, caddr_t arg, int mode, int *rval)
 	int error = 0;
 	int rv;
 
-	STRUCT_INIT(login, mode);
-
 	if ((cm = crypto_hold_minor(getminor(dev))) == NULL) {
 		cmn_err(CE_WARN, "login: failed holding minor");
 		return (ENXIO);
 	}
 
-	if (copyin(arg, STRUCT_BUF(login), STRUCT_SIZE(login)) != 0) {
+	if (copyin(arg, &login, sizeof (login)) != 0) {
 		crypto_release_minor(cm);
 		return (EFAULT);
 	}
 
-	user_type = STRUCT_FGET(login, co_user_type);
+	user_type = login.co_user_type;
 
-	pin_len = STRUCT_FGET(login, co_pin_len);
+	pin_len = login.co_pin_len;
 
-	if (get_pin_and_session_ptr(STRUCT_FGETP(login, co_pin),
-	    &pin, pin_len, cm, STRUCT_FGET(login, co_session),
+	if (get_pin_and_session_ptr(login.co_pin,
+	    &pin, pin_len, cm, login.co_session,
 	    &sp, &rv, &error) != 0) {
 		if (rv == CRYPTO_PIN_LEN_RANGE)
 			rv = CRYPTO_PIN_INCORRECT;
@@ -3881,8 +3835,8 @@ release_minor:
 	if (error != 0)
 		return (error);
 
-	STRUCT_FSET(login, co_return_value, rv);
-	if (copyout(STRUCT_BUF(login), arg, STRUCT_SIZE(login)) != 0) {
+	login.co_return_value = rv;
+	if (copyout(&login, arg, sizeof (login)) != 0) {
 		return (EFAULT);
 	}
 	return (0);
@@ -3983,7 +3937,7 @@ sign_verify_init(dev_t dev, caddr_t arg, int mode,
     crypto_mechanism_t *, crypto_key_t *, crypto_ctx_template_t,
     crypto_context_t *, crypto_call_req_t *))
 {
-	STRUCT_DECL(crypto_sign_init, sign_init);
+	struct crypto_sign_init sign_init;
 	kcf_provider_desc_t *real_provider = NULL;
 	crypto_session_id_t session_id;
 	crypto_mechanism_t mech;
@@ -4001,14 +3955,12 @@ sign_verify_init(dev_t dev, caddr_t arg, int mode,
 	boolean_t allocated_by_crypto_module = B_FALSE;
 	crypto_func_group_t fg;
 
-	STRUCT_INIT(sign_init, mode);
-
 	if ((cm = crypto_hold_minor(getminor(dev))) == NULL) {
 		cmn_err(CE_WARN, "sign_verify_init: failed holding minor");
 		return (ENXIO);
 	}
 
-	if (copyin(arg, STRUCT_BUF(sign_init), STRUCT_SIZE(sign_init)) != 0) {
+	if (copyin(arg, &sign_init, sizeof (sign_init)) != 0) {
 		crypto_release_minor(cm);
 		return (EFAULT);
 	}
@@ -4016,13 +3968,13 @@ sign_verify_init(dev_t dev, caddr_t arg, int mode,
 	mech.cm_param = NULL;
 	bzero(&key, sizeof (key));
 
-	session_id = STRUCT_FGET(sign_init, si_session);
+	session_id = sign_init.si_session;
 
 	if (!get_session_ptr(session_id, cm, &sp, &error, &rv)) {
 		goto out;
 	}
 
-	bcopy(STRUCT_FADDR(sign_init, si_mech), &mech.cm_type,
+	bcopy(&sign_init.si_mech, &mech.cm_type,
 	    sizeof (crypto_mech_type_t));
 
 	ASSERT(init == crypto_sign_init_prov ||
@@ -4049,7 +4001,7 @@ sign_verify_init(dev_t dev, caddr_t arg, int mode,
 	}
 
 	/* We need the key length for provider selection so copy it in now. */
-	if (!copyin_key(mode, sp, STRUCT_FADDR(sign_init, si_key), &key,
+	if (!copyin_key(mode, sp, &sign_init.si_key, &key,
 	    &key_rctl_bytes, &key_rctl_chk, &rv, &error)) {
 		goto out;
 	}
@@ -4061,11 +4013,11 @@ sign_verify_init(dev_t dev, caddr_t arg, int mode,
 	}
 
 	rv = crypto_provider_copyin_mech_param(real_provider,
-	    STRUCT_FADDR(sign_init, si_mech), &mech, mode, &error);
+	    &sign_init.si_mech, &mech, mode, &error);
 
 	if (rv == CRYPTO_NOT_SUPPORTED) {
 		allocated_by_crypto_module = B_TRUE;
-		if (!copyin_mech(mode, sp, STRUCT_FADDR(sign_init, si_mech),
+		if (!copyin_mech(mode, sp, &sign_init.si_mech,
 		    &mech, &mech_rctl_bytes, &mech_rctl_chk, &rv, &error)) {
 			goto out;
 		}
@@ -4102,8 +4054,8 @@ out:
 	if (error != 0)
 		return (error);
 
-	STRUCT_FSET(sign_init, si_return_value, rv);
-	if (copyout(STRUCT_BUF(sign_init), arg, STRUCT_SIZE(sign_init)) != 0) {
+	sign_init.si_return_value = rv;
+	if (copyout(&sign_init, arg, sizeof (sign_init)) != 0) {
 		return (EFAULT);
 	}
 	return (0);
@@ -4127,7 +4079,7 @@ sign_recover(dev_t dev, caddr_t arg, int mode, int *rval)
 static int
 verify(dev_t dev, caddr_t arg, int mode, int *rval)
 {
-	STRUCT_DECL(crypto_verify, verify);
+	struct crypto_verify verify;
 	crypto_session_id_t session_id;
 	crypto_minor_t *cm;
 	crypto_session_data_t *sp = NULL;
@@ -4137,14 +4089,12 @@ verify(dev_t dev, caddr_t arg, int mode, int *rval)
 	int rv;
 	boolean_t rctl_chk = B_FALSE;
 
-	STRUCT_INIT(verify, mode);
-
 	if ((cm = crypto_hold_minor(getminor(dev))) == NULL) {
 		cmn_err(CE_WARN, "verify: failed holding minor");
 		return (ENXIO);
 	}
 
-	if (copyin(arg, STRUCT_BUF(verify), STRUCT_SIZE(verify)) != 0) {
+	if (copyin(arg, &verify, sizeof (verify)) != 0) {
 		crypto_release_minor(cm);
 		return (EFAULT);
 	}
@@ -4152,8 +4102,8 @@ verify(dev_t dev, caddr_t arg, int mode, int *rval)
 	data.cd_raw.iov_base = NULL;
 	sign.cd_raw.iov_base = NULL;
 
-	datalen = STRUCT_FGET(verify, cv_datalen);
-	signlen = STRUCT_FGET(verify, cv_signlen);
+	datalen = verify.cv_datalen;
+	signlen = verify.cv_signlen;
 	if (datalen > crypto_max_buffer_len ||
 	    signlen > crypto_max_buffer_len) {
 		cmn_err(CE_NOTE, "verify: buffer greater than %ld bytes, "
@@ -4162,7 +4112,7 @@ verify(dev_t dev, caddr_t arg, int mode, int *rval)
 		goto release_minor;
 	}
 
-	session_id = STRUCT_FGET(verify, cv_session);
+	session_id = verify.cv_session;
 
 	if (!get_session_ptr(session_id, cm, &sp, &error, &rv)) {
 		goto release_minor;
@@ -4178,13 +4128,13 @@ verify(dev_t dev, caddr_t arg, int mode, int *rval)
 	INIT_RAW_CRYPTO_DATA(data, datalen);
 	INIT_RAW_CRYPTO_DATA(sign, signlen);
 
-	if (datalen != 0 && copyin(STRUCT_FGETP(verify, cv_databuf),
+	if (datalen != 0 && copyin(verify.cv_databuf,
 	    data.cd_raw.iov_base, datalen) != 0) {
 		error = EFAULT;
 		goto release_minor;
 	}
 
-	if (signlen != 0 && copyin(STRUCT_FGETP(verify, cv_signbuf),
+	if (signlen != 0 && copyin(verify.cv_signbuf,
 	    sign.cd_raw.iov_base, signlen) != 0) {
 		error = EFAULT;
 		goto release_minor;
@@ -4208,8 +4158,8 @@ release_minor:
 	if (error != 0)
 		return (error);
 
-	STRUCT_FSET(verify, cv_return_value, rv);
-	if (copyout(STRUCT_BUF(verify), arg, STRUCT_SIZE(verify)) != 0) {
+	verify.cv_return_value = rv;
+	if (copyout(&verify, arg, sizeof (verify)) != 0) {
 		return (EFAULT);
 	}
 	return (0);
@@ -4244,7 +4194,7 @@ static int
 sign_verify_update(dev_t dev, caddr_t arg, int mode,
     int (*update)(crypto_context_t, crypto_data_t *, crypto_call_req_t *))
 {
-	STRUCT_DECL(crypto_sign_update, sign_update);
+	struct crypto_sign_update sign_update;
 	crypto_session_id_t session_id;
 	crypto_minor_t *cm;
 	crypto_session_data_t *sp = NULL;
@@ -4255,15 +4205,13 @@ sign_verify_update(dev_t dev, caddr_t arg, int mode,
 	int rv;
 	boolean_t rctl_chk = B_FALSE;
 
-	STRUCT_INIT(sign_update, mode);
-
 	if ((cm = crypto_hold_minor(getminor(dev))) == NULL) {
 		cmn_err(CE_WARN, "sign_verify_update: failed holding minor");
 		return (ENXIO);
 	}
 
-	if (copyin(arg, STRUCT_BUF(sign_update),
-	    STRUCT_SIZE(sign_update)) != 0) {
+	if (copyin(arg, &sign_update,
+	    sizeof (sign_update)) != 0) {
 		crypto_release_minor(cm);
 		return (EFAULT);
 	}
@@ -4271,7 +4219,7 @@ sign_verify_update(dev_t dev, caddr_t arg, int mode,
 	data.cd_raw.iov_base = NULL;
 	data.cd_miscdata = NULL;
 
-	datalen = STRUCT_FGET(sign_update, su_datalen);
+	datalen = sign_update.su_datalen;
 	if (datalen > crypto_max_buffer_len) {
 		cmn_err(CE_NOTE, "sign_verify_update: buffer greater than %ld "
 		    "bytes, pid = %d", crypto_max_buffer_len, curproc->p_pid);
@@ -4279,7 +4227,7 @@ sign_verify_update(dev_t dev, caddr_t arg, int mode,
 		goto release_minor;
 	}
 
-	session_id = STRUCT_FGET(sign_update, su_session);
+	session_id = sign_update.su_session;
 
 	if (!get_session_ptr(session_id, cm, &sp, &error, &rv)) {
 		goto release_minor;
@@ -4293,7 +4241,7 @@ sign_verify_update(dev_t dev, caddr_t arg, int mode,
 
 	INIT_RAW_CRYPTO_DATA(data, datalen);
 
-	if (datalen != 0 && copyin(STRUCT_FGETP(sign_update, su_databuf),
+	if (datalen != 0 && copyin(sign_update.su_databuf,
 	    data.cd_raw.iov_base, datalen) != 0) {
 		error = EFAULT;
 		goto release_minor;
@@ -4325,9 +4273,9 @@ release_minor:
 	if (error != 0)
 		return (error);
 
-	STRUCT_FSET(sign_update, su_return_value, rv);
-	if (copyout(STRUCT_BUF(sign_update), arg,
-	    STRUCT_SIZE(sign_update)) != 0) {
+	sign_update.su_return_value = rv;
+	if (copyout(&sign_update, arg,
+	    sizeof (sign_update)) != 0) {
 		return (EFAULT);
 	}
 	return (0);
@@ -4348,7 +4296,7 @@ sign_final(dev_t dev, caddr_t arg, int mode, int *rval)
 static int
 verify_final(dev_t dev, caddr_t arg, int mode, int *rval)
 {
-	STRUCT_DECL(crypto_verify_final, verify_final);
+	struct crypto_verify_final verify_final;
 	crypto_session_id_t session_id;
 	crypto_minor_t *cm;
 	crypto_session_data_t *sp = NULL;
@@ -4358,22 +4306,20 @@ verify_final(dev_t dev, caddr_t arg, int mode, int *rval)
 	int rv;
 	boolean_t rctl_chk = B_FALSE;
 
-	STRUCT_INIT(verify_final, mode);
-
 	if ((cm = crypto_hold_minor(getminor(dev))) == NULL) {
 		cmn_err(CE_WARN, "verify_final: failed holding minor");
 		return (ENXIO);
 	}
 
-	if (copyin(arg, STRUCT_BUF(verify_final),
-	    STRUCT_SIZE(verify_final)) != 0) {
+	if (copyin(arg, &verify_final,
+	    sizeof (verify_final)) != 0) {
 		crypto_release_minor(cm);
 		return (EFAULT);
 	}
 
 	sign.cd_raw.iov_base = NULL;
 
-	signlen = STRUCT_FGET(verify_final, vf_signlen);
+	signlen = verify_final.vf_signlen;
 	if (signlen > crypto_max_buffer_len) {
 		cmn_err(CE_NOTE, "verify_final: buffer greater than %ld "
 		    "bytes, pid = %d", crypto_max_buffer_len, curproc->p_pid);
@@ -4381,7 +4327,7 @@ verify_final(dev_t dev, caddr_t arg, int mode, int *rval)
 		goto release_minor;
 	}
 
-	session_id = STRUCT_FGET(verify_final, vf_session);
+	session_id = verify_final.vf_session;
 
 	if (!get_session_ptr(session_id, cm, &sp, &error, &rv)) {
 		goto release_minor;
@@ -4395,7 +4341,7 @@ verify_final(dev_t dev, caddr_t arg, int mode, int *rval)
 
 	INIT_RAW_CRYPTO_DATA(sign, signlen);
 
-	if (signlen != 0 && copyin(STRUCT_FGETP(verify_final, vf_signbuf),
+	if (signlen != 0 && copyin(verify_final.vf_signbuf,
 	    sign.cd_raw.iov_base, signlen) != 0) {
 		error = EFAULT;
 		goto release_minor;
@@ -4416,9 +4362,9 @@ release_minor:
 	if (error != 0)
 		return (error);
 
-	STRUCT_FSET(verify_final, vf_return_value, rv);
-	if (copyout(STRUCT_BUF(verify_final), arg,
-	    STRUCT_SIZE(verify_final)) != 0) {
+	verify_final.vf_return_value = rv;
+	if (copyout(&verify_final, arg,
+	    sizeof (verify_final)) != 0) {
 		return (EFAULT);
 	}
 	return (0);
@@ -4428,7 +4374,7 @@ release_minor:
 static int
 seed_random(dev_t dev, caddr_t arg, int mode, int *rval)
 {
-	STRUCT_DECL(crypto_seed_random, seed_random);
+	struct crypto_seed_random seed_random;
 	kcf_provider_desc_t *real_provider = NULL;
 	kcf_req_params_t params;
 	crypto_session_id_t session_id;
@@ -4441,20 +4387,18 @@ seed_random(dev_t dev, caddr_t arg, int mode, int *rval)
 	int rv;
 	boolean_t rctl_chk = B_FALSE;
 
-	STRUCT_INIT(seed_random, mode);
-
 	if ((cm = crypto_hold_minor(getminor(dev))) == NULL) {
 		cmn_err(CE_WARN, "seed_random: failed holding minor");
 		return (ENXIO);
 	}
 
-	if (copyin(arg, STRUCT_BUF(seed_random),
-	    STRUCT_SIZE(seed_random)) != 0) {
+	if (copyin(arg, &seed_random,
+	    sizeof (seed_random)) != 0) {
 		crypto_release_minor(cm);
 		return (EFAULT);
 	}
 
-	seed_len = STRUCT_FGET(seed_random, sr_seedlen);
+	seed_len = seed_random.sr_seedlen;
 	if (seed_len > crypto_max_buffer_len) {
 		cmn_err(CE_NOTE, "seed_random: buffer greater than %ld "
 		    "bytes, pid = %d", crypto_max_buffer_len, curproc->p_pid);
@@ -4462,7 +4406,7 @@ seed_random(dev_t dev, caddr_t arg, int mode, int *rval)
 		goto release_minor;
 	}
 
-	session_id = STRUCT_FGET(seed_random, sr_session);
+	session_id = seed_random.sr_session;
 
 	if (!get_session_ptr(session_id, cm, &sp, &error, &rv)) {
 		goto release_minor;
@@ -4475,7 +4419,7 @@ seed_random(dev_t dev, caddr_t arg, int mode, int *rval)
 	need = seed_len;
 	seed_buffer = kmem_alloc(seed_len, KM_SLEEP);
 
-	if (seed_len != 0 && copyin(STRUCT_FGETP(seed_random, sr_seedbuf),
+	if (seed_len != 0 && copyin(seed_random.sr_seedbuf,
 	    seed_buffer, seed_len) != 0) {
 		error = EFAULT;
 		goto release_minor;
@@ -4507,9 +4451,9 @@ release_minor:
 	if (error != 0)
 		return (error);
 
-	STRUCT_FSET(seed_random, sr_return_value, rv);
-	if (copyout(STRUCT_BUF(seed_random), arg,
-	    STRUCT_SIZE(seed_random)) != 0) {
+	seed_random.sr_return_value = rv;
+	if (copyout(&seed_random, arg,
+	    sizeof (seed_random)) != 0) {
 		return (EFAULT);
 	}
 	return (0);
@@ -4519,7 +4463,7 @@ release_minor:
 static int
 generate_random(dev_t dev, caddr_t arg, int mode, int *rval)
 {
-	STRUCT_DECL(crypto_generate_random, generate_random);
+	struct crypto_generate_random generate_random;
 	kcf_provider_desc_t *real_provider = NULL;
 	kcf_req_params_t params;
 	crypto_session_id_t session_id;
@@ -4532,20 +4476,18 @@ generate_random(dev_t dev, caddr_t arg, int mode, int *rval)
 	int rv;
 	boolean_t rctl_chk = B_FALSE;
 
-	STRUCT_INIT(generate_random, mode);
-
 	if ((cm = crypto_hold_minor(getminor(dev))) == NULL) {
 		cmn_err(CE_WARN, "generate_random: failed holding minor");
 		return (ENXIO);
 	}
 
-	if (copyin(arg, STRUCT_BUF(generate_random),
-	    STRUCT_SIZE(generate_random)) != 0) {
+	if (copyin(arg, &generate_random,
+	    sizeof (generate_random)) != 0) {
 		crypto_release_minor(cm);
 		return (EFAULT);
 	}
 
-	len = STRUCT_FGET(generate_random, gr_buflen);
+	len = generate_random.gr_buflen;
 	if (len > crypto_max_buffer_len) {
 		cmn_err(CE_NOTE, "generate_random: buffer greater than %ld "
 		    "bytes, pid = %d", crypto_max_buffer_len, curproc->p_pid);
@@ -4553,7 +4495,7 @@ generate_random(dev_t dev, caddr_t arg, int mode, int *rval)
 		goto release_minor;
 	}
 
-	session_id = STRUCT_FGET(generate_random, gr_session);
+	session_id = generate_random.gr_session;
 
 	if (!get_session_ptr(session_id, cm, &sp, &error, &rv)) {
 		goto release_minor;
@@ -4580,7 +4522,7 @@ generate_random(dev_t dev, caddr_t arg, int mode, int *rval)
 
 	if (rv == CRYPTO_SUCCESS) {
 		if (len != 0 && copyout(buffer,
-		    STRUCT_FGETP(generate_random, gr_buf), len) != 0) {
+		    generate_random.gr_buf, len) != 0) {
 			error = EFAULT;
 		}
 	}
@@ -4602,9 +4544,9 @@ release_minor:
 	if (error != 0)
 		return (error);
 
-	STRUCT_FSET(generate_random, gr_return_value, rv);
-	if (copyout(STRUCT_BUF(generate_random), arg,
-	    STRUCT_SIZE(generate_random)) != 0) {
+	generate_random.gr_return_value = rv;
+	if (copyout(&generate_random, arg,
+	    sizeof (generate_random)) != 0) {
 		return (EFAULT);
 	}
 	return (0);
@@ -4620,7 +4562,7 @@ static int
 copyout_attributes(int mode, caddr_t out, uint_t count,
     crypto_object_attribute_t *k_attrs, caddr_t u_attrs)
 {
-	STRUCT_DECL(crypto_object_attribute, oa);
+	struct crypto_object_attribute oa;
 	caddr_t p, valuep;
 	size_t value_len;
 	size_t len;
@@ -4630,19 +4572,17 @@ copyout_attributes(int mode, caddr_t out, uint_t count,
 	if (count == 0)
 		return (0);
 
-	STRUCT_INIT(oa, mode);
-
-	len = count * STRUCT_SIZE(oa);
+	len = count * sizeof (oa);
 
 	ASSERT(u_attrs != NULL);
 	p = u_attrs;
 	for (i = 0; i < count; i++) {
 		/* can this bcopy be eliminated? */
-		bcopy(p, STRUCT_BUF(oa), STRUCT_SIZE(oa));
+		bcopy(p, &oa, sizeof (oa));
 		value_len = k_attrs[i].oa_value_len;
-		STRUCT_FSET(oa, oa_type, k_attrs[i].oa_type);
-		STRUCT_FSET(oa, oa_value_len, (ssize_t)value_len);
-		valuep = STRUCT_FGETP(oa, oa_value);
+		oa.oa_type = k_attrs[i].oa_type;
+		oa.oa_value_len = (ssize_t)value_len;
+		valuep = oa.oa_value;
 		if ((valuep != NULL) && (value_len != (size_t)-1)) {
 			if (copyout(k_attrs[i].oa_value,
 			    valuep, value_len) != 0) {
@@ -4650,8 +4590,8 @@ copyout_attributes(int mode, caddr_t out, uint_t count,
 				goto out;
 			}
 		}
-		bcopy(STRUCT_BUF(oa), p, STRUCT_SIZE(oa));
-		p += STRUCT_SIZE(oa);
+		bcopy(&oa, p, sizeof (oa));
+		p += sizeof (oa);
 	}
 	if (copyout(u_attrs, out, len)) {
 		error = EFAULT;
@@ -4665,7 +4605,7 @@ out:
 static int
 object_create(dev_t dev, caddr_t arg, int mode, int *rval)
 {
-	STRUCT_DECL(crypto_object_create, object_create);
+	struct crypto_object_create object_create;
 	kcf_provider_desc_t *real_provider = NULL;
 	kcf_req_params_t params;
 	crypto_object_attribute_t *k_attrs = NULL;
@@ -4681,23 +4621,21 @@ object_create(dev_t dev, caddr_t arg, int mode, int *rval)
 	int rv;
 	uint_t count;
 
-	STRUCT_INIT(object_create, mode);
-
 	if ((cm = crypto_hold_minor(getminor(dev))) == NULL) {
 		cmn_err(CE_WARN, "object_create: failed holding minor");
 		return (ENXIO);
 	}
 
-	if (copyin(arg, STRUCT_BUF(object_create),
-	    STRUCT_SIZE(object_create)) != 0) {
+	if (copyin(arg, &object_create,
+	    sizeof (object_create)) != 0) {
 		crypto_release_minor(cm);
 		return (EFAULT);
 	}
 
-	count = STRUCT_FGET(object_create, oc_count);
-	oc_attributes = STRUCT_FGETP(object_create, oc_attributes);
+	count = object_create.oc_count;
+	oc_attributes = object_create.oc_attributes;
 
-	session_id = STRUCT_FGET(object_create, oc_session);
+	session_id = object_create.oc_session;
 	if (!get_session_ptr(session_id, cm, &sp, &error, &rv)) {
 		goto release_minor;
 	}
@@ -4721,7 +4659,7 @@ object_create(dev_t dev, caddr_t arg, int mode, int *rval)
 	rv = kcf_submit_request(real_provider, NULL, NULL, &params, B_FALSE);
 
 	if (rv == CRYPTO_SUCCESS)
-		STRUCT_FSET(object_create, oc_handle, object_handle);
+		object_create.oc_handle = object_handle;
 
 release_minor:
 	CRYPTO_DECREMENT_RCTL_SESSION(sp, rctl_bytes, rctl_chk);
@@ -4732,9 +4670,9 @@ release_minor:
 	if (error != 0)
 		goto out;
 
-	STRUCT_FSET(object_create, oc_return_value, rv);
-	if (copyout(STRUCT_BUF(object_create), arg,
-	    STRUCT_SIZE(object_create)) != 0) {
+	object_create.oc_return_value = rv;
+	if (copyout(&object_create, arg,
+	    sizeof (object_create)) != 0) {
 		if (rv == CRYPTO_SUCCESS) {
 			KCF_WRAP_OBJECT_OPS_PARAMS(&params,
 			    KCF_OP_OBJECT_DESTROY,
@@ -4759,7 +4697,7 @@ out:
 static int
 object_copy(dev_t dev, caddr_t arg, int mode, int *rval)
 {
-	STRUCT_DECL(crypto_object_copy, object_copy);
+	struct crypto_object_copy object_copy;
 	kcf_provider_desc_t *real_provider = NULL;
 	kcf_req_params_t params;
 	crypto_object_attribute_t *k_attrs = NULL;
@@ -4775,23 +4713,21 @@ object_copy(dev_t dev, caddr_t arg, int mode, int *rval)
 	int rv;
 	uint_t count;
 
-	STRUCT_INIT(object_copy, mode);
-
 	if ((cm = crypto_hold_minor(getminor(dev))) == NULL) {
 		cmn_err(CE_WARN, "object_copy: failed holding minor");
 		return (ENXIO);
 	}
 
-	if (copyin(arg, STRUCT_BUF(object_copy),
-	    STRUCT_SIZE(object_copy)) != 0) {
+	if (copyin(arg, &object_copy,
+	    sizeof (object_copy)) != 0) {
 		crypto_release_minor(cm);
 		return (EFAULT);
 	}
 
-	count = STRUCT_FGET(object_copy, oc_count);
-	oc_new_attributes = STRUCT_FGETP(object_copy, oc_new_attributes);
+	count = object_copy.oc_count;
+	oc_new_attributes = object_copy.oc_new_attributes;
 
-	session_id = STRUCT_FGET(object_copy, oc_session);
+	session_id = object_copy.oc_session;
 
 	if (!get_session_ptr(session_id, cm, &sp, &error, &rv)) {
 		goto release_minor;
@@ -4809,7 +4745,7 @@ object_copy(dev_t dev, caddr_t arg, int mode, int *rval)
 		goto release_minor;
 	}
 
-	handle = STRUCT_FGET(object_copy, oc_handle);
+	handle = object_copy.oc_handle;
 	KCF_WRAP_OBJECT_OPS_PARAMS(&params, KCF_OP_OBJECT_COPY,
 	    sp->sd_provider_session->ps_session, handle, k_attrs, count,
 	    &new_handle, 0, NULL, NULL, 0, NULL);
@@ -4817,7 +4753,7 @@ object_copy(dev_t dev, caddr_t arg, int mode, int *rval)
 	rv = kcf_submit_request(real_provider, NULL, NULL, &params, B_FALSE);
 
 	if (rv == CRYPTO_SUCCESS)
-		STRUCT_FSET(object_copy, oc_new_handle, new_handle);
+		object_copy.oc_new_handle = new_handle;
 
 release_minor:
 	CRYPTO_DECREMENT_RCTL_SESSION(sp, rctl_bytes, rctl_chk);
@@ -4828,9 +4764,9 @@ release_minor:
 	if (error != 0)
 		goto out;
 
-	STRUCT_FSET(object_copy, oc_return_value, rv);
-	if (copyout(STRUCT_BUF(object_copy), arg,
-	    STRUCT_SIZE(object_copy)) != 0) {
+	object_copy.oc_return_value = rv;
+	if (copyout(&object_copy, arg,
+	    sizeof (object_copy)) != 0) {
 		if (rv == CRYPTO_SUCCESS) {
 			KCF_WRAP_OBJECT_OPS_PARAMS(&params,
 			    KCF_OP_OBJECT_DESTROY,
@@ -4855,7 +4791,7 @@ out:
 static int
 object_destroy(dev_t dev, caddr_t arg, int mode, int *rval)
 {
-	STRUCT_DECL(crypto_object_destroy, object_destroy);
+	struct crypto_object_destroy object_destroy;
 	kcf_provider_desc_t *real_provider;
 	kcf_req_params_t params;
 	crypto_session_id_t session_id;
@@ -4865,20 +4801,18 @@ object_destroy(dev_t dev, caddr_t arg, int mode, int *rval)
 	int error = 0;
 	int rv;
 
-	STRUCT_INIT(object_destroy, mode);
-
 	if ((cm = crypto_hold_minor(getminor(dev))) == NULL) {
 		cmn_err(CE_WARN, "object_destroy: failed holding minor");
 		return (ENXIO);
 	}
 
-	if (copyin(arg, STRUCT_BUF(object_destroy),
-	    STRUCT_SIZE(object_destroy)) != 0) {
+	if (copyin(arg, &object_destroy,
+	    sizeof (object_destroy)) != 0) {
 		crypto_release_minor(cm);
 		return (EFAULT);
 	}
 
-	session_id = STRUCT_FGET(object_destroy, od_session);
+	session_id = object_destroy.od_session;
 
 	if (!get_session_ptr(session_id, cm, &sp, &error, &rv)) {
 		goto release_minor;
@@ -4891,7 +4825,7 @@ object_destroy(dev_t dev, caddr_t arg, int mode, int *rval)
 		goto out;
 	}
 
-	handle = STRUCT_FGET(object_destroy, od_handle);
+	handle = object_destroy.od_handle;
 	KCF_WRAP_OBJECT_OPS_PARAMS(&params, KCF_OP_OBJECT_DESTROY,
 	    sp->sd_provider_session->ps_session, handle, NULL, 0, NULL, 0,
 	    NULL, NULL, 0, NULL);
@@ -4908,10 +4842,10 @@ release_minor:
 	if (error != 0)
 		return (error);
 
-	STRUCT_FSET(object_destroy, od_return_value, rv);
+	object_destroy.od_return_value = rv;
 
-	if (copyout(STRUCT_BUF(object_destroy), arg,
-	    STRUCT_SIZE(object_destroy)) != 0) {
+	if (copyout(&object_destroy, arg,
+	    sizeof (object_destroy)) != 0) {
 		return (EFAULT);
 	}
 	return (0);
@@ -4921,12 +4855,12 @@ release_minor:
 static int
 object_get_attribute_value(dev_t dev, caddr_t arg, int mode, int *rval)
 {
-	STRUCT_DECL(crypto_object_get_attribute_value, get_attribute_value);
+	struct crypto_object_get_attribute_value get_attribute_value;
 #ifdef _LP64
-	STRUCT_DECL(crypto_object_attribute, oa);
+	struct crypto_object_attribute oa;
 #else
 	/* LINTED E_FUNC_SET_NOT_USED */
-	STRUCT_DECL(crypto_object_attribute, oa);
+	struct crypto_object_attribute oa;
 #endif
 	kcf_provider_desc_t *real_provider;
 	kcf_req_params_t params;
@@ -4944,25 +4878,22 @@ object_get_attribute_value(dev_t dev, caddr_t arg, int mode, int *rval)
 	int rv;
 	uint_t count;
 
-	STRUCT_INIT(get_attribute_value, mode);
-	STRUCT_INIT(oa, mode);
-
 	if ((cm = crypto_hold_minor(getminor(dev))) == NULL) {
 		cmn_err(CE_WARN,
 		    "object_get_attribute_value: failed holding minor");
 		return (ENXIO);
 	}
 
-	if (copyin(arg, STRUCT_BUF(get_attribute_value),
-	    STRUCT_SIZE(get_attribute_value)) != 0) {
+	if (copyin(arg, &get_attribute_value,
+	    sizeof (get_attribute_value)) != 0) {
 		crypto_release_minor(cm);
 		return (EFAULT);
 	}
 
-	count = STRUCT_FGET(get_attribute_value, og_count);
-	og_attributes = STRUCT_FGETP(get_attribute_value, og_attributes);
+	count = get_attribute_value.og_count;
+	og_attributes = get_attribute_value.og_attributes;
 
-	session_id = STRUCT_FGET(get_attribute_value, og_session);
+	session_id = get_attribute_value.og_session;
 
 	if (!get_session_ptr(session_id, cm, &sp, &error, &rv)) {
 		goto release_minor;
@@ -4980,7 +4911,7 @@ object_get_attribute_value(dev_t dev, caddr_t arg, int mode, int *rval)
 		goto out;
 	}
 
-	handle = STRUCT_FGET(get_attribute_value, og_handle);
+	handle = get_attribute_value.og_handle;
 	KCF_WRAP_OBJECT_OPS_PARAMS(&params, KCF_OP_OBJECT_GET_ATTRIBUTE_VALUE,
 	    sp->sd_provider_session->ps_session, handle, k_attrs, count, NULL,
 	    0, NULL, NULL, 0, NULL);
@@ -4993,7 +4924,7 @@ out:
 	    rv == CRYPTO_ATTRIBUTE_TYPE_INVALID ||
 	    rv == CRYPTO_BUFFER_TOO_SMALL) {
 		error = copyout_attributes(mode,
-		    STRUCT_FGETP(get_attribute_value, og_attributes),
+		    get_attribute_value.og_attributes,
 		    count, k_attrs, u_attrs);
 	}
 
@@ -5006,14 +4937,14 @@ release_minor:
 		kmem_free(k_attrs, k_attrs_size);
 
 	if (u_attrs != NULL)
-		kmem_free(u_attrs, count * STRUCT_SIZE(oa));
+		kmem_free(u_attrs, count * sizeof (oa));
 
 	if (error != 0)
 		return (error);
 
-	STRUCT_FSET(get_attribute_value, og_return_value, rv);
-	if (copyout(STRUCT_BUF(get_attribute_value), arg,
-	    STRUCT_SIZE(get_attribute_value)) != 0) {
+	get_attribute_value.og_return_value = rv;
+	if (copyout(&get_attribute_value, arg,
+	    sizeof (get_attribute_value)) != 0) {
 		return (EFAULT);
 	}
 	return (0);
@@ -5023,7 +4954,7 @@ release_minor:
 static int
 object_get_size(dev_t dev, caddr_t arg, int mode, int *rval)
 {
-	STRUCT_DECL(crypto_object_get_size, object_get_size);
+	struct crypto_object_get_size object_get_size;
 	kcf_provider_desc_t *real_provider;
 	kcf_req_params_t params;
 	crypto_session_id_t session_id;
@@ -5034,20 +4965,18 @@ object_get_size(dev_t dev, caddr_t arg, int mode, int *rval)
 	int error = 0;
 	int rv;
 
-	STRUCT_INIT(object_get_size, mode);
-
 	if ((cm = crypto_hold_minor(getminor(dev))) == NULL) {
 		cmn_err(CE_WARN, "object_get_size: failed holding minor");
 		return (ENXIO);
 	}
 
-	if (copyin(arg, STRUCT_BUF(object_get_size),
-	    STRUCT_SIZE(object_get_size)) != 0) {
+	if (copyin(arg, &object_get_size,
+	    sizeof (object_get_size)) != 0) {
 		crypto_release_minor(cm);
 		return (EFAULT);
 	}
 
-	session_id = STRUCT_FGET(object_get_size, gs_session);
+	session_id = object_get_size.gs_session;
 
 	if (!get_session_ptr(session_id, cm, &sp, &error, &rv)) {
 		goto release_minor;
@@ -5060,7 +4989,7 @@ object_get_size(dev_t dev, caddr_t arg, int mode, int *rval)
 		goto release_minor;
 	}
 
-	handle = STRUCT_FGET(object_get_size, gs_handle);
+	handle = object_get_size.gs_handle;
 	KCF_WRAP_OBJECT_OPS_PARAMS(&params, KCF_OP_OBJECT_GET_SIZE,
 	    sp->sd_provider_session->ps_session, handle, NULL, 0, NULL, &size,
 	    NULL, NULL, 0, NULL);
@@ -5069,7 +4998,7 @@ object_get_size(dev_t dev, caddr_t arg, int mode, int *rval)
 	KCF_PROV_REFRELE(real_provider);
 
 	if (rv == CRYPTO_SUCCESS) {
-		STRUCT_FSET(object_get_size, gs_size, (ulong_t)size);
+		object_get_size.gs_size = (ulong_t)size;
 	}
 
 release_minor:
@@ -5079,9 +5008,9 @@ release_minor:
 	if (error != 0)
 		return (error);
 
-	STRUCT_FSET(object_get_size, gs_return_value, rv);
-	if (copyout(STRUCT_BUF(object_get_size), arg,
-	    STRUCT_SIZE(object_get_size)) != 0) {
+	object_get_size.gs_return_value = rv;
+	if (copyout(&object_get_size, arg,
+	    sizeof (object_get_size)) != 0) {
 		return (EFAULT);
 	}
 	return (0);
@@ -5091,7 +5020,7 @@ release_minor:
 static int
 object_set_attribute_value(dev_t dev, caddr_t arg, int mode, int *rval)
 {
-	STRUCT_DECL(crypto_object_set_attribute_value, set_attribute_value);
+	struct crypto_object_set_attribute_value set_attribute_value;
 	kcf_provider_desc_t *real_provider;
 	kcf_req_params_t params;
 	crypto_object_attribute_t *k_attrs = NULL;
@@ -5107,24 +5036,22 @@ object_set_attribute_value(dev_t dev, caddr_t arg, int mode, int *rval)
 	int rv;
 	uint_t count;
 
-	STRUCT_INIT(set_attribute_value, mode);
-
 	if ((cm = crypto_hold_minor(getminor(dev))) == NULL) {
 		cmn_err(CE_WARN,
 		    "object_set_attribute_value: failed holding minor");
 		return (ENXIO);
 	}
 
-	if (copyin(arg, STRUCT_BUF(set_attribute_value),
-	    STRUCT_SIZE(set_attribute_value)) != 0) {
+	if (copyin(arg, &set_attribute_value,
+	    sizeof (set_attribute_value)) != 0) {
 		crypto_release_minor(cm);
 		return (EFAULT);
 	}
 
-	count = STRUCT_FGET(set_attribute_value, sa_count);
-	sa_attributes = STRUCT_FGETP(set_attribute_value, sa_attributes);
+	count = set_attribute_value.sa_count;
+	sa_attributes = set_attribute_value.sa_attributes;
 
-	session_id = STRUCT_FGET(set_attribute_value, sa_session);
+	session_id = set_attribute_value.sa_session;
 
 	if (!get_session_ptr(session_id, cm, &sp, &error, &rv)) {
 		goto release_minor;
@@ -5142,7 +5069,7 @@ object_set_attribute_value(dev_t dev, caddr_t arg, int mode, int *rval)
 		goto release_minor;
 	}
 
-	object_handle = STRUCT_FGET(set_attribute_value, sa_handle);
+	object_handle = set_attribute_value.sa_handle;
 	KCF_WRAP_OBJECT_OPS_PARAMS(&params, KCF_OP_OBJECT_SET_ATTRIBUTE_VALUE,
 	    sp->sd_provider_session->ps_session, object_handle, k_attrs, count,
 	    NULL, 0, NULL, NULL, 0, NULL);
@@ -5161,9 +5088,9 @@ release_minor:
 	if (error != 0)
 		return (error);
 
-	STRUCT_FSET(set_attribute_value, sa_return_value, rv);
-	if (copyout(STRUCT_BUF(set_attribute_value), arg,
-	    STRUCT_SIZE(set_attribute_value)) != 0) {
+	set_attribute_value.sa_return_value = rv;
+	if (copyout(&set_attribute_value, arg,
+	    sizeof (set_attribute_value)) != 0) {
 		return (EFAULT);
 	}
 	return (0);
@@ -5173,7 +5100,7 @@ release_minor:
 static int
 object_find_init(dev_t dev, caddr_t arg, int mode, int *rval)
 {
-	STRUCT_DECL(crypto_object_find_init, find_init);
+	struct crypto_object_find_init find_init;
 	kcf_provider_desc_t *real_provider = NULL;
 	kcf_req_params_t params;
 	crypto_object_attribute_t *k_attrs = NULL;
@@ -5189,22 +5116,20 @@ object_find_init(dev_t dev, caddr_t arg, int mode, int *rval)
 	uint_t count;
 	void *cookie;
 
-	STRUCT_INIT(find_init, mode);
-
 	if ((cm = crypto_hold_minor(getminor(dev))) == NULL) {
 		cmn_err(CE_WARN, "object_find_init: failed holding minor");
 		return (ENXIO);
 	}
 
-	if (copyin(arg, STRUCT_BUF(find_init), STRUCT_SIZE(find_init)) != 0) {
+	if (copyin(arg, &find_init, sizeof (find_init)) != 0) {
 		crypto_release_minor(cm);
 		return (EFAULT);
 	}
 
-	count = STRUCT_FGET(find_init, fi_count);
-	attributes = STRUCT_FGETP(find_init, fi_attributes);
+	count = find_init.fi_count;
+	attributes = find_init.fi_attributes;
 
-	session_id = STRUCT_FGET(find_init, fi_session);
+	session_id = find_init.fi_session;
 
 	if (!get_session_ptr(session_id, cm, &sp, &error, &rv)) {
 		goto release_minor;
@@ -5259,8 +5184,8 @@ release_minor:
 	if (error != 0)
 		return (error);
 
-	STRUCT_FSET(find_init, fi_return_value, rv);
-	if (copyout(STRUCT_BUF(find_init), arg, STRUCT_SIZE(find_init)) != 0) {
+	find_init.fi_return_value = rv;
+	if (copyout(&find_init, arg, sizeof (find_init)) != 0) {
 		return (EFAULT);
 	}
 	return (0);
@@ -5270,7 +5195,7 @@ release_minor:
 static int
 object_find_update(dev_t dev, caddr_t arg, int mode, int *rval)
 {
-	STRUCT_DECL(crypto_object_find_update, find_update);
+	struct crypto_object_find_update find_update;
 	kcf_provider_desc_t *real_provider;
 	kcf_req_params_t params;
 	crypto_minor_t *cm;
@@ -5282,20 +5207,18 @@ object_find_update(dev_t dev, caddr_t arg, int mode, int *rval)
 	int rv, error = 0;
 	boolean_t rctl_chk = B_FALSE;
 
-	STRUCT_INIT(find_update, mode);
-
 	if ((cm = crypto_hold_minor(getminor(dev))) == NULL) {
 		cmn_err(CE_WARN, "object_find_update: failed holding minor");
 		return (ENXIO);
 	}
 
-	if (copyin(arg, STRUCT_BUF(find_update),
-	    STRUCT_SIZE(find_update)) != 0) {
+	if (copyin(arg, &find_update,
+	    sizeof (find_update)) != 0) {
 		crypto_release_minor(cm);
 		return (EFAULT);
 	}
 
-	max_count = STRUCT_FGET(find_update, fu_max_count);
+	max_count = find_update.fu_max_count;
 	if (max_count > CRYPTO_MAX_FIND_COUNT) {
 		cmn_err(CE_NOTE, "object_find_update: count greater than %d, "
 		    "pid = %d", CRYPTO_MAX_FIND_COUNT, curproc->p_pid);
@@ -5303,7 +5226,7 @@ object_find_update(dev_t dev, caddr_t arg, int mode, int *rval)
 		goto release_minor;
 	}
 	len = max_count * sizeof (crypto_object_id_t);
-	session_id = STRUCT_FGET(find_update, fu_session);
+	session_id = find_update.fu_session;
 
 	if (!get_session_ptr(session_id, cm, &sp, &error, &rv)) {
 		goto release_minor;
@@ -5338,12 +5261,12 @@ object_find_update(dev_t dev, caddr_t arg, int mode, int *rval)
 		if (count != 0) {
 			/* copyout handles */
 			if (copyout(buffer,
-			    STRUCT_FGETP(find_update, fu_handles),
+			    find_update.fu_handles,
 			    count * sizeof (crypto_object_id_t)) != 0) {
 				error = EFAULT;
 			}
 		}
-		STRUCT_FSET(find_update, fu_count, count);
+		find_update.fu_count = count;
 	}
 
 release_minor:
@@ -5357,9 +5280,9 @@ release_minor:
 	if (error != 0)
 		return (error);
 
-	STRUCT_FSET(find_update, fu_return_value, rv);
-	if (copyout(STRUCT_BUF(find_update), arg,
-	    STRUCT_SIZE(find_update)) != 0) {
+	find_update.fu_return_value = rv;
+	if (copyout(&find_update, arg,
+	    sizeof (find_update)) != 0) {
 		return (EFAULT);
 	}
 
@@ -5396,27 +5319,25 @@ crypto_free_find_ctx(crypto_session_data_t *sp)
 static int
 object_find_final(dev_t dev, caddr_t arg, int mode, int *rval)
 {
-	STRUCT_DECL(crypto_object_find_final, object_find_final);
+	struct crypto_object_find_final object_find_final;
 	crypto_session_id_t session_id;
 	crypto_minor_t *cm;
 	crypto_session_data_t *sp;
 	int error = 0;
 	int rv;
 
-	STRUCT_INIT(object_find_final, mode);
-
 	if ((cm = crypto_hold_minor(getminor(dev))) == NULL) {
 		cmn_err(CE_WARN, "object_find_final: failed holding minor");
 		return (ENXIO);
 	}
 
-	if (copyin(arg, STRUCT_BUF(object_find_final),
-	    STRUCT_SIZE(object_find_final)) != 0) {
+	if (copyin(arg, &object_find_final,
+	    sizeof (object_find_final)) != 0) {
 		crypto_release_minor(cm);
 		return (EFAULT);
 	}
 
-	session_id = STRUCT_FGET(object_find_final, ff_session);
+	session_id = object_find_final.ff_session;
 
 	if (!get_session_ptr(session_id, cm, &sp, &error, &rv)) {
 		goto release_minor;
@@ -5434,10 +5355,10 @@ release_minor:
 	if (error != 0)
 		return (error);
 
-	STRUCT_FSET(object_find_final, ff_return_value, rv);
+	object_find_final.ff_return_value = rv;
 
-	if (copyout(STRUCT_BUF(object_find_final), arg,
-	    STRUCT_SIZE(object_find_final)) != 0) {
+	if (copyout(&object_find_final, arg,
+	    sizeof (object_find_final)) != 0) {
 		return (EFAULT);
 	}
 	return (0);
@@ -5447,7 +5368,7 @@ release_minor:
 static int
 object_generate_key(dev_t dev, caddr_t arg, int mode, int *rval)
 {
-	STRUCT_DECL(crypto_object_generate_key, generate_key);
+	struct crypto_object_generate_key generate_key;
 	kcf_provider_desc_t *real_provider = NULL;
 	kcf_req_params_t params;
 	crypto_mechanism_t mech;
@@ -5466,26 +5387,24 @@ object_generate_key(dev_t dev, caddr_t arg, int mode, int *rval)
 	int rv;
 	boolean_t allocated_by_crypto_module = B_FALSE;
 
-	STRUCT_INIT(generate_key, mode);
-
 	if ((cm = crypto_hold_minor(getminor(dev))) == NULL) {
 		cmn_err(CE_WARN, "object_generate_key: failed holding minor");
 		return (ENXIO);
 	}
 
-	if (copyin(arg, STRUCT_BUF(generate_key),
-	    STRUCT_SIZE(generate_key)) != 0) {
+	if (copyin(arg, &generate_key,
+	    sizeof (generate_key)) != 0) {
 		crypto_release_minor(cm);
 		return (EFAULT);
 	}
 
-	session_id = STRUCT_FGET(generate_key, gk_session);
+	session_id = generate_key.gk_session;
 
 	if (!get_session_ptr(session_id, cm, &sp, &error, &rv)) {
 		goto release_minor;
 	}
 
-	bcopy(STRUCT_FADDR(generate_key, gk_mechanism), &mech.cm_type,
+	bcopy(&generate_key.gk_mechanism, &mech.cm_type,
 	    sizeof (crypto_mech_type_t));
 
 	if ((rv = kcf_get_hardware_provider(mech.cm_type, NULL,
@@ -5495,12 +5414,12 @@ object_generate_key(dev_t dev, caddr_t arg, int mode, int *rval)
 	}
 
 	rv = crypto_provider_copyin_mech_param(real_provider,
-	    STRUCT_FADDR(generate_key, gk_mechanism), &mech, mode, &error);
+	    &generate_key.gk_mechanism, &mech, mode, &error);
 
 	if (rv == CRYPTO_NOT_SUPPORTED) {
 		allocated_by_crypto_module = B_TRUE;
 		if (!copyin_mech(mode, sp,
-		    STRUCT_FADDR(generate_key, gk_mechanism),
+		    &generate_key.gk_mechanism,
 		    &mech, &mech_rctl_bytes, &mech_rctl_chk, &rv, &error)) {
 			goto release_minor;
 		}
@@ -5509,8 +5428,8 @@ object_generate_key(dev_t dev, caddr_t arg, int mode, int *rval)
 			goto release_minor;
 	}
 
-	count = STRUCT_FGET(generate_key, gk_count);
-	attributes = STRUCT_FGETP(generate_key, gk_attributes);
+	count = generate_key.gk_count;
+	attributes = generate_key.gk_attributes;
 	if (!copyin_attributes(mode, sp, count, attributes, &k_attrs,
 	    &k_attrs_size, NULL, &rv, &error, &key_rctl_bytes,
 	    &key_rctl_chk, B_TRUE)) {
@@ -5524,7 +5443,7 @@ object_generate_key(dev_t dev, caddr_t arg, int mode, int *rval)
 	rv = kcf_submit_request(real_provider, NULL, NULL, &params, B_FALSE);
 
 	if (rv == CRYPTO_SUCCESS)
-		STRUCT_FSET(generate_key, gk_handle, key_handle);
+		generate_key.gk_handle = key_handle;
 
 release_minor:
 	CRYPTO_DECREMENT_RCTL_SESSION(sp, mech_rctl_bytes, mech_rctl_chk);
@@ -5536,9 +5455,9 @@ release_minor:
 	if (error != 0)
 		goto out;
 
-	STRUCT_FSET(generate_key, gk_return_value, rv);
-	if (copyout(STRUCT_BUF(generate_key), arg,
-	    STRUCT_SIZE(generate_key)) != 0) {
+	generate_key.gk_return_value = rv;
+	if (copyout(&generate_key, arg,
+	    sizeof (generate_key)) != 0) {
 		if (rv == CRYPTO_SUCCESS) {
 			KCF_WRAP_OBJECT_OPS_PARAMS(&params,
 			    KCF_OP_OBJECT_DESTROY,
@@ -5567,12 +5486,12 @@ out:
 static int
 nostore_generate_key(dev_t dev, caddr_t arg, int mode, int *rval)
 {
-	STRUCT_DECL(crypto_nostore_generate_key, generate_key);
+	struct crypto_nostore_generate_key generate_key;
 #ifdef _LP64
-	STRUCT_DECL(crypto_object_attribute, oa);
+	struct crypto_object_attribute oa;
 #else
 	/* LINTED E_FUNC_SET_NOT_USED */
-	STRUCT_DECL(crypto_object_attribute, oa);
+	struct crypto_object_attribute oa;
 #endif
 	kcf_provider_desc_t *real_provider = NULL;
 	kcf_req_params_t params;
@@ -5599,27 +5518,25 @@ nostore_generate_key(dev_t dev, caddr_t arg, int mode, int *rval)
 	caddr_t u_attrs = NULL;
 
 	out_count = 0;
-	STRUCT_INIT(generate_key, mode);
-	STRUCT_INIT(oa, mode);
 
 	if ((cm = crypto_hold_minor(getminor(dev))) == NULL) {
 		cmn_err(CE_WARN, "nostore_generate_key: failed holding minor");
 		return (ENXIO);
 	}
 
-	if (copyin(arg, STRUCT_BUF(generate_key),
-	    STRUCT_SIZE(generate_key)) != 0) {
+	if (copyin(arg, &generate_key,
+	    sizeof (generate_key)) != 0) {
 		crypto_release_minor(cm);
 		return (EFAULT);
 	}
 
-	session_id = STRUCT_FGET(generate_key, ngk_session);
+	session_id = generate_key.ngk_session;
 
 	if (!get_session_ptr(session_id, cm, &sp, &error, &rv)) {
 		goto release_minor;
 	}
 
-	bcopy(STRUCT_FADDR(generate_key, ngk_mechanism), &mech.cm_type,
+	bcopy(&generate_key.ngk_mechanism, &mech.cm_type,
 	    sizeof (crypto_mech_type_t));
 
 	if ((rv = kcf_get_hardware_provider(mech.cm_type, NULL,
@@ -5629,13 +5546,12 @@ nostore_generate_key(dev_t dev, caddr_t arg, int mode, int *rval)
 	}
 
 	rv = crypto_provider_copyin_mech_param(real_provider,
-	    STRUCT_FADDR(generate_key, ngk_mechanism), &mech, mode, &error);
+	    &generate_key.ngk_mechanism, &mech, mode, &error);
 
 	if (rv == CRYPTO_NOT_SUPPORTED) {
 		allocated_by_crypto_module = B_TRUE;
-		if (!copyin_mech(mode, sp, STRUCT_FADDR(generate_key,
-		    ngk_mechanism), &mech, &mech_rctl_bytes,
-		    &mech_rctl_chk, &rv, &error)) {
+		if (!copyin_mech(mode, sp, &generate_key.ngk_mechanism, &mech,
+		    &mech_rctl_bytes, &mech_rctl_chk, &rv, &error)) {
 			goto release_minor;
 		}
 	} else {
@@ -5643,16 +5559,16 @@ nostore_generate_key(dev_t dev, caddr_t arg, int mode, int *rval)
 			goto release_minor;
 	}
 
-	in_count = STRUCT_FGET(generate_key, ngk_in_count);
-	in_attributes = STRUCT_FGETP(generate_key, ngk_in_attributes);
+	in_count = generate_key.ngk_in_count;
+	in_attributes = generate_key.ngk_in_attributes;
 	if (!copyin_attributes(mode, sp, in_count, in_attributes, &k_in_attrs,
 	    &k_in_attrs_size, NULL, &rv, &error, &in_key_rctl_bytes,
 	    &in_key_rctl_chk, B_TRUE)) {
 		goto release_minor;
 	}
 
-	out_count = STRUCT_FGET(generate_key, ngk_out_count);
-	out_attributes = STRUCT_FGETP(generate_key, ngk_out_attributes);
+	out_count = generate_key.ngk_out_count;
+	out_attributes = generate_key.ngk_out_attributes;
 	if (!copyin_attributes(mode, sp, out_count, out_attributes,
 	    &k_out_attrs,
 	    &k_out_attrs_size, &u_attrs, &rv, &error, &out_key_rctl_bytes,
@@ -5684,14 +5600,14 @@ release_minor:
 	}
 
 	if (u_attrs != NULL)
-		kmem_free(u_attrs, out_count * STRUCT_SIZE(oa));
+		kmem_free(u_attrs, out_count * sizeof (oa));
 
 	if (error != 0)
 		goto out;
 
-	STRUCT_FSET(generate_key, ngk_return_value, rv);
-	if (copyout(STRUCT_BUF(generate_key), arg,
-	    STRUCT_SIZE(generate_key)) != 0) {
+	generate_key.ngk_return_value = rv;
+	if (copyout(&generate_key, arg,
+	    sizeof (generate_key)) != 0) {
 		error = EFAULT;
 	}
 out:
@@ -5710,7 +5626,7 @@ out:
 static int
 object_generate_key_pair(dev_t dev, caddr_t arg, int mode, int *rval)
 {
-	STRUCT_DECL(crypto_object_generate_key_pair, generate_key_pair);
+	struct crypto_object_generate_key_pair generate_key_pair;
 	kcf_provider_desc_t *real_provider = NULL;
 	kcf_req_params_t params;
 	crypto_mechanism_t mech;
@@ -5736,27 +5652,25 @@ object_generate_key_pair(dev_t dev, caddr_t arg, int mode, int *rval)
 	int rv;
 	boolean_t allocated_by_crypto_module = B_FALSE;
 
-	STRUCT_INIT(generate_key_pair, mode);
-
 	if ((cm = crypto_hold_minor(getminor(dev))) == NULL) {
 		cmn_err(CE_WARN,
 		    "object_generate_key_pair: failed holding minor");
 		return (ENXIO);
 	}
 
-	if (copyin(arg, STRUCT_BUF(generate_key_pair),
-	    STRUCT_SIZE(generate_key_pair)) != 0) {
+	if (copyin(arg, &generate_key_pair,
+	    sizeof (generate_key_pair)) != 0) {
 		crypto_release_minor(cm);
 		return (EFAULT);
 	}
 
-	session_id = STRUCT_FGET(generate_key_pair, kp_session);
+	session_id = generate_key_pair.kp_session;
 
 	if (!get_session_ptr(session_id, cm, &sp, &error, &rv)) {
 		goto release_minor;
 	}
 
-	bcopy(STRUCT_FADDR(generate_key_pair, kp_mechanism), &mech.cm_type,
+	bcopy(&generate_key_pair.kp_mechanism, &mech.cm_type,
 	    sizeof (crypto_mech_type_t));
 
 	if ((rv = kcf_get_hardware_provider(mech.cm_type, NULL,
@@ -5766,13 +5680,12 @@ object_generate_key_pair(dev_t dev, caddr_t arg, int mode, int *rval)
 	}
 
 	rv = crypto_provider_copyin_mech_param(real_provider,
-	    STRUCT_FADDR(generate_key_pair, kp_mechanism), &mech, mode, &error);
+	    &generate_key_pair.kp_mechanism, &mech, mode, &error);
 
 	if (rv == CRYPTO_NOT_SUPPORTED) {
 		allocated_by_crypto_module = B_TRUE;
-		if (!copyin_mech(mode, sp, STRUCT_FADDR(generate_key_pair,
-		    kp_mechanism), &mech, &mech_rctl_bytes,
-		    &mech_rctl_chk, &rv, &error)) {
+		if (!copyin_mech(mode, sp, &generate_key_pair.kp_mechanism,
+		    &mech, &mech_rctl_bytes, &mech_rctl_chk, &rv, &error)) {
 			goto release_minor;
 		}
 	} else {
@@ -5780,17 +5693,17 @@ object_generate_key_pair(dev_t dev, caddr_t arg, int mode, int *rval)
 			goto release_minor;
 	}
 
-	pub_count = STRUCT_FGET(generate_key_pair, kp_public_count);
-	pri_count = STRUCT_FGET(generate_key_pair, kp_private_count);
+	pub_count = generate_key_pair.kp_public_count;
+	pri_count = generate_key_pair.kp_private_count;
 
-	pub_attributes = STRUCT_FGETP(generate_key_pair, kp_public_attributes);
+	pub_attributes = generate_key_pair.kp_public_attributes;
 	if (!copyin_attributes(mode, sp, pub_count, pub_attributes,
 	    &k_pub_attrs, &k_pub_attrs_size, NULL, &rv, &error, &pub_rctl_bytes,
 	    &pub_rctl_chk, B_TRUE)) {
 		goto release_minor;
 	}
 
-	pri_attributes = STRUCT_FGETP(generate_key_pair, kp_private_attributes);
+	pri_attributes = generate_key_pair.kp_private_attributes;
 	if (!copyin_attributes(mode, sp, pri_count, pri_attributes,
 	    &k_pri_attrs, &k_pri_attrs_size, NULL, &rv, &error,
 	    &pri_rctl_bytes, &pri_rctl_chk, B_TRUE)) {
@@ -5805,8 +5718,8 @@ object_generate_key_pair(dev_t dev, caddr_t arg, int mode, int *rval)
 	rv = kcf_submit_request(real_provider, NULL, NULL, &params, B_FALSE);
 
 	if (rv == CRYPTO_SUCCESS) {
-		STRUCT_FSET(generate_key_pair, kp_public_handle, pub_handle);
-		STRUCT_FSET(generate_key_pair, kp_private_handle, pri_handle);
+		generate_key_pair.kp_public_handle = pub_handle;
+		generate_key_pair.kp_private_handle = pri_handle;
 	}
 
 release_minor:
@@ -5823,9 +5736,9 @@ release_minor:
 	if (error != 0)
 		goto out;
 
-	STRUCT_FSET(generate_key_pair, kp_return_value, rv);
-	if (copyout(STRUCT_BUF(generate_key_pair), arg,
-	    STRUCT_SIZE(generate_key_pair)) != 0) {
+	generate_key_pair.kp_return_value = rv;
+	if (copyout(&generate_key_pair, arg,
+	    sizeof (generate_key_pair)) != 0) {
 		if (rv == CRYPTO_SUCCESS) {
 			KCF_WRAP_OBJECT_OPS_PARAMS(&params,
 			    KCF_OP_OBJECT_DESTROY,
@@ -5862,12 +5775,12 @@ out:
 static int
 nostore_generate_key_pair(dev_t dev, caddr_t arg, int mode, int *rval)
 {
-	STRUCT_DECL(crypto_nostore_generate_key_pair, generate_key_pair);
+	struct crypto_nostore_generate_key_pair generate_key_pair;
 #ifdef _LP64
-	STRUCT_DECL(crypto_object_attribute, oa);
+	struct crypto_object_attribute oa;
 #else
 	/* LINTED E_FUNC_SET_NOT_USED */
-	STRUCT_DECL(crypto_object_attribute, oa);
+	struct crypto_object_attribute oa;
 #endif
 	kcf_provider_desc_t *real_provider = NULL;
 	kcf_req_params_t params;
@@ -5907,8 +5820,6 @@ nostore_generate_key_pair(dev_t dev, caddr_t arg, int mode, int *rval)
 
 	out_pub_count = 0;
 	out_pri_count = 0;
-	STRUCT_INIT(generate_key_pair, mode);
-	STRUCT_INIT(oa, mode);
 
 	if ((cm = crypto_hold_minor(getminor(dev))) == NULL) {
 		cmn_err(CE_WARN,
@@ -5916,19 +5827,19 @@ nostore_generate_key_pair(dev_t dev, caddr_t arg, int mode, int *rval)
 		return (ENXIO);
 	}
 
-	if (copyin(arg, STRUCT_BUF(generate_key_pair),
-	    STRUCT_SIZE(generate_key_pair)) != 0) {
+	if (copyin(arg, &generate_key_pair,
+	    sizeof (generate_key_pair)) != 0) {
 		crypto_release_minor(cm);
 		return (EFAULT);
 	}
 
-	session_id = STRUCT_FGET(generate_key_pair, nkp_session);
+	session_id = generate_key_pair.nkp_session;
 
 	if (!get_session_ptr(session_id, cm, &sp, &error, &rv)) {
 		goto release_minor;
 	}
 
-	bcopy(STRUCT_FADDR(generate_key_pair, nkp_mechanism), &mech.cm_type,
+	bcopy(&generate_key_pair.nkp_mechanism, &mech.cm_type,
 	    sizeof (crypto_mech_type_t));
 
 	if ((rv = kcf_get_hardware_provider(mech.cm_type, NULL,
@@ -5938,14 +5849,13 @@ nostore_generate_key_pair(dev_t dev, caddr_t arg, int mode, int *rval)
 	}
 
 	rv = crypto_provider_copyin_mech_param(real_provider,
-	    STRUCT_FADDR(generate_key_pair, nkp_mechanism), &mech, mode,
+	    &generate_key_pair.nkp_mechanism, &mech, mode,
 	    &error);
 
 	if (rv == CRYPTO_NOT_SUPPORTED) {
 		allocated_by_crypto_module = B_TRUE;
-		if (!copyin_mech(mode, sp, STRUCT_FADDR(generate_key_pair,
-		    nkp_mechanism), &mech, &mech_rctl_bytes,
-		    &mech_rctl_chk, &rv, &error)) {
+		if (!copyin_mech(mode, sp, &generate_key_pair.nkp_mechanism,
+		    &mech, &mech_rctl_bytes, &mech_rctl_chk, &rv, &error)) {
 			goto release_minor;
 		}
 	} else {
@@ -5953,38 +5863,34 @@ nostore_generate_key_pair(dev_t dev, caddr_t arg, int mode, int *rval)
 			goto release_minor;
 	}
 
-	in_pub_count = STRUCT_FGET(generate_key_pair, nkp_in_public_count);
-	in_pri_count = STRUCT_FGET(generate_key_pair, nkp_in_private_count);
+	in_pub_count = generate_key_pair.nkp_in_public_count;
+	in_pri_count = generate_key_pair.nkp_in_private_count;
 
-	in_pub_attributes = STRUCT_FGETP(generate_key_pair,
-	    nkp_in_public_attributes);
+	in_pub_attributes = generate_key_pair.nkp_in_public_attributes;
 	if (!copyin_attributes(mode, sp, in_pub_count, in_pub_attributes,
 	    &k_in_pub_attrs, &k_in_pub_attrs_size, NULL, &rv, &error,
 	    &in_pub_rctl_bytes, &in_pub_rctl_chk, B_TRUE)) {
 		goto release_minor;
 	}
 
-	in_pri_attributes = STRUCT_FGETP(generate_key_pair,
-	    nkp_in_private_attributes);
+	in_pri_attributes = generate_key_pair.nkp_in_private_attributes;
 	if (!copyin_attributes(mode, sp, in_pri_count, in_pri_attributes,
 	    &k_in_pri_attrs, &k_in_pri_attrs_size, NULL, &rv, &error,
 	    &in_pri_rctl_bytes, &in_pri_rctl_chk, B_TRUE)) {
 		goto release_minor;
 	}
 
-	out_pub_count = STRUCT_FGET(generate_key_pair, nkp_out_public_count);
-	out_pri_count = STRUCT_FGET(generate_key_pair, nkp_out_private_count);
+	out_pub_count = generate_key_pair.nkp_out_public_count;
+	out_pri_count = generate_key_pair.nkp_out_private_count;
 
-	out_pub_attributes = STRUCT_FGETP(generate_key_pair,
-	    nkp_out_public_attributes);
+	out_pub_attributes = generate_key_pair.nkp_out_public_attributes;
 	if (!copyin_attributes(mode, sp, out_pub_count, out_pub_attributes,
 	    &k_out_pub_attrs, &k_out_pub_attrs_size, &u_pub_attrs, &rv, &error,
 	    &out_pub_rctl_bytes, &out_pub_rctl_chk, B_FALSE)) {
 		goto release_minor;
 	}
 
-	out_pri_attributes = STRUCT_FGETP(generate_key_pair,
-	    nkp_out_private_attributes);
+	out_pri_attributes = generate_key_pair.nkp_out_private_attributes;
 	if (!copyin_attributes(mode, sp, out_pri_count, out_pri_attributes,
 	    &k_out_pri_attrs, &k_out_pri_attrs_size, &u_pri_attrs, &rv, &error,
 	    &out_pri_rctl_bytes, &out_pri_rctl_chk, B_FALSE)) {
@@ -6031,17 +5937,17 @@ release_minor:
 	}
 
 	if (u_pub_attrs != NULL)
-		kmem_free(u_pub_attrs, out_pub_count * STRUCT_SIZE(oa));
+		kmem_free(u_pub_attrs, out_pub_count * sizeof (oa));
 
 	if (u_pri_attrs != NULL)
-		kmem_free(u_pri_attrs, out_pri_count * STRUCT_SIZE(oa));
+		kmem_free(u_pri_attrs, out_pri_count * sizeof (oa));
 
 	if (error != 0)
 		goto out;
 
-	STRUCT_FSET(generate_key_pair, nkp_return_value, rv);
-	if (copyout(STRUCT_BUF(generate_key_pair), arg,
-	    STRUCT_SIZE(generate_key_pair)) != 0) {
+	generate_key_pair.nkp_return_value = rv;
+	if (copyout(&generate_key_pair, arg,
+	    sizeof (generate_key_pair)) != 0) {
 		error = EFAULT;
 	}
 out:
@@ -6060,7 +5966,7 @@ out:
 static int
 object_wrap_key(dev_t dev, caddr_t arg, int mode, int *rval)
 {
-	STRUCT_DECL(crypto_object_wrap_key, wrap_key);
+	struct crypto_object_wrap_key wrap_key;
 	kcf_provider_desc_t *real_provider = NULL;
 	kcf_req_params_t params;
 	crypto_mechanism_t mech;
@@ -6081,36 +5987,34 @@ object_wrap_key(dev_t dev, caddr_t arg, int mode, int *rval)
 	int rv;
 	boolean_t allocated_by_crypto_module = B_FALSE;
 
-	STRUCT_INIT(wrap_key, mode);
-
 	if ((cm = crypto_hold_minor(getminor(dev))) == NULL) {
 		cmn_err(CE_WARN, "object_wrap_key: failed holding minor");
 		return (ENXIO);
 	}
 
-	if (copyin(arg, STRUCT_BUF(wrap_key), STRUCT_SIZE(wrap_key)) != 0) {
+	if (copyin(arg, &wrap_key, sizeof (wrap_key)) != 0) {
 		crypto_release_minor(cm);
 		return (EFAULT);
 	}
 
 	bzero(&key, sizeof (crypto_key_t));
 
-	session_id = STRUCT_FGET(wrap_key, wk_session);
+	session_id = wrap_key.wk_session;
 
 	if (!get_session_ptr(session_id, cm, &sp, &error, &rv)) {
 		goto out;
 	}
 
-	bcopy(STRUCT_FADDR(wrap_key, wk_mechanism), &mech.cm_type,
+	bcopy(&wrap_key.wk_mechanism, &mech.cm_type,
 	    sizeof (crypto_mech_type_t));
 
 	/* We need the key length for provider selection so copy it in now. */
-	if (!copyin_key(mode, sp, STRUCT_FADDR(wrap_key, wk_wrapping_key), &key,
+	if (!copyin_key(mode, sp, &wrap_key.wk_wrapping_key, &key,
 	    &key_rctl_bytes, &key_rctl_chk, &rv, &error)) {
 		goto out;
 	}
 
-	wrapped_key_len = STRUCT_FGET(wrap_key, wk_wrapped_key_len);
+	wrapped_key_len = wrap_key.wk_wrapped_key_len;
 
 	if ((rv = kcf_get_hardware_provider(mech.cm_type, &key,
 	    CRYPTO_MECH_INVALID, NULL,  sp->sd_provider,
@@ -6119,11 +6023,11 @@ object_wrap_key(dev_t dev, caddr_t arg, int mode, int *rval)
 	}
 
 	rv = crypto_provider_copyin_mech_param(real_provider,
-	    STRUCT_FADDR(wrap_key, wk_mechanism), &mech, mode, &error);
+	    &wrap_key.wk_mechanism, &mech, mode, &error);
 
 	if (rv == CRYPTO_NOT_SUPPORTED) {
 		allocated_by_crypto_module = B_TRUE;
-		if (!copyin_mech(mode, sp, STRUCT_FADDR(wrap_key, wk_mechanism),
+		if (!copyin_mech(mode, sp, &wrap_key.wk_mechanism,
 		    &mech, &mech_rctl_bytes, &mech_rctl_chk, &rv, &error)) {
 			goto out;
 		}
@@ -6136,7 +6040,7 @@ object_wrap_key(dev_t dev, caddr_t arg, int mode, int *rval)
 	 * Don't allocate output buffer unless both buffer pointer and
 	 * buffer length are not NULL or 0 (length).
 	 */
-	wrapped_key_buffer = STRUCT_FGETP(wrap_key, wk_wrapped_key);
+	wrapped_key_buffer = wrap_key.wk_wrapped_key;
 	if (wrapped_key_buffer == NULL || wrapped_key_len == 0) {
 		wrapped_key_len = 0;
 	}
@@ -6157,7 +6061,7 @@ object_wrap_key(dev_t dev, caddr_t arg, int mode, int *rval)
 	wrapped_key_rctl_bytes = new_wrapped_key_len = wrapped_key_len;
 	wrapped_key = kmem_alloc(wrapped_key_len, KM_SLEEP);
 
-	handle = STRUCT_FGET(wrap_key, wk_object_handle);
+	handle = wrap_key.wk_object_handle;
 	KCF_WRAP_KEY_OPS_PARAMS(&params, KCF_OP_KEY_WRAP,
 	    sp->sd_provider_session->ps_session, &mech, NULL, 0, &handle,
 	    NULL, 0, NULL, &key, wrapped_key, &new_wrapped_key_len);
@@ -6169,8 +6073,7 @@ object_wrap_key(dev_t dev, caddr_t arg, int mode, int *rval)
 		    wrapped_key_buffer, new_wrapped_key_len) != 0) {
 			error = EFAULT;
 		}
-		STRUCT_FSET(wrap_key, wk_wrapped_key_len,
-		    (ulong_t)new_wrapped_key_len);
+		wrap_key.wk_wrapped_key_len = (ulong_t)new_wrapped_key_len;
 	}
 
 	if (rv == CRYPTO_BUFFER_TOO_SMALL) {
@@ -6179,10 +6082,9 @@ object_wrap_key(dev_t dev, caddr_t arg, int mode, int *rval)
 		 * of section 11.2 of the pkcs11 spec. We catch it here and
 		 * provide the correct pkcs11 return value.
 		 */
-		if (STRUCT_FGETP(wrap_key, wk_wrapped_key) == NULL)
+		if (wrap_key.wk_wrapped_key == NULL)
 			rv = CRYPTO_SUCCESS;
-		STRUCT_FSET(wrap_key, wk_wrapped_key_len,
-		    (ulong_t)new_wrapped_key_len);
+		wrap_key.wk_wrapped_key_len = (ulong_t)new_wrapped_key_len;
 	}
 
 out:
@@ -6208,8 +6110,8 @@ out:
 	if (error != 0)
 		return (error);
 
-	STRUCT_FSET(wrap_key, wk_return_value, rv);
-	if (copyout(STRUCT_BUF(wrap_key), arg, STRUCT_SIZE(wrap_key)) != 0) {
+	wrap_key.wk_return_value = rv;
+	if (copyout(&wrap_key, arg, sizeof (wrap_key)) != 0) {
 		return (EFAULT);
 	}
 	return (0);
@@ -6219,7 +6121,7 @@ out:
 static int
 object_unwrap_key(dev_t dev, caddr_t arg, int mode, int *rval)
 {
-	STRUCT_DECL(crypto_object_unwrap_key, unwrap_key);
+	struct crypto_object_unwrap_key unwrap_key;
 	kcf_provider_desc_t *real_provider = NULL;
 	kcf_req_params_t params;
 	crypto_mechanism_t mech;
@@ -6244,31 +6146,29 @@ object_unwrap_key(dev_t dev, caddr_t arg, int mode, int *rval)
 	caddr_t uk_attributes;
 	boolean_t allocated_by_crypto_module = B_FALSE;
 
-	STRUCT_INIT(unwrap_key, mode);
-
 	if ((cm = crypto_hold_minor(getminor(dev))) == NULL) {
 		cmn_err(CE_WARN, "object_unwrap_key: failed holding minor");
 		return (ENXIO);
 	}
 
-	if (copyin(arg, STRUCT_BUF(unwrap_key), STRUCT_SIZE(unwrap_key)) != 0) {
+	if (copyin(arg, &unwrap_key, sizeof (unwrap_key)) != 0) {
 		crypto_release_minor(cm);
 		return (EFAULT);
 	}
 
 	bzero(&unwrapping_key, sizeof (unwrapping_key));
 
-	session_id = STRUCT_FGET(unwrap_key, uk_session);
+	session_id = unwrap_key.uk_session;
 
 	if (!get_session_ptr(session_id, cm, &sp, &error, &rv)) {
 		goto release_minor;
 	}
 
-	bcopy(STRUCT_FADDR(unwrap_key, uk_mechanism), &mech.cm_type,
+	bcopy(&unwrap_key.uk_mechanism, &mech.cm_type,
 	    sizeof (crypto_mech_type_t));
 
 	/* We need the key length for provider selection so copy it in now. */
-	if (!copyin_key(mode, sp, STRUCT_FADDR(unwrap_key, uk_unwrapping_key),
+	if (!copyin_key(mode, sp, &unwrap_key.uk_unwrapping_key,
 	    &unwrapping_key, &unwrapping_key_rctl_bytes,
 	    &unwrapping_key_rctl_chk, &rv, &error)) {
 		goto release_minor;
@@ -6281,12 +6181,12 @@ object_unwrap_key(dev_t dev, caddr_t arg, int mode, int *rval)
 	}
 
 	rv = crypto_provider_copyin_mech_param(real_provider,
-	    STRUCT_FADDR(unwrap_key, uk_mechanism), &mech, mode, &error);
+	    &unwrap_key.uk_mechanism, &mech, mode, &error);
 
 	if (rv == CRYPTO_NOT_SUPPORTED) {
 		allocated_by_crypto_module = B_TRUE;
 		if (!copyin_mech(mode, sp,
-		    STRUCT_FADDR(unwrap_key, uk_mechanism),
+		    &unwrap_key.uk_mechanism,
 		    &mech, &mech_rctl_bytes, &mech_rctl_chk, &rv, &error)) {
 			goto release_minor;
 		}
@@ -6295,15 +6195,15 @@ object_unwrap_key(dev_t dev, caddr_t arg, int mode, int *rval)
 			goto release_minor;
 	}
 
-	count = STRUCT_FGET(unwrap_key, uk_count);
-	uk_attributes = STRUCT_FGETP(unwrap_key, uk_attributes);
+	count = unwrap_key.uk_count;
+	uk_attributes = unwrap_key.uk_attributes;
 	if (!copyin_attributes(mode, sp, count, uk_attributes, &k_attrs,
 	    &k_attrs_size, NULL, &rv, &error, &k_attrs_rctl_bytes,
 	    &k_attrs_rctl_chk, B_TRUE)) {
 		goto release_minor;
 	}
 
-	wrapped_key_len = STRUCT_FGET(unwrap_key, uk_wrapped_key_len);
+	wrapped_key_len = unwrap_key.uk_wrapped_key_len;
 	if (wrapped_key_len > crypto_max_buffer_len) {
 		cmn_err(CE_NOTE, "object_unwrap_key: buffer greater than %ld "
 		    "bytes, pid = %d", crypto_max_buffer_len, curproc->p_pid);
@@ -6318,8 +6218,8 @@ object_unwrap_key(dev_t dev, caddr_t arg, int mode, int *rval)
 	wrapped_key_rctl_bytes = wrapped_key_len;
 	wrapped_key = kmem_alloc(wrapped_key_len, KM_SLEEP);
 
-	if (wrapped_key_len != 0 && copyin(STRUCT_FGETP(unwrap_key,
-	    uk_wrapped_key), wrapped_key, wrapped_key_len) != 0) {
+	if (wrapped_key_len != 0 && copyin(unwrap_key.uk_wrapped_key,
+	    wrapped_key, wrapped_key_len) != 0) {
 		error = EFAULT;
 		goto release_minor;
 	}
@@ -6332,7 +6232,7 @@ object_unwrap_key(dev_t dev, caddr_t arg, int mode, int *rval)
 	rv = kcf_submit_request(real_provider, NULL, NULL, &params, B_FALSE);
 
 	if (rv == CRYPTO_SUCCESS)
-		STRUCT_FSET(unwrap_key, uk_object_handle, handle);
+		unwrap_key.uk_object_handle = handle;
 
 release_minor:
 	CRYPTO_DECREMENT_RCTL_SESSION(sp, mech_rctl_bytes, mech_rctl_chk);
@@ -6354,9 +6254,9 @@ release_minor:
 	if (error != 0)
 		goto out;
 
-	STRUCT_FSET(unwrap_key, uk_return_value, rv);
-	if (copyout(STRUCT_BUF(unwrap_key), arg,
-	    STRUCT_SIZE(unwrap_key)) != 0) {
+	unwrap_key.uk_return_value = rv;
+	if (copyout(&unwrap_key, arg,
+	    sizeof (unwrap_key)) != 0) {
 		if (rv == CRYPTO_SUCCESS) {
 			KCF_WRAP_OBJECT_OPS_PARAMS(&params,
 			    KCF_OP_OBJECT_DESTROY,
@@ -6386,7 +6286,7 @@ out:
 static int
 object_derive_key(dev_t dev, caddr_t arg, int mode, int *rval)
 {
-	STRUCT_DECL(crypto_derive_key, derive_key);
+	struct crypto_derive_key derive_key;
 	kcf_provider_desc_t *real_provider = NULL;
 	kcf_req_params_t params;
 	crypto_object_attribute_t *k_attrs = NULL;
@@ -6409,31 +6309,29 @@ object_derive_key(dev_t dev, caddr_t arg, int mode, int *rval)
 	boolean_t allocated_by_crypto_module = B_FALSE;
 	boolean_t please_destroy_object = B_FALSE;
 
-	STRUCT_INIT(derive_key, mode);
-
 	if ((cm = crypto_hold_minor(getminor(dev))) == NULL) {
 		cmn_err(CE_WARN, "object_derive_key: failed holding minor");
 		return (ENXIO);
 	}
 
-	if (copyin(arg, STRUCT_BUF(derive_key), STRUCT_SIZE(derive_key)) != 0) {
+	if (copyin(arg, &derive_key, sizeof (derive_key)) != 0) {
 		crypto_release_minor(cm);
 		return (EFAULT);
 	}
 
 	bzero(&base_key, sizeof (base_key));
 
-	session_id = STRUCT_FGET(derive_key, dk_session);
+	session_id = derive_key.dk_session;
 
 	if (!get_session_ptr(session_id, cm, &sp, &error, &rv)) {
 		goto release_minor;
 	}
 
-	bcopy(STRUCT_FADDR(derive_key, dk_mechanism), &mech.cm_type,
+	bcopy(&derive_key.dk_mechanism, &mech.cm_type,
 	    sizeof (crypto_mech_type_t));
 
 	/* We need the key length for provider selection so copy it in now. */
-	if (!copyin_key(mode, sp, STRUCT_FADDR(derive_key, dk_base_key),
+	if (!copyin_key(mode, sp, &derive_key.dk_base_key,
 	    &base_key, &key_rctl_bytes, &key_rctl_chk, &rv, &error)) {
 		goto release_minor;
 	}
@@ -6445,12 +6343,12 @@ object_derive_key(dev_t dev, caddr_t arg, int mode, int *rval)
 	}
 
 	rv = crypto_provider_copyin_mech_param(real_provider,
-	    STRUCT_FADDR(derive_key, dk_mechanism), &mech, mode, &error);
+	    &derive_key.dk_mechanism, &mech, mode, &error);
 
 	if (rv == CRYPTO_NOT_SUPPORTED) {
 		allocated_by_crypto_module = B_TRUE;
 		if (!copyin_mech(mode, sp,
-		    STRUCT_FADDR(derive_key, dk_mechanism),
+		    &derive_key.dk_mechanism,
 		    &mech, &mech_rctl_bytes, &mech_rctl_chk, &rv, &error)) {
 			goto release_minor;
 		}
@@ -6459,9 +6357,9 @@ object_derive_key(dev_t dev, caddr_t arg, int mode, int *rval)
 			goto release_minor;
 	}
 
-	count = STRUCT_FGET(derive_key, dk_count);
+	count = derive_key.dk_count;
 
-	attributes = STRUCT_FGETP(derive_key, dk_attributes);
+	attributes = derive_key.dk_attributes;
 	if (!copyin_attributes(mode, sp, count, attributes, &k_attrs,
 	    &k_attrs_size, NULL, &rv, &error,
 	    &attributes_rctl_bytes, &attributes_rctl_chk, B_TRUE)) {
@@ -6475,10 +6373,10 @@ object_derive_key(dev_t dev, caddr_t arg, int mode, int *rval)
 	rv = kcf_submit_request(real_provider, NULL, NULL, &params, B_FALSE);
 
 	if (rv == CRYPTO_SUCCESS) {
-		STRUCT_FSET(derive_key, dk_object_handle, handle);
+		derive_key.dk_object_handle = handle;
 
 		rv = crypto_provider_copyout_mech_param(real_provider,
-		    &mech, STRUCT_FADDR(derive_key, dk_mechanism),
+		    &mech, &derive_key.dk_mechanism,
 		    mode, &error);
 
 		if (rv == CRYPTO_NOT_SUPPORTED) {
@@ -6504,9 +6402,9 @@ release_minor:
 	if (error != 0)
 		goto out;
 
-	STRUCT_FSET(derive_key, dk_return_value, rv);
-	if (copyout(STRUCT_BUF(derive_key), arg,
-	    STRUCT_SIZE(derive_key)) != 0) {
+	derive_key.dk_return_value = rv;
+	if (copyout(&derive_key, arg,
+	    sizeof (derive_key)) != 0) {
 		if (rv == CRYPTO_SUCCESS) {
 			please_destroy_object = B_TRUE;
 			error = EFAULT;
@@ -6537,12 +6435,12 @@ out:
 static int
 nostore_derive_key(dev_t dev, caddr_t arg, int mode, int *rval)
 {
-	STRUCT_DECL(crypto_nostore_derive_key, derive_key);
+	struct crypto_nostore_derive_key derive_key;
 #ifdef _LP64
-	STRUCT_DECL(crypto_object_attribute, oa);
+	struct crypto_object_attribute oa;
 #else
 	/* LINTED E_FUNC_SET_NOT_USED */
-	STRUCT_DECL(crypto_object_attribute, oa);
+	struct crypto_object_attribute oa;
 #endif
 	kcf_provider_desc_t *real_provider = NULL;
 	kcf_req_params_t params;
@@ -6569,32 +6467,30 @@ nostore_derive_key(dev_t dev, caddr_t arg, int mode, int *rval)
 	caddr_t u_attrs = NULL;
 
 	out_count = 0;
-	STRUCT_INIT(derive_key, mode);
-	STRUCT_INIT(oa, mode);
 
 	if ((cm = crypto_hold_minor(getminor(dev))) == NULL) {
 		cmn_err(CE_WARN, "nostore_derive_key: failed holding minor");
 		return (ENXIO);
 	}
 
-	if (copyin(arg, STRUCT_BUF(derive_key), STRUCT_SIZE(derive_key)) != 0) {
+	if (copyin(arg, &derive_key, sizeof (derive_key)) != 0) {
 		crypto_release_minor(cm);
 		return (EFAULT);
 	}
 
 	bzero(&base_key, sizeof (base_key));
 
-	session_id = STRUCT_FGET(derive_key, ndk_session);
+	session_id = derive_key.ndk_session;
 
 	if (!get_session_ptr(session_id, cm, &sp, &error, &rv)) {
 		goto release_minor;
 	}
 
-	bcopy(STRUCT_FADDR(derive_key, ndk_mechanism), &mech.cm_type,
+	bcopy(&derive_key.ndk_mechanism, &mech.cm_type,
 	    sizeof (crypto_mech_type_t));
 
 	/* We need the key length for provider selection so copy it in now. */
-	if (!copyin_key(mode, sp, STRUCT_FADDR(derive_key, ndk_base_key),
+	if (!copyin_key(mode, sp, &derive_key.ndk_base_key,
 	    &base_key, &key_rctl_bytes, &key_rctl_chk, &rv, &error)) {
 		goto release_minor;
 	}
@@ -6606,12 +6502,12 @@ nostore_derive_key(dev_t dev, caddr_t arg, int mode, int *rval)
 	}
 
 	rv = crypto_provider_copyin_mech_param(real_provider,
-	    STRUCT_FADDR(derive_key, ndk_mechanism), &mech, mode, &error);
+	    &derive_key.ndk_mechanism, &mech, mode, &error);
 
 	if (rv == CRYPTO_NOT_SUPPORTED) {
 		allocated_by_crypto_module = B_TRUE;
 		if (!copyin_mech(mode, sp,
-		    STRUCT_FADDR(derive_key, ndk_mechanism),
+		    &derive_key.ndk_mechanism,
 		    &mech, &mech_rctl_bytes, &mech_rctl_chk, &rv, &error)) {
 			goto release_minor;
 		}
@@ -6620,17 +6516,17 @@ nostore_derive_key(dev_t dev, caddr_t arg, int mode, int *rval)
 			goto release_minor;
 	}
 
-	in_count = STRUCT_FGET(derive_key, ndk_in_count);
-	out_count = STRUCT_FGET(derive_key, ndk_out_count);
+	in_count = derive_key.ndk_in_count;
+	out_count = derive_key.ndk_out_count;
 
-	in_attributes = STRUCT_FGETP(derive_key, ndk_in_attributes);
+	in_attributes = derive_key.ndk_in_attributes;
 	if (!copyin_attributes(mode, sp, in_count, in_attributes, &k_in_attrs,
 	    &k_in_attrs_size, NULL, &rv, &error, &in_attributes_rctl_bytes,
 	    &in_attributes_rctl_chk, B_TRUE)) {
 		goto release_minor;
 	}
 
-	out_attributes = STRUCT_FGETP(derive_key, ndk_out_attributes);
+	out_attributes = derive_key.ndk_out_attributes;
 	if (!copyin_attributes(mode, sp, out_count, out_attributes,
 	    &k_out_attrs, &k_out_attrs_size, &u_attrs, &rv, &error,
 	    &out_attributes_rctl_bytes,
@@ -6646,7 +6542,7 @@ nostore_derive_key(dev_t dev, caddr_t arg, int mode, int *rval)
 
 	if (rv == CRYPTO_SUCCESS) {
 		rv = crypto_provider_copyout_mech_param(real_provider,
-		    &mech, STRUCT_FADDR(derive_key, ndk_mechanism),
+		    &mech, &derive_key.ndk_mechanism,
 		    mode, &error);
 
 		if (rv == CRYPTO_NOT_SUPPORTED) {
@@ -6674,16 +6570,16 @@ release_minor:
 	}
 
 	if (u_attrs != NULL)
-		kmem_free(u_attrs, out_count * STRUCT_SIZE(oa));
+		kmem_free(u_attrs, out_count * sizeof (oa));
 
 	free_crypto_key(&base_key);
 
 	if (error != 0)
 		goto out;
 
-	STRUCT_FSET(derive_key, ndk_return_value, rv);
-	if (copyout(STRUCT_BUF(derive_key), arg,
-	    STRUCT_SIZE(derive_key)) != 0) {
+	derive_key.ndk_return_value = rv;
+	if (copyout(&derive_key, arg,
+	    sizeof (derive_key)) != 0) {
 		error = EFAULT;
 	}
 out:

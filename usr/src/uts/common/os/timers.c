@@ -23,6 +23,7 @@
  * Copyright 2010 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
  * Copyright 2016 Joyent, Inc.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -168,19 +169,8 @@ gettimeofday(struct timeval *tp)
 
 	if (tp) {
 		uniqtime(&atv);
-		if (get_udatamodel() == DATAMODEL_NATIVE) {
-			if (copyout(&atv, tp, sizeof (atv)))
-				return (set_errno(EFAULT));
-		} else {
-			struct timeval32 tv32;
-
-			if (TIMEVAL_OVERFLOW(&atv))
-				return (set_errno(EOVERFLOW));
-			TIMEVAL_TO_TIMEVAL32(&tv32, &atv);
-
-			if (copyout(&tv32, tp, sizeof (tv32)))
-				return (set_errno(EFAULT));
-		}
+		if (copyout(&atv, tp, sizeof (atv)))
+			return (set_errno(EFAULT));
 	}
 	return (0);
 }
@@ -190,23 +180,7 @@ getitimer(uint_t which, struct itimerval *itv)
 {
 	int error;
 
-	if (get_udatamodel() == DATAMODEL_NATIVE)
-		error = xgetitimer(which, itv, 0);
-	else {
-		struct itimerval kitv;
-
-		if ((error = xgetitimer(which, &kitv, 1)) == 0) {
-			if (ITIMERVAL_OVERFLOW(&kitv)) {
-				error = EOVERFLOW;
-			} else {
-				struct itimerval32 itv32;
-
-				ITIMERVAL_TO_ITIMERVAL32(&itv32, &kitv);
-				if (copyout(&itv32, itv, sizeof (itv32)) != 0)
-					error = EFAULT;
-			}
-		}
-	}
+	error = xgetitimer(which, itv, 0);
 
 	return (error ? (set_errno(error)) : 0);
 }
@@ -312,17 +286,7 @@ setitimer(uint_t which, struct itimerval *itv, struct itimerval *oitv)
 	if (itv == NULL)
 		return (0);
 
-	if (get_udatamodel() == DATAMODEL_NATIVE)
-		error = xsetitimer(which, itv, 0);
-	else {
-		struct itimerval32 itv32;
-		struct itimerval kitv;
-
-		if (copyin(itv, &itv32, sizeof (itv32)))
-			error = EFAULT;
-		ITIMERVAL32_TO_ITIMERVAL(&kitv, &itv32);
-		error = xsetitimer(which, &kitv, 1);
-	}
+	error = xsetitimer(which, itv, 0);
 
 	return (error ? (set_errno(error)) : 0);
 }
@@ -1236,18 +1200,6 @@ ts2hrt(const timestruc_t *tsp)
 }
 
 /*
- * For the various 32-bit "compatibility" paths in the system.
- */
-void
-hrt2ts32(hrtime_t hrt, timestruc32_t *ts32p)
-{
-	timestruc_t ts;
-
-	hrt2ts(hrt, &ts);
-	TIMESPEC_TO_TIMESPEC32(ts32p, &ts);
-}
-
-/*
  * If this ever becomes performance critical (ha!), we can borrow the
  * code from ts2hrt(), above, to multiply tv_sec by 1,000,000 and the
  * straightforward (x << 10) - (x << 5) + (x << 3) to multiply tv_usec by
@@ -1313,21 +1265,12 @@ nanosleep(timespec_t *rqtp, timespec_t *rmtp)
 	timespec_t now;
 	int timecheck;
 	int ret = 1;
-	model_t datamodel = get_udatamodel();
 
 	timecheck = timechanged;
 	gethrestime(&now);
 
-	if (datamodel == DATAMODEL_NATIVE) {
-		if (copyin(rqtp, &rqtime, sizeof (rqtime)))
-			return (set_errno(EFAULT));
-	} else {
-		timespec32_t rqtime32;
-
-		if (copyin(rqtp, &rqtime32, sizeof (rqtime32)))
-			return (set_errno(EFAULT));
-		TIMESPEC32_TO_TIMESPEC(&rqtime, &rqtime32);
-	}
+	if (copyin(rqtp, &rqtime, sizeof (rqtime)))
+		return (set_errno(EFAULT));
 
 	if (rqtime.tv_sec < 0 || rqtime.tv_nsec < 0 ||
 	    rqtime.tv_nsec >= NANOSEC)
@@ -1359,16 +1302,8 @@ nanosleep(timespec_t *rqtp, timespec_t *rmtp)
 				rmtime = delta;
 		}
 
-		if (datamodel == DATAMODEL_NATIVE) {
-			if (copyout(&rmtime, rmtp, sizeof (rmtime)))
-				return (set_errno(EFAULT));
-		} else {
-			timespec32_t rmtime32;
-
-			TIMESPEC_TO_TIMESPEC32(&rmtime32, &rmtime);
-			if (copyout(&rmtime32, rmtp, sizeof (rmtime32)))
-				return (set_errno(EFAULT));
-		}
+		if (copyout(&rmtime, rmtp, sizeof (rmtime)))
+			return (set_errno(EFAULT));
 	}
 
 	if (ret == 0)

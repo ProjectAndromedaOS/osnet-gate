@@ -25,6 +25,7 @@
  * Copyright 2021 OmniOS Community Edition (OmniOSce) Association.
  * Copyright 2022 Joyent, Inc.
  * Copyright 2026 Oxide Computer Company
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #ifndef	_SYS_UCODE_H
@@ -70,24 +71,6 @@ struct ucode_write_struct {
 	uint8_t *uw_ucode;	/* pointer to the undigested microcode */
 	ucode_errno_t uw_errno;	/* EUC error code */
 };
-
-#if defined(_SYSCALL32_IMPL)
-
-#include <sys/types32.h>
-
-struct ucode_get_rev_struct32 {
-	caddr32_t ugv_rev;		/* microcode revision array */
-	int ugv_size;			/* size of the array */
-	ucode_errno_t ugv_errno;	/* EUC error code */
-};
-
-struct ucode_write_struct32 {
-	uint32_t uw_size;	/* size of the uw_code buffer */
-	caddr32_t uw_ucode;	/* pointer to the undigested microcode */
-	ucode_errno_t uw_errno;	/* EUC error code */
-};
-
-#endif	/* _SYSCALL32_IMPL */
 
 #define	UCODE_KB(a)	((a) << 10)	/* KiB */
 #define	UCODE_MB(a)	((a) << 20)	/* MiB */

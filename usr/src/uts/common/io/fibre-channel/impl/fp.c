@@ -21,6 +21,7 @@
 /*
  * Copyright (c) 2008, 2010, Oracle and/or its affiliates. All rights reserved.
  * Copyright 2020 RackTop Systems, Inc.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  *
  * NOT a DDI compliant Sun Fibre Channel port driver(fp)
  *
@@ -798,47 +799,11 @@ fp_ioctl(dev_t dev, int cmd, intptr_t data, int mode, cred_t *credp, int *rval)
 
 	switch (cmd) {
 	case FCIO_CMD: {
-#ifdef	_MULTI_DATAMODEL
-		switch (ddi_model_convert_from(mode & FMODELS)) {
-		case DDI_MODEL_ILP32: {
-			struct fcio32 fcio32;
-
-			if (ddi_copyin((void *)data, (void *)&fcio32,
-			    sizeof (struct fcio32), mode)) {
-				ret = EFAULT;
-				break;
-			}
-			fcio.fcio_xfer = fcio32.fcio_xfer;
-			fcio.fcio_cmd = fcio32.fcio_cmd;
-			fcio.fcio_flags = fcio32.fcio_flags;
-			fcio.fcio_cmd_flags = fcio32.fcio_cmd_flags;
-			fcio.fcio_ilen = (size_t)fcio32.fcio_ilen;
-			fcio.fcio_ibuf =
-			    (caddr_t)(uintptr_t)fcio32.fcio_ibuf;
-			fcio.fcio_olen = (size_t)fcio32.fcio_olen;
-			fcio.fcio_obuf =
-			    (caddr_t)(uintptr_t)fcio32.fcio_obuf;
-			fcio.fcio_alen = (size_t)fcio32.fcio_alen;
-			fcio.fcio_abuf =
-			    (caddr_t)(uintptr_t)fcio32.fcio_abuf;
-			fcio.fcio_errno = fcio32.fcio_errno;
-			break;
-		}
-
-		case DDI_MODEL_NONE:
-			if (ddi_copyin((void *)data, (void *)&fcio,
-			    sizeof (fcio_t), mode)) {
-				ret = EFAULT;
-			}
-			break;
-		}
-#else	/* _MULTI_DATAMODEL */
 		if (ddi_copyin((void *)data, (void *)&fcio,
 		    sizeof (fcio_t), mode)) {
 			ret = EFAULT;
 			break;
 		}
-#endif	/* _MULTI_DATAMODEL */
 		if (!ret) {
 			ret = fp_fciocmd(port, data, mode, &fcio);
 		}
@@ -7231,18 +7196,6 @@ fp_fciocmd(fc_local_port_t *port, intptr_t data, int mode, fcio_t *fcio)
 	job_request_t	*job;
 	boolean_t	use32 = B_FALSE;
 
-#ifdef _MULTI_DATAMODEL
-	switch (ddi_model_convert_from(mode & FMODELS)) {
-	case DDI_MODEL_ILP32:
-		use32 = B_TRUE;
-		break;
-
-	case DDI_MODEL_NONE:
-	default:
-		break;
-	}
-#endif
-
 	mutex_enter(&port->fp_mutex);
 	if (port->fp_soft_state & (FP_SOFT_IN_STATEC_CB |
 	    FP_SOFT_IN_UNSOL_CB)) {
@@ -9970,38 +9923,7 @@ fp_fcio_copyout(fcio_t *fcio, intptr_t data, int mode)
 {
 	int rval;
 
-#ifdef	_MULTI_DATAMODEL
-	switch (ddi_model_convert_from(mode & FMODELS)) {
-	case DDI_MODEL_ILP32: {
-		struct fcio32 fcio32;
-
-		fcio32.fcio_xfer = fcio->fcio_xfer;
-		fcio32.fcio_cmd = fcio->fcio_cmd;
-		fcio32.fcio_flags = fcio->fcio_flags;
-		fcio32.fcio_cmd_flags = fcio->fcio_cmd_flags;
-		fcio32.fcio_ilen = fcio->fcio_ilen;
-		fcio32.fcio_ibuf =
-		    (caddr32_t)(uintptr_t)fcio->fcio_ibuf;
-		fcio32.fcio_olen = fcio->fcio_olen;
-		fcio32.fcio_obuf =
-		    (caddr32_t)(uintptr_t)fcio->fcio_obuf;
-		fcio32.fcio_alen = fcio->fcio_alen;
-		fcio32.fcio_abuf =
-		    (caddr32_t)(uintptr_t)fcio->fcio_abuf;
-		fcio32.fcio_errno = fcio->fcio_errno;
-
-		rval = ddi_copyout((void *)&fcio32, (void *)data,
-		    sizeof (struct fcio32), mode);
-		break;
-	}
-	case DDI_MODEL_NONE:
-		rval = ddi_copyout((void *)fcio, (void *)data,
-		    sizeof (fcio_t), mode);
-		break;
-	}
-#else
 	rval = ddi_copyout((void *)fcio, (void *)data, sizeof (fcio_t), mode);
-#endif
 
 	return (rval);
 }

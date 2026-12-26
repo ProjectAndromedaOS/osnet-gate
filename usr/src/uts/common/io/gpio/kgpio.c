@@ -11,6 +11,7 @@
 
 /*
  * Copyright 2022 Oxide Computer Company
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -1244,9 +1245,6 @@ kgpio_ioctl_gpio_info(kgpio_t *kgpio, intptr_t arg, int mode)
 	char *pack = NULL;
 	size_t pack_size = 0;
 	kgpio_gpio_info_t info;
-#ifdef	_MULTI_DATAMODEL
-	kgpio_gpio_info32_t info32;
-#endif
 
 	ASSERT(MUTEX_HELD(&kgpio->kgpio_mutex));
 
@@ -1256,19 +1254,6 @@ kgpio_ioctl_gpio_info(kgpio_t *kgpio, intptr_t arg, int mode)
 
 	model = ddi_model_convert_from(mode);
 	switch (model) {
-#ifdef	_MULTI_DATAMODEL
-	case DDI_MODEL_ILP32:
-		if (ddi_copyin((void *)arg, &info32, sizeof (info32),
-		    mode & FKIOCTL) != 0) {
-			return (EFAULT);
-		}
-
-		info.kgi_id = info32.kgi_id;
-		info.kgi_flags = info32.kgi_flags;
-		info.kgi_attr = info32.kgi_attr;
-		info.kgi_attr_len = info32.kgi_attr_len;
-		break;
-#endif	/* _MULTI_DATAMODEL */
 	case DDI_MODEL_NONE:
 		if (ddi_copyin((void *)arg, &info, sizeof (info),
 		    mode & FKIOCTL) != 0) {
@@ -1303,22 +1288,6 @@ kgpio_ioctl_gpio_info(kgpio_t *kgpio, intptr_t arg, int mode)
 
 	info.kgi_attr_len = pack_size;
 	switch (model) {
-#ifdef	_MULTI_DATAMODEL
-	case DDI_MODEL_ILP32:
-		if (info.kgi_attr_len > UINT32_MAX) {
-			info32.kgi_attr_len = UINT32_MAX;
-			ret = EOVERFLOW;
-		} else {
-			info32.kgi_attr_len = info.kgi_attr_len;
-		}
-
-		if (ddi_copyout(&info32, (void *)arg, sizeof (info32),
-		    mode & FKIOCTL) != 0) {
-			ret = EFAULT;
-			goto out;
-		}
-		break;
-#endif	/* _MULTI_DATAMODEL */
 	case DDI_MODEL_NONE:
 		if (ddi_copyout(&info, (void *)arg, sizeof (info),
 		    mode & FKIOCTL) != 0) {
@@ -1344,9 +1313,6 @@ kgpio_ioctl_gpio_update(kgpio_t *kgpio, intptr_t arg, int mode)
 	char *user_data = NULL;
 	nvlist_t *attr_nvl = NULL, *err_nvl = NULL;
 	kgpio_update_t kgu;
-#ifdef	_MULTI_DATAMODEL
-	kgpio_update32_t kgu32;
-#endif
 
 	ASSERT(MUTEX_HELD(&kgpio->kgpio_mutex));
 
@@ -1356,21 +1322,6 @@ kgpio_ioctl_gpio_update(kgpio_t *kgpio, intptr_t arg, int mode)
 
 	model = ddi_model_convert_from(mode);
 	switch (model) {
-#ifdef	_MULTI_DATAMODEL
-	case DDI_MODEL_ILP32:
-		if (ddi_copyin((void *)arg, &kgu32, sizeof (kgu32),
-		    mode & FKIOCTL) != 0) {
-			return (EFAULT);
-		}
-
-		kgu.kgu_id = kgu32.kgu_id;
-		kgu.kgu_flags = kgu32.kgu_flags;
-		kgu.kgu_attr = kgu32.kgu_attr;
-		kgu.kgu_attr_len = kgu32.kgu_attr_len;
-		kgu.kgu_err = kgu32.kgu_err;
-		kgu.kgu_err_len = kgu32.kgu_err_len;
-		break;
-#endif	/* _MULTI_DATAMODEL */
 	case DDI_MODEL_NONE:
 		if (ddi_copyin((void *)arg, &kgu, sizeof (kgu),
 		    mode & FKIOCTL) != 0) {
@@ -1469,21 +1420,6 @@ kgpio_ioctl_gpio_update(kgpio_t *kgpio, intptr_t arg, int mode)
 	}
 
 	switch (model) {
-#ifdef	_MULTI_DATAMODEL
-	case DDI_MODEL_ILP32:
-		/*
-		 * Other values should still hold from copyin, hence we only
-		 * update those that we would have changed here.
-		 */
-		kgu32.kgu_flags = kgu.kgu_flags;
-		kgu32.kgu_err_len = kgu.kgu_err_len;
-
-		if (ddi_copyout(&kgu32, (void *)arg, sizeof (kgu32),
-		    mode & FKIOCTL) != 0) {
-			ret = EFAULT;
-		}
-		break;
-#endif	/* _MULTI_DATAMODEL */
 	case DDI_MODEL_NONE:
 		if (ddi_copyout(&kgu, (void *)arg, sizeof (kgu),
 		    mode & FKIOCTL) != 0) {

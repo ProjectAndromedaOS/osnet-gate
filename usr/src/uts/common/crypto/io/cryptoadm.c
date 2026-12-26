@@ -21,6 +21,7 @@
 /*
  * Copyright 2010 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 
@@ -297,52 +298,49 @@ get_dev_list(dev_t dev, caddr_t arg, int mode, int *rval)
 static int
 get_soft_list(dev_t dev, caddr_t arg, int mode, int *rval)
 {
-	STRUCT_DECL(crypto_get_soft_list, soft_list);
+	struct crypto_get_soft_list soft_list;
 	char *names;
 	size_t len;
 	uint_t count;
 
-	STRUCT_INIT(soft_list, mode);
-
-	if (copyin(arg, STRUCT_BUF(soft_list), STRUCT_SIZE(soft_list)) != 0)
+	if (copyin(arg, &soft_list, sizeof (soft_list)) != 0)
 		return (EFAULT);
 
 	/* get the list from the core module */
 	if (crypto_get_soft_list(&count, &names, &len) != 0) {
-		STRUCT_FSET(soft_list, sl_return_value, CRYPTO_FAILED);
-		if (copyout(STRUCT_BUF(soft_list), arg,
-		    STRUCT_SIZE(soft_list)) != 0) {
+		soft_list.sl_return_value = CRYPTO_FAILED;
+		if (copyout(&soft_list, arg,
+		    sizeof (soft_list)) != 0) {
 			return (EFAULT);
 		}
 		return (0);
 	}
 
 	/* check if buffer is too small */
-	if (len > STRUCT_FGET(soft_list, sl_soft_len)) {
-		STRUCT_FSET(soft_list, sl_soft_count, count);
-		STRUCT_FSET(soft_list, sl_soft_len, len);
-		STRUCT_FSET(soft_list, sl_return_value,
-		    CRYPTO_BUFFER_TOO_SMALL);
+	if (len > soft_list.sl_soft_len) {
+		soft_list.sl_soft_count = count;
+		soft_list.sl_soft_len = len;
+		soft_list.sl_return_value = CRYPTO_BUFFER_TOO_SMALL;
 		kmem_free(names, len);
-		if (copyout(STRUCT_BUF(soft_list), arg,
-		    STRUCT_SIZE(soft_list)) != 0) {
+		if (copyout(&soft_list, arg,
+		    sizeof (soft_list)) != 0) {
 			return (EFAULT);
 		}
 		return (0);
 	}
 
-	STRUCT_FSET(soft_list, sl_soft_count, count);
-	STRUCT_FSET(soft_list, sl_soft_len, len);
-	STRUCT_FSET(soft_list, sl_return_value, CRYPTO_SUCCESS);
+	soft_list.sl_soft_count = count;
+	soft_list.sl_soft_len = len;
+	soft_list.sl_return_value = CRYPTO_SUCCESS;
 
 	if (count > 0 && copyout(names,
-	    STRUCT_FGETP(soft_list, sl_soft_names), len) != 0) {
+	    soft_list.sl_soft_names, len) != 0) {
 		kmem_free(names, len);
 		return (EFAULT);
 	}
 	kmem_free(names, len);
 
-	if (copyout(STRUCT_BUF(soft_list), arg, STRUCT_SIZE(soft_list)) != 0) {
+	if (copyout(&soft_list, arg, sizeof (soft_list)) != 0) {
 		return (EFAULT);
 	}
 

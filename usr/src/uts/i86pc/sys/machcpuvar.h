@@ -26,6 +26,7 @@
  * Copyright 2019 Joyent, Inc.
  * Copyright 2026 Oxide Computer Company
  * Copyright 2026 OmniOS Community Edition (OmniOSce) Association.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #ifndef	_SYS_MACHCPUVAR_H
@@ -72,12 +73,6 @@ extern int vcpu_on_pcpu(processorid_t);
 struct cpuid_info;
 struct cpu_ucode_info;
 struct cmi_hdl;
-
-enum fast_syscall_state {
-	FSS_DISABLED		= 0,
-	FSS_ASYSC_ENABLED	= (1 << 0),
-	FSS_SEP_ENABLED		= (1 << 1)
-};
 
 struct kpti_frame {
 	uint64_t	kf_lower_redzone;
@@ -141,7 +136,7 @@ struct kpti_frame {
  *
  * There are CTASSERTs in os/intr.c that verify this all works out.
  */
-#define	MACHCPU_SIZE	(1576 + 664)
+#define	MACHCPU_SIZE	(1576 + 648)
 #define	MACHCPU_PAD	(MMU_PAGESIZE - MACHCPU_SIZE)
 #define	MACHCPU_PAD2	(MMU_PAGESIZE - 16 - 3 * sizeof (struct kpti_frame))
 
@@ -171,8 +166,6 @@ struct	machcpu {
 	gate_desc_t	*mcpu_idt;	/* current IDT */
 
 	tss_t		*mcpu_tss;	/* TSS */
-	void		*mcpu_ldt;
-	size_t		mcpu_ldt_len;
 
 	kmutex_t	mcpu_ppaddr_mutex;
 	caddr_t		mcpu_caddr1;	/* per cpu CADDR1 */
@@ -195,8 +188,6 @@ struct	machcpu {
 	void (*mcpu_idle_cpu)(void);	/* idle function */
 	uint16_t mcpu_idle_type;	/* CPU next idle type */
 	uint16_t max_cstates;		/* supported max cstates */
-
-	enum fast_syscall_state	mcpu_fast_syscall_state;
 
 	struct cpu_ucode_info	*mcpu_ucode_info;
 

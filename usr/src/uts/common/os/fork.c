@@ -23,6 +23,7 @@
  * Copyright (c) 1988, 2010, Oracle and/or its affiliates. All rights reserved.
  * Copyright 2013, Joyent, Inc. All rights reserved.
  * Copyright 2026 Oxide Computer Company
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*	Copyright (c) 1984, 1986, 1987, 1988, 1989 AT&T	*/
@@ -1145,9 +1146,6 @@ getproc(proc_t **cpp, pid_t pid, uint_t flags, kspawn_param_t *ksp)
 	mutex_init(&cp->p_splock, NULL, MUTEX_DEFAULT, NULL);
 	mutex_init(&cp->p_crlock, NULL, MUTEX_DEFAULT, NULL);
 	mutex_init(&cp->p_pflock, NULL, MUTEX_DEFAULT, NULL);
-#if defined(__x86)
-	mutex_init(&cp->p_ldtlock, NULL, MUTEX_DEFAULT, NULL);
-#endif
 	mutex_init(&cp->p_maplock, NULL, MUTEX_DEFAULT, NULL);
 	cp->p_stat = SIDL;
 	cp->p_mstart = gethrtime();
@@ -1417,9 +1415,6 @@ bad:
 
 	mutex_destroy(&cp->p_crlock);
 	mutex_destroy(&cp->p_pflock);
-#if defined(__x86)
-	mutex_destroy(&cp->p_ldtlock);
-#endif
 	if (newpid != -1) {
 		proc_entry_free(cp->p_pidp);
 		(void) pid_rele(cp->p_pidp);

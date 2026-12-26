@@ -12,6 +12,7 @@
 /*
  * Copyright 2019, Joyent, Inc.
  * Copyright 2026 Oxide Computer Company
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -2528,24 +2529,9 @@ amdzen_topo_ioctl_df(amdzen_t *azn, intptr_t arg, int mode)
 	uint32_t max_ents, nwritten;
 	const amdzen_df_t *df;
 	amdzen_topo_df_t topo_df;
-#ifdef	_MULTI_DATAMODEL
-	amdzen_topo_df32_t topo_df32;
-#endif
 
 	model = ddi_model_convert_from(mode);
 	switch (model) {
-#ifdef	_MULTI_DATAMODEL
-	case DDI_MODEL_ILP32:
-		if (ddi_copyin((void *)(uintptr_t)arg, &topo_df32,
-		    sizeof (topo_df32), mode & FKIOCTL) != 0) {
-			return (EFAULT);
-		}
-		bzero(&topo_df, sizeof (topo_df));
-		topo_df.atd_dfno = topo_df32.atd_dfno;
-		topo_df.atd_df_buf_nents = topo_df32.atd_df_buf_nents;
-		topo_df.atd_df_ents = (void *)(uintptr_t)topo_df32.atd_df_ents;
-		break;
-#endif
 	case DDI_MODEL_NONE:
 		if (ddi_copyin((void *)(uintptr_t)arg, &topo_df,
 		    sizeof (topo_df), mode & FKIOCTL) != 0) {
@@ -2620,25 +2606,6 @@ amdzen_topo_ioctl_df(amdzen_t *azn, intptr_t arg, int mode)
 	topo_df.atd_df_buf_nvalid = nwritten;
 copyout:
 	switch (model) {
-#ifdef	_MULTI_DATAMODEL
-	case DDI_MODEL_ILP32:
-		topo_df32.atd_nodeid = topo_df.atd_nodeid;
-		topo_df32.atd_sockid = topo_df.atd_sockid;
-		topo_df32.atd_dieid = topo_df.atd_dieid;
-		topo_df32.atd_rev = topo_df.atd_rev;
-		topo_df32.atd_major = topo_df.atd_major;
-		topo_df32.atd_minor = topo_df.atd_minor;
-		topo_df32.atd_df_buf_nvalid = topo_df.atd_df_buf_nvalid;
-		topo_df32.atd_df_act_nents = topo_df.atd_df_act_nents;
-		topo_df32.atd_nb_busno = topo_df.atd_nb_busno;
-		topo_df32.atd_nphys_ccds = topo_df.atd_nphys_ccds;
-
-		if (ddi_copyout(&topo_df32, (void *)(uintptr_t)arg,
-		    sizeof (topo_df32), mode & FKIOCTL) != 0) {
-			return (EFAULT);
-		}
-		break;
-#endif
 	case DDI_MODEL_NONE:
 		if (ddi_copyout(&topo_df, (void *)(uintptr_t)arg,
 		    sizeof (topo_df), mode & FKIOCTL) != 0) {

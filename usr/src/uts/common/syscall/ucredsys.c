@@ -21,6 +21,7 @@
 /*
  * Copyright 2010 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <sys/param.h>
@@ -196,11 +197,3 @@ ucredsys(int code, int obj, void *buf)
 		return (set_errno(EINVAL));
 	}
 }
-
-#ifdef _SYSCALL32_IMPL
-int
-ucredsys32(int arg1, int arg2, caddr32_t arg3)
-{
-	return (ucredsys(arg1, arg2, (void *)(uintptr_t)arg3));
-}
-#endif

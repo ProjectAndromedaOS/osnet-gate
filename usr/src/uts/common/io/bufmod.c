@@ -23,6 +23,7 @@
  * Copyright 2004 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
  * Copyright 2018 Joyent, Inc.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -295,18 +296,6 @@ sbioc(queue_t *wq, mblk_t *mp)
 		return;
 
 	case SBIOCSTIME:
-#ifdef _SYSCALL32_IMPL
-		if ((iocp->ioc_flag & IOC_MODELS) != IOC_NATIVE) {
-			struct timeval32 *t32;
-
-			t32 = (struct timeval32 *)mp->b_cont->b_rptr;
-			if (t32->tv_sec < 0 || t32->tv_usec < 0) {
-				miocnak(wq, mp, 0, EINVAL);
-				break;
-			}
-			ticks = TIMEVAL_TO_TICK(t32);
-		} else
-#endif /* _SYSCALL32_IMPL */
 		{
 			struct timeval *tb;
 
@@ -581,12 +570,6 @@ sbioctl(queue_t *wq, mblk_t *mp)
 	switch (iocp->ioc_cmd) {
 	case SBIOCSTIME:
 		if (iocp->ioc_count == TRANSPARENT) {
-#ifdef _SYSCALL32_IMPL
-			if ((iocp->ioc_flag & IOC_MODELS) != IOC_NATIVE) {
-				mcopyin(mp, NULL, sizeof (struct timeval32),
-				    NULL);
-			} else
-#endif /* _SYSCALL32_IMPL */
 			{
 				mcopyin(mp, NULL, sizeof (*t), NULL);
 			}
@@ -595,24 +578,6 @@ sbioctl(queue_t *wq, mblk_t *mp)
 			/*
 			 * Verify argument length.
 			 */
-#ifdef _SYSCALL32_IMPL
-			if ((iocp->ioc_flag & IOC_MODELS) != IOC_NATIVE) {
-				struct timeval32 *t32;
-
-				error = miocpullup(mp,
-				    sizeof (struct timeval32));
-				if (error != 0) {
-					miocnak(wq, mp, 0, error);
-					break;
-				}
-				t32 = (struct timeval32 *)mp->b_cont->b_rptr;
-				if (t32->tv_sec < 0 || t32->tv_usec < 0) {
-					miocnak(wq, mp, 0, EINVAL);
-					break;
-				}
-				ticks = TIMEVAL_TO_TICK(t32);
-			} else
-#endif /* _SYSCALL32_IMPL */
 			{
 				error = miocpullup(mp, sizeof (struct timeval));
 				if (error != 0) {
@@ -642,16 +607,6 @@ sbioctl(queue_t *wq, mblk_t *mp)
 		 * Verify argument length.
 		 */
 		if (transparent != TRANSPARENT) {
-#ifdef _SYSCALL32_IMPL
-			if ((iocp->ioc_flag & IOC_MODELS) != IOC_NATIVE) {
-				error = miocpullup(mp,
-				    sizeof (struct timeval32));
-				if (error != 0) {
-					miocnak(wq, mp, 0, error);
-					break;
-				}
-			} else
-#endif /* _SYSCALL32_IMPL */
 			error = miocpullup(mp, sizeof (struct timeval));
 			if (error != 0) {
 				miocnak(wq, mp, 0, error);
@@ -668,28 +623,6 @@ sbioctl(queue_t *wq, mblk_t *mp)
 			break;
 		}
 
-#ifdef _SYSCALL32_IMPL
-		if ((iocp->ioc_flag & IOC_MODELS) != IOC_NATIVE) {
-			struct timeval32 *t32;
-
-			if (transparent == TRANSPARENT) {
-				datamp = allocb(sizeof (*t32), BPRI_MED);
-				if (datamp == NULL) {
-					miocnak(wq, mp, 0, EAGAIN);
-					break;
-				}
-				mcopyout(mp, NULL, sizeof (*t32), NULL, datamp);
-			}
-
-			t32 = (struct timeval32 *)mp->b_cont->b_rptr;
-			TICK_TO_TIMEVAL32(sbp->sb_ticks, t32);
-
-			if (transparent == TRANSPARENT)
-				qreply(wq, mp);
-			else
-				miocack(wq, mp, sizeof (*t32), 0);
-		} else
-#endif /* _SYSCALL32_IMPL */
 		{
 			if (transparent == TRANSPARENT) {
 				datamp = allocb(sizeof (*t), BPRI_MED);

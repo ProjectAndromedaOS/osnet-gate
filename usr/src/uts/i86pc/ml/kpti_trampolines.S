@@ -11,6 +11,7 @@
 /*
  * Copyright 2019 Joyent, Inc.
  * Copyright 2026 OmniOS Community Edition (OmniOSce) Association.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -441,64 +442,7 @@ tr_sysc_ret_end:
 #endif
 
 	MK_SYSCALL_TRAMPOLINE(sys_syscall)
-	MK_SYSCALL_TRAMPOLINE(sys_syscall32)
 	MK_SYSCALL_TRAMPOLINE(brand_sys_syscall)
-	MK_SYSCALL_TRAMPOLINE(brand_sys_syscall32)
-
-	/*
-	 * SYSENTER is special. The CPU is really not very helpful when it
-	 * comes to preserving and restoring state with it, and as a result
-	 * we have to do all of it by hand. So, since we want to preserve
-	 * RFLAGS, we have to be very careful in these trampolines to not
-	 * clobber any bits in it. That means no cmpqs or branches!
-	 */
-	ENTRY_NP(tr_sys_sysenter)
-	swapgs
-	mov	%r13, %gs:CPU_KPTI_R13
-#if DEBUG
-	mov	%cr3, %r13
-	mov	%r13, %gs:CPU_KPTI_TR_CR3
-#endif
-	mov	%gs:CPU_KPTI_KCR3, %r13
-	mov	%r13, %cr3
-	mov	%gs:CPU_KPTI_R13, %r13
-	jmp	_sys_sysenter_post_swapgs
-	SET_SIZE(tr_sys_sysenter)
-
-	ENTRY_NP(tr_brand_sys_sysenter)
-	swapgs
-	mov	%r13, %gs:CPU_KPTI_R13
-#if DEBUG
-	mov	%cr3, %r13
-	mov	%r13, %gs:CPU_KPTI_TR_CR3
-#endif
-	mov	%gs:CPU_KPTI_KCR3, %r13
-	mov	%r13, %cr3
-	mov	%gs:CPU_KPTI_R13, %r13
-	jmp	_brand_sys_sysenter_post_swapgs
-	SET_SIZE(tr_brand_sys_sysenter)
-
-#define	MK_SYSCALL_INT_TRAMPOLINE(isr)		\
-	ENTRY_NP(tr_##isr);			\
-	swapgs;					\
-	mov	%r13, %gs:CPU_KPTI_R13;		\
-	SET_KERNEL_CR3(%r13);			\
-	mov	%gs:CPU_THREAD, %r13;		\
-	mov	T_STACK(%r13), %r13;		\
-	addq	$REGSIZE+MINFRAME, %r13;	\
-	mov	%r13, %rsp;			\
-	pushq	%gs:CPU_KPTI_SS;		\
-	pushq	%gs:CPU_KPTI_RSP;		\
-	pushq	%gs:CPU_KPTI_RFLAGS;		\
-	pushq	%gs:CPU_KPTI_CS;		\
-	pushq	%gs:CPU_KPTI_RIP;		\
-	mov	%gs:CPU_KPTI_R13, %r13;		\
-	swapgs;					\
-	jmp	isr;				\
-	SET_SIZE(tr_##isr)
-
-	MK_SYSCALL_INT_TRAMPOLINE(brand_sys_syscall_int)
-	MK_SYSCALL_INT_TRAMPOLINE(sys_syscall_int)
 
 	/*
 	 * Interrupt/trap return trampolines

@@ -25,6 +25,7 @@
  * Use is subject to license terms.
  * Copyright 2016 Toomas Soome <tsoome@me.com>
  * Copyright (c) 2019, Joyent, Inc.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -3786,38 +3787,11 @@ cmlb_dkio_get_partition(struct cmlb_lun *cl, caddr_t arg, int flag,
 	}
 #endif
 
-#ifdef _MULTI_DATAMODEL
-	switch (ddi_model_convert_from(flag & FMODELS)) {
-	case DDI_MODEL_ILP32: {
-		struct dk_map32 dk_map32[NDKMAP];
-		int		i;
-
-		for (i = 0; i < NDKMAP; i++) {
-			dk_map32[i].dkl_cylno = cl->cl_map[i].dkl_cylno;
-			dk_map32[i].dkl_nblk  = cl->cl_map[i].dkl_nblk;
-		}
-		size = NDKMAP * sizeof (struct dk_map32);
-		rval = ddi_copyout(dk_map32, (void *)arg, size, flag);
-		if (rval != 0) {
-			rval = EFAULT;
-		}
-		break;
-	}
-	case DDI_MODEL_NONE:
-		size = NDKMAP * sizeof (struct dk_map);
-		rval = ddi_copyout(cl->cl_map, (void *)arg, size, flag);
-		if (rval != 0) {
-			rval = EFAULT;
-		}
-		break;
-	}
-#else /* ! _MULTI_DATAMODEL */
 	size = NDKMAP * sizeof (struct dk_map);
 	rval = ddi_copyout(cl->cl_map, (void *)arg, size, flag);
 	if (rval != 0) {
 		rval = EFAULT;
 	}
-#endif /* _MULTI_DATAMODEL */
 	return (rval);
 }
 
@@ -3869,37 +3843,11 @@ cmlb_dkio_set_partition(struct cmlb_lun *cl, caddr_t arg, int flag)
 		return (EIO);
 	}
 
-#ifdef _MULTI_DATAMODEL
-	switch (ddi_model_convert_from(flag & FMODELS)) {
-	case DDI_MODEL_ILP32: {
-		struct dk_map32 dk_map32[NDKMAP];
-
-		size = NDKMAP * sizeof (struct dk_map32);
-		rval = ddi_copyin((void *)arg, dk_map32, size, flag);
-		if (rval != 0) {
-			return (EFAULT);
-		}
-		for (i = 0; i < NDKMAP; i++) {
-			dk_map[i].dkl_cylno = dk_map32[i].dkl_cylno;
-			dk_map[i].dkl_nblk  = dk_map32[i].dkl_nblk;
-		}
-		break;
-	}
-	case DDI_MODEL_NONE:
-		size = NDKMAP * sizeof (struct dk_map);
-		rval = ddi_copyin((void *)arg, dk_map, size, flag);
-		if (rval != 0) {
-			return (EFAULT);
-		}
-		break;
-	}
-#else /* ! _MULTI_DATAMODEL */
 	size = NDKMAP * sizeof (struct dk_map);
 	rval = ddi_copyin((void *)arg, dk_map, size, flag);
 	if (rval != 0) {
 		return (EFAULT);
 	}
-#endif /* _MULTI_DATAMODEL */
 
 	mutex_enter(CMLB_MUTEX(cl));
 	/* Note: The size used in this bcopy is set based upon the data model */
@@ -3986,71 +3934,17 @@ cmlb_dkio_get_vtoc(struct cmlb_lun *cl, caddr_t arg, int flag, void *tg_cookie)
 	cmlb_build_user_vtoc(cl, &user_vtoc);
 	mutex_exit(CMLB_MUTEX(cl));
 
-#ifdef _MULTI_DATAMODEL
-	switch (ddi_model_convert_from(flag & FMODELS)) {
-	case DDI_MODEL_ILP32: {
-		struct vtoc32 user_vtoc32;
-
-		vtoctovtoc32(user_vtoc, user_vtoc32);
-		if (ddi_copyout(&user_vtoc32, (void *)arg,
-		    sizeof (struct vtoc32), flag)) {
-			return (EFAULT);
-		}
-		break;
-	}
-
-	case DDI_MODEL_NONE:
-		if (ddi_copyout(&user_vtoc, (void *)arg,
-		    sizeof (struct vtoc), flag)) {
-			return (EFAULT);
-		}
-		break;
-	}
-#else /* ! _MULTI_DATAMODEL */
 	if (ddi_copyout(&user_vtoc, (void *)arg, sizeof (struct vtoc), flag)) {
 		return (EFAULT);
 	}
-#endif /* _MULTI_DATAMODEL */
 
 #elif defined(_SUNOS_VTOC_16)
 	mutex_exit(CMLB_MUTEX(cl));
 
-#ifdef _MULTI_DATAMODEL
-	/*
-	 * The cl_vtoc structure is a "struct dk_vtoc"  which is always
-	 * 32-bit to maintain compatibility with existing on-disk
-	 * structures.  Thus, we need to convert the structure when copying
-	 * it out to a datamodel-dependent "struct vtoc" in a 64-bit
-	 * program.  If the target is a 32-bit program, then no conversion
-	 * is necessary.
-	 */
-	/* LINTED: logical expression always true: op "||" */
-	ASSERT(sizeof (cl->cl_vtoc) == sizeof (struct vtoc32));
-	switch (ddi_model_convert_from(flag & FMODELS)) {
-	case DDI_MODEL_ILP32:
-		if (ddi_copyout(&(cl->cl_vtoc), (void *)arg,
-		    sizeof (cl->cl_vtoc), flag)) {
-			return (EFAULT);
-		}
-		break;
-
-	case DDI_MODEL_NONE: {
-		struct vtoc user_vtoc;
-
-		vtoc32tovtoc(cl->cl_vtoc, user_vtoc);
-		if (ddi_copyout(&user_vtoc, (void *)arg,
-		    sizeof (struct vtoc), flag)) {
-			return (EFAULT);
-		}
-		break;
-	}
-	}
-#else /* ! _MULTI_DATAMODEL */
 	if (ddi_copyout(&(cl->cl_vtoc), (void *)arg, sizeof (cl->cl_vtoc),
 	    flag)) {
 		return (EFAULT);
 	}
-#endif /* _MULTI_DATAMODEL */
 #else
 #error "No VTOC format defined."
 #endif
@@ -4355,32 +4249,10 @@ cmlb_dkio_set_vtoc(struct cmlb_lun *cl, dev_t dev, caddr_t arg, int flag,
 	else
 		shift = CMLBUNIT_SHIFT;
 
-#ifdef _MULTI_DATAMODEL
-	switch (ddi_model_convert_from(flag & FMODELS)) {
-	case DDI_MODEL_ILP32: {
-		struct vtoc32 user_vtoc32;
-
-		if (ddi_copyin((const void *)arg, &user_vtoc32,
-		    sizeof (struct vtoc32), flag)) {
-			return (EFAULT);
-		}
-		vtoc32tovtoc(user_vtoc32, user_vtoc);
-		break;
-	}
-
-	case DDI_MODEL_NONE:
-		if (ddi_copyin((const void *)arg, &user_vtoc,
-		    sizeof (struct vtoc), flag)) {
-			return (EFAULT);
-		}
-		break;
-	}
-#else /* ! _MULTI_DATAMODEL */
 	if (ddi_copyin((const void *)arg, &user_vtoc,
 	    sizeof (struct vtoc), flag)) {
 		return (EFAULT);
 	}
-#endif /* _MULTI_DATAMODEL */
 
 	mutex_enter(CMLB_MUTEX(cl));
 
@@ -5638,32 +5510,8 @@ cmlb_dkio_partinfo(struct cmlb_lun *cl, dev_t dev, caddr_t  arg, int flag)
 		p.p_start = (daddr_t)cl->cl_offset[part];
 		p.p_length = (int)cl->cl_map[part].dkl_nblk;
 		mutex_exit(CMLB_MUTEX(cl));
-#ifdef _MULTI_DATAMODEL
-		switch (ddi_model_convert_from(flag & FMODELS)) {
-		case DDI_MODEL_ILP32:
-		{
-			struct part_info32 p32;
-
-			p32.p_start = (daddr32_t)p.p_start;
-			p32.p_length = p.p_length;
-			if (ddi_copyout(&p32, (void *)arg,
-			    sizeof (p32), flag))
-				err = EFAULT;
-			break;
-		}
-
-		case DDI_MODEL_NONE:
-		{
-			if (ddi_copyout(&p, (void *)arg, sizeof (p),
-			    flag))
-				err = EFAULT;
-			break;
-		}
-		}
-#else /* ! _MULTI_DATAMODEL */
 		if (ddi_copyout(&p, (void *)arg, sizeof (p), flag))
 			err = EFAULT;
-#endif /* _MULTI_DATAMODEL */
 	}
 	return (err);
 }

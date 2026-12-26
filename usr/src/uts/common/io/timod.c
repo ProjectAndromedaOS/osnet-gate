@@ -22,6 +22,7 @@
  * Copyright 2010 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
  * Copyright 2026 RackTop Systems Inc.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 /*	Copyright (c) 1984, 1986, 1987, 1988, 1989 AT&T	*/
 /*	  All Rights Reserved	*/
@@ -2234,7 +2235,7 @@ ti_doname(
 {
 	struct iocblk *iocp;
 	struct copyreq *cqp;
-	STRUCT_HANDLE(strbuf, sb);
+	struct strbuf *sb = NULL;
 	struct copyresp *csp;
 	int ret;
 	mblk_t *bp;
@@ -2261,7 +2262,7 @@ ti_doname(
 		cqp->cq_private = mp->b_cont;
 		cqp->cq_addr = (caddr_t)*(intptr_t *)mp->b_cont->b_rptr;
 		mp->b_cont = NULL;
-		cqp->cq_size = SIZEOF_STRUCT(strbuf, iocp->ioc_flag);
+		cqp->cq_size = sizeof (struct strbuf);
 		cqp->cq_flag = 0;
 		mp->b_datap->db_type = M_COPYIN;
 		mp->b_wptr = mp->b_rptr + sizeof (struct copyreq);
@@ -2292,54 +2293,52 @@ ti_doname(
 			mutex_enter(&tp->tim_mutex);
 		if (csp->cp_private->b_cont == NULL) {	/* got strbuf */
 			ASSERT(mp->b_cont);
-			STRUCT_SET_HANDLE(sb, iocp->ioc_flag,
-			    (void *)mp->b_cont->b_rptr);
+			sb = (void *)mp->b_cont->b_rptr;
 			if (getpeer) {
 				if (tp->tim_peerlen == 0) {
 					/* copy just strbuf */
-					STRUCT_FSET(sb, len, 0);
+					sb->len = 0;
 				} else if (tp->tim_peerlen >
-				    STRUCT_FGET(sb, maxlen)) {
+				    sb->maxlen) {
 					mutex_exit(&tp->tim_mutex);
 					miocnak(q, mp, 0, ENAMETOOLONG);
 					ret = DONAME_FAIL;
 					break;
 				} else {
 					/* copy buffer */
-					STRUCT_FSET(sb, len, tp->tim_peerlen);
+					sb->len = tp->tim_peerlen;
 				}
 			} else {
 				if (tp->tim_mylen == 0) {
 					/* copy just strbuf */
-					STRUCT_FSET(sb, len, 0);
+					sb->len = 0;
 				} else if (tp->tim_mylen >
-				    STRUCT_FGET(sb, maxlen)) {
+				    sb->maxlen) {
 					freemsg(csp->cp_private);
 					miocnak(q, mp, 0, ENAMETOOLONG);
 					ret = DONAME_FAIL;
 					break;
 				} else {
 					/* copy buffer */
-					STRUCT_FSET(sb, len, tp->tim_mylen);
+					sb->len = tp->tim_mylen;
 				}
 			}
 			csp->cp_private->b_cont = mp->b_cont;
 			mp->b_cont = NULL;
 		}
-		STRUCT_SET_HANDLE(sb, iocp->ioc_flag,
-		    (void *)csp->cp_private->b_cont->b_rptr);
-		if (STRUCT_FGET(sb, len) == 0) {
+		sb = (void *)csp->cp_private->b_cont->b_rptr;
+		if (sb->len == 0) {
 			/*
 			 * restore strbuf.len
 			 */
 			if (getpeer)
-				STRUCT_FSET(sb, len, tp->tim_peerlen);
+				sb->len = tp->tim_peerlen;
 			else
-				STRUCT_FSET(sb, len, tp->tim_mylen);
+				sb->len = tp->tim_mylen;
 
 			if (getpeer)
 				mutex_exit(&tp->tim_mutex);
-			if (STRUCT_FGET(sb, maxlen) == 0) {
+			if (sb->maxlen == 0) {
 
 				/*
 				 * ack the ioctl
@@ -2350,7 +2349,7 @@ ti_doname(
 				break;
 			}
 
-			if ((bp = allocb(STRUCT_SIZE(sb), BPRI_MED)) == NULL) {
+			if ((bp = allocb(sizeof (*sb), BPRI_MED)) == NULL) {
 
 				tilog(
 			"ti_doname: allocb failed no recovery attempt\n", 0);
@@ -2360,16 +2359,16 @@ ti_doname(
 				ret = DONAME_FAIL;
 				break;
 			}
-			bp->b_wptr += STRUCT_SIZE(sb);
-			bcopy(STRUCT_BUF(sb), bp->b_rptr, STRUCT_SIZE(sb));
+			bp->b_wptr += sizeof (*sb);
+			bcopy(sb, bp->b_rptr, sizeof (*sb));
 			cqp->cq_addr =
 			    (caddr_t)*(intptr_t *)csp->cp_private->b_rptr;
-			cqp->cq_size = STRUCT_SIZE(sb);
+			cqp->cq_size = sizeof (*sb);
 			cqp->cq_flag = 0;
 			mp->b_datap->db_type = M_COPYOUT;
 			mp->b_cont = bp;
-			STRUCT_FSET(sb, len, 0);
-			STRUCT_FSET(sb, maxlen, 0); /* ack next time around */
+			sb->len = 0;
+			sb->maxlen = 0; /* ack next time around */
 			qreply(q, mp);
 			ret = DONAME_CONT;
 			break;
@@ -2378,7 +2377,7 @@ ti_doname(
 		/*
 		 * copy the address to the user
 		 */
-		if ((bp = allocb((size_t)STRUCT_FGET(sb, len), BPRI_MED))
+		if ((bp = allocb((size_t)sb->len, BPRI_MED))
 		    == NULL) {
 			if (getpeer)
 				mutex_exit(&tp->tim_mutex);
@@ -2391,20 +2390,20 @@ ti_doname(
 			ret = DONAME_FAIL;
 			break;
 		}
-		bp->b_wptr += STRUCT_FGET(sb, len);
+		bp->b_wptr += sb->len;
 		if (getpeer) {
 			bcopy(tp->tim_peername, bp->b_rptr,
-			    STRUCT_FGET(sb, len));
+			    sb->len);
 			mutex_exit(&tp->tim_mutex);
 		} else {
-			bcopy(tp->tim_myname, bp->b_rptr, STRUCT_FGET(sb, len));
+			bcopy(tp->tim_myname, bp->b_rptr, sb->len);
 		}
-		cqp->cq_addr = (caddr_t)STRUCT_FGETP(sb, buf);
-		cqp->cq_size = STRUCT_FGET(sb, len);
+		cqp->cq_addr = (caddr_t)sb->buf;
+		cqp->cq_size = sb->len;
 		cqp->cq_flag = 0;
 		mp->b_datap->db_type = M_COPYOUT;
 		mp->b_cont = bp;
-		STRUCT_FSET(sb, len, 0); /* copy the strbuf next time around */
+		sb->len = 0; /* copy the strbuf next time around */
 		qreply(q, mp);
 		ret = DONAME_CONT;
 		break;

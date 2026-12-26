@@ -315,29 +315,10 @@ ndi_dc_allochdl(void *iocarg, struct devctl_iocdata **rdcp)
 
 	dcp = kmem_zalloc(sizeof (*dcp), KM_SLEEP);
 
-	if (get_udatamodel() == DATAMODEL_NATIVE) {
-		if (copyin(iocarg, dcp, sizeof (*dcp)) != 0) {
-			kmem_free(dcp, sizeof (*dcp));
-			return (NDI_FAULT);
-		}
+	if (copyin(iocarg, dcp, sizeof (*dcp)) != 0) {
+		kmem_free(dcp, sizeof (*dcp));
+		return (NDI_FAULT);
 	}
-#ifdef _SYSCALL32_IMPL
-	else {
-		struct devctl_iocdata32 dcp32;
-
-		if (copyin(iocarg, &dcp32, sizeof (dcp32)) != 0) {
-			kmem_free(dcp, sizeof (*dcp));
-			return (NDI_FAULT);
-		}
-		dcp->cmd = (uint_t)dcp32.cmd;
-		dcp->flags = (uint_t)dcp32.flags;
-		dcp->cpyout_buf = (uint_t *)(uintptr_t)dcp32.cpyout_buf;
-		dcp->nvl_user = (nvlist_t *)(uintptr_t)dcp32.nvl_user;
-		dcp->nvl_usersz = (size_t)dcp32.nvl_usersz;
-		dcp->c_nodename = (char *)(uintptr_t)dcp32.c_nodename;
-		dcp->c_unitaddr = (char *)(uintptr_t)dcp32.c_unitaddr;
-	}
-#endif
 	if (dcp->c_nodename != NULL) {
 		cpybuf = kmem_alloc(MAXNAMELEN, KM_SLEEP);
 		if (copyinstr(dcp->c_nodename, cpybuf, MAXNAMELEN, 0) != 0) {
@@ -760,27 +741,9 @@ ndi_dc_return_ap_state(devctl_ap_state_t *ap, struct devctl_iocdata *dcp)
 	if ((ap == NULL) || (dcp == NULL))
 		return (NDI_FAILURE);
 
-
-	if (get_udatamodel() == DATAMODEL_NATIVE) {
-		if (copyout(ap, dcp->cpyout_buf,
-		    sizeof (devctl_ap_state_t)) != 0)
-			return (NDI_FAULT);
-	}
-#ifdef _SYSCALL32_IMPL
-	else {
-		struct devctl_ap_state32 ap_state32;
-
-		ap_state32.ap_rstate = ap->ap_rstate;
-		ap_state32.ap_ostate = ap->ap_ostate;
-		ap_state32.ap_condition = ap->ap_condition;
-		ap_state32.ap_error_code = ap->ap_error_code;
-		ap_state32.ap_in_transition = ap->ap_in_transition;
-		ap_state32.ap_last_change = (time32_t)ap->ap_last_change;
-		if (copyout(&ap_state32, dcp->cpyout_buf,
-		    sizeof (devctl_ap_state32_t)) != 0)
-			return (NDI_FAULT);
-	}
-#endif
+	if (copyout(ap, dcp->cpyout_buf,
+	    sizeof (devctl_ap_state_t)) != 0)
+		return (NDI_FAULT);
 
 	return (NDI_SUCCESS);
 }

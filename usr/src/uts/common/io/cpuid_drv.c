@@ -24,6 +24,7 @@
 /*
  * Copyright 2019 Joyent, Inc.
  * Copyright 2022 Oxide Computer Co.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 
@@ -155,34 +156,27 @@ cpuid_ioctl(dev_t dev, int cmd, intptr_t arg, int mode, cred_t *cr, int *rval)
 
 	switch (cmd) {
 	case CPUID_GET_HWCAP: {
-		STRUCT_DECL(cpuid_get_hwcap, h);
+		struct cpuid_get_hwcap h;
 
-		STRUCT_INIT(h, mode);
 		if (ddi_copyin((void *)arg,
-		    STRUCT_BUF(h), STRUCT_SIZE(h), mode))
+		    &h, sizeof (h), mode))
 			return (EFAULT);
-		if ((ustr = STRUCT_FGETP(h, cgh_archname)) != NULL &&
+		if ((ustr = h.cgh_archname) != NULL &&
 		    copyinstr(ustr, areq, sizeof (areq), NULL) != 0)
 			return (EFAULT);
 		areq[sizeof (areq) - 1] = '\0';
 
 		if (strcmp(areq, architecture) == 0) {
-			STRUCT_FSET(h, cgh_hwcap[0], auxv_hwcap);
-			STRUCT_FSET(h, cgh_hwcap[1], auxv_hwcap_2);
-			STRUCT_FSET(h, cgh_hwcap[2], auxv_hwcap_3);
-#if defined(_SYSCALL32_IMPL)
-		} else if (strcmp(areq, architecture_32) == 0) {
-			STRUCT_FSET(h, cgh_hwcap[0], auxv_hwcap32);
-			STRUCT_FSET(h, cgh_hwcap[1], auxv_hwcap32_2);
-			STRUCT_FSET(h, cgh_hwcap[2], auxv_hwcap32_3);
-#endif
+			h.cgh_hwcap[0] = auxv_hwcap;
+			h.cgh_hwcap[1] = auxv_hwcap_2;
+			h.cgh_hwcap[2] = auxv_hwcap_3;
 		} else {
-			STRUCT_FSET(h, cgh_hwcap[0], 0);
-			STRUCT_FSET(h, cgh_hwcap[1], 0);
-			STRUCT_FSET(h, cgh_hwcap[2], 0);
+			h.cgh_hwcap[0] = 0;
+			h.cgh_hwcap[1] = 0;
+			h.cgh_hwcap[2] = 0;
 		}
-		if (ddi_copyout(STRUCT_BUF(h),
-		    (void *)arg, STRUCT_SIZE(h), mode))
+		if (ddi_copyout(&h,
+		    (void *)arg, sizeof (h), mode))
 			return (EFAULT);
 		return (0);
 	}

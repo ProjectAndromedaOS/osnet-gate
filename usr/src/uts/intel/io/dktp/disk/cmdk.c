@@ -26,6 +26,7 @@
 /*
  * Copyright (c) 2018, Joyent, Inc.
  * Copyright 2026 OmniOS Community Edition (OmniOSce) Association.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <sys/scsi/scsi.h>
@@ -760,27 +761,6 @@ static int
 rwcmd_copyin(struct dadkio_rwcmd *rwcmdp, caddr_t inaddr, int flag)
 {
 	switch (ddi_model_convert_from(flag)) {
-		case DDI_MODEL_ILP32: {
-			struct dadkio_rwcmd32 cmd32;
-
-			if (ddi_copyin(inaddr, &cmd32,
-			    sizeof (struct dadkio_rwcmd32), flag)) {
-				return (EFAULT);
-			}
-
-			rwcmdp->cmd = cmd32.cmd;
-			rwcmdp->flags = cmd32.flags;
-			rwcmdp->blkaddr = (blkaddr_t)cmd32.blkaddr;
-			rwcmdp->buflen = cmd32.buflen;
-			rwcmdp->bufaddr = (caddr_t)(intptr_t)cmd32.bufaddr;
-			/*
-			 * Note: we do not convert the 'status' field,
-			 * as it should not contain valid data at this
-			 * point.
-			 */
-			bzero(&rwcmdp->status, sizeof (rwcmdp->status));
-			break;
-		}
 		case DDI_MODEL_NONE: {
 			if (ddi_copyin(inaddr, rwcmdp,
 			    sizeof (struct dadkio_rwcmd), flag)) {
@@ -799,33 +779,6 @@ static int
 rwcmd_copyout(struct dadkio_rwcmd *rwcmdp, caddr_t outaddr, int flag)
 {
 	switch (ddi_model_convert_from(flag)) {
-		case DDI_MODEL_ILP32: {
-			struct dadkio_rwcmd32 cmd32;
-
-			cmd32.cmd = rwcmdp->cmd;
-			cmd32.flags = rwcmdp->flags;
-			cmd32.blkaddr = rwcmdp->blkaddr;
-			cmd32.buflen = rwcmdp->buflen;
-			ASSERT64(((uintptr_t)rwcmdp->bufaddr >> 32) == 0);
-			cmd32.bufaddr = (caddr32_t)(uintptr_t)rwcmdp->bufaddr;
-
-			cmd32.status.status = rwcmdp->status.status;
-			cmd32.status.resid = rwcmdp->status.resid;
-			cmd32.status.failed_blk_is_valid =
-			    rwcmdp->status.failed_blk_is_valid;
-			cmd32.status.failed_blk = rwcmdp->status.failed_blk;
-			cmd32.status.fru_code_is_valid =
-			    rwcmdp->status.fru_code_is_valid;
-			cmd32.status.fru_code = rwcmdp->status.fru_code;
-
-			bcopy(rwcmdp->status.add_error_info,
-			    cmd32.status.add_error_info, DADKIO_ERROR_INFO_LEN);
-
-			if (ddi_copyout(&cmd32, outaddr,
-			    sizeof (struct dadkio_rwcmd32), flag))
-				return (EFAULT);
-			break;
-		}
 		case DDI_MODEL_NONE: {
 			if (ddi_copyout(rwcmdp, outaddr,
 			    sizeof (struct dadkio_rwcmd), flag))

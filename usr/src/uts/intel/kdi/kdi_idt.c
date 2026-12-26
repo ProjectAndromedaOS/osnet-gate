@@ -24,6 +24,7 @@
  *
  * Copyright 2018 Joyent, Inc.
  * Copyright 2026 OmniOS Community Edition (OmniOSce) Association.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -366,7 +367,6 @@ int
 kdi_trap_pass(kdi_cpusave_t *cpusave)
 {
 	greg_t tt = cpusave->krs_gregs[KDIREG_TRAPNO];
-	greg_t pc = cpusave->krs_gregs[KDIREG_PC];
 	greg_t cs = cpusave->krs_gregs[KDIREG_CS];
 
 	if (USERMODE(cs))
@@ -378,17 +378,6 @@ kdi_trap_pass(kdi_cpusave_t *cpusave)
 	if (tt == T_BPTFLT && kdi_dtrace_get_state() ==
 	    KDI_DTSTATE_DTRACE_ACTIVE)
 		return (2);
-
-	/*
-	 * See the comments in the kernel's T_SGLSTP handler for why we need to
-	 * do this.
-	 */
-	if (tt == T_SGLSTP &&
-	    (pc == (greg_t)sys_sysenter || pc == (greg_t)brand_sys_sysenter ||
-	    pc == (greg_t)tr_sys_sysenter ||
-	    pc == (greg_t)tr_brand_sys_sysenter)) {
-		return (1);
-	}
 
 	return (0);
 }

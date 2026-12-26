@@ -22,6 +22,7 @@
 /*
  * Copyright (c) 1996, 2010, Oracle and/or its affiliates. All rights reserved.
  * Copyright 2015 Nexenta Systems, Inc. All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <sys/types.h>
@@ -833,21 +834,20 @@ sockparams_new_filter(sof_entry_t *ent)
 int
 sockparams_copyout_socktable(uintptr_t socktable)
 {
-	STRUCT_DECL(sockconfig_socktable, st);
+	struct sockconfig_socktable st;
 	struct sockparams *sp;
 	uint_t count;
 	uint_t i = 0;
 	int ret = 0;
 	sockconfig_socktable_entry_t *se;
 
-	STRUCT_INIT(st, get_udatamodel());
-	if (ddi_copyin((void *)socktable, STRUCT_BUF(st),
-	    STRUCT_SIZE(st), 0) != 0)
+	if (ddi_copyin((void *)socktable, &st,
+	    sizeof (st), 0) != 0)
 		return (EFAULT);
 
 	rw_enter(&sockconf_lock, RW_READER);
 
-	count = STRUCT_FGET(st, num_of_entries);
+	count = st.num_of_entries;
 	/*
 	 * If the output buffer is size zero, just copy out the count.
 	 */
@@ -856,11 +856,11 @@ sockparams_copyout_socktable(uintptr_t socktable)
 		    sp = list_next(&sphead, sp)) {
 			count++;
 		}
-		STRUCT_FSET(st, num_of_entries, count);
+		st.num_of_entries = count;
 
 		rw_exit(&sockconf_lock);
-		if (ddi_copyout(STRUCT_BUF(st), (void *)socktable,
-		    STRUCT_SIZE(st), 0) != 0)
+		if (ddi_copyout(&st, (void *)socktable,
+		    sizeof (st), 0) != 0)
 			return (EFAULT);
 
 		return (0);
@@ -892,15 +892,15 @@ sockparams_copyout_socktable(uintptr_t socktable)
 		i++;
 	}
 	rw_exit(&sockconf_lock);
-	if (ddi_copyout(se, STRUCT_FGETP(st, st_entries),
+	if (ddi_copyout(se, st.st_entries,
 	    i * sizeof (sockconfig_socktable_entry_t), 0) != 0)
 		ret = EFAULT;
 
-	STRUCT_FSET(st, num_of_entries, i);
+	st.num_of_entries = i;
 	kmem_free(se, count * sizeof (sockconfig_socktable_entry_t));
 
-	if (ddi_copyout(STRUCT_BUF(st), (void *)socktable,
-	    STRUCT_SIZE(st), 0) != 0)
+	if (ddi_copyout(&st, (void *)socktable,
+	    sizeof (st), 0) != 0)
 		ret = EFAULT;
 
 	return (ret);

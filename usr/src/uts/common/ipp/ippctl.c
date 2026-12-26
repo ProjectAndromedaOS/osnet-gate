@@ -21,6 +21,7 @@
 /*
  * Copyright 2008 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 
@@ -606,45 +607,15 @@ ippctl_copyin(
 	DBG0(DBG_CBOPS, "copying in ioctl structure\n");
 
 	/*
-	 * Copy in the ioctl structure from user-space, converting from 32-bit
-	 * as necessary.
+	 * Copy in the ioctl structure from user-space.
 	 */
 
-#ifdef	_MULTI_DATAMODEL
-	switch (ddi_model_convert_from(mode & FMODELS)) {
-	case DDI_MODEL_ILP32:
-		{
-			ippctl_ioctl32_t	iioc32;
-
-			DBG0(DBG_CBOPS, "converting from 32-bit\n");
-
-			if (ddi_copyin(arg, (caddr_t)&iioc32,
-			    sizeof (ippctl_ioctl32_t), mode) != 0)
-				return (EFAULT);
-
-			ubuf = (caddr_t)(uintptr_t)iioc32.ii32_buf;
-			ubuflen = (size_t)iioc32.ii32_buflen;
-		}
-		break;
-	case DDI_MODEL_NONE:
-		if (ddi_copyin(arg, (caddr_t)&iioc, sizeof (ippctl_ioctl_t),
-		    mode) != 0)
-			return (EFAULT);
-
-		ubuf = iioc.ii_buf;
-		ubuflen = iioc.ii_buflen;
-		break;
-	default:
-		return (EFAULT);
-	}
-#else	/* _MULTI_DATAMODEL */
 	if (ddi_copyin(arg, (caddr_t)&iioc, sizeof (ippctl_ioctl_t),
 	    mode) != 0)
 		return (EFAULT);
 
 	ubuf = iioc.ii_buf;
 	ubuflen = iioc.ii_buflen;
-#endif	/* _MULTI_DATAMODEL */
 
 	DBG1(DBG_CBOPS, "ubuf = 0x%p\n", (void *)ubuf);
 	DBG1(DBG_CBOPS, "ubuflen = %lu\n", ubuflen);
@@ -690,43 +661,15 @@ ippctl_copyout(
 	DBG0(DBG_CBOPS, "copying out ioctl structure\n");
 
 	/*
-	 * Copy in the ioctl structure from user-space, converting from 32-bit
-	 * as necessary.
+	 * Copy in the ioctl structure from user-space.
 	 */
 
-#ifdef	_MULTI_DATAMODEL
-	switch (ddi_model_convert_from(mode & FMODELS)) {
-	case DDI_MODEL_ILP32:
-		{
-			ippctl_ioctl32_t	iioc32;
-
-			if (ddi_copyin(arg, (caddr_t)&iioc32,
-			    sizeof (ippctl_ioctl32_t), mode) != 0)
-				return (EFAULT);
-
-			ubuf = (caddr_t)(uintptr_t)iioc32.ii32_buf;
-			ubuflen = iioc32.ii32_buflen;
-		}
-		break;
-	case DDI_MODEL_NONE:
-		if (ddi_copyin(arg, (caddr_t)&iioc, sizeof (ippctl_ioctl_t),
-		    mode) != 0)
-			return (EFAULT);
-
-		ubuf = iioc.ii_buf;
-		ubuflen = iioc.ii_buflen;
-		break;
-	default:
-		return (EFAULT);
-	}
-#else	/* _MULTI_DATAMODEL */
 	if (ddi_copyin(arg, (caddr_t)&iioc, sizeof (ippctl_ioctl_t),
 	    mode) != 0)
 		return (EFAULT);
 
 	ubuf = iioc.ii_buf;
 	ubuflen = iioc.ii_buflen;
-#endif	/* _MULTI_DATAMODEL */
 
 	DBG1(DBG_CBOPS, "ubuf = 0x%p\n", (void *)ubuf);
 	DBG1(DBG_CBOPS, "ubuflen = %d\n", ubuflen);

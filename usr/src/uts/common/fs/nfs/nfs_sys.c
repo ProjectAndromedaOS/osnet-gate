@@ -32,6 +32,7 @@
 /*
  * Copyright 2018 Nexenta Systems, Inc.
  * Copyright 2023 MNX Cloud, Inc.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <sys/types.h>
@@ -76,13 +77,12 @@ int (*nfs_srv_dss_func)(char *, size_t) = NULL;
 int
 nfs_export(void *arg)
 {
-	STRUCT_DECL(exportfs_args, ea);
+	struct exportfs_args ea;
 
-	STRUCT_INIT(ea, get_udatamodel());
-	if (copyin(arg, STRUCT_BUF(ea), STRUCT_SIZE(ea)))
+	if (copyin(arg, &ea, sizeof (ea)))
 		return (set_errno(EFAULT));
 
-	return (exportfs(STRUCT_BUF(ea), get_udatamodel(), CRED()));
+	return (exportfs(&ea, get_udatamodel(), CRED()));
 }
 
 int
@@ -97,20 +97,18 @@ nfssys(enum nfssys_op opcode, void *arg)
 	switch (opcode) {
 	case NFS4_CLR_STATE: { /* Clear NFS4 client state */
 		struct nfs4clrst_args clr;
-		STRUCT_DECL(nfs4clrst_args, u_clr);
+		struct nfs4clrst_args u_clr;
 
-		STRUCT_INIT(u_clr, get_udatamodel());
-
-		if (copyin(arg, STRUCT_BUF(u_clr), STRUCT_SIZE(u_clr)))
+		if (copyin(arg, &u_clr, sizeof (u_clr)))
 			return (set_errno(EFAULT));
 
-		clr.vers = STRUCT_FGET(u_clr, vers);
+		clr.vers = u_clr.vers;
 
 		if (clr.vers != NFS4_CLRST_VERSION)
 			return (set_errno(EINVAL));
 
-		clr.addr_type = STRUCT_FGET(u_clr, addr_type);
-		clr.ap = STRUCT_FGETP(u_clr, ap);
+		clr.addr_type = u_clr.addr_type;
+		clr.ap = u_clr.ap;
 		error = rfs4_clear_client_state(&clr);
 		break;
 	}
@@ -149,21 +147,8 @@ nfssys(enum nfssys_op opcode, void *arg)
 		struct rdma_svc_args rsa;
 		char netstore[20] = "tcp";
 
-		if (get_udatamodel() != DATAMODEL_NATIVE) {
-			STRUCT_DECL(rdma_svc_args, ursa);
-
-			STRUCT_INIT(ursa, get_udatamodel());
-			if (copyin(arg, STRUCT_BUF(ursa), STRUCT_SIZE(ursa)))
-				return (set_errno(EFAULT));
-
-			rsa.poolid = STRUCT_FGET(ursa, poolid);
-			rsa.nfs_versmin = STRUCT_FGET(ursa, nfs_versmin);
-			rsa.nfs_versmax = STRUCT_FGET(ursa, nfs_versmax);
-			rsa.delegation = STRUCT_FGET(ursa, delegation);
-		} else {
-			if (copyin(arg, &rsa, sizeof (rsa)))
-				return (set_errno(EFAULT));
-		}
+		if (copyin(arg, &rsa, sizeof (rsa)))
+			return (set_errno(EFAULT));
 		rsa.netid = netstore;
 
 		error = rdma_start(&rsa);
@@ -171,13 +156,12 @@ nfssys(enum nfssys_op opcode, void *arg)
 	}
 
 	case NFS_SVC: { /* NFS server daemon */
-		STRUCT_DECL(nfs_svc_args, nsa);
-		STRUCT_INIT(nsa, get_udatamodel());
+		struct nfs_svc_args nsa;
 
-		if (copyin(arg, STRUCT_BUF(nsa), STRUCT_SIZE(nsa)))
+		if (copyin(arg, &nsa, sizeof (nsa)))
 			return (set_errno(EFAULT));
 
-		error = nfs_svc(STRUCT_BUF(nsa), get_udatamodel());
+		error = nfs_svc(&nsa, get_udatamodel());
 		break;
 	}
 
@@ -187,53 +171,32 @@ nfssys(enum nfssys_op opcode, void *arg)
 	}
 
 	case NFS_GETFH: { /* get a file handle */
-		STRUCT_DECL(nfs_getfh_args, nga);
+		struct nfs_getfh_args nga;
 
-		STRUCT_INIT(nga, get_udatamodel());
-		if (copyin(arg, STRUCT_BUF(nga), STRUCT_SIZE(nga)))
+		if (copyin(arg, &nga, sizeof (nga)))
 			return (set_errno(EFAULT));
 
-		error = nfs_getfh(STRUCT_BUF(nga), get_udatamodel(), CRED());
+		error = nfs_getfh(&nga, get_udatamodel(), CRED());
 		break;
 	}
 
 	case NFS_REVAUTH: { /* revoke the cached credentials for the uid */
-		STRUCT_DECL(nfs_revauth_args, nra);
+		struct nfs_revauth_args nra;
 
-		STRUCT_INIT(nra, get_udatamodel());
-		if (copyin(arg, STRUCT_BUF(nra), STRUCT_SIZE(nra)))
+		if (copyin(arg, &nra, sizeof (nra)))
 			return (set_errno(EFAULT));
 
 		/* This call performs its own privilege checking */
-		error = sec_clnt_revoke(STRUCT_FGET(nra, authtype),
-		    STRUCT_FGET(nra, uid), CRED(), NULL, get_udatamodel());
+		error = sec_clnt_revoke(nra.authtype,
+		    nra.uid, CRED(), NULL, get_udatamodel());
 		break;
 	}
 
 	case LM_SVC: { /* LM server daemon */
 		struct lm_svc_args lsa;
 
-		if (get_udatamodel() != DATAMODEL_NATIVE) {
-			STRUCT_DECL(lm_svc_args, ulsa);
-
-			STRUCT_INIT(ulsa, get_udatamodel());
-			if (copyin(arg, STRUCT_BUF(ulsa), STRUCT_SIZE(ulsa)))
-				return (set_errno(EFAULT));
-
-			lsa.version = STRUCT_FGET(ulsa, version);
-			lsa.fd = STRUCT_FGET(ulsa, fd);
-			lsa.n_fmly = STRUCT_FGET(ulsa, n_fmly);
-			lsa.n_proto = STRUCT_FGET(ulsa, n_proto);
-			lsa.n_rdev = expldev(STRUCT_FGET(ulsa, n_rdev));
-			lsa.debug = STRUCT_FGET(ulsa, debug);
-			lsa.timout = STRUCT_FGET(ulsa, timout);
-			lsa.grace = STRUCT_FGET(ulsa, grace);
-			lsa.retransmittimeout = STRUCT_FGET(ulsa,
-			    retransmittimeout);
-		} else {
-			if (copyin(arg, &lsa, sizeof (lsa)))
-				return (set_errno(EFAULT));
-		}
+		if (copyin(arg, &lsa, sizeof (lsa)))
+			return (set_errno(EFAULT));
 
 		error = lm_svc(&lsa);
 		break;
@@ -245,26 +208,23 @@ nfssys(enum nfssys_op opcode, void *arg)
 	}
 
 	case LOG_FLUSH:	{	/* Flush log buffer and possibly rename */
-		STRUCT_DECL(nfsl_flush_args, nfa);
+		struct nfsl_flush_args nfa;
 
-		STRUCT_INIT(nfa, get_udatamodel());
-		if (copyin(arg, STRUCT_BUF(nfa), STRUCT_SIZE(nfa)))
+		if (copyin(arg, &nfa, sizeof (nfa)))
 			return (set_errno(EFAULT));
 
-		error = nfsl_flush(STRUCT_BUF(nfa), get_udatamodel());
+		error = nfsl_flush(&nfa, get_udatamodel());
 		break;
 	}
 
 	case NFS4_SVC: { /* NFS client callback daemon */
 
-		STRUCT_DECL(nfs4_svc_args, nsa);
+		struct nfs4_svc_args nsa;
 
-		STRUCT_INIT(nsa, get_udatamodel());
-
-		if (copyin(arg, STRUCT_BUF(nsa), STRUCT_SIZE(nsa)))
+		if (copyin(arg, &nsa, sizeof (nsa)))
 			return (set_errno(EFAULT));
 
-		error = nfs4_svc(STRUCT_BUF(nsa), get_udatamodel());
+		error = nfs4_svc(&nsa, get_udatamodel());
 		break;
 	}
 

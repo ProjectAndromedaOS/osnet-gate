@@ -21,6 +21,7 @@
 /*
  * Copyright (c) 2000, 2010, Oracle and/or its affiliates. All rights reserved.
  * Copyright (c) 2016 by Delphix. All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <sys/atomic.h>
@@ -970,16 +971,16 @@ task_init(void)
 	 * Initialize task-based rctls.
 	 */
 	rc_task_lwps = rctl_register("task.max-lwps", RCENTITY_TASK,
-	    RCTL_GLOBAL_NOACTION | RCTL_GLOBAL_COUNT, INT_MAX, INT_MAX,
+	    RCTL_GLOBAL_NOACTION | RCTL_GLOBAL_COUNT, INT_MAX,
 	    &task_lwps_ops);
 	rc_task_nprocs = rctl_register("task.max-processes", RCENTITY_TASK,
-	    RCTL_GLOBAL_NOACTION | RCTL_GLOBAL_COUNT, INT_MAX, INT_MAX,
+	    RCTL_GLOBAL_NOACTION | RCTL_GLOBAL_COUNT, INT_MAX,
 	    &task_procs_ops);
 	rc_task_cpu_time = rctl_register("task.max-cpu-time", RCENTITY_TASK,
 	    RCTL_GLOBAL_NOACTION | RCTL_GLOBAL_DENY_NEVER |
 	    RCTL_GLOBAL_CPU_TIME | RCTL_GLOBAL_INFINITE |
 	    RCTL_GLOBAL_UNOBSERVABLE | RCTL_GLOBAL_SECONDS, UINT64_MAX,
-	    UINT64_MAX, &task_cpu_time_ops);
+	    &task_cpu_time_ops);
 
 	/*
 	 * Create task0 and place p0 in it as a member.

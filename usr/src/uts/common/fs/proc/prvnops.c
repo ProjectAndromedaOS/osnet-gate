@@ -26,6 +26,7 @@
  * Copyright 2020 OmniOS Community Edition (OmniOSce) Association.
  * Copyright 2022 MNX Cloud, Inc.
  * Copyright 2023 Oxide Computer Company
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*	Copyright (c) 1984,	 1986, 1987, 1988, 1989 AT&T	*/
@@ -171,10 +172,6 @@ static prdirent_t piddir[] = {
 		"contracts" },
 	{ PR_SECFLAGS,	28 * sizeof (prdirent_t), sizeof (prdirent_t),
 		"secflags" },
-#if defined(__x86)
-	{ PR_LDT,	29 * sizeof (prdirent_t), sizeof (prdirent_t),
-		"ldt" },
-#endif
 };
 
 #define	NPIDDIRFILES	(sizeof (piddir) / sizeof (piddir[0]) - 2)
@@ -217,14 +214,9 @@ static prdirent_t lwpiddir[] = {
  * Span of entries in the array files (lstatus, lpsinfo, lusage).
  * We make the span larger than the size of the structure on purpose,
  * to make sure that programs cannot use the structure size by mistake.
- * Align _ILP32 structures at 8 bytes, _LP64 structures at 16 bytes.
+ * Structures are aligned at 16 bytes.
  */
-#ifdef _LP64
 #define	LSPAN(type)	(round16(sizeof (type)) + 16)
-#define	LSPAN32(type)	(round8(sizeof (type)) + 8)
-#else
-#define	LSPAN(type)	(round8(sizeof (type)) + 8)
-#endif
 
 static void rebuild_objdir(struct as *);
 static void prfreecommon(prcommon_t *);
@@ -590,9 +582,6 @@ static int pr_read_inval(), pr_read_as(), pr_read_status(),
 	pr_read_lstatus(), pr_read_psinfo(), pr_read_lpsinfo(),
 	pr_read_map(), pr_read_rmap(), pr_read_xmap(),
 	pr_read_cred(), pr_read_sigact(), pr_read_auxv(),
-#if defined(__x86)
-	pr_read_ldt(),
-#endif
 	pr_read_usage(), pr_read_lusage(), pr_read_pagedata(),
 	pr_read_watch(), pr_read_lwpstatus(), pr_read_lwpsinfo(),
 	pr_read_lwpusage(), pr_read_lwpname(),
@@ -620,9 +609,6 @@ static int (*pr_read_function[PR_NFILES])() = {
 	pr_read_cred,		/* /proc/<pid>/cred			*/
 	pr_read_sigact,		/* /proc/<pid>/sigact			*/
 	pr_read_auxv,		/* /proc/<pid>/auxv			*/
-#if defined(__x86)
-	pr_read_ldt,		/* /proc/<pid>/ldt			*/
-#endif
 	pr_read_usage,		/* /proc/<pid>/usage			*/
 	pr_read_lusage,		/* /proc/<pid>/lusage			*/
 	pr_read_pagedata,	/* /proc/<pid>/pagedata			*/
@@ -705,11 +691,6 @@ pr_read_as(prnode_t *pnp, uio_t *uiop)
 		 */
 		if ((p->p_flag & SSYS) || as == &kas) {
 			error = 0;
-#ifdef _SYSCALL32_IMPL
-		} else if (curproc->p_model == DATAMODEL_ILP32 &&
-		    PROCESS_NOT_32BIT(p)) {
-			error = EOVERFLOW;
-#endif
 		} else {
 			/*
 			 * We don't hold p_lock over an i/o operation because
@@ -1156,51 +1137,6 @@ pr_read_auxv(prnode_t *pnp, uio_t *uiop, cred_t *cr)
 
 	return (pr_uioread(auxv, sizeof (auxv), uiop));
 }
-
-#if defined(__x86)
-/*
- * XX64
- *	This is almost certainly broken for the amd64 kernel, because
- *	we have two kinds of LDT structures to export -- one for compatibility
- *	mode, and one for long mode, sigh.
- *
- *	For now let's just have a ldt of size 0 for 64-bit processes.
- */
-static int
-pr_read_ldt(prnode_t *pnp, uio_t *uiop, cred_t *cr)
-{
-	proc_t *p;
-	struct ssd *ssd;
-	size_t size;
-	int error;
-
-	ASSERT(pnp->pr_type == PR_LDT);
-
-	if ((error = prlock(pnp, ZNO)) != 0)
-		return (error);
-	p = pnp->pr_common->prc_proc;
-
-	mutex_exit(&p->p_lock);
-	mutex_enter(&p->p_ldtlock);
-	size = prnldt(p) * sizeof (struct ssd);
-	if (uiop->uio_offset >= size) {
-		mutex_exit(&p->p_ldtlock);
-		mutex_enter(&p->p_lock);
-		prunlock(pnp);
-		return (0);
-	}
-
-	ssd = kmem_alloc(size, KM_SLEEP);
-	prgetldt(p, ssd);
-	mutex_exit(&p->p_ldtlock);
-	mutex_enter(&p->p_lock);
-	prunlock(pnp);
-
-	error = pr_uioread(ssd, size, uiop);
-	kmem_free(ssd, size);
-	return (error);
-}
-#endif	/* __x86 */
 
 static int
 pr_read_usage(prnode_t *pnp, uio_t *uiop, cred_t *cr)
@@ -1838,8 +1774,7 @@ pr_read_asrs(prnode_t *pnp, uio_t *uiop, cred_t *cr)
 		kthread_t *t = pnp->pr_common->prc_thread;
 		asrset_t asrset;
 
-		if (p->p_model != DATAMODEL_LP64 ||
-		    uiop->uio_offset >= sizeof (asrset_t)) {
+		if (uiop->uio_offset >= sizeof (asrset_t)) {
 			prunlock(pnp);
 			return (0);
 		}
@@ -1909,947 +1844,6 @@ pr_read_pidfile(prnode_t *pnp, uio_t *uiop, cred_t *cr)
 	return (error);
 }
 
-#ifdef _SYSCALL32_IMPL
-
-/*
- * Array of ILP32 read functions, indexed by /proc file type.
- */
-static int pr_read_status_32(),
-	pr_read_lstatus_32(), pr_read_psinfo_32(), pr_read_lpsinfo_32(),
-	pr_read_map_32(), pr_read_rmap_32(), pr_read_xmap_32(),
-	pr_read_sigact_32(), pr_read_auxv_32(),
-	pr_read_usage_32(), pr_read_lusage_32(), pr_read_pagedata_32(),
-	pr_read_watch_32(), pr_read_lwpstatus_32(), pr_read_lwpsinfo_32(),
-	pr_read_lwpusage_32(), pr_read_spymaster_32(),
-#if defined(__sparc)
-	pr_read_gwindows_32(),
-#endif
-	pr_read_opagedata_32();
-
-static int (*pr_read_function_32[PR_NFILES])() = {
-	pr_read_inval,		/* /proc				*/
-	pr_read_inval,		/* /proc/self				*/
-	pr_read_piddir,		/* /proc/<pid> (old /proc read())	*/
-	pr_read_as,		/* /proc/<pid>/as			*/
-	pr_read_inval,		/* /proc/<pid>/ctl			*/
-	pr_read_status_32,	/* /proc/<pid>/status			*/
-	pr_read_lstatus_32,	/* /proc/<pid>/lstatus			*/
-	pr_read_psinfo_32,	/* /proc/<pid>/psinfo			*/
-	pr_read_lpsinfo_32,	/* /proc/<pid>/lpsinfo			*/
-	pr_read_map_32,		/* /proc/<pid>/map			*/
-	pr_read_rmap_32,	/* /proc/<pid>/rmap			*/
-	pr_read_xmap_32,	/* /proc/<pid>/xmap			*/
-	pr_read_cred,		/* /proc/<pid>/cred			*/
-	pr_read_sigact_32,	/* /proc/<pid>/sigact			*/
-	pr_read_auxv_32,	/* /proc/<pid>/auxv			*/
-#if defined(__x86)
-	pr_read_ldt,		/* /proc/<pid>/ldt			*/
-#endif
-	pr_read_usage_32,	/* /proc/<pid>/usage			*/
-	pr_read_lusage_32,	/* /proc/<pid>/lusage			*/
-	pr_read_pagedata_32,	/* /proc/<pid>/pagedata			*/
-	pr_read_watch_32,	/* /proc/<pid>/watch			*/
-	pr_read_inval,		/* /proc/<pid>/cwd			*/
-	pr_read_inval,		/* /proc/<pid>/root			*/
-	pr_read_inval,		/* /proc/<pid>/fd			*/
-	pr_read_inval,		/* /proc/<pid>/fd/nn			*/
-	pr_read_inval,		/* /proc/<pid>/fdinfo			*/
-	pr_read_fdinfo,		/* /proc/<pid>/fdinfo/nn		*/
-	pr_read_inval,		/* /proc/<pid>/object			*/
-	pr_read_inval,		/* /proc/<pid>/object/xxx		*/
-	pr_read_inval,		/* /proc/<pid>/lwp			*/
-	pr_read_inval,		/* /proc/<pid>/lwp/<lwpid>		*/
-	pr_read_inval,		/* /proc/<pid>/lwp/<lwpid>/lwpctl	*/
-	pr_read_lwpname,	/* /proc/<pid>/lwp/<lwpid>/lwpname	*/
-	pr_read_lwpstatus_32,	/* /proc/<pid>/lwp/<lwpid>/lwpstatus	*/
-	pr_read_lwpsinfo_32,	/* /proc/<pid>/lwp/<lwpid>/lwpsinfo	*/
-	pr_read_lwpusage_32,	/* /proc/<pid>/lwp/<lwpid>/lwpusage	*/
-	pr_read_xregs,		/* /proc/<pid>/lwp/<lwpid>/xregs	*/
-	pr_read_inval,		/* /proc/<pid>/lwp/<lwpid>/templates	*/
-	pr_read_inval,		/* /proc/<pid>/lwp/<lwpid>/templates/<id> */
-	pr_read_spymaster_32,	/* /proc/<pid>/lwp/<lwpid>/spymaster	*/
-#if defined(__sparc)
-	pr_read_gwindows_32,	/* /proc/<pid>/lwp/<lwpid>/gwindows	*/
-	pr_read_asrs,		/* /proc/<pid>/lwp/<lwpid>/asrs		*/
-#endif
-	pr_read_priv,		/* /proc/<pid>/priv			*/
-	pr_read_inval,		/* /proc/<pid>/path			*/
-	pr_read_inval,		/* /proc/<pid>/path/xxx			*/
-	pr_read_inval,		/* /proc/<pid>/contracts		*/
-	pr_read_inval,		/* /proc/<pid>/contracts/<ctid>		*/
-	pr_read_secflags,	/* /proc/<pid>/secflags			*/
-	pr_read_pidfile,	/* old process file			*/
-	pr_read_pidfile,	/* old lwp file				*/
-	pr_read_opagedata_32,	/* old pagedata file			*/
-};
-
-static int
-pr_read_status_32(prnode_t *pnp, uio_t *uiop, cred_t *cr)
-{
-	pstatus32_t *sp;
-	proc_t *p;
-	int error;
-
-	ASSERT(pnp->pr_type == PR_STATUS);
-
-	/*
-	 * We kmem_alloc() the pstatus structure because
-	 * it is so big it might blow the kernel stack.
-	 */
-	sp = kmem_alloc(sizeof (*sp), KM_SLEEP);
-	if ((error = prlock(pnp, ZNO)) == 0) {
-		/*
-		 * A 32-bit process cannot get the status of a 64-bit process.
-		 * The fields for the 64-bit quantities are not large enough.
-		 */
-		p = pnp->pr_common->prc_proc;
-		if (PROCESS_NOT_32BIT(p)) {
-			prunlock(pnp);
-			error = EOVERFLOW;
-		} else {
-			prgetstatus32(pnp->pr_common->prc_proc, sp,
-			    VTOZONE(PTOV(pnp)));
-			prunlock(pnp);
-			error = pr_uioread(sp, sizeof (*sp), uiop);
-		}
-	}
-	kmem_free((caddr_t)sp, sizeof (*sp));
-	return (error);
-}
-
-static int
-pr_read_lstatus_32(prnode_t *pnp, uio_t *uiop, cred_t *cr)
-{
-	proc_t *p;
-	kthread_t *t;
-	lwpdir_t *ldp;
-	size_t size;
-	prheader32_t *php;
-	lwpstatus32_t *sp;
-	int error;
-	int nlwp;
-	int i;
-
-	ASSERT(pnp->pr_type == PR_LSTATUS);
-
-	if ((error = prlock(pnp, ZNO)) != 0)
-		return (error);
-	p = pnp->pr_common->prc_proc;
-	/*
-	 * A 32-bit process cannot get the status of a 64-bit process.
-	 * The fields for the 64-bit quantities are not large enough.
-	 */
-	if (PROCESS_NOT_32BIT(p)) {
-		prunlock(pnp);
-		return (EOVERFLOW);
-	}
-	nlwp = p->p_lwpcnt;
-	size = sizeof (prheader32_t) + nlwp * LSPAN32(lwpstatus32_t);
-
-	/* drop p->p_lock to do kmem_alloc(KM_SLEEP) */
-	mutex_exit(&p->p_lock);
-	php = kmem_zalloc(size, KM_SLEEP);
-	mutex_enter(&p->p_lock);
-	/* p->p_lwpcnt can't change while process is locked */
-	ASSERT(nlwp == p->p_lwpcnt);
-
-	php->pr_nent = nlwp;
-	php->pr_entsize = LSPAN32(lwpstatus32_t);
-
-	sp = (lwpstatus32_t *)(php + 1);
-	for (ldp = p->p_lwpdir, i = 0; i < p->p_lwpdir_sz; i++, ldp++) {
-		if (ldp->ld_entry == NULL ||
-		    (t = ldp->ld_entry->le_thread) == NULL)
-			continue;
-		prgetlwpstatus32(t, sp, VTOZONE(PTOV(pnp)));
-		sp = (lwpstatus32_t *)((caddr_t)sp + LSPAN32(lwpstatus32_t));
-	}
-	prunlock(pnp);
-
-	error = pr_uioread(php, size, uiop);
-	kmem_free(php, size);
-	return (error);
-}
-
-static int
-pr_read_psinfo_32(prnode_t *pnp, uio_t *uiop, cred_t *cr)
-{
-	psinfo32_t psinfo;
-	proc_t *p;
-	int error = 0;
-
-	ASSERT(pnp->pr_type == PR_PSINFO);
-
-	/*
-	 * We don't want the full treatment of prlock(pnp) here.
-	 * This file is world-readable and never goes invalid.
-	 * It doesn't matter if we are in the middle of an exec().
-	 */
-	p = pr_p_lock(pnp);
-	mutex_exit(&pr_pidlock);
-	if (p == NULL)
-		error = ENOENT;
-	else {
-		ASSERT(p == pnp->pr_common->prc_proc);
-		prgetpsinfo32(p, &psinfo);
-		prunlock(pnp);
-		error = pr_uioread(&psinfo, sizeof (psinfo), uiop);
-	}
-	return (error);
-}
-
-static int
-pr_read_lpsinfo_32(prnode_t *pnp, uio_t *uiop, cred_t *cr)
-{
-	proc_t *p;
-	kthread_t *t;
-	lwpdir_t *ldp;
-	lwpent_t *lep;
-	size_t size;
-	prheader32_t *php;
-	lwpsinfo32_t *sp;
-	int error;
-	int nlwp;
-	int i;
-
-	ASSERT(pnp->pr_type == PR_LPSINFO);
-
-	/*
-	 * We don't want the full treatment of prlock(pnp) here.
-	 * This file is world-readable and never goes invalid.
-	 * It doesn't matter if we are in the middle of an exec().
-	 */
-	p = pr_p_lock(pnp);
-	mutex_exit(&pr_pidlock);
-	if (p == NULL)
-		return (ENOENT);
-	ASSERT(p == pnp->pr_common->prc_proc);
-	if ((nlwp = p->p_lwpcnt + p->p_zombcnt) == 0) {
-		prunlock(pnp);
-		return (ENOENT);
-	}
-	size = sizeof (prheader32_t) + nlwp * LSPAN32(lwpsinfo32_t);
-
-	/* drop p->p_lock to do kmem_alloc(KM_SLEEP) */
-	mutex_exit(&p->p_lock);
-	php = kmem_zalloc(size, KM_SLEEP);
-	mutex_enter(&p->p_lock);
-	/* p->p_lwpcnt can't change while process is locked */
-	ASSERT(nlwp == p->p_lwpcnt + p->p_zombcnt);
-
-	php->pr_nent = nlwp;
-	php->pr_entsize = LSPAN32(lwpsinfo32_t);
-
-	sp = (lwpsinfo32_t *)(php + 1);
-	for (ldp = p->p_lwpdir, i = 0; i < p->p_lwpdir_sz; i++, ldp++) {
-		if ((lep = ldp->ld_entry) == NULL)
-			continue;
-		if ((t = lep->le_thread) != NULL)
-			prgetlwpsinfo32(t, sp);
-		else {
-			bzero(sp, sizeof (*sp));
-			sp->pr_lwpid = lep->le_lwpid;
-			sp->pr_state = SZOMB;
-			sp->pr_sname = 'Z';
-			sp->pr_start.tv_sec = (time32_t)lep->le_start;
-		}
-		sp = (lwpsinfo32_t *)((caddr_t)sp + LSPAN32(lwpsinfo32_t));
-	}
-	prunlock(pnp);
-
-	error = pr_uioread(php, size, uiop);
-	kmem_free(php, size);
-	return (error);
-}
-
-static int
-pr_read_map_common_32(prnode_t *pnp, uio_t *uiop, prnodetype_t type)
-{
-	proc_t *p;
-	struct as *as;
-	list_t	iolhead;
-	int error;
-
-readmap32_common:
-	if ((error = prlock(pnp, ZNO)) != 0)
-		return (error);
-
-	p = pnp->pr_common->prc_proc;
-	as = p->p_as;
-
-	if ((p->p_flag & SSYS) || as == &kas) {
-		prunlock(pnp);
-		return (0);
-	}
-
-	if (PROCESS_NOT_32BIT(p)) {
-		prunlock(pnp);
-		return (EOVERFLOW);
-	}
-
-	if (!AS_LOCK_TRYENTER(as, RW_WRITER)) {
-		prunlock(pnp);
-		delay(1);
-		goto readmap32_common;
-	}
-	mutex_exit(&p->p_lock);
-
-	switch (type) {
-	case PR_XMAP:
-		error = prgetxmap32(p, &iolhead);
-		break;
-	case PR_RMAP:
-		error = prgetmap32(p, 1, &iolhead);
-		break;
-	case PR_MAP:
-		error = prgetmap32(p, 0, &iolhead);
-		break;
-	}
-	AS_LOCK_EXIT(as);
-	mutex_enter(&p->p_lock);
-	prunlock(pnp);
-
-	error = pr_iol_uiomove_and_free(&iolhead, uiop, error);
-
-	return (error);
-}
-
-static int
-pr_read_map_32(prnode_t *pnp, uio_t *uiop, cred_t *cr)
-{
-	ASSERT(pnp->pr_type == PR_MAP);
-	return (pr_read_map_common_32(pnp, uiop, pnp->pr_type));
-}
-
-static int
-pr_read_rmap_32(prnode_t *pnp, uio_t *uiop, cred_t *cr)
-{
-	ASSERT(pnp->pr_type == PR_RMAP);
-	return (pr_read_map_common_32(pnp, uiop, pnp->pr_type));
-}
-
-static int
-pr_read_xmap_32(prnode_t *pnp, uio_t *uiop, cred_t *cr)
-{
-	ASSERT(pnp->pr_type == PR_XMAP);
-	return (pr_read_map_common_32(pnp, uiop, pnp->pr_type));
-}
-
-static int
-pr_read_sigact_32(prnode_t *pnp, uio_t *uiop, cred_t *cr)
-{
-	int nsig = PROC_IS_BRANDED(curproc)? BROP(curproc)->b_nsig : NSIG;
-	proc_t *p;
-	struct sigaction32 *sap;
-	int sig;
-	int error;
-	user_t *up;
-
-	ASSERT(pnp->pr_type == PR_SIGACT);
-
-	/*
-	 * We kmem_alloc() the sigaction32 array because
-	 * it is so big it might blow the kernel stack.
-	 */
-	sap = kmem_alloc((nsig-1) * sizeof (struct sigaction32), KM_SLEEP);
-
-	if ((error = prlock(pnp, ZNO)) != 0)
-		goto out;
-	p = pnp->pr_common->prc_proc;
-
-	if (PROCESS_NOT_32BIT(p)) {
-		prunlock(pnp);
-		error = EOVERFLOW;
-		goto out;
-	}
-
-	if (uiop->uio_offset >= (nsig-1) * sizeof (struct sigaction32)) {
-		prunlock(pnp);
-		goto out;
-	}
-
-	up = PTOU(p);
-	for (sig = 1; sig < nsig; sig++)
-		prgetaction32(p, up, sig, &sap[sig-1]);
-	prunlock(pnp);
-
-	error = pr_uioread(sap, (nsig - 1) * sizeof (struct sigaction32), uiop);
-out:
-	kmem_free(sap, (nsig-1) * sizeof (struct sigaction32));
-	return (error);
-}
-
-static int
-pr_read_auxv_32(prnode_t *pnp, uio_t *uiop, cred_t *cr)
-{
-	auxv32_t auxv[__KERN_NAUXV_IMPL];
-	proc_t *p;
-	user_t *up;
-	int error;
-	int i;
-
-	ASSERT(pnp->pr_type == PR_AUXV);
-
-	if ((error = prlock(pnp, ZNO)) != 0)
-		return (error);
-	p = pnp->pr_common->prc_proc;
-
-	if (PROCESS_NOT_32BIT(p)) {
-		prunlock(pnp);
-		return (EOVERFLOW);
-	}
-
-	if (uiop->uio_offset >= sizeof (auxv)) {
-		prunlock(pnp);
-		return (0);
-	}
-
-	up = PTOU(p);
-	for (i = 0; i < __KERN_NAUXV_IMPL; i++) {
-		auxv[i].a_type = (int32_t)up->u_auxv[i].a_type;
-		auxv[i].a_un.a_val = (int32_t)up->u_auxv[i].a_un.a_val;
-	}
-	prunlock(pnp);
-
-	return (pr_uioread(auxv, sizeof (auxv), uiop));
-}
-
-static int
-pr_read_usage_32(prnode_t *pnp, uio_t *uiop, cred_t *cr)
-{
-	prhusage_t *pup;
-	prusage32_t *upup;
-	proc_t *p;
-	kthread_t *t;
-	int error;
-
-	ASSERT(pnp->pr_type == PR_USAGE);
-
-	/* allocate now, before locking the process */
-	pup = kmem_zalloc(sizeof (*pup), KM_SLEEP);
-	upup = kmem_alloc(sizeof (*upup), KM_SLEEP);
-
-	/*
-	 * We don't want the full treatment of prlock(pnp) here.
-	 * This file is world-readable and never goes invalid.
-	 * It doesn't matter if we are in the middle of an exec().
-	 */
-	p = pr_p_lock(pnp);
-	mutex_exit(&pr_pidlock);
-	if (p == NULL) {
-		error = ENOENT;
-		goto out;
-	}
-	ASSERT(p == pnp->pr_common->prc_proc);
-
-	if (uiop->uio_offset >= sizeof (prusage32_t)) {
-		prunlock(pnp);
-		error = 0;
-		goto out;
-	}
-
-	pup->pr_tstamp = gethrtime();
-
-	pup->pr_count  = p->p_defunct;
-	pup->pr_create = p->p_mstart;
-	pup->pr_term   = p->p_mterm;
-
-	pup->pr_rtime    = p->p_mlreal;
-	pup->pr_utime    = p->p_acct[LMS_USER];
-	pup->pr_stime    = p->p_acct[LMS_SYSTEM];
-	pup->pr_ttime    = p->p_acct[LMS_TRAP];
-	pup->pr_tftime   = p->p_acct[LMS_TFAULT];
-	pup->pr_dftime   = p->p_acct[LMS_DFAULT];
-	pup->pr_kftime   = p->p_acct[LMS_KFAULT];
-	pup->pr_ltime    = p->p_acct[LMS_USER_LOCK];
-	pup->pr_slptime  = p->p_acct[LMS_SLEEP];
-	pup->pr_wtime    = p->p_acct[LMS_WAIT_CPU];
-	pup->pr_stoptime = p->p_acct[LMS_STOPPED];
-
-	pup->pr_minf  = p->p_ru.minflt;
-	pup->pr_majf  = p->p_ru.majflt;
-	pup->pr_nswap = p->p_ru.nswap;
-	pup->pr_inblk = p->p_ru.inblock;
-	pup->pr_oublk = p->p_ru.oublock;
-	pup->pr_msnd  = p->p_ru.msgsnd;
-	pup->pr_mrcv  = p->p_ru.msgrcv;
-	pup->pr_sigs  = p->p_ru.nsignals;
-	pup->pr_vctx  = p->p_ru.nvcsw;
-	pup->pr_ictx  = p->p_ru.nivcsw;
-	pup->pr_sysc  = p->p_ru.sysc;
-	pup->pr_ioch  = p->p_ru.ioch;
-
-	/*
-	 * Add the usage information for each active lwp.
-	 */
-	if ((t = p->p_tlist) != NULL &&
-	    !(pnp->pr_pcommon->prc_flags & PRC_DESTROY)) {
-		do {
-			if (t->t_proc_flag & TP_LWPEXIT)
-				continue;
-			pup->pr_count++;
-			praddusage(t, pup);
-		} while ((t = t->t_forw) != p->p_tlist);
-	}
-
-	prunlock(pnp);
-
-	prcvtusage32(pup, upup);
-
-	error = pr_uioread(upup, sizeof (prusage32_t), uiop);
-out:
-	kmem_free(pup, sizeof (*pup));
-	kmem_free(upup, sizeof (*upup));
-	return (error);
-}
-
-static int
-pr_read_lusage_32(prnode_t *pnp, uio_t *uiop, cred_t *cr)
-{
-	int nlwp;
-	prhusage_t *pup;
-	prheader32_t *php;
-	prusage32_t *upup;
-	size_t size;
-	hrtime_t curtime;
-	proc_t *p;
-	kthread_t *t;
-	lwpdir_t *ldp;
-	int error;
-	int i;
-
-	ASSERT(pnp->pr_type == PR_LUSAGE);
-
-	/*
-	 * We don't want the full treatment of prlock(pnp) here.
-	 * This file is world-readable and never goes invalid.
-	 * It doesn't matter if we are in the middle of an exec().
-	 */
-	p = pr_p_lock(pnp);
-	mutex_exit(&pr_pidlock);
-	if (p == NULL)
-		return (ENOENT);
-	ASSERT(p == pnp->pr_common->prc_proc);
-	if ((nlwp = p->p_lwpcnt) == 0) {
-		prunlock(pnp);
-		return (ENOENT);
-	}
-
-	size = sizeof (prheader32_t) + (nlwp + 1) * LSPAN32(prusage32_t);
-	if (uiop->uio_offset >= size) {
-		prunlock(pnp);
-		return (0);
-	}
-
-	/* drop p->p_lock to do kmem_alloc(KM_SLEEP) */
-	mutex_exit(&p->p_lock);
-	pup = kmem_zalloc(size + sizeof (prhusage_t), KM_SLEEP);
-	mutex_enter(&p->p_lock);
-	/* p->p_lwpcnt can't change while process is locked */
-	ASSERT(nlwp == p->p_lwpcnt);
-
-	php = (prheader32_t *)(pup + 1);
-	upup = (prusage32_t *)(php + 1);
-
-	php->pr_nent = nlwp + 1;
-	php->pr_entsize = LSPAN32(prusage32_t);
-
-	curtime = gethrtime();
-
-	/*
-	 * First the summation over defunct lwps.
-	 */
-	pup->pr_count  = p->p_defunct;
-	pup->pr_tstamp = curtime;
-	pup->pr_create = p->p_mstart;
-	pup->pr_term   = p->p_mterm;
-
-	pup->pr_rtime    = p->p_mlreal;
-	pup->pr_utime    = p->p_acct[LMS_USER];
-	pup->pr_stime    = p->p_acct[LMS_SYSTEM];
-	pup->pr_ttime    = p->p_acct[LMS_TRAP];
-	pup->pr_tftime   = p->p_acct[LMS_TFAULT];
-	pup->pr_dftime   = p->p_acct[LMS_DFAULT];
-	pup->pr_kftime   = p->p_acct[LMS_KFAULT];
-	pup->pr_ltime    = p->p_acct[LMS_USER_LOCK];
-	pup->pr_slptime  = p->p_acct[LMS_SLEEP];
-	pup->pr_wtime    = p->p_acct[LMS_WAIT_CPU];
-	pup->pr_stoptime = p->p_acct[LMS_STOPPED];
-
-	pup->pr_minf  = p->p_ru.minflt;
-	pup->pr_majf  = p->p_ru.majflt;
-	pup->pr_nswap = p->p_ru.nswap;
-	pup->pr_inblk = p->p_ru.inblock;
-	pup->pr_oublk = p->p_ru.oublock;
-	pup->pr_msnd  = p->p_ru.msgsnd;
-	pup->pr_mrcv  = p->p_ru.msgrcv;
-	pup->pr_sigs  = p->p_ru.nsignals;
-	pup->pr_vctx  = p->p_ru.nvcsw;
-	pup->pr_ictx  = p->p_ru.nivcsw;
-	pup->pr_sysc  = p->p_ru.sysc;
-	pup->pr_ioch  = p->p_ru.ioch;
-
-	prcvtusage32(pup, upup);
-
-	/*
-	 * Fill one prusage struct for each active lwp.
-	 */
-	for (ldp = p->p_lwpdir, i = 0; i < p->p_lwpdir_sz; i++, ldp++) {
-		if (ldp->ld_entry == NULL ||
-		    (t = ldp->ld_entry->le_thread) == NULL)
-			continue;
-		ASSERT(!(t->t_proc_flag & TP_LWPEXIT));
-		ASSERT(nlwp > 0);
-		--nlwp;
-		upup = (prusage32_t *)
-		    ((caddr_t)upup + LSPAN32(prusage32_t));
-		prgetusage(t, pup);
-		prcvtusage32(pup, upup);
-	}
-	ASSERT(nlwp == 0);
-
-	prunlock(pnp);
-
-	error = pr_uioread(php, size, uiop);
-	kmem_free(pup, size + sizeof (prhusage_t));
-	return (error);
-}
-
-static int
-pr_read_pagedata_32(prnode_t *pnp, uio_t *uiop, cred_t *cr)
-{
-	proc_t *p;
-	int error;
-
-	ASSERT(pnp->pr_type == PR_PAGEDATA);
-
-	if ((error = prlock(pnp, ZNO)) != 0)
-		return (error);
-
-	p = pnp->pr_common->prc_proc;
-	if ((p->p_flag & SSYS) || p->p_as == &kas) {
-		prunlock(pnp);
-		return (0);
-	}
-
-	if (PROCESS_NOT_32BIT(p)) {
-		prunlock(pnp);
-		return (EOVERFLOW);
-	}
-
-	mutex_exit(&p->p_lock);
-	error = prpdread32(p, pnp->pr_hatid, uiop);
-	mutex_enter(&p->p_lock);
-
-	prunlock(pnp);
-	return (error);
-}
-
-static int
-pr_read_opagedata_32(prnode_t *pnp, uio_t *uiop, cred_t *cr)
-{
-	proc_t *p;
-	struct as *as;
-	int error;
-
-	ASSERT(pnp->pr_type == PR_OPAGEDATA);
-
-	if ((error = prlock(pnp, ZNO)) != 0)
-		return (error);
-
-	p = pnp->pr_common->prc_proc;
-	as = p->p_as;
-
-	if ((p->p_flag & SSYS) || as == &kas) {
-		prunlock(pnp);
-		return (0);
-	}
-
-	if (PROCESS_NOT_32BIT(p)) {
-		prunlock(pnp);
-		return (EOVERFLOW);
-	}
-
-	mutex_exit(&p->p_lock);
-	error = oprpdread32(as, pnp->pr_hatid, uiop);
-	mutex_enter(&p->p_lock);
-
-	prunlock(pnp);
-	return (error);
-}
-
-static int
-pr_read_watch_32(prnode_t *pnp, uio_t *uiop, cred_t *cr)
-{
-	proc_t *p;
-	int error;
-	prwatch32_t *Bpwp;
-	size_t size;
-	prwatch32_t *pwp;
-	int nwarea;
-	struct watched_area *pwarea;
-
-	ASSERT(pnp->pr_type == PR_WATCH);
-
-	if ((error = prlock(pnp, ZNO)) != 0)
-		return (error);
-
-	p = pnp->pr_common->prc_proc;
-	if (PROCESS_NOT_32BIT(p)) {
-		prunlock(pnp);
-		return (EOVERFLOW);
-	}
-	nwarea = avl_numnodes(&p->p_warea);
-	size = nwarea * sizeof (prwatch32_t);
-	if (uiop->uio_offset >= size) {
-		prunlock(pnp);
-		return (0);
-	}
-
-	/* drop p->p_lock to do kmem_alloc(KM_SLEEP) */
-	mutex_exit(&p->p_lock);
-	Bpwp = pwp = kmem_zalloc(size, KM_SLEEP);
-	mutex_enter(&p->p_lock);
-	/* p->p_nwarea can't change while process is locked */
-	ASSERT(nwarea == avl_numnodes(&p->p_warea));
-
-	/* gather the watched areas */
-	for (pwarea = avl_first(&p->p_warea); pwarea != NULL;
-	    pwarea = AVL_NEXT(&p->p_warea, pwarea), pwp++) {
-		pwp->pr_vaddr = (caddr32_t)(uintptr_t)pwarea->wa_vaddr;
-		pwp->pr_size = (size32_t)(pwarea->wa_eaddr - pwarea->wa_vaddr);
-		pwp->pr_wflags = (int)pwarea->wa_flags;
-	}
-
-	prunlock(pnp);
-
-	error = pr_uioread(Bpwp, size, uiop);
-	kmem_free(Bpwp, size);
-	return (error);
-}
-
-static int
-pr_read_lwpstatus_32(prnode_t *pnp, uio_t *uiop, cred_t *cr)
-{
-	lwpstatus32_t *sp;
-	proc_t *p;
-	int error;
-
-	ASSERT(pnp->pr_type == PR_LWPSTATUS);
-
-	/*
-	 * We kmem_alloc() the lwpstatus structure because
-	 * it is so big it might blow the kernel stack.
-	 */
-	sp = kmem_alloc(sizeof (*sp), KM_SLEEP);
-
-	if ((error = prlock(pnp, ZNO)) != 0)
-		goto out;
-
-	/*
-	 * A 32-bit process cannot get the status of a 64-bit process.
-	 * The fields for the 64-bit quantities are not large enough.
-	 */
-	p = pnp->pr_common->prc_proc;
-	if (PROCESS_NOT_32BIT(p)) {
-		prunlock(pnp);
-		error = EOVERFLOW;
-		goto out;
-	}
-
-	if (uiop->uio_offset >= sizeof (*sp)) {
-		prunlock(pnp);
-		goto out;
-	}
-
-	prgetlwpstatus32(pnp->pr_common->prc_thread, sp, VTOZONE(PTOV(pnp)));
-	prunlock(pnp);
-
-	error = pr_uioread(sp, sizeof (*sp), uiop);
-out:
-	kmem_free(sp, sizeof (*sp));
-	return (error);
-}
-
-static int
-pr_read_lwpsinfo_32(prnode_t *pnp, uio_t *uiop, cred_t *cr)
-{
-	lwpsinfo32_t lwpsinfo;
-	proc_t *p;
-	kthread_t *t;
-	lwpent_t *lep;
-
-	ASSERT(pnp->pr_type == PR_LWPSINFO);
-
-	/*
-	 * We don't want the full treatment of prlock(pnp) here.
-	 * This file is world-readable and never goes invalid.
-	 * It doesn't matter if we are in the middle of an exec().
-	 */
-	p = pr_p_lock(pnp);
-	mutex_exit(&pr_pidlock);
-	if (p == NULL)
-		return (ENOENT);
-	ASSERT(p == pnp->pr_common->prc_proc);
-	if (pnp->pr_common->prc_tslot == -1) {
-		prunlock(pnp);
-		return (ENOENT);
-	}
-
-	if (uiop->uio_offset >= sizeof (lwpsinfo)) {
-		prunlock(pnp);
-		return (0);
-	}
-
-	if ((t = pnp->pr_common->prc_thread) != NULL)
-		prgetlwpsinfo32(t, &lwpsinfo);
-	else {
-		lep = p->p_lwpdir[pnp->pr_common->prc_tslot].ld_entry;
-		bzero(&lwpsinfo, sizeof (lwpsinfo));
-		lwpsinfo.pr_lwpid = lep->le_lwpid;
-		lwpsinfo.pr_state = SZOMB;
-		lwpsinfo.pr_sname = 'Z';
-		lwpsinfo.pr_start.tv_sec = (time32_t)lep->le_start;
-	}
-	prunlock(pnp);
-
-	return (pr_uioread(&lwpsinfo, sizeof (lwpsinfo), uiop));
-}
-
-static int
-pr_read_lwpusage_32(prnode_t *pnp, uio_t *uiop, cred_t *cr)
-{
-	prhusage_t *pup;
-	prusage32_t *upup;
-	proc_t *p;
-	int error;
-
-	ASSERT(pnp->pr_type == PR_LWPUSAGE);
-
-	/* allocate now, before locking the process */
-	pup = kmem_zalloc(sizeof (*pup), KM_SLEEP);
-	upup = kmem_alloc(sizeof (*upup), KM_SLEEP);
-
-	/*
-	 * We don't want the full treatment of prlock(pnp) here.
-	 * This file is world-readable and never goes invalid.
-	 * It doesn't matter if we are in the middle of an exec().
-	 */
-	p = pr_p_lock(pnp);
-	mutex_exit(&pr_pidlock);
-	if (p == NULL) {
-		error = ENOENT;
-		goto out;
-	}
-	ASSERT(p == pnp->pr_common->prc_proc);
-	if (pnp->pr_common->prc_thread == NULL) {
-		prunlock(pnp);
-		error = ENOENT;
-		goto out;
-	}
-	if (uiop->uio_offset >= sizeof (prusage32_t)) {
-		prunlock(pnp);
-		error = 0;
-		goto out;
-	}
-
-	pup->pr_tstamp = gethrtime();
-	prgetusage(pnp->pr_common->prc_thread, pup);
-
-	prunlock(pnp);
-
-	prcvtusage32(pup, upup);
-
-	error = pr_uioread(upup, sizeof (prusage32_t), uiop);
-out:
-	kmem_free(pup, sizeof (*pup));
-	kmem_free(upup, sizeof (*upup));
-	return (error);
-}
-
-static int
-pr_read_spymaster_32(prnode_t *pnp, uio_t *uiop, cred_t *cr)
-{
-	psinfo32_t psinfo;
-	int error;
-	klwp_t *lwp;
-
-	ASSERT(pnp->pr_type == PR_SPYMASTER);
-
-	if ((error = prlock(pnp, ZNO)) != 0)
-		return (error);
-
-	if (pnp->pr_common->prc_thread == NULL) {
-		prunlock(pnp);
-		return (0);
-	}
-
-	lwp = pnp->pr_common->prc_thread->t_lwp;
-
-	if (lwp->lwp_spymaster == NULL) {
-		prunlock(pnp);
-		return (0);
-	}
-
-	psinfo_kto32(lwp->lwp_spymaster, &psinfo);
-	prunlock(pnp);
-
-	return (pr_uioread(&psinfo, sizeof (psinfo), uiop));
-}
-
-#if defined(__sparc)
-static int
-pr_read_gwindows_32(prnode_t *pnp, uio_t *uiop, cred_t *cr)
-{
-	proc_t *p;
-	kthread_t *t;
-	gwindows32_t *gwp;
-	int error;
-	size_t size;
-
-	ASSERT(pnp->pr_type == PR_GWINDOWS);
-
-	gwp = kmem_zalloc(sizeof (gwindows32_t), KM_SLEEP);
-
-	if ((error = prlock(pnp, ZNO)) != 0)
-		goto out;
-
-	p = pnp->pr_common->prc_proc;
-	t = pnp->pr_common->prc_thread;
-
-	if (PROCESS_NOT_32BIT(p)) {
-		prunlock(pnp);
-		error = EOVERFLOW;
-		goto out;
-	}
-
-	/*
-	 * Drop p->p_lock while touching the stack.
-	 * The P_PR_LOCK flag prevents the lwp from
-	 * disappearing while we do this.
-	 */
-	mutex_exit(&p->p_lock);
-	if ((size = prnwindows(ttolwp(t))) != 0)
-		size = sizeof (gwindows32_t) -
-		    (SPARC_MAXREGWINDOW - size) * sizeof (struct rwindow32);
-	if (uiop->uio_offset >= size) {
-		mutex_enter(&p->p_lock);
-		prunlock(pnp);
-		goto out;
-	}
-	prgetwindows32(ttolwp(t), gwp);
-	mutex_enter(&p->p_lock);
-	prunlock(pnp);
-
-	error = pr_uioread(gwp, size, uiop);
-out:
-	kmem_free(gwp, sizeof (gwindows32_t));
-	return (error);
-}
-#endif	/* __sparc */
-
-#endif	/* _SYSCALL32_IMPL */
-
 /* ARGSUSED */
 static int
 prread(vnode_t *vp, uio_t *uiop, int ioflag, cred_t *cr, caller_context_t *ct)
@@ -2858,19 +1852,7 @@ prread(vnode_t *vp, uio_t *uiop, int ioflag, cred_t *cr, caller_context_t *ct)
 
 	ASSERT(pnp->pr_type < PR_NFILES);
 
-#ifdef _SYSCALL32_IMPL
-	/*
-	 * What is read from the /proc files depends on the data
-	 * model of the caller.  An LP64 process will see LP64
-	 * data.  An ILP32 process will see ILP32 data.
-	 */
-	if (curproc->p_model == DATAMODEL_LP64)
-		return (pr_read_function[pnp->pr_type](pnp, uiop, cr));
-	else
-		return (pr_read_function_32[pnp->pr_type](pnp, uiop, cr));
-#else
 	return (pr_read_function[pnp->pr_type](pnp, uiop, cr));
-#endif
 }
 
 /* Note we intentionally don't handle partial writes/updates. */
@@ -2957,11 +1939,6 @@ prwrite(vnode_t *vp, uio_t *uiop, int ioflag, cred_t *cr, caller_context_t *ct)
 				 * /proc I/O cannot be done to a system process.
 				 */
 				error = EIO;
-#ifdef _SYSCALL32_IMPL
-			} else if (curproc->p_model == DATAMODEL_ILP32 &&
-			    PROCESS_NOT_32BIT(p)) {
-				error = EOVERFLOW;
-#endif
 			} else {
 				/*
 				 * See comments above (pr_read_pidfile)
@@ -2983,14 +1960,7 @@ prwrite(vnode_t *vp, uio_t *uiop, int ioflag, cred_t *cr, caller_context_t *ct)
 		 * by passing curthreads credentials
 		 * and not target process's credentials.
 		 */
-#ifdef _SYSCALL32_IMPL
-		if (curproc->p_model == DATAMODEL_ILP32)
-			error = prwritectl32(vp, uiop, CRED());
-		else
-			error = prwritectl(vp, uiop, CRED());
-#else
 		error = prwritectl(vp, uiop, CRED());
-#endif
 		/*
 		 * This hack makes sure that the EINTR is passed
 		 * all the way back to the caller's write() call.
@@ -3023,23 +1993,6 @@ prgetattr(vnode_t *vp, vattr_t *vap, int flags, cred_t *cr,
 	extern uint_t nproc;
 	int ngroups;
 	int nsig;
-
-	/*
-	 * This ugly bit of code allows us to keep both versions of this
-	 * function from the same source.
-	 */
-#ifdef _LP64
-	int iam32bit = (curproc->p_model == DATAMODEL_ILP32);
-#define	PR_OBJSIZE(obj32, obj64)	\
-	(iam32bit ? sizeof (obj32) : sizeof (obj64))
-#define	PR_OBJSPAN(obj32, obj64)	\
-	(iam32bit ? LSPAN32(obj32) : LSPAN(obj64))
-#else
-#define	PR_OBJSIZE(obj32, obj64)	\
-	(sizeof (obj64))
-#define	PR_OBJSPAN(obj32, obj64)	\
-	(LSPAN(obj64))
-#endif
 
 	/*
 	 * Return all the attributes.  Should be refined
@@ -3145,7 +2098,7 @@ prgetattr(vnode_t *vp, vattr_t *vap, int flags, cred_t *cr,
 	 *
 	 * If we chose to proceed here regardless, we may encounter issues
 	 * when we drop the p_lock (see PR_OBJECTDIR, PR_PATHDIR, PR_*MAP,
-	 * PR_LDT, and PR_*PAGEDATA below). A process-cleanup which was
+	 * and PR_*PAGEDATA below). A process-cleanup which was
 	 * blocked on p_lock may ignore the P_PR_LOCK flag we set above, since
 	 * it set one of PRC_DESTROY or SEXITING. If the process then gets
 	 * destroyed our "p" will be useless, as will its p_lock.
@@ -3272,19 +2225,19 @@ prgetattr(vnode_t *vp, vattr_t *vap, int flags, cred_t *cr,
 			vap->va_size = as->a_resvsize;
 		break;
 	case PR_STATUS:
-		vap->va_size = PR_OBJSIZE(pstatus32_t, pstatus_t);
+		vap->va_size = sizeof (pstatus_t);
 		break;
 	case PR_LSTATUS:
-		vap->va_size = PR_OBJSIZE(prheader32_t, prheader_t) +
-		    p->p_lwpcnt * PR_OBJSPAN(lwpstatus32_t, lwpstatus_t);
+		vap->va_size = sizeof (prheader_t) +
+		    p->p_lwpcnt * LSPAN(lwpstatus_t);
 		break;
 	case PR_PSINFO:
-		vap->va_size = PR_OBJSIZE(psinfo32_t, psinfo_t);
+		vap->va_size = sizeof (psinfo_t);
 		break;
 	case PR_LPSINFO:
-		vap->va_size = PR_OBJSIZE(prheader32_t, prheader_t) +
+		vap->va_size = sizeof (prheader_t) +
 		    (p->p_lwpcnt + p->p_zombcnt) *
-		    PR_OBJSPAN(lwpsinfo32_t, lwpsinfo_t);
+		    LSPAN(lwpsinfo_t);
 		break;
 	case PR_MAP:
 	case PR_RMAP:
@@ -3298,10 +2251,10 @@ prgetattr(vnode_t *vp, vattr_t *vap, int flags, cred_t *cr,
 				vap->va_mtime = as->a_updatetime;
 			if (type == PR_XMAP)
 				vap->va_size = prnsegs(as, 0) *
-				    PR_OBJSIZE(prxmap32_t, prxmap_t);
+				    sizeof (prxmap_t);
 			else
 				vap->va_size = prnsegs(as, type == PR_RMAP) *
-				    PR_OBJSIZE(prmap32_t, prmap_t);
+				    sizeof (prmap_t);
 			AS_LOCK_EXIT(as);
 			mutex_enter(&p->p_lock);
 		}
@@ -3323,26 +2276,17 @@ prgetattr(vnode_t *vp, vattr_t *vap, int flags, cred_t *cr,
 	case PR_SIGACT:
 		nsig = PROC_IS_BRANDED(curproc)? BROP(curproc)->b_nsig : NSIG;
 		vap->va_size = (nsig-1) *
-		    PR_OBJSIZE(struct sigaction32, struct sigaction);
+		    sizeof (struct sigaction);
 		break;
 	case PR_AUXV:
-		vap->va_size = __KERN_NAUXV_IMPL * PR_OBJSIZE(auxv32_t, auxv_t);
+		vap->va_size = __KERN_NAUXV_IMPL * sizeof (auxv_t);
 		break;
-#if defined(__x86)
-	case PR_LDT:
-		mutex_exit(&p->p_lock);
-		mutex_enter(&p->p_ldtlock);
-		vap->va_size = prnldt(p) * sizeof (struct ssd);
-		mutex_exit(&p->p_ldtlock);
-		mutex_enter(&p->p_lock);
-		break;
-#endif
 	case PR_USAGE:
-		vap->va_size = PR_OBJSIZE(prusage32_t, prusage_t);
+		vap->va_size = sizeof (prusage_t);
 		break;
 	case PR_LUSAGE:
-		vap->va_size = PR_OBJSIZE(prheader32_t, prheader_t) +
-		    (p->p_lwpcnt + 1) * PR_OBJSPAN(prusage32_t, prusage_t);
+		vap->va_size = sizeof (prheader_t) +
+		    (p->p_lwpcnt + 1) * LSPAN(prusage_t);
 		break;
 	case PR_PAGEDATA:
 		if ((p->p_flag & SSYS) || (as = p->p_as) == &kas)
@@ -3355,12 +2299,7 @@ prgetattr(vnode_t *vp, vattr_t *vap, int flags, cred_t *cr,
 			 */
 			mutex_exit(&p->p_lock);
 			AS_LOCK_ENTER(as, RW_WRITER);
-#ifdef _LP64
-			vap->va_size = iam32bit?
-			    prpdsize32(as) : prpdsize(as);
-#else
 			vap->va_size = prpdsize(as);
-#endif
 			AS_LOCK_EXIT(as);
 			mutex_enter(&p->p_lock);
 		}
@@ -3371,28 +2310,23 @@ prgetattr(vnode_t *vp, vattr_t *vap, int flags, cred_t *cr,
 		else {
 			mutex_exit(&p->p_lock);
 			AS_LOCK_ENTER(as, RW_WRITER);
-#ifdef _LP64
-			vap->va_size = iam32bit?
-			    oprpdsize32(as) : oprpdsize(as);
-#else
 			vap->va_size = oprpdsize(as);
-#endif
 			AS_LOCK_EXIT(as);
 			mutex_enter(&p->p_lock);
 		}
 		break;
 	case PR_WATCH:
 		vap->va_size = avl_numnodes(&p->p_warea) *
-		    PR_OBJSIZE(prwatch32_t, prwatch_t);
+		    sizeof (prwatch_t);
 		break;
 	case PR_LWPSTATUS:
-		vap->va_size = PR_OBJSIZE(lwpstatus32_t, lwpstatus_t);
+		vap->va_size = sizeof (lwpstatus_t);
 		break;
 	case PR_LWPSINFO:
-		vap->va_size = PR_OBJSIZE(lwpsinfo32_t, lwpsinfo_t);
+		vap->va_size = sizeof (lwpsinfo_t);
 		break;
 	case PR_LWPUSAGE:
-		vap->va_size = PR_OBJSIZE(prusage32_t, prusage_t);
+		vap->va_size = sizeof (prusage_t);
 		break;
 	case PR_XREGS:
 		if (prhasx(p))
@@ -3403,7 +2337,7 @@ prgetattr(vnode_t *vp, vattr_t *vap, int flags, cred_t *cr,
 	case PR_SPYMASTER:
 		if (pnp->pr_common->prc_thread != NULL &&
 		    pnp->pr_common->prc_thread->t_lwp->lwp_spymaster != NULL) {
-			vap->va_size = PR_OBJSIZE(psinfo32_t, psinfo_t);
+			vap->va_size = sizeof (psinfo_t);
 		} else {
 			vap->va_size = 0;
 		}
@@ -3433,19 +2367,14 @@ prgetattr(vnode_t *vp, vattr_t *vap, int flags, cred_t *cr,
 		if ((n = prnwindows(ttolwp(t))) == 0)
 			vap->va_size = 0;
 		else
-			vap->va_size = PR_OBJSIZE(gwindows32_t, gwindows_t) -
+			vap->va_size = sizeof (gwindows_t) -
 			    (SPARC_MAXREGWINDOW - n) *
-			    PR_OBJSIZE(struct rwindow32, struct rwindow);
+			    sizeof (struct rwindow);
 		mutex_enter(&p->p_lock);
 		break;
 	}
 	case PR_ASRS:
-#ifdef _LP64
-		if (p->p_model == DATAMODEL_LP64)
-			vap->va_size = sizeof (asrset_t);
-		else
-#endif
-			vap->va_size = 0;
+		vap->va_size = sizeof (asrset_t);
 		break;
 #endif
 	case PR_CTL:
@@ -3586,9 +2515,6 @@ static vnode_t *(*pr_lookup_function[PR_NFILES])() = {
 	pr_lookup_notdir,	/* /proc/<pid>/cred			*/
 	pr_lookup_notdir,	/* /proc/<pid>/sigact			*/
 	pr_lookup_notdir,	/* /proc/<pid>/auxv			*/
-#if defined(__x86)
-	pr_lookup_notdir,	/* /proc/<pid>/ldt			*/
-#endif
 	pr_lookup_notdir,	/* /proc/<pid>/usage			*/
 	pr_lookup_notdir,	/* /proc/<pid>/lusage			*/
 	pr_lookup_notdir,	/* /proc/<pid>/pagedata			*/
@@ -4243,15 +3169,6 @@ pr_lookup_lwpiddir(vnode_t *dp, char *comp)
 			return (NULL);
 		}
 	}
-
-#if defined(__sparc)
-	/* the asrs file exists only for sparc v9 _LP64 processes */
-	if (type == PR_ASRS && p->p_model != DATAMODEL_LP64) {
-		prunlock(dpnp);
-		prfreenode(pnp);
-		return (NULL);
-	}
-#endif
 
 	mutex_enter(&dpnp->pr_mutex);
 
@@ -5033,9 +3950,6 @@ static int (*pr_readdir_function[PR_NFILES])() = {
 	pr_readdir_notdir,	/* /proc/<pid>/cred			*/
 	pr_readdir_notdir,	/* /proc/<pid>/sigact			*/
 	pr_readdir_notdir,	/* /proc/<pid>/auxv			*/
-#if defined(__x86)
-	pr_readdir_notdir,	/* /proc/<pid>/ldt			*/
-#endif
 	pr_readdir_notdir,	/* /proc/<pid>/usage			*/
 	pr_readdir_notdir,	/* /proc/<pid>/lusage			*/
 	pr_readdir_notdir,	/* /proc/<pid>/pagedata			*/
@@ -5557,12 +4471,6 @@ pr_readdir_lwpiddir(prnode_t *pnp, uio_t *uiop, int *eofp)
 				continue;
 			}
 		}
-#if defined(__sparc)
-		/* the asrs file exists only for sparc v9 _LP64 processes */
-		if (dirp->d_ino == PR_ASRS &&
-		    pcp->prc_datamodel != DATAMODEL_LP64)
-			continue;
-#endif
 		bcopy(dirp, &dirent, sizeof (prdirent_t));
 		if (dirent.d_ino == PR_LWPDIR)
 			dirent.d_ino = pmkino(0, pslot, dirp->d_ino);

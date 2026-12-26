@@ -23,6 +23,7 @@
  * Copyright (c) 1992, 2010, Oracle and/or its affiliates. All rights reserved.
  * Copyright 2026 Oxide Computer Company
  * Copyright 2026 RackTop Systems, Inc.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -795,13 +796,8 @@ audit_closef(struct file *fp)
 	if (fad->fad_aupath != NULL) {
 		au_write((caddr_t *)&(ad), au_to_path(fad->fad_aupath));
 	} else {
-#ifdef _LP64
 		au_write((caddr_t *)&(ad), au_to_arg64(
 		    1, "no path: fp", (uint64_t)fp));
-#else
-		au_write((caddr_t *)&(ad), au_to_arg32(
-		    1, "no path: fp", (uint32_t)fp));
-#endif
 	}
 
 	if (audit_attr) {
@@ -1635,20 +1631,7 @@ add_return_token(caddr_t *ad, unsigned int scid, int err, int rval)
 {
 	unsigned int sy_flags;
 
-#ifdef _SYSCALL32_IMPL
-	/*
-	 * Guard against t_lwp being NULL when this function is called
-	 * from a kernel queue instead of from a direct system call.
-	 * In that case, assume the running kernel data model.
-	 */
-	if ((curthread->t_lwp == NULL) || (lwp_getdatamodel(
-	    ttolwp(curthread)) == DATAMODEL_NATIVE))
-		sy_flags = sysent[scid].sy_flags & SE_RVAL_MASK;
-	else
-		sy_flags = sysent32[scid].sy_flags & SE_RVAL_MASK;
-#else
-		sy_flags = sysent[scid].sy_flags & SE_RVAL_MASK;
-#endif
+	sy_flags = sysent[scid].sy_flags & SE_RVAL_MASK;
 
 	if (sy_flags == SE_64RVAL)
 		au_write(ad, au_to_return64(err, rval));
@@ -1679,11 +1662,7 @@ audit_fdsend(int fd, struct file *fp, int error)
 		au_uwrite(au_to_path(fad->fad_aupath));
 	} else {
 		au_uwrite(au_to_arg32(0, "send fd", (uint32_t)fd));
-#ifdef _LP64
 		au_uwrite(au_to_arg64(0, "no path", (uint64_t)fp));
-#else
-		au_uwrite(au_to_arg32(0, "no path", (uint32_t)fp));
-#endif
 	}
 	vp = fp->f_vnode;	/* include vnode attributes */
 	audit_attributes(vp);
@@ -1892,11 +1871,7 @@ audit_fdrecv(int fd, struct file *fp)
 		au_uwrite(au_to_path(fad->fad_aupath));
 	} else {
 		au_uwrite(au_to_arg32(0, "recv fd", (uint32_t)fd));
-#ifdef _LP64
 		au_uwrite(au_to_arg64(0, "no path", (uint64_t)fp));
-#else
-		au_uwrite(au_to_arg32(0, "no path", (uint32_t)fp));
-#endif
 	}
 	vp = fp->f_vnode;	/* include vnode attributes */
 	audit_attributes(vp);

@@ -21,6 +21,7 @@
 /*
  * Copyright 2008 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 
@@ -401,7 +402,7 @@ logdmuxuwput(queue_t *q, mblk_t *mp)
 	mblk_t		*newmp;
 	struct iocblk	*ioc;
 	minor_t		minor;
-	STRUCT_HANDLE(protocol_arg, protoh);
+	struct protocol_arg *protoh = NULL;
 	struct tmx	*tmxp, *tmxpeerp;
 	int		error;
 
@@ -420,22 +421,14 @@ logdmuxuwput(queue_t *q, mblk_t *mp)
 		 */
 		case LOGDMX_IOC_QEXCHANGE:
 			error = miocpullup(mp,
-			    SIZEOF_STRUCT(protocol_arg, ioc->ioc_flag));
+			    sizeof (struct protocol_arg));
 			if (error != 0) {
 				miocnak(q, mp, 0, error);
 				break;
 			}
-			STRUCT_SET_HANDLE(protoh, ioc->ioc_flag,
-			    (struct protocol_arg *)mp->b_cont->b_rptr);
-#ifdef _SYSCALL32_IMPL
-			if ((ioc->ioc_flag & DATAMODEL_MASK) ==
-			    DATAMODEL_ILP32) {
-				minor = getminor(expldev(
-				    STRUCT_FGET(protoh, dev)));
-			} else
-#endif
+			protoh = (struct protocol_arg *)mp->b_cont->b_rptr;
 			{
-				minor = getminor(STRUCT_FGET(protoh, dev));
+				minor = getminor(protoh->dev);
 			}
 
 			/*
@@ -474,7 +467,7 @@ logdmuxuwput(queue_t *q, mblk_t *mp)
 			 * If `flag' is set then exchange queues and assume
 			 * tmxp refers to the ptmx stream.
 			 */
-			if (STRUCT_FGET(protoh, flag)) {
+			if (protoh->flag) {
 				/*
 				 * Allocate and populate the structure we
 				 * need when processing an I_UNLINK ioctl.

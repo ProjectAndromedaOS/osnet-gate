@@ -22,6 +22,7 @@
 /*
  * Copyright 2009 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 
@@ -385,10 +386,6 @@ smp_handle_func(dev_t dev,
 	uint64_t cmd_flags = 0;
 	int rval = 0;
 
-#ifdef	_MULTI_DATAMODEL
-	usmp_cmd32_t usmp_cmd32_data, *usmp_cmd32 = &usmp_cmd32_data;
-#endif
-
 	/* require PRIV_SYS_DEVICES privilege */
 	cr = ddi_get_cred();
 	if ((drv_priv(cred_p) != 0) && (drv_priv(cr) != 0)) {
@@ -403,28 +400,9 @@ smp_handle_func(dev_t dev,
 		return (ENXIO);
 	}
 
-#ifdef	_MULTI_DATAMODEL
-	switch (ddi_model_convert_from(flag & FMODELS)) {
-	case DDI_MODEL_ILP32:
-		if (ddi_copyin((void *)arg, usmp_cmd32, sizeof (usmp_cmd32_t),
-		    flag)) {
-			return (EFAULT);
-		}
-
-		usmp_cmd32tousmp_cmd(usmp_cmd32, usmp_cmd);
-		break;
-	case DDI_MODEL_NONE:
-		if (ddi_copyin((void *)arg, usmp_cmd, sizeof (usmp_cmd_t),
-		    flag)) {
-			return (EFAULT);
-		}
-		break;
-	}
-#else  /* ! _MULTI_DATAMODEL */
 	if (ddi_copyin((void *)arg, usmp_cmd, sizeof (usmp_cmd_t), flag)) {
 		return (EFAULT);
 	}
-#endif	/* _MULTI_DATAMODEL */
 
 	if ((usmp_cmd->usmp_reqsize < SMP_MIN_REQUEST_SIZE) ||
 	    (usmp_cmd->usmp_reqsize > SMP_MAX_REQUEST_SIZE) ||

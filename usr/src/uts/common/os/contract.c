@@ -24,6 +24,7 @@
  */
 /*
  * Copyright (c) 2017 by Delphix. All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -967,9 +968,9 @@ void
 contract_status_common(contract_t *ct, zone_t *zone, void *status,
     model_t model)
 {
-	STRUCT_HANDLE(ct_status, lstatus);
+	struct ct_status *lstatus = NULL;
 
-	STRUCT_SET_HANDLE(lstatus, model, status);
+	lstatus = status;
 	ASSERT(MUTEX_HELD(&ct->ct_lock));
 	if (zone->zone_uniqid == GLOBAL_ZONEUNIQID ||
 	    zone->zone_uniqid == ct->ct_czuniqid) {
@@ -990,11 +991,11 @@ contract_status_common(contract_t *ct, zone_t *zone, void *status,
 			zone_rele(czone);
 		}
 
-		STRUCT_FSET(lstatus, ctst_zoneid, zoneid);
-		STRUCT_FSET(lstatus, ctst_holder,
-		    (ct->ct_state == CTS_OWNED) ? ct->ct_owner->p_pid :
-		    (ct->ct_state == CTS_INHERITED) ? ct->ct_regent->ct_id : 0);
-		STRUCT_FSET(lstatus, ctst_state, ct->ct_state);
+		lstatus->ctst_zoneid = zoneid;
+		lstatus->ctst_holder = (ct->ct_state == CTS_OWNED) ?
+		    ct->ct_owner->p_pid :
+		    (ct->ct_state == CTS_INHERITED) ? ct->ct_regent->ct_id : 0;
+		lstatus->ctst_state = ct->ct_state;
 	} else {
 		/*
 		 * We are looking at a contract which was created by a
@@ -1002,26 +1003,25 @@ contract_status_common(contract_t *ct, zone_t *zone, void *status,
 		 * holder, and state information.
 		 */
 
-		STRUCT_FSET(lstatus, ctst_zoneid, zone->zone_id);
+		lstatus->ctst_zoneid = zone->zone_id;
 		/*
 		 * Since "zone" can't disappear until the calling ctfs
 		 * is unmounted, zone_zsched must be valid.
 		 */
-		STRUCT_FSET(lstatus, ctst_holder, (ct->ct_state < CTS_ORPHAN) ?
-		    zone->zone_zsched->p_pid : 0);
-		STRUCT_FSET(lstatus, ctst_state, (ct->ct_state < CTS_ORPHAN) ?
-		    CTS_OWNED : ct->ct_state);
+		lstatus->ctst_holder = (ct->ct_state < CTS_ORPHAN) ?
+		    zone->zone_zsched->p_pid : 0;
+		lstatus->ctst_state = (ct->ct_state < CTS_ORPHAN) ?
+		    CTS_OWNED : ct->ct_state;
 	}
-	STRUCT_FSET(lstatus, ctst_nevents, ct->ct_evcnt);
-	STRUCT_FSET(lstatus, ctst_ntime, get_time_left(&ct->ct_ntime));
-	STRUCT_FSET(lstatus, ctst_qtime, get_time_left(&ct->ct_qtime));
-	STRUCT_FSET(lstatus, ctst_nevid,
-	    ct->ct_nevent ? ct->ct_nevent->cte_id : 0);
-	STRUCT_FSET(lstatus, ctst_critical, ct->ct_ev_crit);
-	STRUCT_FSET(lstatus, ctst_informative, ct->ct_ev_info);
-	STRUCT_FSET(lstatus, ctst_cookie, ct->ct_cookie);
-	STRUCT_FSET(lstatus, ctst_type, ct->ct_type->ct_type_index);
-	STRUCT_FSET(lstatus, ctst_id, ct->ct_id);
+	lstatus->ctst_nevents = ct->ct_evcnt;
+	lstatus->ctst_ntime = get_time_left(&ct->ct_ntime);
+	lstatus->ctst_qtime = get_time_left(&ct->ct_qtime);
+	lstatus->ctst_nevid = ct->ct_nevent ? ct->ct_nevent->cte_id : 0;
+	lstatus->ctst_critical = ct->ct_ev_crit;
+	lstatus->ctst_informative = ct->ct_ev_info;
+	lstatus->ctst_cookie = ct->ct_cookie;
+	lstatus->ctst_type = ct->ct_type->ct_type_index;
+	lstatus->ctst_id = ct->ct_id;
 }
 
 /*
@@ -1436,13 +1436,12 @@ ctparam_copyin(const void *uaddr, ct_kparam_t *kparam, int flag, int cmd)
 	uint32_t size;
 	void *ubuf;
 	ct_param_t *param = &kparam->param;
-	STRUCT_DECL(ct_param, uarg);
+	struct ct_param uarg;
 
-	STRUCT_INIT(uarg, flag);
-	if (copyin(uaddr, STRUCT_BUF(uarg), STRUCT_SIZE(uarg)))
+	if (copyin(uaddr, &uarg, sizeof (uarg)))
 		return (EFAULT);
-	size = STRUCT_FGET(uarg, ctpm_size);
-	ubuf = STRUCT_FGETP(uarg, ctpm_value);
+	size = uarg.ctpm_size;
+	ubuf = uarg.ctpm_value;
 
 	if (size > CT_PARAM_MAX_SIZE || size == 0)
 		return (EINVAL);
@@ -1454,7 +1453,7 @@ ctparam_copyin(const void *uaddr, ct_kparam_t *kparam, int flag, int cmd)
 			return (EFAULT);
 		}
 	}
-	param->ctpm_id = STRUCT_FGET(uarg, ctpm_id);
+	param->ctpm_id = uarg.ctpm_id;
 	param->ctpm_size = size;
 	param->ctpm_value = ubuf;
 	kparam->ret_size = 0;
@@ -1473,14 +1472,12 @@ ctparam_copyout(ct_kparam_t *kparam, void *uaddr, int flag)
 {
 	int r = 0;
 	ct_param_t *param = &kparam->param;
-	STRUCT_DECL(ct_param, uarg);
+	struct ct_param uarg;
 
-	STRUCT_INIT(uarg, flag);
-
-	STRUCT_FSET(uarg, ctpm_id, param->ctpm_id);
-	STRUCT_FSET(uarg, ctpm_size, kparam->ret_size);
-	STRUCT_FSETP(uarg, ctpm_value, param->ctpm_value);
-	if (copyout(STRUCT_BUF(uarg), uaddr, STRUCT_SIZE(uarg))) {
+	uarg.ctpm_id = param->ctpm_id;
+	uarg.ctpm_size = kparam->ret_size;
+	uarg.ctpm_value = param->ctpm_value;
+	if (copyout(&uarg, uaddr, sizeof (uarg))) {
 		r = EFAULT;
 		goto error;
 	}
@@ -2536,9 +2533,7 @@ cte_get_event(ct_listener_t *l, int nonblock, void *uaddr, const cred_t *cr,
 	int result = 0;
 	int partial = 0;
 	size_t size, gsize, len;
-	model_t mdl = get_udatamodel();
-	STRUCT_DECL(ct_event, ev);
-	STRUCT_INIT(ev, mdl);
+	struct ct_event ev;
 
 	/*
 	 * cte_qreadable checks for CTLF_COPYOUT as well as ensures
@@ -2571,7 +2566,7 @@ cte_get_event(ct_listener_t *l, int nonblock, void *uaddr, const cred_t *cr,
 	 * We now have an event.  Copy in the user event structure to
 	 * see how much space we have to work with.
 	 */
-	result = copyin(uaddr, STRUCT_BUF(ev), STRUCT_SIZE(ev));
+	result = copyin(uaddr, &ev, sizeof (ev));
 	if (result)
 		goto copyerr;
 
@@ -2596,7 +2591,7 @@ cte_get_event(ct_listener_t *l, int nonblock, void *uaddr, const cred_t *cr,
 	 */
 	len = size + gsize;
 	if (len) {
-		if (STRUCT_FGET(ev, ctev_nbytes) >= len) {
+		if (ev.ctev_nbytes >= len) {
 			char *buf = kmem_alloc(len, KM_SLEEP);
 
 			if (size)
@@ -2611,7 +2606,7 @@ cte_get_event(ct_listener_t *l, int nonblock, void *uaddr, const cred_t *cr,
 
 			/* This shouldn't have changed */
 			ASSERT(size + gsize == len);
-			result = copyout(buf, STRUCT_FGETP(ev, ctev_buffer),
+			result = copyout(buf, ev.ctev_buffer,
 			    len);
 			kmem_free(buf, len);
 			if (result)
@@ -2624,16 +2619,15 @@ cte_get_event(ct_listener_t *l, int nonblock, void *uaddr, const cred_t *cr,
 	/*
 	 * Copy out the common event data.
 	 */
-	STRUCT_FSET(ev, ctev_id, temp->cte_contract->ct_id);
-	STRUCT_FSET(ev, ctev_evid, temp->cte_id);
-	STRUCT_FSET(ev, ctev_cttype,
-	    temp->cte_contract->ct_type->ct_type_index);
-	STRUCT_FSET(ev, ctev_flags, temp->cte_flags &
-	    (CTE_ACK|CTE_INFO|CTE_NEG));
-	STRUCT_FSET(ev, ctev_type, temp->cte_type);
-	STRUCT_FSET(ev, ctev_nbytes, len);
-	STRUCT_FSET(ev, ctev_goffset, size);
-	result = copyout(STRUCT_BUF(ev), uaddr, STRUCT_SIZE(ev));
+	ev.ctev_id = temp->cte_contract->ct_id;
+	ev.ctev_evid = temp->cte_id;
+	ev.ctev_cttype = temp->cte_contract->ct_type->ct_type_index;
+	ev.ctev_flags = temp->cte_flags &
+	    (CTE_ACK|CTE_INFO|CTE_NEG);
+	ev.ctev_type = temp->cte_type;
+	ev.ctev_nbytes = len;
+	ev.ctev_goffset = size;
+	result = copyout(&ev, uaddr, sizeof (ev));
 
 copyerr:
 	/*

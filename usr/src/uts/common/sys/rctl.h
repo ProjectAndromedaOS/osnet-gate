@@ -20,6 +20,7 @@
  */
 /*
  * Copyright (c) 2001, 2010, Oracle and/or its affiliates. All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #ifndef	_SYS_RCTL_H
@@ -242,7 +243,6 @@ typedef struct rctl_dict_entry {
 	int		rcd_syslog_level;	/* event syslog level */
 	int		rcd_strlog_flags;	/* derived from syslog level */
 	rctl_qty_t	rcd_max_native;		/* native model "infinity" */
-	rctl_qty_t	rcd_max_ilp32;		/* ILP32 model "infinity" */
 } rctl_dict_entry_t;
 
 typedef struct rctl_alloc_gp {
@@ -264,7 +264,7 @@ void rctlproc_init(void);
 void rctlproc_default_init(struct proc *, rctl_alloc_gp_t *);
 
 rctl_hndl_t rctl_register(const char *, rctl_entity_t, int, rctl_qty_t,
-    rctl_qty_t, rctl_ops_t *);
+    rctl_ops_t *);
 
 rctl_hndl_t rctl_hndl_lookup(const char *);
 rctl_dict_entry_t *rctl_dict_lookup(const char *);

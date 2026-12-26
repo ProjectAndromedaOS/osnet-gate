@@ -22,6 +22,7 @@
 /*
  * Copyright (c) 1992, 2010, Oracle and/or its affiliates. All rights reserved.
  * Copyright 2020 Joyent, Inc.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #ifndef _SYS_PCB_H
@@ -64,7 +65,7 @@ typedef struct pcb {
 #endif /* ! _ASM */
 
 /* pcb_flags */
-#define	DEBUG_PENDING	0x02	/* single-step of lcall for a sys call */
+#define	DEBUG_PENDING	0x02	/* single-step trap pending after a sys call */
 #define	PRSTOP_CALLED	0x04	/* prstop() has been called for this lwp */
 #define	INSTR_VALID	0x08	/* value in pcb_instr is valid (/proc) */
 #define	NORMAL_STEP	0x10	/* normal debugger-requested single-step */

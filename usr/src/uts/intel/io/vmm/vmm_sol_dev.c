@@ -15,6 +15,7 @@
  * Copyright 2019 Joyent, Inc.
  * Copyright 2020 OmniOS Community Edition (OmniOSce) Association.
  * Copyright 2026 Oxide Computer Company
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <sys/types.h>
@@ -3085,14 +3086,6 @@ vmm_open(dev_t *devp, int flag, int otyp, cred_t *credp)
 	minor_t		minor;
 	vmm_softc_t	*sc;
 
-	/*
-	 * Forbid running bhyve in a 32-bit process until it has been tested and
-	 * verified to be safe.
-	 */
-	if (curproc->p_model != DATAMODEL_LP64) {
-		return (EFBIG);
-	}
-
 	minor = getminor(*devp);
 	if (minor == VMM_CTL_MINOR) {
 		/*
@@ -3234,19 +3227,6 @@ vmm_ioctl(dev_t dev, int cmd, intptr_t arg, int mode, cred_t *credp,
 {
 	vmm_softc_t	*sc;
 	minor_t		minor;
-
-	/*
-	 * Forbid running bhyve in a 32-bit process until it has been tested and
-	 * verified to be safe.
-	 */
-	if (curproc->p_model != DATAMODEL_LP64) {
-		return (EFBIG);
-	}
-
-	/* The structs in bhyve ioctls assume a 64-bit datamodel */
-	if (ddi_model_convert_from(mode & FMODELS) != DDI_MODEL_NONE) {
-		return (ENOTSUP);
-	}
 
 	/*
 	 * Regardless of minor (vmmctl or instance), we respond to queries of

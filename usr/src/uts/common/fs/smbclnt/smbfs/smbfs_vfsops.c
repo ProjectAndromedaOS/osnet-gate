@@ -37,6 +37,7 @@
  * Copyright 2013, Joyent, Inc. All rights reserved.
  * Copyright (c) 2016 by Delphix. All rights reserved.
  * Copyright 2017 Nexenta Systems, Inc.  All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <sys/systm.h>
@@ -80,8 +81,6 @@
 
 #include <libfksmbfs.h>
 
-#define	STRUCT_DECL(s, a) struct s a
-#define	STRUCT_FGET(handle, field) ((handle).field)
 #define	_init(v)	fksmbfs_init(v)
 #define	_fini(v)	fksmbfs_fini(v)
 
@@ -410,7 +409,7 @@ smbfs_mount(vfs_t *vfsp, vnode_t *mvp, struct mounta *uap, cred_t *cr)
 	smb_share_t	*ssp = NULL;
 	smb_cred_t	scred;
 	int		flags, sec;
-	STRUCT_DECL(smbfs_args, args);		/* smbfs mount arguments */
+	struct smbfs_args args;		/* smbfs mount arguments */
 
 #ifdef	_KERNEL
 	if ((error = secpolicy_fs_mount(cr, mvp, vfsp)) != 0)
@@ -427,10 +426,9 @@ smbfs_mount(vfs_t *vfsp, vnode_t *mvp, struct mounta *uap, cred_t *cr)
 	 * in a compatible situation.
 	 */
 #ifdef	_KERNEL
-	STRUCT_INIT(args, get_udatamodel());
-	bzero(STRUCT_BUF(args), SIZEOF_STRUCT(smbfs_args, DATAMODEL_NATIVE));
-	if (copyin(data, STRUCT_BUF(args), MIN(uap->datalen,
-	    SIZEOF_STRUCT(smbfs_args, DATAMODEL_NATIVE))))
+	bzero(&args, sizeof (struct smbfs_args));
+	if (copyin(data, &args, MIN(uap->datalen,
+	    sizeof (struct smbfs_args))))
 		return (EFAULT);
 #else	/* _KERNEL */
 	bzero(&args, sizeof (args));
@@ -441,7 +439,7 @@ smbfs_mount(vfs_t *vfsp, vnode_t *mvp, struct mounta *uap, cred_t *cr)
 	/*
 	 * Check mount program version
 	 */
-	version = STRUCT_FGET(args, version);
+	version = args.version;
 	if (version != SMBFS_VERSION) {
 		cmn_err(CE_WARN, "mount version mismatch:"
 		    " kernel=%d, mount=%d\n",
@@ -474,7 +472,7 @@ smbfs_mount(vfs_t *vfsp, vnode_t *mvp, struct mounta *uap, cred_t *cr)
 	 * Release this hold: at errout below, or in
 	 * smbfs_freevfs().
 	 */
-	devfd = STRUCT_FGET(args, devfd);
+	devfd = args.devfd;
 	error = smb_dev2share(devfd, &ssp);
 	if (error) {
 		cmn_err(CE_WARN, "invalid device handle %d (%d)\n",
@@ -598,12 +596,12 @@ smbfs_mount(vfs_t *vfsp, vnode_t *mvp, struct mounta *uap, cred_t *cr)
 	 * Get the mount options that come in as smbfs_args,
 	 * starting with args.flags (SMBFS_MF_xxx)
 	 */
-	flags = STRUCT_FGET(args, flags);
-	smi->smi_fmode	= STRUCT_FGET(args, file_mode) & 0777;
-	smi->smi_dmode	= STRUCT_FGET(args, dir_mode) & 0777;
+	flags = args.flags;
+	smi->smi_fmode	= args.file_mode & 0777;
+	smi->smi_dmode	= args.dir_mode & 0777;
 #ifdef	_KERNEL
-	smi->smi_uid	= STRUCT_FGET(args, uid);
-	smi->smi_gid	= STRUCT_FGET(args, gid);
+	smi->smi_uid	= args.uid;
+	smi->smi_gid	= args.gid;
 #else	/* _KERNEL */
 	/*
 	 * Need uid/gid to match our fake cred we'll fail in
@@ -630,25 +628,25 @@ smbfs_mount(vfs_t *vfsp, vnode_t *mvp, struct mounta *uap, cred_t *cr)
 	if (flags & SMBFS_MF_NOAC)
 		smi->smi_flags |= SMI_NOAC;
 	if (flags & SMBFS_MF_ACREGMIN) {
-		sec = STRUCT_FGET(args, acregmin);
+		sec = args.acregmin;
 		if (sec < 0 || sec > SMBFS_ACMINMAX)
 			sec = SMBFS_ACMINMAX;
 		smi->smi_acregmin = SEC2HR(sec);
 	}
 	if (flags & SMBFS_MF_ACREGMAX) {
-		sec = STRUCT_FGET(args, acregmax);
+		sec = args.acregmax;
 		if (sec < 0 || sec > SMBFS_ACMAXMAX)
 			sec = SMBFS_ACMAXMAX;
 		smi->smi_acregmax = SEC2HR(sec);
 	}
 	if (flags & SMBFS_MF_ACDIRMIN) {
-		sec = STRUCT_FGET(args, acdirmin);
+		sec = args.acdirmin;
 		if (sec < 0 || sec > SMBFS_ACMINMAX)
 			sec = SMBFS_ACMINMAX;
 		smi->smi_acdirmin = SEC2HR(sec);
 	}
 	if (flags & SMBFS_MF_ACDIRMAX) {
-		sec = STRUCT_FGET(args, acdirmax);
+		sec = args.acdirmax;
 		if (sec < 0 || sec > SMBFS_ACMAXMAX)
 			sec = SMBFS_ACMAXMAX;
 		smi->smi_acdirmax = SEC2HR(sec);

@@ -25,6 +25,7 @@
 
 /*
  * Copyright 2018 Nexenta Systems, Inc.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <sys/atomic.h>
@@ -75,14 +76,6 @@ static struct modlsys modlsys = {
 	&sharefs_sysent
 };
 
-#ifdef	_SYSCALL32_IMPL
-static struct modlsys modlsys32 = {
-	&mod_syscallops32,
-	"sharefs syscall (32-bit)",
-	&sharefs_sysent
-};
-#endif /* _SYSCALL32_IMPL */
-
 /*
  * Module linkage
  */
@@ -111,9 +104,6 @@ static struct modlinkage modlinkage = {
 	MODREV_1,
 	&modlfs,
 	&modlsys,
-#ifdef	_SYSCALL32_IMPL
-	&modlsys32,
-#endif
 	NULL
 };
 

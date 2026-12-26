@@ -22,6 +22,7 @@
  * Copyright 2008 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
  * Copyright (c) 2018, Joyent, Inc.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 
@@ -765,16 +766,6 @@ dcam_read(dev_t dev, struct uio *uio_p, cred_t *cred_p)
 					return (EFAULT);
 				}
 
-#ifdef _MULTI_DATAMODEL
-				if (softc_p->usr_model == ILP32_PTR_SIZE) {
-					user_frame_buff_addr =
-					    ((user_frame_buff_addr >> 32) &
-					    0xffffffffULL) |
-					    ((user_frame_buff_addr << 32) &
-					    0xffffffff00000000ULL);
-				}
-#endif /* _MULTI_DATAMODEL */
-
 				gotten_addr_flag = 1;
 			}
 
@@ -853,11 +844,7 @@ dcam_ioctl(dev_t dev, int cmd, intptr_t  arg, int mode, cred_t *cred_p,
 	/*
 	 * determine user applications data model
 	 */
-	if (ddi_model_convert_from(mode & FMODELS) == DDI_MODEL_ILP32)
-		softc_p->usr_model = ILP32_PTR_SIZE;
-	else
-		softc_p->usr_model = LP64_PTR_SIZE;
-
+	softc_p->usr_model = LP64_PTR_SIZE;
 
 	switch (cmd) {
 

@@ -27,6 +27,7 @@
  * Copyright 2019 OmniOS Community Edition (OmniOSce) Association.
  * Copyright 2021 Toomas Soome <tsoome@me.com>
  * Copyright 2023 Oxide Computer Company
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -3383,34 +3384,10 @@ uscsi_is_inquiry(intptr_t arg, int flag, union scsi_cdb *cdb,
 {
 	int rval;
 
-#ifdef	_MULTI_DATAMODEL
-	switch (ddi_model_convert_from(flag & FMODELS)) {
-	case DDI_MODEL_ILP32: {
-		struct uscsi_cmd32 ucmd32;
-
-		if (ddi_copyin((void *)arg, &ucmd32, sizeof (ucmd32), flag)) {
-			rval = EFAULT;
-			goto err;
-		}
-		uscsi_cmd32touscsi_cmd((&ucmd32), uscmd);
-		break;
-	}
-	case DDI_MODEL_NONE:
-		if (ddi_copyin((void *)arg, uscmd, sizeof (*uscmd), flag)) {
-			rval = EFAULT;
-			goto err;
-		}
-		break;
-	default:
-		rval = EFAULT;
-		goto err;
-	}
-#else
 	if (ddi_copyin((void *)arg, uscmd, sizeof (*uscmd), flag)) {
 		rval = EFAULT;
 		goto err;
 	}
-#endif	/* _MULTI_DATAMODEL */
 	if (ddi_copyin(uscmd->uscsi_cdb, cdb, uscmd->uscsi_cdblen, flag)) {
 		rval = EFAULT;
 		goto err;
@@ -3539,14 +3516,7 @@ lofi_ioctl(dev_t dev, int cmd, intptr_t arg, int flag, cred_t *credp,
 
 		if (cmd == DKIOCGMEDIAINFOEXT) {
 			media_info.dki_pbsize = 1U << lsp->ls_pbshift;
-			switch (ddi_model_convert_from(flag & FMODELS)) {
-			case DDI_MODEL_ILP32:
-				size = sizeof (struct dk_minfo_ext32);
-				break;
-			default:
-				size = sizeof (struct dk_minfo_ext);
-				break;
-			}
+			size = sizeof (struct dk_minfo_ext);
 		} else {
 			size = sizeof (struct dk_minfo);
 		}
@@ -3572,16 +3542,6 @@ lofi_ioctl(dev_t dev, int cmd, intptr_t arg, int flag, cred_t *credp,
 		fake_disk_vtoc(lsp, &vt);
 
 		switch (ddi_model_convert_from(flag & FMODELS)) {
-		case DDI_MODEL_ILP32: {
-			struct vtoc32 vtoc32;
-
-			vtoctovtoc32(vt, vtoc32);
-			if (ddi_copyout(&vtoc32, (void *)arg,
-			    sizeof (struct vtoc32), flag))
-				return (EFAULT);
-			break;
-			}
-
 		case DDI_MODEL_NONE:
 			if (ddi_copyout(&vt, (void *)arg,
 			    sizeof (struct vtoc), flag))
@@ -3663,28 +3623,8 @@ lofi_ioctl(dev_t dev, int cmd, intptr_t arg, int flag, cred_t *credp,
 		}
 
 		uscmd.uscsi_rqstatus = 0xff;
-#ifdef	_MULTI_DATAMODEL
-		switch (ddi_model_convert_from(flag & FMODELS)) {
-		case DDI_MODEL_ILP32: {
-			struct uscsi_cmd32 ucmd32;
-			uscsi_cmdtouscsi_cmd32((&uscmd), (&ucmd32));
-			if (ddi_copyout(&ucmd32, (void *)arg, sizeof (ucmd32),
-			    flag) != 0)
-				return (EFAULT);
-			break;
-		}
-		case DDI_MODEL_NONE:
-			if (ddi_copyout(&uscmd, (void *)arg, sizeof (uscmd),
-			    flag) != 0)
-				return (EFAULT);
-			break;
-		default:
-			return (EFAULT);
-		}
-#else
 		if (ddi_copyout(&uscmd, (void *)arg, sizeof (uscmd), flag) != 0)
 			return (EFAULT);
-#endif	/* _MULTI_DATAMODEL */
 		return (0);
 	}
 

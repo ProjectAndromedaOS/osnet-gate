@@ -26,6 +26,7 @@
 /*
  * Copyright (c) 2010, Intel Corporation.
  * All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -889,39 +890,6 @@ dr_copyin_iocmd(dr_handle_t *hp)
 
 	bzero((caddr_t)scp, sizeof (sbd_cmd_t));
 
-#ifdef _MULTI_DATAMODEL
-	if (ddi_model_convert_from(hp->h_mode & FMODELS) == DDI_MODEL_ILP32) {
-		sbd_cmd32_t	scmd32;
-
-		bzero((caddr_t)&scmd32, sizeof (sbd_cmd32_t));
-
-		if (ddi_copyin((void *)hp->h_iap, (void *)&scmd32,
-		    sizeof (sbd_cmd32_t), hp->h_mode)) {
-			cmn_err(CE_WARN,
-			    "%s: (32bit) failed to copyin "
-			    "sbdcmd-struct", f);
-			return (EFAULT);
-		}
-		scp->cmd_cm.c_id.c_type = scmd32.cmd_cm.c_id.c_type;
-		scp->cmd_cm.c_id.c_unit = scmd32.cmd_cm.c_id.c_unit;
-		bcopy(&scmd32.cmd_cm.c_id.c_name[0],
-		    &scp->cmd_cm.c_id.c_name[0], OBP_MAXPROPNAME);
-		scp->cmd_cm.c_flags = scmd32.cmd_cm.c_flags;
-		scp->cmd_cm.c_len = scmd32.cmd_cm.c_len;
-		scp->cmd_cm.c_opts = (caddr_t)(uintptr_t)scmd32.cmd_cm.c_opts;
-
-		switch (hp->h_cmd) {
-		case SBD_CMD_STATUS:
-			scp->cmd_stat.s_nbytes = scmd32.cmd_stat.s_nbytes;
-			scp->cmd_stat.s_statp =
-			    (caddr_t)(uintptr_t)scmd32.cmd_stat.s_statp;
-			break;
-		default:
-			break;
-
-		}
-	} else
-#endif /* _MULTI_DATAMODEL */
 	if (ddi_copyin((void *)hp->h_iap, (void *)scp,
 	    sizeof (sbd_cmd_t), hp->h_mode) != 0) {
 		cmn_err(CE_WARN,
@@ -952,36 +920,6 @@ dr_copyout_iocmd(dr_handle_t *hp)
 	if (hp->h_iap == NULL)
 		return (EINVAL);
 
-#ifdef _MULTI_DATAMODEL
-	if (ddi_model_convert_from(hp->h_mode & FMODELS) == DDI_MODEL_ILP32) {
-		sbd_cmd32_t	scmd32;
-
-		scmd32.cmd_cm.c_id.c_type = scp->cmd_cm.c_id.c_type;
-		scmd32.cmd_cm.c_id.c_unit = scp->cmd_cm.c_id.c_unit;
-		bcopy(&scp->cmd_cm.c_id.c_name[0],
-		    &scmd32.cmd_cm.c_id.c_name[0], OBP_MAXPROPNAME);
-
-		scmd32.cmd_cm.c_flags = scp->cmd_cm.c_flags;
-		scmd32.cmd_cm.c_len = scp->cmd_cm.c_len;
-		scmd32.cmd_cm.c_opts = (caddr32_t)(uintptr_t)scp->cmd_cm.c_opts;
-
-		switch (hp->h_cmd) {
-		case SBD_CMD_GETNCM:
-			scmd32.cmd_getncm.g_ncm = scp->cmd_getncm.g_ncm;
-			break;
-		default:
-			break;
-		}
-
-		if (ddi_copyout((void *)&scmd32, (void *)hp->h_iap,
-		    sizeof (sbd_cmd32_t), hp->h_mode)) {
-			cmn_err(CE_WARN,
-			    "%s: (32bit) failed to copyout "
-			    "sbdcmd-struct", f);
-			return (EFAULT);
-		}
-	} else
-#endif /* _MULTI_DATAMODEL */
 	if (ddi_copyout((void *)scp, (void *)hp->h_iap,
 	    sizeof (sbd_cmd_t), hp->h_mode) != 0) {
 		cmn_err(CE_WARN,
@@ -1005,25 +943,6 @@ dr_copyout_errs(dr_handle_t *hp)
 		    f, hp->h_err->e_code, hp->h_err->e_rsc);
 	}
 
-#ifdef _MULTI_DATAMODEL
-	if (ddi_model_convert_from(hp->h_mode & FMODELS) == DDI_MODEL_ILP32) {
-		sbd_error32_t	*serr32p;
-
-		serr32p = GETSTRUCT(sbd_error32_t, 1);
-
-		serr32p->e_code = hp->h_err->e_code;
-		bcopy(&hp->h_err->e_rsc[0], &serr32p->e_rsc[0],
-		    MAXPATHLEN);
-		if (ddi_copyout((void *)serr32p,
-		    (void *)&((sbd_ioctl_arg32_t *)hp->h_iap)->i_err,
-		    sizeof (sbd_error32_t), hp->h_mode)) {
-			cmn_err(CE_WARN,
-			    "%s: (32bit) failed to copyout", f);
-			return (EFAULT);
-		}
-		FREESTRUCT(serr32p, sbd_error32_t, 1);
-	} else
-#endif /* _MULTI_DATAMODEL */
 	if (ddi_copyout((void *)hp->h_err,
 	    (void *)&hp->h_iap->i_err,
 	    sizeof (sbd_error_t), hp->h_mode)) {
@@ -2121,10 +2040,6 @@ dr_dev_status(dr_handle_t *hp)
 	drmach_status_t	 pstat;
 	int		rv = 0;
 
-#ifdef _MULTI_DATAMODEL
-	int sz32 = 0;
-#endif /* _MULTI_DATAMODEL */
-
 	static fn_t	f = "dr_dev_status";
 
 	PR_ALL("%s...\n", f);
@@ -2191,22 +2106,6 @@ dr_dev_status(dr_handle_t *hp)
 	 * receive the sbd_stat_t and sbd_dev_stat_t structures.
 	 */
 
-#ifdef _MULTI_DATAMODEL
-
-	/*
-	 * More buffer space is required for the 64bit to 32bit
-	 * conversion of data structures.
-	 */
-	if (ddi_model_convert_from(mode & FMODELS) == DDI_MODEL_ILP32) {
-		sz32 = sizeof (sbd_stat32_t);
-		if (ncm > 1)
-			sz32  += sizeof (sbd_dev_stat32_t) * (ncm - 1);
-		pnstat = (pbsz - sizeof (sbd_stat32_t))/
-		    sizeof (sbd_dev_stat32_t);
-	}
-
-	sz += sz32;
-#endif
 	/*
 	 * Since one sbd_dev_stat_t is included in the sbd_stat_t,
 	 * increment the plugin's nstat count.
@@ -2285,134 +2184,6 @@ dr_dev_status(dr_handle_t *hp)
 	 */
 
 	dstatp->s_nstat = dstatp->s_nstat > pnstat ? pnstat : dstatp->s_nstat;
-
-#ifdef _MULTI_DATAMODEL
-	if (ddi_model_convert_from(mode & FMODELS) == DDI_MODEL_ILP32) {
-		int		i, j;
-		sbd_stat32_t	*dstat32p;
-
-		dstat32p = (sbd_stat32_t *)devstatp;
-
-		/* Alignment Paranoia */
-		if ((ulong_t)dstat32p & 0x1) {
-			PR_ALL("%s: alignment: sz=0x%lx dstat32p=0x%p\n",
-			    f, sizeof (sbd_stat32_t), (void *)dstat32p);
-			DR_OP_INTERNAL_ERROR(hp);
-			rv = EINVAL;
-			goto status_done;
-		}
-
-		/* paranoia: detect buffer overrun */
-		if ((caddr_t)&dstat32p->s_stat[dstatp->s_nstat] >
-		    ((caddr_t)dstatp) + sz) {
-			DR_OP_INTERNAL_ERROR(hp);
-			rv = EINVAL;
-			goto status_done;
-		}
-
-		/* copy sbd_stat_t structure members */
-#define	_SBD_STAT(t, m) dstat32p->m = (t)dstatp->m
-		_SBD_STAT(int32_t, s_board);
-		_SBD_STAT(int32_t, s_rstate);
-		_SBD_STAT(int32_t, s_ostate);
-		_SBD_STAT(int32_t, s_cond);
-		_SBD_STAT(int32_t, s_busy);
-		_SBD_STAT(time32_t, s_time);
-		_SBD_STAT(uint32_t, s_power);
-		_SBD_STAT(uint32_t, s_assigned);
-		_SBD_STAT(int32_t, s_nstat);
-		bcopy(&dstatp->s_type[0], &dstat32p->s_type[0],
-		    SBD_TYPE_LEN);
-		bcopy(&dstatp->s_info[0], &dstat32p->s_info[0],
-		    SBD_MAX_INFO);
-#undef _SBD_STAT
-
-		for (i = 0; i < dstatp->s_nstat; i++) {
-			sbd_dev_stat_t		*dsp = &dstatp->s_stat[i];
-			sbd_dev_stat32_t	*ds32p = &dstat32p->s_stat[i];
-#define	_SBD_DEV_STAT(t, m) ds32p->m = (t)dsp->m
-
-			/* copy sbd_cm_stat_t structure members */
-			_SBD_DEV_STAT(int32_t, ds_type);
-			_SBD_DEV_STAT(int32_t, ds_unit);
-			_SBD_DEV_STAT(int32_t, ds_ostate);
-			_SBD_DEV_STAT(int32_t, ds_cond);
-			_SBD_DEV_STAT(int32_t, ds_busy);
-			_SBD_DEV_STAT(int32_t, ds_suspend);
-			_SBD_DEV_STAT(time32_t, ds_time);
-			bcopy(&dsp->ds_name[0], &ds32p->ds_name[0],
-			    OBP_MAXPROPNAME);
-
-			switch (dsp->ds_type) {
-			case SBD_COMP_CPU:
-				/* copy sbd_cpu_stat_t structure members */
-				_SBD_DEV_STAT(int32_t, d_cpu.cs_isbootproc);
-				_SBD_DEV_STAT(int32_t, d_cpu.cs_cpuid);
-				_SBD_DEV_STAT(int32_t, d_cpu.cs_speed);
-				_SBD_DEV_STAT(int32_t, d_cpu.cs_ecache);
-				break;
-
-			case SBD_COMP_MEM:
-				/* copy sbd_mem_stat_t structure members */
-				_SBD_DEV_STAT(int32_t, d_mem.ms_interleave);
-				_SBD_DEV_STAT(uint32_t, d_mem.ms_basepfn);
-				_SBD_DEV_STAT(uint32_t, d_mem.ms_totpages);
-				_SBD_DEV_STAT(uint32_t, d_mem.ms_detpages);
-				_SBD_DEV_STAT(int32_t, d_mem.ms_pageslost);
-				_SBD_DEV_STAT(uint32_t, d_mem.ms_managed_pages);
-				_SBD_DEV_STAT(uint32_t, d_mem.ms_noreloc_pages);
-				_SBD_DEV_STAT(uint32_t, d_mem.ms_noreloc_first);
-				_SBD_DEV_STAT(uint32_t, d_mem.ms_noreloc_last);
-				_SBD_DEV_STAT(int32_t, d_mem.ms_cage_enabled);
-				_SBD_DEV_STAT(int32_t, d_mem.ms_peer_is_target);
-				bcopy(&dsp->d_mem.ms_peer_ap_id[0],
-				    &ds32p->d_mem.ms_peer_ap_id[0],
-				    sizeof (ds32p->d_mem.ms_peer_ap_id));
-				break;
-
-			case SBD_COMP_IO:
-				/* copy sbd_io_stat_t structure members */
-				_SBD_DEV_STAT(int32_t, d_io.is_referenced);
-				_SBD_DEV_STAT(int32_t, d_io.is_unsafe_count);
-
-				for (j = 0; j < SBD_MAX_UNSAFE; j++)
-					_SBD_DEV_STAT(int32_t,
-					    d_io.is_unsafe_list[j]);
-
-				bcopy(&dsp->d_io.is_pathname[0],
-				    &ds32p->d_io.is_pathname[0], MAXPATHLEN);
-				break;
-
-			case SBD_COMP_CMP:
-				/* copy sbd_cmp_stat_t structure members */
-				bcopy(&dsp->d_cmp.ps_cpuid[0],
-				    &ds32p->d_cmp.ps_cpuid[0],
-				    sizeof (ds32p->d_cmp.ps_cpuid));
-				_SBD_DEV_STAT(int32_t, d_cmp.ps_ncores);
-				_SBD_DEV_STAT(int32_t, d_cmp.ps_speed);
-				_SBD_DEV_STAT(int32_t, d_cmp.ps_ecache);
-				break;
-
-			default:
-				cmn_err(CE_WARN, "%s: unknown dev type (%d)",
-				    f, (int)dsp->ds_type);
-				rv = EFAULT;
-				goto status_done;
-			}
-#undef _SBD_DEV_STAT
-		}
-
-
-		if (ddi_copyout((void *)dstat32p,
-		    hp->h_sbdcmd.cmd_stat.s_statp, pbsz, mode) != 0) {
-			cmn_err(CE_WARN,
-			    "%s: failed to copyout status "
-			    "for board %d", f, bp->b_num);
-			rv = EFAULT;
-			goto status_done;
-		}
-	} else
-#endif /* _MULTI_DATAMODEL */
 
 	if (ddi_copyout((void *)dstatp, hp->h_sbdcmd.cmd_stat.s_statp,
 	    pbsz, mode) != 0) {

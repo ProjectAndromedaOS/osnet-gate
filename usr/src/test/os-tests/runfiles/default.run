@@ -17,6 +17,7 @@
 # Copyright 2026 Oxide Computer Company
 # Copyright 2022 MNX Cloud, Inc.
 # Copyright 2026 Edgecast Cloud LLC.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 [DEFAULT]
@@ -142,7 +143,7 @@ tests = ['ksid.32','ksid.64']
 user = root
 arch = i86pc
 timeout = 300
-tests = ['ldt', 'badseg']
+tests = ['ldt', 'exec32', 'badseg']
 
 [/opt/os-tests/tests/writev.32]
 [/opt/os-tests/tests/writev.64]

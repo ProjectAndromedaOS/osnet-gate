@@ -1,9 +1,10 @@
 '\" te
 .\" Copyright (c) 2007 by Sun Microsystems, Inc. All Rights Reserved.
+.\" Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 .\" The contents of this file are subject to the terms of the Common Development and Distribution License (the "License").  You may not use this file except in compliance with the License.
 .\" You can obtain a copy of the license at usr/src/OPENSOLARIS.LICENSE or http://www.opensolaris.org/os/licensing.  See the License for the specific language governing permissions and limitations under the License.
 .\" When distributing Covered Code, include this CDDL HEADER in each file and include the License file at usr/src/OPENSOLARIS.LICENSE.  If applicable, add the following below this CDDL HEADER, with the fields enclosed by brackets "[]" replaced with your own identifying information: Portions Copyright [yyyy] [name of copyright owner]
-.TH PROC_SERVICE 3PROC "Jan 23, 2023"
+.TH PROC_SERVICE 3PROC "Dec 26, 2026"
 .SH NAME
 proc_service \- process service interfaces
 .SH SYNOPSIS
@@ -146,12 +147,6 @@ proc_service \- process service interfaces
 .nf
 \fBps_err_e\fR \fBps_lsetxregs\fR(\fBstruct ps_prochandle *\fR\fIph\fR,
      \fBlwpid_t\fR \fIlwpid\fR, \fBcaddr_t\fR \fIxregset\fR);
-.fi
-
-.SS "x86"
-.nf
-\fBps_err_e\fR \fBps_lgetLDT\fR(\fBstruct ps_prochandle *\fR\fIph\fR, \fBlwpid_t\fR \fIlwpid\fR,
-     \fBstruct ssd *\fR\fIldt\fR);
 .fi
 
 .SH DESCRIPTION
@@ -383,15 +378,6 @@ Gets the extra state registers of the \fBLWP\fR.
 .ad
 .RS 21n
 Sets the extra state registers of the \fBLWP\fR.
-.RE
-
-.SS "x86"
-.ne 2
-.na
-\fB\fBps_lgetLDT()\fR\fR
-.ad
-.RS 16n
-Reads the local descriptor table of the \fBLWP\fR.
 .RE
 
 .SH ATTRIBUTES

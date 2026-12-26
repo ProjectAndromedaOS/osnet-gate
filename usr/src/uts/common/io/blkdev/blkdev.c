@@ -27,6 +27,7 @@
  * Copyright 2022 OmniOS Community Edition (OmniOSce) Association.
  * Copyright 2022 Tintri by DDN, Inc. All rights reserved.
  * Copyright 2026 Oxide Computer Company
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <sys/types.h>
@@ -1583,14 +1584,7 @@ bd_ioctl(dev_t dev, int cmd, intptr_t arg, int flag, cred_t *credp, int *rvalp)
 		miext.dki_pbsize = (1U << bd->d_pblkshift);
 		miext.dki_capacity = bd->d_numblks;
 
-		switch (ddi_model_convert_from(flag & FMODELS)) {
-		case DDI_MODEL_ILP32:
-			len = sizeof (struct dk_minfo_ext32);
-			break;
-		default:
-			len = sizeof (struct dk_minfo_ext);
-			break;
-		}
+		len = sizeof (struct dk_minfo_ext);
 
 		if (ddi_copyout(&miext, ptr, len, flag)) {
 			return (EFAULT);

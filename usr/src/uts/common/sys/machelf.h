@@ -21,6 +21,7 @@
 
 /*
  * Copyright 2010 Sun Microsystems, Inc.  All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  * Use is subject to license terms.
  */
 
@@ -47,7 +48,7 @@ extern "C" {
 /*
  * Make machine class dependent data types transparent to the common code
  */
-#if defined(_ELF64) && !defined(_ELF32_COMPAT)
+#if defined(_ELF64)
 
 #ifndef	_ASM
 typedef	Elf64_Xword	Xword;

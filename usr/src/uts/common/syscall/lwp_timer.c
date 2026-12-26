@@ -22,6 +22,7 @@
 /*
  * Copyright 2009 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <sys/proc.h>
@@ -101,18 +102,9 @@ lwp_timer_copyin(lwp_timer_t *lwptp, timespec_t *tsp)
 		goto err;
 	lwptp->lwpt_timecheck = timechanged; /* do this before gethrestime() */
 	gethrestime(&now);		/* do this before copyin() */
-	if (curproc->p_model == DATAMODEL_NATIVE) {
-		if (copyin(tsp, &lwptp->lwpt_rqtime, sizeof (timespec_t))) {
-			error = EFAULT;
-			goto err;
-		}
-	} else {
-		timespec32_t ts32;
-		if (copyin(tsp, &ts32, sizeof (timespec32_t))) {
-			error = EFAULT;
-			goto err;
-		}
-		TIMESPEC32_TO_TIMESPEC(&lwptp->lwpt_rqtime, &ts32);
+	if (copyin(tsp, &lwptp->lwpt_rqtime, sizeof (timespec_t))) {
+		error = EFAULT;
+		goto err;
 	}
 	if (itimerspecfix(&lwptp->lwpt_rqtime)) {
 		error = EINVAL;
@@ -211,16 +203,8 @@ lwp_timer_copyout(lwp_timer_t *lwptp, int error)
 			timespecsub(&rmtime, &now);
 		}
 	}
-	if (curproc->p_model == DATAMODEL_NATIVE) {
-		if (copyout(&rmtime, lwptp->lwpt_tsp, sizeof (timespec_t)))
-			error = EFAULT;
-	} else {
-		timespec32_t rmtime32;
-
-		TIMESPEC_TO_TIMESPEC32(&rmtime32, &rmtime);
-		if (copyout(&rmtime32, lwptp->lwpt_tsp, sizeof (timespec32_t)))
-			error = EFAULT;
-	}
+	if (copyout(&rmtime, lwptp->lwpt_tsp, sizeof (timespec_t)))
+		error = EFAULT;
 
 	return (error);
 }

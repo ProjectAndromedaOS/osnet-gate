@@ -21,6 +21,7 @@
 /*
  * Copyright 2010 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  *
  * iSCSI Software Initiator
  */
@@ -406,26 +407,14 @@ iscsi_net_poll(void *socket, clock_t timeout)
 	size_t recv = 0;
 	ksocket_t ks = (ksocket_t)socket;
 
-	if (get_udatamodel() == DATAMODEL_NONE ||
-	    get_udatamodel() == DATAMODEL_NATIVE) {
-		struct timeval tl;
+	struct timeval tl;
 
-		/* timeout is millisecond */
-		tl.tv_sec = timeout / 1000;
-		tl.tv_usec = (timeout % 1000) * 1000;
-		if (ksocket_setsockopt(ks, SOL_SOCKET, SO_RCVTIMEO, &tl,
-		    sizeof (struct timeval), CRED()))
-			return (0);
-	} else {
-		struct timeval32 tl;
-
-		/* timeout is millisecond */
-		tl.tv_sec = timeout / 1000;
-		tl.tv_usec = (timeout % 1000) * 1000;
-		if (ksocket_setsockopt(ks, SOL_SOCKET, SO_RCVTIMEO, &tl,
-		    sizeof (struct timeval32), CRED()))
-			return (0);
-	}
+	/* timeout is millisecond */
+	tl.tv_sec = timeout / 1000;
+	tl.tv_usec = (timeout % 1000) * 1000;
+	if (ksocket_setsockopt(ks, SOL_SOCKET, SO_RCVTIMEO, &tl,
+	    sizeof (struct timeval), CRED()))
+		return (0);
 
 	pflag = MSG_ANY;
 	bzero(msg, sizeof (msg));
@@ -459,24 +448,13 @@ iscsi_net_recvmsg(void *socket, struct msghdr *msg, int timeout)
 	size_t		recv	    = 0;
 
 	/* Set recv timeout */
-	if (get_udatamodel() == DATAMODEL_NONE ||
-	    get_udatamodel() == DATAMODEL_NATIVE) {
-		struct timeval tl;
+	struct timeval tl;
 
-		tl.tv_sec = timeout;
-		tl.tv_usec = 0;
-		if (ksocket_setsockopt(ks, SOL_SOCKET, SO_RCVTIMEO, &tl,
-		    sizeof (struct timeval), CRED()))
-			return (0);
-	} else {
-		struct timeval32 tl;
-
-		tl.tv_sec = timeout;
-		tl.tv_usec = 0;
-		if (ksocket_setsockopt(ks, SOL_SOCKET, SO_RCVTIMEO, &tl,
-		    sizeof (struct timeval32), CRED()))
-			return (0);
-	}
+	tl.tv_sec = timeout;
+	tl.tv_usec = 0;
+	if (ksocket_setsockopt(ks, SOL_SOCKET, SO_RCVTIMEO, &tl,
+	    sizeof (struct timeval), CRED()))
+		return (0);
 	/*
 	 * Receive the requested data.  Block until all
 	 * data is received or timeout.

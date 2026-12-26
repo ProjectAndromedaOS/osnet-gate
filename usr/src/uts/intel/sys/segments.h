@@ -18,6 +18,7 @@ extern "C" {
  * Copyright (c) 1989, 1990 William F. Jolitz
  * Copyright (c) 1990 The Regents of the University of California.
  * All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  *
  * This code is derived from software contributed to Berkeley by
  * William Jolitz.
@@ -388,9 +389,6 @@ extern void *get_ssd_base(system_desc_t *);
 
 extern void gdt_update_usegd(uint_t, user_desc_t *);
 
-extern int ldt_update_segd(user_desc_t *, user_desc_t *);
-
-
 void init_boot_gdt(user_desc_t *);
 
 #endif	/* _ASM */
@@ -518,10 +516,9 @@ void init_boot_gdt(user_desc_t *);
 
 #define	GDT_KCODE	6	/* kernel code seg %cs */
 #define	GDT_KDATA	7	/* kernel data seg %ds */
-#define	GDT_U32CODE	8	/* 32-bit process on 64-bit kernel %cs */
+#define	GDT_U32CODE	8	/* SYSRET selector base, null descriptor */
 #define	GDT_UDATA	9	/* user data seg %ds (32 and 64 bit) */
 #define	GDT_UCODE	10	/* native user code  seg %cs */
-#define	GDT_LDT		12	/* (12-13) LDT for current process */
 #define	GDT_KTSS	14	/* (14-15) kernel tss */
 #define	GDT_FS		GDT_NULL /* kernel %fs segment selector */
 #define	GDT_GS		GDT_NULL /* kernel %gs segment selector */
@@ -570,7 +567,6 @@ void init_boot_gdt(user_desc_t *);
 #endif
 
 #define	UDS_SEL		SEL_GDT(GDT_UDATA, SEL_UPL)
-#define	ULDT_SEL	SEL_GDT(GDT_LDT, SEL_KPL)
 #define	KTSS_SEL	SEL_GDT(GDT_KTSS, SEL_KPL)
 #define	DFTSS_SEL	SEL_GDT(GDT_DBFLT, SEL_KPL)
 #define	KFS_SEL		0
@@ -601,23 +597,6 @@ void init_boot_gdt(user_desc_t *);
 #define	KMDBCODE_SEL	B32CODE_SEL
 #endif
 
-/*
- * Entries in default Local Descriptor Table (LDT) for every process.
- */
-#define	LDT_SYSCALL	0	/* call gate for libc.a (obsolete) */
-#define	LDT_SIGCALL	1	/* EOL me, call gate for static sigreturn */
-#define	LDT_RESVD1	2	/* old user %cs */
-#define	LDT_RESVD2	3	/* old user %ds */
-#define	LDT_ALTSYSCALL	4	/* alternate call gate for system calls */
-#define	LDT_ALTSIGCALL	5	/* EOL me, alternate call gate for sigreturn */
-#define	LDT_UDBASE	6	/* user descriptor base index */
-#define	MINNLDT		512	/* Current min solaris ldt size (1 4K page) */
-#define	MAXNLDT		8192	/* max solaris ldt size (16 4K pages) */
-
-#ifdef _KERNEL
-#define	LDT_CPU_SIZE	(16 * 4096)	/* Size of kernel per-CPU allocation */
-#endif
-
 #ifndef	_ASM
 
 extern	gate_desc_t	*idt0;
@@ -627,16 +606,6 @@ extern	user_desc_t	*gdt0;
 extern user_desc_t	zero_udesc;
 extern user_desc_t	null_udesc;
 extern system_desc_t	null_sdesc;
-
-#if defined(__amd64)
-extern user_desc_t	zero_u32desc;
-#endif
-#if defined(__amd64)
-extern user_desc_t	ucs_on;
-extern user_desc_t	ucs_off;
-extern user_desc_t	ucs32_on;
-extern user_desc_t	ucs32_off;
-#endif  /* __amd64 */
 
 extern tss_t *ktss0;
 

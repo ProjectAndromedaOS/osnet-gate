@@ -22,6 +22,7 @@
 /*
  * Copyright 2008 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <sys/fasttrap_isa.h>
@@ -188,26 +189,19 @@ fasttrap_anarg(struct regs *rp, int function_entry, int argno)
 	uint64_t value;
 	int shift = function_entry ? 1 : 0;
 
-	if (curproc->p_model == DATAMODEL_LP64) {
-		uintptr_t *stack;
+	uintptr_t *stack;
 
-		/*
-		 * In 64-bit mode, the first six arguments are stored in
-		 * registers.
-		 */
-		if (argno < 6)
-			return ((&rp->r_rdi)[argno]);
+	/*
+	 * In 64-bit mode, the first six arguments are stored in
+	 * registers.
+	 */
+	if (argno < 6)
+		return ((&rp->r_rdi)[argno]);
 
-		stack = (uintptr_t *)rp->r_sp;
-		DTRACE_CPUFLAG_SET(CPU_DTRACE_NOFAULT);
-		value = dtrace_fulword(&stack[argno - 6 + shift]);
-		DTRACE_CPUFLAG_CLEAR(CPU_DTRACE_NOFAULT | CPU_DTRACE_BADADDR);
-	} else {
-		uint32_t *stack = (uint32_t *)rp->r_sp;
-		DTRACE_CPUFLAG_SET(CPU_DTRACE_NOFAULT);
-		value = dtrace_fuword32(&stack[argno + shift]);
-		DTRACE_CPUFLAG_CLEAR(CPU_DTRACE_NOFAULT | CPU_DTRACE_BADADDR);
-	}
+	stack = (uintptr_t *)rp->r_sp;
+	DTRACE_CPUFLAG_SET(CPU_DTRACE_NOFAULT);
+	value = dtrace_fulword(&stack[argno - 6 + shift]);
+	DTRACE_CPUFLAG_CLEAR(CPU_DTRACE_NOFAULT | CPU_DTRACE_BADADDR);
 
 	return (value);
 }
@@ -313,7 +307,7 @@ fasttrap_tracepoint_init(proc_t *p, fasttrap_tracepoint_t *tp, uintptr_t pc,
 	/*
 	 * Identify the REX prefix on 64-bit processes.
 	 */
-	if (p->p_model == DATAMODEL_LP64 && (instr[start] & 0xf0) == 0x40)
+	if ((instr[start] & 0xf0) == 0x40)
 		rex = instr[start++];
 
 	/*
@@ -397,10 +391,7 @@ fasttrap_tracepoint_init(proc_t *p, fasttrap_tracepoint_t *tp, uintptr_t pc,
 				 * modes, there is a 32-bit operand.
 				 */
 				if (mod == 0 && rm == 5) {
-					if (p->p_model == DATAMODEL_LP64)
-						tp->ftt_base = REG_RIP;
-					else
-						tp->ftt_base = FASTTRAP_NOREG;
+					tp->ftt_base = REG_RIP;
 					sz = 4;
 				} else  {
 					uint8_t base = rm |
@@ -532,7 +523,7 @@ fasttrap_tracepoint_init(proc_t *p, fasttrap_tracepoint_t *tp, uintptr_t pc,
 		}
 	}
 
-	if (p->p_model == DATAMODEL_LP64 && tp->ftt_type == FASTTRAP_T_COMMON) {
+	if (tp->ftt_type == FASTTRAP_T_COMMON) {
 		/*
 		 * If the process is 64-bit and the instruction type is still
 		 * FASTTRAP_T_COMMON -- meaning we're going to copy it out an
@@ -617,17 +608,6 @@ fasttrap_fulword_noerr(const void *uaddr)
 	uintptr_t ret;
 
 	if (fasttrap_fulword(uaddr, &ret) == 0)
-		return (ret);
-
-	return (0);
-}
-
-static uint32_t
-fasttrap_fuword32_noerr(const void *uaddr)
-{
-	uint32_t ret;
-
-	if (fasttrap_fuword32(uaddr, &ret) == 0)
 		return (ret);
 
 	return (0);
@@ -720,28 +700,9 @@ fasttrap_usdt_args64(fasttrap_probe_t *probe, struct regs *rp, int argc,
 	}
 }
 
-static void
-fasttrap_usdt_args32(fasttrap_probe_t *probe, struct regs *rp, int argc,
-    uint32_t *argv)
-{
-	int i, x, cap = MIN(argc, probe->ftp_nargs);
-	uint32_t *stack = (uint32_t *)rp->r_sp;
-
-	for (i = 0; i < cap; i++) {
-		x = probe->ftp_argmap[i];
-
-		argv[i] = fasttrap_fuword32_noerr(&stack[x]);
-	}
-
-	for (; i < argc; i++) {
-		argv[i] = 0;
-	}
-}
-
 static int
 fasttrap_do_seg(fasttrap_tracepoint_t *tp, struct regs *rp, uintptr_t *addr)
 {
-	proc_t *p = curproc;
 	user_desc_t *desc;
 	uint16_t sel, ndx, type;
 	uintptr_t limit;
@@ -777,21 +738,13 @@ fasttrap_do_seg(fasttrap_tracepoint_t *tp, struct regs *rp, uintptr_t *addr)
 	ndx = SELTOIDX(sel);
 
 	/*
-	 * Check the bounds and grab the descriptor out of the specified
-	 * descriptor table.
+	 * Check the bounds and grab the descriptor out of the GDT; no
+	 * process has a private LDT.
 	 */
-	if (SELISLDT(sel)) {
-		if (ndx > p->p_ldtlimit)
-			return (-1);
+	if (SELISLDT(sel) || ndx >= NGDT)
+		return (-1);
 
-		desc = p->p_ldt + ndx;
-
-	} else {
-		if (ndx >= NGDT)
-			return (-1);
-
-		desc = cpu_get_gdt() + ndx;
-	}
+	desc = cpu_get_gdt() + ndx;
 
 	/*
 	 * The descriptor must have user privilege level and it must be
@@ -927,100 +880,43 @@ fasttrap_pid_probe(struct regs *rp)
 	if (tp->ftt_ids != NULL) {
 		fasttrap_id_t *id;
 
-		if (p->p_model == DATAMODEL_LP64) {
-			for (id = tp->ftt_ids; id != NULL; id = id->fti_next) {
-				fasttrap_probe_t *probe = id->fti_probe;
+		for (id = tp->ftt_ids; id != NULL; id = id->fti_next) {
+			fasttrap_probe_t *probe = id->fti_probe;
 
-				if (id->fti_ptype == DTFTP_ENTRY) {
-					/*
-					 * We note that this was an entry
-					 * probe to help ustack() find the
-					 * first caller.
-					 */
-					cookie = dtrace_interrupt_disable();
-					DTRACE_CPUFLAG_SET(CPU_DTRACE_ENTRY);
-					dtrace_probe(probe->ftp_id, rp->r_rdi,
-					    rp->r_rsi, rp->r_rdx, rp->r_rcx,
-					    rp->r_r8);
-					DTRACE_CPUFLAG_CLEAR(CPU_DTRACE_ENTRY);
-					dtrace_interrupt_enable(cookie);
-				} else if (id->fti_ptype == DTFTP_IS_ENABLED) {
-					/*
-					 * Note that in this case, we don't
-					 * call dtrace_probe() since it's only
-					 * an artificial probe meant to change
-					 * the flow of control so that it
-					 * encounters the true probe.
-					 */
-					is_enabled = 1;
-				} else if (probe->ftp_argmap == NULL) {
-					dtrace_probe(probe->ftp_id, rp->r_rdi,
-					    rp->r_rsi, rp->r_rdx, rp->r_rcx,
-					    rp->r_r8);
-				} else {
-					uintptr_t t[5];
+			if (id->fti_ptype == DTFTP_ENTRY) {
+				/*
+				 * We note that this was an entry
+				 * probe to help ustack() find the
+				 * first caller.
+				 */
+				cookie = dtrace_interrupt_disable();
+				DTRACE_CPUFLAG_SET(CPU_DTRACE_ENTRY);
+				dtrace_probe(probe->ftp_id, rp->r_rdi,
+				    rp->r_rsi, rp->r_rdx, rp->r_rcx,
+				    rp->r_r8);
+				DTRACE_CPUFLAG_CLEAR(CPU_DTRACE_ENTRY);
+				dtrace_interrupt_enable(cookie);
+			} else if (id->fti_ptype == DTFTP_IS_ENABLED) {
+				/*
+				 * Note that in this case, we don't
+				 * call dtrace_probe() since it's only
+				 * an artificial probe meant to change
+				 * the flow of control so that it
+				 * encounters the true probe.
+				 */
+				is_enabled = 1;
+			} else if (probe->ftp_argmap == NULL) {
+				dtrace_probe(probe->ftp_id, rp->r_rdi,
+				    rp->r_rsi, rp->r_rdx, rp->r_rcx,
+				    rp->r_r8);
+			} else {
+				uintptr_t t[5];
 
-					fasttrap_usdt_args64(probe, rp,
-					    sizeof (t) / sizeof (t[0]), t);
+				fasttrap_usdt_args64(probe, rp,
+				    sizeof (t) / sizeof (t[0]), t);
 
-					dtrace_probe(probe->ftp_id, t[0], t[1],
-					    t[2], t[3], t[4]);
-				}
-			}
-		} else {
-			uintptr_t s0, s1, s2, s3, s4, s5;
-			uint32_t *stack = (uint32_t *)rp->r_sp;
-
-			/*
-			 * In 32-bit mode, all arguments are passed on the
-			 * stack. If this is a function entry probe, we need
-			 * to skip the first entry on the stack as it
-			 * represents the return address rather than a
-			 * parameter to the function.
-			 */
-			s0 = fasttrap_fuword32_noerr(&stack[0]);
-			s1 = fasttrap_fuword32_noerr(&stack[1]);
-			s2 = fasttrap_fuword32_noerr(&stack[2]);
-			s3 = fasttrap_fuword32_noerr(&stack[3]);
-			s4 = fasttrap_fuword32_noerr(&stack[4]);
-			s5 = fasttrap_fuword32_noerr(&stack[5]);
-
-			for (id = tp->ftt_ids; id != NULL; id = id->fti_next) {
-				fasttrap_probe_t *probe = id->fti_probe;
-
-				if (id->fti_ptype == DTFTP_ENTRY) {
-					/*
-					 * We note that this was an entry
-					 * probe to help ustack() find the
-					 * first caller.
-					 */
-					cookie = dtrace_interrupt_disable();
-					DTRACE_CPUFLAG_SET(CPU_DTRACE_ENTRY);
-					dtrace_probe(probe->ftp_id, s1, s2,
-					    s3, s4, s5);
-					DTRACE_CPUFLAG_CLEAR(CPU_DTRACE_ENTRY);
-					dtrace_interrupt_enable(cookie);
-				} else if (id->fti_ptype == DTFTP_IS_ENABLED) {
-					/*
-					 * Note that in this case, we don't
-					 * call dtrace_probe() since it's only
-					 * an artificial probe meant to change
-					 * the flow of control so that it
-					 * encounters the true probe.
-					 */
-					is_enabled = 1;
-				} else if (probe->ftp_argmap == NULL) {
-					dtrace_probe(probe->ftp_id, s0, s1,
-					    s2, s3, s4);
-				} else {
-					uint32_t t[5];
-
-					fasttrap_usdt_args32(probe, rp,
-					    sizeof (t) / sizeof (t[0]), t);
-
-					dtrace_probe(probe->ftp_id, t[0], t[1],
-					    t[2], t[3], t[4]);
-				}
+				dtrace_probe(probe->ftp_id, t[0], t[1],
+				    t[2], t[3], t[4]);
 			}
 		}
 	}
@@ -1077,15 +973,8 @@ fasttrap_pid_probe(struct regs *rp)
 		 * instruction including what happens if the load from %esp
 		 * fails; in that case, we send a SIGSEGV.
 		 */
-		if (p->p_model == DATAMODEL_NATIVE) {
-			ret = fasttrap_fulword((void *)rp->r_sp, &dst);
-			addr = rp->r_sp + sizeof (uintptr_t);
-		} else {
-			uint32_t dst32;
-			ret = fasttrap_fuword32((void *)rp->r_sp, &dst32);
-			dst = dst32;
-			addr = rp->r_sp + sizeof (uint32_t);
-		}
+		ret = fasttrap_fulword((void *)rp->r_sp, &dst);
+		addr = rp->r_sp + sizeof (uintptr_t);
 
 		if (ret == -1) {
 			fasttrap_sigsegv(p, curthread, rp->r_sp);
@@ -1213,14 +1102,8 @@ fasttrap_pid_probe(struct regs *rp)
 	{
 		int ret;
 		uintptr_t addr;
-		if (p->p_model == DATAMODEL_NATIVE) {
-			addr = rp->r_sp - sizeof (uintptr_t);
-			ret = fasttrap_sulword((void *)addr, rp->r_fp);
-		} else {
-			addr = rp->r_sp - sizeof (uint32_t);
-			ret = fasttrap_suword32((void *)addr,
-			    (uint32_t)rp->r_fp);
-		}
+		addr = rp->r_sp - sizeof (uintptr_t);
+		ret = fasttrap_sulword((void *)addr, rp->r_fp);
 
 		if (ret == -1) {
 			fasttrap_sigsegv(p, curthread, addr);
@@ -1264,27 +1147,14 @@ fasttrap_pid_probe(struct regs *rp)
 					break;
 				}
 
-				if (p->p_model == DATAMODEL_NATIVE) {
-					if (fasttrap_fulword((void *)addr,
-					    &value) == -1) {
-						fasttrap_sigsegv(p, curthread,
-						    addr);
-						new_pc = pc;
-						break;
-					}
-					new_pc = value;
-				} else {
-					uint32_t value32;
-					addr = (uintptr_t)(uint32_t)addr;
-					if (fasttrap_fuword32((void *)addr,
-					    &value32) == -1) {
-						fasttrap_sigsegv(p, curthread,
-						    addr);
-						new_pc = pc;
-						break;
-					}
-					new_pc = value32;
+				if (fasttrap_fulword((void *)addr,
+				    &value) == -1) {
+					fasttrap_sigsegv(p, curthread,
+					    addr);
+					new_pc = pc;
+					break;
 				}
+				new_pc = value;
 			} else {
 				new_pc = addr;
 			}
@@ -1299,15 +1169,9 @@ fasttrap_pid_probe(struct regs *rp)
 		if (tp->ftt_type == FASTTRAP_T_CALL) {
 			int ret;
 			uintptr_t addr;
-			if (p->p_model == DATAMODEL_NATIVE) {
-				addr = rp->r_sp - sizeof (uintptr_t);
-				ret = fasttrap_sulword((void *)addr,
-				    pc + tp->ftt_size);
-			} else {
-				addr = rp->r_sp - sizeof (uint32_t);
-				ret = fasttrap_suword32((void *)addr,
-				    (uint32_t)(pc + tp->ftt_size));
-			}
+			addr = rp->r_sp - sizeof (uintptr_t);
+			ret = fasttrap_sulword((void *)addr,
+			    pc + tp->ftt_size);
 
 			if (ret == -1) {
 				fasttrap_sigsegv(p, curthread, addr);
@@ -1329,17 +1193,11 @@ fasttrap_pid_probe(struct regs *rp)
 
 		/*
 		 * Compute the address of the ulwp_t and step over the
-		 * ul_self pointer. The method used to store the user-land
-		 * thread pointer is very different on 32- and 64-bit
-		 * kernels.
+		 * ul_self pointer, using the user-land thread pointer held
+		 * in the %fs base.
 		 */
-		if (p->p_model == DATAMODEL_LP64) {
-			addr = lwp->lwp_pcb.pcb_fsbase;
-			addr += sizeof (void *);
-		} else {
-			addr = lwp->lwp_pcb.pcb_gsbase;
-			addr += sizeof (caddr32_t);
-		}
+		addr = lwp->lwp_pcb.pcb_fsbase;
+		addr += sizeof (void *);
 
 		/*
 		 * Generic Instruction Tracing
@@ -1484,30 +1342,18 @@ fasttrap_pid_probe(struct regs *rp)
 
 		/*
 		 * Generate the branch instruction to what would have
-		 * normally been the subsequent instruction. In 32-bit mode,
-		 * this is just a relative branch; in 64-bit mode this is a
-		 * %rip-relative branch that loads the 64-bit pc value
+		 * normally been the subsequent instruction: a %rip-relative
+		 * branch that loads the 64-bit pc value
 		 * immediately after the jmp instruction.
 		 */
-		if (p->p_model == DATAMODEL_LP64) {
-			scratch[i++] = FASTTRAP_GROUP5_OP;
-			scratch[i++] = FASTTRAP_MODRM(0, 4, 5);
-			/* LINTED - alignment */
-			*(uint32_t *)&scratch[i] = 0;
-			i += sizeof (uint32_t);
-			/* LINTED - alignment */
-			*(uint64_t *)&scratch[i] = pc + tp->ftt_size;
-			i += sizeof (uint64_t);
-		} else {
-			/*
-			 * Set up the jmp to the next instruction; note that
-			 * the size of the traced instruction cancels out.
-			 */
-			scratch[i++] = FASTTRAP_JMP32;
-			/* LINTED - alignment */
-			*(uint32_t *)&scratch[i] = pc - addr - 5;
-			i += sizeof (uint32_t);
-		}
+		scratch[i++] = FASTTRAP_GROUP5_OP;
+		scratch[i++] = FASTTRAP_MODRM(0, 4, 5);
+		/* LINTED - alignment */
+		*(uint32_t *)&scratch[i] = 0;
+		i += sizeof (uint32_t);
+		/* LINTED - alignment */
+		*(uint64_t *)&scratch[i] = pc + tp->ftt_size;
+		i += sizeof (uint64_t);
 
 		curthread->t_dtrace_astpc = addr + i;
 		bcopy(tp->ftt_instr, &scratch[i], tp->ftt_size);

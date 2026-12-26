@@ -21,6 +21,7 @@
 /*
  * Copyright 2006 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #ifndef _PROC_SERVICE_H
@@ -122,10 +123,6 @@ extern ps_err_e ps_lsetfpregs(struct ps_prochandle *,
 extern ps_err_e ps_lgetxregsize(struct ps_prochandle *, lwpid_t, int *);
 extern ps_err_e ps_lgetxregs(struct ps_prochandle *, lwpid_t, caddr_t);
 extern ps_err_e ps_lsetxregs(struct ps_prochandle *, lwpid_t, caddr_t);
-
-#if defined(__i386) || defined(__amd64)
-extern ps_err_e ps_lgetLDT(struct ps_prochandle *, lwpid_t, struct ssd *);
-#endif
 
 extern ps_err_e ps_pauxv(struct ps_prochandle *, const auxv_t **);
 extern ps_err_e ps_pbrandname(struct ps_prochandle *, char *, size_t);

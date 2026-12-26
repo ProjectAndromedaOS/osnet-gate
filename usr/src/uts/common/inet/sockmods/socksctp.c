@@ -24,6 +24,7 @@
  * Copyright (c) 2015 Joyent, Inc.  All rights reserved.
  * Copyright 2019 OmniOS Community Edition (OmniOSce) Association.
  * Copyright 2026 Edgecast Cloud LLC.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <sys/types.h>
@@ -1446,7 +1447,7 @@ sosctp_ioctl(struct sonode *so, int cmd, intptr_t arg, int mode,
 	struct sctp_soassoc	*ssa;
 	void			*conn;
 	void			*buf;
-	STRUCT_DECL(sctpopt, opt);
+	struct sctpopt opt;
 	uint32_t		optlen;
 	int			buflen;
 
@@ -1551,20 +1552,19 @@ sosctp_ioctl(struct sonode *so, int cmd, intptr_t arg, int mode,
 		return (error);
 	}
 	case SIOCSCTPGOPT:
-		STRUCT_INIT(opt, mode);
 
-		if (so_copyin((void *)arg, STRUCT_BUF(opt), STRUCT_SIZE(opt),
+		if (so_copyin((void *)arg, &opt, sizeof (opt),
 		    (mode & (int)FKIOCTL))) {
 			return (EFAULT);
 		}
-		if ((optlen = STRUCT_FGET(opt, sopt_len)) > SO_MAXARGSIZE)
+		if ((optlen = opt.sopt_len) > SO_MAXARGSIZE)
 			return (EINVAL);
 
 		/*
 		 * Find the correct sctp_t based on whether it is 1-N socket
 		 * or not.
 		 */
-		intval = STRUCT_FGET(opt, sopt_aid);
+		intval = opt.sopt_aid;
 		mutex_enter(&so->so_lock);
 		if ((so->so_type == SOCK_SEQPACKET) && intval) {
 			if ((error = sosctp_assoc(ss, intval, &ssa)) != 0) {
@@ -1585,7 +1585,7 @@ sosctp_ioctl(struct sonode *so, int cmd, intptr_t arg, int mode,
 		if (buflen < sizeof (uint32_t))
 			buflen = sizeof (uint32_t);
 		buf = kmem_alloc(buflen, KM_SLEEP);
-		if (so_copyin(STRUCT_FGETP(opt, sopt_val), buf, optlen,
+		if (so_copyin(opt.sopt_val, buf, optlen,
 		    (mode & (int)FKIOCTL))) {
 			if (ssa != NULL) {
 				mutex_enter(&so->so_lock);
@@ -1597,7 +1597,7 @@ sosctp_ioctl(struct sonode *so, int cmd, intptr_t arg, int mode,
 		}
 		/* The option level has to be IPPROTO_SCTP */
 		error = sctp_get_opt((struct sctp_s *)conn, IPPROTO_SCTP,
-		    STRUCT_FGET(opt, sopt_name), buf, &optlen);
+		    opt.sopt_name, buf, &optlen);
 		if (ssa != NULL) {
 			mutex_enter(&so->so_lock);
 			SSA_REFRELE(ss, ssa);
@@ -1606,11 +1606,11 @@ sosctp_ioctl(struct sonode *so, int cmd, intptr_t arg, int mode,
 		optlen = MIN(buflen, optlen);
 		/* No error, copyout the result with the correct buf len. */
 		if (error == 0) {
-			STRUCT_FSET(opt, sopt_len, optlen);
-			if (so_copyout(STRUCT_BUF(opt), (void *)arg,
-			    STRUCT_SIZE(opt), (mode & (int)FKIOCTL))) {
+			opt.sopt_len = optlen;
+			if (so_copyout(&opt, (void *)arg,
+			    sizeof (opt), (mode & (int)FKIOCTL))) {
 				error = EFAULT;
-			} else if (so_copyout(buf, STRUCT_FGETP(opt, sopt_val),
+			} else if (so_copyout(buf, opt.sopt_val,
 			    optlen, (mode & (int)FKIOCTL))) {
 				error = EFAULT;
 			}
@@ -1619,20 +1619,19 @@ sosctp_ioctl(struct sonode *so, int cmd, intptr_t arg, int mode,
 		return (error);
 
 	case SIOCSCTPSOPT:
-		STRUCT_INIT(opt, mode);
 
-		if (so_copyin((void *)arg, STRUCT_BUF(opt), STRUCT_SIZE(opt),
+		if (so_copyin((void *)arg, &opt, sizeof (opt),
 		    (mode & (int)FKIOCTL))) {
 			return (EFAULT);
 		}
-		if ((optlen = STRUCT_FGET(opt, sopt_len)) > SO_MAXARGSIZE)
+		if ((optlen = opt.sopt_len) > SO_MAXARGSIZE)
 			return (EINVAL);
 
 		/*
 		 * Find the correct sctp_t based on whether it is 1-N socket
 		 * or not.
 		 */
-		intval = STRUCT_FGET(opt, sopt_aid);
+		intval = opt.sopt_aid;
 		mutex_enter(&so->so_lock);
 		if (intval != 0) {
 			if ((error = sosctp_assoc(ss, intval, &ssa)) != 0) {
@@ -1649,7 +1648,7 @@ sosctp_ioctl(struct sonode *so, int cmd, intptr_t arg, int mode,
 
 		/* Copyin the option buffer and then call sctp_set_opt(). */
 		buf = kmem_alloc(optlen, KM_SLEEP);
-		if (so_copyin(STRUCT_FGETP(opt, sopt_val), buf, optlen,
+		if (so_copyin(opt.sopt_val, buf, optlen,
 		    (mode & (int)FKIOCTL))) {
 			if (ssa != NULL) {
 				mutex_enter(&so->so_lock);
@@ -1661,7 +1660,7 @@ sosctp_ioctl(struct sonode *so, int cmd, intptr_t arg, int mode,
 		}
 		/* The option level has to be IPPROTO_SCTP */
 		error = sctp_set_opt((struct sctp_s *)conn, IPPROTO_SCTP,
-		    STRUCT_FGET(opt, sopt_name), buf, optlen);
+		    opt.sopt_name, buf, optlen);
 		if (ssa != NULL) {
 			mutex_enter(&so->so_lock);
 			SSA_REFRELE(ss, ssa);
