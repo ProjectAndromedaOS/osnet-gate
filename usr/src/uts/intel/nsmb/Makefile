@@ -26,6 +26,7 @@
 #
 # Copyright (c) 2018, Joyent, Inc.
 # Copyright 2024 RackTop Systems, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
 #
 #	intel architecture dependent
@@ -61,35 +62,11 @@ include $(UTSBASE)/intel/Makefile.intel
 #
 #	Define targets
 #
-ALL_TARGET	= $(ALL_TARGET_$(OBJS_DIR))
-INSTALL_TARGET	= $(INSTALL_TARGET_$(OBJS_DIR))
+ALL_TARGET	= $(BINARY) $(SRC_CONFILE)
+INSTALL_TARGET	= $(BINARY) $(ROOTMODULE) $(ROOT_CONFFILE)
 
 #
 #	Overrides.
-#
-#	We need some unusual overrides here so we'll
-#	build ioc_check.h for both 32-bit/64-bit,
-#	but only build 64-bit binaries.
-#
-
-# Build 32-bit also...
-DEF_BUILDS	= $(DEF_BUILDS64) $(DEF_BUILDS32)
-ALL_BUILDS	= $(ALL_BUILDS64) $(ALL_BUILDS32)
-# ... but don't build any 32-bit objects
-ALL_TARGET_debug32	= $(IOC_CHECK_H)
-ALL_TARGET_debug64	= $(BINARY) $(SRC_CONFILE)
-ALL_TARGET_obj32	= $(IOC_CHECK_H)
-ALL_TARGET_obj64	= $(BINARY) $(SRC_CONFILE)
-# ... and remove -xcg92 (not supported by cw)
-CFLAGS_32=
-# ... same deal for install targets
-INSTALL_TARGET_debug32	= $(IOC_CHECK_H)
-INSTALL_TARGET_debug64	= $(BINARY) $(ROOTMODULE) $(ROOT_CONFFILE)
-INSTALL_TARGET_obj32	= $(IOC_CHECK_H)
-INSTALL_TARGET_obj64	= $(BINARY) $(ROOTMODULE) $(ROOT_CONFFILE)
-
-#
-# Now the normal overrides...
 #
 CLEANFILES	+= $(IOC_CHECK_H)
 INC_PATH	+= -I$(UTSBASE)/common/fs/smbclnt
@@ -126,7 +103,7 @@ install:	$(INSTALL_DEPS)
 
 #
 # Create ioc_check.h and compare with the saved
-# ioc_check.ref to ensure 32/64-bit invariance.
+# ioc_check.ref to keep the ioctl structure layout stable.
 #
 $(OBJECTS) : $(IOC_CHECK_H)
 $(IOC_CHECK_H): $(OFFSETS_SRC)

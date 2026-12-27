@@ -24,6 +24,7 @@
 #
 # Copyright 2003 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 # cmd/amt/Makefile
 #
@@ -35,11 +36,8 @@ include ../Makefile.cmd
 TEXT_DOMAIN=SUNW_OST_OSCMD
 POFILE=$(PROG).po
 
-$(64ONLY)SUBDIRS= $(MACH)
-$(BUILD64)SUBDIRS += $(MACH64)
+SUBDIRS= $(MACH64)
 CLEANFILES  += $(POFILE)
-
-SHFILERCS= $(PROG:%=%.sh)
 
 all	:=	TARGET = all
 install	:=	TARGET = install
@@ -49,18 +47,11 @@ lint	:=	TARGET = lint
 
 .KEEP_STATE:
 
-all:	$(SUBDIRS) pofile $(PROG)
+all:	$(SUBDIRS) pofile
 
-clean clobber lint:	$(SUBDIRS)
-
-install:	$(SUBDIRS) $(ROOTPROG)
+clean clobber lint install:	$(SUBDIRS)
 
 pofile:	$(POFILE)
-
-$(PROG):	$(PROG).sh
-	$(RM) -f $(PROG)
-	$(CP) $(PROG).sh $(PROG)
-	$(CHMOD) 555 $(PROG)
 
 $(POFILE):	$(SRCS)
 	$(RM) $(TEXT_DOMAIN).po

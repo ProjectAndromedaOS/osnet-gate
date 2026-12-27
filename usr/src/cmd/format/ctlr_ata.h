@@ -22,6 +22,7 @@
 /*
  * Copyright 2008 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #ifndef	_CTLR_ATA_H
@@ -45,15 +46,15 @@ extern "C" {
  */
 #define	TRIPLET(u, m, l)	((int)((((u))&0xff<<16) + \
 				(((m)&0xff)<<8) + (l&0xff)))
-#if	defined(i386)
+#if	defined(__x86)
 extern diskaddr_t	altsec_offset;	/* Alternate sector offset */
-#endif	/* defined(i386) */
+#endif	/* defined(__x86) */
 
-#if	defined(i386)
+#if	defined(__x86)
 #define	_STATIC
 #else
 #define	_STATIC	static
-#endif	/* defined(i386) */
+#endif	/* defined(__x86) */
 
 _STATIC int	ata_rdwr(int, int, diskaddr_t, int, caddr_t, int, int *);
 

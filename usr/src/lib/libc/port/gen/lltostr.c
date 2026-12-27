@@ -22,6 +22,7 @@
 /*
  * Copyright 2008 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*	Copyright (c) 1988 AT&T	*/
@@ -58,18 +59,6 @@ lltostr(longlong_t value, char *ptr)
 {
 	longlong_t t;
 
-#ifdef _ILP32
-	if (!(0xffffffff00000000ULL & value)) {
-		ulong_t t, val = (ulong_t)value;
-
-		do {
-			*--ptr = (char)('0' + val - 10 * (t = val / 10));
-		} while ((val = t) != 0);
-
-		return (ptr);
-	}
-#endif
-
 	do {
 		*--ptr = (char)('0' + value - 10 * (t = value / 10));
 	} while ((value = t) != 0);
@@ -81,18 +70,6 @@ char *
 ulltostr(u_longlong_t value, char *ptr)
 {
 	u_longlong_t t;
-
-#ifdef _ILP32
-	if (!(0xffffffff00000000ULL & value)) {
-		ulong_t t, val = (ulong_t)value;
-
-		do {
-			*--ptr = (char)('0' + val - 10 * (t = val / 10));
-		} while ((val = t) != 0);
-
-		return (ptr);
-	}
-#endif
 
 	do {
 		*--ptr = (char)('0' + value - 10 * (t = value / 10));

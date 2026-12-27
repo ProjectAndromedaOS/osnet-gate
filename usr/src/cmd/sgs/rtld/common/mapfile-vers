@@ -21,6 +21,7 @@
 
 #
 # Copyright (c) 1992, 2010, Oracle and/or its affiliates. All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 # Generic interface definition for usr/src/cmd/sgs/rtld.
 #
@@ -78,13 +79,9 @@ SYMBOL_VERSION SUNWprivate_1.3 {
 	r_debug		{
 			  ASSERT = {
 				  TYPE = OBJECT;
-$if _x86 && _ELF32
-				  SIZE = 44;
-$elif _x86 && _ELF64
+$if _x86
 				  SIZE = 80;
-$elif _sparc && _ELF32
-				  SIZE = 44;
-$elif _sparc && _ELF64
+$elif _sparc
 				  SIZE = 80;
 $else
 $error Unknown platform
@@ -97,13 +94,7 @@ $endif
 	lml_main	{
 			  ASSERT = {
 				  TYPE = OBJECT;
-$if _ELF32
-				  SIZE = addrsize[41];
-$elif _ELF64
 				  SIZE = addrsize[38];
-$else
-$error Unknown platform
-$endif
 				};
 			};
 	lookup_sym;
@@ -146,7 +137,7 @@ $endif
 	qsort;
 	dl_iterate_phdr;
 
-$if _x86 && _ELF64
+$if _x86
 	# amd64 ABI exception unwinding
 	_dlamd64getunwind;
 	dlamd64getunwind;
@@ -154,21 +145,6 @@ $endif
 
 	# doXX_reloc_rtld and relocXX_table are required to
 	# support librtld.so.
-$if _ELF32
-	do32_reloc_rtld;
-	reloc32_table	{
-			  ASSERT = {
-				  TYPE = OBJECT;
-$if _x86
-				  SIZE = addrsize[132];
-$elif _sparc
-				  SIZE = addrsize[264];
-$else
-$error Unknown architecture
-$endif
-				};
-			};
-$elif _ELF64
 	do64_reloc_rtld;
 	reloc64_table	{
 			  ASSERT = {
@@ -182,9 +158,6 @@ $error Unknown architecture
 $endif
 				};
 			};
-$else
-$error unknown ELFCLASS
-$endif
     local:
 	*;
 };

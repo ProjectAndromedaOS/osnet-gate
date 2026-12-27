@@ -12,14 +12,13 @@
 # CDDL HEADER END
 
 # Copyright 2018 OmniOS Community Edition (OmniOSce) Association.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
 include ../Makefile.com
-include ../../Makefile.lib.64
 
 PYVER = $(PYTHON3_VERSION)
 PYSUFFIX= $(PYTHON3_SUFFIX)
 
-LDLIBS64 += -L$(ADJUNCT_PROTO)/usr/lib/$(MACH64)
 MAPFILES= $(SRCDIR)/mapfile-py3
 ROOTPYSOLFILES=	$(PYSRCS:%=$(ROOTLIBDIR)/%)
 $(ROOTLIBDIR)/$(DYNLIB) := FILEMODE= 755

@@ -23,22 +23,16 @@
 # Use is subject to license terms.
 #
 # Copyright 2019 OmniOS Community Edition (OmniOSce) Association.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 include		../Makefile.com
 
 .KEEP_STATE:
 
-LLDFLAGS=	$(LLDFLAGS64)
+ROOTLINKS=	$(ROOTBIN)/$(STRIPFILE)
 
-CONVLIBDIR=	$(CONVLIBDIR64)
-ELFLIBDIR=	$(ELFLIBDIR64)
-
-ROOTLINKS=	$(ROOTBIN64)/$(STRIPFILE)
-ROOTPROG=	$(ROOTPROG64)
-
-install:	all $(ROOTPROG64) $(ROOTSTRIPFILEPROG64) \
-    $(ROOTLINKS) $(ROOTCCSBINLINK64)
+install:	all $(ROOTPROG) $(ROOTSTRIPFILEPROG) \
+    $(ROOTLINKS) $(ROOTCCSBINLINK)
 
 include		../Makefile.targ
-include		$(SRC)/Makefile.master.64

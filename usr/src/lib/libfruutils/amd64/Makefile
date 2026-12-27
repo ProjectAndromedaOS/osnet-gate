@@ -21,22 +21,22 @@
 #
 # Copyright 2009 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
 include ../Makefile.com
-include $(SRC)/lib/Makefile.lib.64
 
 .KEEP_STATE:
 
 LDLIBS += -lc
 
-all:  $(ROOTLIBDIR64) $(LIBS) $(LIBLINKS)
+all:  $(ROOTLIBDIR) $(LIBS) $(LIBLINKS)
 
 $(LIBLINKS):    FRC
 	$(RM) $@; $(SYMLINK) $(DYNLIB) $@
 
-$(ROOTLIBDIR64):
+$(ROOTLIBDIR):
 	$(INS.dir)
 
-install: all $(ROOTLIBS64) $(ROOTLINKS64)
+install: all $(ROOTLIBS) $(ROOTLINKS)
 
 FRC:

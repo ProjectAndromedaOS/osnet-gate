@@ -23,6 +23,7 @@
 # Use is subject to license terms.
 #
 # Copyright 2019 Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 LIBRARY=	libdat.a
@@ -48,7 +49,6 @@ LDLIBS += -lc
 SRCDIR =	../common
 
 CPPFLAGS +=     -I../include
-CFLAGS +=	$(CCVERBOSE)
 
 CERRWARN +=	-_gcc=-Wno-type-limits
 

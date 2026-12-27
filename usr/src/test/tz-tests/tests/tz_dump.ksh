@@ -12,6 +12,7 @@
 
 #
 # Copyright 2025 Oxide Computer Company
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 #
@@ -96,21 +97,6 @@ dump_one()
 
 	printf "Dumping %s\n" "$tz"
 	if (( lc_libc != 0 )); then
-		TZ=$tz mdb $lc_dir/tzload.32 > "$dir/libc-out.32" \
-		    2>"$dir/libc-err.32" <<EOF
-::bp mdb_hook
-::run
-*lclzonep::printf "name: [%s]\n" struct state zonename
-*lclzonep::printf "alt0: [%s]\n" struct state default_tzname0
-*lclzonep::printf "alt1: [%s]\n" struct state default_tzname1
-$lc_print zonerules daylight default_timezone default_altzone
-$lc_print leapcnt timecnt typecnt charcnt charsbuf_size
-$lc_print chars | ::dump -r -l 0t$lc_chars
-$(echo "$lc_prev")
-$lc_print ats types ttis lsis last_ats_idx start_rule end_rule
-\$q
-EOF
-
 		TZ=$tz mdb $lc_dir/tzload.64 > "$dir/libc-out.64" \
 		    2>"$dir/libc-err.64" <<EOF
 ::bp mdb_hook

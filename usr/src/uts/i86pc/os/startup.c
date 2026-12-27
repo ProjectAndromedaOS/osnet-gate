@@ -177,7 +177,6 @@ static void startup_vm(void);
 static void startup_tsc(void);
 static void startup_end(void);
 static void layout_kernel_va(void);
-static void setx86isalist(void);
 
 
 /*
@@ -1967,11 +1966,6 @@ startup_end(void)
 	 */
 	lwp_fp_init(&lwp0);
 
-	/*
-	 * Set the isa_list string to the defined instruction sets we
-	 * support.
-	 */
-	setx86isalist();
 	PRM_POINT("cpu_intr_alloc()");
 	cpu_intr_alloc(CPU, NINTR_THREADS);
 	PRM_POINT("psm_install()");
@@ -2837,67 +2831,6 @@ void
 kobj_texthole_free(caddr_t addr, size_t size)
 {
 	panic("unexpected call to kobj_texthole_free()");
-}
-
-/*
- * This is called just after configure() in startup().
- *
- * The ISALIST concept is a bit hopeless on Intel, because
- * there's no guarantee of an ever-more-capable processor
- * given that various parts of the instruction set may appear
- * and disappear between different implementations.
- *
- * While it would be possible to correct it and even enhance
- * it somewhat, the explicit hardware capability bitmask allows
- * more flexibility.
- *
- * So, we just leave this alone.
- */
-static void
-setx86isalist(void)
-{
-	char *tp;
-	size_t len;
-	extern char *isa_list;
-
-#define	TBUFSIZE	1024
-
-	tp = kmem_alloc(TBUFSIZE, KM_SLEEP);
-	*tp = '\0';
-
-	(void) strcpy(tp, "amd64 ");
-
-	switch (x86_vendor) {
-	case X86_VENDOR_Intel:
-	case X86_VENDOR_AMD:
-	case X86_VENDOR_HYGON:
-	case X86_VENDOR_TM:
-		if (is_x86_feature(x86_featureset, X86FSET_CMOV)) {
-			/*
-			 * Pentium Pro or later
-			 */
-			(void) strcat(tp, "pentium_pro");
-			(void) strcat(tp,
-			    is_x86_feature(x86_featureset, X86FSET_MMX) ?
-			    "+mmx pentium_pro " : " ");
-		}
-		/*FALLTHROUGH*/
-	case X86_VENDOR_Cyrix:
-		ASSERT(is_x86_feature(x86_featureset, X86FSET_CPUID));
-		(void) strcat(tp, "pentium");
-		(void) strcat(tp,
-		    is_x86_feature(x86_featureset, X86FSET_MMX) ?
-		    "+mmx pentium " : " ");
-		break;
-	default:
-		break;
-	}
-	(void) strcat(tp, "i486 i386 i86");
-	len = strlen(tp) + 1;   /* account for NULL at end of string */
-	isa_list = strcpy(kmem_alloc(len, KM_SLEEP), tp);
-	kmem_free(tp, TBUFSIZE);
-
-#undef TBUFSIZE
 }
 
 void *

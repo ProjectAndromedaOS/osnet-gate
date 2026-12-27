@@ -23,6 +23,7 @@
  * Copyright 2013 Garrett D'Amore <garrett@damore.org>
  * Copyright (c) 1998, 2010, Oracle and/or its affiliates. All rights reserved.
  * Copyright 2026 Oxide Computer Company
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <unistd.h>
@@ -130,7 +131,7 @@ static char *modname = "SUNW_port_link";
 static devfsadm_enumerate_t port_rules[] =
 	{"^(term|cua)$/^([0-9]+)$", 1, MATCH_MINOR, "1"};
 
-#ifdef __i386
+#ifdef __x86
 static devfsadm_enumerate_t obport_rules[] =
 	{"^(term|cua)$/^([e-z])$", 1, MATCH_MINOR, "1"};
 static char start_id[] = "e";
@@ -365,7 +366,7 @@ dialout_create(di_minor_t minor, di_node_t node)
 	return (DEVFSADM_CONTINUE);
 }
 
-#ifdef __i386
+#ifdef __x86
 
 static int
 portcmp(char *devfs_path, char *phys_path)
@@ -494,7 +495,7 @@ onbrd_port_create(di_minor_t minor, di_node_t node)
 
 	buf = NULL;
 
-#ifdef __i386
+#ifdef __x86
 	buf = check_compat_ports(node, p_path, minor_name);
 #endif
 
@@ -556,7 +557,7 @@ onbrd_dialout_create(di_minor_t minor, di_node_t node)
 
 	buf = NULL;
 
-#ifdef __i386
+#ifdef __x86
 	buf = check_compat_ports(node, p_path, mn);
 #endif
 

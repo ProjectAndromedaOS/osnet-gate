@@ -11,10 +11,11 @@
 
 #
 # Copyright 2020 Oxide Computer Company
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 include $(SRC)/Makefile.master
 
-$(BUILD64)SUBDIRS += $(MACH64)
+SUBDIRS = $(MACH64)
 
 include ../../../Makefile.subdirs

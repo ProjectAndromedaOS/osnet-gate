@@ -72,7 +72,7 @@
 #include <sys/filio.h>
 #include <libbe.h>
 #include <deflt.h>
-#ifdef i386
+#ifdef __x86
 #include <libfdisk.h>
 #endif
 
@@ -2119,11 +2119,7 @@ dircache_updatedir(const char *path, int updt)
 #define	DO_CACHE_DIR	0
 #define	DO_UPDATE_DIR	1
 
-#if defined(_LP64) || defined(_LONGLONG_TYPE)
 typedef		Elf64_Ehdr	_elfhdr;
-#else
-typedef		Elf32_Ehdr	_elfhdr;
-#endif
 
 /*
  * This routine updates the contents of the cache directory
@@ -5327,7 +5323,7 @@ get_partition(char *device)
 	struct mboot *mboot;
 	char boot_sect[SECTOR_SIZE];
 	char *wholedisk, *slice;
-#ifdef i386
+#ifdef __x86
 	ext_part_t *epp;
 	uint32_t secnum, numsec;
 	int rval, pno, ext_partno = PARTNO_NOTFOUND;
@@ -5350,7 +5346,7 @@ get_partition(char *device)
 	}
 	(void) close(fd);
 
-#ifdef i386
+#ifdef __x86
 	/* Read/Initialize extended partition information */
 	if ((rval = libfdisk_init(&epp, wholedisk, NULL, FDISK_READ_DISK))
 	    != FDISK_SUCCESS) {
@@ -5391,7 +5387,7 @@ get_partition(char *device)
 				break;
 			}
 
-#ifdef i386
+#ifdef __x86
 			if ((part->systid == SUNIXOS &&
 			    (fdisk_is_linux_swap(epp, part->relsect,
 			    NULL) != 0)) || part->systid == SUNIXOS2) {
@@ -5403,13 +5399,13 @@ get_partition(char *device)
 				break;
 			}
 
-#ifdef i386
+#ifdef __x86
 			if (fdisk_is_dos_extended(part->systid))
 				ext_partno = i;
 #endif
 		}
 	}
-#ifdef i386
+#ifdef __x86
 	/* If no primary solaris partition, check extended partition */
 	if ((partno == PARTNO_NOTFOUND) && (ext_partno != PARTNO_NOTFOUND)) {
 		rval = fdisk_get_solaris_part(epp, &pno, &secnum, &numsec);

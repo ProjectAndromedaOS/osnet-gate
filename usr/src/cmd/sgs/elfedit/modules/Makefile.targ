@@ -23,6 +23,7 @@
 # Use is subject to license terms.
 #
 # Copyright 2019 OmniOS Community Edition (OmniOSce) Association.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 
@@ -79,14 +80,8 @@ $(SYMINFO_LIB): $(SYMINFO_PICS)
 $(ROOTELFEDITDIR):
 		$(INS.dir)
 
-$(ROOTELFEDITDIR64):
-		$(INS.dir)
-
 
 $(ROOTELFEDITDIR)/%: %
-		$(INS.file)
-
-$(ROOTELFEDITDIR64)/%: %
 		$(INS.file)
 
 

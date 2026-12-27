@@ -29,6 +29,7 @@
 /*
  * Copyright (c) 2018, Joyent, Inc.
  * Copyright 2026 Oxide Computer Company
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*	Copyright (c) 1984, 1986, 1987, 1988, 1989 AT&T	*/
@@ -1698,12 +1699,6 @@ prcom(psinfo_t *psinfo, const char *ttyp, const prusage_t *up)
 			else
 				(void) printf("      ?");
 		} else {
-#ifndef _LP64
-			if (psinfo->pr_addr)			/* ADDR */
-				(void) printf(" %8lx",
-				    (ulong_t)psinfo->pr_addr);
-			else
-#endif
 				(void) printf("        ?");
 			if (psinfo->pr_flag & SSYS)		/* SZ */
 				(void) printf("      0");
@@ -1715,11 +1710,6 @@ prcom(psinfo_t *psinfo, const char *ttyp, const prusage_t *up)
 		}
 		if (psinfo->pr_lwp.pr_sname != 'S')		/* WCHAN */
 			(void) printf("         ");
-#ifndef _LP64
-		else if (psinfo->pr_lwp.pr_wchan)
-			(void) printf(" %8lx",
-			    (ulong_t)psinfo->pr_lwp.pr_wchan);
-#endif
 		else
 			(void) printf("        ?");
 	}

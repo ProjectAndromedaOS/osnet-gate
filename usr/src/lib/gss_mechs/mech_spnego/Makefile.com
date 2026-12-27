@@ -22,6 +22,7 @@
 # Copyright (c) 1999, 2010, Oracle and/or its affiliates. All rights reserved.
 #
 # Copyright (c) 2018, Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
 #
 # This make file will build mech_spnego.so.1. This shared object
@@ -38,7 +39,6 @@ include ../../../Makefile.lib
 
 LIBS =		$(DYNLIB)
 ROOTLIBDIR =	$(ROOT)/usr/lib/gss
-ROOTLIBDIR64 =	$(ROOT)/usr/lib/$(MACH64)/gss
 SRCDIR =	../mech
 
 MAPFILES =	../mapfile-vers

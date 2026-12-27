@@ -11,6 +11,7 @@
 
 #
 # Copyright 2021 Oxide Computer Company
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 $(ROOTOPTDIR):
@@ -25,24 +26,16 @@ $(ROOTOPTCORE)/%: %
 $(ROOTOPTCORE)/%: %.ksh
 	$(INS.rename)
 
-%.32.o: %.c
+%.64.o: %.c
 	$(COMPILE.c) $< -o $@
 	$(POST_PROCESS_O)
 
-%.64.o: %.c
-	$(COMPILE64.c) $< -o $@
-	$(POST_PROCESS_O)
-
 %.64: %.64.o
-	$(LINK64.c) -o $@ $< $(LDLIBS64)
-	$(POST_PROCESS)
-
-%.32: %.32.o
 	$(LINK.c) -o $@ $< $(LDLIBS)
 	$(POST_PROCESS)
 
 clobber: clean
-	$(RM) $(PROGS32) $(PROGS64)
+	$(RM) $(PROGS64)
 
 clean:
 	$(RM) $(ALLOBJS)

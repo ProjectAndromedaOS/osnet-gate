@@ -11,6 +11,7 @@
 
 /*
  * Copyright 2026 Oxide Computer Company
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -105,12 +106,12 @@ static const spawn_dir_test_t spawn_dir_tests[] = {
 		.sdt_desc = "mixing absolute and relative paths (2)",
 		.sdt_pass = true,
 		.sdt_pwd = "/usr/bin",
-		.sdt_dirs = { "/usr/lib/64", "..", "..", "bin" },
+		.sdt_dirs = { "/usr/lib/fm", "..", "..", "bin" },
 	}, {
 		.sdt_desc = "mixing absolute and relative paths (3)",
 		.sdt_pass = true,
 		.sdt_pwd = "/etc/svc/volatile",
-		.sdt_dirs = { "/usr/lib/64", "..", "..", "bin",
+		.sdt_dirs = { "/usr/lib/fm", "..", "..", "bin",
 		    "/etc/svc/volatile" },
 	}, {
 		/*

@@ -24,6 +24,7 @@
 # Use is subject to license terms.
 #
 # Copyright 2019 OmniOS Community Edition (OmniOSce) Association.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 %.o:		../common/%.c
@@ -34,7 +35,7 @@ $(PROG):	$(OBJS) $(MAPFILE)
 		$(LINK.c) -o $@ $(OBJS) $(LDLIBS)
 		$(POST_PROCESS)
 
-$(ROOTPROG64)/%: %
+$(ROOTPROG)/%: %
 		$(INS.file)
 
 all:		$(PROG)

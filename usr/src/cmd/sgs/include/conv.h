@@ -28,6 +28,7 @@
  * Copyright (c) 2018, Joyent, Inc.
  * Copyright 2016 RackTop Systems.
  * Copyright 2026 Oxide Computer Company
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #ifndef	_CONV_H
@@ -780,13 +781,11 @@ typedef	void		Conv_str_to_c_literal_func_t(const void *ptr,
 /*
  * Generic miscellaneous interfaces
  */
-extern	uchar_t		conv_check_native(char **, char **);
-extern	const char	*conv_lddstub(int);
+extern	const char	*conv_lddstub(void);
 extern	int		conv_strproc_isspace(int);
 extern	char		*conv_strproc_trim(char *);
 extern	Boolean		conv_strproc_extract_value(char *, size_t, int,
 			    const char **);
-extern	int		conv_sys_eclass(void);
 extern	int		conv_translate_c_esc(char **);
 
 /*

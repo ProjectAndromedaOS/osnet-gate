@@ -22,6 +22,7 @@
 /*
  * Copyright 2005 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #ifndef	_MDB_ARGVEC_H
@@ -63,11 +64,7 @@ typedef struct mdb_opt {
 #ifdef _MDB
 
 #ifdef	_BIG_ENDIAN
-#ifdef	_LP64
 #define	MDB_INIT_CHAR(x)	((const char *)((uintptr_t)(uchar_t)(x) << 56))
-#else	/* _LP64 */
-#define	MDB_INIT_CHAR(x)	((const char *)((uintptr_t)(uchar_t)(x) << 24))
-#endif	/* _LP64 */
 #else	/* _BIG_ENDIAN */
 #define	MDB_INIT_CHAR(x)	((const char *)(uchar_t)(x))
 #endif	/* _BIG_ENDIAN */

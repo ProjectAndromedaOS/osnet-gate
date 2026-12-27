@@ -9,6 +9,7 @@
 # http://www.illumos.org/license/CDDL.
 #
 # Copyright 2021 Tintri by DDN, Inc. All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
 MDBTGT		= kvm
 MODULE		= klmmod.so
@@ -16,7 +17,6 @@ MODSRCS_DIR	= ../../../common/modules/klmmod
 MODSRCS		= klmmod.c
 
 include ../../../../Makefile.cmd
-include ../../../../Makefile.cmd.64
 include ../../Makefile.amd64
 
 include ../../../Makefile.module

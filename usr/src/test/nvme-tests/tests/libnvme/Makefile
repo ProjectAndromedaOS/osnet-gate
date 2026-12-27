@@ -11,6 +11,7 @@
 
 #
 # Copyright 2026 Oxide Computer Company
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 PROGS = \
@@ -46,23 +47,16 @@ TESTDIR = libnvme
 include $(SRC)/test/nvme-tests/Makefile.com
 
 LDLIBS += -lnvme
-LDLIBS64 += -lnvme
 
-bad-req.32 := LDLIBS += -lumem
-bad-req.64 := LDLIBS64 += -lumem
-bad-req-nsmgmt.32 := LDLIBS += -lumem
-bad-req-nsmgmt.64 := LDLIBS64 += -lumem
+bad-req.64 := LDLIBS += -lumem
+bad-req-nsmgmt.64 := LDLIBS += -lumem
 
-ctrl-disc.32 := LDLIBS += -ldevinfo -lumem
-ctrl-disc.64 := LDLIBS64 += -ldevinfo -lumem
+ctrl-disc.64 := LDLIBS += -ldevinfo -lumem
 
-format.32 := LDLIBS += -ldevinfo
-format.64 := LDLIBS64 += -ldevinfo
+format.64 := LDLIBS += -ldevinfo
 
-ns-disc.32 := LDLIBS += -lumem
-ns-disc.64 := LDLIBS64 += -lumem
+ns-disc.64 := LDLIBS += -lumem
 
-ns-info.32 := LDLIBS += -lumem
-ns-info.64 := LDLIBS64 += -lumem
+ns-info.64 := LDLIBS += -lumem
 
-check-destruct.64 := LDLIBS64 += -lpcidb
+check-destruct.64 := LDLIBS += -lpcidb

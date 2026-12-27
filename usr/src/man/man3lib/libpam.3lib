@@ -15,8 +15,9 @@
 .\"
 .\" Copyright (c) 2004, Sun Microsystems, Inc.  All Rights Reserved.
 .\" Copyright 2023 OmniOS Community Edition (OmniOSce) Association.
+.\" Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 .\"
-.Dd July 6, 2024
+.Dd December 26, 2026
 .Dt LIBPAM 3LIB
 .Os
 .Sh NAME
@@ -72,9 +73,7 @@ for additional information on shared object interfaces.
 .Sh FILES
 .Bl -tag -width Ds
 .It Pa /lib/libpam.so.1
-32-bit shared object
-.It Pa /lib/64/libpam.so.1
-64-bit shared object
+shared object
 .It Pa /etc/pam.conf
 configuration file
 .It Pa /usr/lib/security/pam_dial_auth.so.1

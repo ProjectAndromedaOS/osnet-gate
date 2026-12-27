@@ -23,11 +23,12 @@
 # Use is subject to license terms.
 #
 # Copyright 2019, Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 include		../../Makefile.lib
 
-SUBDIRS =	$(MACH) $(BUILD64) $(MACH64)
+SUBDIRS =	$(MACH64)
 
 all :=		TARGET= all
 clean :=	TARGET= clean

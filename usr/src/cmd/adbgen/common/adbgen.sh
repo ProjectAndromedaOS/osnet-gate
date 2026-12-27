@@ -22,41 +22,18 @@
 #
 #
 # Copyright (c) 1998 by Sun Microsystems, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 # All rights reserved.
 #
 # ident	"%Z%%M%	%I%	%E% SMI"
 #
-USAGE="adbgen [-d] [-m ilp32|lp64] [-w] <adb macro file>"
-cflags=
-mflag=-milp32
-subdir=
+USAGE="adbgen [-d] [-w] <adb macro file>"
 
-while getopts dwm: c
+while getopts dw c
 do
 	case $c in
 	d)
 		DEBUG=:
-		;;
-	m)
-		case $OPTARG in
-		ilp32)
-			mflag=-milp32
-			;;
-		lp64)
-			mflag=-mlp64
-			cflags=-xarch=v9
-			subdir=sparcv9
-			/usr/bin/optisa sparcv9 > /dev/null
-			if [ $? -ne 0 ]
-			then
-				echo adbgen -mlp64 must be run on 64-bit system
-			fi
-			;;
-		*)
-			echo $USAGE
-			exit 2
-			;;
-		esac
 		;;
 	w)
 		flag=-w
@@ -83,11 +60,11 @@ do
 		echo $file:
 	fi
 	file=`expr "XX$file" : "XX\(.*\)\.adb"`
-	if adbgen1 $flag $mflag < $file.adb > $file.adb.c
+	if adbgen1 $flag -mlp64 < $file.adb > $file.adb.c
 	then
-		if ${CC:-cc} -w -D${ARCH:-`uname -m`} $cflags \
+		if ${CC:-cc} -w -D${ARCH:-`uname -m`} \
 			-I/usr/share/src/uts/${ARCH:-`uname -m`} \
-			-o $file.run $file.adb.c $ADBDIR/$subdir/adbsub.o
+			-o $file.run $file.adb.c $ADBDIR/adbsub.o
 		then
 			$file.run | adbgen3 | adbgen4 > $file
 			$DEBUG rm -f $file.run $file.adb.C $file.adb.c $file.adb.o

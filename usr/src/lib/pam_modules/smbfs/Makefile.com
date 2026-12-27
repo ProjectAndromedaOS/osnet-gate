@@ -22,6 +22,7 @@
 #
 # Copyright 2008 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 LIBRARY=	pam_smbfs_login.a
@@ -31,8 +32,7 @@ OBJECTS=	smbfs_login.o
 include		../../Makefile.pam_modules
 
 LDLIBS		+= -lpam -lc -lsmbfs
-CFLAGS		+= -I../../../libsmbfs
-CFLAGS64	+= -I../../../libsmbfs
+CFLAGS	+= -I../../../libsmbfs
 
 all:	$(LIBS)
 

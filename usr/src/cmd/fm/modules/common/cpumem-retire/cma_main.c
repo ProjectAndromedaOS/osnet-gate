@@ -22,6 +22,7 @@
 /*
  * Copyright (c) 2004, 2010, Oracle and/or its affiliates. All rights reserved.
  * Copyright 2026 OmniOS Community Edition (OmniOSce) Association.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <cma.h>
@@ -43,7 +44,7 @@ static fmd_hdl_t *init_hdl;
 ldom_hdl_t *cma_lhp;
 #endif
 
-#ifdef i386
+#ifdef __x86
 boolean_t cma_is_native;
 #endif
 
@@ -77,7 +78,7 @@ typedef struct cma_subscriber {
 } cma_subscriber_t;
 
 static const cma_subscriber_t cma_subrs[] = {
-#if defined(i386)
+#if defined(__x86)
 	/*
 	 * On x86, the ASRUs are expected to be in hc scheme.  When
 	 * cpumem-retire wants to retire a cpu or mem page, it calls the
@@ -601,7 +602,7 @@ void
 _fmd_init(fmd_hdl_t *hdl)
 {
 	hrtime_t nsec;
-#ifdef i386
+#ifdef __x86
 	char buf[BUFSIZ];
 
 	/*
@@ -615,7 +616,7 @@ _fmd_init(fmd_hdl_t *hdl)
 		return;
 
 	cma_is_native = B_TRUE;
-#endif /* i386 */
+#endif /* __x86 */
 
 	if (fmd_hdl_register(hdl, FMD_API_VERSION, &fmd_info) != 0)
 		return; /* invalid data in configuration file */

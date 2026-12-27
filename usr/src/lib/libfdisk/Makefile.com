@@ -23,6 +23,7 @@
 # Use is subject to license terms.
 #
 # Copyright (c) 2018, Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
 LIBRARY= libfdisk.a
 VERS= .1
@@ -46,9 +47,6 @@ LDLIBS += -lc
 
 CFLAGS += -D_LARGEFILE64_SOURCE
 CFLAGS += -D_FILE_OFFSET_BITS=64
-CFLAGS64 += -D_LARGEFILE64_SOURCE
-CFLAGS64 += -D_FILE_OFFSET_BITS=64
-
 
 CERRWARN +=	$(CNOWARN_UNINIT)
 

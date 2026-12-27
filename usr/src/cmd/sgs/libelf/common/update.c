@@ -31,6 +31,7 @@
 
 /*
  * Copyright (c) 2018, Joyent, Inc.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <memory.h>
@@ -98,35 +99,6 @@
 static int
 test_size(Lword hi)
 {
-#ifndef _LP64			/* 32-bit linker */
-	/*
-	 * A 32-bit libelf is limited to a 2GB output file. This limit
-	 * is due to the fact that off_t is a signed value, and that
-	 * libelf cannot support large file support:
-	 *	- ABI reasons
-	 *	- Memory use generally is 2x output file size anyway,
-	 *		so lifting the file size limit will just send
-	 *		you crashing into the 32-bit VM limit.
-	 * If the output is an ELFCLASS64 object, or an ELFCLASS32 object
-	 * under 4GB, switching to the 64-bit version of libelf will help.
-	 * However, an ELFCLASS32 object must not exceed 4GB.
-	 */
-	if (hi > INT_MAX) {	/* Bigger than 2GB */
-#ifndef _ELF64
-		/* ELFCLASS32 object is fundamentally too big? */
-		if (hi > UINT_MAX) {
-			_elf_seterr(EFMT_FBIG_CLASS32, 0);
-			return (0);
-		}
-#endif				/* _ELF64 */
-
-		/* Should switch to the 64-bit libelf? */
-		_elf_seterr(EFMT_FBIG_LARGEFILE, 0);
-		return (0);
-	}
-#endif				/* !_LP64 */
-
-
 #if	defined(_LP64) && !defined(_ELF64)   /* 64-bit linker, ELFCLASS32 */
 	/*
 	 * A 64-bit linker can produce any size output

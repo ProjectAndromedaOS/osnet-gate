@@ -23,6 +23,7 @@
 # Use is subject to license terms.
 #
 # Copyright (c) 2018, Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
 LIBRARY=	libfruraw.a
 VERS=		.1
@@ -42,7 +43,6 @@ CPPFLAGS +=	-I.. \
 		-I$(SRC)/lib/libfru/include \
 		-I$(SRC)/lib/libfruutils
 CPPFLAGS +=	-D_REENTRANT
-CFLAGS +=	$(CCVERBOSE)
 
 CERRWARN +=	$(CNOWARN_UNINIT)
 

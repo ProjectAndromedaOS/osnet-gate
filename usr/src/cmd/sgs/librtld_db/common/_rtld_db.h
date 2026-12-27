@@ -22,6 +22,7 @@
 /*
  * Copyright 2008 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #ifndef	__RTLD_DB_H
@@ -40,15 +41,11 @@ extern "C" {
 /*
  * Brand helper libraries must name their ops vector using this macro.
  */
-#ifdef _LP64
 #ifdef _ELF64
 #define	RTLD_DB_BRAND_OPS rtld_db_brand_ops64
 #else /* !_ELF64 */
 #define	RTLD_DB_BRAND_OPS rtld_db_brand_ops32
 #endif /* !_ELF64 */
-#else /* !_LP64 */
-#define	RTLD_DB_BRAND_OPS rtld_db_brand_ops32
-#endif /* !_LP64 */
 
 /*
  * State kept for brand helper libraries
@@ -143,7 +140,6 @@ extern rd_err_e		find_dynamic_ent32(struct rd_agent *, psaddr_t,
 extern rd_err_e		plt32_resolution(rd_agent_t *, psaddr_t, lwpid_t,
 			    psaddr_t, rd_plt_info_t *);
 extern rd_err_e		validate_rdebug32(struct rd_agent *rap);
-#ifdef _LP64
 extern rd_err_e		_rd_event_enable64(rd_agent_t *, int);
 extern rd_err_e		_rd_event_getmsg64(rd_agent_t *, rd_event_msg_t *);
 extern rd_err_e		_rd_get_dyns64(struct rd_agent *,
@@ -158,7 +154,6 @@ extern rd_err_e		find_dynamic_ent64(struct rd_agent *, psaddr_t,
 extern rd_err_e		plt64_resolution(rd_agent_t *, psaddr_t, lwpid_t,
 			    psaddr_t, rd_plt_info_t *);
 extern rd_err_e		validate_rdebug64(struct rd_agent *rap);
-#endif
 
 #ifdef	__cplusplus
 }

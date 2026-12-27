@@ -22,6 +22,7 @@
 #
 # Copyright (c) 2007, 2010, Oracle and/or its affiliates. All rights reserved.
 # Copyright 2021 OmniOS Community Edition (OmniOSce) Association.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 C_AST =		$(CONTRIB)/ast
@@ -144,9 +145,8 @@ LIBSHELLCPPFLAGS= \
 	    "[-license?http://www.eclipse.org/org/documents/epl-v10.html]" \
 	    "[--catalog?libshell]"'
 
-# Default CFLAGS/CFLAGS64 for AST sources
+# Default CFLAGS/CFLAGS for AST sources
 ASTCFLAGS= $(CCVERBOSE) -_gnu=-Wno-unknown-pragmas
-ASTCFLAGS64= $(CCVERBOSE) -_gnu=-Wno-unknown-pragmas
 
 # Generated header files generated using this system have a number of
 # artifacts that are cleaned up by the following action.

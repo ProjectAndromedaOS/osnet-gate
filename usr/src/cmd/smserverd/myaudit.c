@@ -21,6 +21,7 @@
 /*
  * Copyright 2010 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 
@@ -231,13 +232,8 @@ audit_audit(door_data_t *door_dp)
 	if (door_dp->audit_path != NULL) {
 		(void) au_write(ad, au_to_path(door_dp->audit_path));
 	}
-#ifdef _LP64
 	(void) au_write(ad, au_to_return64((door_dp->audit_sorf == 0) ? 0 : -1,
 	    (int64_t)door_dp->audit_sorf));
-#else
-	(void) au_write(ad, au_to_return32((door_dp->audit_sorf == 0) ? 0 : -1,
-	    (int32_t)door_dp->audit_sorf));
-#endif
 	if (au_close(ad, 1, door_dp->audit_event) < 0) {
 		(void) au_close(ad, 0, 0);
 		return (-1);

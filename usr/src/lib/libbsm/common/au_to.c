@@ -21,6 +21,7 @@
 /*
  * Copyright 2010 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 
@@ -82,17 +83,10 @@ au_to_header(au_event_t e_type, au_emod_t e_mod)
 	char version = TOKEN_VERSION;	/* version of token family */
 	int32_t byte_count;
 	struct timeval tv;
-#ifdef _LP64
 	char data_header = AUT_HEADER64;	/* header for this token */
 
 	token = get_token(2 * sizeof (char) + sizeof (int32_t) +
 	    2 * sizeof (int64_t) + 2 * sizeof (short));
-#else
-	char data_header = AUT_HEADER32;
-
-	token = get_token(2 * sizeof (char) + 3 * sizeof (int32_t) +
-	    2 * sizeof (short));
-#endif
 
 	if (token == NULL)
 		return (NULL);
@@ -102,11 +96,7 @@ au_to_header(au_event_t e_type, au_emod_t e_mod)
 	adr_char(&adr, &version, 1);		/* version of audit tokens */
 	adr_ushort(&adr, &e_type, 1);		/* event ID */
 	adr_ushort(&adr, &e_mod, 1);		/* event ID modifier */
-#ifdef _LP64
 	adr_int64(&adr, (int64_t *)&tv, 2);	/* time & date */
-#else
-	adr_int32(&adr, (int32_t *)&tv, 2);	/* time & date */
-#endif
 	return (token);
 }
 
@@ -125,11 +115,7 @@ au_to_header_ex(au_event_t e_type, au_emod_t e_mod)
 	struct timeval tv;
 	auditinfo_addr_t audit_info;
 	au_tid_addr_t	*host_info = &audit_info.ai_termid;
-#ifdef _LP64
 	char data_header = AUT_HEADER64_EX;	/* header for this token */
-#else
-	char data_header = AUT_HEADER32_EX;
-#endif
 
 	/* If our host address can't be determined, revert to un-extended hdr */
 
@@ -144,14 +130,9 @@ au_to_header_ex(au_event_t e_type, au_emod_t e_mod)
 		if (host_info->at_addr[0] == htonl(INADDR_ANY))
 			return (au_to_header(e_type, e_mod));
 
-#ifdef _LP64
 	token = get_token(2 * sizeof (char) + sizeof (int32_t) +
 	    2 * sizeof (int64_t) + 2 * sizeof (short) +
 	    sizeof (int32_t) + host_info->at_type);
-#else
-	token = get_token(2 * sizeof (char) + 3 * sizeof (int32_t) +
-	    2 * sizeof (short) + sizeof (int32_t) + host_info->at_type);
-#endif
 
 	if (token == NULL)
 		return (NULL);
@@ -164,11 +145,7 @@ au_to_header_ex(au_event_t e_type, au_emod_t e_mod)
 	adr_int32(&adr, (int32_t *)&host_info->at_type, 1);
 	adr_char(&adr, (char *)host_info->at_addr,
 	    (int)host_info->at_type);
-#ifdef _LP64
 	adr_int64(&adr, (int64_t *)&tv, 2);	/* time & date */
-#else
-	adr_int32(&adr, (int32_t *)&tv, 2);	/* time & date */
-#endif
 	return (token);
 }
 
@@ -267,18 +244,11 @@ au_to_attr(struct vattr *attr)
 	token_t *token;			/* local token */
 	adr_t adr;			/* adr memory stream header */
 	int32_t value;
-#ifdef _LP64
 	char data_header = AUT_ATTR64;	/* header for this token */
 
 	token = get_token(sizeof (char) +
 	    sizeof (int32_t) * 4 +
 	    sizeof (int64_t) * 2);
-#else
-	char data_header = AUT_ATTR32;
-
-	token = get_token(sizeof (char) + sizeof (int32_t) * 5 +
-	    sizeof (int64_t));
-#endif
 
 	if (token == NULL)
 		return (NULL);
@@ -292,11 +262,7 @@ au_to_attr(struct vattr *attr)
 	adr_int32(&adr, &value, 1);
 	adr_int32(&adr, (int32_t *)&(attr->va_fsid), 1);
 	adr_int64(&adr, (int64_t *)&(attr->va_nodeid), 1);
-#ifdef _LP64
 	adr_int64(&adr, (int64_t *)&(attr->va_rdev), 1);
-#else
-	adr_int32(&adr, (int32_t *)&(attr->va_rdev), 1);
-#endif
 
 	return (token);
 }
@@ -433,16 +399,10 @@ au_to_process(au_id_t auid, uid_t euid, gid_t egid, uid_t ruid, gid_t rgid,
 {
 	token_t *token;			/* local token */
 	adr_t adr;			/* adr memory stream header */
-#ifdef _LP64
 	char data_header = AUT_PROCESS64;	/* header for this token */
 
 	token = get_token(sizeof (char) + 8 * sizeof (int32_t) +
 	    sizeof (int64_t));
-#else
-	char data_header = AUT_PROCESS32;
-
-	token = get_token(sizeof (char) + 9 * sizeof (int32_t));
-#endif
 
 	if (token == NULL)
 		return (NULL);
@@ -455,11 +415,7 @@ au_to_process(au_id_t auid, uid_t euid, gid_t egid, uid_t ruid, gid_t rgid,
 	adr_int32(&adr, (int32_t *)&rgid, 1);
 	adr_int32(&adr, (int32_t *)&pid, 1);
 	adr_int32(&adr, (int32_t *)&sid, 1);
-#ifdef _LP64
 	adr_int64(&adr, (int64_t *)&tid->port, 1);
-#else
-	adr_int32(&adr, (int32_t *)&tid->port, 1);
-#endif
 	adr_int32(&adr, (int32_t *)&tid->machine, 1);
 
 	return (token);
@@ -478,7 +434,6 @@ au_to_process_ex(au_id_t auid, uid_t euid, gid_t egid, uid_t ruid, gid_t rgid,
 	adr_t adr;			/* adr memory stream header */
 	char data_header;		/* header for this token */
 
-#ifdef _LP64
 	if (tid->at_type == AU_IPv6) {
 		data_header = AUT_PROCESS64_EX;
 		token = get_token(sizeof (char) + sizeof (int64_t) +
@@ -488,15 +443,6 @@ au_to_process_ex(au_id_t auid, uid_t euid, gid_t egid, uid_t ruid, gid_t rgid,
 		token = get_token(sizeof (char) + sizeof (int64_t) +
 		    8 * sizeof (int32_t));
 	}
-#else
-	if (tid->at_type == AU_IPv6) {
-		data_header = AUT_PROCESS32_EX;
-		token = get_token(sizeof (char) + 13 * sizeof (int32_t));
-	} else {
-		data_header = AUT_PROCESS32;
-		token = get_token(sizeof (char) + 9 * sizeof (int32_t));
-	}
-#endif
 	if (token == NULL)
 		return (NULL);
 	adr_start(&adr, token->tt_data);
@@ -508,11 +454,7 @@ au_to_process_ex(au_id_t auid, uid_t euid, gid_t egid, uid_t ruid, gid_t rgid,
 	adr_int32(&adr, (int32_t *)&rgid, 1);
 	adr_int32(&adr, (int32_t *)&pid, 1);
 	adr_int32(&adr, (int32_t *)&sid, 1);
-#ifdef _LP64
 	adr_int64(&adr, (int64_t *)&tid->at_port, 1);
-#else
-	adr_int32(&adr, (int32_t *)&tid->at_port, 1);
-#endif
 	if (tid->at_type == AU_IPv6) {
 		adr_int32(&adr, (int32_t *)&tid->at_type, 1);
 		adr_char(&adr, (char *)tid->at_addr, 16);
@@ -585,16 +527,10 @@ au_to_subject(au_id_t auid, uid_t euid, gid_t egid, uid_t ruid, gid_t rgid,
 {
 	token_t *token;			/* local token */
 	adr_t adr;			/* adr memory stream header */
-#ifdef _LP64
 	char data_header = AUT_SUBJECT64;	/* header for this token */
 
 	token = get_token(sizeof (char) + sizeof (int64_t) +
 	    8 * sizeof (int32_t));
-#else
-	char data_header = AUT_SUBJECT32;
-
-	token = get_token(sizeof (char) + 9 * sizeof (int32_t));
-#endif
 
 	if (token == NULL)
 		return (NULL);
@@ -607,11 +543,7 @@ au_to_subject(au_id_t auid, uid_t euid, gid_t egid, uid_t ruid, gid_t rgid,
 	adr_int32(&adr, (int32_t *)&rgid, 1);
 	adr_int32(&adr, (int32_t *)&pid, 1);
 	adr_int32(&adr, (int32_t *)&sid, 1);
-#ifdef _LP64
 	adr_int64(&adr, (int64_t *)&tid->port, 1);
-#else
-	adr_int32(&adr, (int32_t *)&tid->port, 1);
-#endif
 	adr_int32(&adr, (int32_t *)&tid->machine, 1);
 
 	return (token);
@@ -629,7 +561,6 @@ au_to_subject_ex(au_id_t auid, uid_t euid, gid_t egid, uid_t ruid, gid_t rgid,
 {
 	token_t *token;			/* local token */
 	adr_t adr;			/* adr memory stream header */
-#ifdef _LP64
 	char data_header;		/* header for this token */
 
 	if (tid->at_type == AU_IPv6) {
@@ -641,17 +572,6 @@ au_to_subject_ex(au_id_t auid, uid_t euid, gid_t egid, uid_t ruid, gid_t rgid,
 		token = get_token(sizeof (char) + sizeof (int64_t) +
 		    8 * sizeof (int32_t));
 	}
-#else
-	char data_header;		/* header for this token */
-
-	if (tid->at_type == AU_IPv6) {
-		data_header = AUT_SUBJECT32_EX;
-		token = get_token(sizeof (char) + 13 * sizeof (int32_t));
-	} else {
-		data_header = AUT_SUBJECT32;
-		token = get_token(sizeof (char) + 9 * sizeof (int32_t));
-	}
-#endif
 
 	if (token == NULL)
 		return (NULL);
@@ -664,11 +584,7 @@ au_to_subject_ex(au_id_t auid, uid_t euid, gid_t egid, uid_t ruid, gid_t rgid,
 	adr_int32(&adr, (int32_t *)&rgid, 1);
 	adr_int32(&adr, (int32_t *)&pid, 1);
 	adr_int32(&adr, (int32_t *)&sid, 1);
-#ifdef _LP64
 	adr_int64(&adr, (int64_t *)&tid->at_port, 1);
-#else
-	adr_int32(&adr, (int32_t *)&tid->at_port, 1);
-#endif
 	if (tid->at_type == AU_IPv6) {
 		adr_int32(&adr, (int32_t *)&tid->at_type, 1);
 		adr_char(&adr, (char *)tid->at_addr, 16);

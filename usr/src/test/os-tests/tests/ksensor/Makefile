@@ -11,6 +11,7 @@
 
 #
 # Copyright 2020 Oxide Computer Company
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 PROGS = \
@@ -24,12 +25,11 @@ SCRIPTS = \
 	ksensor_stress \
 	ksensor_unload
 
-PROGS32 = $(PROGS:%=%.32)
 PROGS64 = $(PROGS:%=%.64)
 
 ROOTOPTDIR = $(ROOT)/opt/os-tests/tests
 ROOTOPTKSENSOR = $(ROOTOPTDIR)/ksensor
-ROOTOPTPROGS = $(PROGS32:%=$(ROOTOPTKSENSOR)/%) \
+ROOTOPTPROGS = \
 	$(PROGS64:%=$(ROOTOPTKSENSOR)/%) \
 	$(SCRIPTS:%=$(ROOTOPTKSENSOR)/%)
 
@@ -37,13 +37,13 @@ include $(SRC)/cmd/Makefile.cmd
 
 .KEEP_STATE:
 
-all: $(PROGS32) $(PROGS64)
+all: $(PROGS64)
 
 install: $(ROOTOPTPROGS)
 
 clean:
 
-$(ROOTOPTPROGS): $(PROGS32) $(PROGS64) $(ROOTOPTKSENSOR)
+$(ROOTOPTPROGS): $(PROGS64) $(ROOTOPTKSENSOR)
 
 $(ROOTOPTDIR):
 	$(INS.dir)
@@ -58,14 +58,10 @@ $(ROOTOPTKSENSOR)/%: %.ksh
 	$(INS.rename)
 
 %.64: %.c
-	$(LINK64.c) -o $@ $< $(LDLIBS64)
-	$(POST_PROCESS)
-
-%.32: %.c
 	$(LINK.c) -o $@ $< $(LDLIBS)
 	$(POST_PROCESS)
 
 clobber:
-	$(RM) $(PROGS32) $(PROGS64)
+	$(RM) $(PROGS64)
 
 FRC:

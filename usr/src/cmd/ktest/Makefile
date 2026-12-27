@@ -11,6 +11,7 @@
 
 #
 # Copyright 2023 Oxide Computer Company
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 PROG = ktest
@@ -20,11 +21,9 @@ SRCS =  $(OBJS:%.o=%.c)
 CLEANFILES += $(OBJS)
 
 include ../Makefile.cmd
-$(BUILD64) include ../Makefile.cmd.64
 include ../Makefile.ctf
 
 CFLAGS += $(CCVERBOSE)
-CFLAGS64 += $(CCVERBOSE)
 
 LDLIBS += -L$(ROOT)/lib -lumem -lgen -lofmt -lcmdutils -lktest
 

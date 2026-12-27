@@ -965,8 +965,7 @@ get_time_left(struct ct_time *t)
  * requested.
  */
 void
-contract_status_common(contract_t *ct, zone_t *zone, void *status,
-    model_t model)
+contract_status_common(contract_t *ct, zone_t *zone, void *status)
 {
 	struct ct_status *lstatus = NULL;
 

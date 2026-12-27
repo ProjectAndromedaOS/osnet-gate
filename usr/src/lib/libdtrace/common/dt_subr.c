@@ -23,6 +23,7 @@
  * Copyright (c) 2003, 2010, Oracle and/or its affiliates. All rights reserved.
  * Copyright (c) 2012 by Delphix. All rights reserved.
  * Copyright 2022 Oxide Computer Company
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <sys/sysmacros.h>
@@ -764,15 +765,6 @@ dt_basename(char *str)
 ulong_t
 dt_popc(ulong_t x)
 {
-#ifdef _ILP32
-	x = x - ((x >> 1) & 0x55555555UL);
-	x = (x & 0x33333333UL) + ((x >> 2) & 0x33333333UL);
-	x = (x + (x >> 4)) & 0x0F0F0F0FUL;
-	x = x + (x >> 8);
-	x = x + (x >> 16);
-	return (x & 0x3F);
-#endif
-#ifdef _LP64
 	x = x - ((x >> 1) & 0x5555555555555555ULL);
 	x = (x & 0x3333333333333333ULL) + ((x >> 2) & 0x3333333333333333ULL);
 	x = (x + (x >> 4)) & 0x0F0F0F0F0F0F0F0FULL;
@@ -780,7 +772,6 @@ dt_popc(ulong_t x)
 	x = x + (x >> 16);
 	x = x + (x >> 32);
 	return (x & 0x7F);
-#endif
 }
 
 /*

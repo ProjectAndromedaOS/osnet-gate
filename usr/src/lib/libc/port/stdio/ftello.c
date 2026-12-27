@@ -22,6 +22,7 @@
 /*
  * Copyright 2008 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*	Copyright (c) 1988 AT&T	*/
@@ -34,9 +35,6 @@
 
 #include <sys/feature_tests.h>
 
-#if !defined(_LP64)
-#pragma weak _ftello64 = ftello64
-#endif
 #pragma weak _ftello = ftello
 
 #include "lint.h"
@@ -52,16 +50,6 @@
 #include <fcntl.h>
 #include <stddef.h>
 #include "stdiom.h"
-
-#if !defined(_LP64)
-
-off64_t
-ftello64(FILE *iop)
-{
-	return (ftell_common(iop));
-}
-
-#endif	/* _LP64 */
 
 off_t
 ftello(FILE *iop)

@@ -12,6 +12,7 @@
 #
 # Copyright 2020 Tintri by DDN, Inc. All rights reserved.
 # Copyright 2017 RackTop Systems.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 LIBRARY =	libfakekernel.a
@@ -53,8 +54,6 @@ LIBS =		$(DYNLIB)
 SRCS=   $(COBJS:%.o=$(SRCDIR)/%.c)
 
 CSTD =       $(CSTD_GNU99)
-
-CFLAGS +=	$(CCVERBOSE)
 
 # Note: need our sys includes _before_ ENVCPPFLAGS, proto etc.
 # Also Note: intentionally override CPPFLAGS, not +=

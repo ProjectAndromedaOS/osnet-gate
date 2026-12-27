@@ -24,6 +24,7 @@
 # Use is subject to license terms.
 #
 # Copyright 2019 OmniOS Community Edition (OmniOSce) Association.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 $(PROG): objs .WAIT $(POBJS)
@@ -38,24 +39,15 @@ $(PROG): objs .WAIT $(POBJS)
 $(ROOTLIBDIR)/$(DYNLIB) :=	FILEMODE= 755
 $(ROOTLIBDIR)/$(DYNLIBCCC) :=	FILEMODE= 755
 
-$(ROOTLIBDIR64)/$(DYNLIB) :=	FILEMODE= 755
-$(ROOTLIBDIR64)/$(DYNLIBCCC) :=	FILEMODE= 755
-
 # library install rules
 $(ROOTLIBDIR)/%: %
-	$(INS.file)
-$(ROOTLIBDIR64)/%: %
 	$(INS.file)
 
 $(ROOTLIBDIR)/$(LIBLINKS): $(ROOTLIBDIR)/$(LIBLINKS)$(VERS)
 	$(INS.liblink)
-$(ROOTLIBDIR64)/$(LIBLINKS): $(ROOTLIBDIR64)/$(LIBLINKS)$(VERS)
-	$(INS.liblink64)
 
 $(ROOTLIBDIR)/$(LIBLINKSCCC): $(ROOTLIBDIR)/$(LIBLINKSCCC)$(VERS)
 	$(INS.liblinkccc)
-$(ROOTLIBDIR64)/$(LIBLINKSCCC): $(ROOTLIBDIR64)/$(LIBLINKSCCC)$(VERS)
-	$(INS.liblinkccc64)
 
 objs pics:
 	-@mkdir -p $@
@@ -79,7 +71,7 @@ objs/%.o pics/%.o:	../common/%.c
 $(DYNLINKLIBDIR)/%: %$(VERS)
 	$(INS.liblink)
 
-$(ROOTCOMPATLINKS) $(ROOTCOMPATLINKS64):
+$(ROOTCOMPATLINKS):
 	$(RM) $@; $(SYMLINK) $(COMPATLINKTARGET) $@
 
 clean:

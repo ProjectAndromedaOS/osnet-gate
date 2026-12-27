@@ -11,6 +11,7 @@
 
 #
 # Copyright 2019 Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 #
@@ -42,6 +43,9 @@
 #	OBJS_M_32	32-bit merge objects
 #	OBJS_M_64	64-bit merge objects
 #
+# The 32-bit programs are only inspected, never run.  They are linked without
+# startup objects or the C library, which are not delivered for ELFCLASS32.
+#
 
 CONV32 =	$(BUILDDIR)/$(TEST)-32c
 CONV64 =	$(BUILDDIR)/$(TEST)-64c
@@ -69,8 +73,11 @@ $(BUILDDIR)/%.64.m.o: %.c
 	$(CC) $(CFLAGS64) $(TEST_CFLAGS64) $(DEBUGFLAGS) -o $@ -c $<
 	$(CTFCONVERT) $@
 
+LDFLAGS32 =	-nostdlib -Wl,-znodefs
+
 $(CONV32): $(OBJS_C_32)
-	$(CC) $(CFLAGS32) $(TEST_CFLAGS32) $(DEBUGFLAGS) -o $@ $(OBJS_C_32)
+	$(CC) $(CFLAGS32) $(TEST_CFLAGS32) $(LDFLAGS32) $(DEBUGFLAGS) -o $@ \
+	    $(OBJS_C_32)
 	$(CTFCONVERT) $@
 
 $(CONV64): $(OBJS_C_64)
@@ -78,7 +85,8 @@ $(CONV64): $(OBJS_C_64)
 	$(CTFCONVERT) $@
 
 $(MERGE32): $(OBJS_M_32)
-	$(CC) $(CFLAGS32) $(TEST_CFLAGS32) $(DEBUGFLAGS) -o $@ $(OBJS_M_32)
+	$(CC) $(CFLAGS32) $(TEST_CFLAGS32) $(LDFLAGS32) $(DEBUGFLAGS) -o $@ \
+	    $(OBJS_M_32)
 	$(CTFMERGE) -t -o $@ $(OBJS_M_32)
 
 $(MERGE64): $(OBJS_M_64)

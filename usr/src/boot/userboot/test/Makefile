@@ -11,13 +11,13 @@
 
 #
 # Copyright 2019 Toomas Soome <tsoome@me.com>
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 PROG=	test
 OBJS=	test.o
 
 include ../../../cmd/Makefile.cmd
-include ../../../cmd/Makefile.cmd.64
 
 all: $(PROG)
 

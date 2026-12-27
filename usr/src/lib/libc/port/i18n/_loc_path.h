@@ -22,6 +22,7 @@
 /*
  * Copyright 2005 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #ifndef	_LIBC_PORT_I18N_LOCPATH_H
@@ -45,8 +46,6 @@ extern "C" {
 #define	_GENICONVTBL_PATH1	"geniconvtbl/binarytables/%s%%%s.bt"
 #define	_GENICONVTBL_INT_PATH1	"geniconvtbl.so"
 
-#ifdef _LP64
-
 #if defined(__sparcv9)
 
 #define	_MACH64_NAME		"sparcv9"
@@ -68,15 +67,6 @@ extern "C" {
 #define	_GENICONVTBL_PATH	_ICONV_PATH1 _GENICONVTBL_PATH1
 #define	_GENICONVTBL_INT_PATH	_ICONV_PATH1 \
 			_MACH64_NAME "/" _GENICONVTBL_INT_PATH1
-
-#else  /* !LP64 */
-
-#define	_ICONV_PATH	_ICONV_PATH1 _ICONV_PATH2
-#define	_WDMOD_PATH	_WDMOD_PATH1 _WDMOD_PATH2
-#define	_GENICONVTBL_PATH	_ICONV_PATH1 _GENICONVTBL_PATH1
-#define	_GENICONVTBL_INT_PATH	_ICONV_PATH1 _GENICONVTBL_INT_PATH1
-
-#endif /* _LP64 */
 
 #ifdef	__cplusplus
 }

@@ -21,6 +21,7 @@
 # Copyright (c) 1999, 2010, Oracle and/or its affiliates. All rights reserved.
 #
 # Copyright (c) 2018, Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 # This make file will build mech_krb5.so.1. This shared object
 # contains all the functionality needed to support the Kereros V5 GSS-API
@@ -272,15 +273,12 @@ LIBS = $(DYNLIB) $(K5LIBLINK)
 
 # override ROOTLIBDIR and ROOTLINKS
 ROOTLIBDIR=	$(ROOT)/usr/lib/gss
-ROOTLIBDIR64=	$(ROOT)/usr/lib/$(MACH64)/gss
 
 K5MECHLINK=	$(K5LIBLINK:%=$(ROOT)/usr/lib/%)
-K5MECHLINK64=	$(K5LIBLINK:%=$(ROOT)/usr/lib/$(MACH64)/%)
 
 ROOTLIBS=	$(LIBS:%=$(ROOTLIBDIR)/%) $(K5MECHLINK)
-ROOTLIBS64=	$(LIBS:%=$(ROOTLIBDIR64)/%) $(K5MECHLINK64)
 
-$(ROOTLIBDIR) $(ROOTLIBDIR64):
+$(ROOTLIBDIR):
 	$(INS.dir)
 
 # create libmech_krb5 link locally
@@ -291,16 +289,8 @@ $(K5LIBLINK): $(DYNLIB)
 $(ROOTLIBDIR)/$(K5LIBLINK):	$(ROOTLIBDIR)/$(LIBLINKS)$(VERS)
 	$(INS.liblink)
 
-# create libmech_krb5 link in $ROOT/usr/lib/$(MACH64)/gss
-$(ROOTLIBDIR64)/$(K5LIBLINK):	$(ROOTLIBDIR64)/$(LIBLINKS)$(VERS)
-	$(INS.liblink)
-
 # create libmech_krb5 link in ROOT/usr/lib
 $(K5MECHLINK):	$(ROOTLIBDIR)/$(LIBLINKS)$(VERS)
-	$(INS.liblink2)
-
-# create libmech_krb5 link in ROOT/usr/lib/$(MACH64)
-$(K5MECHLINK64):	$(ROOTLIBDIR64)/$(LIBLINKS)$(VERS)
 	$(INS.liblink2)
 
 LDLIBS += -lgss -lsocket -lresolv -lc -lpkcs11 -lnsl -lkstat

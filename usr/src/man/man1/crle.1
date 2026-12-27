@@ -1,14 +1,15 @@
 '\" te
 .\"  Copyright (c) 2008, Sun Microsystems, Inc. All Rights Reserved
+.\" Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 .\" The contents of this file are subject to the terms of the Common Development and Distribution License (the "License").  You may not use this file except in compliance with the License.
 .\" You can obtain a copy of the license at usr/src/OPENSOLARIS.LICENSE or http://www.opensolaris.org/os/licensing.  See the License for the specific language governing permissions and limitations under the License.
 .\" When distributing Covered Code, include this CDDL HEADER in each file and include the License file at usr/src/OPENSOLARIS.LICENSE.  If applicable, add the following below this CDDL HEADER, with the fields enclosed by brackets "[]" replaced with your own identifying information: Portions Copyright [yyyy] [name of copyright owner]
-.TH CRLE 1 "Aug 19, 2022"
+.TH CRLE 1 "Dec 26, 2026"
 .SH NAME
 crle \- configure runtime linking environment
 .SH SYNOPSIS
 .nf
-\fBcrle\fR [\fB-64\fR] [\fB-a\fR \fIname\fR] [\fB-A\fR \fIname\fR] [\fB-c\fR \fIconf\fR] [\fB-e\fR \fIenv\fR] [\fB-E\fR \fIenv\fR]
+\fBcrle\fR [\fB-a\fR \fIname\fR] [\fB-A\fR \fIname\fR] [\fB-c\fR \fIconf\fR] [\fB-e\fR \fIenv\fR] [\fB-E\fR \fIenv\fR]
      [\fB-f\fR \fIflags\fR] [\fB-i\fR \fIname\fR] [\fB-I\fR \fIname\fR] [\fB-g\fR \fIname\fR] [\fB-G\fR \fIname\fR]
      [\fB-l\fR \fIdir\fR] [\fB-o\fR \fIdir\fR] [\fB-s\fR \fIdir\fR] [\fB-u\fR] [\fB-v\fR]
 .fi
@@ -17,10 +18,8 @@ crle \- configure runtime linking environment
 The \fBcrle\fR utility provides for the creation and display of a runtime
 linking configuration file. The configuration file is read and interpreted by
 the runtime linker, \fBld.so.1\fR(1), during process startup. The runtime
-linker attempts to read a default configuration file for all processes. For
-32-bit processes, the default configuration file is \fB/var/ld/ld.config\fR.
-For 64-bit processes, the default configuration file is
-\fB/var/ld/64/ld.config\fR.
+linker attempts to read a default configuration file,
+\fB/var/ld/ld.config\fR, for all processes.
 .sp
 .LP
 Without any arguments, or with just the \fB-c\fR option, \fBcrle\fR displays
@@ -32,15 +31,6 @@ configuration file is created or updated.
 .LP
 The runtime linker can also be directed to an alternative configuration file by
 setting one of the \fBLD_CONFIG\fR family of environment variable.
-\fBLD_CONFIG\fR applies to both 32-bit and 64-bit programs. Since 32-bit and
-64-bit configuration files differ, a single configuration file cannot be used
-for both class of object. Hence, \fBLD_CONFIG\fR can adversely affect program
-execution in cases where a program of one class executes a program of the other
-class. In particular, it is common practice for the 32-bit version of standard
-Solaris utilities to execute their 64-bit counterpart. \fBLD_CONFIG\fR cannot
-be successfully used in this case. Therefore, the use of the \fBLD_CONFIG_32\fR
-and \fBLD_CONFIG_64\fR environment variables, that precisely target the
-appropriate class of process, is recommended.
 .sp
 .LP
 Creating an incorrect configuration file in the standard location,
@@ -181,17 +171,6 @@ is created. The flags used by \fBdldump()\fR are specified using the \fB-f\fR
 option, or default to \fBRTLD_REL_RELATIVE\fR.
 .SH OPTIONS
 The following options are supported.
-.sp
-.ne 2
-.na
-\fB\fB-64\fR\fR
-.ad
-.sp .6
-.RS 4n
-Specify to process 64-bit objects, the default is 32-bit. Use \fB-64\fR to
-create a 64-bit specific configuration file.
-.RE
-
 .sp
 .ne 2
 .na
@@ -374,9 +353,8 @@ specific to this application.
 Specify a new default search directory \fIdir\fR for \fBELF\fR
 objects. Multiple occurrences of this option are permitted.
 .sp
-The default search paths for 32-bit \fBELF\fR objects are \fB/lib\fR followed
-by \fB/usr/lib\fR. For 64-bit \fBELF\fR objects, the default search paths are
-\fB/lib/64\fR followed by \fB/usr/lib/64\fR.
+The default search paths for \fBELF\fR objects are \fB/lib\fR followed by
+\fB/usr/lib\fR.
 .sp
 Use of this option \fBreplaces\fR the default search path. Therefore, a
 \fB-l\fR option is normally required to specify the original system default in
@@ -419,10 +397,8 @@ discussion of runtime restrictions imposed on secure applications.
 .sp
 Multiple occurrences of this option are permitted.
 .sp
-The default trusted directories for secure 32-bit \fBELF\fR objects is
-\fB/lib/secure\fR followed by \fB/usr/lib/secure\fR.  For 64-bit secure
-\fBELF\fR objects, the default trusted directories are \fB/lib/secure/64\fR
-followed by \fB/usr/lib/secure/64\fR.
+The default trusted directories for secure \fBELF\fR objects are
+\fB/lib/secure\fR followed by \fB/usr/lib/secure\fR.
 .sp
 Use of this option \fBreplaces\fR the default trusted directories. Therefore, a
 \fB-s\fR option is normally required to specify the original system default in
@@ -472,8 +448,7 @@ is provided.
 .sp
 .LP
 By default, the runtime linker attempts to read the configuration file
-\fB/var/ld/ld.config\fR for each 32-bit application processed.
-\fB/var/ld/64/ld.config\fR is read for each 64-bit application. When processing
+\fB/var/ld/ld.config\fR for each application processed. When processing
 an alternative application, the runtime linker uses a
 \fB$ORIGIN/ld.config.\fIapp-name\fR\fR configuration file if present. See
 NOTES. Applications can reference an alternative configuration file by setting
@@ -485,9 +460,8 @@ at the time the application is built. See the \fB-c\fR option of \fBld\fR(1).
 .sp
 .LP
 The following example creates a temporary configuration file with a new default
-search path for ELF objects. The environment variable \fBLD_CONFIG_32\fR is
-used to instruct the runtime linker to use this configuration file for all
-32-bit processes.
+search path for ELF objects. The environment variable \fBLD_CONFIG\fR is
+used to instruct the runtime linker to use this configuration file.
 
 .sp
 .in +2
@@ -496,7 +470,7 @@ $ \fBcrle -c /tmp/ld.config -u -l /local/lib\fR
 $ \fBcrle -c /tmp/ld.config\fR
 
 Configuration file [version 4]: /tmp/ld.config
-  Platform:     32-bit MSB SPARC
+  Platform:     64-bit LSB AMD64
   Default Library Path (ELF):  /lib:/usr/lib:/local/lib
   Trusted Directories (ELF):   /lib/secure:/usr/lib/secure  \e
                                (system default)
@@ -504,7 +478,7 @@ Configuration file [version 4]: /tmp/ld.config
 Command line:
   crle -c /tmp/ld.config -l /lib:/usr/lib:/local/lib
 
-$ \fBLD_CONFIG_32=/tmp/ld.config date\fR
+$ \fBLD_CONFIG=/tmp/ld.config date\fR
 Thu May 29 17:42:00 PDT 2008
 .fi
 .in -2
@@ -525,7 +499,7 @@ objects.
 # \fBcrle\fR
 
 Configuration file [version 4]: /var/ld/ld.config
-  Platform:     32-bit MSB SPARC
+  Platform:     64-bit LSB AMD64
   Default Library Path (ELF):  /lib:/usr/lib:/local/lib
   Trusted Directories (ELF):   /lib/secure:/usr/lib/secure  \e
                                (system default)
@@ -537,7 +511,7 @@ Command line:
 # \fBcrle\fR
 
 Configuration file [version 4]: /var/ld/ld.config
-  Platform      32-bit MSB SPARC
+  Platform      64-bit LSB AMD64
   Default Library Path (ELF):  /lib:/usr/lib:/local/lib:/ISV/lib
   Trusted Directories (ELF):   /lib/secure:/usr/lib/secure  \e
                                (system default)
@@ -601,7 +575,7 @@ trusted directory for ELF objects.
 # \fBcrle\fR
 
 Configuration file [version 4]: /var/ld/ld.config
-  Platform:     32-bit MSB SPARC
+  Platform:     64-bit LSB AMD64
   Default Library Path (ELF):  /local/lib:/lib:/usr/lib
   Trusted Directories (ELF):   /local/lib
 
@@ -711,7 +685,7 @@ $ \fBldd /usr/bin/vi\fR
 # \fBcrle\fR
 
 Configuration file [version 4]: /var/ld/ld.config
-  Platform:     32-bit MSB SPARC
+  Platform:     64-bit LSB AMD64
   Default Library Path (ELF):  /lib:/usr/lib  (system default)
   Trusted Directories (ELF):   /lib/secure:/usr/lib/secure  \e
                                (system default)
@@ -826,17 +800,7 @@ to the result.
 .ad
 .sp .6
 .RS 4n
-Default configuration file for 32-bit applications.
-.RE
-
-.sp
-.ne 2
-.na
-\fB\fB/var/ld/64/ld.config\fR\fR
-.ad
-.sp .6
-.RS 4n
-Default configuration file for 64-bit applications.
+Default configuration file.
 .RE
 
 .sp
@@ -856,17 +820,7 @@ Default location for temporary configuration file. See \fBtempnam\fR(3C).
 .ad
 .sp .6
 .RS 4n
-Stub application that is employed to \fBdldump\fR(3C) 32-bit objects.
-.RE
-
-.sp
-.ne 2
-.na
-\fB\fB/usr/lib/64/lddstub\fR\fR
-.ad
-.sp .6
-.RS 4n
-Stub application that is employed to \fBdldump\fR(3C) 64-bit objects.
+Stub application that is employed to \fBdldump\fR(3C) objects.
 .RE
 
 .sp
@@ -876,17 +830,7 @@ Stub application that is employed to \fBdldump\fR(3C) 64-bit objects.
 .ad
 .sp .6
 .RS 4n
-Audit library that is employed to \fBdldump\fR(3C) 32-bit objects.
-.RE
-
-.sp
-.ne 2
-.na
-\fB\fB/usr/lib/64/libcrle.so.1\fR\fR
-.ad
-.sp .6
-.RS 4n
-Audit library that is employed to \fBdldump\fR(3C) 64-bit objects.
+Audit library that is employed to \fBdldump\fR(3C) objects.
 .RE
 
 .SH ENVIRONMENT VARIABLES
@@ -896,7 +840,7 @@ the processing of configuration files that are created by \fBcrle\fR.
 .sp
 .ne 2
 .na
-\fB\fBLD_CONFIG\fR, \fBLD_CONFIG_32\fR and \fBLD_CONFIG_64\fR\fR
+\fBLD_CONFIG\fR
 .ad
 .sp .6
 .RS 4n
@@ -906,7 +850,7 @@ Provide an alternative configuration file.
 .sp
 .ne 2
 .na
-\fB\fBLD_NOCONFIG\fR, \fBLD_NOCONFIG_32\fR and \fBLD_NOCONFIG_64\fR\fR
+\fBLD_NOCONFIG\fR
 .ad
 .sp .6
 .RS 4n
@@ -916,7 +860,7 @@ Disable configuration file processing.
 .sp
 .ne 2
 .na
-\fB\fBLD_NODIRCONFIG\fR, \fBLD_NODIRCONFIG_32\fR and \fBLD_NODIRCONFIG_64\fR\fR
+\fBLD_NODIRCONFIG\fR
 .ad
 .sp .6
 .RS 4n
@@ -926,7 +870,7 @@ Disable directory cache processing from a configuration file.
 .sp
 .ne 2
 .na
-\fB\fBLD_NOENVCONFIG\fR, \fBLD_NOENVCONFIG_32\fR and \fBLD_NOENVCONFIG_64\fR\fR
+\fBLD_NOENVCONFIG\fR
 .ad
 .sp .6
 .RS 4n
@@ -936,7 +880,7 @@ Disable environment variable processing from a configuration file.
 .sp
 .ne 2
 .na
-\fB\fBLD_NOOBJALTER\fR, \fBLD_NOOBJALTER_32\fR and \fBLD_NOOBJALTER_64\fR\fR
+\fBLD_NOOBJALTER\fR
 .ad
 .sp .6
 .RS 4n

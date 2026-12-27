@@ -21,6 +21,7 @@
 #
 # Copyright (c) 2007, 2010, Oracle and/or its affiliates. All rights reserved.
 # Copyright 2015 Nexenta Systems, Inc.  All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 
@@ -69,7 +70,6 @@ INCS += -I $(ROOT)/usr/include/kerberosv5
 CSTD=	$(CSTD_GNU99)
 
 CFLAGS += $(CCVERBOSE)
-CFLAGS64 += $(CCVERBOSE)
 CPPFLAGS += -D_REENTRANT
 CPPFLAGS += -Dsyslog=smb_syslog
 CPPFLAGS += -D_LARGEFILE64_SOURCE=1

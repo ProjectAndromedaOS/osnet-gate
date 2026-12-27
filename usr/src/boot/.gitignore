@@ -11,6 +11,7 @@
 
 #
 # Copyright 2025 Oxide Computer Company
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 *.bin
@@ -44,7 +45,6 @@ i386/pxeldr/pxeldr
 libsa/amd64/*.[ch]
 libsa/i386/*.[ch]
 efi/loader/amd64/*.[ch]
-efi/loader/i386/*.[ch]
 
 i386/loader/8x16.c
 i386/loader/vers.c

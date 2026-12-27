@@ -21,13 +21,13 @@
 #
 # Copyright 2006 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 include $(SRC)/Makefile.master
 
 SLP_COMPONENTS= javalib etc
-SUBDIRS =	$(SLP_COMPONENTS) $(MACH)
-$(BUILD64)SUBDIRS += $(MACH64)
+SUBDIRS =	$(SLP_COMPONENTS) $(MACH64)
 
 # include library definitions
 include ../Makefile.lib

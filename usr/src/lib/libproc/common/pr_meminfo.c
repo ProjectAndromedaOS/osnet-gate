@@ -22,6 +22,7 @@
 /*
  * Copyright 2002 Sun Microsystems, Inc. All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <stdlib.h>
@@ -46,10 +47,8 @@ pr_meminfo(struct ps_prochandle *Pr, const uint64_t *addrs,
 	argdes_t argd[7];
 	argdes_t *adp = &argd[0];
 	struct meminfo m;
-#ifdef _LP64
 	struct meminfo32 m32;
 	int model;
-#endif
 	int retval = -1;
 	uintptr_t inaddr, infoaddr, outaddr, validityaddr;
 	size_t outarraysize, infoarraysize;
@@ -91,7 +90,6 @@ pr_meminfo(struct ps_prochandle *Pr, const uint64_t *addrs,
 		goto out;
 	}
 
-#ifdef _LP64
 	model = Pr->status.pr_dmodel;
 	if (model == PR_MODEL_ILP32) {
 		m32.mi_info_count = info_count;
@@ -100,7 +98,6 @@ pr_meminfo(struct ps_prochandle *Pr, const uint64_t *addrs,
 		m32.mi_info_req = (caddr32_t)infoaddr;
 		m32.mi_validity = (caddr32_t)validityaddr;
 	} else
-#endif
 	{
 		m.mi_info_count = info_count;
 		m.mi_inaddr = (uint64_t *)inaddr;
@@ -137,12 +134,10 @@ pr_meminfo(struct ps_prochandle *Pr, const uint64_t *addrs,
 	 */
 
 	adp->arg_value = 0;
-#ifdef _LP64
 	if (model == PR_MODEL_ILP32) {
 		adp->arg_object = &m32;
 		adp->arg_size = sizeof (struct meminfo32);
 	} else
-#endif
 	{
 		adp->arg_object = &m;
 		adp->arg_size = sizeof (struct meminfo);

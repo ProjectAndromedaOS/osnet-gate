@@ -41,14 +41,7 @@ extern "C" {
 typedef	unsigned long	aux_val_t;
 typedef	auxv_t		aux_entry_t;
 
-/* put defines for 64-bit architectures here */
-#if defined(__sparcv9)
-#define	USR_LIB_RTLD	"/usr/lib/sparcv9/ld.so.1"
-#endif
-
-#if defined(__amd64)
-#define	USR_LIB_RTLD	"/usr/lib/amd64/ld.so.1"
-#endif
+#define	USR_LIB_RTLD	"/usr/lib/ld.so.1"
 
 /*
  * Start of an ELF Note.

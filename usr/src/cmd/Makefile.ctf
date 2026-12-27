@@ -22,6 +22,7 @@
 # Copyright 2009 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
 # Copyright 2021 Oxide Computer Company
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 #
@@ -42,6 +43,4 @@ PROCESS_CTF = $(POST_$(CTF_MODE))
 POST_PROCESS_O += $(POST_O_$(CTF_MODE))
 
 CFLAGS += $(CTF_FLAGS)
-CFLAGS64 += $(CTF_FLAGS_64)
 NATIVE_CFLAGS += $(CTF_FLAGS)
-NATIVE_CFLAGS64 += $(CTF_FLAGS_64)

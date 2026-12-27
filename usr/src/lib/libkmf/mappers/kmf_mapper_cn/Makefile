@@ -19,14 +19,13 @@
 # CDDL HEADER END
 #
 # Copyright (c) 2010, Oracle and/or its affiliates. All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 # The CN KMF mapper. Maps a certificate to its Common Name value.
 #
 include         $(SRC)/lib/Makefile.lib
 
-SUBDIRS =	$(MACH)
-
-$(BUILD64)SUBDIRS += $(MACH64)
+SUBDIRS =	$(MACH64)
 
 all :=          TARGET= all
 check :=        TARGET= check

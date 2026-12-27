@@ -12,6 +12,7 @@
 #
 # Copyright (c) 2012, 2016 by Delphix. All rights reserved.
 # Copyright 2022 Tintri by DDN, Inc. All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 include $(SRC)/cmd/Makefile.cmd
 include $(SRC)/test/Makefile.com
@@ -21,7 +22,7 @@ KERN_OBJS = smb_sid.o
 
 large_sids_lib := LDLIBS += -L$(ROOT)/usr/lib/smbsrv -lsmb
 large_sids_lib := LDFLAGS += -R/usr/lib/smbsrv
-large_sids_kern := LDLIBS64 += -lfakekernel
+large_sids_kern := LDLIBS += -lfakekernel
 
 smb_sid.o := CPPFLAGS.first += -I $(SRC)/lib/libfakekernel/common -D_FAKE_KERNEL
 
@@ -46,14 +47,14 @@ $(TESTDIR)/%: %
 	$(POST_PROCESS)
 
 %_kern: %.c $(KERN_OBJS)
-	$(LINK64.c) -o $@ $^ $(LDLIBS64)
+	$(LINK.c) -o $@ $^ $(LDLIBS)
 	$(POST_PROCESS)
 
 smb_sid.c: $(SRC)/common/smbsrv/smb_sid.c
 	$(CP) $^ $@
 
 %.o: %.c
-	$(COMPILE64.c) $<
+	$(COMPILE.c) $<
 
 install: all $(CMDS)
 

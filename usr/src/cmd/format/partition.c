@@ -22,6 +22,7 @@
 /*
  * Copyright (c) 1991, 2010, Oracle and/or its affiliates. All rights reserved.
  * Copyright (c) 2016 by Delphix. All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -51,13 +52,13 @@ struct dk_map2	default_vtoc_map[NDKMAP] = {
 
 #if defined(_SUNOS_VTOC_16)
 
-#if defined(i386)
+#if defined(__x86)
 	{	V_BOOT,		V_UNMNT	},		/* i - 8 */
 	{	V_ALTSCTR,	0	},		/* j - 9 */
 
 #else
 #error No VTOC format defined.
-#endif			/* defined(i386) */
+#endif			/* defined(__x86) */
 
 	{	V_UNASSIGNED,	0	},		/* k - 10 */
 	{	V_UNASSIGNED,	0	},		/* l - 11 */
@@ -223,7 +224,7 @@ change_partition(int num)
 	 * strict bounds checking is done on the values given.
 	 */
 
-#if defined(i386)
+#if defined(__x86)
 
 	if (tag != V_UNASSIGNED && tag != V_BACKUP && tag != V_BOOT) {
 		/*
@@ -245,7 +246,7 @@ change_partition(int num)
 			}
 		}
 	}
-#endif	/* defined(i386) */
+#endif	/* defined(__x86) */
 
 	ioparam.io_bounds.lower = 0;
 	ioparam.io_bounds.upper = ncyl - 1;
@@ -276,7 +277,7 @@ change_partition(int num)
 	}
 
 
-#if defined(i386)
+#if defined(__x86)
 
 	if (i < cyl_offset && tag != V_UNASSIGNED && tag != V_BACKUP &&
 	    tag != V_BOOT) {
@@ -300,7 +301,7 @@ change_partition(int num)
 		}
 	}
 
-#endif	/* defined(i386) */
+#endif	/* defined(__x86) */
 
 	/*
 	 * If user has entered a V_BACKUP tag then the partition

@@ -11,17 +11,17 @@
 
 #
 # Copyright 2026 Oxide Computer Company
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 PROGS = \
 	spawn-syscall
 
-PROGS32 = $(PROGS:%=%.32)
 PROGS64 = $(PROGS:%=%.64)
 
 ROOTOPTDIR = $(ROOT)/opt/os-tests/tests
 ROOTOPTSPAWN = $(ROOTOPTDIR)/spawn
-ROOTOPTPROGS = $(PROGS32:%=$(ROOTOPTSPAWN)/%) \
+ROOTOPTPROGS = \
 	$(PROGS64:%=$(ROOTOPTSPAWN)/%)
 
 include $(SRC)/cmd/Makefile.cmd
@@ -29,17 +29,16 @@ include $(SRC)/cmd/Makefile.cmd
 CSTD = $(CSTD_GNU17)
 .KEEP_STATE:
 
-all: $(PROGS32) $(PROGS64)
+all: $(PROGS64)
 
 install: $(ROOTOPTPROGS)
 
 clean:
-	$(RM) $(OBJS32) $(OBJS64)
+	$(RM) $(OBJS64)
 
-$(PROGS32): $(OBJS32)
 $(PROGS64): $(OBJS64)
 
-$(ROOTOPTPROGS): $(PROGS32) $(PROGS64) $(ROOTOPTSPAWN)
+$(ROOTOPTPROGS): $(PROGS64) $(ROOTOPTSPAWN)
 
 $(ROOTOPTDIR):
 	$(INS.dir)
@@ -50,23 +49,15 @@ $(ROOTOPTSPAWN): $(ROOTOPTDIR)
 $(ROOTOPTSPAWN)/%: %
 	$(INS.file)
 
-%.32.o: %.c
+%.64.o: %.c
 	$(COMPILE.c) -o $@ $<
 	$(POST_PROCESS_O)
 
-%.64.o: %.c
-	$(COMPILE64.c) -o $@ $<
-	$(POST_PROCESS_O)
-
 %.64: %.64.o
-	$(LINK64.c) -o $@ $< $(LDLIBS64)
-	$(POST_PROCESS)
-
-%.32: %.32.o
 	$(LINK.c) -o $@ $< $(LDLIBS)
 	$(POST_PROCESS)
 
 clobber: clean
-	$(RM) $(PROGS32) $(PROGS64)
+	$(RM) $(PROGS64)
 
 FRC:

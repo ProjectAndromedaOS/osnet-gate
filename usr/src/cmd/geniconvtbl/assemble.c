@@ -22,6 +22,7 @@
 /*
  * Copyright (c) 1999 by Sun Microsystems, Inc.
  * All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <assert.h>
@@ -529,9 +530,6 @@ relocation_II(itm_hdr_t	*itm_header, itm_info_hdr_t	*info_header)
 			continue;
 		}
 		if ((sizeof (itm_place_t)) < name->name.size) {
-#if !defined(_LP64)
-			name->reloc.itm_pad = 0;
-#endif
 			name->reloc.itm_ptr = n_plc;
 			n_plc += name->name.size;
 		}
@@ -620,9 +618,6 @@ fix_itmc_ref_reloc(itmc_ref_t	*ref, itm_place2_t place)
 	itmc_ref_link_t		*rl;
 
 	ref->reloc.itm_ptr = place;
-#if !defined(_LP64)
-	ref->reloc.itm_pad = 0;
-#endif
 
 	if (NULL != ref->referencer) {
 		ref->referencer->itm_ptr = place;
@@ -1077,10 +1072,6 @@ output(itm_hdr_t	*itm_header, itm_info_hdr_t	*info_header)
 
 		for (ref = ref_first[ITMC_OBJ_STRING]; ref; ref = ref->next) {
 			itm_data_t	data;
-#if !defined(_LP64)
-			data.place.itm_pad = 0;
-			data.pad = 0;
-#endif
 			data.place = ref->reloc;
 			data.size = ref->size;
 			(void) fwrite(&data, sizeof (itm_data_t), 1, fp);
@@ -1129,13 +1120,7 @@ output(itm_hdr_t	*itm_header, itm_info_hdr_t	*info_header)
 				continue;
 			}
 			data.size = name->name.size;
-#if !defined(_LP64)
-			data.pad = 0;
-#endif
 			if ((sizeof (itm_place_t)) < data.size) {
-#if !defined(_LP64)
-				data.place.itm_pad = 0;
-#endif
 				data.place.itm_ptr = name->reloc.itm_ptr;
 			} else {
 				data.place = name->name.place;
@@ -1155,14 +1140,8 @@ output(itm_hdr_t	*itm_header, itm_info_hdr_t	*info_header)
 			    (0 == name->name.size)) {
 				continue;
 			}
-#if !defined(_LP64)
-			data.pad = 0;
-#endif
 			data.size = name->name.size;
 			if ((sizeof (itm_place_t)) < data.size) {
-#if !defined(_LP64)
-				data.place.itm_pad = 0;
-#endif
 				data.place.itm_ptr = name->reloc.itm_ptr;
 			} else {
 				data.place = name->name.place;

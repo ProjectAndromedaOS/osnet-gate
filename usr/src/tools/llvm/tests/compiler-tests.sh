@@ -302,12 +302,10 @@ check "ct-static-analyzer-reports-the-null-dereference" \
 # file (-nostdlib).  No target library or startup object exists on the
 # host.
 S=$X/sdkroot
-for d in amd64 aarch64; do
-	mkdir -p "$S/usr/sdk/lib/$d" &&
-	    (cd "$S/usr/sdk/lib/$d" &&
-	    : > crt1.o && : > crti.o && : > crtn.o && : > values-Xa.o &&
-	    : > values-xpg6.o)
-done
+mkdir -p "$S/usr/sdk/lib" &&
+    (cd "$S/usr/sdk/lib" &&
+    : > crt1.o && : > crti.o && : > crtn.o && : > values-Xa.o &&
+    : > values-xpg6.o)
 job() {	# FILE PROG: the arguments of the job of PROG in -### FILE, one a line
 	grep -E "^ *\"[^\"]*/$2\" " "$1" | head -1 | tr ' ' '\n' |
 	    sed -e 's/^"//' -e 's/"$//' | sed '/^$/d'
@@ -329,8 +327,6 @@ for t in x86_64 aarch64; do
 	grep '^#define _REENTRANT' "$X/$t-m")
 	check "ct-andromeda-$t-definitions" \
 	    "$tr: operating system definitions" none "$bad"
-	ad=$t
-	[ $t = x86_64 ] && ad=amd64
 	"$A/bin/clang" --target=$tr --sysroot="$S" -### -c "$X/f.c" \
 	    -o "$X/f-$t.o" > "$X/$t-cc" 2>&1
 	"$A/bin/clang++" --target=$tr --sysroot="$S" -### -c "$X/f.cc" \
@@ -358,7 +354,7 @@ for t in x86_64 aarch64; do
 	    "$tr: the integrated assembler (-cc1as)" \
 	    sh -c "grep -q '\"-cc1as\"' '$X/$t-as' &&
 	    test \$(grep -c '^ *\"' '$X/$t-as') = 1"
-	L=$S/usr/sdk/lib/$ad
+	L=$S/usr/sdk/lib
 	for k in exe shared static cxx; do
 		case $k in
 		exe) "$A/bin/clang" --target=$tr --sysroot="$S" -### \
@@ -381,7 +377,7 @@ for t in x86_64 aarch64; do
 	xx="--push-state -Bstatic -lc++ -lc++abi -lunwind -lm $b -lc"
 	xx="$xx --pop-state"
 	same "$(cat "$X/$t-ld-exe.args")" "--sysroot=$S --hash-style=sysv\
- --eh-frame-hdr -dynamic-linker /usr/lib/$ad/ld.so.1 -o $X/a.out $L/crt1.o\
+ --eh-frame-hdr -dynamic-linker /usr/lib/ld.so.1 -o $X/a.out $L/crt1.o\
  $crt $rt -L$L $X/f.o $sys $re $L/crtn.o "
 	check "ct-andromeda-$t-link-executable" \
 	    "$tr: LLD, ld.so.1, startup objects, static system libraries" \
@@ -395,13 +391,13 @@ for t in x86_64 aarch64; do
  $re $L/crtn.o "
 	check "ct-andromeda-$t-link-static" "$tr: -static" test $? -eq 0
 	same "$(cat "$X/$t-ld-cxx.args")" "--sysroot=$S --hash-style=sysv\
- --eh-frame-hdr -dynamic-linker /usr/lib/$ad/ld.so.1 -o $X/a.out $L/crt1.o\
+ --eh-frame-hdr -dynamic-linker /usr/lib/ld.so.1 -o $X/a.out $L/crt1.o\
  $crt $rt -L$L $X/f.o $xx $re $L/crtn.o "
 	check "ct-andromeda-$t-link-cxx" \
 	    "$tr: C++: libc++, libc++abi, libunwind, libm, statically" \
 	    test $? -eq 0
 	bad=$(for f in cc cxx ld-exe ld-cxx; do
-		sed -e "s,\"$S/[^\"]*\",,g" -e "s,\"/usr/lib/$ad/ld.so.1\",," \
+		sed -e "s,\"$S/[^\"]*\",,g" -e "s,\"/usr/lib/ld.so.1\",," \
 		    "$X/$t-$f" | grep -E -o \
 		    '(^|/)(gcc|g\+\+|cc1|collect2|ld)"|"/(usr|opt|lib)/[^"]*"'
 	done)
@@ -421,7 +417,7 @@ T=x86_64-unknown-andromeda
     "$A/bin/llvm-readelf" -h -S -d "$X/libn.so.1" > "$X/n.so.elf" 2>&1
 check "ct-andromeda-lld-links" "LLD links an executable and a shared object" \
     test $? -eq 0
-bad=$(grep -q 'Requesting program interpreter: /usr/lib/amd64/ld.so.1' \
+bad=$(grep -q 'Requesting program interpreter: /usr/lib/ld.so.1' \
     "$X/n.exe.elf" || echo interpreter
 grep -q 'Type: *EXEC' "$X/n.exe.elf" || echo "not ET_EXEC"
 grep -q 'Type: *DYN' "$X/n.so.elf" || echo "not ET_DYN"

@@ -21,6 +21,7 @@
 #
 # Copyright (c) 2007, 2010, Oracle and/or its affiliates. All rights reserved.
 # Copyright 2018-2021 Tintri by DDN, Inc. All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 
@@ -49,7 +50,6 @@ CSTD=		$(CSTD_GNU99)
 C99LMODE=	-Xc99=%all
 
 CFLAGS += $(CCVERBOSE)
-CFLAGS64 += $(CCVERBOSE)
 
 CERRWARN	+= -_gcc=-Wno-parentheses
 

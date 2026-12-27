@@ -20,6 +20,7 @@
 #
 #
 # Copyright (c) 2010, Oracle and/or its affiliates. All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 MODULE = list.so
@@ -29,6 +30,5 @@ MODSRCS = listmod.c \
 	  list.c
 
 include ../../../../Makefile.cmd
-include ../../../../Makefile.cmd.64
 include ../../Makefile.amd64
 include ../../../Makefile.module

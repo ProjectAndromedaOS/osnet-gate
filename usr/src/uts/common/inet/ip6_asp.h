@@ -21,6 +21,7 @@
 /*
  * Copyright 2007 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #ifndef	_INET_IP6_ASP_H
@@ -120,7 +121,7 @@ extern boolean_t	ip6_asp_can_lookup(ip_stack_t *);
 extern void	ip6_asp_table_refrele(ip_stack_t *);
 extern char	*ip6_asp_lookup(const in6_addr_t *, uint32_t *, ip_stack_t *);
 extern void	ip6_asp_replace(mblk_t *mp, ip6_asp_t *, size_t, boolean_t,
-    ip_stack_t *, model_t);
+    ip_stack_t *);
 extern int	ip6_asp_get(ip6_asp_t *, size_t, ip_stack_t *);
 extern boolean_t	ip6_asp_labelcmp(const char *, const char *);
 extern void	ip6_asp_pending_op(queue_t *, mblk_t *, aspfunc_t);

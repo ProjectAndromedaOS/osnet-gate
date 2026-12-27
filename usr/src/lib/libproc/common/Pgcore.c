@@ -172,7 +172,6 @@ per_lwp(void *data, const lwpstatus_t *lsp, const lwpsinfo_t *lip)
 		if (write_note(pgc->pgc_fd, NT_LWPSTATUS, lsp,
 		    sizeof (lwpstatus_t), pgc->pgc_doff) != 0)
 			return (1);
-#ifdef _LP64
 	} else {
 		lwpsinfo32_t li32;
 		lwpstatus32_t ls32;
@@ -186,7 +185,6 @@ per_lwp(void *data, const lwpstatus_t *lsp, const lwpsinfo_t *lip)
 		if (write_note(pgc->pgc_fd, NT_LWPSTATUS, &ls32,
 		    sizeof (lwpstatus32_t), pgc->pgc_doff) != 0)
 			return (1);
-#endif	/* _LP64 */
 	}
 
 	if (Plwp_getxregs(P, lsp->pr_lwpid, &xregs, &size) == 0) {
@@ -215,14 +213,12 @@ per_lwp(void *data, const lwpstatus_t *lsp, const lwpsinfo_t *lip)
 		if (write_note(pgc->pgc_fd, NT_SPYMASTER, &ps,
 		    sizeof (psinfo_t), pgc->pgc_doff) != 0)
 			return (1);
-#ifdef _LP64
 	} else {
 		psinfo32_t ps32;
 		psinfo_n_to_32(&ps, &ps32);
 		if (write_note(pgc->pgc_fd, NT_SPYMASTER, &ps32,
 		    sizeof (psinfo32_t), pgc->pgc_doff) != 0)
 			return (1);
-#endif	/* _LP64 */
 	}
 
 
@@ -369,7 +365,6 @@ write_shdr(pgcore_t *pgc, const char *name, uint_t type, ulong_t flags,
 			return (-1);
 
 		*pgc->pgc_soff += sizeof (shdr);
-#ifdef _LP64
 	} else {
 		Elf64_Shdr shdr;
 
@@ -392,7 +387,6 @@ write_shdr(pgcore_t *pgc, const char *name, uint_t type, ulong_t flags,
 			return (-1);
 
 		*pgc->pgc_soff += sizeof (shdr);
-#endif	/* _LP64 */
 	}
 
 	return (0);
@@ -568,11 +562,7 @@ dump_map(void *data, const prmap_t *pmp, const char *name)
 {
 	pgcore_t *pgc = data;
 	struct ps_prochandle *P = pgc->P;
-#ifdef _LP64
 	Elf64_Phdr phdr;
-#else
-	Elf32_Phdr phdr;
-#endif
 	size_t n;
 
 	bzero(&phdr, sizeof (phdr));
@@ -686,7 +676,6 @@ exclude:
 			return (1);
 
 		*pgc->pgc_poff += sizeof (phdr);
-#ifdef _LP64
 	} else {
 		Elf32_Phdr phdr32;
 
@@ -703,7 +692,6 @@ exclude:
 			return (1);
 
 		*pgc->pgc_poff += sizeof (phdr32);
-#endif	/* _LP64 */
 	}
 
 	return (0);
@@ -759,7 +747,6 @@ write_shstrtab(struct ps_prochandle *P, pgcore_t *pgc)
 			return (1);
 
 		*pgc->pgc_soff += sizeof (shdr);
-#ifdef _LP64
 	} else {
 		Elf64_Shdr shdr;
 
@@ -779,7 +766,6 @@ write_shstrtab(struct ps_prochandle *P, pgcore_t *pgc)
 			return (1);
 
 		*pgc->pgc_soff += sizeof (shdr);
-#endif	/* _LP64 */
 	}
 
 	*pgc->pgc_doff += roundup(size, 8);
@@ -912,8 +898,6 @@ Pfgcore(struct ps_prochandle *P, int fd, core_content_t content)
 		doff = boff = ehdr.e_ehsize +
 		    ehdr.e_phentsize * nphdrs +
 		    ehdr.e_shentsize * nshdrs;
-
-#ifdef _LP64
 	} else {
 		Elf64_Ehdr ehdr;
 
@@ -970,8 +954,6 @@ Pfgcore(struct ps_prochandle *P, int fd, core_content_t content)
 		doff = boff = ehdr.e_ehsize +
 		    ehdr.e_phentsize * nphdrs +
 		    ehdr.e_shentsize * nshdrs;
-
-#endif	/* _LP64 */
 	}
 
 	/*
@@ -1000,7 +982,6 @@ Pfgcore(struct ps_prochandle *P, int fd, core_content_t content)
 		    P->nauxv * sizeof (P->auxv[0]), &doff) != 0) {
 			goto err;
 		}
-#ifdef _LP64
 	} else {
 		psinfo32_t pi32;
 		pstatus32_t ps32;
@@ -1031,7 +1012,6 @@ Pfgcore(struct ps_prochandle *P, int fd, core_content_t content)
 		}
 
 		free(av32);
-#endif	/* _LP64 */
 	}
 
 	if (write_note(fd, NT_PLATFORM, plat, platlen, &doff) != 0 ||
@@ -1143,7 +1123,6 @@ Pfgcore(struct ps_prochandle *P, int fd, core_content_t content)
 		if (gc_pwrite64(fd, &phdr, sizeof (phdr), poff) != 0)
 			goto err;
 		poff += sizeof (phdr);
-#ifdef _LP64
 	} else {
 		Elf64_Phdr phdr;
 
@@ -1157,7 +1136,6 @@ Pfgcore(struct ps_prochandle *P, int fd, core_content_t content)
 		if (gc_pwrite64(fd, &phdr, sizeof (phdr), poff) != 0)
 			goto err;
 		poff += sizeof (phdr);
-#endif	/* _LP64 */
 	}
 
 	/*

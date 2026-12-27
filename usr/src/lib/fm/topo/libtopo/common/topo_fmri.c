@@ -25,6 +25,7 @@
  */
 /*
  * Copyright 2020 Joyent, Inc.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <ctype.h>
@@ -1076,13 +1077,8 @@ topo_fmri_facility(topo_hdl_t *thp, nvlist_t *rsrc, const char *fac_type,
 	rv = nvlist_add_nvlist(in, TOPO_PROP_RESOURCE, rsrc);
 	rv |= nvlist_add_string(in, FM_FMRI_FACILITY_TYPE, fac_type);
 	rv |= nvlist_add_uint32(in, "type", fac_subtype);
-#ifdef _LP64
 	rv |= nvlist_add_uint64(in, "callback", (uint64_t)cb);
 	rv |= nvlist_add_uint64(in, "callback-args", (uint64_t)cb_args);
-#else
-	rv |= nvlist_add_uint32(in, "callback", (uint32_t)cb);
-	rv |= nvlist_add_uint32(in, "callback-args", (uint32_t)cb_args);
-#endif
 	if (rv != 0)
 		return (set_error(thp, ETOPO_FMRI_NVL, err,
 		    TOPO_METH_PROP_GET, in));

@@ -23,6 +23,7 @@
 # Use is subject to license terms.
 #
 # Copyright (c) 2018, Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
 LIBRARY=	libmpscsi_vhci.a
 VERS=		.1
@@ -62,7 +63,6 @@ SRCDIR =	../common
 LIBS =		$(DYNLIB)
 LDLIBS +=	-lc -ldevinfo -lsysevent -lnvpair
 
-CFLAGS +=	$(CCVERBOSE)
 CPPFLAGS +=	-I$(SRCDIR) -D_POSIX_PTHREAD_SEMANTICS
 CPPFLAGS +=	-DBUILD_TIME='"Wed Sep 24 12:00:00 2008"'
 

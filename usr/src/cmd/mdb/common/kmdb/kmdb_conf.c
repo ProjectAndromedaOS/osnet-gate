@@ -21,6 +21,7 @@
 /*
  * Copyright 2009 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <sys/isa_defs.h>
@@ -51,8 +52,6 @@ mdb_conf_isa(void)
 #endif	/* __sparcv9 */
 #elif defined(__amd64)
 	return ("amd64");
-#elif defined(__i386)
-	return ("i386");
 #else
 #error	"unknown ISA"
 #endif

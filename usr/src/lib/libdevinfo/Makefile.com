@@ -24,6 +24,7 @@
 #
 # Copyright (c) 2018, Joyent, Inc.
 # Copyright 2026 Oxide Computer Company
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
 LIBRARY=	libdevinfo.a
 VERS=		.1
@@ -39,7 +40,6 @@ include ../../Makefile.rootfs
 LIBS =		$(DYNLIB)
 LDLIBS +=	-lnvpair -lsec -lc -lgen
 
-CFLAGS +=	$(CCVERBOSE)
 CPPFLAGS +=	-I..
 
 .KEEP_STATE:

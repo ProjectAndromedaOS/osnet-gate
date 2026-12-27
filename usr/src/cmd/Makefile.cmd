@@ -67,9 +67,7 @@ ROOTETCZONES=	$(ROOTETC)/zones
 ROOTETCFTPD=	$(ROOT)/etc/ftpd
 ROOTETCINET=	$(ROOT)/etc/inet
 ROOTCCSBIN=	$(ROOT)/usr/ccs/bin
-ROOTCCSBIN64=	$(ROOTCCSBIN)/$(MACH64)
 ROOTCCSBINLINKDIR=	$(ROOT)/../../bin
-ROOTCCSBINLINKDIR64=	$(ROOT)../../../bin/$(MACH)
 ROOTCCSLIB=	$(ROOT)/usr/ccs/lib
 ROOTUSRKVM=	$(ROOT)/usr/kvm
 ROOTHAS=	$(ROOT)/usr/has
@@ -77,20 +75,11 @@ ROOTHASBIN=	$(ROOT)/usr/has/bin
 ROOTHASLIB=	$(ROOT)/usr/has/lib
 ROOTXPG4=	$(ROOT)/usr/xpg4
 ROOTXPG4BIN=	$(ROOT)/usr/xpg4/bin
-ROOTXPG4BIN32=	$(ROOTXPG4BIN)/$(MACH32)
-ROOTXPG4BIN64=	$(ROOTXPG4BIN)/$(MACH64)
 ROOTXPG6=	$(ROOT)/usr/xpg6
 ROOTXPG6BIN=	$(ROOT)/usr/xpg6/bin
 ROOTLOCALEDEF=	$(ROOT)/usr/lib/localedef
 ROOTCHARMAP=	$(ROOTLOCALEDEF)/charmap
 ROOTI18NEXT=	$(ROOTLOCALEDEF)/extensions
-ROOTI18NEXT64=	$(ROOTLOCALEDEF)/extensions/$(MACH64)
-ROOTBIN32=	$(ROOTBIN)/$(MACH32)
-ROOTBIN64=	$(ROOTBIN)/$(MACH64)
-ROOTCMDDIR64=	$(ROOTCMDDIR)/$(MACH64)
-ROOTLIB64=	$(ROOTLIB)/$(MACH64)
-ROOTUSRSBIN32=	$(ROOTUSRSBIN)/$(MACH32)
-ROOTUSRSBIN64=	$(ROOTUSRSBIN)/$(MACH64)
 ROOTVARSMB=	$(ROOT)/var/smb
 
 
@@ -107,14 +96,12 @@ ROOTSHAUDIO=	$(ROOT)/usr/share/audio
 ROOTAUDIOSAMP=	$(ROOTSHAUDIO)/samples
 ROOTAUDIOSAMPAU=$(ROOTAUDIOSAMP)/au
 
-ISAEXEC=	$(ROOT)/usr/lib/isaexec
 PLATEXEC=	$(ROOT)/usr/lib/platexec
 
 #
 # Enable the stack protector by default.
 #
 CFLAGS +=	$(CCSTACKPROTECT)
-CFLAGS64 +=	$(CCSTACKPROTECT)
 
 LDLIBS =	$(LDLIBS.cmd) $(LDSTACKPROTECT)
 
@@ -143,30 +130,17 @@ ROOTETCPROG=	$(PROG:%=$(ROOTETC)/%)
 ROOTHASBINPROG= $(PROG:%=$(ROOTHASBIN)/%)
 ROOTHASLIBPROG= $(PROG:%=$(ROOTHASLIB)/%)
 ROOTCCSBINPROG=	$(PROG:%=$(ROOTCCSBIN)/%)
-ROOTCCSBINPROG64=	  $(PROG:%=$(ROOTCCSBIN64)/%)
 ROOTCCSBINLINK=$(PROG:%=  $(ROOTCCSBINLINKDIR)/%)
-ROOTCCSBINLINK64=$(PROG:%=$(ROOTCCSBINLINKDIR64)/%)
 ROOTUSRKVMPROG=	$(PROG:%=$(ROOTUSRKVM)/%)
 ROOTXPG4PROG=	$(XPG4PROG:%=$(ROOTXPG4BIN)/%)
-ROOTXPG4PROG32=	$(XPG4PROG:%=$(ROOTXPG4BIN32)/%)
-ROOTXPG4PROG64=	$(XPG4PROG:%=$(ROOTXPG4BIN64)/%)
 ROOTXPG6PROG=	$(XPG6PROG:%=$(ROOTXPG6BIN)/%)
 ROOTLOCALEPROG=	$(PROG:%=$(ROOTLOCALEDEF)/%)
-ROOTPROG64=	$(PROG:%=$(ROOTBIN64)/%)
-ROOTPROG32=	$(PROG:%=$(ROOTBIN32)/%)
-ROOTCMD64=	$(PROG:%=$(ROOTCMDDIR64)/%)
-ROOTUSRSBINPROG32=	$(PROG:%=$(ROOTUSRSBIN32)/%)
-ROOTUSRSBINPROG64=	$(PROG:%=$(ROOTUSRSBIN64)/%)
 ROOTLIBSVCBINPROG=	$(PROG:%=$(ROOTLIBSVCBIN)/%)
 
 # Note that commands in usr/src/cmd/sgs have separate targets for this
 INS.ccsbinlink= \
 	$(RM) $(ROOTCCSBINPROG); \
 	$(SYMLINK) ../../bin/$(PROG) $(ROOTCCSBINPROG)
-
-INS.ccsbinlink64= \
-	$(RM) $(ROOTCCSBINPROG64); \
-	$(SYMLINK) ../../../bin/$(MACH64)/$(PROG) $(ROOTCCSBINPROG64)
 
 ROOTETCDEFAULT=	$(ROOTETC)/default
 ROOTETCDEFAULTFILES=	$(DEFAULTFILES:%.dfl=$(ROOTETCDEFAULT)/%)
@@ -276,15 +250,6 @@ $(ROOTBIN)/%: %
 $(ROOTLIB)/%: %
 	$(INS.file)
 
-$(ROOTBIN64)/%: %
-	$(INS.file)
-
-$(ROOTLIB64)/%: %
-	$(INS.file)
-
-$(ROOTBIN32)/%: %
-	$(INS.file)
-
 $(ROOTSHLIB)/%: %
 	$(INS.file)
 
@@ -301,12 +266,6 @@ $(ROOTSBIN)/%: %
 	$(INS.file)
 
 $(ROOTUSRSBIN)/%: %
-	$(INS.file)
-
-$(ROOTUSRSBIN32)/%: %
-	$(INS.file)
-
-$(ROOTUSRSBIN64)/%: %
 	$(INS.file)
 
 $(ROOTETC)/%: %
@@ -345,12 +304,6 @@ $(ROOTUSRKVM)/%: %
 $(ROOTXPG4BIN)/%: %.xpg4
 	$(INS.rename)
 
-$(ROOTXPG4BIN32)/%: %.xpg4
-	$(INS.rename)
-
-$(ROOTXPG4BIN64)/%: %.xpg4
-	$(INS.rename)
-
 $(ROOTXPG6BIN)/%: %.xpg6
 	$(INS.rename)
 
@@ -361,9 +314,6 @@ $(ROOTCHARMAP)/%: %
 	$(INS.file)
 
 $(ROOTI18NEXT)/%: %
-	$(INS.file)
-
-$(ROOTI18NEXT64)/%: %
 	$(INS.file)
 
 $(ROOTLIBSVCMETHOD)/%: %
@@ -442,9 +392,6 @@ $(ROOTSHLIBCCS)/%: ../common/%
 $(ROOTCCSBINLINKDIR)/%: %
 	$(INS.ccsbinlink)
 
-$(ROOTCCSBINLINKDIR64)/%: %
-	$(INS.ccsbinlink64)
-
 $(ROOTVARSMB)/%: %
 	$(INS.file)
 
@@ -466,9 +413,6 @@ TEXT_DOMAIN= SUNW_OST_OSCMD
 
 CLOBBERFILES += $(XPG4) $(XPG6) $(DCFILE)
 
-# This flag is for programs which should not build a 32-bit binary
-64ONLY=	 $($(MACH)_64ONLY)
-
 # For programs that are installed in the root filesystem,
 # build $(ROOTFS_PROG) rather than $(PROG)
-$(64ONLY)$(ROOTFS_PROG) := LDFLAGS += -Wl,-I/lib/ld.so.1
+$(ROOTFS_PROG) := LDFLAGS += -Wl,-I/lib/ld.so.1

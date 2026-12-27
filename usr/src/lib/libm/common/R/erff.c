@@ -24,16 +24,13 @@
 /*
  * Copyright 2005 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #pragma weak __erff = erff
 #pragma weak __erfcf = erfcf
 
 #include "libm.h"
-
-#if defined(__i386) && !defined(__amd64)
-extern int __swapRP(int);
-#endif
 
 float
 erff(float x) {
@@ -49,21 +46,11 @@ float
 erfcf(float x) {
 	float	f;
 	int	ix;
-#if defined(__i386) && !defined(__amd64)
-	int	rp;
-#endif
 
 	ix = *(int *)&x & ~0x80000000;
 	if (ix > 0x7f800000)	/* x is NaN */
 		return (x * x);
 
-#if defined(__i386) && !defined(__amd64)
-	rp = __swapRP(fp_extended);
-#endif
 	f = (float)erfc((double)x);
-#if defined(__i386) && !defined(__amd64)
-	if (rp != fp_extended)
-		(void) __swapRP(rp);
-#endif
 	return (f);
 }

@@ -11,6 +11,7 @@
 
 /*
  * Copyright 2026 Oxide Computer Company
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #ifndef _POSIX_SPAWN_COMMON_H
@@ -41,11 +42,9 @@ extern "C" {
 #endif
 
 /*
- * Both 32-bit and 64-bit child helpers are built. Each test program exercises
- * both to verify posix_spawn works across data models.
+ * The child helpers that each test program exercises.
  */
-#define	POSIX_SPAWN_CHILD_HELPERS	"posix_spawn_child.32", \
-					"posix_spawn_child.64"
+#define	POSIX_SPAWN_CHILD_HELPERS	"posix_spawn_child.64"
 
 extern void posix_spawn_find_helper(char *, size_t, const char *);
 extern void posix_spawn_pipe_setup(posix_spawn_file_actions_t *, int [2]);

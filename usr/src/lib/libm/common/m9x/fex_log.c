@@ -25,6 +25,7 @@
 /*
  * Copyright 2006 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #pragma weak __fex_get_log = fex_get_log
@@ -110,11 +111,7 @@ static struct exc_list {
 #define FRAMEP(X)	(struct frame *)(X)
 #endif
 
-#ifdef _LP64
 #define PDIG		"16"
-#else
-#define PDIG		"8"
-#endif
 
 /* look for a matching exc_list; return 1 if one is found,
    otherwise add this one to the list and return 0 */
@@ -237,8 +234,6 @@ void fex_log_entry(const char *msg)
 	getcontext(&uc);
 #if defined(__sparc) || defined(__amd64)
 	fp = FRAMEP(uc.uc_mcontext.gregs[REG_SP]);
-#elif defined(__i386)	/* !defined(__amd64) */
-	fp = FRAMEP(uc.uc_mcontext.gregs[EBP]);
 #else
 #error Unknown architecture
 #endif
@@ -302,9 +297,6 @@ __fex_mklog(ucontext_t *uap, char *addr, int f, enum fex_exception e,
 #elif defined(__amd64)
 	stk = (char*)uap->uc_mcontext.gregs[REG_PC];
 	fp = FRAMEP(uap->uc_mcontext.gregs[REG_RBP]);
-#elif defined(__i386)	/* !defined(__amd64) */
-	stk = (char*)uap->uc_mcontext.gregs[PC];
-	fp = FRAMEP(uap->uc_mcontext.gregs[EBP]);
 #else
 #error Unknown architecture
 #endif

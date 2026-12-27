@@ -21,6 +21,7 @@
 #
 #
 # Copyright (c) 2008, 2010, Oracle and/or its affiliates. All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 MODULE = idm.so
@@ -33,7 +34,6 @@ ISCSIBASE = ../../../../../uts/common/io/scsi/adapters/iscsi
 ISERBASE = ../../../../../uts/common
 
 include ../../../../Makefile.cmd
-include ../../../../Makefile.cmd.64
 include ../../Makefile.amd64
 include ../../../Makefile.module
 

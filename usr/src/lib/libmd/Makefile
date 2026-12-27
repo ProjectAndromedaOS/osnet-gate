@@ -27,7 +27,7 @@
 
 include		$(SRC)/lib/Makefile.lib
 
-SUBDIRS=	$(MACH) $(BUILD64) $(MACH64)
+SUBDIRS=	$(MACH64)
 
 HDRS =		md4.h md5.h sha1.h sha2.h skein.h
 HDRDIR =	common

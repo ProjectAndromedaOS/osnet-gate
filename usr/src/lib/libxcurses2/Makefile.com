@@ -23,6 +23,7 @@
 # Use is subject to license terms.
 #
 # Copyright (c) 2018, Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
 LIBRARY=	libcurses.a
 VERS=	.2
@@ -87,7 +88,6 @@ LIBS =		$(DYNLIB)
 
 # definitions for install target
 ROOTLIBDIR=	$(ROOT)/usr/xpg4/lib
-ROOTLIBDIR64=	$(ROOT)/usr/xpg4/lib/$(MACH64)
 ROOTLIBS=	$(LIBS:%=$(ROOTLIBDIR)/%)
 
 LDLIBS += -lc

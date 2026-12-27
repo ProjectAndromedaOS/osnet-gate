@@ -21,6 +21,7 @@
 
 /*
  * Copyright (c) 2004, 2010, Oracle and/or its affiliates. All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /* Get the x86 version of the relocation engine */
@@ -1626,7 +1627,7 @@ ld_targ_init_x86(void)
 			M_DATASEG_PERM,		/* m_dataseg_perm */
 			M_STACK_PERM,		/* m_stack_perm */
 			M_WORD_ALIGN,		/* m_word_align */
-			MSG_ORIG(MSG_PTH_RTLD_AMD64), /* m_def_interp */
+			MSG_ORIG(MSG_PTH_RTLD),	/* m_def_interp */
 
 			/* Relocation type codes */
 			M_R_ARRAYADDR,		/* m_r_arrayaddr */

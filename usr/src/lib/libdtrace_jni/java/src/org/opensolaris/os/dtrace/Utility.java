@@ -22,6 +22,7 @@
 /*
  * Copyright 2006 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  *
  * ident	"%Z%%M%	%I%	%E% SMI"
  */
@@ -61,7 +62,6 @@ class Utility
     loadLibrary(String name, boolean debug)
     {
 	String path = System.getProperty("java.library.path");
-	path = path + ":/usr/lib/64"; /* Java bug 6254947 */
 	String[] paths = path.split(":");
 
 	if (debug) {

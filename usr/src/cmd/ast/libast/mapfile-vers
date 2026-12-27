@@ -22,6 +22,7 @@
 #
 # Copyright (c) 2006, 2010, Oracle and/or its affiliates. All rights reserved.
 # Copyright 2024 OmniOS Community Edition (OmniOSce) Association.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 #
@@ -43,23 +44,12 @@ $mapfile_version 2
 # functions
 SYMBOL_VERSION SUNWprivate_1.1 {
     global:
-$if _ELF64
 	_Sfextern		{
 				  ASSERT = {
 					  TYPE = OBJECT;
 					  SIZE = 184;
 					};
 				};
-$elif _ELF32
-	_Sfextern		{
-				  ASSERT = {
-					  TYPE = OBJECT;
-					  SIZE = 100;
-					};
-				};
-$else
-$error unknown ELFCLASS
-$endif
 	_Sfi			{
 				  ASSERT = {
 					  TYPE = OBJECT;
@@ -72,7 +62,6 @@ $endif
 					  SIZE = addrsize;
 					};
 				};
-$if _ELF64
 	_Sftable		{
 				  ASSERT = {
 					  TYPE = OBJECT;
@@ -86,28 +75,6 @@ $if _ELF64
 					};
 				};
 
-$elif _ELF32
-	_Sftable		{
-				  ASSERT = {
-					  TYPE = OBJECT;
-					$if _x86
-					  SIZE = 1192;
-					$elif _sparc
-					  SIZE = 1248;
-					$else
-					$error Unknown architecture
-					$endif
-					};
-				};
-	_Vmextern		{
-				  ASSERT = {
-					  TYPE = OBJECT;
-					  SIZE = addrsize[10];
-					};
-				};
-$else
-$error unknown ELFCLASS
-$endif
 	_Vmheap			{
 				  ASSERT = {
 					  TYPE = OBJECT;
@@ -215,46 +182,24 @@ $endif
 	_ast_iconv_name;
 	_ast_iconv_open;
 	_ast_iconv_write;
-$if _ELF64
 	_ast_info		{
 				  ASSERT = {
 					  TYPE = OBJECT;
 					  SIZE = 1064;
 					};
 				};
-$elif _ELF32
-	_ast_info		{
-				  ASSERT = {
-					  TYPE = OBJECT;
-					  SIZE = 1012;
-					};
-				};
-$else
-$error unknown ELFCLASS
-$endif
 	_ast_intercepts		{
 				  ASSERT = {
 					  TYPE = OBJECT;
 					  SIZE = addrsize[2];
 					};
 				};
-$if _ELF64
 	_ast_lc_categories	{
 				  ASSERT = {
 					  TYPE = OBJECT;
 					  SIZE = 560;
 					};
 				};
-$elif _ELF32
-	_ast_lc_categories	{
-				  ASSERT = {
-					  TYPE = OBJECT;
-					  SIZE = 336;
-					};
-				};
-$else
-$error unknown ELFCLASS
-$endif
 	_ast_lc_charsets	{
 				  ASSERT = {
 					  TYPE = OBJECT;
@@ -494,23 +439,12 @@ $endif
 	_ccmapcpy;
 	_ccmapstr;
         _dtopen;
-$if _ELF64
 	_error_info_		{
 				  ASSERT = {
 					  TYPE = OBJECT;
 					  SIZE = 176;
 					};
 				};
-$elif _ELF32
-	_error_info_		{
-				  ASSERT = {
-					  TYPE = OBJECT;
-					  SIZE = 120;
-					};
-				};
-$else
-$error unknown ELFCLASS
-$endif
 	_fini;
 	_hash_info_		{
 				  ASSERT = {
@@ -526,7 +460,6 @@ $endif
 					  SIZE = 96;
 					};
 				};
-$if _ELF64
 	_mode_table_		{
 				  ASSERT = {
 					  TYPE = OBJECT;
@@ -546,28 +479,6 @@ $if _ELF64
 					};
 				};
 
-$elif _ELF32
-	_mode_table_		{
-				  ASSERT = {
-					  TYPE = OBJECT;
-					  SIZE = 200;
-					};
-				};
-	_opt_info_		{
-				  ASSERT = {
-					  TYPE = OBJECT;
-					  SIZE = 128;
-					};
-				};
-	_proc_info_		{
-				  ASSERT = {
-					  TYPE = OBJECT;
-					  SIZE = 52;
-					};
-				};
-$else
-$error unknown ELFCLASS
-$endif
 	_re_comp;
 	_re_exec;
 	_re_putc;
@@ -575,23 +486,12 @@ $endif
 	_reg_classfun;
 	_reg_drop;
 	_reg_fatal;
-$if _ELF64
 	_reg_state		{
 				  ASSERT = {
 					  TYPE = OBJECT;
 					  SIZE = 3888;
 					};
 				};
-$elif _ELF32
-	_reg_state		{
-				  ASSERT = {
-					  TYPE = OBJECT;
-					  SIZE = 2784;
-					};
-				};
-$else
-$error unknown ELFCLASS
-$endif
 	_sfcvt;
 	_sfdlen;
 	_sfexcept;
@@ -1053,7 +953,6 @@ SYMBOL_VERSION SUNWprivate_1.1 {
 	_DATA_vmlast;
 	_DATA_vmpool;
 	_DATA_vmprofile;
-$if _ELF64
 	_Sfstderr		{
 				  ASSERT = {
 					  TYPE = OBJECT;
@@ -1084,70 +983,6 @@ $if _ELF64
 					  SIZE = 31440;
 					};
 				};
-$elif _ELF32
-	_Sfstderr		{
-				  ASSERT = {
-					  TYPE = OBJECT;
-					$if _x86
-					  SIZE = 104;
-					$elif _sparc
-					  SIZE = 112;
-					$else
-					$error Unknown architecture
-					$endif
-					};
-				};
-	_Sfstdin		{
-				  ASSERT = {
-					  TYPE = OBJECT;
-					$if _x86
-					  SIZE = 104;
-					$elif _sparc
-					  SIZE = 112;
-					$else
-					$error Unknown architecture
-					$endif
-					};
-				};
-	_Sfstdout		{
-				  ASSERT = {
-					  TYPE = OBJECT;
-					$if _x86
-					  SIZE = 104;
-					$elif _sparc
-					  SIZE = 112;
-					$else
-					$error Unknown architecture
-					$endif
-					};
-				};
-	_Stak_data		{
-				  ASSERT = {
-					  TYPE = OBJECT;
-					$if _x86
-					  SIZE = 104;
-					$elif _sparc
-					  SIZE = 112;
-					$else
-					$error Unknown architecture
-					$endif
-					};
-				};
-	_ast_conf_data		{
-				  ASSERT = {
-					  TYPE = OBJECT;
-					$if _x86
-					  SIZE = 26724;
-					$elif _sparc
-					  SIZE = 31440;
-					$else
-					$error Unknown architecture
-					$endif
-					};
-				};
-$else
-$error unknown ELFCLASS
-$endif
 	_ast_conf_ndata		{
 				  ASSERT = {
 					  TYPE = OBJECT;

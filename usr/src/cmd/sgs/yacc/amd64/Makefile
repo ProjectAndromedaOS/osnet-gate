@@ -2,9 +2,8 @@
 # CDDL HEADER START
 #
 # The contents of this file are subject to the terms of the
-# Common Development and Distribution License, Version 1.0 only
-# (the "License").  You may not use this file except in compliance
-# with the License.
+# Common Development and Distribution License (the "License").
+# You may not use this file except in compliance with the License.
 #
 # You can obtain a copy of the license at usr/src/OPENSOLARIS.LICENSE
 # or http://www.opensolaris.org/os/licensing.
@@ -20,30 +19,29 @@
 # CDDL HEADER END
 #
 #
-# Copyright 2004 Sun Microsystems, Inc.  All rights reserved.
+# Copyright 2008 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
 #
-
-# This Makefile is only to produce 64-bit yacc shared library liby.so.1
-# and not for building 64-bit yacc itself.
+# Copyright 2019 OmniOS Community Edition (OmniOSce) Association.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
-include ../Makefile.com
-include ../../../../lib/Makefile.lib.64
 
-# no messaging files here
-POFILE=
+DEFLIST=	-DELF
+
+include		../../../Makefile.cmd
+include		../Makefile.com
 
 .KEEP_STATE:
 
-all_lib: $(LIBS)
+all:		$(PROG)
 
-install_lib: all_lib $(ROOTLIBS64) $(ROOTLINKS64) $(ROOTCOMPATLINKS64)
+all_lib:	$(LIBS)
 
-include ../Makefile.targ
-include ../../../Makefile.targ
+install:	all $(ROOTPROG) $(ROOTYACCPAR) $(ROOTCCSBINLINK)
+		$(RM) $(ROOTCCSBIN)/yaccpar
+		$(SYMLINK) ../../share/lib/ccs/yaccpar $(ROOTCCSBIN)/yaccpar
 
-all:	FRC
+install_lib:	all_lib $(ROOTLIBS) $(ROOTLINKS) $(DYNLINKLIB) $(ROOTCOMPATLINKS)
 
-install:	FRC
-
-FRC:
+include		../Makefile.targ
+include		../../../Makefile.targ

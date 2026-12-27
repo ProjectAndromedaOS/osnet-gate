@@ -22,6 +22,7 @@
 # Copyright (c) 1996, 2010, Oracle and/or its affiliates. All rights reserved.
 # Copyright (c) 2018, Joyent, Inc.
 # Copyright 2019 OmniOS Community Edition (OmniOSce) Association.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 PROG=		ar
@@ -38,9 +39,7 @@ OBJS=		$(BLTOBJ:%=objs/%) $(COMOBJ:%=objs/%)
 XPG4OBJS=	$(BLTOBJ:%=objs.xpg4/%) $(COMOBJ:%=objs.xpg4/%)
 
 LLDFLAGS =	'-R$$ORIGIN/../../lib'
-LLDFLAGS64 =	'-R$$ORIGIN/../../../lib/$(MACH64)'
 CPPFLAGS=	-I. -I../../include $(CPPFLAGS.master) -I$(ELFCAP)
-CFLAGS +=	$(CCVERBOSE)
 CSTD=	$(CSTD_GNU99)
 
 CERRWARN +=	$(CNOWARN_UNINIT)

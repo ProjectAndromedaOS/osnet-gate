@@ -23,6 +23,7 @@
 /*
  * Copyright 2005 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 /* Copyright (c) 1983, 1984, 1985, 1986, 1987, 1988, 1989 AT&T */
 /* All Rights Reserved */
@@ -109,10 +110,8 @@ xdrmem_getlong(XDR *xdrs, long *lp)
 static bool_t
 xdrmem_putlong(XDR *xdrs, long *lp)
 {
-#if defined(_LP64)
 	if ((*lp > INT32_MAX) || (*lp < INT32_MIN))
 		return (FALSE);
-#endif
 
 	if ((sizeof (int32_t) > (uint32_t)xdrs->x_handy)) {
 		xdrs->x_private += (uint_t)xdrs->x_handy;
@@ -126,7 +125,6 @@ xdrmem_putlong(XDR *xdrs, long *lp)
 	return (TRUE);
 }
 
-#if defined(_LP64)
 static bool_t
 xdrmem_getint32(XDR *xdrs, int32_t *ip)
 {
@@ -156,7 +154,6 @@ xdrmem_putint32(XDR *xdrs, int32_t *ip)
 	xdrs->x_private += sizeof (int32_t);
 	return (TRUE);
 }
-#endif /* _LP64 */
 
 static bool_t
 xdrmem_getbytes(XDR *xdrs, caddr_t addr, int len)
@@ -255,10 +252,8 @@ xdrmem_ops(void)
 		ops.x_inline = xdrmem_inline;
 		ops.x_destroy = xdrmem_destroy;
 		ops.x_control = xdrmem_control;
-#if defined(_LP64)
 		ops.x_getint32 = xdrmem_getint32;
 		ops.x_putint32 = xdrmem_putint32;
-#endif
 	}
 	(void) mutex_unlock(&ops_lock);
 	return (&ops);

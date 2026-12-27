@@ -21,6 +21,7 @@
 /*
  * Copyright 2009 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <sys/types.h>
@@ -181,16 +182,10 @@ print_info(struct modinfo *mi)
 		(void) printf("%3d ", mi->mi_id);
 #if defined(_LP64) && !defined(__sparcv9)
 		(void) printf("%16lx ", (uintptr_t)mi->mi_base);
-#elif defined(_LP64)
+#else
 		(void) printf("%8lx ", (uintptr_t)mi->mi_base);
-#else
-		(void) printf("%8x ", (uintptr_t)mi->mi_base);
 #endif
-#if defined(_LP64)
 		(void) printf("%6lx ", mi->mi_size);
-#else
-		(void) printf("%6x ", mi->mi_size);
-#endif
 
 		p0 = mi->mi_msinfo[n].msi_p0;
 

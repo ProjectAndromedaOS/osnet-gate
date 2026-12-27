@@ -21,6 +21,7 @@
 #
 # Copyright (c) 2005, 2010, Oracle and/or its affiliates. All rights reserved.
 # Copyright 2015, Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 #
 
@@ -34,8 +35,7 @@ HDRS =		libdladm.h libdladm_impl.h libdllink.h libdlaggr.h	\
 
 HDRDIR =	common
 
-SUBDIRS =	$(MACH)
-$(BUILD64)SUBDIRS += $(MACH64)
+SUBDIRS =	$(MACH64)
 
 POFILE =	libdladm.po
 MSGFILES =	common/libdladm.c common/linkprop.c common/secobj.c	\
@@ -51,35 +51,6 @@ MSGFILES =	common/libdladm.c common/linkprop.c common/secobj.c	\
 
 XGETFLAGS =     -a -x libdladm.xcl
 
-TYPECHECK_LIB = libdladm.so.1
-TYPELIST = \
-	   dlmgmt_door_setattr_t \
-	   dlmgmt_door_createid_t \
-	   dlmgmt_door_destroyid_t \
-	   dlmgmt_door_remapid_t \
-	   dlmgmt_door_upid_t \
-	   dlmgmt_door_createconf_t \
-	   dlmgmt_door_setattr_t \
-	   dlmgmt_door_unsetattr_t \
-	   dlmgmt_door_writeconf_t \
-	   dlmgmt_door_removeconf_t \
-	   dlmgmt_door_destroyconf_t \
-	   dlmgmt_door_openconf_t \
-	   dlmgmt_door_getconfsnapshot_t \
-	   dlmgmt_door_getattr_t \
-	   dlmgmt_createconf_retval_t \
-	   dlmgmt_openconf_retval_t \
-	   dlmgmt_getconfsnapshot_retval_t \
-	   dlmgmt_door_zoneboot_t \
-	   dlmgmt_remapid_retval_t \
-	   dlmgmt_createid_retval_t \
-	   overlay_ioc_create_t \
-	   overlay_ioc_activate_t \
-	   overlay_ioc_delete_t \
-	   overlay_ioc_nprops_t \
-	   overlay_ioc_propinfo_t \
-	   overlay_ioc_prop_t
-
 all :=		TARGET = all
 clean :=	TARGET = clean
 clobber :=	TARGET = clobber
@@ -91,7 +62,7 @@ all clean clobber install: $(SUBDIRS)
 
 install_h:	$(ROOTHDRS)
 
-check:		$(CHECKHDRS) $(TYPECHECK)
+check:		$(CHECKHDRS)
 
 $(POFILE):	pofile_MSGFILES
 

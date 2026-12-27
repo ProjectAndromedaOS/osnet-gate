@@ -22,6 +22,7 @@
 #
 # Copyright 2007 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 include		../../Makefile.lib
@@ -30,8 +31,7 @@ TEXT_DOMAIN=	SUNW_OST_SYSOSPAM
 POFILE=		smb_passwd.po
 MSGFILES=	smb_passwd.c
 
-SUBDIRS=	$(MACH)
-$(BUILD64)SUBDIRS += $(MACH64)
+SUBDIRS=	$(MACH64)
 
 all	:=	TARGET= all
 clean	:=	TARGET= clean

@@ -22,6 +22,7 @@
 /*
  * Copyright 2008 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <sys/isa_defs.h>
@@ -47,9 +48,7 @@ pr_waitid(struct ps_prochandle *Pr,
 	argdes_t argd[4];		/* arg descriptors for waitid() */
 	argdes_t *adp;
 	int error;
-#ifdef _LP64
 	siginfo32_t siginfo32;
-#endif	/* _LP64 */
 
 	if (Pr == NULL)		/* no subject process */
 		return (waitid(idtype, id, infop, options));
@@ -72,7 +71,6 @@ pr_waitid(struct ps_prochandle *Pr,
 	adp->arg_value = 0;
 	adp->arg_type = AT_BYREF;
 	adp->arg_inout = AI_OUTPUT;
-#ifdef _LP64
 	if (Pstatus(Pr)->pr_dmodel == PR_MODEL_ILP32) {
 		adp->arg_object = &siginfo32;
 		adp->arg_size = sizeof (siginfo32);
@@ -80,10 +78,6 @@ pr_waitid(struct ps_prochandle *Pr,
 		adp->arg_object = infop;
 		adp->arg_size = sizeof (*infop);
 	}
-#else	/* _LP64 */
-	adp->arg_object = infop;
-	adp->arg_size = sizeof (*infop);
-#endif	/* _LP64 */
 
 	adp++;			/* options argument */
 	adp->arg_value = options;
@@ -98,9 +92,7 @@ pr_waitid(struct ps_prochandle *Pr,
 		errno = (error > 0)? error : ENOSYS;
 		return (-1);
 	}
-#ifdef _LP64
 	if (Pstatus(Pr)->pr_dmodel == PR_MODEL_ILP32)
 		siginfo_32_to_n(&siginfo32, infop);
-#endif	/* _LP64 */
 	return (0);
 }

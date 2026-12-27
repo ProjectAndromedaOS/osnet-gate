@@ -21,6 +21,7 @@
 /*
  * Copyright 2009 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <mdb/mdb_modapi.h>
@@ -459,13 +460,8 @@ rwlock_walk(uintptr_t taddr, const kthread_t *t, rwlock_block_t **rwp)
  * |------------WAITER_OFFSET------------|
  */
 
-#ifdef _LP64
 #define	RW_ADDR_WIDTH	16
 #define	RW_OWNR_WIDTH	16
-#else
-#define	RW_ADDR_WIDTH	8
-#define	RW_OWNR_WIDTH	11
-#endif
 
 #define	RW_LONG (RW_ADDR_WIDTH + 1 + RW_OWNR_WIDTH)
 #define	RW_LBL_WIDTH 12

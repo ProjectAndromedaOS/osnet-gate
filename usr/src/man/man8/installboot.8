@@ -12,7 +12,7 @@
 .\" Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 .\" Copyright 2021 Toomas Soome <tsoome@me.com>
 .\"
-.Dd Oct 16, 2021
+.Dd Dec 26, 2026
 .Dt INSTALLBOOT 8
 .Os
 .Sh NAME
@@ -99,24 +99,13 @@ The x86 UEFI systems load and start boot loader program from
 .Sy /EFI/Boot
 directory of the EFI System Partition (ESP).
 The boot loader program in ESP is named
-.Sy bootx64.efi
-for AMD64 system and
-.Sy bootia32.efi
-for i386 system.
-Note, only a 64-bit kernel is supported, even on i386 systems.
-The
-.Sy bootia32.efi
-boot program is only provided to support systems with 32-bit UEFI firmware,
-but which can support 64-bit mode.
+.Sy bootx64.efi .
+Only 64-bit UEFI firmware is supported.
 .Pp
 The
 .Sy bootx64.efi
 is copied from
-.Sy /boot/loader64.efi
-and
-.Sy bootia32.efi
-is copied from
-.Sy /boot/loader32.efi .
+.Sy /boot/loader64.efi .
 .Ss Options
 The
 .Nm

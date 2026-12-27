@@ -23,6 +23,7 @@
  *
  * Copyright 2010 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  *
  * This file does not provide any user callable functions.  See adt.c
  */
@@ -155,13 +156,8 @@ adt_to_return(datadef *def, void *p_data, int required,
     struct adt_event_state *event, char *notUsed)
 {
 
-#ifdef _LP64
 	(void) au_write(event->ae_event_handle,
 	    au_to_return64((int64_t)event->ae_rc, event->ae_type));
-#else
-	(void) au_write(event->ae_event_handle,
-	    au_to_return32((int32_t)event->ae_rc, event->ae_type));
-#endif
 }
 
 /*

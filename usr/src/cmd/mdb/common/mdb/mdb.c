@@ -26,6 +26,7 @@
  * Copyright (c) 2012 by Delphix. All rights reserved.
  * Copyright 2021 Joyent, Inc.
  * Copyright 2026 Oxide Computer Company
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -498,9 +499,7 @@ mdb_create(const char *execname, const char *arg0)
 	(void) strdirname(rootdir);
 
 	if (strcmp(strbasename(rootdir), "sparcv9") == 0 ||
-	    strcmp(strbasename(rootdir), "sparcv7") == 0 ||
-	    strcmp(strbasename(rootdir), "amd64") == 0 ||
-	    strcmp(strbasename(rootdir), "i86") == 0)
+	    strcmp(strbasename(rootdir), "sparcv7") == 0)
 		(void) strdirname(rootdir);
 
 	if (strcmp(strbasename(rootdir), "bin") == 0) {

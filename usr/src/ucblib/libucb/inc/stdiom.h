@@ -21,6 +21,7 @@
 /*
  * Copyright 2006 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*	Copyright (c) 1984, 1986, 1987, 1988, 1989 AT&T	*/
@@ -94,12 +95,6 @@ extern int	_xflsbuf(FILE *iop);
 	 * Internal routines from _findbuf.c
 	 */
 extern Uchar 	*_findbuf(FILE *iop);
-
-#ifndef _LP64
-extern int _file_set(FILE *, int, const char *);
-#define	SET_FILE(iop, fd)	(iop)->_magic = (fd); (iop)->__extendedfd = 0
-#define	_FILE_FD_MAX		255
-#endif
 
 /*
  * The following macros improve performance of the stdio by reducing the

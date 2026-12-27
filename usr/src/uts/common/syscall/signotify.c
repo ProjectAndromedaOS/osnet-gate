@@ -40,9 +40,8 @@
 #include <sys/debug.h>
 #include <sys/contract/process_impl.h>
 
-/*ARGSUSED*/
 static int
-copyin_siginfo(model_t datamodel, void *uaddr, k_siginfo_t *ksip)
+copyin_siginfo(void *uaddr, k_siginfo_t *ksip)
 {
 	return (copyin(uaddr, ksip, sizeof (k_siginfo_t)));
 }
@@ -80,7 +79,6 @@ signotify(int cmd, siginfo_t *siginfo, signotify_id_t *sn_id)
 	sigqueue_t	*sqp;
 	sigqhdr_t	*sqh;
 	u_longlong_t	sid;
-	model_t 	datamodel = get_udatamodel();
 
 	if (copyin(sn_id, &id, sizeof (signotify_id_t)))
 		return (set_errno(EFAULT));
@@ -110,7 +108,7 @@ signotify(int cmd, siginfo_t *siginfo, signotify_id_t *sn_id)
 			mutex_exit(&pidlock);
 		}
 
-		if (copyin_siginfo(datamodel, siginfo, &info))
+		if (copyin_siginfo(siginfo, &info))
 			return (set_errno(EFAULT));
 
 		/* The si_code value must indicate the signal will be queued */
@@ -228,7 +226,7 @@ sigresend(int sig, siginfo_t *siginfo, sigset_t *mask)
 		sqp->sq_info.si_signo = sig;
 		sqp->sq_info.si_code = SI_NOINFO;
 	} else {
-		if (copyin_siginfo(get_udatamodel(), siginfo, &sqp->sq_info)) {
+		if (copyin_siginfo(siginfo, &sqp->sq_info)) {
 			error = EFAULT;
 			goto bad;
 		}

@@ -22,6 +22,7 @@
 #
 # Copyright 2004 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 MODULE = crypto.so
@@ -30,6 +31,5 @@ MDBTGT = kvm
 MODSRCS = impl.c spi.c common.c sched_impl.c
 
 include ../../../../Makefile.cmd
-include ../../../../Makefile.cmd.64
 include ../../Makefile.amd64
 include ../../../Makefile.module

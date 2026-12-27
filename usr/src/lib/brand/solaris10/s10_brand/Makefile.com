@@ -22,6 +22,7 @@
 # Copyright (c) 2009, 2010, Oracle and/or its affiliates. All rights reserved.
 # Copyright (c) 2016 by Delphix. All rights reserved.
 # Copyright 2020 Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 LIBRARY =	s10_brand.a
@@ -77,7 +78,6 @@ CPPFLAGS +=	-D_REENTRANT -U_ASM \
 		-I. -I$(BRAND_SHARED)/brand/sys -I../sys \
 		-I$(UTSBASE)/common/brand/solaris10 \
 		-I$(SRC)/uts/common/fs/zfs
-CFLAGS +=	$(CCVERBOSE)
 # Needed to handle zfs include files
 CSTD=	$(CSTD_GNU99)
 DYNFLAGS +=	$(DYNFLAGS_$(CLASS))

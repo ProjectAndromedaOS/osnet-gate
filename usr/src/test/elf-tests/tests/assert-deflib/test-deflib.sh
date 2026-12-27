@@ -12,15 +12,16 @@
 
 #
 # Copyright (c) 2012, Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 #
 # This test validates that the -zassert-deflib option of ld(1) works correctly.
 # It requires that some cc is in your path and that you have passed in the path
-# to the proto area with the new version of libld.so.4. One thing that we have
-# to do is be careful with using LD_LIBRARY_PATH. Setting LD_LIBRARY_PATH does
-# not change the default search path so we want to make sure that we use a
-# different ISA (e.g. 32-bit vs 64-bit) from the binary we're generating.
+# to the proto area with the new version of libld.so.4. LD_LIBRARY_PATH makes
+# the link-editor load that libld.so.4. The link-editor would also search
+# LD_LIBRARY_PATH for libraries, and so would not find them in the default
+# search path the test depends on; -i makes it ignore LD_LIBRARY_PATH.
 #
 unalias -a
 
@@ -28,10 +29,9 @@ TESTDIR=$(dirname $0)
 
 sh_path=
 sh_lib="lib"
-sh_lib64="$sh_lib/64"
 sh_soname="libld.so.4"
 sh_cc="gcc"
-sh_cflags="-m32"
+sh_cflags="-m64 -Wl,-i"
 sh_file="${TESTDIR}/link.c"
 sh_arg0=$(basename $0)
 
@@ -50,9 +50,7 @@ function fatal
 #
 function validate
 {
-	[[ -f $sh_path/$sh_lib/$sh_soname ]] || fatal "missing 32-bit $sh_soname"
-	[[ -f $sh_path/$sh_lib64/$sh_soname ]] ||
-	    fatal "missing 64-bit $sh_soname"
+	[[ -f $sh_path/$sh_lib/$sh_soname ]] || fatal "missing $sh_soname"
 	which $sh_cc >/dev/null || fatal "cc not in path"
 }
 
@@ -67,7 +65,7 @@ function run
 	local ret
 
 	echo $3
-	LD_LIBRARY_PATH_64="$sh_path/$sh_lib64" $sh_cc $sh_cflags $sh_file $1
+	LD_LIBRARY_PATH="$sh_path/$sh_lib" $sh_cc $sh_cflags $sh_file $1
 	if [[ $? -eq $2 ]]; then
 		printf "success\n\n"
 	else

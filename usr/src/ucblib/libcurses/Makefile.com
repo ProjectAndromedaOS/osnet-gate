@@ -23,6 +23,7 @@
 # Use is subject to license terms.
 #
 # Copyright (c) 2018, Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
 LIBRARY=	libcurses.a
 VERS=		.1
@@ -73,15 +74,12 @@ OBJECTS= 		\
 include $(SRC)/lib/Makefile.lib
 
 ROOTLIBDIR=	$(ROOT)/usr/ucblib
-ROOTLIBDIR64=	$(ROOT)/usr/ucblib/$(MACH64)
 
 LIBS = $(DYNLIB)
 
-CFLAGS	+=	$(CCVERBOSE)
-CFLAGS64 +=	$(CCVERBOSE)
+CFLAGS +=	$(CCVERBOSE)
 DYNFLAGS +=	$(ZINTERPOSE)
-DYNFLAGS32 =	-R/usr/ucblib
-DYNFLAGS64 =	-R/usr/ucblib/$(MACH64)
+DYNFLAGS +=	-R/usr/ucblib
 LDLIBS +=	-ltermcap -lucb -lc
 
 CPPFLAGS = -I$(SRC)/ucbhead -I../../../lib/libc/inc $(CPPFLAGS.master)

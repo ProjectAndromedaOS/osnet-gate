@@ -23,6 +23,7 @@
 # Use is subject to license terms.
 #
 # Copyright 2019 Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
 MODULE = unix.so
 MDBTGT = kvm
@@ -31,7 +32,6 @@ MODSRCS = unix.c i86mmu.c xcall.c
 MODASMSRCS = unix_sup.S
 
 include ../../../../../Makefile.cmd
-include ../../../../../Makefile.cmd.64
 include ../../../../intel/Makefile.amd64
 include ../../../Makefile.i86pc
 include ../../../../Makefile.module

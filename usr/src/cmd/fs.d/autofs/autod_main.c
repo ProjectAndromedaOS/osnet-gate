@@ -24,11 +24,11 @@
 
 /*
  * Copyright 2026 Oxide Computer Company
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 
 #include <stdio.h>
-#include <stdio_ext.h>
 #include <stdlib.h>
 #include <unistd.h>
 #include <signal.h>
@@ -275,8 +275,6 @@ main(argc, argv)
 	if (setrlimit(RLIMIT_NOFILE, &rlset) == -1)
 		syslog(LOG_ERR, "setrlimit failed for %s: %s", AUTOMOUNTD,
 		    strerror(errno));
-
-	(void) enable_extended_FILE_stdio(-1, -1);
 
 	/*
 	 * establish our lock on the lock file and write our pid to it.

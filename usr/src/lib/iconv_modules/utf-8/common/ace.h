@@ -21,6 +21,7 @@
 /*
  * Copyright 2004 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #ifndef	_ACE_H
@@ -32,11 +33,7 @@
 extern "C" {
 #endif
 
-#ifdef  _LP64
-#define ICV_LIBIDNKITPATH	"/usr/lib/64/libidnkit.so.1"
-#else
 #define ICV_LIBIDNKITPATH	"/usr/lib/libidnkit.so.1"
-#endif
 
 typedef struct _ace_state_t {
 	void *libidnkit;

@@ -24,6 +24,7 @@
  */
 /*
  * Copyright 2015 Nexenta Systems, Inc.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -43,9 +44,9 @@
 #include <sys/types.h>
 #include <sys/fs/ufs_mount.h>
 #include <sys/dktp/fdisk.h>
-#if defined(__i386)
+#if defined(__x86)
 #include <sys/x86_archext.h>
-#endif /* __i386 */
+#endif /* __x86 */
 
 #include "libgrub_impl.h"
 
@@ -54,7 +55,7 @@
 #define	BPROP_ZFSBOOTFS	"zfs-bootfs"
 #define	BPROP_BOOTPATH	"bootpath"
 
-#if defined(__i386)
+#if defined(__x86)
 static const char cpuid_dev[] = "/dev/cpu/self/cpuid";
 
 /*
@@ -79,22 +80,22 @@ cpuid_64bit_capable(void)
 	(void) close(fd);
 	return (ret);
 }
-#endif /* __i386 */
+#endif /* __x86 */
 
 
 /*
  * Expand $ISAIDR
  */
-#if !defined(__i386)
+#if !defined(__x86)
 /* ARGSUSED */
-#endif /* __i386 */
+#endif /* __x86 */
 static size_t
 barg_isadir_var(char *var, int sz)
 {
-#if defined(__i386)
+#if defined(__x86)
 	if (cpuid_64bit_capable() == 1)
 		return (strlcpy(var, "amd64", sz));
-#endif /* __i386 */
+#endif /* __x86 */
 
 	var[0] = 0;
 	return (0);

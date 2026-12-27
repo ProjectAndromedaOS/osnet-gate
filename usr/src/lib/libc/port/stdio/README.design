@@ -11,6 +11,7 @@
 
 #
 # Copyright 2020 Robert Mustacchi
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
      _      _ _
  ___| |_ __| (_) ___
@@ -37,9 +38,8 @@ Organization
 
 Most functions exist in a file with the same name. When adding new
 files to stdio the file name should match the primary function name.
-There are a few exceptions. Almost all of the logic related to both
-flushing and knowledge of how to handle the 32-bit ABI issues (described
-in the next section) can be found in flush.c.
+There are a few exceptions. Almost all of the logic related to flushing
+can be found in flush.c.
 
 -----------------------------
 struct __FILE_TAG and the ABI
@@ -70,40 +70,22 @@ couple of challenges:
   still are) exposed as an array. This means that while the 64-bit
   structure is opaque, its size is actually part of the ABI.
 
-All of these issues have been dealt with in different ways in the
-system. The first thing that is a little confusing is where to find the
-definitions of the actual implementation. The 32-bit 'struct __FILE_BUF'
-is split into two different pieces, the part that is public and a
-secondary, private part.
+The opaque public definition of the 'struct __FILE_TAG' may be found in
+'usr/src/head/stdio_impl.h.'. The actual definition of the structure is
+found in 'usr/src/lib/libc/inc/file64.h.' Currently, we still have
+plenty of padding left in the structure for at least 3 pointers.
 
-The public definition of the 'struct __FILE_TAG' for 32-bit code and the
-opaque definition for 64-bit code may be found in
-'usr/src/head/stdio_impl.h.'. The actual definition of the 64-bit
-structure and the 32-bit additions are all found in
-'usr/src/lib/libc/inc/file64.h.'
-
-In file64.h, one will find the 'struct xFILEdata' (extended FILE * data).
-This represents all of the data that has been added to stdio that is
-missing from the public structure. Whenever a 'FILE *' is allocated,
-32-bit code always ensures that there is a corresponding 'struct
-xFILEdata' that exists. Currently, we still have plenty of padding left
-in the 64-bit version of the structure for at least 3 pointers.
-
-To add a member to the structure, one has to add data to the structures
+To add a member to the structure, one has to add data to the structure
 in 'lib/libc/inc/file64.h'. If for some reason, all the padding would be
-used up, then you must stop. The size of the 64-bit structure _cannot_
-be extended, as noted earlier it is part of the ABI. If we hit this
-case, then one must introduce the struct xFILEdata for the lp64
-environment.
+used up, then you must stop. The size of the structure _cannot_ be
+extended, as noted earlier it is part of the ABI.
 
 --------------------------
 Allocating FILE Structures
 --------------------------
 
 libc defines a number of 'FILE *' structures by default. These can all
-be found in 'data.c'. The first _NFILE (20 or 60 depending on the
-platform) are defined statically. In the 32-bit case, the corresponding
-'struct _xFILEdata' is allocated along with it.
+be found in 'data.c'. The first _NFILE are defined statically.
 
 To determine if a structure is free or not in the array, the `_flag`
 member is consulted. If the flag has been set to zero, then the STREAM
@@ -259,26 +241,12 @@ the system:
   orientation.
 * In the stream's close entry point it should call _xunassoc().
 
---------------------------
-Extended File and fileno()
---------------------------
+----------------
+File descriptors
+----------------
 
-The 32-bit libc has historically been limited to 255 open streams
-because of the use of an unsigned char. This problem does not impact the
-64-bit libc. To deal with this, libc uses a series of techniques which
-are summarized for users in extendedFILE(7). The usage of extendedFILE
-can also be enabled by passing the special 'F' character to fopen(3C).
-
-The '_magic' member in the 32-bit 'struct __FILE_TAG' contains what used
-to be the file descriptor. When extended file is not in use, the
-_magic member still does contain the file descriptor. However, when
-extendedFILE is enabled, then the _magic member contains a sentinel
-value and the actual value is stored in the 'struct xFILEdata' _magic
-member.
-
-The act of getting the correct file descriptor has been centralized in a
-function called _get_fd(). This function knows how to handle the special
-32-bit case and the normal case. It also centralizes the logic of
+The act of getting the file descriptor of a stream has been centralized
+in a function called _get_fd(). It also centralizes the logic of
 checking for a non-file backed stream. There are many cases in libc
 where we want to know the file descriptor to perform some operation;
 however, non-file backed streams do not have a corresponding file

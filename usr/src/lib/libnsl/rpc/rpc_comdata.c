@@ -23,6 +23,7 @@
 /*
  * Copyright 2006 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /* Copyright (c) 1983, 1984, 1985, 1986, 1987, 1988, 1989 AT&T */
@@ -42,12 +43,5 @@
  */
 struct opaque_auth _null_auth;
 fd_set svc_fdset;
-#if !defined(_LP64)
-/*
- * This used to be how we dealt with larger than default fdsets on 32bit
- * systems, the symbol is unfortunately part of the ABI.
- */
-fd_set _new_svc_fdset;
-#endif
 pollfd_t *svc_pollfd;
 void (*_svc_getreqset_proc)();

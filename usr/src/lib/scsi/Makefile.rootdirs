@@ -20,6 +20,7 @@
 #
 #
 # Copyright (c) 2008, 2010, Oracle and/or its affiliates. All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 #
@@ -36,22 +37,13 @@ $(ROOTPLUGINLIBDIR)/scsi: $(ROOTPLUGINLIBDIR)
 $(ROOTPLUGINLIBDIR)/scsi/engines: $(ROOTPLUGINLIBDIR)/scsi
 	$(INS.dir)
 
-$(ROOTPLUGINLIBDIR)/scsi/engines/$(MACH64): $(ROOTPLUGINLIBDIR)/scsi/engines
-	$(INS.dir)
-
 $(ROOTPLUGINLIBDIR)/ses: $(ROOTPLUGINLIBDIR)
 	$(INS.dir)
 
 $(ROOTPLUGINLIBDIR)/ses/framework: $(ROOTPLUGINLIBDIR)/ses
 	$(INS.dir)
 
-$(ROOTPLUGINLIBDIR)/ses/framework/$(MACH64): $(ROOTPLUGINLIBDIR)/ses/framework
-	$(INS.dir)
-
 $(ROOTPLUGINLIBDIR)/ses/vendor: $(ROOTPLUGINLIBDIR)/ses
-	$(INS.dir)
-
-$(ROOTPLUGINLIBDIR)/ses/vendor/$(MACH64): $(ROOTPLUGINLIBDIR)/ses/vendor
 	$(INS.dir)
 
 $(ROOTPLUGINLIBDIR)/smp: $(ROOTPLUGINLIBDIR)
@@ -60,19 +52,10 @@ $(ROOTPLUGINLIBDIR)/smp: $(ROOTPLUGINLIBDIR)
 $(ROOTPLUGINLIBDIR)/smp/engine: $(ROOTPLUGINLIBDIR)/smp
 	$(INS.dir)
 
-$(ROOTPLUGINLIBDIR)/smp/engine/$(MACH64): $(ROOTPLUGINLIBDIR)/smp/engine
-	$(INS.dir)
-
 $(ROOTPLUGINLIBDIR)/smp/framework: $(ROOTPLUGINLIBDIR)/smp
 	$(INS.dir)
 
-$(ROOTPLUGINLIBDIR)/smp/framework/$(MACH64): $(ROOTPLUGINLIBDIR)/smp/framework
-	$(INS.dir)
-
 $(ROOTPLUGINLIBDIR)/smp/vendor: $(ROOTPLUGINLIBDIR)/smp
-	$(INS.dir)
-
-$(ROOTPLUGINLIBDIR)/smp/vendor/$(MACH64): $(ROOTPLUGINLIBDIR)/smp/vendor
 	$(INS.dir)
 
 $(ROOTPLUGINHDRDIR):

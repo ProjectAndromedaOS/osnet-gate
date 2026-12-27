@@ -24,6 +24,7 @@
 # Use is subject to license terms.
 #
 # Copyright 2019 OmniOS Community Edition (OmniOSce) Association.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 PROG=		mcs
@@ -31,7 +32,6 @@ STRIPFILE=	strip
 ROOTLINKS=	$(ROOTBIN)/$(STRIPFILE)
 
 ROOTSTRIPFILEPROG=      $(STRIPFILE:%=$(ROOTCCSBIN)/%)
-ROOTSTRIPFILEPROG64=    $(STRIPFILE:%=$(ROOTCCSBIN64)/%)
 
 include		$(SRC)/cmd/Makefile.cmd
 include		$(SRC)/cmd/sgs/Makefile.com
@@ -44,7 +44,6 @@ SGSCOMMONOBJ =	alist.o
 OBJS =		$(COMOBJS) $(SGSCOMMONOBJ)
 
 LLDFLAGS =	'-R$$ORIGIN/../../lib'
-LLDFLAGS64 =	'-R$$ORIGIN/../../../lib/$(MACH64)'
 LDFLAGS +=	$(VERSREF) $(LLDFLAGS)
 LDLIBS +=	$(CONVLIBDIR) -lconv $(ELFLIBDIR) -lelf
 

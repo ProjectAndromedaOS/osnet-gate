@@ -690,8 +690,7 @@ elfexec(vnode_t *vp, execa_t *uap, uarg_t *args, intpdata_t *idatap,
 		}
 
 		/*
-		 * /usr/lib/ld.so.1 is known to be a symlink to /lib/ld.so.1
-		 * (and /usr/lib/64/ld.so.1 is a symlink to /lib/64/ld.so.1).
+		 * /usr/lib/ld.so.1 is known to be a symlink to /lib/ld.so.1.
 		 * Just in case /usr is not mounted, change it now.
 		 */
 		if (strcmp(dlnp, USR_LIB_RTLD) == 0)

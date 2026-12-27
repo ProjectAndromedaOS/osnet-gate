@@ -9,7 +9,10 @@
 # http://www.illumos.org/license/CDDL.
 #
 
-include		../Makefile.com
-include		../../Makefile.lib.64
+#
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
+#
 
-install:	all $(ROOTLIBS64) $(ROOTLINKS64)
+include		../Makefile.com
+
+install:	all $(ROOTLIBS) $(ROOTLINKS)

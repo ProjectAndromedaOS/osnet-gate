@@ -22,6 +22,7 @@
 #
 # Copyright 2006 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 export PATH=/usr/bin:/usr/sbin:/usr/ccs/bin
@@ -30,13 +31,6 @@ umask 022
 cwd=$PWD
 
 isa=$(uname -p)
-if [[ $isa = sparc ]]; then
-	isa64=sparcv9
-elif [[ $isa = i386 ]]; then
-	isa64=amd64
-else
-	isa64=unknown
-fi
 
 if [[ -n "$CODEMGR_WS" ]]; then
 	sysroot=$CODEMGR_WS/proto/root_$isa
@@ -258,7 +252,6 @@ cat >$simscript <<EOS
 #
 
 export LD_LIBRARY_PATH=$simroot/usr/lib:$simroot/usr/lib/fm
-export LD_LIBRARY_PATH_64=$simroot/usr/lib/64:$simroot/usr/lib/fm/$isa64
 
 export _THREAD_ERROR_DETECTION=2
 
@@ -279,7 +272,6 @@ if $opt_s; then
 fi
 
 export LD_LIBRARY_PATH=$simroot/usr/lib:$simroot/usr/lib/fm
-export LD_LIBRARY_PATH_64=$simroot/usr/lib/64:$simroot/usr/lib/fm/$isa64
 
 echo "fmsim: simulation $$ running fmd(8)\c"
 ./usr/lib/fm/fmd/fmd -V | cut -d: -f2

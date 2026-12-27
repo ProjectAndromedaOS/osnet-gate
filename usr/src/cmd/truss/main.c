@@ -23,12 +23,12 @@
  * Copyright (c) 1989, 2010, Oracle and/or its affiliates. All rights reserved.
  * Copyright 2015, Joyent, Inc.
  * Copyright 2026 Oxide Computer Company
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*	Copyright (c) 1984, 1986, 1987, 1988, 1989 AT&T	*/
 
 #include <stdio.h>
-#include <stdio_ext.h>
 #include <stdlib.h>
 #include <unistd.h>
 #include <fcntl.h>
@@ -543,7 +543,6 @@ main(int argc, char *argv[])
 		rlim.rlim_cur = rlim.rlim_max;
 		(void) setrlimit(RLIMIT_NOFILE, &rlim);
 	}
-	(void) enable_extended_FILE_stdio(-1, -1);
 
 	setoutput(ofd);		/* establish truss output */
 	istty = isatty(1);

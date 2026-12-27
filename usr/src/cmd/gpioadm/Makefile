@@ -11,15 +11,14 @@
 
 #
 # Copyright 2022 Oxide Computer Company
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 PROG= gpioadm
 
 include ../Makefile.cmd
-include ../Makefile.cmd.64
 include ../Makefile.ctf
 
-CFLAGS += $(CCVERBOSE)
 CSTD = $(CSTD_GNU99)
 OBJS = gpioadm.o gpioadm_controller.o gpioadm_dpio.o gpioadm_gpio.o
 LDLIBS += -ldevinfo -lofmt -lxpio

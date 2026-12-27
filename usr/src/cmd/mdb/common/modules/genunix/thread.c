@@ -26,6 +26,7 @@
  * Copyright 2013 Nexenta Systems, Inc.  All rights reserved.
  * Copyright (c) 2018, Joyent, Inc.
  * Copyright 2025 Oxide Computer Company
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 
@@ -433,11 +434,7 @@ thread(uintptr_t addr, uint_t flags, int argc, const mdb_arg_t *argv)
 	 * If no sets were specified, choose the 'i' set.
 	 */
 	if (!(oflags & ~TF_MERGE))
-#ifdef	_LP64
 		oflags = TF_INTR;
-#else
-		oflags = TF_INTR | TF_DISP | TF_MERGE;
-#endif
 
 	/*
 	 * Print the relevant headers; note use of SPACER().

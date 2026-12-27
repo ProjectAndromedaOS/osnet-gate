@@ -11,8 +11,10 @@
 // The Andromeda SDK (SYSROOT is empty natively, or --sysroot):
 //   SYSROOT/usr/sdk/include          system headers
 //   SYSROOT/usr/sdk/include/c++/v1   libc++ headers
-//   SYSROOT/usr/sdk/lib/ARCHDIR      startup objects and static libraries
-// The program interpreter is the runtime linker, /usr/lib/ARCHDIR/ld.so.1.
+//   SYSROOT/usr/sdk/lib              startup objects and static libraries
+// The program interpreter is the runtime linker, /usr/lib/ld.so.1.  The
+// system has a single, LP64 data model, so neither path names an
+// architecture.
 //
 // Application model: the libraries of the system interfaces (libc, libm,
 // libc++, libc++abi, libunwind) are linked statically; the libraries an
@@ -160,18 +162,11 @@ void tools::andromeda::Linker::ConstructJob(Compilation &C, const JobAction &JA,
 Andromeda::Andromeda(const Driver &D, const llvm::Triple &Triple,
                      const ArgList &Args)
     : Generic_ELF(D, Triple, Args) {
-  getFilePaths().push_back(
-      concat(D.SysRoot, "/usr/sdk/lib/", getArchDir(Triple)));
-}
-
-llvm::StringRef Andromeda::getArchDir(const llvm::Triple &Triple) {
-  if (Triple.getArch() == llvm::Triple::x86_64)
-    return "amd64";
-  return Triple.getArchName();
+  getFilePaths().push_back(concat(D.SysRoot, "/usr/sdk/lib"));
 }
 
 std::string Andromeda::getDynamicLinker(const ArgList &Args) const {
-  return concat("/usr/lib/", getArchDir(getTriple()), "/ld.so.1");
+  return "/usr/lib/ld.so.1";
 }
 
 Tool *Andromeda::buildLinker() const {

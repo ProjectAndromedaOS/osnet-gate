@@ -33,19 +33,10 @@ By default, with no <options>, each test is run three times:
 ## Basic usage in illumos:
 
 The tests can be executed like this:
-$ export SHELL=<path-to-ksh93-executable>
+$ export SHELL=/usr/bin/ksh93
 $ export SHCOMP=/usr/bin/shcomp
 for t in /opt/ksh93-tests/tests/*.sh; do
     $SHELL /opt/ksh93-tests/shtests "$t"
 done
 
-Note that you MUST NOT use "/usr/bin/ksh93" as value for
-SHELL since /usr/bin/ksh93 on illumos is a wrapper which
-selects a suitable executable in /usr/bin/<isa>/ksh93
-based on the hardware capabilities defined via /usr/bin/isalist
-
-Valid values for SHELL are:
-- SHELL=/usr/bin/i86/ksh93      # 32-bit i386
-- SHELL=/usr/bin/amd64/ksh93    # 64-bit AMD64
-- SHELL=/usr/bin/sparcv7/ksh93  # 32-bit SPARC
-- SHELL=/usr/bin/sparcv9/ksh93  # 64-bit SPARC
+Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>

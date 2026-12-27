@@ -575,10 +575,6 @@ int opteron_erratum_93;		/* if non-zero -> at least one cpu has it */
 int opteron_erratum_95;		/* if non-zero -> at least one cpu has it */
 #endif
 
-#if defined(OPTERON_ERRATUM_100)
-int opteron_erratum_100;	/* if non-zero -> at least one cpu has it */
-#endif
-
 #if defined(OPTERON_ERRATUM_108)
 int opteron_erratum_108;	/* if non-zero -> at least one cpu has it */
 #endif
@@ -813,21 +809,6 @@ workaround_errata(struct cpu *cpu)
 #endif	/* _LP64 */
 #else
 		workaround_warning(cpu, 95);
-		missing++;
-#endif
-	}
-
-	if (cpuid_opteron_erratum(cpu, 100) > 0) {
-		/*
-		 * Compatibility Mode Branches Transfer to Illegal Address
-		 */
-#if defined(OPTERON_ERRATUM_100)
-		/*
-		 * fix is in trap.c
-		 */
-		opteron_erratum_100++;
-#else
-		workaround_warning(cpu, 100);
 		missing++;
 #endif
 	}
@@ -1138,10 +1119,6 @@ workaround_errata_end()
 #if defined(OPTERON_ERRATUM_95)
 	if (opteron_erratum_95)
 		workaround_applied(95);
-#endif
-#if defined(OPTERON_ERRATUM_100)
-	if (opteron_erratum_100)
-		workaround_applied(100);
 #endif
 #if defined(OPTERON_ERRATUM_108)
 	if (opteron_erratum_108)

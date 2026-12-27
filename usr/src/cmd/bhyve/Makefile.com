@@ -15,12 +15,12 @@
 # Copyright 2020 Oxide Computer Company
 # Copyright 2024 OmniOS Community Edition (OmniOSce) Association.
 # Copyright 2026 Hans Rosenfeld
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 PROG =		bhyve
 
 include $(SRC)/cmd/Makefile.cmd
-include $(SRC)/cmd/Makefile.cmd.64
 include $(SRC)/cmd/Makefile.ctf
 
 COMMON_OBJS = \
@@ -77,8 +77,8 @@ COMMON_OBJS = \
 	vmgenc.o		\
 	bhyve_sol_glue.o
 
-CFLAGS64 +=	$(CCVERBOSE)
-CFLAGS64 +=	-_gcc=-Wimplicit-function-declaration
+CFLAGS +=	$(CCVERBOSE)
+CFLAGS +=	-_gcc=-Wimplicit-function-declaration
 
 CPPFLAGS =	-I../common \
 		-I$(COMPAT)/bhyve -I$(CONTRIB)/bhyve \
@@ -97,7 +97,7 @@ CPPFLAGS =	-I../common \
 SMOFF += all_func_returns
 pics/rfb.o := SMOFF=
 pics/pci_virtio_scsi_uscsi.o := SMOFF=
-pics/pci_virtio_scsi_uscsi.o := CFLAGS64 += -_gcc=-Wswitch-default
+pics/pci_virtio_scsi_uscsi.o := CFLAGS += -_gcc=-Wswitch-default
 
 CSTD=		$(CSTD_GNU99)
 
@@ -119,8 +119,8 @@ $(PROG) := LDLIBS += \
 	-lz
 NATIVE_LIBS += libz.so libcrypto.so
 $(PROG) := LDFLAGS += $(ZASLR)
-$(PROG) := LDFLAGS += -Wl,-L$(ROOT)/usr/lib/scsi/$(MACH64)
-$(PROG) := LDFLAGS += -Wl,-R/usr/lib/scsi/$(MACH64)
+$(PROG) := LDFLAGS += -Wl,-L$(ROOT)/usr/lib/scsi
+$(PROG) := LDFLAGS += -Wl,-R/usr/lib/scsi
 
 OBJS =		$(BHYVE_OBJS:%=pics/%)
 

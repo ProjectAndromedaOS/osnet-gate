@@ -43,7 +43,6 @@
 static int
 get_frame(struct ps_prochandle *ph, psaddr_t fp, struct frame *frm)
 {
-#if	defined(_LP64)
 	/*
 	 * Use special structures to read a 32-bit process
 	 * from a 64-bit process.
@@ -64,7 +63,6 @@ get_frame(struct ps_prochandle *ph, psaddr_t fp, struct frame *frm)
 #endif
 		return (0);
 	}
-#endif	/* defined(_LP64) */
 
 	if (ps_pread(ph, (psaddr_t)fp + STACK_BIAS, (char *)frm,
 	    sizeof (struct frame)) != PS_OK) {

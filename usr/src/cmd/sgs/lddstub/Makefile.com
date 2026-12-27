@@ -22,6 +22,7 @@
 #
 # Copyright 1994-2003 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 PROG=		lddstub
@@ -33,6 +34,5 @@ include		../../Makefile.com
 
 INTERP=         -I'$$ORIGIN/ld.so.1'
 
-ASFLAGS +=	-D_ASM
 LDFLAGS=	$(VERSREF) $(INTERP) $(CONVLIBDIR) -lconv -e stub \
 		$(LDFLAGS.cmd)

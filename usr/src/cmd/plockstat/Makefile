@@ -22,28 +22,23 @@
 #
 # Copyright 2004 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 PROG = plockstat
 OBJS = plockstat.o
 
 include ../Makefile.cmd
-include ../Makefile.cmd.64
 
 LDLIBS += -ldtrace -lproc
 
 CLEANFILES += $(OBJS)
 
-ROOTLINK = $(PROG:%=$(ROOTUSRSBIN64)/%)
-
 .KEEP_STATE:
 
 all: $(PROG)
 
-install: all $(ROOTUSRSBINPROG) $(ROOTLINK)
-
-$(ROOTLINK):
-	$(RM) $@; $(SYMLINK) ../../sbin/$(@F) $@
+install: all $(ROOTUSRSBINPROG)
 
 $(PROG): $(OBJS)
 	$(LINK.c) -o $@ $(OBJS) $(LDLIBS)

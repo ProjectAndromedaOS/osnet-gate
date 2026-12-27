@@ -28,6 +28,7 @@
 /*
  * Copyright (c) 2018, Joyent, Inc.
  * Copyright 2022 Oxide Computer Company
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include "inc.h"
@@ -79,13 +80,6 @@ main(int argc, char **argv, char *envp[])
 	Cmd_info *cmd_info;
 	int ret;
 	char *new = NULL;
-
-#ifndef	XPG4
-	/*
-	 * Check for a binary that better fits this architecture.
-	 */
-	(void) conv_check_native(argv, envp);
-#endif
 
 	/*
 	 * Establish locale.

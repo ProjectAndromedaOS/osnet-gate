@@ -10,6 +10,7 @@
 #
 # Copyright 2020 Joyent, Inc.
 # Copyright 2019 OmniOS Community Edition (OmniOSce) Association.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 # Adapted from acpica/generate/unix/iasl/Makefile, which lacked a copyright
 # notice.
@@ -17,7 +18,6 @@
 PROG=		iasl
 
 include ../../Makefile.cmd
-include ../../Makefile.cmd.64
 include ../../Makefile.ctf
 
 OBJS =	aslanalyze.o aslascii.o aslbtypes.o aslcodegen.o aslcompile.o \

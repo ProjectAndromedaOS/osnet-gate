@@ -21,6 +21,7 @@
 /*
  * Copyright 2008 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #ifndef _CMA_H
@@ -40,7 +41,7 @@ extern "C" {
 #define	FM_FMRI_HC_CPUIDS	"hc-xscf-cpuids"
 #endif
 
-#ifdef i386
+#ifdef __x86
 extern boolean_t cma_is_native;
 #endif
 

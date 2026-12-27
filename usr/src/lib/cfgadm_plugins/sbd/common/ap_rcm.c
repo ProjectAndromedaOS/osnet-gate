@@ -21,6 +21,7 @@
 /*
  * Copyright 2008 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <ctype.h>
@@ -143,8 +144,6 @@ ap_rcm_ops[] = {
 
 #ifdef	__sparcv9
 #define	RCMLIB	"/lib/sparcv9/librcm.so";
-#elif defined(__amd64)
-#define	RCMLIB	"/lib/amd64/librcm.so";
 #else
 #define	RCMLIB	"/lib/librcm.so";
 #endif

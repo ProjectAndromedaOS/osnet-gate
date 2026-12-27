@@ -12,6 +12,7 @@
 
 #
 # Copyright 2018 Nexenta Systems, Inc.  All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 # Use distributed make (dmake) by default.
@@ -190,7 +191,6 @@ do_cmds() {
 
 for cmd in \
   availdevs \
-  isaexec \
   fstyp \
   zdb \
   zfs \

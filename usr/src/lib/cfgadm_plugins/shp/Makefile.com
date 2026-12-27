@@ -22,6 +22,7 @@
 # Copyright (c) 2009, 2010, Oracle and/or its affiliates. All rights reserved.
 #
 # Copyright (c) 2018, Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
 LIBRARY= shp.a
 VERS= .1
@@ -34,10 +35,8 @@ SRCDIR =	../common
 
 USR_LIB_DIR		= $(ROOT)/usr/lib
 USR_LIB_DIR_CFGADM	= $(USR_LIB_DIR)/cfgadm
-USR_LIB_DIR_CFGADM_64	= $(USR_LIB_DIR_CFGADM)/$(MACH64)
 
 ROOTLIBDIR= $(USR_LIB_DIR_CFGADM)
-ROOTLIBDIR64= $(USR_LIB_DIR_CFGADM_64)
 
 SRCS=		../common/shp.c $(SRC)/common/pci/pci_strings.c
 
@@ -45,7 +44,6 @@ LIBS = $(DYNLIB)
 
 CPPFLAGS +=     -I$(SRC)/lib/libhotplug/common
 CPPFLAGS +=	-D_POSIX_PTHREAD_SEMANTICS
-CFLAGS +=	$(CCVERBOSE)
 LDLIBS +=	-lc -ldevinfo -lhotplug
 
 CERRWARN +=	-_gcc=-Wno-parentheses
@@ -68,13 +66,7 @@ $(USR_LIB_DIR):
 $(USR_LIB_DIR_CFGADM): $(USR_LIB_DIR)
 	-$(INS.dir.bin.bin)
 
-$(USR_LIB_DIR_CFGADM_64): $(USR_LIB_DIR_CFGADM)
-	-$(INS.dir.bin.bin)
-
 $(USR_LIB_DIR_CFGADM)/%: % $(USR_LIB_DIR_CFGADM)
-	-$(INS.file)
-
-$(USR_LIB_DIR_CFGADM_64)/%: % $(USR_LIB_DIR_CFGADM_64)
 	-$(INS.file)
 
 # include library targets

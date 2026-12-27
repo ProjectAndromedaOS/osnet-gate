@@ -25,6 +25,7 @@
 #
 # Copyright (c) 2018, Joyent, Inc.
 # Copyright 2026 Oxide Computer Company
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 PROG=		in.ndpd
@@ -33,7 +34,6 @@ SVCMETHOD=	svc-ndp
 MANIFEST=	ndp.xml
 
 include		../../../Makefile.cmd
-include		../../../Makefile.cmd.64
 include		../../../Makefile.ctf
 
 ROOTMANIFESTDIR=	$(ROOTSVCNETWORKROUTING)

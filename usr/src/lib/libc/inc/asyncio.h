@@ -26,6 +26,7 @@
 
 /*
  * Copyright 2026 Oxide Computer Company
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #ifndef	_ASYNCIO_H
@@ -53,11 +54,7 @@ extern "C" {
 #include <sys/asynch.h>
 #include <sys/mman.h>
 
-#if !defined(_LP64)
-#define	AIOSTKSIZE	(64 * 1024)
-#else
 #define	AIOSTKSIZE	(128 * 1024)
-#endif
 
 #define	SIGAIOCANCEL		SIGLWP	/* special aio cancelation signal */
 
@@ -252,9 +249,6 @@ struct aio_worker {
 struct aio_hash {			/* resultp hash table */
 	mutex_t		hash_lock;
 	aio_req_t	*hash_ptr;
-#if !defined(_LP64)
-	void		*hash_pad;	/* ensure sizeof (aio_hash_t) == 32 */
-#endif
 };
 
 extern aio_hash_t *_aio_hash;
@@ -269,9 +263,6 @@ extern void _kaio_init(void);
 extern intptr_t _kaio(int, ...);
 extern int _aiorw(int, caddr_t, int, offset_t, int, aio_result_t *, int);
 extern int _aio_rw(aiocb_t *, aio_lio_t *, aio_worker_t **, int, int);
-#if !defined(_LP64)
-extern int _aio_rw64(aiocb64_t *, aio_lio_t *, aio_worker_t **, int, int);
-#endif
 extern int _aio_create_worker(aio_req_t *, int);
 extern int _aio_cancel_req(aio_worker_t *, aio_req_t *, int *, int *);
 extern int aiocancel_all(int);
@@ -298,9 +289,6 @@ extern aio_result_t *_aio_req_done(void);
 extern void _aio_set_result(aio_req_t *, ssize_t, int);
 extern int _aio_sigev_thread_init(struct sigevent *);
 extern int _aio_sigev_thread(aiocb_t *);
-#if !defined(_LP64)
-extern int _aio_sigev_thread64(aiocb64_t *);
-#endif
 
 extern aio_worker_t *_kaiowp;		/* points to kaio cleanup thread */
 extern aio_worker_t *__workers_rw;	/* list of all rw workers */

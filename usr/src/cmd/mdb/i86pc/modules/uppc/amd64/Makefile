@@ -23,6 +23,7 @@
 # Use is subject to license terms.
 #
 # Copyright 2016 Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
 MODULE = uppc.so
 MDBTGT = kvm
@@ -30,7 +31,6 @@ MDBTGT = kvm
 MODSRCS = uppc.c intr_common.c
 
 include ../../../../../Makefile.cmd
-include ../../../../../Makefile.cmd.64
 include ../../../../intel/Makefile.amd64
 include ../../../Makefile.i86pc
 include ../../../../Makefile.module

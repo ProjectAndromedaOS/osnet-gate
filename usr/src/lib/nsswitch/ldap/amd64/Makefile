@@ -22,15 +22,15 @@
 #
 # Copyright 2004 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 # ident	"%Z%%M%	%I%	%E% SMI"
 #
 
 include		../Makefile.com
-include		$(SRC)/lib/Makefile.lib.64
 
 LIBS =		$(DYNLIB1)
 
 include		../../Makefile.targ
 
-install:	all $(ROOT64DYNLIB)
+install:	all $(ROOTDYNLIB1)

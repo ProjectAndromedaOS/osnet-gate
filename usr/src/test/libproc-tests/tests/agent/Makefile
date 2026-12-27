@@ -11,6 +11,7 @@
 
 #
 # Copyright 2026 Oxide Computer Company
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 PROGS = \
@@ -24,5 +25,4 @@ TESTDIR = agent
 
 include $(SRC)/test/libproc-tests/Makefile.com
 
-agent_destroy.32 := LDLIBS += -lproc
-agent_destroy.64 := LDLIBS64 += -lproc
+agent_destroy.64 := LDLIBS += -lproc

@@ -220,7 +220,7 @@ _svcauth_null(struct svc_req *rqst, struct rpc_msg *msg)
  *  return 0 on failure.
  */
 int
-sec_svc_loadrootnames(int flavor, int count, caddr_t **proots, model_t model)
+sec_svc_loadrootnames(int flavor, int count, caddr_t **proots)
 {
 	caddr_t *roots, *oroots, root;
 	char netname[MAXNETNAMELEN+1];
@@ -229,7 +229,6 @@ sec_svc_loadrootnames(int flavor, int count, caddr_t **proots, model_t model)
 	size_t len, allocsz, oallocsz;
 
 #ifdef lint
-	model = model;
 #endif
 
 	/*

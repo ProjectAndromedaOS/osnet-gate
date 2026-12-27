@@ -25,6 +25,7 @@
  * Use is subject to license terms.
  * Copyright 2015 Nexenta Systems, Inc. All rights reserved.
  * Copyright 2016 Igor Kozhukhov <ikozhukhov@gmail.com>
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -1534,7 +1535,7 @@ build_default_partition(
 		}
 		return (0);
 	}
-#if defined(i386)
+#if defined(__x86)
 	/*
 	 * Set the default boot partition to 1 cylinder
 	 */
@@ -1549,7 +1550,7 @@ build_default_partition(
 		ncyls[9] = 2;
 		freecyls -= 2;
 	}
-#endif			/* defined(i386) */
+#endif			/* defined(__x86) */
 
 	/*
 	 * Set the free hog partition to whatever space remains.

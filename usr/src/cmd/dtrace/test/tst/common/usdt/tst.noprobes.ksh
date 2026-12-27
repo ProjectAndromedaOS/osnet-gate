@@ -21,6 +21,7 @@
 
 #
 # Copyright (c) 2013, Joyent, Inc. All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 if [ $# != 1 ]; then
@@ -46,8 +47,8 @@ provider doogle {
 };
 EOF
 
-gcc -m32 -c test.c
-$dtrace -G -32 -s doogle.d test.o -o doogle.d.o
+gcc -m64 -c test.c
+$dtrace -G -64 -s doogle.d test.o -o doogle.d.o
 
 if [ $? -eq 0 ]; then
 	print -u2 "dtrace succeeded despite having no probe sites"

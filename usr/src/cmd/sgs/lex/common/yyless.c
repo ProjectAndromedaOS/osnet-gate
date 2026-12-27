@@ -26,6 +26,7 @@
 /*
  * Copyright 2004 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <sys/euc.h>
@@ -103,7 +104,6 @@ yyless(int x)
 	if (x >= 0 && x <= YYLENG)
 		ptr = x + YYTEXT;
 	else {
-#ifdef	_LP64
 		static int seen = 0;
 
 		if (!seen) {
@@ -111,7 +111,6 @@ yyless(int x)
 			    "warning: yyless pointer arg truncated\n", 39);
 			seen = 1;
 		}
-#endif	/* _LP64 */
 	/*
 	 * The cast on the next line papers over an unconscionable nonportable
 	 * glitch to allow the caller to hand the function a pointer instead of

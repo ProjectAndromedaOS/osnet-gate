@@ -28,6 +28,7 @@
 
 /*
  * Copyright (c) 2014 by Delphix. All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -1339,10 +1340,6 @@ create_cntl(Lm_list *lml, int dlopen)
  * the following infrastructure exists to allow this variety and to select the
  * required definition.
  *
- * Environment variables can be defined as 32- or 64-bit specific, and if so
- * they will take precedence over any instruction set neutral form.  Typically
- * this is only useful when the environment value is an informational string.
- *
  * Environment variables may be obtained from the standard user environment or
  * from a configuration file.  The latter provides a fallback if no user
  * environment setting is found, and can take two forms:
@@ -1359,23 +1356,14 @@ create_cntl(Lm_list *lml, int dlopen)
  */
 static	u_longlong_t		rplgen = 0;	/* replaceable generic */
 						/*	variables */
-static	u_longlong_t		rplisa = 0;	/* replaceable ISA specific */
-						/*	variables */
 static	u_longlong_t		prmgen = 0;	/* permanent generic */
-						/*	variables */
-static	u_longlong_t		prmisa = 0;	/* permanent ISA specific */
 						/*	variables */
 static	u_longlong_t		cmdgen = 0;	/* command line (-e) generic */
 						/*	variables */
-static	u_longlong_t		cmdisa = 0;	/* command line (-e) ISA */
-						/*	specific variables */
 
 /*
  * Classify an environment variables type.
  */
-#define	ENV_TYP_IGNORE		0x01		/* ignore - variable is for */
-						/*	the wrong ISA */
-#define	ENV_TYP_ISA		0x02		/* variable is ISA specific */
 #define	ENV_TYP_CONFIG		0x04		/* variable obtained from a */
 						/*	config file */
 #define	ENV_TYP_PERMANT		0x08		/* variable is permanent */
@@ -1898,54 +1886,23 @@ ld_generic_env(const char *s1, size_t len, const char *s2, Word *lmflags,
 		return;
 
 	/*
-	 * If the variable is already processed with and ISA specific variable,
-	 * no further processing is needed.
-	 */
-	if (((select & SEL_REPLACE) && (rplisa & variable)) ||
-	    ((select & SEL_PERMANT) && (prmisa & variable)))
-		return;
-
-	/*
 	 * If this variable has already been set via the command line, then
 	 * ignore this variable.  The command line, -e, takes precedence.
 	 */
-	if (env_flags & ENV_TYP_ISA) {
-		if (cmdisa & variable)
-			return;
-		if (env_flags & ENV_TYP_CMDLINE)
-			cmdisa |= variable;
-	} else {
-		if (cmdgen & variable)
-			return;
-		if (env_flags & ENV_TYP_CMDLINE)
-			cmdgen |= variable;
-	}
+	if (cmdgen & variable)
+		return;
+	if (env_flags & ENV_TYP_CMDLINE)
+		cmdgen |= variable;
 
 	/*
 	 * Mark the appropriate variables.
 	 */
-	if (env_flags & ENV_TYP_ISA) {
-		/*
-		 * This is an ISA setting.
-		 */
-		if (select & SEL_REPLACE) {
-			if (rplisa & variable)
-				return;
-			rplisa |= variable;
-		} else {
-			prmisa |= variable;
-		}
-	} else {
-		/*
-		 * This is a non-ISA setting.
-		 */
-		if (select & SEL_REPLACE) {
-			if (rplgen & variable)
-				return;
-			rplgen |= variable;
-		} else
-			prmgen |= variable;
-	}
+	if (select & SEL_REPLACE) {
+		if (rplgen & variable)
+			return;
+		rplgen |= variable;
+	} else
+		prmgen |= variable;
 
 	/*
 	 * Now perform the setting.
@@ -2041,23 +1998,12 @@ ld_generic_env(const char *s1, size_t len, const char *s2, Word *lmflags,
 				if (strcmp(s2, MSG_ORIG(MSG_FIL_RTLD)) == 0) {
 					return;
 				}
-				/* BEGIN CSTYLED */
 				if (rtld_flags & RT_FL_SECURE) {
 					profile_lib =
-#if	defined(_ELF64)
-					    MSG_ORIG(MSG_PTH_LDPROFSE_64);
-#else
 					    MSG_ORIG(MSG_PTH_LDPROFSE);
-#endif
 				} else {
-					profile_lib =
-#if	defined(_ELF64)
-					    MSG_ORIG(MSG_PTH_LDPROF_64);
-#else
-					    MSG_ORIG(MSG_PTH_LDPROF);
-#endif
+					profile_lib = MSG_ORIG(MSG_PTH_LDPROF);
 				}
-				/* END CSTYLED */
 			} else
 				profile_lib = NULL;
 			break;
@@ -2075,37 +2021,6 @@ ld_generic_env(const char *s1, size_t len, const char *s2, Word *lmflags,
 			break;
 		}
 	}
-}
-
-/*
- * Determine whether we have an architecture specific environment variable.
- * If we do, and we're the wrong architecture, it'll just get ignored.
- * Otherwise the variable is processed in it's architecture neutral form.
- */
-static int
-ld_arch_env(const char *s1, size_t *len)
-{
-	size_t	_len = *len - 3;
-
-	if (s1[_len++] == '_') {
-		if ((s1[_len] == '3') && (s1[_len + 1] == '2')) {
-#if	defined(_ELF64)
-			return (ENV_TYP_IGNORE);
-#else
-			*len = *len - 3;
-			return (ENV_TYP_ISA);
-#endif
-		}
-		if ((s1[_len] == '6') && (s1[_len + 1] == '4')) {
-#if	defined(_ELF64)
-			*len = *len - 3;
-			return (ENV_TYP_ISA);
-#else
-			return (ENV_TYP_IGNORE);
-#endif
-		}
-	}
-	return (0);
 }
 
 /*
@@ -2191,15 +2106,8 @@ ld_flags_env(const char *str, Word *lmflags, Word *lmtflags,
 			estr = (char *)MSG_ORIG(MSG_STR_ONE);
 		}
 
-		/*
-		 * Determine whether the environment variable is 32- or 64-bit
-		 * specific.  The length, len, will reflect the architecture
-		 * neutral portion of the string.
-		 */
-		if ((flags |= ld_arch_env(nstr, &nlen)) != ENV_TYP_IGNORE) {
-			ld_generic_env(nstr, nlen, estr, lmflags,
-			    lmtflags, (env_flags | flags));
-		}
+		ld_generic_env(nstr, nlen, estr, lmflags, lmtflags,
+		    (env_flags | flags));
 		if (len == 0)
 			break;
 
@@ -2281,7 +2189,6 @@ ld_str_env(const char *s1, Word *lmflags, Word *lmtflags, uint_t env_flags)
 {
 	const char	*s2;
 	size_t		len;
-	int		flags;
 
 	/*
 	 * In a branded process we must ignore all LD_XXXX variables because
@@ -2309,15 +2216,6 @@ ld_str_env(const char *s1, Word *lmflags, Word *lmtflags, uint_t env_flags)
 		while (conv_strproc_isspace(*s2))
 			s2++;
 	}
-
-	/*
-	 * Determine whether the environment variable is 32-bit or 64-bit
-	 * specific.  The length, len, will reflect the architecture neutral
-	 * portion of the string.
-	 */
-	if ((flags = ld_arch_env(s1, &len)) == ENV_TYP_IGNORE)
-		return;
-	env_flags |= flags;
 
 	ld_generic_env(s1, len, s2, lmflags, lmtflags, env_flags);
 }
@@ -3729,68 +3627,3 @@ demangle(const char *name)
 	else
 		return (name);
 }
-
-#ifndef _LP64
-/*
- * Wrappers on stat() and fstat() for 32-bit rtld that uses stat64()
- * underneath while preserving the object size limits of a non-largefile
- * enabled 32-bit process. The purpose of this is to prevent large inode
- * values from causing stat() to fail.
- */
-inline static int
-rtld_stat_process(int r, struct stat64 *lbuf, rtld_stat_t *restrict buf)
-{
-	extern int	errno;
-
-	/*
-	 * Although we used a 64-bit capable stat(), the 32-bit rtld
-	 * can only handle objects < 2GB in size. If this object is
-	 * too big, turn the success into an overflow error.
-	 */
-	if ((lbuf->st_size & 0xffffffff80000000) != 0) {
-		errno = EOVERFLOW;
-		return (-1);
-	}
-
-	/*
-	 * Transfer the information needed by rtld into a rtld_stat_t
-	 * structure that preserves the non-largile types for everything
-	 * except inode.
-	 */
-	buf->st_dev = lbuf->st_dev;
-	buf->st_ino = lbuf->st_ino;
-	buf->st_mode = lbuf->st_mode;
-	buf->st_uid = lbuf->st_uid;
-	buf->st_size = (off_t)lbuf->st_size;
-	buf->st_mtim = lbuf->st_mtim;
-#ifdef sparc
-	buf->st_blksize = lbuf->st_blksize;
-#endif
-
-	return (r);
-}
-
-int
-rtld_stat(const char *restrict path, rtld_stat_t *restrict buf)
-{
-	struct stat64	lbuf;
-	int		r;
-
-	r = stat64(path, &lbuf);
-	if (r != -1)
-		r = rtld_stat_process(r, &lbuf, buf);
-	return (r);
-}
-
-int
-rtld_fstat(int fildes, rtld_stat_t *restrict buf)
-{
-	struct stat64	lbuf;
-	int		r;
-
-	r = fstat64(fildes, &lbuf);
-	if (r != -1)
-		r = rtld_stat_process(r, &lbuf, buf);
-	return (r);
-}
-#endif

@@ -23,6 +23,7 @@
 # Use is subject to license terms.
 #
 # Copyright 2022 Garrett D'Amore
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 #
@@ -38,11 +39,10 @@ DEMOFILES = \
 	common/example2.c \
 	Makefile \
 	Makefile.common \
-	Makefile.i386 \
 	Makefile.amd64 \
 	README
 
-DEMOSUBDIRS = common i386 amd64
+DEMOSUBDIRS = common amd64
 
 ROOTDEMODIR = $(ROOT)/usr/demo/mdb
 ROOTDEMOFILES = $(DEMOFILES:%=$(ROOTDEMODIR)/%)

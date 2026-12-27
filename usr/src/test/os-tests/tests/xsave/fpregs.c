@@ -11,6 +11,7 @@
 
 /*
  * Copyright 2023 Oxide Computer Company
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -59,12 +60,10 @@ main(int argc, char *argv[])
 		errx(EXIT_FAILURE, "seed value is bad: %s", argv[3]);
 	}
 
-#if defined(_LP64)
 	if (ul > UINT32_MAX) {
 		errx(EXIT_FAILURE, "seed %s outside of [0, UINT32_MAX]",
 		    argv[3]);
 	}
-#endif
 
 	seed = (uint32_t)ul;
 	hwsup = xsu_hwsupport();

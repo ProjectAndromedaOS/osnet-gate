@@ -11,16 +11,15 @@
 
 #
 # Copyright 2023 Oxide Computer Company
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 PROG= spd
 
 include ../Makefile.cmd
-include ../Makefile.cmd.64
 include ../Makefile.ctf
 
 ROOTCMDDIR = $(ROOTLIB)/spd
-CFLAGS += $(CCVERBOSE)
 LDLIBS += -lnvpair -ljedec
 CTF_MODE = link
 

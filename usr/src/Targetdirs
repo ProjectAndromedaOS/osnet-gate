@@ -40,10 +40,8 @@
 #
 
 DIRLINKS=	$(SYM.DIRS)
-$(BUILD64)	DIRLINKS += $(SYM.DIRS64)
 
 TARGETDIRS=	$(DIRS)
-$(BUILD64)	TARGETDIRS += $(DIRS64)
 
 TARGETDIRS	+= $(FILELINKS) $(DIRLINKS)
 
@@ -53,10 +51,13 @@ i386_DIRS=			\
 	/boot/grub		\
 	/boot/grub/bin		\
 	/platform/i86pc		\
-	/lib/libmvec		\
+	/platform/i86pc/amd64	\
+	/usr/platform/i86pc	\
+	/usr/platform/i86pc/lib	\
+	/usr/platform/i86pc/lib/fm	\
+	/usr/platform/i86pc/lib/fm/topo	\
+	/usr/platform/i86pc/lib/fm/topo/plugins	\
 	/usr/share/bhyve
-
-MACH32_DIRS=/usr/ucb/$(MACH32)
 
 PYTHON3_DIRS = \
 	/usr/lib/python$(PYTHON3_VERSION) \
@@ -79,6 +80,7 @@ DIRS= \
 	/boot/solaris \
 	/boot/solaris/bin \
 	$($(MACH)_DIRS) \
+	$(PYTHON3_DIRS) \
 	/dev \
 	/dev/dsk \
 	/dev/fd \
@@ -223,7 +225,6 @@ DIRS= \
 	/usr/ast \
 	/usr/ast/bin \
 	/usr/bin \
-	/usr/bin/$(MACH32) \
 	/usr/ccs \
 	/usr/ccs/bin \
 	/usr/ccs/lib \
@@ -299,7 +300,6 @@ DIRS= \
 	/usr/net/servers \
 	/usr/lib/pool \
 	/usr/lib/rcap \
-	/usr/lib/rcap/$(MACH32) \
 	/usr/lib/sa  \
 	/usr/lib/saf \
 	/usr/lib/sasl \
@@ -319,7 +319,6 @@ DIRS= \
 	/usr/sadm/install/bin \
 	/usr/sadm/install/scripts \
 	/usr/sbin \
-	/usr/sbin/$(MACH32) \
 	/usr/share  \
 	/usr/share/applications \
 	/usr/share/audio \
@@ -337,7 +336,6 @@ DIRS= \
 	/usr/share/man \
 	/usr/share/src \
 	/usr/ucb \
-	$(MACH32_DIRS) \
 	/usr/ucblib \
 	/usr/xpg4 \
 	/usr/xpg4/bin \
@@ -421,54 +419,6 @@ DIRS= \
 	/var/uucp \
 	/var/tmp
 
-amd64_DIRS64= \
-	/platform/i86pc/amd64 \
-	/usr/platform/i86pc \
-	/usr/platform/i86pc/lib \
-	/usr/platform/i86pc/lib/fm \
-	/usr/platform/i86pc/lib/fm/topo \
-	/usr/platform/i86pc/lib/fm/topo/plugins \
-	/usr/platform/i86pc/lib/fm/topo/plugins/$(MACH64)
-
-DIRS64= \
-	$($(MACH64)_DIRS64) \
-	/lib/$(MACH64) \
-	/lib/crypto/$(MACH64) \
-	/lib/fm/$(MACH64) \
-	/lib/secure/$(MACH64) \
-	/usr/bin/$(MACH64) \
-	/usr/ccs/bin/$(MACH64)  \
-	/usr/ccs/lib/$(MACH64) \
-	/usr/lib/$(MACH64) \
-	/usr/lib/$(MACH64)/gss \
-	/usr/lib/brand/sn1/$(MACH64) \
-	/usr/lib/brand/solaris10/$(MACH64) \
-	/usr/lib/elfedit/$(MACH64) \
-	/usr/lib/fm/$(MACH64) \
-	/usr/lib/fm/topo/plugins/$(MACH64) \
-	/usr/lib/fs/nfs/$(MACH64) \
-	/usr/lib/fs/smb/$(MACH64) \
-	/usr/lib/inet/$(MACH64) \
-	/usr/lib/krb5/$(MACH64) \
-	/usr/lib/link_audit/$(MACH64) \
-	/usr/lib/lwp/$(MACH64) \
-	/usr/lib/mdb/kvm/$(MACH64) \
-	/usr/lib/mdb/proc/$(MACH64) \
-	$(PYTHON3_DIRS) \
-	/usr/lib/rcap/$(MACH64) \
-	/usr/lib/sasl/$(MACH64) \
-	/usr/lib/scsi/$(MACH64) \
-	/usr/lib/secure/$(MACH64) \
-	/usr/lib/security/$(MACH64) \
-	/usr/lib/smbsrv/$(MACH64) \
-	/usr/lib/abi/$(MACH64) \
-	/usr/lib/varpd/$(MACH64) \
-	/usr/sbin/$(MACH64) \
-	/usr/ucb/$(MACH64) \
-	/usr/ucblib/$(MACH64) \
-	/usr/xpg4/lib/$(MACH64) \
-	/var/ld/$(MACH64)
-
 # /var/mail/:saved is built directly by the rootdirs target in
 # /usr/src/Makefile because of the colon in its name.
 
@@ -479,52 +429,19 @@ SYM.DIRS= \
 	/dev/stdout \
 	/dev/stderr \
 	/etc/log \
-	/lib/32 \
-	/lib/crypto/32 \
-	/lib/secure/32 \
 	/usr/adm \
 	/usr/spool \
 	/usr/lib/tmac \
 	/usr/ccs/lib/link_audit \
 	/usr/news \
 	/usr/preserve \
-	/usr/lib/32 \
 	/usr/lib/cron \
 	/usr/lib/locale/POSIX \
-	/usr/lib/elfedit/32 \
-	/usr/lib/lwp/32 \
-	/usr/lib/link_audit/32 \
-	/usr/lib/secure/32 \
 	/usr/mail \
 	/usr/man \
 	/usr/pub \
 	/usr/src \
-	/usr/tmp \
-	/usr/ucblib/32 \
-	/var/ld/32
-
-amd64_SYM.DIRS64= \
-	/usr/platform/i86pc/lib/fm/topo/plugins/64
-
-SYM.DIRS64= \
-	$($(MACH64)_SYM.DIRS64) \
-	/lib/64 \
-	/lib/crypto/64 \
-	/lib/secure/64 \
-	/usr/lib/64 \
-	/usr/lib/brand/sn1/64 \
-	/usr/lib/brand/solaris10/64 \
-	/usr/lib/elfedit/64 \
-	/usr/lib/fm/64 \
-	/usr/lib/fm/topo/plugins/64 \
-	/usr/lib/link_audit/64 \
-	/usr/lib/lwp/64 \
-	/usr/lib/secure/64 \
-	/usr/lib/security/64 \
-	/usr/lib/varpd/64 \
-	/usr/xpg4/lib/64 \
-	/var/ld/64 \
-	/usr/ucblib/64
+	/usr/tmp
 
 # prepend the ROOT prefix
 
@@ -587,9 +504,6 @@ $(ROOT)/system/object:=		DIRMODE= 555
 #
 $(ROOT)/usr/lib/cron:=			LINKDEST=../../etc/cron.d
 $(ROOT)/bin:=				LINKDEST=usr/bin
-$(ROOT)/lib/32:=			LINKDEST=.
-$(ROOT)/lib/crypto/32:=			LINKDEST=.
-$(ROOT)/lib/secure/32:=			LINKDEST=.
 $(ROOT)/dev/stdin:=			LINKDEST=fd/0
 $(ROOT)/dev/stdout:=			LINKDEST=fd/1
 $(ROOT)/dev/stderr:=			LINKDEST=fd/2
@@ -604,39 +518,8 @@ $(ROOT)/usr/preserve:=			LINKDEST=../var/preserve
 $(ROOT)/usr/spool:=			LINKDEST=../var/spool
 $(ROOT)/usr/tmp:=			LINKDEST=../var/tmp
 $(ROOT)/usr/lib/tmac:=			LINKDEST=../share/lib/tmac
-$(ROOT)/usr/lib/32:=			LINKDEST=.
-$(ROOT)/usr/lib/elfedit/32:=		LINKDEST=.
 $(ROOT)/usr/lib/locale/POSIX:=		LINKDEST=./C
-$(ROOT)/usr/lib/lwp/32:=		LINKDEST=.
-$(ROOT)/usr/lib/link_audit/32:=		LINKDEST=.
-$(ROOT)/usr/lib/secure/32:=		LINKDEST=.
 $(ROOT)/usr/ccs/lib/link_audit:=	LINKDEST=../../lib/link_audit
-$(ROOT)/var/ld/32:=			LINKDEST=.
-$(ROOT)/usr/ucblib/32:=			LINKDEST=.
-
-
-$(BUILD64) $(ROOT)/lib/64:=		LINKDEST=$(MACH64)
-$(BUILD64) $(ROOT)/lib/crypto/64:=	LINKDEST=$(MACH64)
-$(BUILD64) $(ROOT)/lib/secure/64:=	LINKDEST=$(MACH64)
-$(BUILD64) $(ROOT)/usr/lib/64:=		LINKDEST=$(MACH64)
-$(BUILD64) $(ROOT)/usr/lib/elfedit/64:=	LINKDEST=$(MACH64)
-$(BUILD64) $(ROOT)/usr/lib/brand/sn1/64:=	LINKDEST=$(MACH64)
-$(BUILD64) $(ROOT)/usr/lib/brand/solaris10/64:=	LINKDEST=$(MACH64)
-$(BUILD64) $(ROOT)/usr/lib/fm/64 := LINKDEST=$(MACH64)
-$(BUILD64) $(ROOT)/usr/lib/fm/topo/plugins/64 := LINKDEST=$(MACH64)
-$(BUILD64) $(ROOT)/usr/lib/lwp/64:=	LINKDEST=$(MACH64)
-$(BUILD64) $(ROOT)/usr/lib/link_audit/64:=	LINKDEST=$(MACH64)
-$(BUILD64) $(ROOT)/usr/lib/secure/64:=	LINKDEST=$(MACH64)
-$(BUILD64) $(ROOT)/usr/lib/security/64:=	LINKDEST=$(MACH64)
-$(BUILD64) $(ROOT)/usr/lib/varpd/64:=	LINKDEST=$(MACH64)
-$(BUILD64) $(ROOT)/usr/xpg4/lib/64:=	LINKDEST=$(MACH64)
-$(BUILD64) $(ROOT)/var/ld/64:=		LINKDEST=$(MACH64)
-$(BUILD64) $(ROOT)/usr/ucblib/64:=	LINKDEST=$(MACH64)
-
-#
-# x86-specific
-#
-$(BUILD64) $(ROOT)/usr/platform/i86pc/lib/fm/topo/plugins/64 := LINKDEST=$(MACH64)
 
 #
 # Installing a directory symlink calls for overriding INS.dir to install

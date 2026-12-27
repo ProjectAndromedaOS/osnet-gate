@@ -21,6 +21,7 @@
 
 #
 # Copyright (c) 2010, Oracle and/or its affiliates. All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 #
@@ -62,9 +63,6 @@ dir  path=usr/platform/i86pc group=sys
 dir  path=usr/platform/i86pc/lib
 file path=usr/platform/i86pc/lib/acpihpd group=sys mode=0755
 dir  path=usr/platform/i86pc/lib/cfgadm
-dir  path=usr/platform/i86pc/lib/cfgadm/$(ARCH64)
-link path=usr/platform/i86pc/lib/cfgadm/$(ARCH64)/sbd.so target=./sbd.so.1
-file path=usr/platform/i86pc/lib/cfgadm/$(ARCH64)/sbd.so.1
 link path=usr/platform/i86pc/lib/cfgadm/sbd.so target=./sbd.so.1
 file path=usr/platform/i86pc/lib/cfgadm/sbd.so.1
 driver name=dr alias=acpidr_sbd

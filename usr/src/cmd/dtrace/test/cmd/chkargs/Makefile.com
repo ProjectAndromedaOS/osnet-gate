@@ -22,6 +22,7 @@
 #
 # Copyright 2008 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 # ident	"%Z%%M%	%I%	%E% SMI"
 
@@ -30,44 +31,30 @@ include $(SRC)/cmd/Makefile.cmd
 .KEEP_STATE:
 
 ROOTBIN = $(ROOT)/opt/SUNWdtrt/bin
-ROOTBIN32 = $(ROOTBIN)/$(MACH32)
-ROOTBIN64 = $(ROOTBIN)/$(MACH64)
 
 PROG = chkargs
 LDLIBS = $(LDLIBS.cmd)
 LDLIBS += -ldtrace -lctf
 
-ROOTISAEXEC = $(ROOTBIN)/$(PROG)
-ROOTPROG32 = $(ROOTBIN32)/$(PROG)
-ROOTPROG64 = $(ROOTBIN64)/$(PROG)
+ROOTPROG = $(ROOTBIN)/$(PROG)
 
-$(ROOTPROG32) := FILEMODE = 0555
-$(ROOTPROG64) := FILEMODE = 0555
+$(ROOTPROG) := FILEMODE = 0555
 
 all: $(PROG)
 
 clean lint:
 
 clobber:
-	$(RM) $(PROG) $(ROOTISAEXEC)
+	$(RM) $(PROG) $(ROOTPROG)
 
 $(PROG): ../$(PROG).c
 	$(LINK.c) -o $@ ../$(PROG).c $(LDLIBS)
 	$(POST_PROCESS) ; $(STRIP_STABS)
 
-$(ROOTPROG32): $(ROOTBIN32) $(PROG)
+$(ROOTPROG): $(ROOTBIN) $(PROG)
 
-$(ROOTPROG64): $(ROOTBIN64) $(PROG)
-
-$(ROOTBIN32)/%: %
+$(ROOTBIN)/%: %
 	$(INS.file)
-
-$(ROOTBIN64)/%: %
-	$(INS.file)
-
-$(ROOTISAEXEC):
-	$(RM) $@;
-	$(CP) -p $(ISAEXEC) $@
 
 $(ROOTBIN)/%: $(ROOTBIN)
 	$(INS.dir)

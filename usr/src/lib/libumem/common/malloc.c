@@ -22,6 +22,7 @@
 /*
  * Copyright 2008 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <unistd.h>
@@ -60,20 +61,16 @@ typedef struct malloc_data {
 void *
 umem_malloc(size_t size_arg)
 {
-#ifdef _LP64
 	uint32_t high_size = 0;
-#endif
 	size_t size;
 
 	malloc_data_t *ret;
 	size = size_arg + sizeof (malloc_data_t);
 
-#ifdef _LP64
 	if (size > UMEM_SECOND_ALIGN) {
 		size += sizeof (malloc_data_t);
 		high_size = (size >> 32);
 	}
-#endif
 	if (size < size_arg) {
 		errno = ENOMEM;			/* overflow */
 		return (NULL);
@@ -85,7 +82,6 @@ umem_malloc(size_t size_arg)
 		else
 			errno = ENOMEM;
 		return (NULL);
-#ifdef _LP64
 	} else if (high_size > 0) {
 		uint32_t low_size = (uint32_t)size;
 
@@ -110,7 +106,6 @@ umem_malloc(size_t size_arg)
 		ret->malloc_stat = UMEM_MALLOC_ENCODE(MALLOC_SECOND_MAGIC,
 		    low_size);
 		ret++;
-#endif
 	} else {
 		ret->malloc_size = size;
 		ret->malloc_stat = UMEM_MALLOC_ENCODE(MALLOC_MAGIC, size);
@@ -168,11 +163,7 @@ memalign(size_t align, size_t size_arg)
 	    (align <= UMEM_SECOND_ALIGN && size_arg >= UMEM_SECOND_ALIGN))
 		return (malloc(size_arg));
 
-#ifdef _LP64
 	overhead = 2 * sizeof (malloc_data_t);
-#else
-	overhead = sizeof (malloc_data_t);
-#endif
 
 	ASSERT(overhead <= align);
 
@@ -205,14 +196,12 @@ memalign(size_t align, size_t size_arg)
 	{
 		uint32_t low_size = (uint32_t)size;
 
-#ifdef _LP64
 		uint32_t high_size = (uint32_t)(size >> 32);
 
 		ret->malloc_size = high_size;
 		ret->malloc_stat = UMEM_MALLOC_ENCODE(MEMALIGN_MAGIC,
 		    high_size);
 		ret++;
-#endif
 
 		ret->malloc_size = low_size;
 		ret->malloc_stat = UMEM_MALLOC_ENCODE(MEMALIGN_MAGIC, low_size);
@@ -273,7 +262,6 @@ process_free(void *buf_arg,
 
 		goto process_malloc;
 
-#ifdef _LP64
 	case MALLOC_SECOND_MAGIC:
 		base = (void *)(buf - 1);
 		data_size = size - 2 * sizeof (malloc_data_t);
@@ -307,12 +295,10 @@ process_free(void *buf_arg,
 
 		goto process_malloc;
 	}
-#endif
 
 	case MEMALIGN_MAGIC: {
 		size_t overhead = sizeof (malloc_data_t);
 
-#ifdef _LP64
 		size_t high_size;
 
 		overhead += sizeof (malloc_data_t);
@@ -332,7 +318,6 @@ process_free(void *buf_arg,
 		 */
 		if (do_free)
 			(buf + 1)->malloc_stat = UMEM_FREE_PATTERN_32;
-#endif
 
 		base = (void *)buf;
 		data_size = size - overhead;

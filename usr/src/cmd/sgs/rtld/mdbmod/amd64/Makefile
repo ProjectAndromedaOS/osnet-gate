@@ -24,12 +24,11 @@
 # Use is subject to license terms.
 #
 # Copyright 2019 OmniOS Community Edition (OmniOSce) Association.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 include		../Makefile.com
 
-CONVLIBDIR =	$(CONVLIBDIR64)
-MTARG =		amd64/
 CPPFLAGS +=	-D_ELF64
 
 .KEEP_STATE:
@@ -39,4 +38,3 @@ all:		$(BLTDEFS) .WAIT $(DYNLIB)
 install:	all .WAIT $(ROOTMDBLIBS)
 
 include		../Makefile.targ
-include		$(SRC)/Makefile.master.64

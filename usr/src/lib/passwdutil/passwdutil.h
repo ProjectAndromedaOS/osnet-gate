@@ -22,6 +22,7 @@
  * Copyright 2009 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
  * Copyright 2024 OmniOS Community Edition (OmniOSce) Association.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #ifndef	_PASSWDUTIL_H
@@ -36,12 +37,8 @@ extern "C" {
 #include <crypt.h>		/* CRYPT_MAXCIPHERTEXTLEN max crypt length */
 
 /* DAY_NOW_32 is a 32-bit value, independent of the architecture */
-#ifdef _LP64
 #include <sys/types32.h>
 #define	DAY_NOW_32	((time32_t)DAY_NOW)
-#else
-#define	DAY_NOW_32	((time_t)DAY_NOW)
-#endif
 
 typedef enum {
 	/* from plain passwd */

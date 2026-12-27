@@ -24,6 +24,7 @@
 /*
  * Copyright 2005 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #pragma weak __cpowf = cpowf
@@ -35,10 +36,6 @@ extern void sincospi(double, double *, double *);
 extern void sincospif(float, float *, float *);
 extern double atan2pi(double, double);
 extern float atan2pif(float, float);
-
-#if defined(__i386) && !defined(__amd64)
-extern int __swapRP(int);
-#endif
 
 static const double
 	dpi = 3.1415926535897931160E0,	/* Hex 2^ 1 * 1.921FB54442D18 */
@@ -102,9 +99,6 @@ cpowf(fcomplex z, fcomplex w) {
 				F_IM(ans) = (s == zero)? s: s * v;
 			}
 		} else if (ix == iy) {	/* if |x| == |y| */
-#if defined(__i386) && !defined(__amd64)
-			int	rp = __swapRP(fp_extended);
-#endif
 			dx = (double)x;
 			du = (double)u;
 			dt = (hx >= 0)? 0.25 : 0.75;
@@ -114,10 +108,6 @@ cpowf(fcomplex z, fcomplex w) {
 			sincospi(dt * du, &ds, &dc);
 			F_RE(ans) = (float)(dr * dc);
 			F_IM(ans) = (float)(dr * ds);
-#if defined(__i386) && !defined(__amd64)
-			if (rp != fp_extended)
-				(void) __swapRP(rp);
-#endif
 		} else {
 			j = 1;
 		}
@@ -131,9 +121,6 @@ cpowf(fcomplex z, fcomplex w) {
 		t = fabsf(x) + fabsf(y) + fabsf(u) + fabsf(v);
 		F_RE(ans) = F_IM(ans) = t - t;
 	} else {
-#if defined(__i386) && !defined(__amd64)
-		int	rp = __swapRP(fp_extended);
-#endif
 		/* INDENT OFF */
 		/*
 		 * r = u*log(hypot(x,y))-v*atan2(y,x),
@@ -165,10 +152,6 @@ cpowf(fcomplex z, fcomplex w) {
 		sincospi(dq, &ds, &dc);
 		F_RE(ans) = (float)(dr * dc);
 		F_IM(ans) = (float)(dr * ds);
-#if defined(__i386) && !defined(__amd64)
-		if (rp != fp_extended)
-			(void) __swapRP(rp);
-#endif
 	}
 	return (ans);
 }

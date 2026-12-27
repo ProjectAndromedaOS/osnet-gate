@@ -23,6 +23,7 @@
 /*
  * Copyright 2005 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #ifndef	_FMD_CKPT_H
@@ -106,11 +107,7 @@ typedef struct fcf_hdr {
 #define	FCF_MODEL_ILP32	1
 #define	FCF_MODEL_LP64	2
 
-#ifdef _LP64
 #define	FCF_MODEL_NATIVE	FCF_MODEL_LP64
-#else
-#define	FCF_MODEL_NATIVE	FCF_MODEL_ILP32
-#endif
 
 #define	FCF_ENCODE_NONE	0	/* FCF_ID_ENCODING */
 #define	FCF_ENCODE_LSB	1

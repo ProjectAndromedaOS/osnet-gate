@@ -38,6 +38,7 @@
 
 /*
  * Copyright (c) 2018, Joyent, Inc.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -1137,7 +1138,7 @@ main(int argc, char *argv[])
 		} else {
 			nsect = dkg.dkg_nsect;
 			ntrack = dkg.dkg_nhead;
-#ifdef i386	/* Bug 1170182 */
+#ifdef __x86	/* Bug 1170182 */
 			if (ntrack > 32 && (ntrack % 16) != 0) {
 				ntrack -= (ntrack % 16);
 			}

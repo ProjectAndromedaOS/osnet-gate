@@ -22,6 +22,7 @@
 #
 # Copyright (c) 2010, Oracle and/or its affiliates. All rights reserved.
 # Copyright 2018 OmniOS Community Edition (OmniOSce) Association.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 set name=pkg.fmri value=pkg:/driver/network/emlxs@$(PKGVERS)
@@ -51,8 +52,7 @@ dir  path=usr group=sys
 dir  path=usr/lib
 dir  path=usr/lib/mdb group=sys
 dir  path=usr/lib/mdb/kvm group=sys
-dir  path=usr/lib/mdb/kvm/$(ARCH64) group=sys
-file path=usr/lib/mdb/kvm/$(ARCH64)/emlxs.so group=sys mode=0555
+file path=usr/lib/mdb/kvm/emlxs.so group=sys mode=0555
 driver name=emlxs perms="* 0666 root sys" class=fibre-channel \
     alias=lpfs \
     alias=pci10df,f0a5 \

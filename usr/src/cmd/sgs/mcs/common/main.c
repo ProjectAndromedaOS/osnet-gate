@@ -31,6 +31,7 @@
  */
 /*
  * Copyright 2022 OmniOS Community Edition (OmniOSce) Association.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include "stdlib.h"
@@ -58,11 +59,6 @@ main(int argc, char ** argv, char ** envp)
 	int		error_count = 0, num_sect = 0, errflag = 0;
 	int		c, i, my_prog;
 	Cmd_Info	*cmd_info;
-
-	/*
-	 * Check for a binary that better fits this architecture.
-	 */
-	(void) conv_check_native(argv, envp);
 
 	/*
 	 * mcs(1) and strip() are hard linked together, determine which command

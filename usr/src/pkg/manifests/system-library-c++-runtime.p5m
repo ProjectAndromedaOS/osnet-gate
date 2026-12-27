@@ -20,10 +20,9 @@ set name=info.classification \
 set name=variant.arch value=$(ARCH)
 dir  path=usr group=sys
 dir  path=usr/lib
-dir  path=usr/lib/$(ARCH64)
-file path=usr/lib/$(ARCH64)/libc++.so.1
-file path=usr/lib/$(ARCH64)/libc++abi.so.1
-file path=usr/lib/$(ARCH64)/libunwind.so.1
+file path=usr/lib/libc++.so.1
+file path=usr/lib/libc++abi.so.1
+file path=usr/lib/libunwind.so.1
 license usr/src/contrib/llvm/libcxx/LICENSE.TXT \
     license=usr/src/contrib/llvm/libcxx/LICENSE.TXT
 license usr/src/contrib/llvm/libcxxabi/LICENSE.TXT \

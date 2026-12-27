@@ -25,6 +25,7 @@
 #
 # Copyright 2017 Nexenta Systems, Inc.  All rights reserved.
 # Copyright 2024 RackTop Systems, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 MODULE = libfksmbfs.so
@@ -33,7 +34,6 @@ MDBTGT = proc
 MODSRCS = smbfs.c avl.c
 
 include ../../../../Makefile.cmd
-include ../../../../Makefile.cmd.64
 include ../../Makefile.amd64
 include ../../../Makefile.module
 

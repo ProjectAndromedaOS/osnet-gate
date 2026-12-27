@@ -1,14 +1,15 @@
 '\" te
 .\"  Copyright (c) 1998 Sun Microsystems, Inc. All Rights Reserved
+.\"  Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 .\" The contents of this file are subject to the terms of the Common Development and Distribution License (the "License").  You may not use this file except in compliance with the License.
 .\" You can obtain a copy of the license at usr/src/OPENSOLARIS.LICENSE or http://www.opensolaris.org/os/licensing.  See the License for the specific language governing permissions and limitations under the License.
 .\" When distributing Covered Code, include this CDDL HEADER in each file and include the License file at usr/src/OPENSOLARIS.LICENSE.  If applicable, add the following below this CDDL HEADER, with the fields enclosed by brackets "[]" replaced with your own identifying information: Portions Copyright [yyyy] [name of copyright owner]
-.TH ADBGEN 8 "Feb 17, 2023"
+.TH ADBGEN 8 "Dec 26, 2026"
 .SH NAME
 adbgen \- generate adb script
 .SH SYNOPSIS
 .nf
-\fB/usr/lib/adb/adbgen\fR [\fB-m\fR \fImodel\fR] \fIfilename\fR.adb .\|.\|.
+\fB/usr/lib/adb/adbgen\fR \fIfilename\fR.adb .\|.\|.
 .fi
 
 .SH DESCRIPTION
@@ -20,7 +21,8 @@ information, then a null line, then the name of a structure, and finally an
 member names are assumed to be in this structure. The output of \fBadbgen\fR is
 an \fBadb\fR script in \fIfilename\fR. \fBadbgen\fR operates by generating a C
 program which determines structure member offsets and sizes, which in turn
-generate the \fBadb\fR script.
+generate the \fBadb\fR script. Offsets and sizes follow the \fBlp64\fR data
+type model.
 .sp
 .LP
 The header lines, up to the null line, are copied verbatim into the generated C
@@ -165,21 +167,6 @@ lines are of the form +/\fIadb text\fR. The \fBadb\fR \fIdot\fR then moves in a
 sane fashion. \fBadbgen\fR does not check the script to ensure that these
 limitations are met. \fBadbgen\fR also checks the size of the structure member
 against the size of the \fBadb\fR format code and warns if they are not equal.
-.SH OPTIONS
-The following option is supported:
-.sp
-.ne 2
-.na
-\fB\fB-m\fR \fImodel\fR\fR
-.ad
-.RS 12n
-Specifies the data type model to be used by \fBadbgen\fR for the macro. This
-affects the outcome of the \fB{\fR\fIformat specifier\fR\fB}\fR requests
-described under \fBDESCRIPTION\fR and the offsets and sizes of data types.
-\fImodel\fR can be \fBilp32\fR or \fBlp64\fR. If the \fB-m\fR option is not
-given, the data type model defaults to \fBilp32\fR.
-.RE
-
 .SH OPERANDS
 The following operand is supported:
 .sp
@@ -244,31 +231,6 @@ the output file \fBscript\fR contains:
 .sp
 .in +2
 .nf
-\&./"x_cp"16t"x_c"8t"x_i"nXC3+D
-.fi
-.in -2
-.sp
-
-.sp
-.LP
-For a macro generated for a 64-bit program using the \fBlp64\fR data model as
-follows,
-
-.sp
-.in +2
-.nf
-\fB% /usr/lib/adb/adbgen/ \fR\fB-m\fR\fB lp64 \|script.adb\fR
-.fi
-.in -2
-.sp
-
-.sp
-.LP
-the output file \fBscript\fR would contain:
-
-.sp
-.in +2
-.nf
 \&./"x_cp"16t"x_c"8t"x_i"nJC3+D
 .fi
 .in -2
@@ -294,17 +256,7 @@ x$<script
 .ad
 .sp .6
 .RS 4n
-platform-specific \fBadb\fR scripts for debugging the 32-bit kernel
-.RE
-
-.sp
-.ne 2
-.na
-\fB\fB/usr/platform/\fR\fIplatform-name\fR\fB/lib/adb/sparcv9/*\fR\fR
-.ad
-.sp .6
-.RS 4n
-platform-specific \fBadb\fR scripts for debugging the 64-bit SPARC V9 kernel
+platform-specific \fBadb\fR scripts for debugging the kernel
 .RE
 
 .sp
@@ -314,17 +266,7 @@ platform-specific \fBadb\fR scripts for debugging the 64-bit SPARC V9 kernel
 .ad
 .sp .6
 .RS 4n
-\fBadb\fR scripts for debugging the 32-bit kernel
-.RE
-
-.sp
-.ne 2
-.na
-\fB\fB/usr/lib/adb/sparcv9/*\fR\fR
-.ad
-.sp .6
-.RS 4n
-\fBadb\fR scripts for debugging the 64-bit SPARC V9 kernel
+\fBadb\fR scripts for debugging the kernel
 .RE
 
 .SH SEE ALSO

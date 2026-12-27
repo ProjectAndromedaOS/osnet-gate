@@ -23,6 +23,7 @@
 # Use is subject to license terms.
 #
 # Copyright (c) 2018, Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
 LIBRARY =	libhal-storage.a
 VERS =		.1.0.0
@@ -38,9 +39,7 @@ NATIVE_LIBS +=	libdbus-1.so
 
 SRCDIR =	../common
 
-CFLAGS +=	$(CCVERBOSE)
 CFLAGS +=	-_gcc=-Wno-deprecated-declarations
-CFLAGS64 +=	-_gcc=-Wno-deprecated-declarations
 CPPFLAGS +=	-DGETTEXT_PACKAGE=\"$(HAL_GETTEXT_PACKAGE)\" -DENABLE_NLS
 CPPFLAGS +=	-DPACKAGE_LOCALE_DIR=\"/usr/lib/locale\"
 CPPFLAGS +=	-I$(ROOT)/usr/include/hal
@@ -48,16 +47,12 @@ CPPFLAGS +=	-I$(ROOT)/usr/include/hal
 SMOFF += all_func_returns
 
 ROOTMAJLINK =	$(ROOTLIBDIR)/$(LIBRARY:.a=.so)$(VERS_MAJ)
-ROOTMAJLINK64 =	$(ROOTLIBDIR64)/$(LIBRARY:.a=.so)$(VERS_MAJ)
 
 .KEEP_STATE:
 
 all:		$(LIBS)
 
 $(ROOTMAJLINK):
-	-$(RM) $@; $(SYMLINK) $(DYNLIB) $@
-
-$(ROOTMAJLINK64):
 	-$(RM) $@; $(SYMLINK) $(DYNLIB) $@
 
 include $(SRC)/lib/Makefile.targ

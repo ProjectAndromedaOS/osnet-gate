@@ -22,6 +22,7 @@
 /*
  * Copyright 2006 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -81,53 +82,3 @@ _sendfile(int sock, int fd, off_t *off, size_t len)
 	}
 	return ((ssize_t)rval.sys_rval1);
 }
-
-#if (!defined(_LP64))
-
-#pragma weak sendfilev64 = _sendfilev64
-#pragma weak sendfile64 = _sendfile64
-
-ssize_t
-_sendfilev64(int sock, const struct sendfilevec64 *vec, int sfvcnt,
-    size_t *xferred)
-{
-	sysret_t rval;
-	int error;
-
-	error = __systemcall(&rval, SYS_sendfilev, SENDFILEV64, sock, vec,
-	    sfvcnt, xferred);
-	if (error != 0) {
-		if (error == EINTR && *xferred != 0) {
-			rval.sys_rval1 = *xferred;
-		} else {
-			(void) __set_errno(error);
-		}
-	}
-	return ((ssize_t)rval.sys_rval1);
-}
-
-ssize_t
-_sendfile64(int sock, int fd, off64_t *off, size_t len)
-{
-	sysret_t rval;
-	int error;
-	struct sendfilevec64 sfv;
-	size_t xferred;
-
-	sfv.sfv_fd = fd;
-	sfv.sfv_flag = 0;
-	sfv.sfv_off = *off;
-	sfv.sfv_len = len;
-	error = __systemcall(&rval, SYS_sendfilev, SENDFILEV64, sock, &sfv,
-	    1, &xferred);
-	*off += xferred;
-	if (error != 0) {
-		if (error == EINTR && xferred != 0) {
-			rval.sys_rval1 = xferred;
-		} else {
-			(void) __set_errno(error);
-		}
-	}
-	return ((ssize_t)rval.sys_rval1);
-}
-#endif

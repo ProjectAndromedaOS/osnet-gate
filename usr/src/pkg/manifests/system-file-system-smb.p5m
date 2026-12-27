@@ -22,6 +22,7 @@
 #
 # Copyright (c) 2010, Oracle and/or its affiliates. All rights reserved.
 # Copyright 2019 Nexenta by DDN, Inc. All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 set name=pkg.fmri value=pkg:/system/file-system/smb@$(PKGVERS)
@@ -56,12 +57,8 @@ dir  path=usr/kernel/kmdb/$(ARCH64) group=sys
 file path=usr/kernel/kmdb/$(ARCH64)/nsmb group=sys mode=0555
 file path=usr/kernel/kmdb/$(ARCH64)/smbfs group=sys mode=0555
 dir  path=usr/lib
-dir  path=usr/lib/$(ARCH64)
-file path=usr/lib/$(ARCH64)/libsmbfs.so.1
 dir  path=usr/lib/fs group=sys
 dir  path=usr/lib/fs/smbfs group=sys
-dir  path=usr/lib/fs/smbfs/$(ARCH64) group=sys
-file path=usr/lib/fs/smbfs/$(ARCH64)/libshare_smbfs.so.1
 file path=usr/lib/fs/smbfs/dfshares mode=0555
 file path=usr/lib/fs/smbfs/libshare_smbfs.so.1
 file path=usr/lib/fs/smbfs/mount mode=0555
@@ -72,14 +69,9 @@ file path=usr/lib/libmlrpc.so.2
 file path=usr/lib/libsmbfs.so.1
 dir  path=usr/lib/mdb group=sys
 dir  path=usr/lib/mdb/kvm group=sys
-dir  path=usr/lib/mdb/kvm/$(ARCH64) group=sys
-file path=usr/lib/mdb/kvm/$(ARCH64)/nsmb.so mode=0555
-file path=usr/lib/mdb/kvm/$(ARCH64)/smbfs.so mode=0555
+file path=usr/lib/mdb/kvm/nsmb.so mode=0555
+file path=usr/lib/mdb/kvm/smbfs.so mode=0555
 dir  path=usr/lib/security
-dir  path=usr/lib/security/$(ARCH64)
-link path=usr/lib/security/$(ARCH64)/pam_smbfs_login.so \
-    target=pam_smbfs_login.so.1
-file path=usr/lib/security/$(ARCH64)/pam_smbfs_login.so.1
 link path=usr/lib/security/pam_smbfs_login.so target=pam_smbfs_login.so.1
 file path=usr/lib/security/pam_smbfs_login.so.1
 dir  path=usr/lib/smbfs

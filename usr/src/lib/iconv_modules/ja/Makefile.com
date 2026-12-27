@@ -23,6 +23,7 @@
 # Use is subject to license terms.
 #
 # Copyright (c) 2018, Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
 include $(SRC)/Makefile.master
 
@@ -31,7 +32,6 @@ include $(SRC)/lib/iconv_modules/Makefile.iconv
 include $(SRC)/lib/iconv_modules/ja/Makefile.iconv
 
 LIB = $(MODULES:%.c=%.so)
-LIB64 = $(MODULES:%.c=$(MACH64)/%.so)
 
 LDLIBS=	-lc
 

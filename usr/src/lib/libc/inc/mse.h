@@ -26,6 +26,7 @@
 /*
  * Copyright 2010 Nexenta Systems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #ifndef	_MSE_H
@@ -53,11 +54,7 @@ typedef enum {
  * If the associated mbstate_t found, the pointer to the mbstate_t is
  * returned.  Otherwise, (mbstate_t *)NULL is returned.
  */
-#ifdef _LP64
 #define	_getmbstate(iop)	(&(iop)->_state)
-#else
-extern mbstate_t	*_getmbstate(FILE *);
-#endif
 
 /*
  * DESCRIPTION:

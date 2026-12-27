@@ -22,6 +22,7 @@
 /*
  * Copyright 2008 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -110,12 +111,8 @@ tdb_addr_hash(void *addr)
 	 * This knows for a fact that the hash table has
 	 * 32K entries; that is, that TDB_HASH_SHIFT is 15.
 	 */
-#ifdef	_LP64
 	uint64_t value60 = ((uintptr_t)addr >> 4);	/* 60 bits */
 	uint32_t value30 = (value60 >> 30) ^ (value60 & 0x3fffffff);
-#else
-	uint32_t value30 = ((uintptr_t)addr >> 2);	/* 30 bits */
-#endif
 	return ((value30 >> 15) ^ (value30 & 0x7fff));
 }
 

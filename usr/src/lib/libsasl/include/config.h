@@ -5,6 +5,7 @@
 
 /*
  * Copyright (c) 1998-2003 Carnegie Mellon University.  All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -96,17 +97,7 @@
 /* #undef STATIC_SRP */
 
 /* This is where plugins will live at runtime */
-#ifdef _LP64
-#if defined(__sparcv9)
-#define PLUGINDIR "/usr/lib/sasl/sparcv9"
-#elif defined(__amd64)
-#define PLUGINDIR "/usr/lib/sasl/amd64"
-#else
-#error Unsupported 64-bit architecture!
-#endif
-#else
 #define PLUGINDIR "/usr/lib/sasl"
-#endif
 
 #define SASL_CONFDIR "/etc/sasl"
 

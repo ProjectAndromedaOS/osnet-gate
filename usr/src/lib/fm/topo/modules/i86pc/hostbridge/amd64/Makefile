@@ -11,9 +11,9 @@
 
 #
 # Copyright 2026 Oxide Computer Company
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 include ../Makefile.common
-include ../../../Makefile.plugin.64
 
-install: $(ROOTPROG64)
+install: $(ROOTPROG)

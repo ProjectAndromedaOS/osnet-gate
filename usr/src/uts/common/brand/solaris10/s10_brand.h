@@ -42,7 +42,11 @@ extern "C" {
 #define	S10_LIB_NAME		"s10_brand.so.1"
 #define	S10_LINKER_NAME		"ld.so.1"
 
-#define	S10_LIB		BRAND_NATIVE_DIR "usr/lib/64/" S10_LIB_NAME
+/*
+ * S10_LIB is the emulation library of the native system; S10_LINKER is the
+ * 64-bit runtime linker of the Solaris 10 image in the zone.
+ */
+#define	S10_LIB		BRAND_NATIVE_DIR "usr/lib/" S10_LIB_NAME
 #define	S10_LINKER	"/lib/64/" S10_LINKER_NAME
 
 /*

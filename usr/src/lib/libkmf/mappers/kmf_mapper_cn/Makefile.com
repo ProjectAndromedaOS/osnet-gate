@@ -19,6 +19,7 @@
 # CDDL HEADER END
 #
 # Copyright (c) 2010, Oracle and/or its affiliates. All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 # KMF CN mapper. Maps a certificate to its Common Name value.
 #
@@ -38,7 +39,6 @@ INCDIR =	../../include
 
 SRCS =		$(OBJECTS:%.o=$(SRCDIR)/%.c)
 
-CFLAGS +=	$(CCVERBOSE)
 CPPFLAGS +=	-I../../../include -I$(INCDIR)
 
 PICS =		$(OBJECTS:%=pics/%)
@@ -46,7 +46,6 @@ PICS =		$(OBJECTS:%=pics/%)
 LDLIBS +=	-lkmf -lc
 
 ROOTLIBDIR =	$(ROOTFS_LIBDIR)/crypto
-ROOTLIBDIR64 =	$(ROOTFS_LIBDIR)/crypto/$(MACH64)
 
 .KEEP_STATE:
 

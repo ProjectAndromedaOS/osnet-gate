@@ -26,6 +26,7 @@
 
 /*
  * Copyright (c) 2018, Joyent, Inc.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <stdio.h>
@@ -42,11 +43,8 @@
 #include <libnvpair.h>
 #include <dlfcn.h>
 #include <libintl.h>
-#include <sys/systeminfo.h>
 #include <sys/fs_reparse.h>
 #include "rp_plugin.h"
-
-#define	MAXISALEN	257	/* based on sysinfo(2) man page */
 
 static rp_proto_handle_t rp_proto_handle;
 static rp_proto_plugin_t *rp_proto_list;
@@ -308,7 +306,7 @@ int
 rp_plugin_init()
 {
 	int err, ret = RP_OK;
-	char isa[MAXISALEN], dirpath[MAXPATHLEN], path[MAXPATHLEN];
+	char path[MAXPATHLEN];
 	int num_protos = 0;
 	rp_proto_handle_t *rp_hdl;
 	rp_proto_plugin_t *proto, *tmp;
@@ -318,17 +316,7 @@ rp_plugin_init()
 	DIR *dir;
 	struct dirent *dent;
 
-#if defined(_LP64)
-	if (sysinfo(SI_ARCHITECTURE_64, isa, MAXISALEN) == -1)
-		isa[0] = '\0';
-#else
-	isa[0] = '\0';
-#endif
-
-	(void) snprintf(dirpath, MAXPATHLEN,
-	    "%s/%s", RP_LIB_DIR, isa);
-
-	if ((dir = opendir(dirpath)) == NULL)
+	if ((dir = opendir(RP_LIB_DIR)) == NULL)
 		return (RP_NO_PLUGIN_DIR);
 
 	while ((dent = readdir(dir)) != NULL) {
@@ -336,7 +324,7 @@ rp_plugin_init()
 			continue;
 
 		(void) snprintf(path, MAXPATHLEN,
-		    "%s/%s", dirpath, dent->d_name);
+		    "%s/%s", RP_LIB_DIR, dent->d_name);
 
 		/*
 		 * If file doesn't exist, don't try to map it

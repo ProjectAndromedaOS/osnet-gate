@@ -26,6 +26,7 @@
 
 /*
  * Copyright 2019 Joyent, Inc.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #ifndef _THR_INLINES_H
@@ -54,9 +55,6 @@ _curthread(void)
 #if defined(__amd64)
 	ulwp_t *__value;
 	__asm__ __volatile__("movq %%fs:0, %0" : "=r" (__value));
-#elif defined(__i386)
-	ulwp_t *__value;
-	__asm__ __volatile__("movl %%gs:0, %0" : "=r" (__value));
 #elif defined(__sparc)
 	register ulwp_t *__value __asm__("g7");
 #else
@@ -72,8 +70,6 @@ __curthread(void)
 	__asm__ __volatile__(
 #if defined(__amd64)
 	    "movq %%fs:0, %0\n\t"
-#elif defined(__i386)
-	    "movl %%gs:0, %0\n\t"
 #elif defined(__sparcv9)
 	    ".register %%g7, " SPARC_REG_SPEC "\n\t"
 	    "ldx [%%g7 + 80], %0\n\t"
@@ -92,8 +88,6 @@ stkptr(void)
 {
 #if defined(__amd64)
 	register greg_t __value __asm__("rsp");
-#elif defined(__i386)
-	register greg_t __value __asm__("esp");
 #elif defined(__sparc)
 	register greg_t __value __asm__("sp");
 #else

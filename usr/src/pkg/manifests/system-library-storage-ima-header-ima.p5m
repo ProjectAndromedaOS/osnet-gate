@@ -21,6 +21,7 @@
 
 #
 # Copyright (c) 2010, Oracle and/or its affiliates. All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 set name=pkg.fmri value=pkg:/system/library/storage/ima/header-ima@$(PKGVERS)
@@ -37,9 +38,6 @@ dir  path=usr/include
 file path=usr/include/ima.h
 file path=usr/include/libsun_ima.h
 dir  path=usr/lib
-dir  path=usr/lib/$(ARCH64)
-link path=usr/lib/$(ARCH64)/libima.so target=libima.so.1
-file path=usr/lib/$(ARCH64)/libima.so.1
 link path=usr/lib/libima.so target=libima.so.1
 file path=usr/lib/libima.so.1
 legacy pkg=SUNWimac \

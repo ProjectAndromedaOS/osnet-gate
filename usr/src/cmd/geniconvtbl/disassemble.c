@@ -22,6 +22,7 @@
 /*
  * Copyright (c) 1999 by Sun Microsystems, Inc.
  * All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <stdio.h>
@@ -3253,19 +3254,11 @@ itm_attach(const char	*itm_file)
 	    (itm_hdr->version[1] != ITM_VER_1) ||
 	    (itm_hdr->version[2] != ITM_VER_2) ||
 #if defined(_LITTLE_ENDIAN)
-#if defined(_LP64)
 	    ((itm_hdr->spec[3] != ITM_SPEC_3_32_LITTLE_ENDIAN) &&
 	    (itm_hdr->spec[3] != ITM_SPEC_3_64_LITTLE_ENDIAN))) {
 #else
-	    (itm_hdr->spec[3] != ITM_SPEC_3_32_LITTLE_ENDIAN)) {
-#endif
-#else
-#if defined(_LP64)
 	    ((itm_hdr->spec[3] != ITM_SPEC_3_32_BIG_ENDIAN) &&
 	    (itm_hdr->spec[3] != ITM_SPEC_3_64_BIG_ENDIAN))) {
-#else
-	    (itm_hdr->spec[3] != ITM_SPEC_3_32_BIG_ENDIAN)) {
-#endif
 #endif
 		itm_error(gettext("version number error\n"));
 		return	(NULL);

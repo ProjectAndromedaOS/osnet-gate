@@ -44,8 +44,9 @@
 .\" Portions Copyright (c) 1992, X/Open Company Limited.  All Rights Reserved.
 .\" Copyright (c) 2004 Sun Microsystems, Inc.  All Rights Reserved.
 .\" Copyright (c) 2013 Gary Mills
+.\" Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 .\"
-.TH GETLOGIN 3C "Mar 15, 2014"
+.TH GETLOGIN 3C "Dec 26, 2026"
 .SH NAME
 getlogin, getlogin_r \- get login name
 .SH SYNOPSIS
@@ -209,15 +210,6 @@ user access and administration information
 .ad
 .RS 18n
 A compatibility library that returns long login names to older applications.
-.RE
-
-.sp
-.ne 2
-.na
-\fB\fB/usr/lib/64/getloginx.so.1\fR\fR
-.ad
-.RS 18n
-A 64-bit compatibility library to return long login names.
 .RE
 
 .SH ATTRIBUTES

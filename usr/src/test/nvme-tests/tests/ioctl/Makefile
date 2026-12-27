@@ -11,6 +11,7 @@
 
 #
 # Copyright 2025 Oxide Computer Company
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 PROGS = \
@@ -32,4 +33,3 @@ TESTDIR = ioctl
 include $(SRC)/test/nvme-tests/Makefile.com
 
 LDLIBS += -ldevinfo -lproc
-LDLIBS64 += -ldevinfo -lproc

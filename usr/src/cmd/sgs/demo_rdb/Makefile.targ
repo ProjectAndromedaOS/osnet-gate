@@ -36,14 +36,9 @@ $(OBJDIR)/%.o:	../common/%.c
 $(ROOTONLDBIN):
 		$(INS.dir)
 
-$(ROOTONLDBIN)/$(MACH64):
-		$(INS.dir)
-
 $(ROOTONLDBIN)/%: % $(ROOTONLDBIN)
 		$(INS.file)
 
-$(ROOTONLDBIN)/$(MACH64)/%: % $(ROOTONLDBIN)/$(MACH64)
-		$(INS.file)
 # DEMO DELETE END
 
 $(OBJDIR)/main.o: gram.h

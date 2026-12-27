@@ -21,6 +21,7 @@
 /*
  * Copyright 2009 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <fcntl.h>
@@ -1177,66 +1178,14 @@ libdiskmgt_str_eq(char *nm1, char *nm2)
 static descriptor_t **
 desc_array_to_ptr_array(dm_descriptor_t *descs, int *errp)
 {
-#ifdef _LP64
 	return ((descriptor_t **)descs);
-#else
-	/* convert the 64 bit descriptors to 32 bit ptrs */
-	int	cnt;
-	int	i;
-	descriptor_t **da;
-
-	for (cnt = 0; descs[cnt]; cnt++)
-		;
-
-	da = (descriptor_t **)calloc(cnt + 1, sizeof (descriptor_t *));
-	if (da == NULL) {
-		*errp = ENOMEM;
-		return (NULL);
-	}
-
-	for (i = 0; descs[i]; i++) {
-		da[i] = (descriptor_t *)(uintptr_t)descs[i];
-	}
-	*errp = 0;
-	free(descs);
-
-	return (da);
-#endif
 }
 
 /*ARGSUSED*/
 static dm_descriptor_t *
 ptr_array_to_desc_array(descriptor_t **ptrs, int *errp)
 {
-#ifdef _LP64
 	return ((dm_descriptor_t *)ptrs);
-#else
-	/* convert the 32 bit ptrs to the 64 bit descriptors */
-	int	cnt;
-	int	i;
-	dm_descriptor_t *da;
-
-	if (*errp != 0 || ptrs == NULL) {
-		return (NULL);
-	}
-
-	for (cnt = 0; ptrs[cnt]; cnt++)
-		;
-
-	da = (dm_descriptor_t *)calloc(cnt + 1, sizeof (dm_descriptor_t));
-	if (da == NULL) {
-		*errp = ENOMEM;
-		return (NULL);
-	}
-
-	for (i = 0; ptrs[i]; i++) {
-		da[i] = (uintptr_t)ptrs[i];
-	}
-	*errp = 0;
-	free(ptrs);
-
-	return (da);
-#endif
 }
 /*
  * Build the usage string for the in use data. Return the build string in

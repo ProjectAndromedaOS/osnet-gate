@@ -12,6 +12,7 @@
 
 #
 # Copyright 2025 Hans Rosenfeld
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 unalias -a
@@ -23,7 +24,7 @@ FAILED=0
 cleanup ()
 {
     rm -f ${TEMP}/c{89,99}.exp
-    rm -f ${TEMP}/c99.{32,64}
+    rm -f ${TEMP}/c99.64
     rm -f ${TEMP}/c89
     rmdir ${TEMP}
 }
@@ -48,7 +49,7 @@ trap cleanup EXIT
 
 cat >${TEMP}/c89.exp <<EOF
 long long: 0xffffffffffffffff
-intmax_t: 0xffffffff
+intmax_t: 0xffffffffffffffff
 EOF
 
 (( $? != 0 )) && exit 1
@@ -60,12 +61,10 @@ EOF
 
 (( $? != 0 )) && exit 1
 
-${TESTS}/printf-intmax.32 >${TEMP}/c99.32
 ${TESTS}/printf-intmax.64 >${TEMP}/c99.64
 ${TESTS}/printf-intmax.c89 >${TEMP}/c89
 
 compare c89.exp c89
-compare c99.exp c99.32
 compare c99.exp c99.64
 
 (( FAILED != 0 )) && exit 1

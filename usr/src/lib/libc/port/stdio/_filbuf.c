@@ -22,6 +22,7 @@
 /*
  * Copyright 2008 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*	Copyright (c) 1988 AT&T	*/
@@ -53,11 +54,7 @@ _filbuf(FILE *iop)
 	ssize_t res;
 	size_t nbyte;
 	Uchar *endbuf;
-#ifdef	_LP64
 	unsigned int	flag;
-#else
-	unsigned char	flag;
-#endif
 
 	if (!(iop->_flag & _IOREAD)) {	/* check, correct permissions */
 		if (iop->_flag & _IORW) {

@@ -15,6 +15,7 @@
 # Copyright 2021 Tintri by DDN, Inc. All rights reserved.
 # Copyright 2026 OmniOS Community Edition (OmniOSce) Association.
 # Copyright 2026 Oxide Computer Company
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 SUBDIRS_i386 =		\
@@ -79,36 +80,26 @@ PROGS = \
 	writev
 
 CPPFLAGS += -D_REENTRANT
-PROGS32 = $(PROGS:%=%.32)
 PROGS64 = $(PROGS:%=%.64)
 
 ROOTOPTDIR = $(ROOT)/opt/os-tests/tests
-ROOTOPTPROGS = $(PROGS32:%=$(ROOTOPTDIR)/%) \
+ROOTOPTPROGS = \
 	$(PROGS64:%=$(ROOTOPTDIR)/%) \
 	$(SCRIPTS:%=$(ROOTOPTDIR)/%)
 
-odirectory.32 :=	LDLIBS += -lsocket
-odirectory.64 :=	LDLIBS64 += -lsocket
+odirectory.64 :=	LDLIBS += -lsocket
 
-clock_gettime.32 :=	LDLIBS += -lproc
-clock_gettime.32 :=	CSTD = $(CSTD_GNU99)
-clock_gettime.64 :=	LDLIBS64 += -lproc
+clock_gettime.64 :=	LDLIBS += -lproc
 clock_gettime.64 :=	CSTD = $(CSTD_GNU99)
 
-close_range.32 :=	CSTD = $(CSTD_GNU17)
 close_range.64 :=	CSTD = $(CSTD_GNU17)
 
-fifo-tvnsec.32 :=	CSTD = $(CSTD_GNU99)
 fifo-tvnsec.64 :=	CSTD = $(CSTD_GNU99)
 
-lwp_mutex_wakeup.32 :=	CSTD = $(CSTD_GNU17)
 lwp_mutex_wakeup.64 :=	CSTD = $(CSTD_GNU17)
 
-ucontext.32 :=		SMOFF += unreachable
 ucontext.64 :=		SMOFF += unreachable
 
-writev.32 :=		CPPFLAGS += -D_FILE_OFFSET_BITS=64
-writev.32 :=		CSTD = $(CSTD_GNU99)
 writev.64 :=		CSTD = $(CSTD_GNU99)
 
 include $(SRC)/cmd/Makefile.cmd
@@ -122,11 +113,11 @@ clobber :=      TARGET = clobber
 
 install: $(SUBDIRS) $(ROOTOPTPROGS)
 
-all: $(SUBDIRS) $(PROGS32) $(PROGS64)
+all: $(SUBDIRS) $(PROGS64)
 
 clean: $(SUBDIRS)
 
-$(ROOTOPTPROGS): $(PROGS32) $(PROGS64) $(ROOTOPTDIR)
+$(ROOTOPTPROGS): $(PROGS64) $(ROOTOPTDIR)
 
 $(ROOTOPTDIR):
 	$(INS.dir)
@@ -138,15 +129,11 @@ $(ROOTOPTDIR)/%: %.ksh
 	$(INS.rename)
 
 %.64: %.c
-	$(LINK64.c) -o $@ $< $(LDLIBS64)
-	$(POST_PROCESS)
-
-%.32: %.c
 	$(LINK.c) -o $@ $< $(LDLIBS)
 	$(POST_PROCESS)
 
 clobber: $(SUBDIRS)
-	$(RM) $(PROGS32) $(PROGS64)
+	$(RM) $(PROGS64)
 
 $(SUBDIRS): FRC
 	@cd $@; pwd; $(MAKE) $(TARGET)

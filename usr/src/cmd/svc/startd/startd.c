@@ -23,6 +23,7 @@
  * Copyright (c) 2004, 2010, Oracle and/or its affiliates. All rights reserved.
  * Copyright 2015, Joyent, Inc.
  * Copyright 2017 RackTop Systems.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -197,7 +198,6 @@
  */
 
 #include <stdio.h>
-#include <stdio_ext.h>
 #include <sys/mnttab.h>		/* uses FILE * without including stdio.h */
 #include <alloca.h>
 #include <sys/mount.h>
@@ -1057,8 +1057,6 @@ main(int argc, char *argv[])
 
 	if (optind != argc)
 		usage(argv[0]);
-
-	(void) enable_extended_FILE_stdio(-1, -1);
 
 	if (daemonize)
 		if (daemonize_start() < 0)

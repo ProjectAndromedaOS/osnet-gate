@@ -22,6 +22,7 @@
 #
 # Copyright 2006 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 include		../Makefile.com
@@ -32,4 +33,3 @@ include		../Makefile.com
 install all:	$(LIBRARY) .WAIT
 
 include		../Makefile.targ
-include		$(SRC)/Makefile.master.64

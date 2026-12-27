@@ -20,6 +20,7 @@
 #
 # Copyright 2007 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 SRCDIR=			.
@@ -194,12 +195,7 @@ MODULES_uni_x0213= \
 
 MODULES_jfp_source=
 
-MODULES32_base_source= $(MODULES_base_source)
-MODULES64_base_source= $(MODULES_base_source)
-MODULES32_jfp_source=  $(MODULES_jfp_source)
-MODULES64_jfp_source=  $(MODULES_jfp_source)
-MODULES=	$(MODULES_all) $(MODULES32_base_source) $(MODULES32_jfp_source)
-MODULES64=	$(MODULES64_base_source) $(MODULES64_jfp_source)
+MODULES=	$(MODULES_all) $(MODULES_base_source) $(MODULES_jfp_source)
 
 # extra macro definitions (-D) and extra include file search paths (-I)
 
@@ -382,13 +378,11 @@ ISO-2022-JP-2004_TO_UTF-32LE.o  \
 	:= ICONV_DEFS +=	-DJFP_ICONV_TOCODE_UTF32LE
 
 DYNOBJS=	$(MODULES:%=%.so)
-DYNOBJS64=	$(MODULES64:%=%.so)
 OBJECTS=	$(MODULES:%=%.o)
 SRCS=		$(MODULES:%=%.c)
 
 LDFLAGS +=	$(GSHARED)
 CFLAGS +=	-D_REENTRANT $(ICONV_DEFS) -I.
-CFLAGS64 +=	-D_REENTRANT $(ICONV_DEFS) -I.
 FILEMODE =	755
 
 

@@ -22,18 +22,18 @@
 #
 # Copyright 2004 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 MACHDIR=amd64
 MACHMODDIR=/$(MACHDIR)
 
-ROOTMOD = $(ROOT)/usr/lib/mdb/$(MDBTGT)$(MACHMODDIR)
+ROOTMOD = $(ROOT)/usr/lib/mdb/$(MDBTGT)
 ROOTKMOD = $(ROOT)/kernel/kmdb$(MACHMODDIR)
 
 CFLAGS += $(CTF_FLAGS)
-CFLAGS64 += $(CTF_FLAGS)
 CPPFLAGS += -D_ELF64
-CTFSTABSCFLAGS = $(CFLAGS64)
+CTFSTABSCFLAGS = $(CFLAGS)
 
 # Used to locate the AMD64 kmdb linktest object
 KMDBDIR = $(SRC)/cmd/mdb/intel/amd64/kmdb
@@ -52,9 +52,6 @@ $$(ROOTMOD)/%: dmod/%
 
 $$(ROOTKMOD)/%: kmod/%
 	$(INS.file)
-
-$(ROOTMOD): $(ROOT)/usr/lib/mdb/$(MDBTGT)
-	$(INS.dir)
 
 $(ROOTKMOD): $(ROOT)/kernel/kmdb
 	$(INS.dir)

@@ -21,12 +21,12 @@
 #
 # Copyright 2009 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 include ../Makefile.com
-include ../../../Makefile.lib.64
 include ../../mech_krb5/Makefile.mech_krb5
 
-LDLIBS64 += 	-lgss -lc -lmech_krb5 -L$(ROOT_KLIBDIR64) $(KRUNPATH64)
+LDLIBS += 	-lgss -lc -lmech_krb5 -L$(ROOT_KLIBDIR) $(KRUNPATH)
 
-install: all $(ROOTLIBS64)
+install: all $(ROOTLIBS)

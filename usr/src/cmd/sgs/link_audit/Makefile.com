@@ -22,6 +22,7 @@
 #
 # Copyright (c) 1996, 2010, Oracle and/or its affiliates. All rights reserved.
 # Copyright 2019 OmniOS Community Edition (OmniOSce) Association.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 include		../../../../lib/Makefile.lib
@@ -98,17 +99,13 @@ CLOBBERFILES +=	$(ONSCRIPTS) $(ONPROGS) $(ONLIBS) $(CCSLIBS) $(USRSCRIPTS)
 
 ROOTONLDLIB=		$(ROOT)/opt/SUNWonld/lib
 ROOTONLDLIBS=		$(ONLIBS:%=$(ROOTONLDLIB)/%)
-ROOTONLDLIB64=		$(ROOTONLDLIB)/$(MACH64)
-ROOTONLDLIBS64=		$(ONLIBS:%=$(ROOTONLDLIB64)/%)
 
 ROOTONLDBIN=		$(ROOT)/opt/SUNWonld/bin
 ROOTONLDBINPROG=	$(ONSCRIPTS:%=$(ROOTONLDBIN)/%) \
 			$(ONPROGS:%=$(ROOTONLDBIN)/%)
 
 ROOTCCSLIB=		$(ROOT)/usr/lib/link_audit
-ROOTCCSLIB64=		$(ROOT)/usr/lib/link_audit/$(MACH64)
 ROOTCCSLIBS=		$(CCSLIBS:%=$(ROOTCCSLIB)/%)
-ROOTCCSLIBS64=		$(CCSLIBS:%=$(ROOTCCSLIB64)/%)
 
 ROOTUSRBIN=		$(ROOT)/usr/bin
 ROOTUSRBINS=		$(USRSCRIPTS:%=$(ROOTUSRBIN)/%)

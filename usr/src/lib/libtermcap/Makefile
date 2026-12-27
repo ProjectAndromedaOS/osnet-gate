@@ -12,14 +12,14 @@
 #
 # Copyright 2011 Nexenta Systems, Inc.  All rights reserved.
 # Copyright 2024 OmniOS Community Edition (OmniOSce) Association.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 include		../Makefile.lib
 
 HDRS =		termcap.h
 HDRDIR=		common
-SUBDIRS=	$(MACH)
-$(BUILD64)SUBDIRS += $(MACH64)
+SUBDIRS=	$(MACH64)
 
 # Install XPG4v2 header variants so that libtermcap can be used to
 # filter over libcurses(3xcurses).

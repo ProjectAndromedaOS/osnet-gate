@@ -11,10 +11,10 @@
 
 #
 # Copyright (c) 2015 by Delphix. All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 PROG=sha2_test
 include ../../Makefile.subdirs
-include $(SRC)/cmd/Makefile.cmd.64
 
 install: all $(CMD64)

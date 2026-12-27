@@ -23,6 +23,7 @@
  * Use is subject to license terms.
  *
  * Copyright 2019 Joyent, Inc.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <cma.h>
@@ -55,7 +56,7 @@ static boolean_t
 old_topo_fault(nvlist_t *nvl)
 {
 	nvlist_t *rsrc;
-#ifdef i386
+#ifdef __x86
 	nvlist_t **hcl;
 	uint_t nhcl = 0;
 	char *name;
@@ -63,7 +64,7 @@ old_topo_fault(nvlist_t *nvl)
 
 	if (nvlist_lookup_nvlist(nvl, FM_FAULT_RESOURCE, &rsrc) != 0)
 		return (B_TRUE);
-#ifdef i386
+#ifdef __x86
 	/*
 	 * x86 has moved from "motherboard/chip/cpu" topo to
 	 * "motherboard/chip/core/strand"
@@ -98,7 +99,7 @@ cma_cpu_hc_retire(fmd_hdl_t *hdl, nvlist_t *nvl, nvlist_t *asru,
 	 * sense, the fault should be ignored.
 	 */
 	if (old_topo_fault(nvl)) {
-#ifdef i386
+#ifdef __x86
 		if (! cma_is_native)
 			return (CMA_RA_FAILURE);
 #endif

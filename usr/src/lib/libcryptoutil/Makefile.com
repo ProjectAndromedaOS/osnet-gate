@@ -21,6 +21,7 @@
 # Copyright (c) 2003, 2010, Oracle and/or its affiliates. All rights reserved.
 #
 # Copyright (c) 2018, Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
 LIBRARY= libcryptoutil.a
 VERS=	.1
@@ -47,7 +48,6 @@ SRCDIR=	../common
 LIBS =	$(DYNLIB)
 LDLIBS += -lc
 
-CFLAGS +=	$(CCVERBOSE)
 CPPFLAGS +=	-D_REENTRANT -D_POSIX_PTHREAD_SEMANTICS -I$(SRCDIR)
 
 CERRWARN +=	-_gcc=-Wno-parentheses

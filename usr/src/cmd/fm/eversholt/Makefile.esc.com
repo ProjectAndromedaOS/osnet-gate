@@ -23,6 +23,7 @@
 #
 # Copyright 2018 RackTop Systems.
 # Copyright (c) 2018, Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 FMADIR = $(SRC)/cmd/fm
@@ -56,7 +57,6 @@ CTFCONVO = $(CTFCONVERT_O)
 CTFMRG = $(CTFMERGE) -L VERSION -o $@ $(OBJS)
 
 debug := COPTFLAG =
-debug := COPTFLAG64 =
 
 ROOTPDIR = $(ROOT)/usr/lib/fm
 ROOTPROG = $(ROOTPDIR)/$(PROG)

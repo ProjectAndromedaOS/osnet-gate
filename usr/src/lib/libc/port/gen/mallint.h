@@ -22,6 +22,7 @@
 /*
  * Copyright 2004 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*	Copyright (c) 1988 AT&T	*/
@@ -92,11 +93,7 @@ typedef struct _t_ {
  * All of our allocations will be aligned on the least multiple of 4,
  * at least, so the two low order bits are guaranteed to be available.
  */
-#ifdef _LP64
 #define	ALIGN		16
-#else
-#define	ALIGN		8
-#endif
 
 /* the proto-word; size must be ALIGN bytes */
 typedef union _w_ {

@@ -22,6 +22,7 @@
  * Copyright 2009 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
  * Copyright 2012, Joyent, Inc.  All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*	Copyright (c) 1984, 1986, 1987, 1988, 1989 AT&T	*/
@@ -572,10 +573,8 @@ preadargs(int pfd, psinfo_t *psinfo, char *psargs)
 	off_t argoff;
 	off_t nextargoff;
 	int i;
-#ifdef _LP64
 	caddr32_t argv32[NARG];
 	int is32 = (psinfo->pr_dmodel != PR_MODEL_LP64);
-#endif
 
 	if (psinfo->pr_nlwp == 0 ||
 	    strcmp(psinfo->pr_lwp.pr_clname, "SYS") == 0)
@@ -587,7 +586,6 @@ preadargs(int pfd, psinfo_t *psinfo, char *psargs)
 	while (bsize > 0) {
 		if (narg == NARG) {
 			(void) memset(argv, 0, sizeof (argv));
-#ifdef _LP64
 			if (is32) {
 				if ((i = pread(pfd, argv32, sizeof (argv32),
 				    argvoff)) <= 0) {
@@ -598,7 +596,6 @@ preadargs(int pfd, psinfo_t *psinfo, char *psargs)
 				for (i = 0; i < NARG; i++)
 					argv[i] = argv32[i];
 			} else
-#endif
 				if ((i = pread(pfd, argv, sizeof (argv),
 				    argvoff)) <= 0) {
 					if (i == 0 || errno == EIO)
@@ -620,11 +617,7 @@ preadargs(int pfd, psinfo_t *psinfo, char *psargs)
 		*psa++ = ' ';
 		bsize -= len + 1;
 		nextargoff = argoff + len + 1;
-#ifdef _LP64
 		argvoff += is32? sizeof (caddr32_t) : sizeof (caddr_t);
-#else
-		argvoff += sizeof (caddr_t);
-#endif
 	}
 	while (psa > psargs && isspace(*(psa-1)))
 		psa--;
@@ -654,10 +647,8 @@ preadenvs(int pfd, psinfo_t *psinfo, char *psargs)
 	off_t envoff;
 	off_t nextenvoff;
 	int i;
-#ifdef _LP64
 	caddr32_t envp32[NARG];
 	int is32 = (psinfo->pr_dmodel != PR_MODEL_LP64);
-#endif
 
 	psainit = psa = (psargs != NULL)? psargs : psinfo->pr_psargs;
 	len = strlen(psa);
@@ -673,7 +664,6 @@ preadenvs(int pfd, psinfo_t *psinfo, char *psargs)
 	while (bsize > 0) {
 		if (nenv == NARG) {
 			(void) memset(envp, 0, sizeof (envp));
-#ifdef _LP64
 			if (is32) {
 				if ((i = pread(pfd, envp32, sizeof (envp32),
 				    envpoff)) <= 0) {
@@ -684,7 +674,6 @@ preadenvs(int pfd, psinfo_t *psinfo, char *psargs)
 				for (i = 0; i < NARG; i++)
 					envp[i] = envp32[i];
 			} else
-#endif
 				if ((i = pread(pfd, envp, sizeof (envp),
 				    envpoff)) <= 0) {
 					if (i == 0 || errno == EIO)
@@ -706,11 +695,7 @@ preadenvs(int pfd, psinfo_t *psinfo, char *psargs)
 		psa += len;
 		bsize -= len + 1;
 		nextenvoff = envoff + len + 1;
-#ifdef _LP64
 		envpoff += is32? sizeof (caddr32_t) : sizeof (caddr_t);
-#else
-		envpoff += sizeof (caddr_t);
-#endif
 	}
 	while (psa > psainit && isspace(*(psa-1)))
 		psa--;

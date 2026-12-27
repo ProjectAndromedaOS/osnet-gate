@@ -23,6 +23,7 @@
 # Use is subject to license terms.
 #
 # Copyright 2019 OmniOS Community Edition (OmniOSce) Association.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 %.o:		../common/%.c
@@ -38,10 +39,7 @@ all:		$(PROG)
 clean:
 	$(RM) $(OBJS) $(CLEANFILES)
 
-install:	all $(ROOTPROG) $(ROOTPROG64)
-
-$(ROOTPROG64):
-	$(RM) $@; $(SYMLINK) ../../bin/pvs $@
+install:	all $(ROOTPROG)
 
 $(PROG):	$(OBJS)  $(MAPFILE)
 	$(LINK.c) -o $@ $(OBJS) $(LDLIBS)

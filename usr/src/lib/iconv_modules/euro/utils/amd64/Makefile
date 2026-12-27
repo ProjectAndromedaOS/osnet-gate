@@ -11,11 +11,9 @@
 
 #
 # Copyright 2017 Alexander Pyhalov
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 include ../Makefile.com
-include $(SRC)/lib/iconv_modules/Makefile.iconv.64
 
-ICONV_DIR = $(ICONV_DIR_64)
-
-install: all $(ICONV_DIR) .WAIT $(ICONV_LIBS)
+install: all $(ICONV_DIR) .WAIT $(ICONV_LIBS) $(ROOT_BINTABLES)

@@ -11,6 +11,7 @@
 
 #
 # Copyright 2025 Oxide Computer Company
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 
@@ -122,7 +123,6 @@ amdzen/udf
 amdzen/usmn
 
 amt/amd64/amt
-amt/amt
 amt/i386/amt
 
 arch/arch
@@ -1027,8 +1027,6 @@ ipf/tools/ippool_l.c
 ipf/tools/ippool_l.h
 ipf/tools/ippool_y.c
 ipf/tools/ippool_y.h
-
-isaexec/isaexec
 
 isainfo/isainfo
 

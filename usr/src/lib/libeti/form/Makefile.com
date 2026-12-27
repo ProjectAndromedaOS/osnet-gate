@@ -21,6 +21,7 @@
 #
 # Copyright 2006 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 LIBRARY=	libform.a
@@ -70,7 +71,6 @@ LIBS =          $(DYNLIB)
 SRCDIR=		../common
 
 CPPFLAGS +=	-I../inc
-CFLAGS +=       $(CCVERBOSE)
 LDLIBS +=       -lcurses -lc
 
 CERRWARN +=	-_gcc=-Wno-parentheses
@@ -78,11 +78,8 @@ CERRWARN +=	$(CNOWARN_UNINIT)
 CERRWARN +=	-_gcc=-Wno-char-subscripts
 
 COMPATLINKS=	usr/ccs/lib/libform.so
-COMPATLINKS64=	usr/ccs/lib/$(MACH64)/libform.so
 
 $(ROOT)/usr/ccs/lib/libform.so := COMPATLINKTARGET= ../../lib/libform.so.1
-$(ROOT)/usr/ccs/lib/$(MACH64)/libform.so := \
-	COMPATLINKTARGET= ../../../lib/$(MACH64)/libform.so.1
 
 .KEEP_STATE:
 

@@ -23,9 +23,9 @@
 # Use is subject to license terms.
 #
 # Copyright 2025 Hans Rosenfeld
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
 include ../../Makefile.cmd
-include ../../Makefile.cmd.64
 
 .KEEP_STATE:
 

@@ -24,16 +24,15 @@
 #
 # Copyright (c) 2010, Intel Corporation.
 # All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 PLATFORM = i86pc
 
 include ../Makefile.com
-include ../../../Makefile.lib.64
 
-CFLAGS += -D_POSIX_PTHREAD_SEMANTICS
 LDLIBS += -lscf
 
 .KEEP_STATE:
 
-install: all $(ROOTLIBS64) $(ROOTLINKS64)
+install: all $(ROOTLIBS) $(ROOTLINKS)

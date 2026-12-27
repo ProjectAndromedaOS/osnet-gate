@@ -11,6 +11,7 @@
 
 #
 # Copyright (c) 2017, Joyent, Inc. All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 #
@@ -83,20 +84,20 @@ main(int argc)
 }
 EOF
 
-gcc -m32 -c test.c
+gcc -m64 -c test.c
 if [ $? -ne 0 ]; then
 	print -u2 "failed to compile test.c"
 	exit 1
 fi
 
-$dtrace -G -32 -s prov.d test.o
+$dtrace -G -64 -s prov.d test.o
 
 if [ $? -ne 0 ]; then
 	print -u2 "failed to create DOF"
 	exit 1
 fi
 
-gcc -m32 -o test test.o prov.o
+gcc -m64 -o test test.o prov.o
 
 if [ $? -ne 0 ]; then
 	print -u2 "failed to link final executable"

@@ -22,6 +22,7 @@
 /*
  * Copyright 2008 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*	Copyright (c) 1988 AT&T	*/
@@ -65,13 +66,8 @@
  *   The limit below which we'll just allocate nfds pollfds, rather than
  *   counting how many we actually need.
  */
-#if defined(_LP64)
 #define	STACK_PFD_LIM	FD_SETSIZE
 #define	BULK_ALLOC_LIM	8192
-#else
-#define	STACK_PFD_LIM	1024
-#define	BULK_ALLOC_LIM	1024
-#endif
 
 /*
  * The previous _large_fdset implementations are, unfortunately, baked into

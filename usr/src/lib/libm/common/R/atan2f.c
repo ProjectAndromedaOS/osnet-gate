@@ -24,15 +24,12 @@
 /*
  * Copyright 2005 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #pragma weak __atan2f = atan2f
 
 #include "libm.h"
-
-#if defined(__i386) && !defined(__amd64)
-extern int __swapRP(int);
-#endif
 
 /*
  * For i = 0, ..., 192, let x[i] be the double precision number whose
@@ -252,9 +249,6 @@ atan2f(float fy, float fx)
 	double	a, t, s, dbase;
 	float	x, y, base;
 	int	i, k, hx, hy, ix, iy, sign;
-#if defined(__i386) && !defined(__amd64)
-	int	rp;
-#endif
 
 	iy = *(int *)&fy;
 	ix = *(int *)&fx;
@@ -317,9 +311,6 @@ atan2f(float fy, float fx)
 		hx = *(int *)&x;
 	}
 
-#if defined(__i386) && !defined(__amd64)
-	rp = __swapRP(fp_extended);
-#endif
 	k = (hy - hx + 0x3f800000) & 0xfff80000;
 	if (k >= 0x3c800000) {	/* |y/x| >= 1/64 */
 		*(int *)&base = k;
@@ -336,9 +327,5 @@ atan2f(float fy, float fx)
 	t = (y - x * dbase) / (x + y * dbase);
 	s = t * t;
 	a = (a + t) + t * s * (q1 + s * q2);
-#if defined(__i386) && !defined(__amd64)
-	if (rp != fp_extended)
-		(void) __swapRP(rp);
-#endif
 	return ((float)((sign)? -a : a));
 }

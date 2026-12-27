@@ -23,6 +23,7 @@
  * Copyright 2025 Hans Rosenfeld
  * Copyright 2008 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*	Copyright (c) 1988 AT&T	*/
@@ -40,28 +41,11 @@
 #include "libc.h"
 #include "mse.h"
 
-#ifdef _C89_INTMAX32
-/*
- * 32-bit shadow functions of vfprintf(), fprintf(), vprintf(), and printf()
- * are built here.
- * When using the c89 compiler to build 32-bit applications, the size
- * of intmax_t is 32-bits, otherwise the size of intmax_t is 64-bits.
- * The shadow function uses 32-bit size of intmax_t for %j conversion.
- * The #pragma redefine_extname in <stdio.h> selects the proper routine
- * at compile time for the user application.
- * NOTE: these functions are only available in the 32-bit library.
- */
-#pragma redefine_extname vfprintf _vfprintf_c89
-#pragma redefine_extname fprintf _fprintf_c89
-#pragma redefine_extname vprintf _vprintf_c89
-#pragma redefine_extname printf _printf_c89
-#else
 /*
  * This symbol should not be defined, but there are some
  * miserable old compiler libraries that depend on it.
  */
 #pragma weak _fprintf = fprintf
-#endif
 
 int
 vfprintf(FILE *iop, const char *format, va_list ap)
@@ -86,11 +70,7 @@ vfprintf(FILE *iop, const char *format, va_list ap)
 			return (EOF);
 		}
 	}
-#ifdef _C89_INTMAX32
-	count = _ndoprnt(format, ap, iop, _F_INTMAX32);
-#else
 	count = _ndoprnt(format, ap, iop, 0);
-#endif
 
 	/* check for error or EOF */
 	if (FERROR(iop) || count == EOF) {

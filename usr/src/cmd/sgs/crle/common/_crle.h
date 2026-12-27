@@ -21,6 +21,7 @@
 /*
  * Copyright 2009 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #ifndef	__CRLE_H
@@ -179,7 +180,6 @@ typedef	struct crle_desc {
 typedef enum {
 	INSCFG_RET_OK = 0,		/* Config file is OK */
 	INSCFG_RET_FAIL = 1,		/* Config file has a fatal problem */
-	INSCFG_RET_NEED64 = 2,		/* 64-bit config seen by 32-bit crle */
 } INSCFG_RET;
 
 /*
@@ -194,7 +194,7 @@ extern int		genconfig(Crle_desc *);
 extern Hash_ent		*get_hash(Hash_tbl *, Addr, Half, int);
 extern int		inspect(Crle_desc *, const char *, Half);
 extern Hash_tbl		*make_hash(int, Hash_type, ulong_t);
-extern INSCFG_RET	inspectconfig(Crle_desc *, int);
+extern INSCFG_RET	inspectconfig(Crle_desc *);
 extern int		updateconfig(Crle_desc *);
 
 #ifdef	__cplusplus

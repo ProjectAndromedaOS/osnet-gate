@@ -11,6 +11,7 @@
 
 #
 # Copyright 2026 Oxide Computer Company
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 PROGS = \
@@ -24,14 +25,13 @@ SCRIPTS = \
 	tz_dump \
 	tzname_17947
 
-PROGS32 = $(PROGS:%=%.32)
 PROGS64 = $(PROGS:%=%.64) \
 	tzparams.64 \
 	tzlist.64
 
 ROOTOPTDIR = $(ROOT)/opt/tz-tests
 ROOTOPTTESTS = $(ROOTOPTDIR)/tests
-ROOTOPTPROGS = $(PROGS32:%=$(ROOTOPTTESTS)/%) \
+ROOTOPTPROGS = \
 	$(PROGS64:%=$(ROOTOPTTESTS)/%) \
 	$(SCRIPTS:%=$(ROOTOPTTESTS)/%)
 
@@ -42,17 +42,16 @@ CSTD = $(CSTD_GNU17)
 CTF_MODE = link
 CPPFLAGS += -D_REENTRANT
 
-zoneinfo_dump.32 := LDLIBS += -lzoneinfo
-zoneinfo_dump.64 := LDLIBS64 += -lzoneinfo
-tzlist.64 := LDLIBS64 += -lzoneinfo
+zoneinfo_dump.64 := LDLIBS += -lzoneinfo
+tzlist.64 := LDLIBS += -lzoneinfo
 
 .KEEP_STATE:
 
-all: $(PROGS32) $(PROGS64)
+all: $(PROGS64)
 
 install: $(ROOTOPTTESTS) .WAIT $(ROOTOPTPROGS)
 
-$(ROOTOPTPROGS): $(PROGS32) $(PROGS64) $(ROOTOPTDIR)
+$(ROOTOPTPROGS): $(PROGS64) $(ROOTOPTDIR)
 
 $(ROOTOPTDIR):
 	$(INS.dir)
@@ -67,15 +66,11 @@ $(ROOTOPTTESTS)/%: %.ksh
 	$(INS.rename)
 
 %.64: %.c
-	$(LINK64.c) -o $@ $< $(LDLIBS64)
-	$(POST_PROCESS)
-
-%.32: %.c
 	$(LINK.c) -o $@ $< $(LDLIBS)
 	$(POST_PROCESS)
 
 clobber: $(SUBDIRS)
-	$(RM) $(PROGS32) $(PROGS64)
+	$(RM) $(PROGS64)
 
 $(SUBDIRS): FRC
 	@cd $@; pwd; $(MAKE) $(TARGET)

@@ -21,6 +21,7 @@
 #
 # Copyright 2006 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 LIBRARY = libsmbios.a
@@ -51,11 +52,8 @@ SRCDIR = ../common
 CLEANFILES += ../common/smb_tables.c
 
 CPPFLAGS += -I../common -I$(COMMON_SRCDIR)
-CFLAGS += $(CCVERBOSE)
 LDLIBS += -ldevinfo -lc
 CFLAGS += $(C_BIGPICFLAGS)
-CFLAGS64 += $(C_BIGPICFLAGS64)
-
 
 .KEEP_STATE:
 

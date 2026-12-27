@@ -12,6 +12,7 @@
 #
 # Copyright 2025 Oxide Computer Company
 # Copyright 2026 Dave Eddy
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 PROGS = \
@@ -24,7 +25,6 @@ ROOTOPTOCLO = $(ROOTOPTDIR)/oclo
 ROOTOPTPROGS = $(PROGS:%=$(ROOTOPTOCLO)/%)
 
 include $(SRC)/cmd/Makefile.cmd
-include $(SRC)/cmd/Makefile.cmd.64
 include $(SRC)/cmd/Makefile.ctf
 
 CSTD = $(CSTD_GNU17)

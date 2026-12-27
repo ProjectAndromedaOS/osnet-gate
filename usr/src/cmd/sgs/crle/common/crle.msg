@@ -22,6 +22,7 @@
 #
 # Copyright 2008 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 @ _START_
@@ -33,11 +34,10 @@
 
 # Argument usage messages.
 
-@ MSG_ARG_USAGE		"usage: %s [-64] [-a name] [-A name] [-c conf] \
+@ MSG_ARG_USAGE		"usage: %s [-a name] [-A name] [-c conf] \
 			 [-e env] [-E env] [-f flags] [-g name] [-G name ] \
 			 [-i name] [-I name] [-l dir] [-o dir ] [-s dir] \
 			 [-u] [-v]\n\
-			 \t[-64]\t\tprocess 64-bit objects\n\
 			 \t[-a name]\tdefine an alternative object name\n\
 			 \t[-A name]\tdefine an optional alternative object \
 			  name\n\
@@ -90,17 +90,13 @@
 			[%d].  Unable to update\n"
 @ MSG_ARG_PRINTVER	"%s: %s: file version [%d] newer than crle() version \
 			[%d]. Displayed information may be incomplete\n"
-@ MSG_ARG_CLASS		"%s: %s: 32-bit file is incompatible with -64 \
-			 option\n"
+@ MSG_ARG_CLASS		"%s: %s: 32-bit configuration file is not \
+			 supported\n"
 @ MSG_ARG_WRONGARCH	"%s: %s: %s %s file is incompatible with \
 			%s %s version of crle()\n"
 
 @ MSG_WARN_ENV		"%s: warning: %.*s: environment variable \
 			 multiply-defined, first definition taken\n"
-
-# ISA errors
-@ MSG_ISA32_NO64SUP	"%s: This system lacks support for 64-bit \
-			configuration files\n"
 
 # System error messages
 
@@ -144,10 +140,6 @@
 			 (system default)\n"
 @ MSG_DEF_NEWTD		"  Trusted Directories (ELF):\t\
 			 /lib/secure:/usr/lib/secure  (system default)\n"
-@ MSG_DEF_NEWDLP_64	"  Default Library Path (ELF):\t/lib/64:/usr/lib/64  \
-			 (system default)\n"
-@ MSG_DEF_NEWTD_64	"  Trusted Directories (ELF):\t\
-			 /lib/secure/64:/usr/lib/secure/64  (system default)\n"
 
 @ MSG_ENV_TITLE		"\nEnvironment Variables:\n"
 @ MSG_ENV_RPL		"  %s  (replaceable)\n"
@@ -212,12 +204,10 @@
 # Reference to this strings is via the MSG_ORIG() macro, and thus no message
 # translation is required.
 
-@ MSG_ARG_OPTIONS	"6:a:A:c:e:E:f:G:g:I:i:l:o:s:t:uv"
-@ MSG_ARG_6		"-6"
+@ MSG_ARG_OPTIONS	"a:A:c:e:E:f:G:g:I:i:l:o:s:t:uv"
 @ MSG_ARG_C		"-c"
 @ MSG_ARG_F		"-f"
 
-@ MSG_CMD_64		"-64"
 @ MSG_CMD_ALTER		"-a %s"
 @ MSG_CMD_OPTIONAL	"-A %s"
 @ MSG_CMD_CONF		"-c %s"
@@ -255,7 +245,6 @@
 @ MSG_LDFLG_LOADAVAIL	",loadavail"
 
 @ MSG_PTH_CONFIG	"/var/ld/ld.config"
-@ MSG_PTH_CONFIG_64	"/var/ld/64/ld.config"
 @ MSG_PTH_DOT		"./"
 
 @ MSG_PTH_NEWDLP	"/lib:/usr/lib"
@@ -264,12 +253,6 @@
 @ MSG_PTH_NEWTD		"/lib/secure:/usr/lib/secure"
 @ MSG_PTH_OLDTD		"/usr/lib/secure"
 @ MSG_PTH_UPTD		"/lib/secure"
-@ MSG_PTH_NEWDLP_64	"/lib/64:/usr/lib/64"
-@ MSG_PTH_OLDDLP_64	"/usr/lib/64"
-@ MSG_PTH_UPDLP_64	"/lib/64"
-@ MSG_PTH_NEWTD_64	"/lib/secure/64:/usr/lib/secure/64"
-@ MSG_PTH_OLDTD_64	"/usr/lib/secure/64"
-@ MSG_PTH_UPTD_64	"/lib/secure/64"
 
 @ MSG_DIR_ROOT		"/"
 @ MSG_DIR_DOT		"."

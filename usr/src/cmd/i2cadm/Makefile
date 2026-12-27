@@ -11,6 +11,7 @@
 
 #
 # Copyright 2025 Oxide Computer Company
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 PROG= i2cadm
@@ -24,11 +25,9 @@ OBJS =	i2cadm.o \
 	$(HEXDUMP_OBJS)
 
 include ../Makefile.cmd
-include ../Makefile.cmd.64
 include ../Makefile.ctf
 include $(SRC)/common/hexdump/Makefile.com
 
-CFLAGS += $(CCVERBOSE)
 CSTD = $(CSTD_GNU17)
 LDLIBS += -li2c -ldevinfo -lofmt
 CTF_MODE = link

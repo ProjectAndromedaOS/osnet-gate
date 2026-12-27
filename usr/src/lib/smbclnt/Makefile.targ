@@ -23,6 +23,7 @@
 # Use is subject to license terms.
 #
 # Copyright 2017 Nexenta Systems, Inc.  All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 #
@@ -42,9 +43,4 @@ lint: # skip
 $(ROOTLIBS): $(ROOTLIBDIR)
 
 $(ROOTLIBDIR):
-	$(INS.dir)
-
-$(ROOTLIBS64): $(ROOTLIBDIR64)
-
-$(ROOTLIBDIR64):
 	$(INS.dir)

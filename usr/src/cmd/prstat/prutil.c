@@ -26,6 +26,7 @@
  *
  * Portions Copyright 2009 Chad Mynhier
  * Copyright 2018 Joyent, Inc.  All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <sys/types.h>
@@ -44,7 +45,6 @@
 #include <stdlib.h>
 #include <stdarg.h>
 #include <stdio.h>
-#include <stdio_ext.h>
 #include <errno.h>
 #include <ctype.h>
 #include <poll.h>
@@ -255,7 +255,6 @@ Setrlimit()
 	fd_limit = rlim.rlim_cur;
 	rlim.rlim_max = MIN(rlim.rlim_max, RLIMIT_NOFILE_MAX);
 	rlim.rlim_cur = rlim.rlim_max;
-	(void) enable_extended_FILE_stdio(-1, -1);
 	if (setrlimit(RLIMIT_NOFILE, &rlim) == -1)
 		return (fd_limit);
 	else

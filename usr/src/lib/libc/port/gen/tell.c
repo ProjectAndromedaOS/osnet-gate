@@ -22,6 +22,7 @@
 /*
  * Copyright 2008 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*	Copyright (c) 1988 AT&T	*/
@@ -33,11 +34,7 @@
 
 #include <sys/feature_tests.h>
 
-#if !defined(_LP64) && _FILE_OFFSET_BITS == 64
-#pragma weak _tell64 = tell64
-#else
 #pragma weak _tell = tell
-#endif
 
 #include "lint.h"
 #include <fcntl.h>
@@ -45,20 +42,8 @@
 #include <unistd.h>
 #include <sys/types.h>
 
-#if !defined(_LP64) && _FILE_OFFSET_BITS == 64
-
-off64_t
-tell64(int f)
-{
-	return (lseek64(f, 0, SEEK_CUR));
-}
-
-#else
-
 off_t
 tell(int f)
 {
 	return (lseek(f, 0, SEEK_CUR));
 }
-
-#endif  /* _FILE_OFFSET_BITS == 64 */

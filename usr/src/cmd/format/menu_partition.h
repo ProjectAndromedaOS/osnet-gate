@@ -21,6 +21,7 @@
 /*
  * Copyright 2008 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #ifndef	_MENU_PARTITION_H
@@ -40,9 +41,9 @@ int	p_gpart(void);
 int	p_hpart(void);
 int	p_ipart(void);
 
-#if defined(i386)
+#if defined(__x86)
 int	p_jpart(void);
-#endif			/* defined(i386) */
+#endif			/* defined(__x86) */
 
 int	p_select(void);
 int	p_expand(void);

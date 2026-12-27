@@ -23,6 +23,7 @@
  * Copyright 2010 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
  * Copyright 2024 Oxide Computer Company
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*	Copyright (c) 1984, 1986, 1987, 1988, 1989 AT&T	*/
@@ -50,21 +51,6 @@
 #include <string.h>
 #include <stdlib.h>
 #include "libc.h"
-
-#if !defined(_LP64)
-/*
- * XXX these hacks are needed for X.25 which assumes that s_fcntl and
- * s_ioctl exist in the socket library.
- * There is no need for s_ioctl for other purposes.
- */
-#pragma weak s_fcntl = __fcntl
-#pragma weak _s_fcntl = __fcntl
-int
-s_ioctl(int fd, int cmd, intptr_t arg)
-{
-	return (ioctl(fd, cmd, arg));
-}
-#endif	/* _LP64 */
 
 int
 __fcntl(int fd, int cmd, ...)

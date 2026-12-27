@@ -22,6 +22,7 @@
 /*
  * Copyright 2005 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #ifndef	_LIBCPC_IMPL_H
@@ -220,68 +221,6 @@ struct _cpc_event {
 #define	CPC_ULTRA_PCR_PIC1_SHIFT	11
 #define	CPC_ULTRA2_PCR_PIC1_MASK	UINT64_C(0xf)
 #define	CPC_ULTRA3_PCR_PIC1_MASK	UINT64_C(0x3f)
-
-#elif defined(__i386)
-
-/*
- * Pentium I, II and III processors
- *
- * These CPUs allow pairs of events to captured.
- * The hardware counters count up to 40-bits of significance, but
- * only allow 32 (signed) bits to be programmed into them.
- * Pentium I and Pentium II processors are programmed differently, but
- * the resulting counters and timestamps can be handled portably.
- */
-
-struct _cpc_event {
-	int ce_cpuver;
-	hrtime_t ce_hrt;	/* gethrtime() */
-	uint64_t ce_tsc;	/* virtualized rdtsc value */
-	uint64_t ce_pic[2];	/* virtualized PerfCtr[01] */
-	uint32_t ce_pes[2];	/* Pentium II */
-#define	ce_cesr	ce_pes[0]	/* Pentium I */
-};
-
-#define	CPC_TICKREG(ev)		((ev)->ce_tsc)
-
-/*
- * "Well known" bit fields in the Pentium CES register
- * The interfaces in libcpc should make these #defines uninteresting.
- */
-#define	CPC_P5_CESR_ES0_SHIFT	0
-#define	CPC_P5_CESR_ES0_MASK	0x3f
-#define	CPC_P5_CESR_ES1_SHIFT	16
-#define	CPC_P5_CESR_ES1_MASK	0x3f
-
-#define	CPC_P5_CESR_OS0		6
-#define	CPC_P5_CESR_USR0	7
-#define	CPC_P5_CESR_CLK0	8
-#define	CPC_P5_CESR_PC0		9
-#define	CPC_P5_CESR_OS1		(CPC_P5_CESR_OS0 + 16)
-#define	CPC_P5_CESR_USR1	(CPC_P5_CESR_USR0 + 16)
-#define	CPC_P5_CESR_CLK1	(CPC_P5_CESR_CLK0 + 16)
-#define	CPC_P5_CESR_PC1		(CPC_P5_CESR_PC0 + 16)
-
-/*
- * "Well known" bit fields in the Pentium Pro PerfEvtSel registers
- * The interfaces in libcpc should make these #defines uninteresting.
- */
-#define	CPC_P6_PES_INV		23
-#define	CPC_P6_PES_EN		22
-#define	CPC_P6_PES_INT		20
-#define	CPC_P6_PES_PC		19
-#define	CPC_P6_PES_E		18
-#define	CPC_P6_PES_OS		17
-#define	CPC_P6_PES_USR		16
-
-#define	CPC_P6_PES_UMASK_SHIFT	8
-#define	CPC_P6_PES_UMASK_MASK	(0xffu)
-
-#define	CPC_P6_PES_CMASK_SHIFT	24
-#define	CPC_P6_PES_CMASK_MASK	(0xffu)
-
-#define	CPC_P6_PES_PIC0_MASK	(0xffu)
-#define	CPC_P6_PES_PIC1_MASK	(0xffu)
 
 #endif /* __i386 */
 

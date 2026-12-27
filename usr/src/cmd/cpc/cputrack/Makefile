@@ -24,17 +24,16 @@
 # Use is subject to license terms.
 #
 # Copyright (c) 2018, Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 include	../../Makefile.cmd
-include	../../Makefile.cmd.64
 include	../../Makefile.ctf
 
 PROG =		cputrack
 OBJS =		$(PROG).o caps.o time.o setgrp.o strtoset.o
 LDLIBS +=	-lcpc -lpctx
 
-CFLAGS +=	$(CCVERBOSE)
 CPPFLAGS +=	-I$(SRC)/lib/libcpc/common
 
 POFILES =	../common/$(PROG).po ../common/caps.po
@@ -43,20 +42,15 @@ POFILE =	$(PROG)_cmd.po
 # not linted
 SMATCH=off
 
-ROOTLINK = $(PROG:%=$(ROOTBIN64)/%)
-
 .KEEP_STATE:
 
 all: $(PROG)
 
-install: all $(ROOTPROG) $(ROOTLINK)
+install: all $(ROOTPROG)
 
 $(PROG): $(OBJS)
 	$(LINK.c) $(OBJS) -o $@ $(LDLIBS)
 	$(POST_PROCESS)
-
-$(ROOTLINK):
-	$(RM) $@; $(SYMLINK) ../../bin/cputrack $@
 
 clean:
 	$(RM) $(OBJS)

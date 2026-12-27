@@ -20,12 +20,12 @@
 #
 #
 # Copyright (c) 2010, Oracle and/or its affiliates. All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 ISASRCDIR =	.
 
 include ../Makefile.com
-include $(SRC)/lib/Makefile.lib.64
 
 CPPFLAGS += 		-D_SYSCALL32
 

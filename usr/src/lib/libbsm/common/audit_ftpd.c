@@ -20,6 +20,7 @@
  */
 /*
  * Copyright (c) 1992, 2010, Oracle and/or its affiliates. All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <sys/types.h>
@@ -190,17 +191,9 @@ generate_record(
 		else
 			(void) snprintf(buf, sizeof (buf), "%s", msg);
 		(void) au_write(rd, au_to_text(buf));
-#ifdef _LP64
 		(void) au_write(rd, au_to_return64(-1, (int64_t)err));
-#else
-		(void) au_write(rd, au_to_return32(-1, (int32_t)err));
-#endif
 	} else {
-#ifdef _LP64
 		(void) au_write(rd, au_to_return64(0, (int64_t)0));
-#else
-		(void) au_write(rd, au_to_return32(0, (int32_t)0));
-#endif
 	}
 
 	/* write audit record */
@@ -288,11 +281,7 @@ audit_ftpd_logout(void)
 
 	/* add return token */
 	errno = 0;
-#ifdef _LP64
 	(void) au_write(rd, au_to_return64(0, (int64_t)0));
-#else
-	(void) au_write(rd, au_to_return32(0, (int32_t)0));
-#endif
 
 	/* write audit record */
 	if (au_close(rd, 1, AUE_ftpd_logout) < 0) {

@@ -23,6 +23,7 @@
 /*
  * Copyright 1997 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*	Copyright (c) 1984, 1986, 1987, 1988, 1989 AT&T	*/
@@ -74,7 +75,7 @@ salloc(unsigned size)
 #if defined(u3b) || defined(sparc)
 	s += 3;		/* needs alignment on quad boundary */
 	s &= ~03;
-#elif defined(i386)
+#elif defined(__x86)
 	s++;
 	s &= ~01;
 #else
@@ -129,7 +130,7 @@ srealloc(void *optr, unsigned size)
 #if defined(u3b) || defined(sparc)
 		s += 3;		/* needs alignment on quad boundary */
 		s &= ~03;
-#elif defined(i386)
+#elif defined(__x86)
 		s++;
 		s &= ~01;
 #else

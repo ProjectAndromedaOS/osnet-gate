@@ -23,6 +23,7 @@
 # Use is subject to license terms.
 #
 # Copyright (c) 2018, Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
 LIBRARY = libdtrace_jni.a
 VERS = .1
@@ -48,7 +49,6 @@ CPPFLAGS += -I../common -I.
 CPPFLAGS += -I$(JAVA_ROOT)/include -I$(JAVA_ROOT)/include/solaris
 CPPFLAGS += -I../java/native
 CFLAGS += $(CCVERBOSE) $(C_BIGPICFLAGS)
-CFLAGS64 += $(CCVERBOSE) $(C_BIGPICFLAGS64)
 
 CERRWARN += $(CNOWARN_UNINIT)
 
@@ -59,7 +59,6 @@ LDLIBS += -lc -luutil -ldtrace -lproc
 LFLAGS = -t -v
 
 ROOTDLIBDIR = $(ROOT)/usr/lib/dtrace_jni
-ROOTDLIBDIR64 = $(ROOT)/usr/lib/dtrace_jni/64
 
 ROOTDLIBS = $(DLIBSRCS:%=$(ROOTDLIBDIR)/%)
 
@@ -75,19 +74,11 @@ all: $(DYNLIB)
 $(ROOTDLIBDIR):
 	$(INS.dir)
 
-$(ROOTDLIBDIR64): $(ROOTDLIBDIR)
-	$(INS.dir)
-
 $(ROOTDLIBDIR)/%.o: %.o
-	$(INS.file)
-
-$(ROOTDLIBDIR64)/%.o: %.o
 	$(INS.file)
 
 $(ROOTDLIBS): $(ROOTDLIBDIR)
 
 $(ROOTDOBJS): $(ROOTDLIBDIR)
-
-$(ROOTDOBJS64): $(ROOTDLIBDIR64)
 
 include ../../Makefile.targ

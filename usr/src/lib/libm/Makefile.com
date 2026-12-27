@@ -465,8 +465,7 @@ include		$(SRC)/lib/Makefile.rootfs
 SRCDIR		= ../common/
 LIBS		= $(DYNLIB)
 
-CFLAGS		+= $(C_BIGPICFLAGS)
-CFLAGS64	+= $(C_BIGPICFLAGS)
+CFLAGS	+= $(C_BIGPICFLAGS)
 
 SRCS_LD_i386_amd64 = \
 	../common/LD/finitel.c \

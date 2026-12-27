@@ -178,21 +178,10 @@ la_objopen(Link_map *lmp, Lmid_t lmid, uintptr_t *cookie)
 }
 
 /* ARGSUSED1 */
-#if	defined(_LP64)
 uintptr_t
 la_symbind64(Elf64_Sym *symp, uint_t symndx, uintptr_t *refcook,
     uintptr_t *defcook, uint_t *sb_flags, const char *sym_name)
-#else
-uintptr_t
-la_symbind32(Elf32_Sym *symp, uint_t symndx, uintptr_t *refcook,
-    uintptr_t *defcook, uint_t *sb_flags)
-#endif
 {
-#if	!defined(_LP64)
-	const char	*sym_name = (const char *)symp->st_name;
-#endif
-
-
 	if (noexit)
 		*sb_flags |= LA_SYMB_NOPLTEXIT;
 
@@ -223,18 +212,11 @@ uintptr_t
 la_amd64_pltenter(Elf64_Sym *symp, uint_t symndx, uintptr_t *refcookie,
     uintptr_t *defcookie, La_amd64_regs *regset, uint_t *sb_flags,
     const char *sym_name)
-#elif   defined(__i386)
-uintptr_t
-la_i86_pltenter(Elf32_Sym *symp, uint_t symndx, uintptr_t *refcookie,
-    uintptr_t *defcookie, La_i86_regs *regset, uint_t *sb_flags)
 #endif
 {
 	char		*istr;
 	char		*defname = (char *)(*defcookie);
 	char		*refname = (char *)(*refcookie);
-#if	!defined(_LP64)
-	const char	*sym_name = (const char *)symp->st_name;
-#endif
 	sigset_t	oset;
 
 	(void) sigprocmask(SIG_BLOCK, &iset, &oset);
@@ -259,24 +241,14 @@ la_i86_pltenter(Elf32_Sym *symp, uint_t symndx, uintptr_t *refcookie,
 	return (symp->st_value);
 }
 
-/* ARGSUSED1 */
-#if	defined(_LP64)
 /* ARGSUSED */
 uintptr_t
 la_pltexit64(Elf64_Sym *symp, uint_t symndx, uintptr_t *refcookie,
     uintptr_t *defcookie, uintptr_t retval, const char *sym_name)
-#else
-uintptr_t
-la_pltexit(Elf32_Sym *symp, uint_t symndx, uintptr_t *refcookie,
-    uintptr_t *defcookie, uintptr_t retval)
-#endif
 {
 	char		*defname = (char *)(*defcookie);
 	char		*refname = (char *)(*refcookie);
 	sigset_t	oset;
-#if	!defined(_LP64)
-	const char	*sym_name = (const char *)symp->st_name;
-#endif
 
 	(void) sigprocmask(SIG_BLOCK, &iset, &oset);
 

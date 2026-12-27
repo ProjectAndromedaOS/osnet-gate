@@ -21,6 +21,7 @@
 #
 # Copyright 2006 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 include $(SRC)/lib/iconv_modules/Makefile.iconv
@@ -43,8 +44,6 @@ U2E	= UTF-8%eucTH.so
 327	= IBM-838%IBM-874.so
 
 ALL_SOS	= $(U2E) $(E2U) $(723) $(327)
-
-CFLAGS += -I$(COMMON)
 
 LDFLAGS = $(DYNFLAGS) $(LDLIBS)
 

@@ -15,6 +15,7 @@
 
 /*
  * Copyright (c) 2012 by Delphix. All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -28,8 +29,7 @@
  * been compiled with automatic loading disabled, this audit library may be
  * used to force automatic loading:
  *
- *	LD_AUDIT_32=/usr/lib/dtrace/libdaudit.so
- *	LD_AUDIT_64=/usr/lib/dtrace/64/libdaudit.so
+ *	LD_AUDIT=/usr/lib/dtrace/libdtrace_forceload.so
  */
 
 #include <link.h>

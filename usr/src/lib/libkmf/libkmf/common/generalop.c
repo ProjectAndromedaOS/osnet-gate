@@ -19,6 +19,7 @@
  * CDDL HEADER END
  *
  * Copyright (c) 2006, 2010, Oracle and/or its affiliates. All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <stdio.h>
@@ -165,10 +166,8 @@ static void DestroyPlugin(KMF_PLUGIN *);
 #define	ISA_PATH	"/sparcv9"
 #elif defined(__sparc)
 #define	ISA_PATH	"/"
-#elif defined(__i386)
-#define	ISA_PATH	"/"
 #elif defined(__amd64)
-#define	ISA_PATH	"/amd64"
+#define	ISA_PATH	"/"
 #endif
 
 #define	DEFAULT_KEYSTORE_NUM	3

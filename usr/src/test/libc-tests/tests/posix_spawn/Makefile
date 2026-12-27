@@ -11,28 +11,25 @@
 
 #
 # Copyright 2026 Oxide Computer Company
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 PROGS = posix_spawn_chdir posix_spawn_fileactions posix_spawn_attr \
 	posix_spawn_defpath posix_spawn_path posix_spawn_pipe_np \
 	posix_spawn_priv posix_spawn_wait
 
-HELPERS32 = posix_spawn_child.32
 HELPERS64 = posix_spawn_child.64
 
 DATA = posix_spawn_noshebang
 
-COMMON_OBJS32 = posix_spawn_common.32.o
 COMMON_OBJS64 = posix_spawn_common.64.o
 
-PROGS32 = $(PROGS:%=%.32) $(HELPERS32)
 PROGS64 = $(PROGS:%=%.64) $(HELPERS64)
-OBJS32 = $(PROGS32:%=%.o) $(COMMON_OBJS32)
 OBJS64 = $(PROGS64:%=%.o) $(COMMON_OBJS64)
 
 ROOTOPTDIR = $(ROOT)/opt/libc-tests/tests
 ROOTOPTSPAWN = $(ROOTOPTDIR)/posix_spawn
-ROOTOPTPROGS =	$(PROGS32:%=$(ROOTOPTSPAWN)/%) \
+ROOTOPTPROGS = \
 		$(PROGS64:%=$(ROOTOPTSPAWN)/%)
 ROOTOPTDATA = $(DATA:%=$(ROOTOPTSPAWN)/%)
 
@@ -43,14 +40,12 @@ CSTD = $(CSTD_GNU17)
 CPPFLAGS += -D_REENTRANT
 CTF_MODE = link
 
-posix_spawn_priv.32 := LDLIBS += -lproc
-posix_spawn_priv.64 := LDLIBS64 += -lproc
-posix_spawn_wait.32 := LDLIBS += -lproc
-posix_spawn_wait.64 := LDLIBS64 += -lproc
+posix_spawn_priv.64 := LDLIBS += -lproc
+posix_spawn_wait.64 := LDLIBS += -lproc
 
 .KEEP_STATE:
 
-all: $(PROGS32) $(PROGS64)
+all: $(PROGS64)
 
 $(ROOTOPTSPAWN)/posix_spawn_noshebang := FILEMODE = 0555
 
@@ -62,30 +57,22 @@ $(ROOTOPTDIR):
 $(ROOTOPTSPAWN): $(ROOTOPTDIR)
 	$(INS.dir)
 
-$(ROOTOPTPROGS): $(PROGS32) $(PROGS64) $(ROOTOPTSPAWN)
+$(ROOTOPTPROGS): $(PROGS64) $(ROOTOPTSPAWN)
 $(ROOTOPTDATA): $(ROOTOPTSPAWN)
 
 $(ROOTOPTSPAWN)/%: %
 	$(INS.file)
 
-%.32.o: %.c
+%.64.o: %.c
 	$(COMPILE.c) -o $@ $<
 	$(POST_PROCESS_O)
 
-%.32: %.32.o $(COMMON_OBJS32)
-	$(LINK.c) -o $@ $< $(COMMON_OBJS32) $(LDLIBS)
-	$(POST_PROCESS)
-
-%.64.o: %.c
-	$(COMPILE64.c) -o $@ $<
-	$(POST_PROCESS_O)
-
 %.64: %.64.o $(COMMON_OBJS64)
-	$(LINK64.c) -o $@ $< $(COMMON_OBJS64) $(LDLIBS64)
+	$(LINK.c) -o $@ $< $(COMMON_OBJS64) $(LDLIBS)
 	$(POST_PROCESS)
 
 clean:
-	$(RM) $(OBJS32) $(OBJS64)
+	$(RM) $(OBJS64)
 
 clobber: clean
-	$(RM) $(PROGS32) $(PROGS64)
+	$(RM) $(PROGS64)

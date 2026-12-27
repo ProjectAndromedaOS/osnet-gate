@@ -11,10 +11,10 @@
 
 #
 # Copyright 2019 Toomas Soome <tsoome@me.com>
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 include $(SRC)/lib/Makefile.lib
-include $(SRC)/lib/Makefile.lib.64
 include $(SRC)/boot/Makefile.version
 include $(SRC)/boot/Makefile.inc
 include ../Makefile.inc

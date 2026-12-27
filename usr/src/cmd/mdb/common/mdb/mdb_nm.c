@@ -25,6 +25,7 @@
 
 /*
  * Copyright (c) 2018, Joyent, Inc.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <sys/elf.h>
@@ -620,37 +621,19 @@ cmd_nm(uintptr_t addr, uint_t flags, int argc, const mdb_arg_t *argv)
 
 	switch (optf & (NM_DEC | NM_HEX | NM_OCT)) {
 	case NM_DEC:
-#ifdef _LP64
 		nii.nii_pfmt = "%-20llu";
 		nii.nii_ofmt = "%-5u";
 		hwidth = 20;
-#else
-		nii.nii_pfmt = "%-10llu";
-		nii.nii_ofmt = "%-5u";
-		hwidth = 10;
-#endif
 		break;
 	case NM_HEX:
-#ifdef _LP64
 		nii.nii_pfmt = "0x%016llx";
 		nii.nii_ofmt = "0x%-3x";
 		hwidth = 18;
-#else
-		nii.nii_pfmt = "0x%08llx";
-		nii.nii_ofmt = "0x%-3x";
-		hwidth = 10;
-#endif
 		break;
 	case NM_OCT:
-#ifdef _LP64
 		nii.nii_pfmt = "%-22llo";
 		nii.nii_ofmt = "%-5o";
 		hwidth = 22;
-#else
-		nii.nii_pfmt = "%-11llo";
-		nii.nii_ofmt = "%-5o";
-		hwidth = 11;
-#endif
 		break;
 	default:
 		mdb_warn("-d/-o/-x options are mutually exclusive\n");

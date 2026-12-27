@@ -12,6 +12,7 @@
 
 #
 # Copyright 2019 Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 DIR=/var/tmp/dtest.$$
@@ -34,7 +35,7 @@ main()
 }
 EOF
 
-if ! gcc -m32 -S -o foo.orig.s foo.c ; then
+if ! gcc -m64 -S -o foo.orig.s foo.c ; then
 	print -u 2 "failed to compile foo in $DIR"
 	exit 1
 fi
@@ -43,7 +44,7 @@ fi
 # There's the right way, the wrong way, and the Max Power way!
 #
 cat foo.orig.s | sed 's/foo/foø/g' > foo.s
-gcc -m32 -o foo foo.s
+gcc -m64 -o foo foo.s
 
 if ! dtrace -n 'pid$target:a.out:f*:entry{printf("probefunc: %s\n", \
     probefunc)}' -qc ./foo ; then

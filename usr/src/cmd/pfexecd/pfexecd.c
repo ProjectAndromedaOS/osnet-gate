@@ -22,6 +22,7 @@
  * Copyright 2015, Joyent, Inc.
  * Copyright 2026 Oxide Computer Company
  * Copyright 2026 OmniOS Community Edition (OmniOSce) Association.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #define	_POSIX_PTHREAD_SEMANTICS 1
@@ -30,7 +31,6 @@
 #include <sys/param.h>
 #include <sys/klpd.h>
 #include <sys/syscall.h>
-#include <sys/systeminfo.h>
 
 #include <alloca.h>
 #include <ctype.h>
@@ -42,7 +42,6 @@
 #include <priv.h>
 #include <pthread.h>
 #include <pwd.h>
-#include <regex.h>
 #include <secdb.h>
 #include <signal.h>
 #include <stdbool.h>
@@ -65,111 +64,6 @@ static uid_t get_uid(const char *, boolean_t *, char *);
 static gid_t get_gid(const char *, boolean_t *, char *);
 static priv_set_t *get_privset(const char *, boolean_t *, char *);
 static priv_set_t *get_granted_privs(uid_t);
-
-/*
- * Remove the isaexec path of an executable if we can't find the
- * executable at the first attempt.
- */
-
-static regex_t regc;
-static boolean_t cansplice = B_TRUE;
-
-static void
-init_isa_regex(void)
-{
-	char *isalist;
-	size_t isalen = 255;		/* wild guess */
-	size_t len;
-	long ret;
-	char *regexpr;
-	char *p;
-
-	/*
-	 * Extract the isalist(7) for userland from the kernel.
-	 */
-	isalist = malloc(isalen);
-	do {
-		ret = sysinfo(SI_ISALIST, isalist, isalen);
-		if (ret == -1l) {
-			free(isalist);
-			return;
-		}
-		if (ret > isalen) {
-			isalen = ret;
-			isalist = realloc(isalist, isalen);
-		} else
-			break;
-	} while (isalist != NULL);
-
-
-	if (isalist == NULL)
-		return;
-
-	/* allocate room for the regex + (/())/[^/]*$ + needed \\. */
-#define	LEFT	"(/("
-#define	RIGHT	"))/[^/]*$"
-
-	regexpr = alloca(ret * 2 + sizeof (LEFT RIGHT));
-	(void) strcpy(regexpr, LEFT);
-	len = strlen(regexpr);
-
-	for (p = isalist; *p; p++) {
-		switch (*p) {
-		case '+':
-		case '|':
-		case '*':
-		case '[':
-		case ']':
-		case '{':
-		case '}':
-		case '\\':
-			regexpr[len++] = '\\';
-			/* FALLTHROUGH */
-		default:
-			regexpr[len++] = *p;
-			break;
-		case ' ':
-		case '\t':
-			regexpr[len++] = '|';
-			break;
-		}
-	}
-
-	free(isalist);
-	regexpr[len] = '\0';
-	(void) strcat(regexpr, RIGHT);
-
-	if (regcomp(&regc, regexpr, REG_EXTENDED) != 0)
-		return;
-
-	cansplice = B_TRUE;
-}
-
-#define	NMATCH	2
-
-static boolean_t
-removeisapath(char *path)
-{
-	regmatch_t match[NMATCH];
-
-	if (!cansplice || regexec(&regc, path, NMATCH, match, 0) != 0)
-		return (B_FALSE);
-
-	/*
-	 * The first match includes the whole matched expression including the
-	 * end of the string.  The second match includes the "/" + "isa" and
-	 * that is the part we need to remove.
-	 */
-
-	if (match[1].rm_so == -1)
-		return (B_FALSE);
-
-	/* match[0].rm_eo == strlen(path) */
-	(void) memmove(path + match[1].rm_so, path + match[1].rm_eo,
-	    match[0].rm_eo - match[1].rm_eo + 1);
-
-	return (B_TRUE);
-}
 
 static int
 register_pfexec(int fd)
@@ -327,11 +221,6 @@ callback_forced_privs(pfexec_arg_t *pap)
 	exec = getexecprof("Forced Privilege", KV_COMMAND, pap->pfa_path,
 	    GET_ONE);
 
-	if (exec == NULL && removeisapath(pap->pfa_path)) {
-		exec = getexecprof("Forced Privilege", KV_COMMAND,
-		    pap->pfa_path, GET_ONE);
-	}
-
 	if (exec == NULL) {
 		(void) door_return(res, setsz, NULL, 0);
 		return;
@@ -401,11 +290,6 @@ callback_pfexec(pfexec_arg_t *pap)
 		goto stdexec;
 
 	exec = getexecuser(pwd->pw_name, KV_COMMAND, path, GET_ONE);
-
-	if ((exec == NULL || exec->attr == NULL) && removeisapath(path)) {
-		free_execattr(exec);
-		exec = getexecuser(pwd->pw_name, KV_COMMAND, path, GET_ONE);
-	}
 
 	if (exec == NULL) {
 		res->pfr_allowed = B_FALSE;
@@ -578,8 +462,6 @@ main(void)
 	openlog("pfexecd", LOG_PID, LOG_DAEMON);
 	setsz = info->priv_setsize * sizeof (priv_chunk_t);
 	repsz = 2 * setsz + sizeof (pfexec_reply_t);
-
-	init_isa_regex();
 
 	if ((ret = pthread_attr_init(&door_attr)) != 0 ||
 	    (ret = pthread_attr_setdetachstate(&door_attr,

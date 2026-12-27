@@ -25,6 +25,7 @@
 # Copyright 2014 Nexenta Systems, Inc.  All rights reserved.
 #
 # Copyright (c) 2018, Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
 LIBRARY =	libadutils.a
 VERS =		.1
@@ -39,7 +40,6 @@ LIBS =		$(DYNLIB)
 LDLIBS +=	-lldap -lresolv -lsocket -lnsl -lc
 SRCDIR =	../common
 
-CFLAGS +=	$(CCVERBOSE)
 CPPFLAGS +=	-D_REENTRANT -I$(SRCDIR)
 CPPFLAGS +=	-I$(SRC)/lib/libldap5/include/ldap
 

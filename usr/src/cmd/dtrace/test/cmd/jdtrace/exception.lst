@@ -22,6 +22,7 @@
 #
 # Copyright 2008 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 # Exception list: names tests that are bypassed when running in Java
@@ -51,7 +52,6 @@ common/usdt/tst.enabled.ksh
 common/usdt/tst.enabled2.ksh
 common/usdt/tst.entryreturn.ksh
 common/usdt/tst.fork.ksh
-common/usdt/tst.guess32.ksh
 common/usdt/tst.guess64.ksh
 common/usdt/tst.header.ksh
 common/usdt/tst.linkpriv.ksh

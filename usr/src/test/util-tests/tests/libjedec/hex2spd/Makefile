@@ -11,6 +11,7 @@
 
 #
 # Copyright 2026 Oxide Computer Company
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 PROGS = libjedec_hex2spd
@@ -38,13 +39,11 @@ SPD = \
 	lpddr5/SOCAMM2.spd
 SPDDIR = ddr3 ddr4 ddr5 lpddr3 lpddr4 lpddr5
 
-PROGS32 = $(PROGS:%=%.32)
 PROGS64 = $(PROGS:%=%.64)
-OBJS32 = $(OBJS:%.o=%.32.o)
 OBJS64 = $(OBJS:%.o=%.64.o)
 
 ROOTOPTDIR = $(ROOT)/opt/util-tests/tests
-ROOTOPTPROGS = $(PROGS32:%=$(ROOTOPTDIR)/%) $(PROGS64:%=$(ROOTOPTDIR)/%)
+ROOTOPTPROGS = $(PROGS64:%=$(ROOTOPTDIR)/%)
 ROOTOPTHEX = $(ROOTOPTDIR)/hex2spd
 ROOTHEXDIRS = $(SPDDIR:%=$(ROOTOPTHEX)/%)
 ROOTHEXSPD = $(SPD:%=$(ROOTOPTHEX)/%)
@@ -58,11 +57,10 @@ include $(SRC)/cmd/Makefile.ctf
 CSTD = $(CSTD_GNU17)
 CTF_MODE = link
 LDLIBS += -ljedec -lnvpair
-LDLIBS64 += -ljedec -lnvpair
 
 .KEEP_STATE:
 
-all: $(PROGS32) $(PROGS64)
+all: $(PROGS64)
 
 install: $(ROOTOPTPROGS) $(ROOTHEXSPD)
 
@@ -70,7 +68,7 @@ clean:
 	$(RM) *.o
 
 clobber: clean
-	$(RM) $(PROGS32) $(PROGS64)
+	$(RM) $(PROGS64)
 
 $(ROOTOPTPROGS): $(ROOTOPTHEX)
 
@@ -88,18 +86,10 @@ $(ROOTOPTDIR)/%: %
 $(ROOTOPTHEX)/%: data/%
 	$(INS.file)
 
-%.32.o: %.c
+%.64.o: %.c
 	$(COMPILE.c) -o $@ $<
 	$(POST_PROCESS_O)
 
-%.64.o: %.c
-	$(COMPILE64.c) -o $@ $<
-	$(POST_PROCESS_O)
-
 %.64: $(OBJS64)
-	$(LINK64.c) -o $@ $(OBJS64) $(LDLIBS64)
-	$(POST_PROCESS)
-
-%.32: $(OBJS32)
-	$(LINK.c) -o $@ $(OBJS32) $(LDLIBS)
+	$(LINK.c) -o $@ $(OBJS64) $(LDLIBS)
 	$(POST_PROCESS)

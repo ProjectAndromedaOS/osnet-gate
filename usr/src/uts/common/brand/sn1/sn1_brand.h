@@ -40,8 +40,8 @@ extern "C" {
 #define	SN1_LIB_NAME		"sn1_brand.so.1"
 #define	SN1_LINKER_NAME		"ld.so.1"
 
-#define	SN1_LIB		BRAND_NATIVE_DIR "usr/lib/64/" SN1_LIB_NAME
-#define	SN1_LINKER	"/lib/64/" SN1_LINKER_NAME
+#define	SN1_LIB		BRAND_NATIVE_DIR "usr/lib/" SN1_LIB_NAME
+#define	SN1_LINKER	"/lib/" SN1_LINKER_NAME
 
 #if defined(_KERNEL)
 

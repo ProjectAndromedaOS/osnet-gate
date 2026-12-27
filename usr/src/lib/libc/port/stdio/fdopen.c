@@ -22,6 +22,7 @@
 /*
  * Copyright 2008 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*	Copyright (c) 1988 AT&T	*/
@@ -88,17 +89,7 @@ fdopen(int fd, const char *type) /* associate file desc. with stream */
 		flag = _IORW;
 	iop->_flag = flag;
 
-#ifdef	_LP64
 	iop->_file = fd;
-#else
-	if (fd <= _FILE_FD_MAX) {
-		SET_FILE(iop, fd);
-	} else if (_file_set(iop, fd, type) != 0) {
-		/* errno set by _file_set () */
-		iop->_flag = 0;		/* release iop */
-		return (NULL);
-	}
-#endif	/*	_LP64	*/
 
 	return (iop);
 }

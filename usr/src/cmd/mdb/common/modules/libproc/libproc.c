@@ -24,6 +24,7 @@
  */
 /*
  * Copyright 2025 Oxide Computer Company
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <libproc.h>
@@ -50,13 +51,8 @@ pr_symtab(uintptr_t addr, uint_t flags, int argc, const mdb_arg_t *argv)
 	Elf_Data data_pri;
 	Elf_Data data_aux;
 	Elf_Data *data;
-#ifdef _LP64
 	Elf64_Sym sym;
 	int width = 16;
-#else
-	Elf32_Sym sym;
-	int width = 8;
-#endif
 	int i, idx, count;
 	char name[128];
 	int byaddr = FALSE;

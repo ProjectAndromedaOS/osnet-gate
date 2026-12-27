@@ -21,6 +21,7 @@
 /*
  * Copyright 2008 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #ifndef	_SMB_SQLITE_H
@@ -32,7 +33,6 @@ extern "C" {
 
 #include <sqlite-sys/sqlite.h>
 
-#ifdef _LP64
 /*
  * We cannot make 64-bit version of libsqlite because the code
  * has some problems.
@@ -113,7 +113,6 @@ sqlite_finalize(sqlite_vm *pVm __unused, char **pzErrMsg __unused)
 {
 	return (SQLITE_ERROR);
 }
-#endif /* _LP64 */
 
 #ifdef	__cplusplus
 }

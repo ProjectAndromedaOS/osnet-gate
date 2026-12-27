@@ -361,19 +361,12 @@ uintptr_t
 la_amd64_pltenter(Elf64_Sym *symp, uint_t symndx, uintptr_t *refcooke,
 	uintptr_t *defcook, La_amd64_regs *regset, uint_t *sb_flags,
 	const char *sym_name)
-#elif	defined(__i386)
-uintptr_t
-la_i86_pltenter(Elf32_Sym *symp, uint_t symndx, uintptr_t *refcooke,
-	uintptr_t *defcook, La_i86_regs *regset, uint_t *sb_flags)
 #endif
 {
 	unsigned long	bktno;
 	Link_map	*dlmp = (Link_map *)*defcook;
 	const char	*lib_name;
 	sigset_t	omask;
-#if	!defined(_LP64)
-	const char	*sym_name = (const char *)symp->st_name;
-#endif
 
 
 	lib_name = dlmp->l_name;

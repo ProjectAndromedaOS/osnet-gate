@@ -1,5 +1,6 @@
 .\" Copyright (c) 2009, 2010, Oracle and/or its affiliates. All rights reserved.
 .\" Copyright 2026 Oxide Computer Company
+.\" Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 .\"
 .\" CDDL HEADER START
 .\"
@@ -20,7 +21,7 @@
 .\"
 .\" CDDL HEADER END
 .\"
-.TH INTERFACE_CHECK 1ONBLD "August 27, 2026"
+.TH INTERFACE_CHECK 1ONBLD "December 26, 2026"
 .SH NAME
 interface_check \- check shared object interfaces
 .SH SYNOPSIS
@@ -281,20 +282,16 @@ Following the header comment,
 .I interface_check
 produces a description of the interfaces provided by each object. The
 description of each object starts with an OBJECT directive, and follows the
-form shown below, using /lib/amd64/libadm.so.1 as an example:
+form shown below, using /lib/libadm.so.1 as an example:
 .sp
 .in +4
 .nf
-OBJECT	lib/amd64/libadm.so.1
+OBJECT	lib/libadm.so.1
 CLASS	ELFCLASS64
 TYPE	ET_DYN
-ALIAS	lib/64/libadm.so
-ALIAS	lib/64/libadm.so.1
-ALIAS	lib/amd64/libadm.so
-ALIAS	usr/lib/64/libadm.so
-ALIAS	usr/lib/64/libadm.so.1
-ALIAS	usr/lib/amd64/libadm.so
-ALIAS	usr/lib/amd64/libadm.so.1
+ALIAS	lib/libadm.so
+ALIAS	usr/lib/libadm.so
+ALIAS	usr/lib/libadm.so.1
 TOP_VERSION	SUNW_1.2	{SUNW_1.1}
 	SYMBOL	read_extvtoc
 	SYMBOL	write_extvtoc
@@ -324,16 +321,12 @@ defined in the version, and INHERIT for those that are inherited. Using
 .sp
 .in +4
 .nf
-OBJECT  lib/amd64/libadm.so.1
+OBJECT  lib/libadm.so.1
 CLASS   ELFCLASS64
 TYPE    ET_DYN
-ALIAS   lib/64/libadm.so
-ALIAS   lib/64/libadm.so.1
-ALIAS   lib/amd64/libadm.so
-ALIAS   usr/lib/64/libadm.so
-ALIAS   usr/lib/64/libadm.so.1
-ALIAS   usr/lib/amd64/libadm.so
-ALIAS   usr/lib/amd64/libadm.so.1
+ALIAS   lib/libadm.so
+ALIAS   usr/lib/libadm.so
+ALIAS   usr/lib/libadm.so.1
 TOP_VERSION     SUNW_1.2        {SUNW_1.1}
         INHERIT pkgdir
         NEW     read_extvtoc

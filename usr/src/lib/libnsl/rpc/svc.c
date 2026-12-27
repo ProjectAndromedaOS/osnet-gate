@@ -27,6 +27,7 @@
  */
 /*
  * Copyright 1993 OpenVision Technologies, Inc., All Rights Reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 /* Copyright (c) 1983, 1984, 1985, 1986, 1987, 1988, 1989 AT&T */
 /* All Rights Reserved */
@@ -104,10 +105,6 @@ extern int	svc_ndoorfds;
 extern SVCXPRT_LIST *_svc_xprtlist;
 extern mutex_t xprtlist_lock;
 extern void __svc_rm_from_xlist();
-
-#if !defined(_LP64)
-extern fd_set _new_svc_fdset;
-#endif
 
 /*
  * If the allocated array of reactor is too small, this value is used as a
@@ -606,9 +603,6 @@ add_pollfd(int fd, short events)
 {
 	if (fd < FD_SETSIZE) {
 		FD_SET(fd, &svc_fdset);
-#if !defined(_LP64)
-		FD_SET(fd, &_new_svc_fdset);
-#endif
 		svc_nfds++;
 		svc_nfds_set++;
 		if (fd >= svc_max_fd)
@@ -637,9 +631,6 @@ add_pollfd(int fd, short events)
 			 */
 			if (fd < FD_SETSIZE) {
 				FD_CLR(fd, &svc_fdset);
-#if !defined(_LP64)
-				FD_CLR(fd, &_new_svc_fdset);
-#endif
 				svc_nfds--;
 				svc_nfds_set--;
 				if (fd == (svc_max_fd - 1))
@@ -667,9 +658,6 @@ clear_pollfd(int fd)
 {
 	if (fd < FD_SETSIZE && FD_ISSET(fd, &svc_fdset)) {
 		FD_CLR(fd, &svc_fdset);
-#if !defined(_LP64)
-		FD_CLR(fd, &_new_svc_fdset);
-#endif
 		svc_nfds_set--;
 	}
 	if (fd < svc_pollfd_allocd && POLLFD_ISSET(fd, svc_pollfd)) {
@@ -686,9 +674,6 @@ set_pollfd(int fd, short events)
 {
 	if (fd < FD_SETSIZE) {
 		FD_SET(fd, &svc_fdset);
-#if !defined(_LP64)
-		FD_SET(fd, &_new_svc_fdset);
-#endif
 		svc_nfds_set++;
 	}
 	if (fd < svc_pollfd_allocd) {

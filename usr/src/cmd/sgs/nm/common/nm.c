@@ -27,6 +27,7 @@
  * Copyright (c) 1989, 2010, Oracle and/or its affiliates. All rights reserved.
  * Copyright 2018 Jason King
  * Copyright 2019, Joyent, Inc.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <stdio.h>
@@ -171,13 +172,6 @@ main(int argc, char *argv[], char *envp[])
 	char	*optstr = OPTSTR; /* option string used by getopt() */
 	int	optchar;
 	FMT_T	new_fmt_flag;
-
-#ifndef	XPG4
-	/*
-	 * Check for a binary that better fits this architecture.
-	 */
-	(void) conv_check_native(argv, envp);
-#endif
 
 	/* table of keyletters for use with -p and -P options */
 	key[STT_NOTYPE][STB_LOCAL] = "n";

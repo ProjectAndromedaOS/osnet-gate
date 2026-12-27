@@ -21,6 +21,7 @@
 /*
  * Copyright 2009 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <sys/isa_defs.h>
@@ -1352,11 +1353,7 @@ mdb_gelf_symtab_create_mutable(void)
 	gst->gst_ehdr = &ehdr;
 
 	if (ehdr.e_version == 0) {
-#ifdef	_LP64
 		uchar_t class = ELFCLASS64;
-#else
-		uchar_t class = ELFCLASS32;
-#endif
 
 #ifdef _BIG_ENDIAN
 		uchar_t data = ELFDATA2MSB;

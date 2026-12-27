@@ -24,6 +24,7 @@
  * Use is subject to license terms.
  *
  * Copyright 2020 OmniOS Community Edition (OmniOSce) Association.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*	Copyright (c) 1988 AT&T	*/
@@ -52,23 +53,3 @@ __open(const char *path, int oflag, mode_t mode)
 	return (__openat(AT_FDCWD, path, oflag, mode));
 #endif
 }
-
-#if !defined(_LP64)
-
-int
-__openat64(int dfd, const char *path, int oflag, mode_t mode)
-{
-	return (syscall(SYS_openat64, dfd, path, oflag, mode));
-}
-
-int
-__open64(const char *path, int oflag, mode_t mode)
-{
-#if defined(_RETAIN_OLD_SYSCALLS)
-	return (syscall(SYS_open64, path, oflag, mode));
-#else
-	return (__openat64(AT_FDCWD, path, oflag, mode));
-#endif
-}
-
-#endif	/* !_LP64 */

@@ -22,6 +22,7 @@
 #
 # Copyright 2006 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 #
 
@@ -68,11 +69,5 @@ $(ROOT)/usr/lib/fm/fmd: $(ROOT)/usr/lib/fm
 $(ROOT)/usr/lib/fm/fmd/schemes: $(ROOT)/usr/lib/fm/fmd
 	$(INS.dir)
 
-$(ROOT)/usr/lib/fm/fmd/schemes/$(MACH64): $(ROOT)/usr/lib/fm/fmd/schemes
-	$(INS.dir)
-
 $(ROOTPROG): $$(@D) $(PROG)
-	$(RM) $@; $(INS) -s -m 0555 -f $(@D) $(PROG)
-
-$(ROOTPROG64): $$(@D) $(PROG)
 	$(RM) $@; $(INS) -s -m 0555 -f $(@D) $(PROG)

@@ -23,6 +23,7 @@
 /*
  * Copyright 2004 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*	Copyright (c) 1988 AT&T */
@@ -399,38 +400,21 @@ obj_init(obj_list * c)
 static int
 obj_elf_hdr(obj_list * c)
 {
-#if	defined(_LP64)
 	Elf64_Ehdr	*ptr;
-#else
-	Elf32_Ehdr	*ptr;
-#endif
 
 	/*
 	 * get the elf header if one is available for the ELF descriptor
 	 * c->elf
 	 */
-#if	defined(_LP64)
 	if ((ptr = elf64_getehdr(c->obj->elf)) == (Elf64_Ehdr *) 0) {
 		if (sflag)
 			(void) fprintf(stderr,
 			    "File is not in 64-bit format.\n");
 		return (FAIL);
 	}
-#else
-	if ((ptr = elf32_getehdr(c->obj->elf)) == (Elf32_Ehdr *) 0) {
-		if (sflag)
-			(void) fprintf(stderr,
-			    "File is not in 32-bit format.\n");
-		return (FAIL);
-	}
-#endif
 
 	/* if there is elf header, save the pointer */
-#if defined(_LP64)
 	c->obj->ehdr = (Elf64_Ehdr *) ptr;
-#else
-	c->obj->ehdr = (Elf32_Ehdr *) ptr;
-#endif
 
 	/* e_ident[] is identification index which holds values */
 	/*
@@ -445,21 +429,12 @@ obj_elf_hdr(obj_list * c)
 	 * ELFCLASS64   - 64-bit objects
 	 */
 
-#if	defined(_LP64)
 	if (ptr->e_ident[EI_CLASS] != ELFCLASS64) {
 		if (sflag)
 			(void) fprintf(stderr,
 			    "File is not in 64-bit format.\n");
 		return (FAIL);
 	}
-#else
-	if (ptr->e_ident[EI_CLASS] != ELFCLASS32) {
-		if (sflag)
-			(void) fprintf(stderr,
-			    "File is not in 32-bit format.\n");
-		return (FAIL);
-	}
-#endif
 	/*
 	 * e_ident[EI_DATA] specifies the data encoding of the
 	 * processor-specific data in the object file:
@@ -518,14 +493,6 @@ obj_elf_hdr(obj_list * c)
 			(void) fprintf(stderr,
 			    "File is not for 64-bit \
 			    amd64 machine architecture.\n");
-		return (FAIL);
-	}
-#elif defined(__i386)
-	if (ptr->e_machine != EM_386) {
-		if (sflag)
-			(void) fprintf(stderr,
-			    "File is not for 32-bit \
-			    i386 machine architecture.\n");
 		return (FAIL);
 	}
 #else
@@ -604,11 +571,7 @@ obj_prog_hdr(obj_list * c)
 static int
 find_dynamic_sect(obj_list * c)
 {
-#if	defined(_LP64)
 	Elf64_Shdr	*scurrent;	/* temp 64 bit section pointer */
-#else
-	Elf32_Shdr	*scurrent;	/* temp 32 bit section pointer */
-#endif
 	Elf_Scn		*scn;	/* temp section header pointer */
 	Elf_Data	*ddata;	/* temp data header pointer */
 	size_t		index;	/* temp section header table index */
@@ -632,11 +595,7 @@ find_dynamic_sect(obj_list * c)
 
 	while ((scn = elf_nextscn(c->obj->elf, scn)) != 0) {
 		/* retrieve the section header */
-#if	defined(_LP64)
 		scurrent = elf64_getshdr(scn);
-#else
-		scurrent = elf32_getshdr(scn);
-#endif
 
 		/* check for dynamic section; (i.e., .dynamic) */
 		if (scurrent->sh_type == SHT_DYNAMIC) {
@@ -653,11 +612,7 @@ find_dynamic_sect(obj_list * c)
 			/* get scn descriptor of dynamic string table */
 			scn = elf_getscn(c->obj->elf, index);
 			/* get dynamic string table section header */
-#if	defined(_LP64)
 			scurrent = elf64_getshdr(scn);
-#else
-			scurrent = elf32_getshdr(scn);
-#endif
 			/* get the dynamic string table data descriptor */
 			c->obj->ddata = elf_getdata(scn, (c->obj->ddata));
 			/* save the pointer to dynamic string table data */
@@ -682,11 +637,7 @@ find_dynamic_sect(obj_list * c)
 static int
 find_symtabs(obj_list * c)
 {
-#if	defined(_LP64)
 	Elf64_Shdr	*shdr;
-#else
-	Elf32_Shdr	*shdr;
-#endif
 	Elf_Scn		*scn, *scn2;
 	Elf_Data	*data;
 
@@ -708,20 +659,12 @@ find_symtabs(obj_list * c)
 
 	/* get section descriptor */
 	while ((scn = elf_nextscn(c->obj->elf, scn)) != 0) {
-#if	defined(_LP64)
 		Elf64_Sym	*syms;
-#else
-		Elf32_Sym	*syms;
-#endif
 		int		symn;
 		char		*strs;
 
 		/* point to section header */
-#if	defined(_LP64)
 		shdr = elf64_getshdr(scn);
-#else
-		shdr = elf32_getshdr(scn);
-#endif
 
 		if (shdr == 0)
 			return (FAIL);
@@ -737,11 +680,7 @@ find_symtabs(obj_list * c)
 			continue;
 
 		/* save pointer to symbol table */
-#if	defined(_LP64)
 		syms = (Elf64_Sym *) data->d_buf;
-#else
-		syms = (Elf32_Sym *) data->d_buf;
-#endif
 
 		/*
 		 * now start looking for the string table associated with
@@ -855,23 +794,14 @@ obj_finis(obj_list * c)
 static int
 is_text_section(int shndx,
     Elf * elf_file,
-#if	defined(_LP64)
     Elf64_Ehdr * ehdr)
-#else
-    Elf32_Ehdr * ehdr)
-#endif
 {
 	char		*sym_name;
 	Elf_Scn		*scn = elf_getscn(elf_file, shndx);
 
 	if (scn != NULL) {
-#if	defined(_LP64)
 		Elf64_Shdr	*shdr;
 		shdr = elf64_getshdr(scn);
-#else
-		Elf32_Shdr	*shdr;
-		shdr = elf32_getshdr(scn);
-#endif
 		sym_name = elf_strptr(elf_file,
 				    ehdr->e_shstrndx,
 				    shdr->sh_name);
@@ -893,25 +823,13 @@ is_text_section(int shndx,
 
 static void
 scan_archive_symbols(obj_list * c,
-#if	defined(_LP64)
     Elf64_Sym * syms,
-#else
-    Elf32_Sym * syms,
-#endif
     int symn,
     char *buf,
     Elf * elf_file,
-#if	defined(_LP64)
     Elf64_Ehdr * ehdr)
-#else
-    Elf32_Ehdr * ehdr)
-#endif
 {
-#if	defined(_LP64)
 	Elf64_Sym	*symtab_entry;
-#else
-	Elf32_Sym	*symtab_entry;
-#endif
 	int		i;
 	char		*sym_name;
 	int		sttype;
@@ -925,21 +843,13 @@ scan_archive_symbols(obj_list * c,
 			continue;
 
 		/* look only at weak and global symbols */
-#if	defined(_LP64)
 		stbind = ELF64_ST_BIND(symtab_entry->st_info);
-#else
-		stbind = ELF32_ST_BIND(symtab_entry->st_info);
-#endif
 		if (stbind != STB_GLOBAL) {
 			if (stbind != STB_WEAK)
 				continue;
 		}
 		/* look only at functions and objects */
-#if	defined(_LP64)
 		sttype = ELF64_ST_TYPE(symtab_entry->st_info);
-#else
-		sttype = ELF32_ST_TYPE(symtab_entry->st_info);
-#endif
 		if (sttype != STT_FUNC) {
 			if (sttype != STT_OBJECT)
 				continue;
@@ -979,19 +889,11 @@ scan_archive_symbols(obj_list * c,
 
 static void
 scan_symbols(obj_list * c,
-#if	defined(_LP64)
     Elf64_Sym * syms,
-#else
-    Elf32_Sym * syms,
-#endif
     int symn,
     char *buf)
 {
-#if	defined(_LP64)
 	Elf64_Sym	*symtab_entry;
-#else
-	Elf32_Sym	*symtab_entry;
-#endif
 	int		i;
 	char		*sym_name;
 	int		sttype;
@@ -1012,21 +914,13 @@ scan_symbols(obj_list * c,
 			continue;
 
 		/* look only at weak and global symbols */
-#if	defined(_LP64)
 		stbind = ELF64_ST_BIND(symtab_entry->st_info);
-#else
-		stbind = ELF32_ST_BIND(symtab_entry->st_info);
-#endif
 		if (stbind != STB_GLOBAL) {
 			if (stbind != STB_WEAK)
 				continue;
 		}
 		/* look only at functions and objects */
-#if	defined(_LP64)
 		sttype = ELF64_ST_TYPE(symtab_entry->st_info);
-#else
-		sttype = ELF32_ST_TYPE(symtab_entry->st_info);
-#endif
 		if (sttype != STT_FUNC) {
 			if (sttype != STT_OBJECT)
 				continue;
@@ -1066,19 +960,11 @@ scan_symbols(obj_list * c,
 
 static void
 bind_symbols(obj_list * c,
-#if	defined(_LP64)
     Elf64_Sym * syms,
-#else
-    Elf32_Sym * syms,
-#endif
     int symn,
     char *buf)
 {
-#if	defined(_LP64)
 	Elf64_Sym	*symtab_entry;
-#else
-	Elf32_Sym	*symtab_entry;
-#endif
 	int		i;
 	char		*sym_name;
 	binding_bucket	*binding;
@@ -1088,11 +974,7 @@ bind_symbols(obj_list * c,
 	symtab_entry = syms;
 	for (i = 0; i < symn; i++, symtab_entry++) {
 		/* look only at global symbols */
-#if	defined(_LP64)
 		stbind = ELF64_ST_BIND(symtab_entry->st_info);
-#else
-		stbind = ELF32_ST_BIND(symtab_entry->st_info);
-#endif
 		if (symtab_entry->st_shndx == SHN_UNDEF)
 			continue;
 		if (symtab_entry->st_shndx == SHN_ABS)
@@ -1102,11 +984,7 @@ bind_symbols(obj_list * c,
 				continue;
 		}
 		/* look only at functions and objects */
-#if	defined(_LP64)
 		sttype = ELF64_ST_TYPE(symtab_entry->st_info);
-#else
-		sttype = ELF32_ST_TYPE(symtab_entry->st_info);
-#endif
 		if (sttype != STT_FUNC) {
 			if (sttype != STT_OBJECT)
 				continue;
@@ -1136,20 +1014,12 @@ get_scnfd(Elf * e_file,
     int SCN_TYPE)
 {
 	Elf_Scn		*scn_fd;
-#if	defined(_LP64)
 	Elf64_Shdr	*shdr;
-#else
-	Elf32_Shdr	*shdr;
-#endif
 
 	if ((scn_fd = elf_getscn(e_file, shstrtab)) == NULL)
 		return (NULL);
 
-#if	defined(_LP64)
 	shdr = elf64_getshdr(scn_fd);
-#else
-	shdr = elf32_getshdr(scn_fd);
-#endif
 
 	if (shdr->sh_type != SCN_TYPE)
 		return (NULL);
@@ -1166,21 +1036,12 @@ get_scnfd(Elf * e_file,
 static void
 print_symtab(obj_list * com,
     Elf * elf_file,
-#if	defined(_LP64)
     Elf64_Ehdr * ehdr,
     Elf64_Shdr * shdr,
-#else
-    Elf32_Ehdr * ehdr,
-    Elf32_Shdr * shdr,
-#endif
     Elf_Scn * p_sd,
     char *filename)
 {
-#if	defined(_LP64)
 	Elf64_Sym	*syms;
-#else
-	Elf32_Sym	*syms;
-#endif
 	Elf_Data	*data;
 	Elf_Scn		*scn;
 	int		count = 0;
@@ -1204,11 +1065,7 @@ print_symtab(obj_list * com,
 			    c->obj->ename);
 		return;
 	}
-#if	defined(_LP64)
 	syms = (Elf64_Sym *) data->d_buf;
-#else
-	syms = (Elf32_Sym *) data->d_buf;
-#endif
 
 	scn = elf_getscn(elf_file, shdr->sh_link);
 	if (scn == NULL)
@@ -1257,20 +1114,12 @@ print_symtab(obj_list * com,
 static void
 get_symtab(obj_list * c,
     Elf * elf_file,
-#if	defined(_LP64)
     Elf64_Ehdr * ehdr,
-#else
-    Elf32_Ehdr * ehdr,
-#endif
     char *filename)
 {
 	Elf_Scn		*scn, *scnfd;
 	Elf_Data	*data;
-#if	defined(_LP64)
 	Elf64_Word	symtabtype;
-#else
-	Elf32_Word	symtabtype;
-#endif
 
 	/* get section header string table */
 	scnfd = get_scnfd(elf_file, ehdr->e_shstrndx, SHT_STRTAB);
@@ -1292,14 +1141,8 @@ get_symtab(obj_list * c,
 	symtabtype = SHT_SYMTAB;
 	scn = 0;
 	while ((scn = elf_nextscn(elf_file, scn)) != 0) {
-#if	defined(_LP64)
 		Elf64_Shdr	*shdr;
-		if ((shdr = elf64_getshdr(scn)) == NULL)
-#else
-		Elf32_Shdr	*shdr;
-		if ((shdr = elf32_getshdr(scn)) == NULL)
-#endif
-		{
+		if ((shdr = elf64_getshdr(scn)) == NULL) {
 			if (sflag)
 				(void) fprintf(stderr,
 				    "%s: %s:\n",
@@ -1325,18 +1168,9 @@ process(obj_list * c,
     Elf * elf_file,
     char *filename)
 {
-#if	defined(_LP64)
 	Elf64_Ehdr	*ehdr;
-#else
-	Elf32_Ehdr	*ehdr;
-#endif
 
-#if	defined(_LP64)
-	if ((ehdr = elf64_getehdr(elf_file)) == NULL)
-#else
-	if ((ehdr = elf32_getehdr(elf_file)) == NULL)
-#endif
-	{
+	if ((ehdr = elf64_getehdr(elf_file)) == NULL) {
 		if (sflag)
 			(void) fprintf(stderr,
 			    "%s: %s\n",
@@ -1434,11 +1268,7 @@ add_dtneeded(dt_list * p,
 static void
 find_dtneeded(obj_list * c)
 {
-#if	defined(_LP64)
 	Elf64_Dyn	*dcurrent; /* temp 64 bit dynamic table entry ptr */
-#else
-	Elf32_Dyn	*dcurrent; /* temp 32 bit dynamic table entry ptr */
-#endif
 	dt_list		*tmp_lib;
 
 	dcurrent = c->obj->dynsect;

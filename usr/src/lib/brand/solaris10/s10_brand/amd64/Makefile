@@ -20,12 +20,12 @@
 #
 #
 # Copyright (c) 2009, 2010, Oracle and/or its affiliates. All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 ISAOBJDIR =	$(BRAND_SHARED)/brand/amd64/pics/
 
 include ../Makefile.com
-include $(SRC)/lib/Makefile.lib.64
 
 CPPFLAGS +=     -I$(BRAND_SHARED)/brand/amd64
 
@@ -37,6 +37,6 @@ DYNFLAGS +=		-Wl,-I/lib/64/ld.so.1
 CPPFLAGS += 		-D_SYSCALL32
 
 CLEANFILES +=		$(DYNLIB)
-CLOBBERFILES +=		$(ROOTLIBS64)
+CLOBBERFILES +=		$(ROOTLIBS)
 
-install: all $(ROOTLIBS64)
+install: all $(ROOTLIBS)

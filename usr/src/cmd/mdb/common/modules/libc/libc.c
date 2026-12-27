@@ -26,6 +26,7 @@
  * Copyright 2019 OmniOS Community Edition (OmniOSce) Association.
  * Copyright 2019 Joyent, Inc.
  * Copyright 2024 Oxide Computer Company
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <sys/mdb_modapi.h>
@@ -90,13 +91,6 @@ d_jmp_buf(uintptr_t addr, uint_t flags, int argc, const mdb_arg_t *argv)
 	mdb_printf("  %%rbp = 0x%lx\n", b[5]);
 	mdb_printf("  %%rsp = 0x%lx\n", b[6]);
 	mdb_printf("  %%rip = 0x%lx %lA\n", b[7], b[7]);
-#elif defined(__i386)
-	mdb_printf("  %%ebx = 0x%lx\n", b[0]);
-	mdb_printf("  %%esi = 0x%lx\n", b[1]);
-	mdb_printf("  %%edi = 0x%lx\n", b[2]);
-	mdb_printf("  %%ebp = 0x%lx\n", b[3]);
-	mdb_printf("  %%esp = 0x%lx\n", b[4]);
-	mdb_printf("  %%eip = 0x%lx %lA\n", b[5], b[5]);
 #endif
 	return (DCMD_OK);
 }
@@ -157,10 +151,8 @@ d_sigjmp_buf(uintptr_t addr, uint_t flags, int argc, const mdb_arg_t *argv)
 		ucontext_t *sjs_uclink;
 		ulong_t sjs_pad[_JBLEN - 6];
 		sigset_t sjs_sigmask;
-#if defined(_LP64)
 		greg_t sjs_asi;
 		greg_t sjs_fprs;
-#endif
 		stack_t sjs_stack;
 	} s;
 
@@ -181,10 +173,8 @@ d_sigjmp_buf(uintptr_t addr, uint_t flags, int argc, const mdb_arg_t *argv)
 	mdb_printf("  sigset = 0x%08x 0x%08x 0x%08x 0x%08x\n",
 	    s.sjs_sigmask.__sigbits[0], s.sjs_sigmask.__sigbits[1],
 	    s.sjs_sigmask.__sigbits[2], s.sjs_sigmask.__sigbits[3]);
-#if defined(_LP64)
 	mdb_printf("  %%asi   = 0x%lx\n", s.sjs_asi);
 	mdb_printf("  %%fprs  = 0x%lx\n", s.sjs_fprs);
-#endif
 	mdb_printf("  stack  = sp 0x%p size 0x%lx flags %s\n",
 	    s.sjs_stack.ss_sp, s.sjs_stack.ss_size, stack_flags(&s.sjs_stack));
 
@@ -427,15 +417,9 @@ prt_addr(void *addr, int pad)
 	if (addr == NULL)
 		return (pad? "<NULL>               " : "<NULL>");
 	else {
-#ifdef _LP64
 		(void) mdb_snprintf(buf, sizeof (buffer[0]), "0x%016lx", addr);
 		if (pad)
 			(void) strcpy(buf + 18, "   ");
-#else
-		(void) mdb_snprintf(buf, sizeof (buffer[0]), "0x%08lx", addr);
-		if (pad)
-			(void) strcpy(buf + 10, "           ");
-#endif	/* _LP64 */
 		return (buf);
 	}
 }

@@ -23,6 +23,7 @@
 /*
  * Copyright (c) 1983-1998 by Sun Microsystems, Inc.
  * All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -106,11 +107,7 @@ do_fmt(char *acp)
 			width = 8;
 			break;
 		case 'K':
-#ifdef	_LP64
 			width = 8;
-#else	/* _LP64 */
-			width = 4;
-#endif	/* _LP64 */
 			break;
 		case 'X':
 		case 'O':

@@ -26,6 +26,7 @@
 /*
  * Copyright (c) 2012, Joyent, Inc. All rights reserved.
  * Copyright 2022 Oxide Computer Company
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <sys/types.h>
@@ -89,10 +90,6 @@ getsysinfo(int cmd)
 static uint_t
 bitness(const char *isaname)
 {
-	if (strcmp(isaname, "sparc") == 0 ||
-	    strcmp(isaname, "i386") == 0)
-		return (32);
-
 	if (strcmp(isaname, "sparcv9") == 0 ||
 	    strcmp(isaname, "amd64") == 0)
 		return (64);
@@ -136,8 +133,6 @@ machtype(const char *isaname)
 		return (EM_SPARC);
 	if (strcmp(isaname, "sparcv9") == 0)
 		return (EM_SPARCV9);
-	if (strcmp(isaname, "i386") == 0)
-		return (EM_386);
 	if (strcmp(isaname, "amd64") == 0)
 		return (EM_AMD64);
 
@@ -230,7 +225,7 @@ main(int argc, char *argv[])
 	int errflg = 0;
 	int c;
 	char *vfmt;
-	char *isa, *isa32;
+	char *isa;
 	int d = -1;
 	const int excl_modes =	/* exclusive mode settings */
 	    NATIVE_MODE | BITS_MODE | KERN_MODE | EXTN_MODE;
@@ -300,28 +295,13 @@ main(int argc, char *argv[])
 
 	vfmt = gettext("%d-bit %s applications\n");
 
-	if (mode & (BITS_MODE | NATIVE_MODE)) {
-		if ((isa = report_abi(SI_ARCHITECTURE_64, vfmt)) == NULL)
-			isa = report_abi(SI_ARCHITECTURE_32, vfmt);
-		if (isa != NULL && (mode & VERBOSE_MODE) != 0)
-			report_hwcap(d, isa);
-	} else {
-		if ((isa = report_abi(SI_ARCHITECTURE_64, vfmt)) != NULL) {
-			if (mode & (EXTN_MODE|VERBOSE_MODE))
-				report_hwcap(d, isa);
-			else
-				(void) putchar(' ');
-		}
+	if ((isa = report_abi(SI_ARCHITECTURE_64, vfmt)) == NULL)
+		return (0);
 
-		if ((isa32 = report_abi(SI_ARCHITECTURE_32, vfmt)) != NULL) {
-			if (mode & (EXTN_MODE|VERBOSE_MODE))
-				report_hwcap(d, isa32);
-		}
-
-		if ((isa32 != NULL || isa != NULL) &&
-		    (mode & (EXTN_MODE|VERBOSE_MODE)) == 0)
-			(void) putchar('\n');
-	}
+	if (mode & (EXTN_MODE | VERBOSE_MODE))
+		report_hwcap(d, isa);
+	else if ((mode & (BITS_MODE | NATIVE_MODE)) == 0)
+		(void) putchar('\n');
 
 	return (0);
 }

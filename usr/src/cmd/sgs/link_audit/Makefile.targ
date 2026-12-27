@@ -24,6 +24,7 @@
 #
 # Copyright 2015 RackTop Systems.
 # Copyright 2019 OmniOS Community Edition (OmniOSce) Association.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 %:	../common/%.ksh
@@ -77,31 +78,19 @@ $(ROOTUSRBIN)/%: %
 $(ROOTCCSLIB)/%: %
 		$(INS.file)
 
-$(ROOTCCSLIB64)/%: %
-		$(INS.file)
-
 $(ROOTONLDBIN)/%: % $(ROOTONLDBIN)
 		$(INS.file)
 
 $(ROOTONLDLIB)/%: % $(ROOTONLDLIB)
 		$(INS.file)
 
-$(ROOTONLDLIB64)/%: % $(ROOTONLDLIB64)
-		$(INS.file)
-
 $(ROOTCCSLIB):
-	$(INS.dir)
-
-$(ROOTCCSLIB64):
 	$(INS.dir)
 
 $(ROOTONLDBIN):
 	$(INS.dir)
 
 $(ROOTONLDLIB):
-	$(INS.dir)
-
-$(ROOTONLDLIB64):
 	$(INS.dir)
 
 include		../../../../lib/Makefile.targ

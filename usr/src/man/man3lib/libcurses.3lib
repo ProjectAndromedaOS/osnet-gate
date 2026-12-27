@@ -1,6 +1,7 @@
 '\" te
 .\" Copyright 2011 Nexenta Systems, Inc.  All rights reserved.
 .\" Copyright (c) 2004, Sun Microsystems, Inc.  All Rights Reserved.
+.\" Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 .\"
 .\" The contents of this file are subject to the terms of the
 .\" Common Development and Distribution License (the "License").
@@ -17,7 +18,7 @@
 .\" fields enclosed by brackets "[]" replaced with your own identifying
 .\" information: Portions Copyright [yyyy] [name of copyright owner]
 .\"
-.TH LIBCURSES 3LIB "May 13, 2017"
+.TH LIBCURSES 3LIB "December 26, 2026"
 .SH NAME
 libcurses, libtermcap, libtermlib \- screen handling and optimization library
 .SH SYNOPSIS
@@ -258,15 +259,6 @@ shared object
 .sp
 .ne 2
 .na
-\fB\fB/lib/64/libcurses.so.1\fR\fR
-.ad
-.RS 26n
-64-bit shared object
-.RE
-
-.sp
-.ne 2
-.na
 \fB\fB/lib/libtermcap.so.1\fR\fR
 .ad
 .RS 28n
@@ -276,28 +268,10 @@ shared object (symbolic link to \fB/lib/libcurses.so.1\fR)
 .sp
 .ne 2
 .na
-\fB\fB/lib/64/libtermcap.so.1\fR\fR
-.ad
-.RS 28n
-64-bit shared object (symbolic link to \fB/lib/64/libcurses.so.1\fR)
-.RE
-
-.sp
-.ne 2
-.na
 \fB\fB/lib/libtermlib.so.1\fR\fR
 .ad
 .RS 28n
 shared object (symbolic link to \fB/lib/libcurses.so.1\fR)
-.RE
-
-.sp
-.ne 2
-.na
-\fB\fB/lib/64/libtermlib.so.1\fR \fR
-.ad
-.RS 28n
-64-bit shared object (symbolic link to \fB/lib/64/libcurses.so.1\fR)
 .RE
 
 .SH ATTRIBUTES

@@ -908,7 +908,7 @@ nfs4_cb_args(nfs4_server_t *np, struct knetconfig *knc, SETCLIENTID4args *args)
 }
 
 static int
-nfs4_dquery(struct nfs4_svc_args *arg, model_t model)
+nfs4_dquery(struct nfs4_svc_args *arg)
 {
 	file_t *fp;
 	vnode_t *vp;
@@ -954,7 +954,7 @@ nfs4_dquery(struct nfs4_svc_args *arg, model_t model)
  * uap->fd is the fd of an open transport provider
  */
 int
-nfs4_svc(struct nfs4_svc_args *arg, model_t model)
+nfs4_svc(struct nfs4_svc_args *arg)
 {
 	file_t *fp;
 	int error;
@@ -969,13 +969,12 @@ nfs4_svc(struct nfs4_svc_args *arg, model_t model)
 	struct nfs4_callback_globals *ncg;
 
 #ifdef lint
-	model = model;		/* STRUCT macros don't always refer to it */
 #endif
 
 	uap = arg;
 
 	if (uap->cmd == NFS4_DQUERY)
-		return (nfs4_dquery(arg, model));
+		return (nfs4_dquery(arg));
 
 	if (secpolicy_nfs(CRED()) != 0)
 		return (EPERM);

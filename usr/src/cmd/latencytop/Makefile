@@ -24,14 +24,12 @@
 #
 # Copyright (c) 2018, Joyent, Inc.
 # Copyright 2026 OmniOS Community Edition (OmniOSce) Association.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
 PROG = latencytop
 OBJS = latencytop.o display.o dwrapper.o klog.o stat.o table.o util.o
 
 include ../Makefile.cmd
-include ../Makefile.cmd.64
-
-CFLAGS += $(CCVERBOSE)
 
 CERRWARN += $(CNOWARN_UNINIT)
 
@@ -39,7 +37,7 @@ CERRWARN += $(CNOWARN_UNINIT)
 SMATCH=off
 
 CPPFLAGS += -DEMBED_CONFIGS -I$(ADJUNCT_PROTO)/usr/include/glib-2.0 \
-	-I$(ADJUNCT_PROTO)/usr/lib/64/glib-2.0/include
+	-I$(ADJUNCT_PROTO)/usr/lib/glib-2.0/include
 CSTD = $(CSTD_GNU99)
 LDLIBS += -lcurses -ldtrace
 NATIVE_LIBS += libglib-2.0.so

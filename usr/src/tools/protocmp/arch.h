@@ -22,9 +22,10 @@
 /*
  * Copyright (c) 1993-1998 by Sun Microsystems, Inc.
  * All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
-#if defined(i386)
+#if defined(__x86)
 #define	PROTO_EXT "_i386"
 #elif defined(sparc)
 #define	PROTO_EXT "_sparc"

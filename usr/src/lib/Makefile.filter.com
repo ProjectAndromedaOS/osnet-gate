@@ -21,6 +21,7 @@
 #
 # Copyright 2009 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 # Makefile.filter.com and Makefile.filter.targ provide centralized Makefiles
 # for driving the creation of standard shared object filters.  This class of
@@ -58,16 +59,14 @@
 #   ...
 #   include	   $(SRC)/lib/Makefile.filter.com
 #   include	   ../Makefile.com
-#   include	   (SRC)/lib/Makefile.lib.64		(1)
 #
-#   DYNFLAGS +=	   -h libyyyyy.so.1			(2)
+#   DYNFLAGS +=	   -h libyyyyy.so.1			(1)
 #
 #   install	   all $(ROOT......
 #
 #   include	   $(SRC)/lib/Makefile.filter.targ
 #
-# 1.  Use Makefile.lib.64 for 64-bit builds.
-# 2.  Customize DYNFLAGS for $MACH if necessary.
+# 1.  Customize DYNFLAGS for $MACH if necessary.
 #
 
 include		$(SRC)/lib/Makefile.lib

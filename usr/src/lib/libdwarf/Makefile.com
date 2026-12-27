@@ -11,6 +11,7 @@
 
 #
 # Copyright 2015 Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 LIBRARY=	libdwarf.a
@@ -102,7 +103,7 @@ LDLIBS +=	-lelf -lc -lz
 NATIVE_LIBS +=	libz.so
 
 SRCDIR =	../common
-CFLAGS64 +=	$(C_BIGPICFLAGS)
+CFLAGS +=	$(C_BIGPICFLAGS)
 CPPFLAGS +=	-I$(SRCDIR) -DELF_TARGET_ALL=1
 CERRWARN +=	-_gcc=-Wno-unused
 CERRWARN +=	-_gcc=-Wno-implicit-function-declaration

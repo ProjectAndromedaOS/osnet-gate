@@ -23,7 +23,7 @@
 # Use is subject to license terms.
 #
 # Copyright (c) 2018, Joyent, Inc.
-
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
 LIBRARY =	libSMHBAAPI.a
 VERS =		.1
@@ -40,9 +40,6 @@ SRCDIR=		../common
 
 INCS +=		-I$(SRCDIR)
 INCS +=		-I$(SRC)/lib/hbaapi/common
-CFLAGS +=	-DSOLARIS
-CFLAGS +=	-DVERSION='"Version 1"'
-CFLAGS +=	-DUSESYSLOG
 CPPFLAGS +=	$(INCS)
 CPPFLAGS +=	-DPOSIX_THREADS
 

@@ -22,6 +22,7 @@
 
 /*
  * Copyright (c) 1991-2001 by Sun Microsystems, Inc.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #ifndef	_PARTITION_H
@@ -43,13 +44,13 @@ extern "C" {
 #define	G_PARTITION		6
 #define	H_PARTITION		7
 
-#if defined(i386)
+#if defined(__x86)
 /*
  * the boot and alts slices only exist in the x86 disk layout.
  */
 #define	I_PARTITION		8
 #define	J_PARTITION		9
-#endif		/* defined(i386) */
+#endif		/* defined(__x86) */
 
 void	change_partition(int num);
 int	get_partition(void);

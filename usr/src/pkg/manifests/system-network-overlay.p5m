@@ -11,6 +11,7 @@
 
 #
 # Copyright 2020 OmniOS Community Edition (OmniOSce) Association.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 <include global_zone_only_component>
@@ -29,22 +30,13 @@ dir  path=kernel/overlay
 dir  path=kernel/overlay/$(ARCH64)
 file path=kernel/overlay/$(ARCH64)/vxlan group=sys mode=0755
 dir  path=lib
-file path=lib/$(ARCH64)/libvarpd.so.1 mode=0755 \
-    variant.opensolaris.zone=__NODEFAULT
 file path=lib/libvarpd.so.1 mode=0755 variant.opensolaris.zone=__NODEFAULT
 dir  path=lib/svc
 dir  path=lib/svc/manifest group=sys
 dir  path=lib/svc/manifest/network group=sys
 file path=lib/svc/manifest/network/varpd.xml mode=0444
 dir  path=usr/lib
-dir  path=usr/lib/$(ARCH64)
 dir  path=usr/lib/varpd
-dir  path=usr/lib/varpd/$(ARCH64)
-link path=usr/lib/varpd/$(ARCH64)/libvarpd_direct.so target=libvarpd_direct.so.1
-file path=usr/lib/varpd/$(ARCH64)/libvarpd_direct.so.1
-link path=usr/lib/varpd/$(ARCH64)/libvarpd_files.so target=libvarpd_files.so.1
-file path=usr/lib/varpd/$(ARCH64)/libvarpd_files.so.1
-link path=usr/lib/varpd/64 target=$(ARCH64)
 link path=usr/lib/varpd/libvarpd_direct.so target=libvarpd_direct.so.1
 file path=usr/lib/varpd/libvarpd_direct.so.1
 link path=usr/lib/varpd/libvarpd_files.so target=libvarpd_files.so.1

@@ -21,34 +21,27 @@
 #
 # Copyright 2009 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 PROG= newtask
 OBJS= newtask.o utils.o
 
 include ../Makefile.cmd
-include ../Makefile.cmd.64
 
 FILEMODE= 4555
 LDLIBS += -lproc -lproject -lsecdb
-
-CFLAGS += $(CCVERBOSE)
 
 CERRWARN += -_gcc=-Wno-parentheses
 CERRWARN += $(CNOWARN_UNINIT)
 
 CPPFLAGS += -I.
 
-ROOTLINK = $(PROG:%=$(ROOTBIN64)/%)
-
 .KEEP_STATE:
 
 all:	$(PROG)
 
-install: $(ROOTPROG) $(ROOTLINK)
-
-$(ROOTLINK):
-	$(RM) $@; $(SYMLINK) ../../bin/$(@F) $@
+install: $(ROOTPROG)
 
 $(PROG):	$(OBJS)
 	$(LINK.c) $(OBJS) -o $@ $(LDLIBS)

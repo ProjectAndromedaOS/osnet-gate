@@ -22,27 +22,15 @@
 #
 # Copyright 2008 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 include		../Makefile.com
 
 .KEEP_STATE:
 
-ROOTFS_LIBDIR64 = \
-		$(ROOT)/lib/$(MACH64)
-
-ROOTFS_DYNLIB64 = \
-		$(DYNLIB:%=$(ROOTFS_LIBDIR64)/%)
-
-ELFLIBDIR =	$(ELFLIBDIR64)
-LDDBGLIBDIR =	$(LDDBGLIBDIR64)
-CONVLIBDIR =	$(CONVLIBDIR64)
-
-$(ROOTFS_DYNLIB64) :=	FILEMODE= 755
-
 all:		$(DYNLIB) $(LIBLINKS)
 
-install:	all $(ROOTFS_DYNLIB64)
+install:	all $(ROOTFS_DYNLIB)
 
 include		../Makefile.targ
-include		$(SRC)/Makefile.master.64

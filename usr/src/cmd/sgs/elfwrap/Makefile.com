@@ -24,6 +24,7 @@
 # Use is subject to license terms.
 #
 # Copyright 2019 OmniOS Community Edition (OmniOSce) Association.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 PROG=		elfwrap
@@ -52,7 +53,6 @@ MAPOPTS =	$(MAPFILES:%=-Wl,-M%)
 
 CPPFLAGS =	-I. -I../common -I../../include $(CPPFLAGS.master) -I$(ELFCAP)
 LLDFLAGS =
-LLDFLAGS64 =
 LDFLAGS +=	$(VERSREF) $(MAPOPTS) $(LLDFLAGS)
 LDLIBS +=	$(ELFLIBDIR) -lelf $(CONVLIBDIR) -lconv
 

@@ -21,6 +21,7 @@
 
 #
 # Copyright (c) 2003, 2010, Oracle and/or its affiliates. All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 #
@@ -66,12 +67,10 @@ SYMBOL_VERSION SUNWprivate_1.1 {
 	rd_get_dyns;
 	validate_rdebug32;
 
-$if _ELF64
 	_rd_get_dyns64;
 	_rd_get_ehdr64;
 	_rd_loadobj_iter64;
 	validate_rdebug64;
-$endif
 };
 
 #Externally defined symbols

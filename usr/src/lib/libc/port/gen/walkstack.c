@@ -20,6 +20,7 @@
  *
  * Copyright 2009 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -121,9 +122,7 @@
 #include <limits.h>
 #include <stdlib.h>
 
-#ifdef _LP64
 #define	_ELF64
-#endif
 
 #include <sys/machelf.h>
 
@@ -141,12 +140,6 @@
 	2 * sizeof (long) == (oldctx)) && \
 	(((struct frame *)fp)->fr_savpc == (greg_t)-1))
 
-#elif defined(__i386)
-#define	FRAME_PTR_REGISTER EBP
-#define	PC_REGISTER EIP
-#define	CHECK_FOR_SIGFRAME(fp, oldctx) ((((fp) + sizeof (struct frame)) + \
-	3 * sizeof (int) == (oldctx)) && \
-	(((struct frame *)fp)->fr_savpc == (greg_t)-1))
 #else
 #error no arch defined
 #endif

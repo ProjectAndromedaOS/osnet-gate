@@ -23,6 +23,7 @@
  * Copyright 2025 Hans Rosenfeld
  * Copyright 2008 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*	Copyright (c) 1988 AT&T	*/
@@ -40,20 +41,6 @@
 #include "libc.h"
 #include <stdio_ext.h>
 #include <upanic.h>
-
-#ifdef _C89_INTMAX32
-/*
- * 32-bit shadow function of vsprintf() and sprintf() are built here.
- * When using the c89 compiler to build 32-bit applications, the size
- * of intmax_t is 32-bits, otherwise the size of intmax_t is 64-bits.
- * The shadow function uses 32-bit size of intmax_t for %j conversion.
- * The #pragma redefine_extname in <stdio.h> selects the proper routine
- * at compile time for the user application.
- * NOTE: these functions are only available in the 32-bit library.
- */
-#pragma redefine_extname vsprintf _vsprintf_c89
-#pragma redefine_extname sprintf _sprintf_c89
-#endif
 
 int
 vsprintf(char *string, const char *format, va_list ap)

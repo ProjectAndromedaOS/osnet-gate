@@ -27,6 +27,7 @@
 # Copyright (c) 2016 by Delphix. All rights reserved.
 # Copyright 2019 Joyent, Inc.
 # Copyright 2023 Oxide Computer Co.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 PROG=	truss
@@ -50,12 +51,9 @@ OBJS=			\
 .PARALLEL: $(OBJS)
 
 include ../Makefile.cmd
-include ../Makefile.cmd.64
 include ../Makefile.ctf
 
 CTF_MODE	= link
-
-CFLAGS		+= $(CCVERBOSE)
 
 CERRWARN	+= $(CNOWARN_UNINIT)
 CERRWARN	+= -_gcc=-Wno-switch
@@ -74,8 +72,6 @@ codes_bhyve.o := CPPFLAGS += -I$(SRC)/compat/bhyve
 codes_bhyve.o := CPPFLAGS += -I$(SRC)/compat/bhyve/amd64
 codes_bhyve.o := CPPFLAGS += -I$(SRC)/uts/intel
 
-ROOTLINK = $(PROG:%=$(ROOTBIN64)/%)
-
 .KEEP_STATE:
 
 %.o:	%.c
@@ -84,10 +80,7 @@ ROOTLINK = $(PROG:%=$(ROOTBIN64)/%)
 
 all: $(PROG)
 
-install: all $(ROOTPROG) $(ROOTLINK)
-
-$(ROOTLINK):
-	$(RM) $@; $(SYMLINK) ../../bin/$(@F) $@
+install: all $(ROOTPROG)
 
 $(PROG): $(OBJS)
 	$(LINK.c) $(OBJS) -o $@ $(LDLIBS)

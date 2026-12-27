@@ -23,6 +23,7 @@
 # Use is subject to license terms.
 #
 # Copyright (c) 2018, Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
 LIBRARY=	libima.a
 VERS=		.1
@@ -38,13 +39,9 @@ IETCFILES:=	FILEMODE= 644
 LIBS =		$(DYNLIB)
 LDLIBS +=	-lc
 
-CFLAGS +=	-mt
-CFLAGS +=	$(CCVERBOSE)
-CFLAGS +=	-DSOLARIS
-
-CFLAGS64 +=       -mt
-CFLAGS64 +=       $(CCVERBOSE)
-CFLAGS64 +=       -DSOLARIS
+CFLAGS +=       -mt
+CFLAGS +=       $(CCVERBOSE)
+CFLAGS +=       -DSOLARIS
 
 CERRWARN +=	-_gcc=-Wno-unused-variable
 

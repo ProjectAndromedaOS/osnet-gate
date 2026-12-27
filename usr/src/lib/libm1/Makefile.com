@@ -11,6 +11,7 @@
 
 #
 # Copyright 2011, Richard Lowe.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 
@@ -34,7 +35,6 @@ MAPFILEDIR	= ../common/
 DYNFLAGS	+= $(ZIGNORE) -Wl,-F'libm.so.2'
 
 COMPATLINKS	= usr/lib/$(DYNLIB)
-COMPATLINKS64	= usr/lib/$(MACH64)/$(DYNLIB)
 
 .KEEP_STATE:
 

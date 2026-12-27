@@ -283,16 +283,9 @@ uintptr_t
 la_amd64_pltenter(Elf64_Sym *symp, uint_t symndx, uintptr_t *refcookie,
 	uintptr_t *defcookie, La_amd64_regs *regset, uint_t *sb_flags,
 	const char *sym_name)
-#elif   defined(__i386)
-uintptr_t
-la_i86_pltenter(Elf32_Sym *symp, uint_t symndx, uintptr_t *refcooke,
-	uintptr_t *defcook, La_i86_regs *regset, uint_t *sb_flags)
 #endif
 {
 	sigset_t	oset;
-#if	!defined(_LP64)
-	const char	*sym_name = (const char *)symp->st_name;
-#endif
 
 	(void) sigprocmask(SIG_BLOCK, &iset, &oset);
 	if (check_list(funclist, sym_name)) {

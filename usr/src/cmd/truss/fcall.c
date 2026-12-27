@@ -22,6 +22,7 @@
 /*
  * Copyright 2008 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #define	_SYSCALL32
@@ -818,8 +819,6 @@ find_stack(uintptr_t sp)
 	prgreg_t tref = Lsp->pr_reg[R_G7];
 #elif defined(__amd64)
 	prgreg_t tref = Lsp->pr_reg[REG_FS];
-#elif defined(__i386)
-	prgreg_t tref = Lsp->pr_reg[GS];
 #endif
 	struct callstack *Stk = NULL;
 	td_thrhandle_t th;
@@ -931,8 +930,6 @@ get_tid(struct callstack *Stk)
 #elif defined(__amd64)
 	prgreg_t tref = (data_model == PR_MODEL_LP64) ?
 	    Lsp->pr_reg[REG_FS] : Lsp->pr_reg[REG_GS];
-#elif defined(__i386)
-	prgreg_t tref = Lsp->pr_reg[GS];
 #endif
 	td_thrhandle_t th;
 	td_thrinfo_t thrinfo;
@@ -1399,20 +1396,6 @@ function_trace(private_t *pri, int first, int clear, int dotrace)
 	(void) mutex_lock(&truss_lock);
 
 	if (rval || clear) {	/* leave process stopped and abandoned */
-#if defined(__i386)
-		/*
-		 * Leave it stopped in a state that a stack trace is reasonable.
-		 */
-		/* XX64 needs to be updated for amd64 & gcc */
-		if (rval && instr == 0x55) {	/* pushl %ebp */
-			/* step it over the movl %esp,%ebp */
-			(void) mutex_unlock(&truss_lock);
-			(void) Lsetrun(Lwp, 0, PRCFAULT|PRSTEP);
-			/* we're wrapping up; wait one second at most */
-			(void) Lwait(Lwp, MILLISEC);
-			(void) mutex_lock(&truss_lock);
-		}
-#endif
 		if (get_bkpt(pc) != Bp)
 			abend("function_trace: lost breakpoint", NULL);
 		(void) Pdelbkpt(Proc, Bp->addr, Bp->instr);
@@ -1543,8 +1526,6 @@ function_return(private_t *pri, struct callstack *Stk)
 #define	FPADJUST	0
 #elif defined(__amd64)
 #define	FPADJUST	8
-#elif defined(__i386)
-#define	FPADJUST	4
 #endif
 
 void

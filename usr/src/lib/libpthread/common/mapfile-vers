@@ -19,6 +19,7 @@
 # CDDL HEADER END
 #
 # Copyright (c) 2003, 2010, Oracle and/or its affiliates. All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 #
@@ -98,21 +99,11 @@ SYMBOL_VERSION SUNW_1.2 {
 	__xpg4_putmsg				{ TYPE = FUNCTION };
 	__xpg4_putpmsg				{ TYPE = FUNCTION };
 
-$if _ELF32		# largefile APIs
-	lockf64					{ TYPE = FUNCTION };
-	pread64					{ TYPE = FUNCTION };
-	pwrite64				{ TYPE = FUNCTION };
-$endif
 } SUNW_1.1;
 
 SYMBOL_VERSION SUNW_1.1 {
     global:
-$if _ELF32		# largefile APIs
-	creat64					{ TYPE = FUNCTION };
-	open64					{ TYPE = FUNCTION };
-$else
 	SUNW_1.1;
-$endif
 } SUNW_0.9;
 
 SYMBOL_VERSION SUNW_0.9 {

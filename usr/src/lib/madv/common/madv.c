@@ -21,6 +21,7 @@
 /*
  * Copyright 2006 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <stdio.h>
@@ -769,55 +770,3 @@ mmap(void *addr, size_t len, int prot, int flags, int fd, off_t pos)
 
 	return (result);
 }
-
-#if !defined(_LP64)
-/*
- * mmap64 interpose
- */
-void *
-mmap64(void *addr, size_t len, int prot, int flags, int fd, off64_t pos)
-{
-	static caddr_t (*mmap64func)();
-	caddr_t result;
-	int advice = -1;
-
-	if (!mmap64func) {
-		mmap64func = (caddr_t (*)()) dlsym(RTLD_NEXT, "mmap64");
-		assert(mmap64func);
-	}
-
-	result = mmap64func(addr, len, prot, flags, fd, pos);
-
-	/*
-	 * Option mapanon has highest precedence while option map
-	 * has lowest precedence.
-	 */
-	if (advice_mapanon >= 0 && (flags & MAP_ANON)) {
-		advice = advice_mapanon;
-	} else if (advice_mapshared >= 0 && (flags & MAP_SHARED)) {
-		advice = advice_mapshared;
-	} else if (advice_mapprivate >= 0 && (flags & MAP_PRIVATE)) {
-		advice = advice_mapprivate;
-	} else if (advice_map >= 0) {
-		advice = advice_map;
-	}
-
-	/*
-	 * Apply advice if specified and mmap succeeded.
-	 */
-	if (advice >= 0 && result != MAP_FAILED) {
-#ifdef MADVDEBUG
-		int rc;
-
-		rc = memcntl(result, len, MC_ADVISE, (caddr_t)advice, 0, 0);
-		MADVPRINT(1, (stderr,
-		    "mmap64 advice: 0x%x 0x%x %d, rc %d errno %d\n",
-		    result, len, advice, rc, errno));
-#else
-		(void) memcntl(result, len, MC_ADVISE, (caddr_t)advice, 0, 0);
-#endif
-	}
-
-	return (result);
-}
-#endif	/* !_LP64 */

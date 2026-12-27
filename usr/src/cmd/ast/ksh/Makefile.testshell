@@ -21,6 +21,7 @@
 
 #
 # Copyright (c) 2007, 2010, Oracle and/or its affiliates. All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 #
@@ -116,9 +117,7 @@ testshell: $(PROG)
 	    exit 0 ; \
 	fi ; \
 	print "# Libraries used:" ; \
-	LD_LIBRARY_PATH_64="$(ROOTLIB64)/" \
-	LD_LIBRARY_PATH_32="$(ROOTLIB)/" \
-	LD_LIBRARY_PATH="$(ROOTLIB64)/:$(ROOTLIB)/" \
+	LD_LIBRARY_PATH="$(ROOTLIB)/" \
 		/usr/bin/ldd "$(SRC)/cmd/ksh/$(LIBSHELLMACH)/ksh" ; \
 	print "# Running tests:" ; \
 	redirect 2>&1 ; \
@@ -148,12 +147,8 @@ testshell: $(PROG)
 			    test_output="$$( ( \
 				export \
 				    SHELL="$(SRC)/cmd/ksh/$(LIBSHELLMACH)/ksh" \
-				    LD_LIBRARY_PATH_64="$(ROOTLIB64)/" \
-				    LD_LIBRARY_PATH_32="$(ROOTLIB)/" \
-				    LD_LIBRARY_PATH="$(ROOTLIB64)/:$(ROOTLIB)/" ; \
+				    LD_LIBRARY_PATH="$(ROOTLIB)/" ; \
 				"$${SHELL}" "$(TESTSRC)/shtests" -t "$${mode#*:}" \
-				    LD_LIBRARY_PATH_64="$${LD_LIBRARY_PATH_64}" \
-				    LD_LIBRARY_PATH_32="$${LD_LIBRARY_PATH_32}" \
 				    LD_LIBRARY_PATH="$${LD_LIBRARY_PATH}" \
 				    SHELL="$${SHELL}" \
 				    LANG="$${test_lang}" \

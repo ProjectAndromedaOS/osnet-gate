@@ -24,6 +24,7 @@
 # Use is subject to license terms.
 #
 # Copyright 2021 OmniOS Community Edition (OmniOSce) Association.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 # Platform-specific config
@@ -34,10 +35,9 @@ ASTPLATFORMCPPFLAGS= '-DHOSTTYPE="sol$(RELEASE_MINOR).sun4"'
 OBJECTS= conftab.o lctab.o
 
 include ../Makefile.com
-include $(SRC)/lib/Makefile.lib.64
 
 # Use big PIC since libast is too big for pic on 64bit
 # (and on 32bit it is close to the barrier)
 sparcv9_C_PICFLAGS  = $(C_BIGPICFLAGS)
 
-install: all $(ROOTLIBS64) $(ROOTLINKS64)
+install: all $(ROOTLIBS) $(ROOTLINKS)

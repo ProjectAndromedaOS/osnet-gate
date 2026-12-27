@@ -21,6 +21,7 @@
 
 /*
  * Copyright (c) 1989, 2010, Oracle and/or its affiliates. All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 #ifndef _MACH_DOT_H
 #define	_MACH_DOT_H
@@ -44,17 +45,6 @@ extern "C" {
 #define	GETFRAME(regset)	regset->lr_rego6
 #define	GETPREVPC(regset)	regset->lr_rego7
 
-#elif	defined(__i386)
-
-#define	GETARG0(regset)		(((ulong_t *)regset->lr_esp)[1])
-#define	GETARG1(regset)		(((ulong_t *)regset->lr_esp)[2])
-#define	GETARG2(regset)		(((ulong_t *)regset->lr_esp)[3])
-#define	GETARG3(regset)		(((ulong_t *)regset->lr_esp)[4])
-#define	GETARG4(regset)		(((ulong_t *)regset->lr_esp)[5])
-#define	GETARG5(regset)		(((ulong_t *)regset->lr_esp)[6])
-
-#define	GETFRAME(regset)	(regset->lr_ebp)
-#define	GETPREVPC(regset)	(*(uintptr_t *)regset->lr_esp)
 #elif defined(__amd64)
 #define	GETARG0(regset)		regset->lr_rdi
 #define	GETARG1(regset)		regset->lr_rsi

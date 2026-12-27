@@ -29,6 +29,7 @@
 # Copyright (c) 2019, Joyent, Inc.
 #
 # Copyright 2026 OmniOS Community Edition (OmniOSce) Association.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 MODULE = genunix.so
@@ -53,7 +54,6 @@ MODSRCS = \
 KMOD_SOURCES_DIFFERENT=$(POUND_SIGN)
 
 include ../../../../Makefile.cmd
-include ../../../../Makefile.cmd.64
 include ../../Makefile.amd64
 include ../../../Makefile.module
 

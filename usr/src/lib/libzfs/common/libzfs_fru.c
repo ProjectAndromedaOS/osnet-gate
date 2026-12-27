@@ -25,6 +25,7 @@
  */
 /*
  * Copyright 2024 OmniOS Community Edition (OmniOSce) Association.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <dlfcn.h>
@@ -40,7 +41,6 @@
 
 #include <fm/libtopo.h>
 #include <sys/fm/protocol.h>
-#include <sys/systeminfo.h>
 
 #include "libzfs_impl.h"
 
@@ -196,22 +196,11 @@ libzfs_fru_gather(topo_hdl_t *thp, tnode_t *tn, void *arg)
 static void
 libzfs_init_fru(void)
 {
-	char path[MAXPATHLEN];
-	char isa[257];
-
 	if (getzoneid() != GLOBAL_ZONEID)
 		return;
 
-#if defined(_LP64)
-	if (sysinfo(SI_ARCHITECTURE_64, isa, sizeof (isa)) < 0)
-		isa[0] = '\0';
-#else
-	isa[0] = '\0';
-#endif
-	(void) snprintf(path, sizeof (path),
-	    "/usr/lib/fm/%s/libtopo.so", isa);
-
-	if ((_topo_dlhandle = dlopen(path, RTLD_LAZY)) == NULL)
+	if ((_topo_dlhandle = dlopen("/usr/lib/fm/libtopo.so",
+	    RTLD_LAZY)) == NULL)
 		return;
 
 	_topo_open = (topo_hdl_t *(*)())

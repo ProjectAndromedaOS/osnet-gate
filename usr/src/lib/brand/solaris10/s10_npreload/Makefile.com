@@ -21,6 +21,7 @@
 #
 # Copyright 2009 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 LIBRARY =	s10_npreload.a
@@ -41,7 +42,6 @@ SRCDIR =	../common
 
 CPPFLAGS +=	-D_REENTRANT -U_ASM -I../sys \
 		-I$(UTSBASE)/common/brand/solaris10
-CFLAGS +=	$(CCVERBOSE)
 DYNFLAGS +=	$(BLOCAL) $(ZNOVERSION)
 LDLIBS +=	-lc
 

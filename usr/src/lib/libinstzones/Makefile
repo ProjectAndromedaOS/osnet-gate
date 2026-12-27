@@ -22,6 +22,7 @@
 # Copyright 2009 Sun Microsystems, Inc.  All rights reserved.
 # Copyright 2012 OmniTI Computer Consulting, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 
@@ -31,9 +32,7 @@ include $(SRC)/lib/Makefile.lib
 HDRS =		instzones_api.h
 HDRDIR =        hdrs
 
-
-SUBDIRS	=	$(MACH)
-$(BUILD64)SUBDIRS += $(MACH64)
+SUBDIRS	=	$(MACH64)
 
 all :=		TARGET = all
 install :=	TARGET = install

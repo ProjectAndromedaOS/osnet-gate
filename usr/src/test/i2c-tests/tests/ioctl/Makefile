@@ -11,6 +11,7 @@
 
 #
 # Copyright 2025 Oxide Computer Company
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 PROGS = \
@@ -25,7 +26,5 @@ TESTDIR = ioctl
 include $(SRC)/test/i2c-tests/tests/Makefile.com
 
 LDLIBS += -ldevinfo
-LDLIBS64 += -ldevinfo
 
-addresses.32 := LDLIBS += -lnvpair
-addresses.64 := LDLIBS64 += -lnvpair
+addresses.64 := LDLIBS += -lnvpair

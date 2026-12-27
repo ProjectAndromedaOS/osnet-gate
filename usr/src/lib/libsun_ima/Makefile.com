@@ -23,6 +23,7 @@
 # Use is subject to license terms.
 #
 # Copyright (c) 2018, Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
 LIBRARY =	libsun_ima.a
 VERS =		.1
@@ -45,8 +46,6 @@ LDLIBS +=	-lsysevent
 
 CFLAGS +=	-mt
 CFLAGS +=	$(CCVERBOSE)
-CFLAGS64 +=	-mt
-CFLAGS64 +=	$(CCVERBOSE)
 
 CERRWARN +=	-_gcc=-Wno-parentheses
 

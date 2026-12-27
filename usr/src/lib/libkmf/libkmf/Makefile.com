@@ -20,6 +20,7 @@
 #
 # Copyright (c) 2006, 2010, Oracle and/or its affiliates. All rights reserved.
 # Copyright 2018, Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 LIBRARY= libkmf.a
@@ -42,10 +43,8 @@ OBJECTS= \
 	rdn_parser.o
 
 BERDERLIB=      -lkmfberder
-BERDERLIB64=    -lkmfberder
 
 CRYPTOUTILLIB=	 -lcryptoutil
-CRYPTOUTILLIB64= -lcryptoutil
 
 include $(SRC)/lib/Makefile.lib
 include $(SRC)/lib/Makefile.rootfs
@@ -61,7 +60,6 @@ NATIVE_LIBS +=	libxml2.so
 
 # DYNLIB libraries do not have lint libs and are not linted
 $(DYNLIB) :=    LDLIBS += -lxml2
-$(DYNLIB64) :=  LDLIBS64 += -lxml2
 
 CPPFLAGS	+=	-I$(INCDIR) -I$(ADJUNCT_PROTO)/usr/include/libxml2 \
 			-I../../ber_der/inc -I$(SRCDIR)

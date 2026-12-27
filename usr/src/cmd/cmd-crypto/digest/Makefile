@@ -21,20 +21,16 @@
 #
 # Copyright 2008 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 PROG = digest
 
-ROOTLINK64= $(ROOTBIN64)/mac
 ROOTLINK= $(ROOTBIN)/mac
-ROOTDIGLINK = $(PROG:%=$(ROOTBIN64)/%)
 
 DCFILE= $(PROG).dc
 
 include ../../Makefile.cmd
-include ../../Makefile.cmd.64
-
-CFLAGS += $(CCVERBOSE)
 
 CERRWARN += $(CNOWARN_UNINIT)
 
@@ -44,16 +40,10 @@ LDLIBS += -lkmf -lpkcs11 -lcryptoutil
 
 all:	$(PROG)
 
-install: all $(ROOTBIN) $(ROOTLINK) $(ROOTLINK64) $(ROOTDIGLINK)
-
-$(ROOTDIGLINK):
-	$(RM) $@; $(SYMLINK) ../../bin/$(@F) $@
+install: all $(ROOTBIN) $(ROOTLINK)
 
 $(ROOTLINK): $(ROOTPROG)
 	$(RM) $@; $(LN) $(ROOTPROG) $@
-
-$(ROOTLINK64):
-	$(RM) $@; $(SYMLINK) ../../bin/$(@F) $@
 
 clean:
 	$(RM) $(PROG)

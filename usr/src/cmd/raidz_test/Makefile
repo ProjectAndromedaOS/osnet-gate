@@ -11,10 +11,10 @@
 
 #
 # Copyright 2020 Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 include ../Makefile.cmd
-include ../Makefile.cmd.64
 
 PROG= raidz_test
 OBJS= raidz_test.o raidz_bench.o

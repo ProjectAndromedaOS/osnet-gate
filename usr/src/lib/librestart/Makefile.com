@@ -23,6 +23,7 @@
 # Use is subject to license terms.
 #
 # Copyright (c) 2018, Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
 LIBRARY =	librestart.a
 VERS =		.1
@@ -37,8 +38,6 @@ LIBS =		$(DYNLIB)
 LDLIBS +=	-lpool -lproject -lsecdb -lnvpair -lsysevent -lscf -luutil -lc
 
 SRCDIR =	../common
-
-CFLAGS +=	$(CCVERBOSE)
 
 CPPFLAGS +=
 

@@ -91,7 +91,7 @@ static void	exportfree(exportinfo_t *);
 static int	loadindex(exportdata_t *);
 
 extern void	nfsauth_cache_free(exportinfo_t *);
-extern int	sec_svc_loadrootnames(int, int, caddr_t **, model_t);
+extern int	sec_svc_loadrootnames(int, int, caddr_t **);
 extern void	sec_svc_freerootnames(int, int, caddr_t *);
 
 static int	build_seclist_nodups(exportdata_t *, secinfo_t *, int);
@@ -1242,7 +1242,7 @@ done:
  * calling this function.
  */
 int
-exportfs(struct exportfs_args *args, model_t model, cred_t *cr)
+exportfs(struct exportfs_args *args, cred_t *cr)
 {
 	vnode_t *vp;
 	vnode_t *dvp;
@@ -1564,7 +1564,7 @@ exportfs(struct exportfs_args *args, model_t model, cred_t *cr)
 		exs = &sp[allocd_seccnt];
 		if (exs->s_rootcnt > 0) {
 			if (!sec_svc_loadrootnames(exs->s_secinfo.sc_rpcnum,
-			    exs->s_rootcnt, &exs->s_rootnames, model)) {
+			    exs->s_rootcnt, &exs->s_rootnames)) {
 				error = EFAULT;
 				goto out5;
 			}
@@ -1947,7 +1947,7 @@ unexport(nfs_export_t *ne, struct exportinfo *exi, cred_t *cr)
  * Credentials must be verified before calling.
  */
 int
-nfs_getfh(struct nfs_getfh_args *args, model_t model, cred_t *cr)
+nfs_getfh(struct nfs_getfh_args *args, cred_t *cr)
 {
 	nfs_fh3 fh;
 	char buf[NFS3_MAXFHSIZE];
@@ -1961,7 +1961,6 @@ nfs_getfh(struct nfs_getfh_args *args, model_t model, cred_t *cr)
 	struct nfs_getfh_args *uap = NULL;
 
 #ifdef lint
-	model = model;		/* STRUCT macros don't always use it */
 #endif
 
 	uap = args;

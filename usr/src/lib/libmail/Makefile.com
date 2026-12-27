@@ -21,6 +21,7 @@
 #
 # Copyright 2008 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 LIBRARY= libmail.a
@@ -35,12 +36,9 @@ include ../../Makefile.lib
 
 SRCDIR =	../common
 
-MAPFILES +=	$(MAPFILE32)
-
 LIBS =		$(DYNLIB)
 
 CPPFLAGS =	-I../inc -I../../common/inc $(CPPFLAGS.master)
-CFLAGS +=	$(CCVERBOSE)
 LDLIBS +=	-lc
 
 .KEEP_STATE:

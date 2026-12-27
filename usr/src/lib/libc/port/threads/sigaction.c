@@ -26,6 +26,7 @@
 
 /*
  * Copyright 2022 OmniOS Community Edition (OmniOSce) Association.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include "lint.h"
@@ -388,9 +389,6 @@ sigaction(int sig, const struct sigaction *nact, struct sigaction *oact)
 		tactp = &tact;
 		delete_reserved_signals(&tact.sa_mask);
 
-#if !defined(_LP64)
-		tact.sa_resv[0] = tact.sa_resv[1] = 0;	/* cleanliness */
-#endif
 		/*
 		 * To be compatible with the behavior of SunOS 4.x:
 		 * If the new signal handler is SIG_IGN or SIG_DFL, do
@@ -574,8 +572,6 @@ setcontext(const ucontext_t *ucp)
 		 */
 		uc.uc_mcontext.gregs[REG_FS] = (greg_t)0;
 		uc.uc_mcontext.gregs[REG_FSBASE] = (greg_t)self;
-#elif defined(__i386)
-		uc.uc_mcontext.gregs[GS] = (greg_t)LWPGS_SEL;
 #else
 #error "none of __sparc, __amd64, __i386 defined"
 #endif

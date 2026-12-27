@@ -10,11 +10,15 @@
 #
 
 # Copyright 2012, Richard Lowe.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
+
+# The program is linked without startup objects or the C library, which are
+# not delivered for ELFCLASS32; -z nodefs leaves printf undefined.
 
 CC =		gcc
 CFLAGS =	-O1 -m32
 
-LINK.c =  $(CC) $(CFLAGS) -o $@ $^
+LINK.c =  ld -e main -z nodefs -o $@ $^
 COMPILE.s = $(CC) $(CFLAGS) -c -o $@ $^
 
 .KEEP_STATE:

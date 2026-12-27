@@ -19,6 +19,7 @@
 # CDDL HEADER END
 #
 # Copyright (c) 2003, 2010, Oracle and/or its affiliates. All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 #
@@ -43,12 +44,6 @@ $mapfile_version 2
 # They offer interfaces that will never change.
 # DO NOT TOUCH THIS FILE.
 #
-
-# For ABI reasons, 32-bit sparc defines and uses some ABI related versions not
-# used on the other platforms. Define sparc32 for convenience.
-$if _sparc && _ELF32
-$add sparc32
-$endif
 
 SYMBOL_VERSION SUNW_1.6.1 {
     global:
@@ -109,11 +104,6 @@ SYMBOL_VERSION SUNW_1.4 {
 	__xpg4_putmsg			{ TYPE = FUNCTION };
 	__xpg4_putpmsg			{ TYPE = FUNCTION };
 
-$if _ELF32		# Large file interfaces
-	lockf64				{ TYPE = FUNCTION };
-	pread64				{ TYPE = FUNCTION };
-	pwrite64			{ TYPE = FUNCTION };
-$endif
 } SUNW_1.3;
 
 SYMBOL_VERSION SUNW_1.3 {
@@ -130,10 +120,6 @@ SYMBOL_VERSION SUNW_1.1 {
     global:
 	kill				{ TYPE = FUNCTION };
 
-$if _ELF32		# Large file interfaces
-	creat64				{ TYPE = FUNCTION };
-	open64				{ TYPE = FUNCTION };
-$endif
 } SUNW_0.9;
 
 SYMBOL_VERSION SUNW_0.9 {
@@ -218,19 +204,9 @@ SYMBOL_VERSION SUNW_0.9 {
 	wait				{ TYPE = FUNCTION };
 	waitpid				{ TYPE = FUNCTION };
 	write				{ TYPE = FUNCTION };
-$if sparc32
-} SUNW_0.7 SISCD_2.3b;
-
-SYMBOL_VERSION SISCD_2.3b {
-    global:
-$endif
 	thr_main			{ TYPE = FUNCTION };
 	thr_stksegment			{ TYPE = FUNCTION };
-$if sparc32
-};
-$else
 } SUNW_0.7;
-$endif
 
 SYMBOL_VERSION SUNW_0.7 {
     global:
@@ -244,12 +220,6 @@ SYMBOL_VERSION SUNW_0.7 {
 	sigaction			{ TYPE = FUNCTION; FLAGS = NODIRECT };
 	sigprocmask			{ TYPE = FUNCTION };
 	sleep				{ TYPE = FUNCTION };
-$if sparc32
-} SISCD_2.3a;
-
-SYMBOL_VERSION SISCD_2.3a {
-    global:
-$endif
 	cond_broadcast			{ TYPE = FUNCTION };
 	cond_destroy			{ TYPE = FUNCTION };
 	cond_init			{ TYPE = FUNCTION };
@@ -299,16 +269,14 @@ SYMBOL_VERSION SUNWprivate_1.1 {
 	_alarm				{ TYPE = FUNCTION };
 	_assfail			{ TYPE = FUNCTION };
 	_fork				{ TYPE = FUNCTION };
-$if !(_x86 && _ELF32)
 	_getsp				{ TYPE = FUNCTION };
-$endif
 	__gettsp			{ TYPE = FUNCTION };
 	_mutex_destroy			{ TYPE = FUNCTION };
 	mutex_held			{ TYPE = FUNCTION };
 	_mutex_init			{ TYPE = FUNCTION };
 	_mutex_lock			{ TYPE = FUNCTION };
 	_mutex_unlock			{ TYPE = FUNCTION };
-$if _sparc || (_x86 && _ELF32)
+$if _sparc
 	_pthread_setcleanupinit		{ TYPE = FUNCTION };
 $endif
 	_resume				{ TYPE = FUNCTION };
@@ -355,15 +323,5 @@ $endif
 	thr_suspend_mutator		{ TYPE = FUNCTION };
 	_thr_wait_mutator		{ TYPE = FUNCTION };
 	thr_wait_mutator		{ TYPE = FUNCTION };
-$if _x86 && _ELF32
-	___tls_get_addr			{ TYPE = FUNCTION };
-$endif
 	__tls_get_addr			{ TYPE = FUNCTION };
 };
-
-$if sparc32
-SYMBOL_VERSION SISCD_2.3 {
-    global:
-	SISCD_2.3;
-} SISCD_2.3a SISCD_2.3b;
-$endif

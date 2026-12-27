@@ -22,6 +22,7 @@
 /*
  * Copyright (c) 1997-1999 by Sun Microsystems, Inc.
  * All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #ifndef	_MDB_TYPES_H
@@ -38,11 +39,7 @@ extern "C" {
  * make sure we have uintptr_t appropriately defined.
  */
 #ifndef _SYS_INT_TYPES_H
-#if defined(_LP64)
 typedef unsigned long uintptr_t;
-#else
-typedef unsigned int uintptr_t;
-#endif
 #endif
 
 typedef uchar_t mdb_bool_t;

@@ -24,6 +24,7 @@
  * Copyright (c) 2006, 2010, Oracle and/or its affiliates. All rights reserved.
  * Copyright 2020 Joyent, Inc.
  * Copyright 2023 Oxide Computer Company
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <stdio.h>
@@ -1977,13 +1978,8 @@ hc_fmri_unusable(topo_mod_t *mod, tnode_t *node, topo_version_t version,
 struct fac_lookup {
 	const char *fl_fac_type;
 	uint32_t fl_fac_subtype;
-#ifdef _LP64
 	uint64_t fl_callback;
 	uint64_t fl_callback_args;
-#else
-	uint32_t fl_callback;
-	uint32_t fl_callback_args;
-#endif
 	nvlist_t *fl_rsrc;
 	nvlist_t *fl_fac_rsrc;
 };
@@ -2053,15 +2049,9 @@ hc_fmri_facility(topo_mod_t *mod, tnode_t *node, topo_version_t version,
 	err |= nvlist_lookup_string(in, FM_FMRI_FACILITY_TYPE,
 	    (char **)&flp->fl_fac_type);
 	err |= nvlist_lookup_uint32(in, "type", &flp->fl_fac_subtype);
-#ifdef _LP64
 	err |= nvlist_lookup_uint64(in, "callback", &flp->fl_callback);
 	err |= nvlist_lookup_uint64(in, "callback-args",
 	    &flp->fl_callback_args);
-#else
-	err |= nvlist_lookup_uint32(in, "callback", &flp->fl_callback);
-	err |= nvlist_lookup_uint32(in, "callback-args",
-	    &flp->fl_callback_args);
-#endif
 	if (err != 0) {
 		topo_mod_dprintf(mod, "hc_fmri_facility: failed to construct "
 		    "walker arg nvlist\n");

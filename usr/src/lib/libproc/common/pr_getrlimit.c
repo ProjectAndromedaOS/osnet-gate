@@ -22,6 +22,7 @@
 /*
  * Copyright (c) 1997-2000 by Sun Microsystems, Inc.
  * All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #define	_LARGEFILE64_SOURCE
@@ -62,14 +63,10 @@ pr_getrlimit(struct ps_prochandle *Pr,
 	adp->arg_inout = AI_OUTPUT;
 	adp->arg_size = sizeof (*rlp);
 
-#ifdef _LP64
 	if (Pstatus(Pr)->pr_dmodel == PR_MODEL_ILP32)
 		sysnum = SYS_getrlimit64;
 	else
 		sysnum = SYS_getrlimit;
-#else	/* _LP64 */
-	sysnum = SYS_getrlimit;
-#endif	/* _LP64 */
 
 	error = Psyscall(Pr, &rval, sysnum, 2, &argd[0]);
 
@@ -110,14 +107,10 @@ pr_setrlimit(struct ps_prochandle *Pr,
 	adp->arg_inout = AI_INPUT;
 	adp->arg_size = sizeof (*rlp);
 
-#ifdef _LP64
 	if (Pstatus(Pr)->pr_dmodel == PR_MODEL_ILP32)
 		sysnum = SYS_setrlimit64;
 	else
 		sysnum = SYS_setrlimit;
-#else	/* _LP64 */
-	sysnum = SYS_setrlimit;
-#endif	/* _LP64 */
 
 	error = Psyscall(Pr, &rval, sysnum, 2, &argd[0]);
 
@@ -158,14 +151,10 @@ pr_getrlimit64(struct ps_prochandle *Pr,
 	adp->arg_inout = AI_OUTPUT;
 	adp->arg_size = sizeof (*rlp);
 
-#ifdef _LP64
 	if (Pstatus(Pr)->pr_dmodel == PR_MODEL_ILP32)
 		sysnum = SYS_getrlimit64;
 	else
 		sysnum = SYS_getrlimit;
-#else	/* _LP64 */
-	sysnum = SYS_getrlimit64;
-#endif	/* _LP64 */
 
 	error = Psyscall(Pr, &rval, sysnum, 2, &argd[0]);
 
@@ -206,14 +195,10 @@ pr_setrlimit64(struct ps_prochandle *Pr,
 	adp->arg_inout = AI_INPUT;
 	adp->arg_size = sizeof (*rlp);
 
-#ifdef _LP64
 	if (Pstatus(Pr)->pr_dmodel == PR_MODEL_ILP32)
 		sysnum = SYS_setrlimit64;
 	else
 		sysnum = SYS_setrlimit;
-#else	/* _LP64 */
-	sysnum = SYS_setrlimit64;
-#endif	/* _LP64 */
 
 	error = Psyscall(Pr, &rval, sysnum, 2, &argd[0]);
 

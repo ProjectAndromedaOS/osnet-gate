@@ -21,6 +21,7 @@
 /*
  * Copyright (c) 1999, 2010, Oracle and/or its affiliates. All rights reserved.
  * Copyright (c) 2016-2017, Chris Fraire <cfraire@me.com>.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <sys/types.h>
@@ -32,7 +33,6 @@
 #include <unistd.h>
 #include <signal.h>
 #include <stdio.h>
-#include <stdio_ext.h>
 #include <dhcp_hostconf.h>
 #include <dhcpagent_ipc.h>
 #include <dhcpagent_util.h>
@@ -259,8 +259,6 @@ main(int argc, char **argv)
 	rl.rlim_max = RLIM_INFINITY;
 	if (setrlimit(RLIMIT_NOFILE, &rl) == -1)
 		dhcpmsg(MSG_ERR, "setrlimit failed");
-
-	(void) enable_extended_FILE_stdio(-1, -1);
 
 	/*
 	 * Create and bind default IP sockets used to control interfaces and to

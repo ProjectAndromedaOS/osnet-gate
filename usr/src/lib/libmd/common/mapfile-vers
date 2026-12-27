@@ -22,6 +22,7 @@
 # Copyright (c) 2006, 2010, Oracle and/or its affiliates. All rights reserved.
 # Copyright 2013 Saso Kiselkov. All rights reserved.
 # Copyright (c) 2018, Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 #
@@ -106,7 +107,7 @@ SYMBOL_VERSION SUNW_1.1 {
 
 SYMBOL_VERSION ILLUMOSprivate {
     global:
-$if _ELF64 && _x86
+$if _x86
 	#
 	# We use hardware capabilities to define multiple versions of
 	# the block processing functions for some of the SHA functions.

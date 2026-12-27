@@ -23,6 +23,7 @@
 #
 # Copyright (c) 1998-2001 by Sun Microsystems, Inc.
 # All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 #ident	"%Z%%M%	%I%	%E% SMI"
 
@@ -140,11 +141,7 @@ if [ -n "$build" -o "$root" = "$CODEMGR_WS/proto/root_$mach" ]; then
 
 	[ -n "$LD_LIBRARY_PATH" ] && LD_LIBRARY_PATH=$LD_LIBRARY_PATH:
 	LD_LIBRARY_PATH="$LD_LIBRARY_PATH$root/usr/lib"
-
-	[ -n "$LD_LIBRARY_PATH_64" ] && LD_LIBRARY_PATH_64=$LD_LIBRARY_PATH_64:
-	LD_LIBRARY_PATH_64="$LD_LIBRARY_PATH_64$root/usr/lib/sparcv9"
-
-	export LD_LIBRARY_PATH LD_LIBRARY_PATH_64
+	export LD_LIBRARY_PATH
 
 elif [ $mdb_exec = $mdb_ws/proto/root_$mach/usr/bin/mdb ]; then
 	#
@@ -155,11 +152,7 @@ elif [ $mdb_exec = $mdb_ws/proto/root_$mach/usr/bin/mdb ]; then
 
 	[ -n "$LD_LIBRARY_PATH" ] && LD_LIBRARY_PATH=$LD_LIBRARY_PATH:
 	LD_LIBRARY_PATH="$LD_LIBRARY_PATH$usrlib"
-
-	[ -n "$LD_LIBRARY_PATH_64" ] && LD_LIBRARY_PATH_64=$LD_LIBRARY_PATH_64:
-	LD_LIBRARY_PATH_64="$LD_LIBRARY_PATH_64$usrlib/sparcv9"
-
-	export LD_LIBRARY_PATH LD_LIBRARY_PATH_64
+	export LD_LIBRARY_PATH
 fi
 
 exec $mdb_exec -R $root $mdb_args "$@"

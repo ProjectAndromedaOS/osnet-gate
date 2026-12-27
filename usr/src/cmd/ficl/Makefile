@@ -11,6 +11,7 @@
 
 #
 # Copyright 2016 Toomas Soome <tsoome@me.com>
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 # cmd/ficl/Makefile
 #
@@ -19,8 +20,7 @@ PROG=	ficl-sys
 
 include ../Makefile.cmd
 
-SUBDIRS=	$(MACH)
-$(BUILD64)SUBDIRS += $(MACH64)
+SUBDIRS=	$(MACH64)
 
 all	:=	TARGET = all
 install	:=	TARGET = install

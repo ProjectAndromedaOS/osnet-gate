@@ -26,6 +26,7 @@
 
 /*
  * Copyright 2018 Joyent, Inc.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <mdb/mdb.h>
@@ -68,13 +69,8 @@ mdb_create_loadable_disasms(void)
 	char buf[PATH_MAX], *p, *q;
 	size_t len;
 
-#ifdef _LP64
 	len = mdb_snprintf(buf, sizeof (buf), "%s/usr/lib/mdb/disasm/%s",
 	    mdb.m_root, mdb_conf_isa());
-#else
-	len = mdb_snprintf(buf, sizeof (buf), "%s/usr/lib/mdb/disasm",
-	    mdb.m_root);
-#endif
 	p = &buf[len];
 
 	if ((dir = opendir(buf)) == NULL)

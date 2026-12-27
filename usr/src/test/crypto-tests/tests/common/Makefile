@@ -13,6 +13,7 @@
 # Copyright (c) 2012 by Delphix. All rights reserved.
 # Copyright 2015 Nexenta Systems, Inc.  All rights reserved.
 # Copyright 2019 Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 include $(SRC)/cmd/Makefile.cmd
@@ -20,19 +21,15 @@ include $(SRC)/cmd/Makefile.ctf
 include $(SRC)/test/Makefile.com
 
 BASEOBJS = testfuncs.o cryptotest_pkcs.o cryptotest_kcf.o
-OBJS = $(BASEOBJS:%.o=%.32.o) $(BASEOBJS:%.o=%.64.o)
+OBJS = $(BASEOBJS:%.o=%.64.o)
 SRCS = $(OBJS:%.o=%.c)
 
 CPPFLAGS += -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -I$(SRC)/common/crypto/
 
 all install: $(OBJS)
 
-%.32.o: %.c
-	$(COMPILE.c) -o $@ $<
-	$(POST_PROCESS_O)
-
 %.64.o: %.c
-	$(COMPILE64.c) -o $@ $<
+	$(COMPILE.c) -o $@ $<
 	$(POST_PROCESS_O)
 
 clobber clean:

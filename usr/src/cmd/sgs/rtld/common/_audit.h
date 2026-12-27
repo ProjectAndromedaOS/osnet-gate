@@ -21,6 +21,7 @@
 
 /*
  * Copyright (c) 1996, 2010, Oracle and/or its affiliates. All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #ifndef	__AUDIT_DOT_H
@@ -104,21 +105,12 @@ struct audit_list {
 				uint_t);
 	uint_t		(*al_objclose)(uintptr_t *);
 	void		(*al_activity)(uintptr_t *, uint_t);
-#if	defined(_ELF64)
 	uintptr_t	(*al_pltenter)(Sym *, uint_t, uintptr_t *, uintptr_t *,
 				void *, uint_t *, const char *);
 	uintptr_t	(*al_pltexit)(Sym *, uint_t, uintptr_t *, uintptr_t *,
 				uintptr_t, const char *);
 	uintptr_t	(*al_symbind)(Sym *, uint_t, uintptr_t *,
 				uintptr_t *, uint_t *, const char *);
-#else
-	uintptr_t	(*al_pltenter)(Sym *, uint_t, uintptr_t *, uintptr_t *,
-				void *, uint_t *);
-	uintptr_t	(*al_pltexit)(Sym *, uint_t, uintptr_t *, uintptr_t *,
-				uintptr_t);
-	uintptr_t	(*al_symbind)(Sym *, uint_t, uintptr_t *,
-				uintptr_t *, uint_t *);
-#endif /* _ELF64 */
 	uint_t		al_vernum;	/* object version */
 };
 

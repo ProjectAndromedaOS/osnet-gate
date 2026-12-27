@@ -19,8 +19,9 @@
 .\" Copyright (c) 2008, Sun Microsystems, Inc. All Rights Reserved.
 .\" Copyright 2016 Nexenta Systems, Inc.
 .\" Copyright 2025 Peter Tribble
+.\" Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 .\"
-.TH FILESYSTEM 7 "March 23, 2025"
+.TH FILESYSTEM 7 "December 26, 2026"
 .SH NAME
 filesystem \- File system organization
 .SH SYNOPSIS
@@ -1597,41 +1598,9 @@ Symbolic link to the \fB/var/adm\fR directory.
 .sp .6
 .RS 4n
 Platform-dependent, user-invoked executables. These are commands users expect
-to be run as part of their normal \fB$PATH\fR. For executables that are
-different on a 64-bit system than on a 32-bit system, a wrapper that selects
-the appropriate executable is placed here. See \fBisaexec\fR(3C). An approved
+to be run as part of their normal \fB$PATH\fR. An approved
 installation location for bundled Solaris software. The analogous location for
 add-on system software or for applications is \fB/opt/\fIpackagename\fR/bin\fR.
-.RE
-
-.sp
-.ne 2
-.na
-\fB\fB/usr/bin/amd64\fR\fR
-.ad
-.sp .6
-.RS 4n
-x86 64-bit, platform-dependent, user-invoked executables. This directory should
-not be part of a user's \fB$PATH\fR. A wrapper in \fB/usr/bin\fR should invoke
-the executable in this directory. See \fBisaexec\fR(3C). An approved
-installation location for bundled Solaris software. The analogous location for
-add-on system software or for applications is
-\fB/opt/\fIpackagename\fR/bin/amd64\fR.
-.RE
-
-.sp
-.ne 2
-.na
-\fB\fB/usr/bin/sparcv9\fR\fR
-.ad
-.sp .6
-.RS 4n
-\fBSPARC\fR platform-dependent, user-invoked executables. This directory should
-not be part of a user's \fB$PATH\fR. A wrapper in \fB/usr/bin\fR should invoke
-the executable in this directory. See \fBisaexec\fR(3C). An approved
-installation location for bundled Solaris software. The analogous location for
-add-on system software or for applications is
-\fB/opt/\fIpackagename\fR/bin/sparcv9\fR.
 .RE
 
 .sp
@@ -1660,36 +1629,6 @@ Platform-dependent user-invoked executables that are associated with
 normal \fB$PATH\fR. An approved installation location for bundled Solaris
 software. The analogous location for add-on system software or for applications
 is \fB/opt/\fIpackagename\fR/bin\fR.
-.RE
-
-.sp
-.ne 2
-.na
-\fB\fB/usr/\fIsubsystem\fR/bin/amd64\fR\fR
-.ad
-.sp .6
-.RS 4n
-x86 64-bit, platform-dependent, user-invoked executables. This directory should
-not be part of a user's \fB$PATH\fR. A wrapper in \fB/usr/bin\fR should invoke
-the executable in this directory. See \fBisaexec\fR(3C). An approved
-installation location for bundled Solaris software. The analogous location for
-add-on system software or for applications is
-\fB/opt/\fIpackagename\fR/bin/amd64\fR.
-.RE
-
-.sp
-.ne 2
-.na
-\fB\fB/usr/\fIsubsystem\fR/bin/sparcv9\fR\fR
-.ad
-.sp .6
-.RS 4n
-\fBSPARC\fR 64-bit, platform-dependent, user-invoked executables. This
-directory should not be part of a user's \fB$PATH\fR. A wrapper in
-\fB/usr/bin\fR should invoke the executable in this directory. See
-\fBisaexec\fR(3C). An approved installation location for bundled Solaris
-software. The analogous location for add-on system software or for applications
-is \fB/opt/\fIpackagename\fR/bin/sparcv9\fR.
 .RE
 
 .sp
@@ -1793,27 +1732,6 @@ applications is \fB/opt/\fIpackagename\fR/lib\fR.
 .sp
 .ne 2
 .na
-\fB\fB/usr/lib/32\fR\fR
-.ad
-.sp .6
-.RS 4n
-Symbolic link to \fB/usr/lib\fR.
-.RE
-
-.sp
-.ne 2
-.na
-\fB\fB/usr/lib/64\fR\fR
-.ad
-.sp .6
-.RS 4n
-Symbolic link to the most portable 64-bit Solaris interfaces, on both SPARC and
-x86 platforms.
-.RE
-
-.sp
-.ne 2
-.na
 \fB\fB/usr/lib/acct\fR\fR
 .ad
 .sp .6
@@ -1829,19 +1747,6 @@ Accounting scripts and binaries. See \fBacct\fR(8).
 .sp .6
 .RS 4n
 \fBadb\fR accounting scripts.
-.RE
-
-.sp
-.ne 2
-.na
-\fB\fB/usr/lib/amd64\fR\fR
-.ad
-.sp .6
-.RS 4n
-Platform-dependent libraries, various databases, commands and daemons not
-invoked directly by a human user on 64-bit x86. An approved installation
-location for bundled Solaris software. The analogous location for add-on system
-software or for applications is \fB/opt/\fIpackagename\fR/lib/amd64\fR.
 .RE
 
 .sp
@@ -2221,19 +2126,6 @@ Removable media device server daemon, \fBrpc.smserverd\fR.
 .sp
 .ne 2
 .na
-\fB\fB/usr/lib/sparcv9\fR\fR
-.ad
-.sp .6
-.RS 4n
-\fBSPARC\fR 64-bit, platform-dependent libraries, various databases, commands
-and daemons not invoked directly by a human user. An approved installation
-location for bundled Solaris software. The analogous location for add-on system
-software or for applications is \fB/opt/\fIpackagename\fR/lib/sparcv9\fR.
-.RE
-
-.sp
-.ne 2
-.na
 \fB\fB/usr/lib/spell\fR\fR
 .ad
 .sp .6
@@ -2259,34 +2151,6 @@ analogous location for add-on system software or for applications is
 .sp
 .ne 2
 .na
-\fB\fB/usr/lib/\fIsubsystem\fR/amd64\fR\fR
-.ad
-.sp .6
-.RS 4n
-x86 64-bit, platform-dependent libraries, various databases, commands and
-daemons that are associated with \fIsubsystem\fR and that are not invoked
-directly by a human user. An approved installation location for bundled Solaris
-software. The analogous location for add-on system software or for applications
-is \fB/opt/\fIpackagename\fR/lib/amd64\fR.
-.RE
-
-.sp
-.ne 2
-.na
-\fB\fB/usr/lib/\fIsubsystem\fR/sparcv9\fR\fR
-.ad
-.sp .6
-.RS 4n
-\fBSPARC\fR 64-bit, platform-dependent libraries, various databases, commands
-and daemons that are associated with \fIsubsystem\fR and that are not invoked
-directly by a human user. An approved installation location for bundled Solaris
-software. The analogous location for add-on system software or for applications
-is \fB/opt/\fIpackagename\fR/lib/sparcv9\fR.
-.RE
-
-.sp
-.ne 2
-.na
 \fB\fB/usr/\fIsubsystem\fR/lib\fR\fR
 .ad
 .sp .6
@@ -2295,34 +2159,6 @@ Platform-dependent libraries, various databases, commands and daemons not
 invoked directly by a human user. An approved installation location for bundled
 Solaris software. The analogous location for add-on system software or for
 applications is \fB/opt/\fIpackagename\fR/lib\fR.
-.RE
-
-.sp
-.ne 2
-.na
-\fB\fB/usr/\fIsubsystem\fR/lib/amd64\fR\fR
-.ad
-.sp .6
-.RS 4n
-x86 64-bit, platform-dependent libraries, various databases, commands and
-daemons that are associated with \fIsubsystem\fR and that are not invoked
-directly by a human user. An approved installation location for bundled Solaris
-software. The analogous location for add-on system software or for applications
-is \fB/opt/\fIpackagename\fR/lib/amd64\fR.
-.RE
-
-.sp
-.ne 2
-.na
-\fB\fB/usr/\fIsubsystem\fR/lib/sparcv9\fR\fR
-.ad
-.sp .6
-.RS 4n
-\fBSPARC\fR 64-bit, platform-dependent libraries, various databases, commands
-and daemons that are associated with \fIsubsystem\fR and that are not invoked
-directly by a human user. An approved installation location for bundled Solaris
-software. The analogous location for add-on system software or for applications
-is \fB/opt/\fIpackagename\fR/lib/sparcv9\fR.
 .RE
 
 .sp
@@ -2476,19 +2312,6 @@ system software.
 .sp
 .ne 2
 .na
-\fB\fB/usr/platform/\fR\fB`\fR\fBuname\fR
-\fB-i\fR\fB\fR\fB`\fR\fB/lib/\fIsubsystem\fR/amd64\fR\fR
-.ad
-.sp .6
-.RS 4n
-x86 64-bit, platform-specific daemon and shared objects. An approved
-installation location for bundled Solaris software and for add-on system
-software.
-.RE
-
-.sp
-.ne 2
-.na
 \fB\fB/usr/platform/\fR\fB`\fR\fBuname\fR \fB-i\fR\fB\fR\fB`\fR\fB/sbin\fR\fR
 .ad
 .sp .6
@@ -2561,26 +2384,6 @@ Platform-dependent executables for system administration, expected to be run
 only by system administrators. An approved installation location for bundled
 Solaris software. The analogous location for add-on system software or for
 applications is \fB/opt/\fIpackagename\fR/sbin\fR.
-.RE
-
-.sp
-.ne 2
-.na
-\fB\fB/usr/sbin/sparcv7\fR and \fBsparcv9\fR\fR
-.ad
-.sp .6
-.RS 4n
-32-bit and 64-bit SPARC versions of commands.
-.RE
-
-.sp
-.ne 2
-.na
-\fB\fB/usr/sbin/amd64\fR\fR
-.ad
-.sp .6
-.RS 4n
-64-bit x86 versions of commands.
 .RE
 
 .sp

@@ -24,6 +24,7 @@
  *	  All Rights Reserved
  *
  * Copyright (c) 1991, 2010, Oracle and/or its affiliates. All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 #ifndef	__ELF_DOT_H
 #define	__ELF_DOT_H
@@ -45,9 +46,6 @@ extern	int	elf_config(Rt_map *);
 extern	Rtc_obj	*elf_config_ent(const char *, Word, int, const char **);
 extern	void	elf_config_flt(Lm_list *, const char *, const char *,
 		    Alist **, Aliste);
-#if	defined(__i386)
-extern	int	elf_copy_gen(Rt_map *);
-#endif
 extern	int	elf_copy_reloc(char *, Sym *, Rt_map *, void *, Sym *,
 		    Rt_map *, const void *);
 extern	int	elf_find_sym(Slookup *, Sresult *, uint_t *, int *);

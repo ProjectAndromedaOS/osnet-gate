@@ -118,12 +118,10 @@ JAVA_ROOT=	/usr/java
 BLD_JAVA_11=	$(POUND_SIGN)
 
 GNUC_ROOT=	/usr/gcc/10
-GCCLIBDIR=	$(GNUC_ROOT)/lib
-GCCLIBDIR64=	$(GNUC_ROOT)/lib/$(MACH64)
+GCCLIBDIR=	$(GNUC_ROOT)/lib/$(MACH64)
 
 NATIVE_GNUC_ROOT=	$(GNUC_ROOT)
-NATIVE_GCCLIBDIR=	$(NATIVE_GNUC_ROOT)/lib
-NATIVE_GCCLIBDIR64=	$(NATIVE_GNUC_ROOT)/lib/$(MACH64)
+NATIVE_GCCLIBDIR=	$(NATIVE_GNUC_ROOT)/lib/$(MACH64)
 
 DOCBOOK_XSL_ROOT=	/usr/share/sgml/docbook/xsl-stylesheets
 
@@ -191,8 +189,7 @@ PERL_VERSION=	5.10.0
 PERL_PKGVERS=	-510
 PERL_MACH=	i86pc
 PERL_VARIANT=
-PERL_ARCH=	$(PERL_MACH)-solaris$(PERL_VARIANT)-64int
-PERL_ARCH64=	$(PERL_MACH)-solaris$(PERL_VARIANT)-64
+PERL_ARCH=	$(PERL_MACH)-solaris$(PERL_VARIANT)-64
 PYTHON3_VERSION=	3.9
 PYTHON3_PKGVERS=	-39
 PYTHON3_SUFFIX=
@@ -298,18 +295,11 @@ INS.pyfile=	$(RM) $@; $(SED) \
 # MACH must be set in the shell environment per uname -p on the build host
 # More specific architecture variables should be set in lower makefiles.
 #
-# MACH64 is derived from MACH, and BUILD64 is set to `#' for
-# architectures on which we do not build 64-bit versions.
-# (There are no such architectures at the moment.)
-#
-# Set BUILD64=# in the environment to disable 64-bit amd64
-# builds on i386 machines.
+# MACH64 names the 64-bit instruction set of MACH.  All userland code is
+# built for it, with the LP64 data model.  The $(MACH) macro families below
+# exist only for the 32-bit kernel boot code.
 
 MACH64=		$(MACH:i386=amd64)
-MACH32=		$(MACH:i386=i86)
-
-i386_BUILD64=
-BUILD64=	$($(MACH)_BUILD64)
 
 #
 # C compiler verbose mode. This is so we can enable it globally,
@@ -414,14 +404,12 @@ amd64_XARCH=	-m64 -Ui386 -U__i386
 # Disabling MMX also disables 3DNow, disabling SSE also disables all later
 # additions to SSE (SSE2, AVX ,etc.)
 NO_SIMD=		-_gcc=-mno-mmx -_gcc=-mno-sse
-i386_STAND_FLAGS=	-_gcc=-ffreestanding $(NO_SIMD)
 amd64_STAND_FLAGS=	-xmodel=kernel $(NO_SIMD)
 
 SAVEARGS=		-Wu,-save_args
 amd64_STAND_FLAGS	+= $(SAVEARGS)
 
-STAND_FLAGS_32 = $($(MACH)_STAND_FLAGS)
-STAND_FLAGS_64 = $($(MACH64)_STAND_FLAGS)
+STAND_FLAGS = $($(MACH64)_STAND_FLAGS)
 
 #
 # turn warnings into errors (C)
@@ -463,15 +451,13 @@ amd64_CFLAGS=	$(amd64_XARCH)
 $(MACH)_ASFLAGS=	$($(MACH)_CFLAGS)
 $(MACH64)_ASFLAGS=	$($(MACH64)_CFLAGS)
 
-ASFLAGS=		$($(MACH)_ASFLAGS)
-ASFLAGS64=		$($(MACH64)_ASFLAGS)
+ASFLAGS=		$($(MACH64)_ASFLAGS)
 
 #
 i386_COPTFLAG=		-O
 amd64_COPTFLAG=		-xO3
 
-COPTFLAG= $($(MACH)_COPTFLAG)
-COPTFLAG64= $($(MACH64)_COPTFLAG)
+COPTFLAG= $($(MACH64)_COPTFLAG)
 
 # Sometimes we want all symbols and types in debugging information even
 # if they aren't used.
@@ -492,13 +478,7 @@ CCGDEBUG= -g $(DEBUGFORMAT)
 #
 # Flags used to build in debug mode for ctf generation.
 #
-CTF_FLAGS_i386	= $(CCGDEBUG) $(CSTD)
-
-CTF_FLAGS_amd64		= $(CTF_FLAGS_i386) $(SAVEARGS)
-
-CTF_FLAGS_32	= $(CTF_FLAGS_$(MACH))
-CTF_FLAGS_64	= $(CTF_FLAGS_$(MACH64))
-CTF_FLAGS	= $(CTF_FLAGS_32)
+CTF_FLAGS	= $(CCGDEBUG) $(CSTD) $(SAVEARGS)
 
 #
 # Flags used with genoffsets
@@ -508,10 +488,6 @@ GENOFFSETS_FLAGS = $(CALLSYMS)
 OFFSETS_CREATE = $(GENOFFSETS) -s $(CTFSTABS) -r $(CTFCONVERT) \
 	$(CW) --noecho $(CW_CC_COMPILERS) -- $(GENOFFSETS_FLAGS) \
 	$(CFLAGS) $(CPPFLAGS)
-
-OFFSETS_CREATE64 = $(GENOFFSETS) -s $(CTFSTABS) -r $(CTFCONVERT) \
-	$(CW) --noecho $(CW_CC_COMPILERS) -- $(GENOFFSETS_FLAGS) \
-	$(CFLAGS64) $(CPPFLAGS)
 
 # dmake SOURCEDEBUG=yes ... enables source-level debugging information, and
 # avoids stripping it.
@@ -528,46 +504,30 @@ SRCDBGBLD	= $(SOURCEDEBUG:yes=)
 # the best we can manage.
 #
 CUSERFLAGS		=
-CUSERFLAGS64		= $(CUSERFLAGS)
 CCUSERFLAGS		=
-CCUSERFLAGS64		= $(CCUSERFLAGS)
 
 CSOURCEDEBUGFLAGS	=
 CCSOURCEDEBUGFLAGS	=
 $(SRCDBGBLD)CSOURCEDEBUGFLAGS	= $(CCGDEBUG)
 $(SRCDBGBLD)CCSOURCEDEBUGFLAGS	= $(CCGDEBUG)
 
-CFLAGS=         $(COPTFLAG) $($(MACH)_CFLAGS) \
+CFLAGS=         $(COPTFLAG) $($(MACH64)_CFLAGS) \
 		$(CERRWARN) $(CSTD) $(CCNOAUTOINLINE) $(CCNOREORDER) \
 		$(CCNOAGGRESSIVELOOPS) $(CCINLINESIZE) \
 		$(CSOURCEDEBUGFLAGS) $(CUSERFLAGS)
-CFLAGS64=       $(COPTFLAG64) $($(MACH64)_CFLAGS) \
-		$(CERRWARN) $(CSTD) $(CCNOAUTOINLINE) $(CCNOREORDER) \
-		$(CCNOAGGRESSIVELOOPS) $(CCINLINESIZE) \
-		$(CSOURCEDEBUGFLAGS) $(CUSERFLAGS64)
 #
 # Flags that are used to build parts of the code that are subsequently
 # run on the build machine (also known as the NATIVE_BUILD).
 #
-NATIVE_CFLAGS=	$(COPTFLAG) $($(NATIVE_MACH)_CFLAGS) \
+NATIVE_CFLAGS=	$(COPTFLAG) $($(NATIVE_MACH64)_CFLAGS) \
 		$(CERRWARN) $(CSTD) $(CCNOAUTOINLINE) \
 		$(CCNOREORDER) $(CCNOAGGRESSIVELOOPS) $(CCINLINESIZE) \
 		$(CSOURCEDEBUGFLAGS) $(CUSERFLAGS)
 
 NATIVE_ASFLAGS=	$(NATIVE_CFLAGS)
 
-NATIVE_CCFLAGS=	$(CCOPTFLAG) $($(NATIVE_MACH)_CCFLAGS) $(CCSOURCEDEBUGFLAGS) \
+NATIVE_CCFLAGS=	$(CCOPTFLAG) $($(NATIVE_MACH64)_CCFLAGS) $(CCSOURCEDEBUGFLAGS) \
 		$(CCUSERFLAGS)
-
-NATIVE_CFLAGS64=	$(COPTFLAG64) $($(NATIVE_MACH64)_CFLAGS) \
-		$(CERRWARN) $(CSTD) $(CCNOAUTOINLINE) \
-		$(CCNOREORDER) $(CCNOAGGRESSIVELOOPS) $(CCINLINESIZE) \
-		$(CSOURCEDEBUGFLAGS) $(CUSERFLAGS64)
-
-NATIVE_ASFLAGS64=	$(NATIVE_CFLAGS64)
-
-NATIVE_CCFLAGS64=	$(CCOPTFLAG64) $($(NATIVE_MACH64)_CCFLAGS) \
-		$(CCSOURCEDEBUGFLAGS) $(CCUSERFLAGS64)
 
 DTEXTDOM=-DTEXT_DOMAIN=\"$(TEXT_DOMAIN)\"	# For messaging.
 DTS_ERRNO=-D_TS_ERRNO
@@ -609,18 +569,13 @@ BUILD.po= $(XGETTEXT) $(XGETFLAGS) -d $(<F) $<.i ;\
 #
 POFILE= $(PROG).po
 
-i386_CCFLAGS=		$(i386_XARCH) $(CCERRWARN)
 amd64_CCFLAGS=		$(amd64_XARCH) $(CCERRWARN)
 
-i386_CCOPTFLAG=		-O
 amd64_CCOPTFLAG=	-O
 
-CCOPTFLAG=	$($(MACH)_CCOPTFLAG)
-CCOPTFLAG64=	$($(MACH64)_CCOPTFLAG)
-CCFLAGS=	$(CCOPTFLAG) $($(MACH)_CCFLAGS) $(CCSOURCEDEBUGFLAGS) \
+CCOPTFLAG=	$($(MACH64)_CCOPTFLAG)
+CCFLAGS=	$(CCOPTFLAG) $($(MACH64)_CCFLAGS) $(CCSOURCEDEBUGFLAGS) \
 		$(CCUSERFLAGS)
-CCFLAGS64=	$(CCOPTFLAG64) $($(MACH64)_CCFLAGS) $(CCSOURCEDEBUGFLAGS) \
-		$(CCUSERFLAGS64)
 
 #
 #
@@ -643,9 +598,7 @@ MAPFILE.LEX =		$(SRC)/common/mapfiles/common/map.lex.yy
 # Generated mapfiles that are compiler specific, and used throughout the
 # build.  These mapfiles are not delivered in /usr/lib/ld.
 #
-MAPFILE.NGB_i386 =	$(SRC)/common/mapfiles/gen/i386_gcc_map.noexeglobs
-MAPFILE.NGB_amd64 =	$(SRC)/common/mapfiles/gen/amd64_gcc_map.noexeglobs
-MAPFILE.NGB =		$(MAPFILE.NGB_$(MACH))
+MAPFILE.NGB =		$(SRC)/common/mapfiles/gen/amd64_gcc_map.noexeglobs
 
 #
 # A generic interface mapfile name, used by various dynamic objects to define
@@ -653,33 +606,18 @@ MAPFILE.NGB =		$(MAPFILE.NGB_$(MACH))
 #
 MAPFILE.INT =		mapfile-intf
 
-#
-# LDLIBS32 and LDLIBS64 can be set in the environment to override the following
-# assignments.
-#
-LDLIBS32 =	$(ENVLDLIBS1) $(ENVLDLIBS2) $(ENVLDLIBS3)
-LDLIBS32 +=	$(ADJUNCT_PROTO:%=-L%/usr/lib -L%/lib)
-LDLIBS.cmd =	$(LDLIBS32)
-LDLIBS.lib =	$(LDLIBS32)
-
-LDLIBS64 =	$(ENVLDLIBS1:%=%/$(MACH64)) \
-		$(ENVLDLIBS2:%=%/$(MACH64)) \
-		$(ENVLDLIBS3:%=%/$(MACH64))
-LDLIBS64 +=     $(ADJUNCT_PROTO:%=-L%/usr/lib/$(MACH64) -L%/lib/$(MACH64))
+LDLIBS.cmd =	$(ENVLDLIBS1) $(ENVLDLIBS2) $(ENVLDLIBS3)
+LDLIBS.cmd +=	$(ADJUNCT_PROTO:%=-L%/usr/lib -L%/lib)
+LDLIBS.lib =	$(LDLIBS.cmd)
 
 #
 # Define compilation macros.
 #
 COMPILE.c=	$(CC) $(CFLAGS) $(CPPFLAGS) -c
-COMPILE64.c=	$(CC) $(CFLAGS64) $(CPPFLAGS) -c
 COMPILE.cc=	$(CCC) $(CCFLAGS) $(CPPFLAGS) -c
-COMPILE64.cc=	$(CCC) $(CCFLAGS64) $(CPPFLAGS) -c
 COMPILE.s=	$(AS) $(ASFLAGS) $(AS_CPPFLAGS) -c
-COMPILE64.s=	$(AS) $(ASFLAGS64) $(AS_CPPFLAGS) -c
-COMPILE.d=	$(DTRACE) -G -32
-COMPILE64.d=	$(DTRACE) -G -64
+COMPILE.d=	$(DTRACE) -G -64
 COMPILE.b=	$(ELFWRAP) $(ELFWRAP_FLAGS$(CLASS))
-COMPILE64.b=	$(ELFWRAP) $(ELFWRAP_FLAGS$(CLASS))
 
 CLASSPATH=	.
 COMPILE.java=	$(JAVAC) $(JAVAFLAGS) -classpath $(CLASSPATH)
@@ -691,10 +629,6 @@ CCNEEDED	= -L$(GCCLIBDIR) -lstdc++ -lgcc_s
 CCEXTNEEDED	= $(CCNEEDED)
 NATIVECCNEEDED	= -R$(NATIVE_GCCLIBDIR) -L$(NATIVE_GCCLIBDIR) -lstdc++ -lgcc_s
 
-CCNEEDED64	= -L$(GCCLIBDIR) -lstdc++ -lgcc_s
-NATIVECCNEEDED64 = -R$(NATIVE_GCCLIBDIR) -L$(NATIVE_GCCLIBDIR) -lstdc++ -lgcc_s
-CCEXTNEEDED	= $(CCNEEDED64)
-
 # Libraries we expect to use natively on the build machine
 NATIVE_LIBS=
 
@@ -702,12 +636,9 @@ LDCHECKS		= $(ZASSERTDEFLIB) $(ZGUIDANCE) $(ZFATALWARNINGS)
 LDCHECKS		+= $(NATIVE_LIBS:%=$(ZASSERTDEFLIB)=%)
 
 LINK.c=			$(CC) $(CFLAGS) $(CPPFLAGS) $(LDFLAGS) $(LDCHECKS)
-LINK64.c=		$(CC) $(CFLAGS64) $(CPPFLAGS) $(LDFLAGS) $(LDCHECKS)
 NORUNPATH=		-nolib
 LINK.cc=		$(CCC) $(CCFLAGS) $(CPPFLAGS) $(NORUNPATH) \
 			$(LDFLAGS) $(CCNEEDED) $(LDCHECKS)
-LINK64.cc=		$(CCC) $(CCFLAGS64) $(CPPFLAGS) $(NORUNPATH) \
-			$(LDFLAGS) $(CCNEEDED64) $(LDCHECKS)
 
 # For some future builds, NATIVE_MACH and MACH might be different.
 # Therefore, NATIVE_MACH needs to be redefined in the
@@ -751,11 +682,6 @@ NATIVEBUILD_CPP=	/usr/lib/cpp
 NATIVEBUILD_LD=		$(ONBLD_TOOLS)/bin/$(MACH64)/ld
 NATIVEBUILD_AS=		$(NATIVEBUILD_CC)
 
-$(MACH)_CC=		$(BUILD_CC)
-$(MACH)_CCC=		$(BUILD_CCC)
-$(MACH)_CPP=		$(BUILD_CPP)
-$(MACH)_LD=		$(BUILD_LD)
-$(MACH)_AS=		$(BUILD_AS)
 $(MACH64)_CC=		$(BUILD_CC)
 $(MACH64)_CCC=		$(BUILD_CCC)
 $(MACH64)_CPP=		$(BUILD_CPP)
@@ -768,26 +694,11 @@ NATIVECPP=		$(NATIVEBUILD_CPP)
 NATIVEAS=		$(NATIVEBUILD_AS)
 NATIVELD=		$(NATIVEBUILD_LD)
 
-NATIVECC64=		$(NATIVEBUILD_CC)
-NATIVECCC64=		$(NATIVEBUILD_CCC)
-NATIVECPP64=		$(NATIVEBUILD_CPP)
-NATIVEAS64=		$(NATIVEBUILD_AS)
-NATIVELD64=		$(NATIVEBUILD_LD)
-
-#
-# Makefile.master.64 overrides these settings
-#
-CC=			$($(MACH)_CC)
-CCC=			$($(MACH)_CCC)
-CPP=			$($(MACH)_CPP)
-AS=			$($(MACH)_AS)
-LD=			$($(MACH)_LD)
-
-CC64=			$($(MACH64)_CC)
-CCC64=			$($(MACH64)_CCC)
-CPP64=			$($(MACH64)_CPP)
-AS64=			$($(MACH64)_AS)
-LD64=			$($(MACH64)_LD)
+CC=			$($(MACH64)_CC)
+CCC=			$($(MACH64)_CCC)
+CPP=			$($(MACH64)_CPP)
+AS=			$($(MACH64)_AS)
+LD=			$($(MACH64)_LD)
 
 # Pass -Y flag to cpp (method of which is release-dependent)
 CCYFLAG=		-Y I,
@@ -832,22 +743,16 @@ CCMT=		-mt
 # Handle different PIC models on different ISAs
 # (May be overridden by lower-level Makefiles)
 
-i386_C_PICFLAGS =	-fpic
 amd64_C_PICFLAGS =	-fpic
-C_PICFLAGS =		$($(MACH)_C_PICFLAGS)
-C_PICFLAGS64 =		$($(MACH64)_C_PICFLAGS)
+C_PICFLAGS =		$($(MACH64)_C_PICFLAGS)
 
-i386_C_BIGPICFLAGS =	-fPIC
 amd64_C_BIGPICFLAGS =	-fPIC
-C_BIGPICFLAGS =		$($(MACH)_C_BIGPICFLAGS)
-C_BIGPICFLAGS64 =	$($(MACH64)_C_BIGPICFLAGS)
+C_BIGPICFLAGS =		$($(MACH64)_C_BIGPICFLAGS)
 
 # CC requires there to be no space between '-K' and 'pic' or 'PIC'.
 # and does not support -f
-i386_CC_PICFLAGS =	-_gcc=-fpic
 amd64_CC_PICFLAGS =	-_gcc=-fpic
-CC_PICFLAGS =		$($(MACH)_CC_PICFLAGS)
-CC_PICFLAGS64 =		$($(MACH64)_CC_PICFLAGS)
+CC_PICFLAGS =		$($(MACH64)_CC_PICFLAGS)
 
 AS_PICFLAGS=		$(C_PICFLAGS)
 AS_BIGPICFLAGS=		$(C_BIGPICFLAGS)

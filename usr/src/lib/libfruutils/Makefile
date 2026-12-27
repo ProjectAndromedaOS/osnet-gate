@@ -22,12 +22,13 @@
 #
 # Copyright (c) 2000 by Sun Microsystems, Inc.
 # All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 # include library definitions
 include $(SRC)/lib/Makefile.lib
 
-SUBDIRS= $(MACH) $(BUILD64) $(MACH64)
+SUBDIRS= $(MACH64)
 
 # conditional assignments
 all :=		TARGET= all
@@ -60,7 +61,7 @@ clobber:  po_clean
 po_clean:
 	$(RM) $(POFILE)
 
-$(MACH) $(MACH64): FRC
+$(MACH64): FRC
 	@cd $@; pwd; $(MAKE) $(TARGET)
 
 FRC:

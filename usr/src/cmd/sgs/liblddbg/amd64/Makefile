@@ -22,19 +22,15 @@
 #
 # Copyright (c) 1999, 2010, Oracle and/or its affiliates. All rights reserved.
 # Copyright 2019 OmniOS Community Edition (OmniOSce) Association.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 include		../Makefile.com
 
-CONVLIBDIR =	$(CONVLIBDIR64)
-
 .KEEP_STATE:
-
-$(ROOTFS_DYNLIB64) :=	FILEMODE= 755
 
 all:		$(DYNLIB) $(LIBLINKS)
 
-install:	all $(ROOTLIBS64) $(ROOTCOMPATLINKS64)
+install:	all $(ROOTLIBS) $(ROOTCOMPATLINKS)
 
 include		../Makefile.targ
-include		$(SRC)/Makefile.master.64

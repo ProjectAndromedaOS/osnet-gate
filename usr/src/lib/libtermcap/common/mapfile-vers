@@ -11,6 +11,7 @@
 
 #
 # Copyright 2011 Nexenta Systems, Inc.  All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 #
@@ -41,18 +42,10 @@ $mapfile_version 2
 SYMBOL_VERSION ILLUMOS_0.1 {
     global:
 
-$if _ELF32
-	BC		{ TYPE = COMMON; SIZE = 4; FLAGS = NODIRECT;
-			  FILTER = libcurses.so.1; };
-	UP		{ TYPE = COMMON; SIZE = 4; FLAGS = NODIRECT;
-			  FILTER = libcurses.so.1; };
-$endif
-$if _ELF64
 	BC		{ TYPE = COMMON; SIZE = 8; FLAGS = NODIRECT;
 			  FILTER = libcurses.so.1; };
 	UP		{ TYPE = COMMON; SIZE = 8; FLAGS = NODIRECT;
 			  FILTER = libcurses.so.1; };
-$endif
 	PC		{ TYPE = COMMON; SIZE = 1; FLAGS = NODIRECT;
 			  FILTER = libcurses.so.1; };
 	ospeed		{ TYPE = COMMON; SIZE = 2; FLAGS = NODIRECT;

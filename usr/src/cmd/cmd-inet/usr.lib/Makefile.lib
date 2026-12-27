@@ -22,22 +22,13 @@
 #
 # Copyright 2009 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 # cmd/cmd-inet/usr.lib/Makefile.lib
 
 ROOTLIBINET=		$(ROOTLIB)/inet
-ROOTLIBINET32=		$(ROOTLIBINET)/$(MACH32)
-ROOTLIBINET64=		$(ROOTLIBINET)/$(MACH64)
 ROOTLIBINETPROG=	$(PROG:%=$(ROOTLIBINET)/%)
-ROOTLIBINETPROG32=	$(PROG:%=$(ROOTLIBINET32)/%)
-ROOTLIBINETPROG64=	$(PROG:%=$(ROOTLIBINET64)/%)
 
 $(ROOTLIBINET)/%: % $(ROOTLIBINET)
-	$(INS.file)
-
-$(ROOTLIBINET32)/%: % $(ROOTLIBINET32)
-	$(INS.file)
-
-$(ROOTLIBINET64)/%: % $(ROOTLIBINET64)
 	$(INS.file)

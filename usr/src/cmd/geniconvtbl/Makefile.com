@@ -22,6 +22,7 @@
 # Use is subject to license terms.
 #
 # Copyright (c) 2019, Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 LIB	= geniconvtbl.so
@@ -38,10 +39,8 @@ include $(SRC)/cmd/Makefile.cmd
 
 POFILE	= geniconvtbl_.po
 
-ROOTDIRS32=	$(ROOTLIB)/iconv
-ROOTDIRS64=	$(ROOTLIB)/iconv/$(MACH64)
-ROOTLIB32 =	$(ROOTDIRS32)/$(LIB)
-ROOTLIB64 =	$(ROOTDIRS64)/$(LIB)
+ROOTICONVDIR=	$(ROOTLIB)/iconv
+ROOTICONVLIB=	$(ROOTICONVDIR)/$(LIB)
 
 CLOBBERFILES=	$(LIB)
 CLEANFILES =	$(OBJS) y.tab.c y.tab.h lex.yy.c \
@@ -53,7 +52,6 @@ CERRWARN	+= -_gcc=-Wno-switch
 CERRWARN	+= -_gcc=-Wno-unused-variable
 CERRWARN	+= -_gcc=-Wno-implicit-function-declaration
 YFLAGS		+= -d
-CFLAGS		+= -D_FILE_OFFSET_BITS=64
 
 # because of labels from yacc
 lex.yy.o := CERRWARN += -_gcc=-Wno-unused-label
@@ -107,16 +105,10 @@ $(POFILE): $(MSGFILES)
 	$(CPPFORPO) $< > $@
 
 # install rule
-$(ROOTDIRS32)/%: $(ROOTDIRS32) %
+$(ROOTICONVDIR)/%: $(ROOTICONVDIR) %
 	$(INS.file)
 
-$(ROOTDIRS64)/%: $(ROOTDIRS64) %
-	$(INS.file)
-
-$(ROOTDIRS32): $(ROOTLIB)
-	$(INS.dir)
-
-$(ROOTDIRS64): $(ROOTDIRS32)
+$(ROOTICONVDIR): $(ROOTLIB)
 	$(INS.dir)
 
 include $(SRC)/cmd/Makefile.targ

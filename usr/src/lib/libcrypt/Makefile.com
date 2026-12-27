@@ -21,6 +21,7 @@
 #
 # Copyright 2008 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 LIBRARY=	libcrypt.a
@@ -40,7 +41,6 @@ SRCDIR=		../common
 
 LIBS=		$(DYNLIB)
 
-CFLAGS +=	$(CCVERBOSE)
 CPPFLAGS +=	-D_REENTRANT -I../inc -I../../common/inc -I../../libgen/inc
 LDLIBS +=       -lgen -lc
 
@@ -57,19 +57,9 @@ COMPATLINKS =	usr/lib/libcrypt_i.so$(VERS) \
 		usr/lib/libcrypt_d.so$(VERS) \
 		usr/lib/libcrypt_d.so
 
-COMPATLINKS64 =	usr/lib/$(MACH64)/libcrypt_i.so$(VERS) \
-		usr/lib/$(MACH64)/libcrypt_i.so \
-		usr/lib/$(MACH64)/libcrypt_d.so$(VERS) \
-		usr/lib/$(MACH64)/libcrypt_d.so
-
 $(ROOT)/usr/lib/libcrypt_i.so$(VERS) := COMPATLINKTARGET= libcrypt.so$(VERS)
 $(ROOT)/usr/lib/libcrypt_i.so := COMPATLINKTARGET= libcrypt.so
 $(ROOT)/usr/lib/libcrypt_d.so$(VERS) := COMPATLINKTARGET= libcrypt.so$(VERS)
 $(ROOT)/usr/lib/libcrypt_d.so := COMPATLINKTARGET= libcrypt.so
-
-$(ROOT)/usr/lib/$(MACH64)/libcrypt_i.so$(VERS) := COMPATLINKTARGET= libcrypt.so$(VERS)
-$(ROOT)/usr/lib/$(MACH64)/libcrypt_i.so := COMPATLINKTARGET= libcrypt.so
-$(ROOT)/usr/lib/$(MACH64)/libcrypt_d.so$(VERS) := COMPATLINKTARGET= libcrypt.so$(VERS)
-$(ROOT)/usr/lib/$(MACH64)/libcrypt_d.so := COMPATLINKTARGET= libcrypt.so
 
 include ../../Makefile.targ

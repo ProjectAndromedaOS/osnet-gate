@@ -39,75 +39,22 @@ LIB_PIC= libc_pic.a
 
 ROOTLIB=	$(ROOT)/usr/lib
 ROOTFS_LIB=	$(ROOT)/lib
-ROOTLIB64=	$(ROOTLIB)/$(MACH64)
-ROOTFS_LIB64=	$(ROOTFS_LIB)/$(MACH64)
-
-ROOTVARIANTDIR=	$(ROOTLIB)/libc
-ROOTVARIANTDIR64=	$(ROOTLIB64)/libc
 
 # include common library definitions
 include ../Makefile.lib
 include ../Makefile.rootfs
 
-#
-# on some architectures, we build multiple libc variants
-#
-VAR1 =		hwcap1
-VAR2 =		hwcap2
-VAR3 =		hwcap3
-
-VARBLD=		$(MACH:i386=)
-
-VARBLD64=		$(MACH:i386=)
-
-VAR1_DYNLIB =	$(LIBRARY:%.a=%_$(VAR1).so$(VERS))
-VAR1_BLDDIR =	$(MACH)_$(VAR1)/$(VARBLD)
-VAR2_DYNLIB =	$(LIBRARY:%.a=%_$(VAR2).so$(VERS))
-VAR2_BLDDIR =	$(MACH)_$(VAR2)/$(VARBLD)
-VAR3_DYNLIB =	$(LIBRARY:%.a=%_$(VAR3).so$(VERS))
-VAR3_BLDDIR =	$(MACH)_$(VAR3)/$(VARBLD)
-
-VAR1_DYNLIB64 =	$(LIBRARY:%.a=%_$(VAR1).so$(VERS))
-VAR1_BLDDIR64 =	$(MACH)_$(VAR1)/$(VARBLD64)
-
-i386_VARIANTS=	$(VAR1) $(VAR2) $(VAR3)
-
-i386_COMP=
-
-MACH_COMP=	$($(MACH)_COMP)
-
-i386_ETC=	$(MACH)/etc
-
-VARIANTS=	$($(MACH)_VARIANTS)
-VARIANT_SUBDIRS	= $(VARIANTS:%=$(MACH)_%/$(VARBLD))
-
-VARIANTS64=	$($(MACH64)_VARIANTS)
-VARIANT_SUBDIRS64	= $(VARIANTS64:%=$(MACH)_%/$(VARBLD64))
-
-SUBDIRS=	$(MACH_CAP) $(MACH) $(MACH_ETC) $(VARIANT_SUBDIRS)
-$(BUILD64)SUBDIRS += $(MACH64) $(VARIANT_SUBDIRS64)
+SUBDIRS=	$(MACH64)
 
 LIBS =		$(DYNLIB)
 
-ROOTLIBS64=	$(ROOTLIB64)/$(DYNLIB)
-MACHLIBS64=	$(MACH64)/$(DYNLIB)
-VARIANTLIBS=	$(VARIANTS:%=$(MACH)_%/$(VARBLD)/$(LIBBASENAME)_%.so.1)
-VARIANTLIBS64=	$(VARIANTS64:%=$(MACH)_%/$(VARBLD64)/$(LIBBASENAME)_%.so.1)
-ROOTVARIANTLIBS= $(VARIANTS:%=$(ROOTVARIANTDIR)/$(LIBBASENAME)_%.so.1)
-ROOTVARIANTLIBS64= $(VARIANTS64:%=$(ROOTVARIANTDIR64)/$(LIBBASENAME)_%.so.1)
+ROOTLIBS=	$(ROOTLIB)/$(DYNLIB)
+MACHLIBS=	$(MACH64)/$(DYNLIB)
 
 # definitions for install_h target
 BASEHDRS=	getxby_door.h
 CHECKHDRS=	$(BASEHDRS:%.h=port/gen/%.check)
 HDRS=		$(BASEHDRS)
-
-TYPECHECK_LIB =	libc.so.1
-TYPELIST = \
-	kfile_attr_t \
-	kspawn_sched_t \
-	spawn_args_t \
-	spawn_attr_t \
-	spawn_param_t
 
 CLOBBERFILES += THIRDPARTYLICENSE extract-copyright
 
@@ -116,93 +63,38 @@ $(ROOTHDRDIR)/%: port/gen/%
 	$(INS.file)
 
 $(ROOTLIB)/$(DYNLIB)	:=	FILEMODE = 755
-$(ROOTLIB64)/$(DYNLIB) :=	FILEMODE = 755
 $(ROOTFS_LIBDIR)/$(DYNLIB)	:=	FILEMODE = 755
-$(ROOTFS_LIBDIR64)/$(DYNLIB)	:=	FILEMODE = 755
-
-$(ROOTVARIANTDIR)			:= FILEMODE= 755
-$(ROOTVARIANTDIR)/$(VAR1_DYNLIB)	:= FILEMODE= 755
-$(ROOTVARIANTDIR)/$(VAR2_DYNLIB)	:= FILEMODE= 755
-$(ROOTVARIANTDIR)/$(VAR3_DYNLIB)	:= FILEMODE= 755
-
-$(ROOTVARIANTDIR64)			:= FILEMODE= 755
-$(ROOTVARIANTDIR64)/$(VAR1_DYNLIB64)	:= FILEMODE= 755
 
 .KEEP_STATE:
 
-all:	all_h lib32 $(BUILD64) .WAIT lib64 .WAIT etc THIRDPARTYLICENSE
+all:	all_h lib .WAIT THIRDPARTYLICENSE
 
 THIRDPARTYLICENSE: extract-copyright
 	$(RM) $@
 	./extract-copyright . > $@
 
-etc:	$($(MACH)_ETC)
-
-lib32:	$(MACH_COMP) $(MACHLIBS) $(MACH)/$(LIB_PIC) $(VARIANTLIBS)
-	@if $(ELFDUMP) -r $(MACH)/$(DYNLIB) | $(GREP) -w environ ; then \
-		$(ECHO) "Error: Invalid reference to environ" ; \
-		$(ECHO) "Error: See comments in port/gen/env_data.c" ; \
-		exit 1; \
-	fi
-
-lib64:	$(MACH_COMP) $(MACHLIBS64) $(MACH64)/$(LIB_PIC) $(VARIANTLIBS64)
+lib:	$(MACHLIBS) $(MACH64)/$(LIB_PIC)
 	@if $(ELFDUMP) -r $(MACH64)/$(DYNLIB) | $(GREP) -w environ ; then \
 		$(ECHO) "Error: Invalid reference to environ" ; \
 		$(ECHO) "Error: See comments in port/gen/env_data.c" ; \
 		exit 1; \
 	fi
 
-$(MACH)/assym.h $(MACH64)/assym.h:
+$(MACH64)/assym.h:
 	@cd $(@D); $(MAKE) assym.h
 
-$(VARIANTLIBS): FRC
-	@cd $(@D); pwd; VERSION='$(VERSION)' $(MAKE) $(@F)
-
-$(VARIANTLIBS64): FRC
-	@cd $(@D); pwd; VERSION='$(VERSION)' $(MAKE) $(@F)
-
-$($(MACH)_ETC): FRC
-	@cd $(@); pwd; $(MAKE) $(TARGET)
-
-$($(MACH)_COMP): FRC
-	@cd $(@); pwd; $(MAKE) $(TARGET)
-
 install:	all			\
-		etc			\
-		inslib32		\
+		inslib			\
 		$(ROOTCOMPATLINKS)
 
-$(BUILD64)install: inslib64 $(ROOTCOMPATLINKS64)
-
-inslib32:	$(ROOTFS_LIBS) $(ROOTFS_LINKS) $(ROOTVARIANTLIBS)
-
-inslib64:	$(ROOTFS_LIBS64) $(ROOTFS_LINKS64) $(ROOTVARIANTLIBS64)
+inslib:	$(ROOTFS_LIBS) $(ROOTFS_LINKS)
 
 install_h: all_h $(ROOTHDRS)
 
-all_h:	$(MACH)/assym.h $(MACH64)/assym.h
+all_h:	$(MACH64)/assym.h
 
-$(TYPECHECK): $(TYPECHECK_LIB32) $(TYPECHECK_LIB64)
-	$(TYPECHECK.lib)
+check:	$(CHECKHDRS)
 
-check:	$(CHECKHDRS) $(TYPECHECK)
-
-$(ROOTVARIANTDIR): $(ROOTLIB)
-	$(INS.dir)
-$(ROOTVARIANTDIR)/%: $(ROOTVARIANTDIR) $(VAR1_BLDDIR)/%
-	$(INS.file)
-$(ROOTVARIANTDIR)/%: $(ROOTVARIANTDIR) $(VAR2_BLDDIR)/%
-	$(INS.file)
-$(ROOTVARIANTDIR)/%: $(ROOTVARIANTDIR) $(VAR3_BLDDIR)/%
-	$(INS.file)
-
-$(ROOTVARIANTDIR64): $(ROOTLIB64)
-	$(INS.dir)
-$(ROOTVARIANTDIR64)/%: $(ROOTVARIANTDIR64) $(VAR1_BLDDIR64)/%
-	$(INS.file)
-
-$(MACH)/$(LIB_PIC): FRC
-	@cd $(MACH); pwd; VERSION='$(VERSION)' $(MAKE) $(LIB_PIC)
 $(MACH64)/$(LIB_PIC): FRC
 	@cd $(MACH64); pwd; VERSION='$(VERSION)' $(MAKE) $(LIB_PIC)
 
@@ -217,7 +109,7 @@ $(SUBDIRS): FRC
 	@cd $@; pwd; VERSION='$(VERSION)' $(MAKE) $(TARGET)
 
 clean: $(SUBDIRS)
-clobber: $(SUBDIRS) etc clobber_local
+clobber: $(SUBDIRS) clobber_local
 clobber_local:
 	$(RM) $(CLOBBERFILES)
 

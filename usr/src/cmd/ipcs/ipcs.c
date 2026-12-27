@@ -23,6 +23,7 @@
  * Use is subject to license terms.
  *
  * Copyright 2024 Oxide Computer Company
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*	Copyright (c) 1984, 1986, 1987, 1988, 1989 AT&T	*/
@@ -39,7 +40,7 @@
  * semids(), and shmids() rather than reading them from /dev/kmem.
  * This ensures that the information in each msgid_ds, semid_ds or
  * shmid_ds data structure that we obtain is complete and consistent,
- * and allows us not to be a setgid-sys isaexec process.
+ * and allows us not to be a setgid-sys process.
  */
 
 #include <sys/types.h>

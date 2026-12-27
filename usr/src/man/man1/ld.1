@@ -19,8 +19,9 @@
 .\" Copyright 2019 Joyent, Inc.
 .\" Copyright 2023 Oxide Computer Company
 .\" Copyright 2024 OmniOS Community Edition (OmniOSce) Association.
+.\" Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 .\"
-.Dd January 15, 2024
+.Dd December 26, 2026
 .Dt LD 1
 .Os
 .Sh NAME
@@ -220,9 +221,7 @@ See the
 .Fl 64
 and
 .Fl z Cm target
-options, and the
-.Ev LD_NOEXEC_64
-environment variable.
+options.
 .Ss Static Executables
 The creation of static executables is discouraged.
 Since a static executable is built against system archive libraries, the
@@ -1742,18 +1741,6 @@ The
 .Ev LD_LIBRARY_PATH
 environment variable also affects the runtime linkers search for dynamic
 dependencies.
-.Pp
-This environment variable can be specified with a _32 or _64 suffix.
-This makes the environment variable specific, respectively, to 32-bit or 64-bit
-processes and overrides any non-suffixed version of the environment variable
-that is in effect.
-.It Ev LD_NOEXEC_64
-Suppresses the automatic execution of the 64-bit link-editor.
-By default, the link-editor executes the 64-bit version when the
-.Sy ELF
-class of the first relocatable file identifies a 64-bit object.
-The 64-bit image that a 32-bit link-editor can create, has some limitations.
-However, some link-edits might find the use of the 32-bit link-editor faster.
 .It Ev LD_OPTIONS
 A default set of options to
 .Nm .
@@ -1781,12 +1768,6 @@ supersedes.
 .It Ev SGS_SUPPORT
 Provides a colon-separated list of shared objects that are loaded with the
 link-editor and given information regarding the linking process.
-This environment variable can be specified with a _32 or _64 suffix.
-This makes the environment variable specific, respectively, to the 32-bit or
-64-bit class of
-.Nm
-and overrides any non-suffixed version of the environment variable that is in
-effect.
 See the
 .Fl S
 option.
@@ -1807,16 +1788,10 @@ archive libraries.
 .It Pa a.out
 default output file.
 .It Ev LIBPATH
-For 32-bit libraries, the default search path is
-.Pa /usr/ccs/lib ,
-followed by
+The default search path is
 .Pa /lib ,
-and finally
-.Pa /usr/lib .
-For 64-bit libraries, the default search path is
-.Pa /lib/64 ,
 followed by
-.Pa /usr/lib/64 .
+.Pa /usr/lib .
 .It Pa /usr/lib/ld
 A directory containing several mapfiles that can be used during link-editing.
 These mapfiles provide various capabilities, such as defining memory layouts,

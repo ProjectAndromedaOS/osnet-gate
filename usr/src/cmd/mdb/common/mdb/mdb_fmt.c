@@ -23,6 +23,7 @@
  * Use is subject to license terms.
  * Copyright 2020 Joyent, Inc.
  * Copyright (c) 2017 by Delphix. All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -651,11 +652,7 @@ static const mdb_fmt_desc_t fmttab[] = {
 	{ FMT_FUNC, FUNCP(fmt_swapint), help_swapint, 4 },	/* 72 = H */
 	{ FMT_FUNC, FUNCP(fmt_dotinstr), help_dotinstr, 0 },	/* 73 = I */
 	{ FMT_FUNC, FUNCP(fmt_hex64), help_hex64, 8 },		/* 74 = J */
-#ifdef _LP64
 	{ FMT_FUNC, FUNCP(fmt_hex64), help_uintptr, 8 },	/* 75 = K (J) */
-#else
-	{ FMT_PRINTF, "%-16x", help_uintptr, 4 },		/* 75 = K (X) */
-#endif
 	{ FMT_MATCH, NULL, help_match32, 4 },			/* 76 = L */
 	{ FMT_MATCH, NULL, help_match64, 8 },			/* 77 = M */
 	{ FMT_FUNC, FUNCP(fmt_nl), help_nl, SZ_NONE },		/* 78 = N */

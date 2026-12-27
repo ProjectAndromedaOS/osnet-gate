@@ -10,6 +10,7 @@
 #
 
 # Copyright 2022 Oxide Computer Company
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
 PAYLOAD_CLEANFILES =	payload_start.o	\
 		$(PAYLOADS:%=payload_%)		\
@@ -21,7 +22,7 @@ $(PAYLOADS:%=payload_%.o) := AS_CPPFLAGS += -I../common
 # Without a real runtime in the payload, the stack protector must be disabled
 $(PAYLOADS:%=payload_%.o) := STACKPROTECT = none
 # Like our own kernel, prevent the compiler from using the FPU via SIMD
-$(PAYLOADS:%=payload_%.o) := CFLAGS64 += $(STAND_FLAGS_64)
+$(PAYLOADS:%=payload_%.o) := CFLAGS += $(STAND_FLAGS)
 
 payload_%: payload_start.o payload_%.o
 	$(LD) -dn -e _start -M ../common/Mapfile.payload -o $@ $^

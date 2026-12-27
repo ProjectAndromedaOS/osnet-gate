@@ -11,6 +11,7 @@
 
 /*
  * Copyright 2021 Tintri by DDN, Inc. All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -26,15 +27,6 @@
 #include <ucontext.h>
 
 #include <sys/stack.h>
-
-/*
- * The introduction of SSE led to the IA32 ABI changing the required stack
- * alignment from 4 bytes to 16 bytes. Compilers assume this when using SSE.
- */
-#if defined(__i386)
-#undef STACK_ALIGN
-#define	STACK_ALIGN 16
-#endif
 
 #define	ALIGN_ERR_IMPL(align, text)				\
 	"stack was not aligned to " #align " on " text "\n"

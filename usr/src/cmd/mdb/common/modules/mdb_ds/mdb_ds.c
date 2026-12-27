@@ -22,6 +22,7 @@
 /*
  * Copyright 2004 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -123,9 +124,6 @@ cmd_stack(uintptr_t addr, uint_t flags, int argc, const mdb_arg_t *argv)
 #elif defined(__amd64)
 		sp = ((uintptr_t *)f.f_pcb)[5];
 		pc = ((uintptr_t *)f.f_pcb)[7];
-#elif defined(__i386)
-		sp = ((uintptr_t *)f.f_pcb)[3];
-		pc = ((uintptr_t *)f.f_pcb)[5];
 #else
 #error	Unknown ISA
 #endif

@@ -11,11 +11,11 @@
 
 #
 # Copyright 2019, Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 include ../Makefile.com
-include ../../../Makefile.lib.64
 
 .KEEP_STATE:
 
-install: all $(ROOTLIBS64) $(ROOTLINKS64)
+install: all $(ROOTLIBS) $(ROOTLINKS)

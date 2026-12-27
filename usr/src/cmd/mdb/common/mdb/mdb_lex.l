@@ -30,6 +30,7 @@
  * Copyright (c) 2017 by Delphix. All rights reserved.
  * Copyright 2019, Joyent, Inc.
  * Copyright 2026 Oxide Computer Company
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <sys/types.h>
@@ -433,13 +434,8 @@ RGX_COMMENT	"//".*\n
 			case 's': case '2':
 				return (MDB_TOK_COR2_DEREF);
 			case 'i': case '4':
-#ifdef _ILP32
-			case 'l':
-#endif
 				return (MDB_TOK_COR4_DEREF);
-#ifdef _LP64
 			case 'l':
-#endif
 			case '8':
 				return (MDB_TOK_COR8_DEREF);
 		}
@@ -454,13 +450,8 @@ RGX_COMMENT	"//".*\n
 			case 's': case '2':
 				return (MDB_TOK_OBJ2_DEREF);
 			case 'i': case '4':
-#ifdef _ILP32
-			case 'l':
-#endif
 				return (MDB_TOK_OBJ4_DEREF);
-#ifdef _LP64
 			case 'l':
-#endif
 			case '8':
 				return (MDB_TOK_OBJ8_DEREF);
 		}

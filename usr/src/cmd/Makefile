@@ -43,17 +43,16 @@ include ../Makefile.master
 #	parallel build.
 #
 #	Commands in the FIRST_SUBDIRS list are built before starting the build
-#	of other commands.  Currently this includes only 'isaexec' and
-#	'platexec'.  This is necessary because $(ROOT)/usr/lib/isaexec or
-#	$(ROOT)/usr/lib/platexec must exist when some other commands are built
-#	because their 'make install' creates a hard link to one of them.
+#	of other commands.  Currently this includes only 'platexec'.  This is
+#	necessary because $(ROOT)/usr/lib/platexec must exist when some other
+#	commands are built because their 'make install' creates a hard link to
+#	it.
 #
 #	Commands are listed one per line so that TeamWare can auto-merge most
 #	changes.
 #
 
 FIRST_SUBDIRS=		\
-	isaexec		\
 	platexec
 
 COMMON_SUBDIRS=		\
@@ -599,7 +598,6 @@ MSGSUBDIRS=		\
 	iconv		\
 	id		\
 	idmap		\
-	isaexec		\
 	iscsiadm	\
 	iscsid		\
 	isns		\
@@ -805,7 +803,6 @@ _dc: $(DCSUBDIRS)
 # Dependencies
 #
 fs.d:	fstyp
-ast:	isaexec
 print:	lp
 fmt:	mailx
 

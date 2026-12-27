@@ -120,11 +120,7 @@ int (*ABI_VSWPRINTF)(wchar_t *, size_t, const wchar_t *, va_list);
 int (*ABI_VWPRINTF)(const wchar_t *, va_list);
 int *(*__abi_real_errno)(void);
 
-#if	defined(__amd64)
-static char const *libcpath		= "/lib/amd64/libc.so.1";
-#else
 static char const *libcpath		= "/lib/libc.so.1";
-#endif
 
 /* Used as arguments later to dlsym */
 static char const *thr_main_sym		= "thr_main";
@@ -306,13 +302,8 @@ la_version(uint_t version)
 		}
 	}
 
-#if defined(_LP64)
 	build_env_list1(&intlib_list, &intlib_listend,
 	    "APPTRACE_INTERCEPTORS64");
-#else
-	build_env_list1(&intlib_list, &intlib_listend,
-	    "APPTRACE_INTERCEPTORS");
-#endif
 
 	/* Set up lists interfaces to trace or ignore */
 	env_to_intlist(&trace_list, "APPTRACE_INTERFACES");
@@ -468,32 +459,17 @@ la_preinit(uintptr_t *cookie)
 }
 
 /* ARGSUSED1 */
-#if defined(_LP64)
 uintptr_t
 la_symbind64(Elf64_Sym *symp, uint_t symndx, uintptr_t *refcook,
     uintptr_t *defcook, uint_t *sb_flags, char const *sym_name)
-#else
-uintptr_t
-la_symbind32(Elf32_Sym *symp, uint_t symndx, uintptr_t *refcook,
-    uintptr_t *defcook, uint_t *sb_flags)
-#endif
 {
-#if !defined(_LP64)
-	char const *sym_name = (char const *) symp->st_name;
-#endif
 	int intercept = 0, verbose = 0;
 	uintptr_t ret = symp->st_value;
 	uint_t ndx;
 	char *str;
 
-#if defined(_LP64)
 	if (ELF64_ST_TYPE(symp->st_info) != STT_FUNC)
 		goto end;
-#else
-	/* If we're not looking at a function, bug out */
-	if (ELF32_ST_TYPE(symp->st_info) != STT_FUNC)
-		goto end;
-#endif
 
 	if (verbose_list != NULL) {
 		/* apptrace ... -v verbose_list ... cmd */
@@ -554,18 +530,11 @@ uintptr_t
 la_amd64_pltenter(Elf64_Sym *symp, uint_t symndx, uintptr_t *refcookie,
 	uintptr_t *defcookie, La_amd64_regs *regset, uint_t *sb_flags,
 	char const *sym_name)
-#elif   defined(__i386)
-uintptr_t
-la_i86_pltenter(Elf32_Sym *symp, uint_t symndx, uintptr_t *refcookie,
-	uintptr_t *defcookie, La_i86_regs *regset, uint_t *sb_flags)
 #endif
 {
 	char		*defname = (char *)(*defcookie);
 	char		*refname = (char *)(*refcookie);
 	sigset_t	omask;
-#if	!defined(_LP64)
-	char const	*sym_name = (char const *)symp->st_name;
-#endif
 
 	char		buf[256];
 	GElf_Sym	sym;
@@ -694,19 +663,10 @@ fail:
 }
 
 /* ARGSUSED */
-#if	defined(_LP64)
 uintptr_t
 la_pltexit64(Elf64_Sym *symp, uint_t symndx, uintptr_t *refcookie,
 	uintptr_t *defcookie, uintptr_t retval, const char *sym_name)
-#else
-uintptr_t
-la_pltexit(Elf32_Sym *symp, uint_t symndx, uintptr_t *refcookie,
-	uintptr_t *defcookie, uintptr_t retval)
-#endif
 {
-#if	!defined(_LP64)
-	const char	*sym_name = (const char *)symp->st_name;
-#endif
 	sigset_t	omask;
 	char		buf[256];
 	GElf_Sym	sym;

@@ -1108,9 +1108,8 @@ nfslog_dprint(const int level, const char *fmt, ...)
  * NFS Log Flush system call
  * Caller must check privileges.
  */
-/* ARGSUSED */
 int
-nfsl_flush(struct nfsl_flush_args *args, model_t model)
+nfsl_flush(struct nfsl_flush_args *args)
 {
 	struct flush_thread_params *tparams;
 	struct nfsl_flush_args *nfsl_args;

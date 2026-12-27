@@ -22,6 +22,7 @@
 #
 # Copyright 2004 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 .KEEP_STATE:
@@ -30,9 +31,7 @@ PROG=	prctl
 OBJS=	prctl.o utils.o
 
 include ../Makefile.cmd
-include ../Makefile.cmd.64
 
-CFLAGS	+= $(CCVERBOSE)
 CERRWARN += -_gcc=-Wno-parentheses
 CERRWARN += $(CNOWARN_UNINIT)
 
@@ -41,20 +40,15 @@ SMATCH=off
 
 LDLIBS	+= -lproc -lproject
 
-ROOTBINLINK = $(PROG:%=$(ROOTBIN64)/%)
-
 .KEEP_STATE:
 
 all: $(PROG)
 
-install: all $(ROOTPROG) $(ROOTBINLINK)
+install: all $(ROOTPROG)
 
 $(PROG): $(OBJS)
 	$(LINK.c) $(OBJS) -o $@ $(LDLIBS)
 	$(POST_PROCESS)
-
-$(ROOTBINLINK):
-	$(RM) $@; $(SYMLINK) ../../bin/$(@F) $@
 
 clean:
 	$(RM) $(OBJS)

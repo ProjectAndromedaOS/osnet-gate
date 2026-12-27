@@ -24,6 +24,7 @@
 # Copyright (c) 2016, Chris Fraire <cfraire@me.com>.
 #
 # Copyright (c) 2018, Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
 LIBRARY=	libnwam.a
 VERS=		.1
@@ -50,7 +51,6 @@ LDLIBS +=	-lbsm -lc -ldladm -lnvpair -lscf -lsecdb -lsocket \
 
 SRCDIR =	../common
 
-CFLAGS +=       $(CCVERBOSE)
 CPPFLAGS +=	-I$(SRCDIR) -D_REENTRANT
 
 CERRWARN +=	-_gcc=-Wno-switch

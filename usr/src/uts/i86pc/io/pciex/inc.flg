@@ -75,7 +75,6 @@ find_files "s.*"	\
 
 # makefiles
 echo_file  usr/src/Makefile.master
-echo_file  usr/src/Makefile.master.64
 echo_file  usr/src/req.flg
 echo_file  usr/src/Makefile.psm
 echo_file  usr/src/Makefile.psm.targ

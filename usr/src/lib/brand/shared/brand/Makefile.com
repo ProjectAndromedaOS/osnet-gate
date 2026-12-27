@@ -24,6 +24,7 @@
 # Copyright 2013 Nexenta Systems, Inc.  All rights reserved.
 #
 # Copyright 2019 Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 COBJS =		brand_util.o
@@ -41,9 +42,7 @@ ASSRCS =	$(ASOBJS:%o=$(ISASRCDIR)/%s)
 SRCS =		$(CSRCS) $(ASSRCS)
 
 CPPFLAGS +=	-D_REENTRANT -U_ASM -I. -I../sys
-CFLAGS +=	$(CCVERBOSE)
 ASFLAGS +=	$(ASFLAGS_$(CURTYPE)) -D_ASM -I. -I../sys
-ASFLAGS64 +=	$(ASFLAGS_$(CURTYPE)) -D_ASM -I. -I../sys
 
 #
 # Disable stack protection as this code might be running in an s10 context.

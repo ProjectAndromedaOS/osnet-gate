@@ -22,6 +22,7 @@
 /*
  * Copyright 2008 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include "lint.h"
@@ -30,21 +31,8 @@
 #include <wchar.h>
 
 /*
- * In _LP64
- *	intmax_t and uintmax_t are always equivalent to
- *	int64_t and uint64_t, respectively.
- *
- * In _ILP32
- *	intmax_t and uintmax_t are equivalent to int64_t and uint64_t,
- *	respectively, when the following both conditions become
- *	true:
- *		- strict c89 mode is not used
- *		- _NO_LONGLONG is not defined
- *	Otherwise, intmax_t and uintmax_t are equivalent to
- *	int32_t and uint32_t, respectively.
- *
- * libc is compiled neither in strict-c89 mode nor is _NO_LONGLONG
- * defined.
+ * intmax_t and uintmax_t are equivalent to int64_t and uint64_t,
+ * respectively.
  */
 
 /* for int64_t instance */
@@ -60,19 +48,3 @@ wcstoumax(const wchar_t *nptr, wchar_t **endptr, int base)
 {
 	return ((uintmax_t)wcstoull(nptr, endptr, base));
 }
-
-#if	!defined(_LP64)
-/* for int32_t instance */
-int32_t
-_wcstoimax_c89(const wchar_t *nptr, wchar_t **endptr, int base)
-{
-	return ((int32_t)wcstol(nptr, endptr, base));
-}
-
-/* for int32_t instance */
-uint32_t
-_wcstoumax_c89(const wchar_t *nptr, wchar_t **endptr, int base)
-{
-	return ((uint32_t)wcstoul(nptr, endptr, base));
-}
-#endif

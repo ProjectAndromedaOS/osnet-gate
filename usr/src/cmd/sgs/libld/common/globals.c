@@ -25,6 +25,7 @@
  *
  * Copyright (c) 1989, 2010, Oracle and/or its affiliates. All rights reserved.
  * Copyright 2022 Oxide Computer Company
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -45,14 +46,6 @@ int		demangle_flag;	/* symbol demangling required */
 char		*Plibpath;	/* User specified -YP or defaults to LIBPATH */
 char		*Llibdir;	/* User specified -YL */
 char		*Ulibdir;	/* User specified -YU */
-
-/*
- * A default library search path is used if one was not supplied on the command
- * line.  Note: these strings can not use MSG_ORIG() since they are modified as
- * part of the path processing.
- */
-char		def64_Plibpath[] = "/lib/64:/usr/lib/64";
-char		def32_Plibpath[] = "/usr/ccs/lib:/lib:/usr/lib";
 
 /*
  * Rejected file error messages (indexed to match SGS_REJ_ values).

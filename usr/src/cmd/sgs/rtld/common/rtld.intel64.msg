@@ -1,6 +1,7 @@
 #
 # Copyright 2007 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 # CDDL HEADER START
 #
@@ -36,4 +37,3 @@
 @ _END_
 
 @ MSG_SYM_LAAMD64PLTENTER	"la_amd64_pltenter"
-@ MSG_PTH_RTLD_64	"/usr/lib/amd64/ld.so.1"

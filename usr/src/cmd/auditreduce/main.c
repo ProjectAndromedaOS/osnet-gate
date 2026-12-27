@@ -27,6 +27,7 @@
 /*
  * Copyright 2019 Joyent, Inc.
  * Copyright 2024 Oxide Computer Company
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -715,11 +716,7 @@ write_file_token(time_t when)
 	adr_t adr;			/* adr ptr */
 	struct timeval tv;		/* time now */
 	char	for_adr[16];		/* plenty of room */
-#ifdef _LP64
 	char	token_id = AUT_OTHER_FILE64;
-#else
-	char	token_id = AUT_OTHER_FILE32;
-#endif
 	short	i = 1;
 	char	c = '\0';
 
@@ -727,11 +724,7 @@ write_file_token(time_t when)
 	tv.tv_usec = 0;
 	adr_start(&adr, for_adr);
 	adr_char(&adr, &token_id, 1);
-#ifdef _LP64
 	adr_int64(&adr, (int64_t *)&tv, 2);
-#else
-	adr_int32(&adr, (int32_t *)&tv, 2);
-#endif
 	adr_short(&adr, &i, 1);
 	adr_char(&adr, &c, 1);
 

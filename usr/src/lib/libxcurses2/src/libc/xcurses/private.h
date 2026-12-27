@@ -30,6 +30,7 @@
  * XCurses Library
  *
  * Copyright 1990, 1995 by Mortice Kern Systems Inc.  All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  *
  */
 
@@ -167,11 +168,7 @@ extern int	__m_cc_compare(const cchar_t *, const cchar_t *, int);
 extern int	__m_cc_replace(WINDOW *, int, int, const cchar_t *, int);
 extern int	__m_cc_add(WINDOW *, int, int, const cchar_t *, int,
 	int *, int *);
-#if defined(_LP64)
 extern void	__m_cc_hash(WINDOW *, unsigned int *, int);
-#else
-extern void	__m_cc_hash(WINDOW *, unsigned long *, int);
-#endif
 
 extern int	__m_set_echo(int);
 extern int	__m_tty_get(struct termios *);

@@ -33,7 +33,6 @@ CPP_CMD		= $(CC) -E -Xs
 # far as is important.
 CSTD		=
 CFLAGS		+= -std=gnu89
-CFLAGS64	+= -std=gnu89
 
 M4FLAGS		= -D__STDC__ -DPIC
 
@@ -41,7 +40,6 @@ LDBLDIR_i386	= LD
 LDBLDIR		= $(LDBLDIR_$(MACH))
 
 CFLAGS		+= $(C_PICFLAGS)
-CFLAGS64	+= $(C_PICFLAGS)
 
 CPPFLAGS	+= -I$(LIBMSRC)/C \
 		-I$(LIBMSRC)/$(LDBLDIR) -I$(LIBMDIR)/$(TARGET_ARCH)/src
@@ -52,15 +50,12 @@ $(RELEASE_BUILD)CPPFLAGS += -DNDEBUG
 # providing no -xc99 to Studio, in that it gets us the C99 language features,
 # but not values-xpg6, the reason for which is outlined with CSTD.
 CFLAGS		+= -_gcc=-D__C99FEATURES__
-CFLAGS64	+= -_gcc=-D__C99FEATURES__
 
 # libm depends on integer overflow characteristics
 CFLAGS		+= -_gcc=-fno-strict-overflow
-CFLAGS64	+= -_gcc=-fno-strict-overflow
 
 # sparse currently has no _Complex support
 CFLAGS		+= -_smatch=off
-CFLAGS64	+= -_smatch=off
 
 $(DYNLIB)	:= LDLIBS += -lc
 
@@ -71,7 +66,6 @@ FPDEF_amd64	= -DARCH_amd64
 FPDEF		= $(FPDEF_$(TARGET_ARCH))
 
 ASFLAGS		+= -D_ASM $(FPDEF)
-ASFLAGS64	+= -D_ASM $(FPDEF)
 
 XARCH_i386	= f80387
 XARCH_amd64	= amd64
@@ -82,8 +76,6 @@ ASOPT_amd64	= -xarch=$(XARCH) $(AS_PICFLAGS)
 ASOPT		= $(ASOPT_$(TARGET_ARCH))
 
 ASFLAGS		+= $(ASOPT)
-ASFLAGS64	+= $(ASOPT)
 
 CPPFLAGS	+= $(CPPFLAGS_$(MACH))
 ASFLAGS		+= $(CPPFLAGS)
-ASFLAGS64	+= $(CPPFLAGS)

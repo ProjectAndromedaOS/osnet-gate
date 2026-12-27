@@ -23,6 +23,7 @@
 #
 # Copyright 2008 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 #
@@ -45,16 +46,16 @@ cat > Makefile <<EOF
 all: main altlib.so
 
 main: main.o
-	gcc -m32 -o main main.o
+	gcc -m64 -o main main.o
 
 main.o: main.c
-	gcc -m32 -c main.c
+	gcc -m64 -c main.c
 
 altlib.so: altlib.o
-	gcc -m32 -shared -o altlib.so altlib.o -lc
+	gcc -m64 -shared -o altlib.so altlib.o -lc
 
 altlib.o: altlib.c
-	gcc -m32 -fPIC -c altlib.c
+	gcc -m64 -fPIC -c altlib.c
 EOF
 
 cat > altlib.c <<EOF

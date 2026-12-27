@@ -24,7 +24,8 @@
 .\" or other dealings in this Software without prior written authorization
 .\" of the copyright holder.
 .\" Portions Copyright (c) 2007, Sun Microsystems, Inc. All Rights Reserved.
-.TH LIBTECLA 3LIB "Jun 1, 2004"
+.\" Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
+.TH LIBTECLA 3LIB "Dec 26, 2026"
 .SH NAME
 libtecla \- interactive command line input library
 .SH SYNOPSIS
@@ -114,15 +115,6 @@ l l .
 .ad
 .RS 29n
 shared object
-.RE
-
-.sp
-.ne 2
-.na
-\fB\fB/usr/lib/64/libtecla.so.1\fR\fR
-.ad
-.RS 29n
-64-bit shared object
 .RE
 
 .SH ATTRIBUTES

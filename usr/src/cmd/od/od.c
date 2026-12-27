@@ -15,6 +15,7 @@
 
 /*
  * Copyright 2019 Joyent, Inc.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -410,13 +411,8 @@ refill(buffer_t *b)
 
 #define	STR1	"C1"
 #define	STR2	"S2"
-#ifdef	_LP64
 #define	STR8	"L8"
 #define	STR4	"I4"
-#else
-#define	STR8	"8"
-#define	STR4	"IL4"
-#endif
 
 static void
 do_type_string(char *typestr)

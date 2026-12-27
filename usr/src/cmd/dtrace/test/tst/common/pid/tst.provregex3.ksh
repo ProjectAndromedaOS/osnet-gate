@@ -23,6 +23,7 @@
 #
 # Copyright 2008 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 #
@@ -46,16 +47,16 @@ cat > Makefile <<EOF
 all: main
 
 main: main.o prov.o
-	gcc -m32 -o main main.o prov.o
+	gcc -m64 -o main main.o prov.o
 
 main.o: main.c prov.h
-	gcc -m32 -c main.c
+	gcc -m64 -c main.c
 
 prov.h: prov.d
 	$dtrace -h -s prov.d
 
 prov.o: prov.d main.o
-	$dtrace -G -32 -s prov.d main.o
+	$dtrace -G -64 -s prov.d main.o
 EOF
 
 cat > prov.d <<EOF

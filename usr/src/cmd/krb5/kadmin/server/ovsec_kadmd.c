@@ -28,6 +28,7 @@
 
 /*
  * Copyright (C) 1998 by the FundsXpress, INC.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  *
  * All rights reserved.
  *
@@ -538,7 +539,6 @@ int main(int argc, char *argv[])
 	if (getrlimit(RLIMIT_NOFILE, &rl) == 0) {
 		rl.rlim_cur = rl.rlim_max = MAX(rl.rlim_max, FD_SETSIZE);
 		(void) setrlimit(RLIMIT_NOFILE, &rl);
-		(void) enable_extended_FILE_stdio(-1, -1);
 	}
 
      if ((ret = kadm5_init_krb5_context(&context))) {

@@ -24,6 +24,7 @@
 # Use is subject to license terms.
 #
 # Copyright (c) 2018, Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 # ucbcmd/Makefile.ucbcmd
 #
@@ -40,16 +41,10 @@ ROOTBIN=	$(ROOT)/usr/ucb
 ROOTLIB=	$(ROOT)/usr/ucblib
 ROOTETC=	$(ROOT)/etc
 ROOTSHLIB=	$(ROOT)/usr/share/lib
-ROOTBIN32=	$(ROOTBIN)/$(MACH32)
-ROOTBIN64=	$(ROOTBIN)/$(MACH64)
 
 ROOTPROG=	$(PROG:%=$(ROOTBIN)/%)
 ROOTLIBPROG=	$(PROG:%=$(ROOTLIB)/%)
 ROOTETCPROG=	$(PROG:%=$(ROOTETC)/%)
-ROOTPROG64=	$(PROG:%=$(ROOTBIN64)/%)
-ROOTPROG32=	$(PROG:%=$(ROOTBIN32)/%)
-
-ISAEXEC=	$(ROOT)/usr/lib/isaexec
 
 # don't lint any of ucbcmd
 SMATCH=off
@@ -72,12 +67,6 @@ $(ROOTLIB)/%: %
 	$(INS.file)
 
 $(ROOTETC)/%: %
-	$(INS.file)
-
-$(ROOTBIN64)/%: %
-	$(INS.file)
-
-$(ROOTBIN32)/%: %
 	$(INS.file)
 
 # Define the majority text domain in this directory

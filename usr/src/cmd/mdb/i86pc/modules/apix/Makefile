@@ -20,8 +20,9 @@
 #
 #
 # Copyright (c) 2010, Oracle and/or its affiliates. All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 include $(SRC)/Makefile.master
-$(BUILD64)SUBDIRS += 	$(MACH64)
+SUBDIRS = 	$(MACH64)
 include ../../../Makefile.subdirs

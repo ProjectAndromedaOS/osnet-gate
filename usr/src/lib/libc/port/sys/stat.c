@@ -22,6 +22,7 @@
 /*
  * Copyright 2010 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include "lint.h"
@@ -29,50 +30,6 @@
 #include <sys/syscall.h>
 #include <sys/stat.h>
 #include <sys/fcntl.h>
-
-#if !defined(_LP64) && _FILE_OFFSET_BITS == 64
-
-#pragma weak _fstatat64 = fstatat64
-int
-fstatat64(int fd, const char *name, struct stat64 *sb, int flags)
-{
-	return (syscall(SYS_fstatat64, fd, name, sb, flags));
-}
-
-#pragma weak _stat64 = stat64
-int
-stat64(const char *name, struct stat64 *sb)
-{
-#if defined(_RETAIN_OLD_SYSCALLS)
-	return (syscall(SYS_stat64, name, sb));
-#else
-	return (fstatat64(AT_FDCWD, name, sb, 0));
-#endif
-}
-
-#pragma weak _lstat64 = lstat64
-int
-lstat64(const char *name, struct stat64 *sb)
-{
-#if defined(_RETAIN_OLD_SYSCALLS)
-	return (syscall(SYS_lstat64, name, sb));
-#else
-	return (fstatat64(AT_FDCWD, name, sb, AT_SYMLINK_NOFOLLOW));
-#endif
-}
-
-#pragma weak _fstat64 = fstat64
-int
-fstat64(int fd, struct stat64 *sb)
-{
-#if defined(_RETAIN_OLD_SYSCALLS)
-	return (syscall(SYS_fstat64, fd, sb));
-#else
-	return (fstatat64(fd, NULL, sb, 0));
-#endif
-}
-
-#else	/* !defined(_LP64) && _FILE_OFFSET_BITS == 64 */
 
 #pragma weak _fstatat = fstatat
 int
@@ -113,5 +70,3 @@ fstat(int fd, struct stat *sb)
 	return (fstatat(fd, NULL, sb, 0));
 #endif
 }
-
-#endif	/* !defined(_LP64) && _FILE_OFFSET_BITS == 64 */

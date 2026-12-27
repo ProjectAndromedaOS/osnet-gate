@@ -27,6 +27,7 @@
 /*
  * Copyright 2010 Nexenta Systems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 #ifndef	_MBSTATET_H
 #define	_MBSTATET_H
@@ -35,11 +36,7 @@
  * This structure is totally opaque. The value mirrors wchar_impl.h.
  */
 typedef struct __mbstate_t {
-#if defined(_LP64)
         long    __filler[4];
-#else
-        int     __filler[6];
-#endif
 } __mbstate_t;
 
 #endif	/* _MBSTATET_H */

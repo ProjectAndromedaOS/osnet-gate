@@ -29,6 +29,7 @@
  * Includes MKS-specific things and posix routines.
  *
  * Copyright 1985, 1993 by Mortice Kern Systems Inc.  All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  *
  * $Header: /rd/h/rcs/mks.h 1.233 1995/09/28 19:45:19 mark Exp $
  */
@@ -58,10 +59,6 @@ typedef	void	(*_sigfun_t)(int);
 /*
  * MKS-specific library entry points.
  */
-#if defined(_LP64)
 extern void	m_crcposix(unsigned int *, const unsigned char *, size_t);
-#else
-extern void	m_crcposix(unsigned long *, const unsigned char *, size_t);
-#endif
 
 #endif	/* __M_MKS_H__ */

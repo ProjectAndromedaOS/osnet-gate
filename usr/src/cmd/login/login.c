@@ -24,6 +24,7 @@
  * Use is subject to license terms.
  *
  * Copyright 2023 OmniOS Community Edition (OmniOSce) Association.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*	Copyright (c) 1984, 1986, 1987, 1988, 1989 AT&T	*/
@@ -2431,7 +2432,7 @@ print_banner(void)
 {
 #ifdef DOBANNER
 	uname(&un);
-#if i386
+#if defined(__x86)
 	(void) printf("UNIX System V/386 Release %s\n%s\n"
 	    "Copyright (C) 1984, 1986, 1987, 1988 AT&T\n"
 	    "Copyright (C) 1987, 1988 Microsoft Corp.\nAll Rights Reserved\n",
@@ -2446,7 +2447,7 @@ print_banner(void)
 	(void) printf("UNIX System V Release %s AT&T %s\n%s\n"
 	    "Copyright (c) 1984, 1986, 1987, 1988 AT&T\nAll Rights Reserved\n",
 	    un.release, un.machine, un.nodename);
-#endif /* i386 */
+#endif /* __x86 */
 #endif /* DOBANNER */
 }
 

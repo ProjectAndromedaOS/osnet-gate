@@ -11,12 +11,12 @@
 
 #
 # Copyright 2019 Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 PROG = rdmsr
 
 include ../Makefile.cmd
-include ../Makefile.cmd.64
 
 .KEEP_STATE:
 

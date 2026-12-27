@@ -23,6 +23,7 @@
 # Use is subject to license terms.
 #
 # Copyright (c) 2018, Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
 PROG=	whodo
 
@@ -31,9 +32,8 @@ OBJS=	whodo.o
 SRCS=	$(OBJS:%.o=../%.c)
 
 include ../../Makefile.cmd
-include ../../Makefile.cmd.64
 
-CFLAGS64	+= $(CCVERBOSE)
+CFLAGS	+= $(CCVERBOSE)
 CERRWARN	+= -_gcc=-Wno-parentheses
 
 SMOFF += strcpy_overflow

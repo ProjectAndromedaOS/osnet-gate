@@ -11,25 +11,14 @@
 
 #
 # Copyright 2015 Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 include		../../Makefile.lib
 
 HDRS =		libvarpd.h libvarpd_client.h libvarpd_provider.h
 HDRDIR =	common
-SUBDIRS =	$(MACH)
-$(BUILD64)SUBDIRS +=	$(MACH64)
-
-TYPECHECK_LIB =	libvarpd.so.1
-TYPELIST = \
-	varpd_client_instance_arg_t \
-	varpd_client_nprops_arg_t \
-	varpd_client_propinfo_arg_t \
-	varpd_client_eresp_t \
-	varpd_persist_header_t \
-	overlay_targ_cache_entry_t \
-	overlay_targ_cache_t \
-	overlay_targ_cache_iter_t
+SUBDIRS =	$(MACH64)
 
 all :=		TARGET = all
 clean :=	TARGET = clean
@@ -44,7 +33,7 @@ install:	$(SUBDIRS) $(VARPD_MAPFILES) install_h
 
 install_h:	$(ROOTHDRS)
 
-check:		$(CHECKHDRS) $(TYPECHECK)
+check:		$(CHECKHDRS)
 
 $(SUBDIRS):  FRC
 	@cd $@; pwd; $(MAKE) $(TARGET)

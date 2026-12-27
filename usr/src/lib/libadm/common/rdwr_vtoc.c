@@ -22,6 +22,7 @@
 /*
  * Copyright 2008 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*LINTLIBRARY*/
@@ -228,16 +229,11 @@ read_extvtoc(int fd, struct extvtoc *extvtoc)
 			if ((ret = read_vtoc(fd, oldvtocp)) < 0)
 				return (ret);
 
-#ifdef _LP64
 			/*
 			 * 64-bit vtoc and extvtoc have the same field sizes
 			 * and offsets.
 			 */
 			bcopy(oldvtocp, extvtoc, sizeof (struct extvtoc));
-#else
-			bzero(extvtoc, sizeof (struct extvtoc));
-			libadm_vtoc_copy(oldvtocp, extvtoc);
-#endif
 			return (ret);
 
 
@@ -337,17 +333,11 @@ write_extvtoc(int fd, struct extvtoc *extvtoc)
 		case EOVERFLOW:
 			return (VT_EOVERFLOW);
 		case ENOTTY:
-#ifdef _LP64
 			/*
 			 * 64-bit vtoc and extvtoc have the same field sizes
 			 * and offsets.
 			 */
 			bcopy(extvtoc, oldvtocp, sizeof (struct vtoc));
-#else
-			bzero(oldvtocp, sizeof (struct vtoc));
-			libadm_vtoc_copy(extvtoc, oldvtocp);
-
-#endif
 			return (write_vtoc(fd, &oldvtoc));
 
 		default:

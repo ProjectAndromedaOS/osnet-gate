@@ -24,6 +24,7 @@
 /*
  * Copyright 2005 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #pragma weak __sinf = sinf
@@ -36,9 +37,6 @@
 
 extern const int _TBL_ipio2_inf[];
 extern int __rem_pio2m(double *, double *, int, int, int, const int *);
-#if defined(__i386) && !defined(__amd64)
-extern int __swapRP(int);
-#endif
 
 static const double C[] = {
 	1.85735322054308378716204874632872525989806770558e-0003,
@@ -107,21 +105,12 @@ sinf(float x)
 			    (C3 + z * (C4 + z))));
 		}
 	} else if (ix <= 0x49c90fdb) {	/* |x| < 2^19*pi */
-#if defined(__i386) && !defined(__amd64)
-		int	rp;
-
-		rp = __swapRP(fp_extended);
-#endif
 		w = y * invpio2;
 		if (hx < 0)
 			n = (int)(w - half);
 		else
 			n = (int)(w + half);
 		y = (y - n * pio2_1) - n * pio2_t;
-#if defined(__i386) && !defined(__amd64)
-		if (rp != fp_extended)
-			(void) __swapRP(rp);
-#endif
 	} else {
 		if (ix >= 0x7f800000)
 			return (x / x);	/* sin(Inf or NaN) is NaN */

@@ -26,6 +26,7 @@
 # Copyright 2010 Nexenta Systems, Inc.  All rights reserved.
 # Copyright (c) 2018, Joyent, Inc.
 # Copyright 2021 OmniOS Community Edition (OmniOSce) Association.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 PROG= alias
@@ -86,7 +87,6 @@ ROOTXPG4ALIAS= \
 ROOTALIASPROG= $(ALIASPROG:%=$(ROOTBIN)/%)
 
 include ../../../Makefile.cmd
-$(SPARC_BLD)include ../../../Makefile.cmd.64
 
 FILEMODE= 555
 CERRWARN += -_gcc=-Wno-parentheses
@@ -127,7 +127,6 @@ CPPFLAGS= \
 	-I$(ROOT)/usr/include
 
 CFLAGS += $(ASTCFLAGS)
-CFLAGS64 += $(ASTCFLAGS64)
 
 ROOTCMDDIR=$(ROOT)/usr/bin
 

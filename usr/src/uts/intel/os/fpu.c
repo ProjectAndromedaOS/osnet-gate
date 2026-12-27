@@ -2160,7 +2160,7 @@ typedef struct xsave_proc_info {
 	 */
 	void	(*xi_fill)(const fpu_ctx_t *, const struct xsave_proc_info *,
 	    void *);
-	bool	(*xi_valid)(model_t, const void *);
+	bool	(*xi_valid)(const void *);
 	void	(*xi_set)(fpu_ctx_t *, const struct xsave_proc_info *,
 	    uint64_t, const void *);
 	/*
@@ -2267,7 +2267,7 @@ fpu_proc_xregs_std_fill(const fpu_ctx_t *fpu, const xsave_proc_info_t *info,
  * data, if it is identical, then we will accept it (and do nothing).
  */
 static bool
-fpu_proc_xregs_xcr_valid(model_t model, const void *datap)
+fpu_proc_xregs_xcr_valid(const void *datap)
 {
 	const prxregset_xcr_t *xcr = datap;
 
@@ -2284,7 +2284,7 @@ fpu_proc_xregs_xcr_valid(model_t model, const void *datap)
  * present.
  */
 static bool
-fpu_proc_xregs_xsave_valid(model_t model, const void *datap)
+fpu_proc_xregs_xsave_valid(const void *datap)
 {
 	const prxregset_xsave_t *xsave = datap;
 	uint64_t rsvd[6] = { 0 };
@@ -2716,7 +2716,6 @@ int
 fpu_proc_xregs_set(klwp_t *lwp, void *buf)
 {
 	prxregset_hdr_t *prx = buf;
-	model_t model = lwp_getdatamodel(lwp);
 	uint64_t bv_found = 0;
 	const prxregset_xsave_t *xsave = NULL;
 	fpu_ctx_t *fpu = &lwp->lwp_pcb.pcb_fpu;
@@ -2750,7 +2749,7 @@ fpu_proc_xregs_set(klwp_t *lwp, void *buf)
 			found = true;
 			data = (void *)((uintptr_t)buf + info->pri_offset);
 			if (fpu_xsave_info[pt].xi_valid != NULL &&
-			    !fpu_xsave_info[pt].xi_valid(model, data)) {
+			    !fpu_xsave_info[pt].xi_valid(data)) {
 				return (EINVAL);
 			}
 

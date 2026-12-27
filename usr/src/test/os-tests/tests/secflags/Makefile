@@ -10,7 +10,7 @@
 #
 
 # Copyright 2015, Richard Lowe.
-
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
 include $(SRC)/cmd/Makefile.cmd
 include $(SRC)/test/Makefile.com
@@ -28,7 +28,7 @@ PROG =	secflags_aslr		\
 	secflags_truss		\
 	secflags_zonecfg
 
-PROG += addrs-32 addrs-64 stacky
+PROG += addrs-64 stacky
 
 ROOTOPTPKG = $(ROOT)/opt/os-tests
 TESTDIR = $(ROOTOPTPKG)/tests/secflags
@@ -38,12 +38,8 @@ $(CMDS) := FILEMODE = 0555
 
 CLEANFILES= stacky.o
 
-addrs-32: addrs.c
-	$(LINK.c) addrs.c -o $@ $(LDLIBS)
-	$(POST_PROCESS)
-
 addrs-64: addrs.c
-	$(LINK64.c) addrs.c -o $@ $(LDLIBS64)
+	$(LINK.c) addrs.c -o $@ $(LDLIBS)
 	$(POST_PROCESS)
 
 stacky := MAPFILE.NES=			# Will foil the test, clearly

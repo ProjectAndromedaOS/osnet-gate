@@ -22,6 +22,7 @@
 /*
  * Copyright 2009 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include	<unistd.h>
@@ -49,58 +50,24 @@ originlddstub(char *buffer, const char *orgfile)
 	return (1);
 }
 
-static char	orgstub[PATH_MAX], orgstub64[PATH_MAX];
-static int	orgflag, orgflag64;
+static char	orgstub[PATH_MAX];
+static int	orgflag;
 
 /*
  * Determine what lddstub to run.
  */
 const char *
-conv_lddstub(int class)
+conv_lddstub(void)
 {
-	const char *stub;
-
-	/*
-	 * Establish defaults.
-	 */
-	if (class == ELFCLASS32)
-		stub = MSG_ORIG(MSG_PTH_LDDSTUB);
-	else
-		stub = MSG_ORIG(MSG_PTH_LDDSTUB_64);
-
 	/*
 	 * Provided we're not secure, determine lddstub's location from our
 	 * own origin.
 	 */
-	if (geteuid()) {
-		if ((class == ELFCLASS32) && (orgflag != -1)) {
-			if (orgflag == 0) {
-				/* BEGIN CSTYLED */
-				if ((orgflag = originlddstub(orgstub,
-#ifdef	_LP64
-				    MSG_ORIG(MSG_ORG_64LDD_32STUB))) == -1)
-#else
-				    MSG_ORIG(MSG_ORG_32LDD_32STUB))) == -1)
-#endif
-					return (stub);
-				/* END CSTYLED */
-			}
-			stub = (const char *)orgstub;
-		}
-		if ((class == ELFCLASS64) && (orgflag64 != -1)) {
-			if (orgflag64 == 0) {
-				/* BEGIN CSTYLED */
-				if ((orgflag64 = originlddstub(orgstub64,
-#ifdef	_LP64
-				    MSG_ORIG(MSG_ORG_64LDD_64STUB))) == -1)
-#else
-				    MSG_ORIG(MSG_ORG_32LDD_64STUB))) == -1)
-#endif
-					return (stub);
-				/* END CSTYLED */
-			}
-			stub = (const char *)orgstub64;
-		}
+	if (geteuid() && (orgflag != -1)) {
+		if ((orgflag == 0) && ((orgflag = originlddstub(orgstub,
+		    MSG_ORIG(MSG_ORG_LDDSTUB))) == -1))
+			return (MSG_ORIG(MSG_PTH_LDDSTUB));
+		return (orgstub);
 	}
-	return (stub);
+	return (MSG_ORIG(MSG_PTH_LDDSTUB));
 }

@@ -23,6 +23,7 @@
 # Use is subject to license terms.
 #
 # Copyright 2019 RackTop Systems.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 LIBRARYCCC =	libsun_fc.a
@@ -134,8 +135,6 @@ INCS +=		-I$(SRC)/lib/hbaapi/common
 
 CCFLAGS +=	-D_POSIX_PTHREAD_SEMANTICS
 CCFLAGS +=	-_g++=-std=c++98
-CCFLAGS64 +=	-D_POSIX_PTHREAD_SEMANTICS
-CCFLAGS64 +=	-_g++=-std=c++98
 CPPFLAGS +=	$(INCS) -DBUILD_TIME='"Wed Sep 24 12:00:00 2008"'
 
 CCERRWARN +=	-_gcc=-Wno-reorder

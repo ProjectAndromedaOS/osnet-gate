@@ -23,17 +23,15 @@
 # Copyright 2007 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
 # Copyright 2015 Igor Kozhukhov <ikozhukhov@gmail.com>
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 include		$(SRC)/Makefile.master
 
-
-FILES=	$(MACH)_gcc_map.noexeglobs
+FILES=	$(MACH64)_gcc_map.noexeglobs
 
 NATIVE_LIBS	+= libc.so
 LDFLAGS		+= $(BDIRECT)
-
-$(BUILD64)FILES += $(MACH64)_gcc_map.noexeglobs
 
 SYMS1=		syms.1
 SYMS2=		syms.2
@@ -69,10 +67,8 @@ clobber:	clean
 # mapfiles are not delivered into the $ROOT area, and therefore are not
 # delivered as packaged components of the OSNet.
 
-$(MACH)_cc_map.noexeglobs :=	LINK =	$(LINK.c)
-$(MACH64)_cc_map.noexeglobs :=	LINK =	$(LINK64.c)
-$(MACH)_gcc_map.noexeglobs :=	LINK =	$(LINK.c)
-$(MACH64)_gcc_map.noexeglobs :=	LINK =	$(LINK64.c)
+$(MACH64)_cc_map.noexeglobs :=	LINK =	$(LINK.c)
+$(MACH64)_gcc_map.noexeglobs :=	LINK =	$(LINK.c)
 
 # This generic target creates two dynamic executables from an empty "main"
 # program.  These objects are not executed, but are analyzed to determine the

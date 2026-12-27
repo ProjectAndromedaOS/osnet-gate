@@ -24,6 +24,7 @@
 # Use is subject to license terms.
 #
 # Copyright (c) 2018, Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
 LIBRARY=	libcurses.a
 VERS=	.1
@@ -138,8 +139,6 @@ SRCDIR =	../screen
 
 LIBS =		$(DYNLIB)
 
-CFLAGS	+=	$(CCVERBOSE)
-
 CERRWARN +=	-_gcc=-Wno-char-subscripts
 CERRWARN +=	$(CNOWARN_UNINIT)
 CERRWARN +=	-_gcc=-Wno-parentheses
@@ -166,30 +165,13 @@ COMPATLINKS +=	usr/ccs/lib/libcurses.so \
 		lib/libtermlib.so \
 		lib/libtermlib.so.1
 
-COMPATLINKS64 +=	usr/ccs/lib/$(MACH64)/libcurses.so \
-			usr/ccs/lib/$(MACH64)/libtermlib.so \
-			usr/lib/$(MACH64)/libtermlib.so \
-			usr/lib/$(MACH64)/libtermlib.so.1 \
-			lib/$(MACH64)/libtermlib.so \
-			lib/$(MACH64)/libtermlib.so.1
-
 $(ROOT)/usr/ccs/lib/libcurses.so := COMPATLINKTARGET=../../../lib/libcurses.so.1
 $(ROOT)/usr/ccs/lib/libtermlib.so := \
 	COMPATLINKTARGET=../../../lib/libcurses.so.1
-$(ROOT)/usr/ccs/lib/$(MACH64)/libcurses.so := \
-	COMPATLINKTARGET=../../../../lib/$(MACH64)/libcurses.so.1
-$(ROOT)/usr/ccs/lib/$(MACH64)/libtermlib.so := \
-	COMPATLINKTARGET=../../../../lib/$(MACH64)/libcurses.so.1
 $(ROOT)/usr/lib/libtermlib.so.1 := COMPATLINKTARGET= ../../lib/libcurses.so.1
 $(ROOT)/usr/lib/libtermlib.so := COMPATLINKTARGET= ../../lib/libcurses.so.1
-$(ROOT)/usr/lib/$(MACH64)/libtermlib.so.1 := \
-	COMPATLINKTARGET= ../../../lib/$(MACH64)/libcurses.so.1
-$(ROOT)/usr/lib/$(MACH64)/libtermlib.so := \
-	COMPATLINKTARGET= ../../../lib/$(MACH64)/libcurses.so.1
 $(ROOT)/lib/libtermlib.so.1 := COMPATLINKTARGET= libcurses.so.1
 $(ROOT)/lib/libtermlib.so := COMPATLINKTARGET= libtermlib.so.1
-$(ROOT)/lib/$(MACH64)/libtermlib.so.1 := COMPATLINKTARGET= libcurses.so.1
-$(ROOT)/lib/$(MACH64)/libtermlib.so := COMPATLINKTARGET= libtermlib.so.1
 
 #
 # Include library targets

@@ -27,6 +27,7 @@
 /*
  * Copyright (c) 2019 Joyent, Inc.
  * Copyright (c) 2015 by Delphix. All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -640,17 +641,10 @@ size_t pagesize;
  * zero.
  */
 static int umem_alloc_sizes[] = {
-#ifdef _LP64
 	1 * 8,
 	1 * 16,
 	2 * 16,
 	3 * 16,
-#else
-	1 * 8,
-	2 * 8,
-	3 * 8,
-	4 * 8,		5 * 8,		6 * 8,		7 * 8,
-#endif
 	4 * 16,		5 * 16,		6 * 16,		7 * 16,
 	4 * 32,		5 * 32,		6 * 32,		7 * 32,
 	4 * 64,		5 * 64,		6 * 64,		7 * 64,

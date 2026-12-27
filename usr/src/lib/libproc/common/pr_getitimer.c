@@ -22,6 +22,7 @@
 /*
  * Copyright (c) 1997-2000 by Sun Microsystems, Inc.
  * All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <sys/isa_defs.h>
@@ -40,10 +41,8 @@ pr_getitimer(struct ps_prochandle *Pr, int which, struct itimerval *itv)
 	argdes_t argd[2];	/* arg descriptors for getitimer() */
 	argdes_t *adp;
 	int error;
-#ifdef _LP64
 	int victim32 = (Pstatus(Pr)->pr_dmodel == PR_MODEL_ILP32);
 	struct itimerval32 itimerval32;
-#endif
 
 	if (Pr == NULL)		/* no victim process */
 		return (getitimer(which, itv));
@@ -59,7 +58,6 @@ pr_getitimer(struct ps_prochandle *Pr, int which, struct itimerval *itv)
 	adp->arg_value = 0;
 	adp->arg_type = AT_BYREF;
 	adp->arg_inout = AI_OUTPUT;
-#ifdef _LP64
 	if (victim32) {
 		adp->arg_object = &itimerval32;
 		adp->arg_size = sizeof (itimerval32);
@@ -67,10 +65,6 @@ pr_getitimer(struct ps_prochandle *Pr, int which, struct itimerval *itv)
 		adp->arg_object = itv;
 		adp->arg_size = sizeof (*itv);
 	}
-#else	/* _LP64 */
-	adp->arg_object = itv;
-	adp->arg_size = sizeof (*itv);
-#endif	/* _LP64 */
 
 	error = Psyscall(Pr, &rval, SYS_getitimer, 2, &argd[0]);
 
@@ -78,11 +72,9 @@ pr_getitimer(struct ps_prochandle *Pr, int which, struct itimerval *itv)
 		errno = (error > 0)? error : ENOSYS;
 		return (-1);
 	}
-#ifdef _LP64
 	if (victim32) {
 		ITIMERVAL32_TO_ITIMERVAL(itv, &itimerval32);
 	}
-#endif	/* _LP64 */
 	return (rval.sys_rval1);
 }
 
@@ -97,11 +89,9 @@ pr_setitimer(struct ps_prochandle *Pr,
 	argdes_t argd[3];	/* arg descriptors for setitimer() */
 	argdes_t *adp;
 	int error;
-#ifdef _LP64
 	int victim32 = (Pstatus(Pr)->pr_dmodel == PR_MODEL_ILP32);
 	struct itimerval32 itimerval32;
 	struct itimerval32 oitimerval32;
-#endif	/* _LP64 */
 
 	if (Pr == NULL)		/* no victim process */
 		return (setitimer(which, (struct itimerval *)itv, oitv));
@@ -117,7 +107,6 @@ pr_setitimer(struct ps_prochandle *Pr,
 	adp->arg_value = 0;
 	adp->arg_type = AT_BYREF;
 	adp->arg_inout = AI_INPUT;
-#ifdef _LP64
 	if (victim32) {
 		ITIMERVAL_TO_ITIMERVAL32(&itimerval32, itv);
 		adp->arg_object = (void *)&itimerval32;
@@ -126,10 +115,6 @@ pr_setitimer(struct ps_prochandle *Pr,
 		adp->arg_object = (void *)itv;
 		adp->arg_size = sizeof (*itv);
 	}
-#else	/* _LP64 */
-	adp->arg_object = (void *)itv;
-	adp->arg_size = sizeof (*itv);
-#endif	/* _LP64 */
 
 	adp++;			/* oitv argument */
 	adp->arg_value = 0;
@@ -141,7 +126,6 @@ pr_setitimer(struct ps_prochandle *Pr,
 	} else {
 		adp->arg_type = AT_BYREF;
 		adp->arg_inout = AI_OUTPUT;
-#ifdef _LP64
 		if (victim32) {
 			adp->arg_object = (void *)&oitimerval32;
 			adp->arg_size = sizeof (oitimerval32);
@@ -149,10 +133,6 @@ pr_setitimer(struct ps_prochandle *Pr,
 			adp->arg_object = oitv;
 			adp->arg_size = sizeof (*oitv);
 		}
-#else	/* _LP64 */
-		adp->arg_object = oitv;
-		adp->arg_size = sizeof (*oitv);
-#endif	/* _LP64 */
 	}
 
 	error = Psyscall(Pr, &rval, SYS_setitimer, 3, &argd[0]);
@@ -161,10 +141,8 @@ pr_setitimer(struct ps_prochandle *Pr,
 		errno = (error > 0)? error : ENOSYS;
 		return (-1);
 	}
-#ifdef _LP64
 	if (victim32 && oitv != NULL) {
 		ITIMERVAL32_TO_ITIMERVAL(oitv, &oitimerval32);
 	}
-#endif	/* _LP64 */
 	return (rval.sys_rval1);
 }

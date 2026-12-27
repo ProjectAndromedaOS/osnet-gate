@@ -29,6 +29,7 @@
 # Copyright 2021 Joyent, Inc.
 # Copyright 2018 Jason King
 # Copyright 2025 Oxide Computer Company
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 .KEEP_STATE:
@@ -114,9 +115,7 @@ PROG = mdb
 OBJS = $(SRCS:%.c=%.o) mdb_lex.o mdb_grammar.o
 
 LINK = adb
-ROOTLINK = $(ROOTBIN)/$(LINK)
-ROOTLINK32 = $(LINK:%=$(ROOTBIN32)/%)
-ROOTLINK64 = $(LINK:%=$(ROOTBIN64)/%)
+ROOTLINK = $(LINK:%=$(ROOTBIN)/%)
 
 .NO_PARALLEL:
 .PARALLEL: $(OBJS)
@@ -128,13 +127,9 @@ $(PROG): $(OBJS)
 	$(CTFMERGE) -L VERSION -o $@ $(OBJS)
 	$(POST_PROCESS)
 
-$(ROOTLINK32): $(ROOTPROG32)
+$(ROOTLINK): $(ROOTPROG)
 	$(RM) $@
-	$(LN) $(ROOTPROG32) $@
-
-$(ROOTLINK64): $(ROOTPROG64)
-	$(RM) $@
-	$(LN) $(ROOTPROG64) $@
+	$(LN) $(ROOTPROG) $@
 
 mdb_lex.c: ../../../common/mdb/mdb_lex.l mdb_grammar.h
 	$(LEX) $(LFLAGS) ../../../common/mdb/mdb_lex.l > $@

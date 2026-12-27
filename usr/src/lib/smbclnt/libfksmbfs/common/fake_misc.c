@@ -22,6 +22,7 @@
  * Copyright (c) 1994, 2010, Oracle and/or its affiliates. All rights reserved.
  * Copyright (c) 2012, 2017 by Delphix. All rights reserved.
  * Copyright 2017 Nexenta Systems, Inc.  All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <sys/types.h>
@@ -64,7 +65,6 @@ getudev()
 int
 cmpldev(dev32_t *dst, dev_t dev)
 {
-#if defined(_LP64)
 	if (dev == NODEV) {
 		*dst = (dev32_t)(-1);
 	} else {
@@ -78,9 +78,6 @@ cmpldev(dev32_t *dst, dev_t dev)
 
 		*dst = (dev32_t)((major << L_BITSMINOR32) | minor);
 	}
-#else
-	*dst = (dev32_t)dev;
-#endif
 	return (1);
 }
 

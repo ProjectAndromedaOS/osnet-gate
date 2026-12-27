@@ -25,6 +25,7 @@
 /*
  * Copyright 2013 Nexenta Systems, Inc.  All rights reserved.
  * Copyright 2015 Toomas Soome <tsoome@me.com>
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -48,7 +49,7 @@
 #include <sys/fs/ufs_mount.h>
 #include <sys/dktp/fdisk.h>
 #include <libfstyp.h>
-#if defined(i386) || defined(__amd64)
+#if defined(__x86)
 #include <libfdisk.h>
 #endif
 
@@ -97,7 +98,7 @@ get_sol_prtnum(const char *physpath)
 	struct ipart *ipart;
 	char boot_sect[512];
 	char rdev[MAXNAMELEN];
-#if defined(i386) || defined(__amd64)
+#if defined(__x86)
 	ext_part_t *epp;
 	int ext_part_found = 0;
 #endif
@@ -143,7 +144,7 @@ get_sol_prtnum(const char *physpath)
 		if (ipart[i].systid == SUNIXOS || ipart[i].systid == SUNIXOS2)
 			return (i);
 
-#if defined(i386) || defined(__amd64)
+#if defined(__x86)
 		if (!fdisk_is_dos_extended(ipart[i].systid) ||
 		    (ext_part_found == 1))
 			continue;

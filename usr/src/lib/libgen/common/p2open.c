@@ -22,6 +22,7 @@
 /*
  * Copyright 2008 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*	Copyright (c) 1988 AT&T	*/
@@ -73,15 +74,6 @@ __p2open(const char *cmd, int fds[2])
 
 	if (pipe(tocmd) < 0 || pipe(fromcmd) < 0)
 		return (-1);
-#ifndef _LP64
-	if (tocmd[1] >= 256 || fromcmd[0] >= 256) {
-		(void) close(tocmd[0]);
-		(void) close(tocmd[1]);
-		(void) close(fromcmd[0]);
-		(void) close(fromcmd[1]);
-		return (-1);
-	}
-#endif	/*	_LP64	*/
 	if ((pid = fork()) == 0) {
 		(void) close(tocmd[1]);
 		(void) close(0);

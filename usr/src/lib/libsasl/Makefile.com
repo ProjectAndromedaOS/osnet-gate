@@ -23,6 +23,7 @@
 # Use is subject to license terms.
 #
 # Copyright (c) 2018, Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
 LIBRARY= libsasl.a
 VERS= .1
@@ -44,7 +45,6 @@ LDLIBS +=	-lsocket -lc -lmd
 SRCDIR=		../lib
 PLUGDIR=	../plugin
 
-CFLAGS +=	$(CCVERBOSE)
 CPPFLAGS +=	-I../include -I$(PLUGDIR)
 
 # not linted

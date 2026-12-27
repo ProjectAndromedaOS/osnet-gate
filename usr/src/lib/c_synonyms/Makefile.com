@@ -20,6 +20,7 @@
 #
 #
 # Copyright (c) 2008, 2010, Oracle and/or its affiliates. All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 LIBRARY = c_synonyms.a
@@ -34,8 +35,6 @@ LIBS		 = $(DYNLIB)
 LDLIBS		+= -lc
 
 AS_CPPFLAGS	+= -D_ASM
-
-BUILD.SO =	$(LD) -o $@ $(GSHARED) $(DYNFLAGS) $(PICS) $(LDLIBS)
 
 CLEANFILES += synonym_list mapfile-vers
 

@@ -26,6 +26,7 @@
 # Copyright 2019 OmniOS Community Edition (OmniOSce) Association.
 # Copyright 2020 Joyent, Inc.
 # Copyright 2024 Bill Sommerfeld <sommerfeld@hamachi.org>
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 # - This file is sourced by "bldenv" and "nightly" and should not
 #   be executed directly.
@@ -97,9 +98,7 @@ export ENABLE_SMB_PRINTING=
 #export PERL_VARIANT=-thread-multi
 #export PERL_PKGVERS=
 
-# To disable building of the 32-bit or 64-bit perl modules (or both),
-# uncomment these lines:
-#export BUILDPERL32='#'
+# To disable building of the perl modules, uncomment this line:
 #export BUILDPERL64='#'
 
 # If your distro uses certain versions of Python, make sure either

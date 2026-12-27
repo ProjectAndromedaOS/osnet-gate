@@ -21,6 +21,7 @@
 
 /*
  * Copyright (c) 1992, 2010, Oracle and/or its affiliates. All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <sys/param.h>
@@ -190,13 +191,8 @@ au_close(int d, int right, au_event_t e_type)
 		byte_count += record->tt_size;
 	}
 
-#ifdef _LP64
 #define	HEADER_ID	AUT_HEADER64
 #define	HEADER_ID_EX	AUT_HEADER64_EX
-#else
-#define	HEADER_ID	AUT_HEADER32
-#define	HEADER_ID_EX	AUT_HEADER32_EX
-#endif
 
 	/* Use the extended headed if our host address can be determined. */
 
@@ -246,11 +242,7 @@ au_close(int d, int right, au_event_t e_type)
 		adr_char(&adr, (char *)&host_info->at_addr[0],
 		    (int)host_info->at_type);
 	}
-#ifdef _LP64
 	adr_int64(&adr, (int64_t *)&now, 2);
-#else
-	adr_int32(&adr, (int32_t *)&now, 2);
-#endif
 	/*
 	 * Tack on the data, and free the tokens.
 	 * We're not supposed to know how adr works, but ...

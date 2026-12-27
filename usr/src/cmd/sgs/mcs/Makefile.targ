@@ -24,6 +24,7 @@
 # Use is subject to license terms.
 #
 # Copyright 2019 OmniOS Community Edition (OmniOSce) Association.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 %.o:		../common/%.c
@@ -49,14 +50,14 @@ $(ROOTLINKS):	$(ROOTPROG)
 	$(RM) $@
 	$(LN) $(ROOTPROG) $@
 
-$(ROOTBIN64)/%: %
+$(ROOTBIN)/%: %
 	$(INS.file)
 
 $(ROOTSTRIPFILEPROG):
 	$(RM) $@
 	$(SYMLINK) ../../bin/$(STRIPFILE) $@
 
-$(ROOTSTRIPFILEPROG64):
+$(ROOTSTRIPFILEPROG):
 	$(RM) $@
 	$(SYMLINK) ../../../bin/$(MACH64)/$(STRIPFILE) $@
 

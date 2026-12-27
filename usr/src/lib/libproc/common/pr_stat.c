@@ -22,6 +22,7 @@
 /*
  * Copyright 2010 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <sys/isa_defs.h>
@@ -35,7 +36,6 @@
 #include <sys/sysmacros.h>
 #include "libproc.h"
 
-#ifdef _LP64
 /*
  * in case of 64-bit *stat() and *stat64 library call and 32-bit subject
  * process convert 64-bit struct stat/stat64 into 32-bit struct stat64
@@ -60,7 +60,6 @@ stat64_32_to_n(struct stat64_32 *src, struct stat *dest)
 	(void) memcpy(dest->st_fstype, src->st_fstype,
 	    sizeof (dest->st_fstype));
 }
-#endif	/* _LP64 */
 
 /*
  * stat() system call -- executed by subject process
@@ -73,9 +72,7 @@ pr_stat(struct ps_prochandle *Pr, const char *path, struct stat *buf)
 	argdes_t *adp = &argd[0];	/* first argument */
 	int syscall;			/* SYS_fstatat or SYS_fstatat64 */
 	int error;
-#ifdef _LP64
 	struct stat64_32 statb64_32;
-#endif	/* _LP64 */
 
 	if (Pr == NULL)		/* no subject process */
 		return (stat(path, buf));
@@ -104,7 +101,6 @@ pr_stat(struct ps_prochandle *Pr, const char *path, struct stat *buf)
 	adp->arg_value = 0;
 	adp->arg_type = AT_BYREF;
 	adp->arg_inout = AI_OUTPUT;
-#ifdef _LP64
 	if (Pstatus(Pr)->pr_dmodel == PR_MODEL_ILP32) {
 		adp->arg_object = &statb64_32;
 		adp->arg_size = sizeof (statb64_32);
@@ -112,10 +108,6 @@ pr_stat(struct ps_prochandle *Pr, const char *path, struct stat *buf)
 		adp->arg_object = buf;
 		adp->arg_size = sizeof (*buf);
 	}
-#else	/* _LP64 */
-	adp->arg_object = buf;
-	adp->arg_size = sizeof (*buf);
-#endif	/* _LP64 */
 	adp++;			/* move to flags argument */
 
 	adp->arg_value = 0;
@@ -130,10 +122,8 @@ pr_stat(struct ps_prochandle *Pr, const char *path, struct stat *buf)
 		errno = (error > 0)? error : ENOSYS;
 		return (-1);
 	}
-#ifdef _LP64
 	if (Pstatus(Pr)->pr_dmodel == PR_MODEL_ILP32)
 		stat64_32_to_n(&statb64_32, buf);
-#endif	/* _LP64 */
 	return (0);
 }
 
@@ -148,9 +138,7 @@ pr_lstat(struct ps_prochandle *Pr, const char *path, struct stat *buf)
 	argdes_t *adp = &argd[0];	/* first argument */
 	int syscall;			/* SYS_fstatat or SYS_fstatat64 */
 	int error;
-#ifdef _LP64
 	struct stat64_32 statb64_32;
-#endif	/* _LP64 */
 
 	if (Pr == NULL)		/* no subject process */
 		return (lstat(path, buf));
@@ -179,7 +167,6 @@ pr_lstat(struct ps_prochandle *Pr, const char *path, struct stat *buf)
 	adp->arg_value = 0;
 	adp->arg_type = AT_BYREF;
 	adp->arg_inout = AI_OUTPUT;
-#ifdef _LP64
 	if (Pstatus(Pr)->pr_dmodel == PR_MODEL_ILP32) {
 		adp->arg_object = &statb64_32;
 		adp->arg_size = sizeof (statb64_32);
@@ -187,10 +174,6 @@ pr_lstat(struct ps_prochandle *Pr, const char *path, struct stat *buf)
 		adp->arg_object = buf;
 		adp->arg_size = sizeof (*buf);
 	}
-#else	/* _LP64 */
-	adp->arg_object = buf;
-	adp->arg_size = sizeof (*buf);
-#endif	/* _LP64 */
 	adp++;			/* move to flags argument */
 
 	adp->arg_value = AT_SYMLINK_NOFOLLOW;
@@ -205,10 +188,8 @@ pr_lstat(struct ps_prochandle *Pr, const char *path, struct stat *buf)
 		errno = (error > 0)? error : ENOSYS;
 		return (-1);
 	}
-#ifdef _LP64
 	if (Pstatus(Pr)->pr_dmodel == PR_MODEL_ILP32)
 		stat64_32_to_n(&statb64_32, buf);
-#endif	/* _LP64 */
 	return (0);
 }
 
@@ -223,9 +204,7 @@ pr_fstat(struct ps_prochandle *Pr, int fd, struct stat *buf)
 	argdes_t *adp = &argd[0];	/* first argument */
 	int syscall;			/* SYS_fstatat or SYS_fstatat64 */
 	int error;
-#ifdef _LP64
 	struct stat64_32 statb64_32;
-#endif	/* _LP64 */
 
 	if (Pr == NULL)		/* no subject process */
 		return (fstat(fd, buf));
@@ -254,7 +233,6 @@ pr_fstat(struct ps_prochandle *Pr, int fd, struct stat *buf)
 	adp->arg_value = 0;
 	adp->arg_type = AT_BYREF;
 	adp->arg_inout = AI_OUTPUT;
-#ifdef _LP64
 	if (Pstatus(Pr)->pr_dmodel == PR_MODEL_ILP32) {
 		adp->arg_object = &statb64_32;
 		adp->arg_size = sizeof (statb64_32);
@@ -262,10 +240,6 @@ pr_fstat(struct ps_prochandle *Pr, int fd, struct stat *buf)
 		adp->arg_object = buf;
 		adp->arg_size = sizeof (*buf);
 	}
-#else	/* _LP64 */
-	adp->arg_object = buf;
-	adp->arg_size = sizeof (*buf);
-#endif	/* _LP64 */
 	adp++;			/* move to flags argument */
 
 	adp->arg_value = 0;
@@ -280,10 +254,8 @@ pr_fstat(struct ps_prochandle *Pr, int fd, struct stat *buf)
 		errno = (error > 0)? error : ENOSYS;
 		return (-1);
 	}
-#ifdef _LP64
 	if (Pstatus(Pr)->pr_dmodel == PR_MODEL_ILP32)
 		stat64_32_to_n(&statb64_32, buf);
-#endif	/* _LP64 */
 	return (0);
 }
 
@@ -298,9 +270,7 @@ pr_stat64(struct ps_prochandle *Pr, const char *path, struct stat64 *buf)
 	argdes_t *adp = &argd[0];	/* first argument */
 	int syscall;			/* SYS_fstatat or SYS_fstatat64 */
 	int error;
-#ifdef _LP64
 	struct stat64_32 statb64_32;
-#endif	/* _LP64 */
 
 	if (Pr == NULL)		/* no subject process */
 		return (stat64(path, buf));
@@ -333,7 +303,6 @@ pr_stat64(struct ps_prochandle *Pr, const char *path, struct stat64 *buf)
 	adp->arg_value = 0;
 	adp->arg_type = AT_BYREF;
 	adp->arg_inout = AI_OUTPUT;
-#ifdef _LP64
 	if (Pstatus(Pr)->pr_dmodel == PR_MODEL_ILP32) {
 		adp->arg_object = &statb64_32;
 		adp->arg_size = sizeof (statb64_32);
@@ -341,10 +310,6 @@ pr_stat64(struct ps_prochandle *Pr, const char *path, struct stat64 *buf)
 		adp->arg_object = buf;
 		adp->arg_size = sizeof (*buf);
 	}
-#else	/* _LP64 */
-	adp->arg_object = buf;
-	adp->arg_size = sizeof (*buf);
-#endif	/* _LP64 */
 	adp++;			/* move to flags argument */
 
 	adp->arg_value = 0;
@@ -359,10 +324,8 @@ pr_stat64(struct ps_prochandle *Pr, const char *path, struct stat64 *buf)
 		errno = (error > 0)? error : ENOSYS;
 		return (-1);
 	}
-#ifdef _LP64
 	if (Pstatus(Pr)->pr_dmodel == PR_MODEL_ILP32)
 		stat64_32_to_n(&statb64_32, (struct stat *)buf);
-#endif	/* _LP64 */
 	return (0);
 }
 
@@ -377,9 +340,7 @@ pr_lstat64(struct ps_prochandle *Pr, const char *path, struct stat64 *buf)
 	argdes_t *adp = &argd[0];	/* first argument */
 	int syscall;			/* SYS_fstatat or SYS_fstatat64 */
 	int error;
-#ifdef _LP64
 	struct stat64_32 statb64_32;
-#endif	/* _LP64 */
 
 	if (Pr == NULL)		/* no subject process */
 		return (lstat64(path, buf));
@@ -412,7 +373,6 @@ pr_lstat64(struct ps_prochandle *Pr, const char *path, struct stat64 *buf)
 	adp->arg_value = 0;
 	adp->arg_type = AT_BYREF;
 	adp->arg_inout = AI_OUTPUT;
-#ifdef _LP64
 	if (Pstatus(Pr)->pr_dmodel == PR_MODEL_ILP32) {
 		adp->arg_object = &statb64_32;
 		adp->arg_size = sizeof (statb64_32);
@@ -420,10 +380,6 @@ pr_lstat64(struct ps_prochandle *Pr, const char *path, struct stat64 *buf)
 		adp->arg_object = buf;
 		adp->arg_size = sizeof (*buf);
 	}
-#else	/* _LP64 */
-	adp->arg_object = buf;
-	adp->arg_size = sizeof (*buf);
-#endif	/* _LP64 */
 	adp++;			/* move to flags argument */
 
 	adp->arg_value = AT_SYMLINK_NOFOLLOW;
@@ -438,10 +394,8 @@ pr_lstat64(struct ps_prochandle *Pr, const char *path, struct stat64 *buf)
 		errno = (error > 0)? error : ENOSYS;
 		return (-1);
 	}
-#ifdef _LP64
 	if (Pstatus(Pr)->pr_dmodel == PR_MODEL_ILP32)
 		stat64_32_to_n(&statb64_32, (struct stat *)buf);
-#endif	/* _LP64 */
 	return (0);
 }
 
@@ -456,9 +410,7 @@ pr_fstat64(struct ps_prochandle *Pr, int fd, struct stat64 *buf)
 	argdes_t *adp = &argd[0];	/* first argument */
 	int syscall;			/* SYS_fstatat or SYS_fstatat64 */
 	int error;
-#ifdef _LP64
 	struct stat64_32 statb64_32;
-#endif	/* _LP64 */
 
 	if (Pr == NULL)		/* no subject process */
 		return (fstat64(fd, buf));
@@ -491,7 +443,6 @@ pr_fstat64(struct ps_prochandle *Pr, int fd, struct stat64 *buf)
 	adp->arg_value = 0;
 	adp->arg_type = AT_BYREF;
 	adp->arg_inout = AI_OUTPUT;
-#ifdef _LP64
 	if (Pstatus(Pr)->pr_dmodel == PR_MODEL_ILP32) {
 		adp->arg_object = &statb64_32;
 		adp->arg_size = sizeof (statb64_32);
@@ -499,10 +450,6 @@ pr_fstat64(struct ps_prochandle *Pr, int fd, struct stat64 *buf)
 		adp->arg_object = buf;
 		adp->arg_size = sizeof (*buf);
 	}
-#else	/* _LP64 */
-	adp->arg_object = buf;
-	adp->arg_size = sizeof (*buf);
-#endif	/* _LP64 */
 	adp++;			/* move to flags argument */
 
 	adp->arg_value = 0;
@@ -517,9 +464,7 @@ pr_fstat64(struct ps_prochandle *Pr, int fd, struct stat64 *buf)
 		errno = (error > 0)? error : ENOSYS;
 		return (-1);
 	}
-#ifdef _LP64
 	if (Pstatus(Pr)->pr_dmodel == PR_MODEL_ILP32)
 		stat64_32_to_n(&statb64_32, (struct stat *)buf);
-#endif	/* _LP64 */
 	return (0);
 }

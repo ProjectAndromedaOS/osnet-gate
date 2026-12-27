@@ -23,13 +23,13 @@
 # Copyright (c) 2008, 2010, Oracle and/or its affiliates. All rights reserved.
 #
 # Copyright 2019 Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 SRCS = $(OBJECTS:%.o=../common/%.c)
 CSTD = $(CSTD_GNU99)
 CPPFLAGS += -I../common -I. -D_REENTRANT
 $(NOT_RELEASE_BUILD)CPPFLAGS += -DDEBUG
-CFLAGS += $(CCVERBOSE)
 
 CERRWARN += -_gcc=-Wno-type-limits
 CERRWARN += $(CNOWARN_UNINIT)
@@ -37,13 +37,10 @@ CERRWARN += $(CNOWARN_UNINIT)
 SMOFF += all_func_returns
 
 ROOTLIBDIR = $(ROOTSCSILIBDIR)
-ROOTLIBDIR64 = $(ROOTSCSILIBDIR)/$(MACH64)
 
-DYNFLAGS32 += -R$(SCSILIBDIR)
-DYNFLAGS64 += -R$(SCSILIBDIR)/$(MACH64)
+DYNFLAGS += -R$(SCSILIBDIR)
 
-LDLIBS32 += -L$(ROOTSCSILIBDIR)
-LDLIBS64 += -L$(ROOTSCSILIBDIR)/$(MACH64)
+LDLIBS += -L$(ROOTSCSILIBDIR)
 
 LDLIBS += \
 	-lnvpair \

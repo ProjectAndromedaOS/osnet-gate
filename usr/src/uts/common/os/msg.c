@@ -416,7 +416,6 @@ msgctl(int msgid, int cmd, void *arg)
 	kmsqid_t		*qp;		/* ptr to associated q */
 	int			error;
 	struct	cred		*cr;
-	model_t	mdl = get_udatamodel();
 	struct msqid_ds64	ds64;
 	kmutex_t		*lock;
 	proc_t			*pp = curproc;
@@ -457,7 +456,7 @@ msgctl(int msgid, int cmd, void *arg)
 			return (set_errno(EPERM));
 		}
 		if (error = ipcperm_set(msq_svc, cr, &qp->msg_perm,
-		    &ds.msg_perm, mdl)) {
+		    &ds.msg_perm)) {
 			mutex_exit(lock);
 			return (set_errno(error));
 		}
@@ -475,7 +474,7 @@ msgctl(int msgid, int cmd, void *arg)
 			qp->msg_perm.ipc_mode |= MSG_RWAIT;
 		if (qp->msg_snd_cnt)
 			qp->msg_perm.ipc_mode |= MSG_WWAIT;
-		ipcperm_stat(&ds.msg_perm, &qp->msg_perm, mdl);
+		ipcperm_stat(&ds.msg_perm, &qp->msg_perm);
 		qp->msg_perm.ipc_mode &= ~(MSG_RWAIT|MSG_WWAIT);
 		ds.msg_first = NULL;	/* kernel addr */
 		ds.msg_last = NULL;

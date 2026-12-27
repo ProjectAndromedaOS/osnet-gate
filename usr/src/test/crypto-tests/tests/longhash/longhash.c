@@ -11,6 +11,7 @@
 
 /*
  * Copyright 2024 Bill Sommerfeld <sommerfeld@hamachi.org>
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -203,9 +204,7 @@ main(int argc, char **argv)
 	uint64_t len, max_len;
 	int flags = MAP_PRIVATE|MAP_ANON;
 
-#ifdef _LP64
 	flags |= MAP_32BIT;
-#endif
 	pagesize = sysconf(_SC_PAGESIZE);
 	buf = mmap(0, 2 * pagesize, PROT_READ|PROT_WRITE, flags, -1, 0);
 	if (buf == MAP_FAILED) {

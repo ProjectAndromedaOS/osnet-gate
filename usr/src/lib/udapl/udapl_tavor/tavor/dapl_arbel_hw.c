@@ -22,6 +22,7 @@
 /*
  * Copyright 2008 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include "dapl.h"
@@ -77,10 +78,6 @@ extern uint64_t dapls_tavor_wrid_get_entry(ib_cq_handle_t, tavor_hw_cqe_t *,
 extern void dapls_tavor_wrid_cq_reap(ib_cq_handle_t);
 extern DAPL_OS_LOCK g_tavor_uar_lock;
 
-#ifndef	_LP64
-extern void dapls_atomic_assign_64(uint64_t, uint64_t *);
-#endif
-
 static int dapli_arbel_wqe_send_build(ib_qp_handle_t, ibt_send_wr_t *,
     uint64_t *, uint_t *);
 static DAT_RETURN dapli_arbel_wqe_recv_build(ib_qp_handle_t, ibt_recv_wr_t *,
@@ -115,24 +112,8 @@ dapli_arbel_cq_doorbell(dapls_hw_uar_t ia_uar, uint32_t cq_cmd, uint32_t cqn,
 	doorbell = (doorbell << 32) | cq_param;
 
 	/* Write the doorbell to UAR */
-#ifdef _LP64
 	((tavor_hw_uar_t *)ia_uar)->cq = HTOBE_64(doorbell);
 	/* 32 bit version */
-#elif defined(i386)
-	dapl_os_lock(&g_tavor_uar_lock);
-	/*
-	 * For 32 bit intel we assign the doorbell in the order
-	 * prescribed by the Tavor PRM, lower to upper addresses
-	 */
-	((tavor_hw_uar32_t *)ia_uar)->cq[0] =
-	    (uint32_t)HTOBE_32(doorbell >> 32);
-	((tavor_hw_uar32_t *)ia_uar)->cq[1] =
-	    (uint32_t)HTOBE_32(doorbell & 0x00000000ffffffff);
-	dapl_os_unlock(&g_tavor_uar_lock);
-#else
-	dapls_atomic_assign_64(HTOBE_64(doorbell),
-	    &((tavor_hw_uar_t *)ia_uar)->cq);
-#endif
 }
 
 /*
@@ -159,25 +140,7 @@ dapli_arbel_sq_dbreg(dapls_hw_uar_t ia_uar, uint32_t qpn, uint32_t fence,
 	    (qpn << ARBEL_QPSNDDB_QPN_SHIFT) | nds;
 
 	/* Write the doorbell to UAR */
-#ifdef _LP64
 	((tavor_hw_uar_t *)ia_uar)->send = HTOBE_64(doorbell);
-#else
-#if defined(i386)
-	dapl_os_lock(&g_tavor_uar_lock);
-	/*
-	 * For 32 bit intel we assign the doorbell in the order
-	 * prescribed by the Tavor PRM, lower to upper addresses
-	 */
-	((tavor_hw_uar32_t *)ia_uar)->send[0] =
-	    (uint32_t)HTOBE_32(doorbell >> 32);
-	((tavor_hw_uar32_t *)ia_uar)->send[1] =
-	    (uint32_t)HTOBE_32(doorbell & 0x00000000ffffffff);
-	dapl_os_unlock(&g_tavor_uar_lock);
-#else
-	dapls_atomic_assign_64(HTOBE_64(doorbell),
-	    &((tavor_hw_uar_t *)ia_uar)->send);
-#endif
-#endif
 }
 
 /*

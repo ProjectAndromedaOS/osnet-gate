@@ -22,6 +22,7 @@
 /*
  * Copyright 2005 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 /* Portions Copyright 2005 Juergen Keil */
 
@@ -48,7 +49,7 @@
 #include "shim.h"
 #include "yptol.h"
 
-#if (defined(vax) || defined(i386))
+#if (defined(vax) || defined(_LITTLE_ENDIAN))
 #define	DOSWAB 1
 #endif
 

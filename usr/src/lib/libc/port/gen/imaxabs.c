@@ -22,6 +22,7 @@
 /*
  * Copyright 2008 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include "lint.h"
@@ -37,20 +38,3 @@ imaxabs(intmax_t arg)
 {
 	return ((intmax_t)llabs((long long)arg));
 }
-
-#if !defined(_LP64)
-
-/*
- * 32-bit shadow function of imaxabs.
- * When using the c89 compiler the largest int is 32-bits hence
- * this function.  The pragma redefine_extname in inttypes.h selects
- * the proper routine at compile time for the user application.
- * NOTE: this function is only available in the 32-bit library.
- */
-
-int32_t
-_imaxabs_c89(int32_t arg)
-{
-	return (abs(arg));
-}
-#endif

@@ -23,6 +23,7 @@
  * Copyright (c) 2004, 2010, Oracle and/or its affiliates. All rights reserved.
  * Copyright 2012 Milan Jurik. All rights reserved.
  * Copyright (c) 2018, Joyent. Inc.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <stdlib.h>
@@ -323,12 +324,8 @@ rsa_pri_to_asn1(soft_object_t *objp, uchar_t *buf, ulong_t *buf_len)
 	 * In either case, buf_len is reset to the corrected size.
 	 * See PKCS#11 section 11.2.
 	 */
-#ifdef _LP64
 	/* LINTED E_CAST_INT_TO_SMALL_INT */
 	if ((buf == NULL) || ((ber_len_t)(*buf_len) < p8obj_octs->bv_len)) {
-#else
-	if ((buf == NULL) || ((ber_len_t)(*buf_len) < p8obj_octs->bv_len)) {
-#endif
 		*buf_len = p8obj_octs->bv_len;
 		rv = (buf == NULL) ? CKR_OK : CKR_BUFFER_TOO_SMALL;
 		goto cleanup_rsapri2asn;
@@ -509,12 +506,8 @@ dsa_pri_to_asn1(soft_object_t *objp, uchar_t *buf, ulong_t *buf_len)
 	 * In either case, buf_len is reset to the corrected size.
 	 * See PKCS#11 section 11.2.
 	 */
-#ifdef _LP64
 	/* LINTED E_CAST_INT_TO_SMALL_INT */
 	if ((buf == NULL) || ((ber_len_t)(*buf_len) < p8obj_octs->bv_len)) {
-#else
-	if ((buf == NULL) || ((ber_len_t)(*buf_len) < p8obj_octs->bv_len)) {
-#endif
 		*buf_len = p8obj_octs->bv_len;
 		rv = (buf == NULL) ? CKR_OK : CKR_BUFFER_TOO_SMALL;
 		goto cleanup_dsapri2asn;
@@ -680,12 +673,8 @@ dh_pri_to_asn1(soft_object_t *objp, uchar_t *buf, ulong_t *buf_len)
 	 * In either case, buf_len is reset to the corrected size.
 	 * See PKCS#11 section 11.2.
 	 */
-#ifdef _LP64
 	/* LINTED E_CAST_INT_TO_SMALL_INT */
 	if ((buf == NULL) || ((ber_len_t)(*buf_len) < p8obj_octs->bv_len)) {
-#else
-	if ((buf == NULL) || ((ber_len_t)(*buf_len) < p8obj_octs->bv_len)) {
-#endif
 		*buf_len = p8obj_octs->bv_len;
 		rv = (buf == NULL) ? CKR_OK : CKR_BUFFER_TOO_SMALL;
 		goto cleanup_dhpri2asn;
@@ -869,12 +858,8 @@ x942_dh_pri_to_asn1(soft_object_t *objp, uchar_t *buf, ulong_t *buf_len)
 	 * In either case, buf_len is reset to the corrected size.
 	 * See PKCS#11 section 11.2.
 	 */
-#ifdef _LP64
 	/* LINTED E_CAST_INT_TO_SMALL_INT */
 	if ((buf == NULL) || ((ber_len_t)(*buf_len) < p8obj_octs->bv_len)) {
-#else
-	if ((buf == NULL) || ((ber_len_t)(*buf_len) < p8obj_octs->bv_len)) {
-#endif
 		*buf_len = p8obj_octs->bv_len;
 		rv = (buf == NULL) ? CKR_OK : CKR_BUFFER_TOO_SMALL;
 		goto cleanup_x942dhpri2asn;
@@ -951,12 +936,8 @@ asn1_to_rsa_pri(private_key_obj_t *keyp, uchar_t *buf, ulong_t buf_len)
 	biginteger_t	tmp, tmp_nopad = { NULL, 0 };
 
 	p8obj_octs.bv_val = (char *)buf;
-#ifdef _LP64
 	/* LINTED E_CAST_INT_TO_SMALL_INT */
 	p8obj_octs.bv_len = (ber_len_t)buf_len;
-#else
-	p8obj_octs.bv_len = (ber_len_t)buf_len;
-#endif
 
 	key_octs.bv_val = NULL;
 	key_octs.bv_len = 0;
@@ -1257,12 +1238,8 @@ asn1_to_dsa_pri(private_key_obj_t *keyp, uchar_t *buf, ulong_t buf_len)
 	biginteger_t	tmp, tmp_nopad = { NULL, 0 };
 
 	p8obj_octs.bv_val = (char *)buf;
-#ifdef _LP64
 	/* LINTED E_CAST_INT_TO_SMALL_INT */
 	p8obj_octs.bv_len = (ber_len_t)buf_len;
-#else
-	p8obj_octs.bv_len = (ber_len_t)buf_len;
-#endif
 
 	key_octs.bv_val = NULL;
 	key_octs.bv_len = 0;
@@ -1461,12 +1438,8 @@ asn1_to_dh_pri(private_key_obj_t *keyp, uchar_t *buf, ulong_t buf_len)
 	biginteger_t	tmp, tmp_nopad = { NULL, 0 };
 
 	p8obj_octs.bv_val = (char *)buf;
-#ifdef _LP64
 	/* LINTED E_CAST_INT_TO_SMALL_INT */
 	p8obj_octs.bv_len = (ber_len_t)buf_len;
-#else
-	p8obj_octs.bv_len = (ber_len_t)buf_len;
-#endif
 
 	key_octs.bv_val = NULL;
 	key_octs.bv_len = 0;
@@ -1641,12 +1614,8 @@ asn1_to_x942_dh_pri(private_key_obj_t *keyp, uchar_t *buf, ulong_t buf_len)
 	biginteger_t	tmp, tmp_nopad = { NULL, 0 };
 
 	p8obj_octs.bv_val = (char *)buf;
-#ifdef _LP64
 	/* LINTED E_CAST_INT_TO_SMALL_INT */
 	p8obj_octs.bv_len = (ber_len_t)buf_len;
-#else
-	p8obj_octs.bv_len = (ber_len_t)buf_len;
-#endif
 
 	key_octs.bv_val = NULL;
 	key_octs.bv_len = 0;

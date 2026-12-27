@@ -20,6 +20,7 @@
  */
 /*
  * Copyright (c) 1989, 2010, Oracle and/or its affiliates. All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*	Copyright (c) 1984, 1986, 1987, 1988, 1989 AT&T		*/
@@ -53,7 +54,6 @@
 #include <nfs/nfs_acl.h>
 #include <nfs/nfssys.h>
 #include <stdio.h>
-#include <stdio_ext.h>
 #include <stdlib.h>
 #include <signal.h>
 #include <netconfig.h>
@@ -174,8 +174,6 @@ main(int ac, char *av[])
 		    " sufficient privileges\n", av[0]);
 		exit(1);
 	}
-
-	(void) enable_extended_FILE_stdio(-1, -1);
 
 	/* Upgrade SMF settings, if necessary. */
 	nfs_config_upgrade(NFSD);

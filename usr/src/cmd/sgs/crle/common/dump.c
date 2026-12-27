@@ -21,6 +21,7 @@
 /*
  *	Copyright 2006 Sun Microsystems, Inc.  All rights reserved.
  *	Use is subject to license terms.
+ *	Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include	<sys/types.h>
@@ -55,7 +56,7 @@ dump(Crle_desc * crle)
 	int		fildes[2], pid;
 
 	if (orgapp == 0)
-		orgapp = conv_lddstub(M_CLASS);
+		orgapp = conv_lddstub();
 
 	/*
 	 * Set up a pipe through which the audit library will write the image

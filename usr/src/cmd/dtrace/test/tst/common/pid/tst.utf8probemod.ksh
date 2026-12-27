@@ -12,6 +12,7 @@
 
 #
 # Copyright (c) 2013 Joyent, Inc.  All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 DIR=/var/tmp/dtest.$$
@@ -40,13 +41,12 @@ foo()
 }
 EOF
 
-if ! gcc -m32 -fPIC -shared -o libføo.so libfoo.c -lc ; then
+if ! gcc -m64 -fPIC -shared -o libføo.so libfoo.c -lc ; then
 	print -u 2 "failed to compile libfoo in $DIR"
 	exit 1
 fi
 
-
-if ! gcc -m32 -o foo foo.c -lføo -L. ; then
+if ! gcc -m64 -o foo foo.c -lføo -L. ; then
 	print -u 2 "failed to compile foo in $DIR"
 	exit 1
 fi

@@ -55,10 +55,10 @@ CPPFLAGS=	-I${LIBCXX_GENDIR} -I${LLVM_SRC}/libcxx/include \
 CXXFLAGS=	-std=c++23 -nostdinc++ -fstrict-aliasing -funwind-tables \
 		-fvisibility=hidden -fsized-deallocation
 DPSRCS=		${LIBCXX_GENHDRS}
-LDADD=		-L${DESTDIR}/usr/lib/${MACHINE} -l:libunwind.so.1 \
-		-L=/usr/lib/${MACHINE} -lc
-LIBDIR=		/usr/lib/${MACHINE}
-SDKLIBDIR=	/usr/sdk/lib/${MACHINE}
+LDADD=		-L${DESTDIR}/usr/lib -l:libunwind.so.1 \
+		-L=/usr/lib -lc
+LIBDIR=		/usr/lib
+SDKLIBDIR=	/usr/sdk/lib
 INCSRC=		${_ABI}/include
 INCS!=		awk '/^set\(files/ { f = 1; next } f && /^[ \t]*\)/ { exit } \
 		    f && NF && $$1 !~ /^\#/ { print $$1 }' \

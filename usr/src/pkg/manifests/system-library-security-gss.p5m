@@ -21,6 +21,7 @@
 
 #
 # Copyright (c) 2010, Oracle and/or its affiliates. All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 set name=pkg.fmri value=pkg:/system/library/security/gss@$(PKGVERS)
@@ -31,18 +32,12 @@ set name=info.classification value=org.opensolaris.category.2008:System/Security
 set name=variant.arch value=$(ARCH)
 dir  path=usr group=sys
 dir  path=usr/lib
-dir  path=usr/lib/$(ARCH64)
-dir  path=usr/lib/$(ARCH64)/gss
-link path=usr/lib/$(ARCH64)/libgss.so target=libgss.so.1
-file path=usr/lib/$(ARCH64)/libgss.so.1
 dir  path=usr/lib/gss
 file path=usr/lib/gss/gsscred_clean group=sys mode=0744
 file path=usr/lib/gss/gssd mode=0555
 link path=usr/lib/libgss.so target=libgss.so.1
 file path=usr/lib/libgss.so.1
 dir  path=usr/lib/sasl
-dir  path=usr/lib/sasl/$(ARCH64)
-file path=usr/lib/sasl/$(ARCH64)/gssapi.so.1
 file path=usr/lib/sasl/gssapi.so.1
 dir  path=usr/sbin
 file path=usr/sbin/gsscred group=sys mode=0555

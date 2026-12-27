@@ -52,7 +52,6 @@ DYNFLAGS +=	$(VERSREF) '-Wl,-R$$ORIGIN'
 CERRWARN += -_gcc=-Wno-unused-but-set-variable
 
 include		$(SRC)/Makefile.native
-include		$(SRC)/Makefile.master.64
 
 all:		$(DYNLIB) $(LIBLINKS)
 

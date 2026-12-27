@@ -26,6 +26,7 @@
 
 /*
  * Copyright 2019 Joyent, Inc.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <sys/types.h>
@@ -77,16 +78,6 @@
 #define	STACK_REGISTER	REG_FP
 #endif
 
-#ifdef _LP64
-#define	MDB_DEF_IPATH	\
-	"%r/usr/platform/%p/lib/adb/%i:" \
-	"%r/usr/platform/%m/lib/adb/%i:" \
-	"%r/usr/lib/adb/%i"
-#define	MDB_DEF_LPATH	\
-	"%r/usr/platform/%p/lib/mdb/%t/%i:" \
-	"%r/usr/platform/%m/lib/mdb/%t/%i:" \
-	"%r/usr/lib/mdb/%t/%i"
-#else
 #define	MDB_DEF_IPATH	\
 	"%r/usr/platform/%p/lib/adb:" \
 	"%r/usr/platform/%m/lib/adb:" \
@@ -95,7 +86,6 @@
 	"%r/usr/platform/%p/lib/mdb/%t:" \
 	"%r/usr/platform/%m/lib/mdb/%t:" \
 	"%r/usr/lib/mdb/%t"
-#endif
 
 #define	MDB_DEF_PROMPT "> "
 
@@ -477,9 +467,6 @@ main(int argc, char *argv[], char *envp[])
 	mdb_dmode(mdb_dstr2mode(getenv("MDB_DEBUG")));
 	mdb.m_pgid = getpgrp();
 
-	if (getenv("_MDB_EXEC") != NULL)
-		mdb.m_flags |= MDB_FL_EXEC;
-
 	/*
 	 * Setup an alternate signal stack.  When tearing down pipelines in
 	 * terminate(), we may have to destroy the stack of the context in
@@ -736,10 +723,8 @@ main(int argc, char *argv[], char *envp[])
 	if (ttylike) {
 		if ((mdb.m_term = mdb_termio_create(mdb.m_termtype,
 		    in_io, out_io)) == NULL) {
-			if (!(mdb.m_flags & MDB_FL_EXEC)) {
-				warn("term init failed: command-line editing "
-				    "and prompt will not be available\n");
-			}
+			warn("term init failed: command-line editing "
+			    "and prompt will not be available\n");
 		} else {
 			in_io = mdb.m_term;
 		}
@@ -849,14 +834,9 @@ main(int argc, char *argv[], char *envp[])
 		if (fflag)
 			goto tcreate; /* skip re-exec and just create target */
 
-		/* bhyve: directly create target, or re-exec in case of 32bit */
-		if (bflag) {
-#ifndef __amd64
-			goto reexec;
-#else
+		/* bhyve: directly create target */
+		if (bflag)
 			goto tcreate;
-#endif
-		}
 
 		/*
 		 * If we just have an object file name, and that file doesn't
@@ -949,13 +929,8 @@ main(int argc, char *argv[], char *envp[])
 		mdb_io_destroy(io);
 
 		if (identify_xvm_file(tgt_argv[0], &longmode) == 1) {
-#ifdef _LP64
 			if (!longmode)
-				goto reexec;
-#else
-			if (longmode)
-				goto reexec;
-#endif
+				goto badclass;
 			tgt_ctor = mdb_kvm_tgt_create;
 			goto tcreate;
 		}
@@ -1005,16 +980,11 @@ main(int argc, char *argv[], char *envp[])
 
 		/*
 		 * At this point, we've read the ELF header for either an
-		 * object file or core into ehdr.  If the class does not match
-		 * ours, attempt to exec the mdb of the appropriate class.
+		 * object file or core into ehdr.  Only 64-bit objects and
+		 * cores can be debugged.
 		 */
-#ifdef _LP64
 		if (ehdr.e_ident[EI_CLASS] == ELFCLASS32)
-			goto reexec;
-#else
-		if (ehdr.e_ident[EI_CLASS] == ELFCLASS64)
-			goto reexec;
-#endif
+			goto badclass;
 	}
 
 tcreate:
@@ -1129,46 +1099,10 @@ tcreate:
 	    (eflag != NULL && mdb.m_lastret != 0 ? 1 : 0) : 1);
 	/*NOTREACHED*/
 
-reexec:
-	if ((p = strrchr(execname, '/')) == NULL)
-		die("cannot determine absolute pathname\n");
-#ifdef _LP64
-#ifdef __sparc
-	(void) strcpy(p, "/../sparcv7/");
-#else
-	(void) strcpy(p, "/../i86/");
-#endif
-#else
-#ifdef __sparc
-	(void) strcpy(p, "/../sparcv9/");
-#else
-	(void) strcpy(p, "/../amd64/");
-#endif
-#endif
-	(void) strcat(p, mdb.m_pname);
-
-	if (mdb.m_term != NULL)
-		(void) IOP_CTL(in_io, TCSETSW, &tios);
-
-	(void) putenv("_MDB_EXEC=1");
-	(void) execv(execname, argv);
-
-	/*
-	 * If execv fails, suppress ENOEXEC.  Experience shows the most common
-	 * reason is that the machine is booted under a 32-bit kernel, in which
-	 * case it is clearer to only print the message below.
-	 */
-	if (errno != ENOEXEC)
-		warn("failed to exec %s", execname);
-#ifdef _LP64
+badclass:
 	die("64-bit %s cannot debug 32-bit program %s\n",
 	    mdb.m_pname, tgt_argv[0] ?
 	    tgt_argv[0] : tgt_argv[1]);
-#else
-	die("32-bit %s cannot debug 64-bit program %s\n",
-	    mdb.m_pname, tgt_argv[0] ?
-	    tgt_argv[0] : tgt_argv[1]);
-#endif
-
-	goto tcreate;
+	/*NOTREACHED*/
+	return (1);
 }

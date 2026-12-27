@@ -26,6 +26,7 @@
 /*
  * Copyright (c) 1998 by Sun Microsystems, Inc.
  * All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include "libelf.h"
@@ -143,11 +144,7 @@ nlist(const char * name, struct nlist * list)
 		return (-1);
 	}
 
-#ifndef _LP64
-	if (ISELF && (magic_buf[EI_CLASS] == ELFCLASS32))
-#else
 	if (ISELF)		/* 64-bit case handles both Elf32 and Elf64 */
-#endif
 		return (_elf_nlist(fd, list));
 	else {
 		(void) close(fd);

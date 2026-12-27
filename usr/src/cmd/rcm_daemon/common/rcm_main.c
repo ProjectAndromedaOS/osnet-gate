@@ -21,6 +21,7 @@
 /*
  * Copyright 2008 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -307,8 +308,6 @@ main(int argc, char **argv)
 	} else {
 		prog++;
 	}
-
-	(void) enable_extended_FILE_stdio(-1, -1);
 
 	/*
 	 * process arguments

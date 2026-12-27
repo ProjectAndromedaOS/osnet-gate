@@ -23,16 +23,16 @@
 # Use is subject to license terms.
 #
 # Copyright (c) 2018, Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
 PROG=	swap
 OBJS=	$(PROG).o
 
 include ../Makefile.cmd
-include ../Makefile.cmd.64
 include ../Makefile.ctf
 
 CPPFLAGS +=	-D_LARGEFILE64_SOURCE
-CFLAGS64 +=	$(CCVERBOSE)
+CFLAGS +=	$(CCVERBOSE)
 LDLIBS	+=	-ldiskmgt -lcmdutils
 
 CSTD=		$(CSTD_GNU99)

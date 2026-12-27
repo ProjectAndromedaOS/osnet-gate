@@ -30,6 +30,7 @@
 # Copyright 2026 OmniOS Community Edition (OmniOSce) Association.
 # Copyright 2026 Oxide Computer Company
 # Copyright 2025 Hans Rosenfeld
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 #
@@ -57,26 +58,13 @@ $mapfile_version 2
 
 # Mnemonic conditional input identifiers:
 #
-# - amd64, i386, sparc32, sparcv9: Correspond to ISA subdirectories used to
-#	hold per-platform code. Note however that we use 'sparc32' instead of
-#	'sparc'. Since '_sparc' is predefined to apply to, all sparc platforms,
-#	naming the 32-bit version 'sparc' would be too likely to cause errors.
+# - amd64, sparcv9: Correspond to ISA subdirectories used to hold
+#	per-platform code.
 #
-# -	lf64: Defined on platforms that offer the 32-bit largefile APIs
-#
-$if _ELF32
-$add lf64
-$endif
-$if _sparc && _ELF32
-$add sparc32
-$endif
-$if _sparc && _ELF64
+$if _sparc
 $add sparcv9
 $endif
-$if _x86 && _ELF32
-$add i386
-$endif
-$if _x86 && _ELF64
+$if _x86
 $add amd64
 $endif
 
@@ -381,14 +369,6 @@ SYMBOL_VERSION ILLUMOS_0.27 {	# memset_s(3C) and set_constraint_handler_s(3C)
 } ILLUMOS_0.26;
 
 SYMBOL_VERSION ILLUMOS_0.26 {	# fts(3) LFS
-$if lf64
-    protected:
-	fts_children64;
-	fts_close64;
-	fts_open64;
-	fts_read64;
-	fts_set64;
-$endif
 } ILLUMOS_0.25;
 
 SYMBOL_VERSION ILLUMOS_0.25 {	# inet_* moved from libnsl/libsocket
@@ -493,11 +473,6 @@ SYMBOL_VERSION ILLUMOS_0.18 {	# signalfd
 } ILLUMOS_0.17;
 
 SYMBOL_VERSION ILLUMOS_0.17 {	# glob(3C) LFS
-$if lf64
-    protected:
-	_glob_ext64;
-	_globfree_ext64;
-$endif
 } ILLUMOS_0.16;
 
 SYMBOL_VERSION ILLUMOS_0.16 {	# timerfd
@@ -548,10 +523,6 @@ SYMBOL_VERSION ILLUMOS_0.10 {	# illumos additions
 	preadv;
 	pwritev;
 
-$if lf64
-	preadv64;
-	pwritev64;
-$endif
 } ILLUMOS_0.9;
 
 SYMBOL_VERSION ILLUMOS_0.9 {
@@ -668,10 +639,6 @@ SYMBOL_VERSION ILLUMOS_0.4 {	# illumos additions
 	mkostemp;
 	mkostemps;
 
-$if lf64
-	mkostemp64;
-	mkostemps64;
-$endif
 } ILLUMOS_0.3;
 
 SYMBOL_VERSION ILLUMOS_0.3 {	# illumos additions
@@ -704,12 +671,7 @@ SYMBOL_VERSION SUNW_1.23 {	# SunOS 5.11 (Solaris 11)
 					};
 				};
 
-$if _ELF32
-	dl_iterate_phdr		{
-				  TYPE = FUNCTION;
-				  FILTER = /usr/lib/ld.so.1;
-				};
-$elif sparcv9
+$if sparcv9
 	dl_iterate_phdr		{
 				  TYPE = FUNCTION;
 				  FILTER = /usr/lib/sparcv9/ld.so.1;
@@ -717,17 +679,13 @@ $elif sparcv9
 $elif amd64
 	dl_iterate_phdr	{
 				  TYPE = FUNCTION;
-				  FILTER = /usr/lib/amd64/ld.so.1;
+				  FILTER = /usr/lib/ld.so.1;
 				};
 $else
 $error unknown platform
 $endif
 
     protected:
-
-$if sparc32
-	__align_cpy_1;
-$endif
 
 	addrtosymstr;
 	aio_cancel;
@@ -897,22 +855,6 @@ $endif
 	wcsncasecmp;
 	wcsnlen;
 
-$if lf64
-	aio_cancel64;
-	aio_error64;
-	aio_fsync64;
-	aio_read64;
-	aioread64;
-	aio_return64;
-	aio_suspend64;
-	aio_waitn64;
-	aio_write64;
-	aiowrite64;
-	lio_listio64;
-	mkstemps64;
-	posix_fadvise64;
-	posix_fallocate64;
-$endif
 } SUNW_1.22.7;
 
 SYMBOL_VERSION SUNW_1.22.7 {	# s10u10 - SunOS 5.10 (Solaris 10) patch additions
@@ -1048,20 +990,6 @@ SYMBOL_VERSION SUNW_1.22.1 {	# SunOS 5.10 (Solaris 10) patch additions
 	membar_exit;
 	membar_producer;
 
-$if _ELF32
-	enable_extended_FILE_stdio;
-$endif
-
-$if i386
-	# Note: atomic_[and,dec,inc,or]_64_nv are also defined above. Here,
-	# we add the NODYNSORT attribute to them. On this platform, they are
-	# aliases for the non-_nv versions. If that is changed, these lines
-	# should be removed.
-	atomic_and_64_nv	{ FLAGS = NODYNSORT; };
-	atomic_dec_64_nv	{ FLAGS = NODYNSORT; };
-	atomic_inc_64_nv	{ FLAGS = NODYNSORT; };
-	atomic_or_64_nv		{ FLAGS = NODYNSORT; };
-$endif
 $if _sparc
 	# Note: atomic_OP_WIDTH_nv symbols are also defined above. Here,
 	# we add the NODYNSORT attribute to them. On this platform, they are
@@ -1089,17 +1017,7 @@ $endif
 
 SYMBOL_VERSION SUNW_1.22 {	# SunOS 5.10 (Solaris 10)
     global:
-$if _ELF32
-	dladdr		{ TYPE = FUNCTION; FILTER = /usr/lib/ld.so.1; };
-	dladdr1		{ TYPE = FUNCTION; FILTER = /usr/lib/ld.so.1; };
-	dlclose		{ TYPE = FUNCTION; FILTER = /usr/lib/ld.so.1; };
-	dldump		{ TYPE = FUNCTION; FILTER = /usr/lib/ld.so.1; };
-	dlerror		{ TYPE = FUNCTION; FILTER = /usr/lib/ld.so.1; };
-	dlinfo		{ TYPE = FUNCTION; FILTER = /usr/lib/ld.so.1; };
-	dlmopen		{ TYPE = FUNCTION; FILTER = /usr/lib/ld.so.1; };
-	dlopen		{ TYPE = FUNCTION; FILTER = /usr/lib/ld.so.1; };
-	dlsym		{ TYPE = FUNCTION; FILTER = /usr/lib/ld.so.1; };
-$elif sparcv9
+$if sparcv9
 	dladdr		{ TYPE = FUNCTION; FILTER = /usr/lib/sparcv9/ld.so.1; };
 	dladdr1		{ TYPE = FUNCTION; FILTER = /usr/lib/sparcv9/ld.so.1; };
 	dlclose		{ TYPE = FUNCTION; FILTER = /usr/lib/sparcv9/ld.so.1; };
@@ -1110,19 +1028,19 @@ $elif sparcv9
 	dlopen		{ TYPE = FUNCTION; FILTER = /usr/lib/sparcv9/ld.so.1; };
 	dlsym		{ TYPE = FUNCTION; FILTER = /usr/lib/sparcv9/ld.so.1; };
 $elif amd64
-	dladdr		{ TYPE = FUNCTION; FILTER = /usr/lib/amd64/ld.so.1; };
-	dladdr1		{ TYPE = FUNCTION; FILTER = /usr/lib/amd64/ld.so.1; };
+	dladdr		{ TYPE = FUNCTION; FILTER = /usr/lib/ld.so.1; };
+	dladdr1		{ TYPE = FUNCTION; FILTER = /usr/lib/ld.so.1; };
 	dlamd64getunwind	{
 				  TYPE = FUNCTION;
-				  FILTER = /usr/lib/amd64/ld.so.1;
+				  FILTER = /usr/lib/ld.so.1;
 				};
-	dlclose		{ TYPE = FUNCTION; FILTER = /usr/lib/amd64/ld.so.1; };
-	dldump		{ TYPE = FUNCTION; FILTER = /usr/lib/amd64/ld.so.1; };
-	dlerror		{ TYPE = FUNCTION; FILTER = /usr/lib/amd64/ld.so.1; };
-	dlinfo		{ TYPE = FUNCTION; FILTER = /usr/lib/amd64/ld.so.1; };
-	dlmopen		{ TYPE = FUNCTION; FILTER = /usr/lib/amd64/ld.so.1; };
-	dlopen		{ TYPE = FUNCTION; FILTER = /usr/lib/amd64/ld.so.1; };
-	dlsym		{ TYPE = FUNCTION; FILTER = /usr/lib/amd64/ld.so.1; };
+	dlclose		{ TYPE = FUNCTION; FILTER = /usr/lib/ld.so.1; };
+	dldump		{ TYPE = FUNCTION; FILTER = /usr/lib/ld.so.1; };
+	dlerror		{ TYPE = FUNCTION; FILTER = /usr/lib/ld.so.1; };
+	dlinfo		{ TYPE = FUNCTION; FILTER = /usr/lib/ld.so.1; };
+	dlmopen		{ TYPE = FUNCTION; FILTER = /usr/lib/ld.so.1; };
+	dlopen		{ TYPE = FUNCTION; FILTER = /usr/lib/ld.so.1; };
+	dlsym		{ TYPE = FUNCTION; FILTER = /usr/lib/ld.so.1; };
 $else
 $error unknown platform
 $endif
@@ -1335,17 +1253,7 @@ $endif
 	wcstoull;
 	wcstoumax;
 
-$if lf64
-	alphasort64;
-	_alphasort64;
-	pselect_large_fdset;
-	scandir64;
-	_scandir64;
-$endif
-
-$if _ELF64
 	walkcontext;
-$endif
 
 $if _sparc
 	# Note: atomic_add_[16,32,64]_nv are also defined above. Here, we add
@@ -1354,13 +1262,6 @@ $if _sparc
 	# removed.
 	atomic_add_16_nv		{ FLAGS = NODYNSORT; };
 	atomic_add_32_nv		{ FLAGS = NODYNSORT; };
-	atomic_add_64_nv		{ FLAGS = NODYNSORT; };
-$endif
-
-$if i386
-	# Note: atomic_add_64_nv is also defined above. Here, we add the
-	# NODYNSORT attribute to it. On this platform, it is an aliases for
-	# atomic_add_64. If that is changed, this line should be removed.
 	atomic_add_64_nv		{ FLAGS = NODYNSORT; };
 $endif
 
@@ -1520,18 +1421,6 @@ SYMBOL_VERSION SUNW_1.21 {	# SunOS 5.9 (Solaris 9)
 	vswscanf;
 	vwscanf;
 
-$if _ELF32
-	walkcontext;
-$endif
-
-$if lf64
-	attropen64;
-	_attropen64;
-	fstatat64;
-	_fstatat64;
-	openat64;
-	_openat64;
-$endif
 } SUNW_1.20.4;
 
 SYMBOL_VERSION SUNW_1.20.4 {	# SunOS 5.8 (Solaris 8) patch additions
@@ -1599,7 +1488,6 @@ SYMBOL_VERSION SUNW_1.18 {	# SunOS 5.7 (Solaris 7)
 	__fwriting;
 	fwscanf;
 	getloadavg;
-	isaexec;
 	mbrlen;
 	mbrtowc;
 	mbsinit;
@@ -1640,9 +1528,6 @@ SYMBOL_VERSION SUNW_1.18 {	# SunOS 5.7 (Solaris 7)
 	wprintf;
 	wscanf;
 
-$if _ELF32
-	select_large_fdset;
-$endif
 } SUNW_1.17;
 
 # The empty versions SUNW_1.2 through SUNW_1.17 must be preserved because
@@ -1920,67 +1805,6 @@ SYMBOL_VERSION SUNW_1.1 {	# SunOS 5.6 (Solaris 2.6)
 	__xpg4_putmsg;
 	__xpg4_putpmsg;
 
-$if lf64
-	creat64;
-	_creat64;
-	fgetpos64;
-	fopen64;
-	freopen64;
-	fseeko64;
-	fsetpos64;
-	fstat64;
-	_fstat64;
-	fstatvfs64;
-	_fstatvfs64;
-	ftello64;
-	ftruncate64;
-	_ftruncate64;
-	ftw64;
-	_ftw64;
-	getdents64;
-	_getdents64;
-	getrlimit64;
-	_getrlimit64;
-	lockf64;
-	_lockf64;
-	lseek64;
-	_lseek64;
-	lstat64;
-	_lstat64;
-	mkstemp64;
-	_mkstemp64;
-	mmap64;
-	_mmap64;
-	nftw64;
-	_nftw64;
-	open64;
-	_open64;
-	__posix_readdir_r;
-	pread64;
-	_pread64;
-	pwrite64;
-	_pwrite64;
-	readdir64;
-	_readdir64;
-	readdir64_r;
-	_readdir64_r;
-	setrlimit64;
-	_setrlimit64;
-	s_fcntl;
-	_s_fcntl	{ FLAGS = NODYNSORT; };
-	s_ioctl;
-	stat64;
-	_stat64;
-	statvfs64;
-	_statvfs64;
-	tell64;
-	_tell64;
-	tmpfile64;
-	truncate64;
-	_truncate64;
-	_xftw64;
-$endif
-
 $if _sparc
 	__flt_rounds;
 $endif
@@ -2235,48 +2059,6 @@ $endif
 				};
 	valloc			{ FLAGS = NODIRECT; };
 
-$if _ELF32
-$if _x86
-	_bufendtab		{
-				  ASSERT = {
-					  TYPE = OBJECT;
-					  SIZE = 244;
-					};
-				};
-$else
-	_bufendtab		{
-				  ASSERT = {
-					  TYPE = OBJECT;
-					  SIZE = 84;
-					};
-				};
-$endif
-	_lastbuf		{
-				  ASSERT = {
-					  TYPE = OBJECT;
-					  SIZE = 4;
-					};
-				};
-	sys_errlist		{
-				  ASSERT = {
-					  TYPE = OBJECT;
-					  SIZE = 608;
-					};
-				};
-	sys_nerr		{
-				  ASSERT = {
-					  BINDING = WEAK;
-					  ALIAS = _sys_num_err;
-					};
-				};
-	_sys_nsig		{
-				  ASSERT = {
-					  TYPE = OBJECT;
-					  SIZE = 4;
-					};
-				};
-$endif
-
     protected:
 	a64l;
 	adjtime;
@@ -2492,20 +2274,9 @@ $endif
 	vhangup;
 	vsyslog;
 	yield;
-$if i386
-	# Note: _syscall is also defined above.	 Here, we add the NODYNSORT
-	# attribute to it.  On this platform, _syscall is an alias to syscall
-	# If that is changed, this lines should be removed.
-	_syscall	{ FLAGS = NODYNSORT; };
-$endif
 
 	# The 32-bit sparc ABI requires SISCD_2.3. On other platforms, those symbols
 	# go directly into SUNW_0.7.
-$if sparc32
-} SISCD_2.3;
-
-SYMBOL_VERSION SISCD_2.3 {
-$endif
 
     global:
 	errno		{
@@ -2516,17 +2287,7 @@ $endif
 			  FLAGS = NODIRECT;
 			};
 
-$if _ELF64
 	_iob		{ ASSERT = { TYPE = OBJECT; SIZE = 2560; }; };
-$elif _ELF32
-$if _x86
-	_iob		{ ASSERT = { TYPE = OBJECT; SIZE = 960; }; };
-$else
-	_iob		{ ASSERT = { TYPE = OBJECT; SIZE = 320; }; };
-$endif
-$else
-$error unknown ELFCLASS
-$endif
 
     protected:
 	addseverity;
@@ -2578,37 +2339,10 @@ $endif
 	_sysinfo;
 	ttyname_r;
 
-$if _ELF32
-	__div64;
-	__mul64;
-	__rem64;
-	__udiv64;
-	__urem64;
-$endif
-
-$if sparc32
-	__dtoll;
-	__dtoull;
-	__ftoll;
-	__ftoull;
-	_Q_lltoq;
-	_Q_qtoll;
-	_Q_qtoull;
-	_Q_ulltoq;
-	sbrk;
-	_sbrk;
-	__umul64	{ FLAGS = NODYNSORT; };	# Same address as __mul64
-$endif
-
 	# On 32-bit platforms, the following symbols go into SYSVABI_1.3, but
 	# on other platforms they go directly into the current version (which
 	# will be either SUNW_0.7, or SISCD_2.3, depending on the similar
 	# issue described above.
-$if _ELF32
-} SYSVABI_1.3;
-
-SYMBOL_VERSION SYSVABI_1.3 {
-$endif
 
     global:
 	_altzone	{ ASSERT = { BINDING = WEAK; ALIAS = altzone; }; };
@@ -2694,9 +2428,6 @@ $endif
 				  ALIAS = tzname;
 				};
 			};
-$if i386
-	_fp_hw		{ ASSERT = { TYPE = OBJECT; SIZE = 4; }; };
-$endif
 
     protected:
 	abort;
@@ -3222,63 +2953,11 @@ $endif
 	_writev;
 	_xftw;
 
-$if _ELF32
-	ptrace;
-	_ptrace;
-$endif
-
-$if i386
-	_fxstat;
-	_lxstat;
-	nuname;
-	_nuname;
-	_xmknod;
-	_xstat;
-$endif
-
-$if !sparc32
 	sbrk;
-$endif
 
 $if _sparc
 	__dtou;
 	__ftou;
-$endif
-
-$if sparc32
-	.div;
-	.mul;
-	.rem;
-	.stret1;
-	.stret2;
-	.stret4;
-	# .stret4 and .stret8 are the same thing
-	.stret8		{ FLAGS = NODYNSORT; };
-	.udiv;
-	.umul;
-	.urem;
-	_Q_add;
-	_Q_cmp;
-	_Q_cmpe;
-	_Q_div;
-	_Q_dtoq;
-	_Q_feq;
-	_Q_fge;
-	_Q_fgt;
-	_Q_fle;
-	_Q_flt;
-	_Q_fne;
-	_Q_itoq;
-	_Q_mul;
-	_Q_neg;
-	_Q_qtod;
-	_Q_qtoi;
-	_Q_qtos;
-	_Q_qtou;
-	_Q_sqrt;
-	_Q_stoq;
-	_Q_sub;
-	_Q_utoq;
 $endif
 
 $if sparcv9
@@ -3342,9 +3021,7 @@ $endif
 	_getpwuid;
 	_ttyname;
 
-$if !sparc32
 	_sbrk;
-$endif
 
 $if _x86
 	_fpstart;
@@ -3535,32 +3212,12 @@ SYMBOL_VERSION SUNWprivate_1.1 {
 				  FLAGS = NODIRECT;
 				};
 
-$if _ELF64
 	_smbuf			{
 				  ASSERT = {
 					  TYPE = OBJECT;
 					  SIZE = 168;
 					};
 				};
-$elif _ELF32
-$if _x86
-	_smbuf			{
-				  ASSERT = {
-					  TYPE = OBJECT;
-					  SIZE = 488;
-					};
-				};
-$else
-	_smbuf			{
-				  ASSERT = {
-					  TYPE = OBJECT;
-					  SIZE = 168;
-					};
-				};
-$endif
-$else
-$error unknown ELFCLASS
-$endif
 	_sp			{
 				  ASSERT = {
 					  TYPE = OBJECT;
@@ -3625,79 +3282,7 @@ $endif
 				  FLAGS = NODIRECT;
 				};
 
-$if _ELF32
-	_dladdr			{
-				  TYPE = FUNCTION;
-				  FILTER = /usr/lib/ld.so.1;
-				};
-	_dladdr1		{
-				  TYPE = FUNCTION;
-				  FILTER = /usr/lib/ld.so.1;
-				};
-	_dlclose		{
-				  TYPE = FUNCTION;
-				  FILTER = /usr/lib/ld.so.1;
-				};
-	_dldump			{
-				  TYPE = FUNCTION;
-				  FILTER = /usr/lib/ld.so.1;
-				};
-	_dlerror		{
-				  TYPE = FUNCTION;
-				  FILTER = /usr/lib/ld.so.1;
-				};
-	_dlinfo			{
-				  TYPE = FUNCTION;
-				  FILTER = /usr/lib/ld.so.1;
-				};
-	_dlmopen		{
-				  TYPE = FUNCTION;
-				  FILTER = /usr/lib/ld.so.1;
-				};
-	_dlopen			{
-				  TYPE = FUNCTION;
-				  FILTER = /usr/lib/ld.so.1;
-				};
-	_dlsym			{
-				  TYPE = FUNCTION;
-				  FILTER = /usr/lib/ld.so.1;
-				};
-	_ld_libc		{
-				  TYPE = FUNCTION;
-				  FILTER = /usr/lib/ld.so.1;
-				};
-	_sys_errlist		{
-				  ASSERT = {
-					  BINDING = WEAK;
-					  ALIAS = sys_errlist;
-					};
-				};
-	_sys_errs		{
-				  ASSERT = {
-					  TYPE = OBJECT;
-					  SIZE = 3216;
-					};
-				};
-	_sys_index		{
-				  ASSERT = {
-					  TYPE = OBJECT;
-					  SIZE = 608;
-					};
-				};
-	_sys_nerr		{
-				  FLAGS = NODYNSORT;
-				  ASSERT = {
-					  BINDING = WEAK;
-					  ALIAS = _sys_num_err;
-					};
-				};
-	_sys_num_err		{
-				  ASSERT = {
-					  TYPE = OBJECT;
-					  SIZE = 4;
-					};
-				};
-$elif sparcv9
+$if sparcv9
 	_dladdr			{
 				  TYPE = FUNCTION;
 				  FILTER = /usr/lib/sparcv9/ld.so.1;
@@ -3741,47 +3326,47 @@ $elif sparcv9
 $elif amd64
 	_dladdr			{
 				  TYPE = FUNCTION;
-				  FILTER = /usr/lib/amd64/ld.so.1;
+				  FILTER = /usr/lib/ld.so.1;
 				};
 	_dladdr1		{
 				  TYPE = FUNCTION;
-				  FILTER = /usr/lib/amd64/ld.so.1;
+				  FILTER = /usr/lib/ld.so.1;
 				};
 	_dlamd64getunwind	{
 				  TYPE = FUNCTION;
-				  FILTER = /usr/lib/amd64/ld.so.1;
+				  FILTER = /usr/lib/ld.so.1;
 				};
 	_dlclose		{
 				  TYPE = FUNCTION;
-				  FILTER = /usr/lib/amd64/ld.so.1;
+				  FILTER = /usr/lib/ld.so.1;
 				};
 	_dldump			{
 				  TYPE = FUNCTION;
-				  FILTER = /usr/lib/amd64/ld.so.1;
+				  FILTER = /usr/lib/ld.so.1;
 				};
 	_dlerror		{
 				  TYPE = FUNCTION;
-				  FILTER = /usr/lib/amd64/ld.so.1;
+				  FILTER = /usr/lib/ld.so.1;
 				};
 	_dlinfo			{
 				  TYPE = FUNCTION;
-				  FILTER = /usr/lib/amd64/ld.so.1;
+				  FILTER = /usr/lib/ld.so.1;
 				};
 	_dlmopen		{
 				  TYPE = FUNCTION;
-				  FILTER = /usr/lib/amd64/ld.so.1;
+				  FILTER = /usr/lib/ld.so.1;
 				};
 	_dlopen			{
 				  TYPE = FUNCTION;
-				  FILTER = /usr/lib/amd64/ld.so.1;
+				  FILTER = /usr/lib/ld.so.1;
 				};
 	_dlsym			{
 				  TYPE = FUNCTION;
-				  FILTER = /usr/lib/amd64/ld.so.1;
+				  FILTER = /usr/lib/ld.so.1;
 				};
 	_ld_libc		{
 				  TYPE = FUNCTION;
-				  FILTER = /usr/lib/amd64/ld.so.1;
+				  FILTER = /usr/lib/ld.so.1;
 				};
 $else
 $error unknown platform
@@ -3804,14 +3389,6 @@ $if _sparc
 				  ASSERT = {
 					  TYPE = OBJECT;
 					  SIZE = 48;
-					};
-				};
-$endif
-$if i386
-	_sse_hw			{
-				  ASSERT = {
-					  TYPE = OBJECT;
-					  SIZE = 4;
 					};
 				};
 $endif
@@ -4134,46 +3711,6 @@ $endif
 	zone_shutdown;
 	zone_version;
 
-$if _ELF32
-	__divdi3;
-	_file_set;
-	_fprintf_c89;
-	_fscanf_c89;
-	_fwprintf_c89;
-	_fwscanf_c89;
-	_imaxabs_c89;
-	_imaxdiv_c89;
-	__moddi3;
-	_printf_c89;
-	_scanf_c89;
-	_snprintf_c89;
-	_sprintf_c89;
-	_sscanf_c89;
-	_strtoimax_c89;
-	_strtoumax_c89;
-	_swprintf_c89;
-	_swscanf_c89;
-	__udivdi3;
-	__umoddi3;
-	_vfprintf_c89;
-	_vfscanf_c89;
-	_vfwprintf_c89;
-	_vfwscanf_c89;
-	_vprintf_c89;
-	_vscanf_c89;
-	_vsnprintf_c89;
-	_vsprintf_c89;
-	_vsscanf_c89;
-	_vswprintf_c89;
-	_vswscanf_c89;
-	_vwprintf_c89;
-	_vwscanf_c89;
-	_wcstoimax_c89;
-	_wcstoumax_c89;
-	_wprintf_c89;
-	_wscanf_c89;
-$endif
-
 $if _sparc
 	_cerror;
 	install_utrap;
@@ -4189,20 +3726,6 @@ $if _sparc
 	_Q_cplx_mul;
 	_QgetRD;
 	_xregs_clrptr;
-$endif
-
-$if sparc32
-	__ashldi3;
-	__ashrdi3;
-	_cerror64;
-	__cmpdi2;
-	__floatdidf;
-	__floatdisf;
-	__floatundidf;
-	__floatundisf;
-	__lshrdi3;
-	__muldi3;
-	__ucmpdi2;
 $endif
 
 $if sparcv9
@@ -4231,12 +3754,6 @@ $if _x86
 	__xtoll;
 	__xtoul;
 	__xtoull;
-$endif
-
-$if i386
-	__divrem64;
-	___tls_get_addr;
-	__udivrem64;
 $endif
 
 	# The following functions should not be exported from libc,
@@ -4306,26 +3823,13 @@ $endif
 	__imax_lldiv				{ FLAGS = NODYNSORT; };
 
 	*;
-$if lf64
-	_seekdir64		{ FLAGS = NODYNSORT; };
-	_telldir64		{ FLAGS = NODYNSORT; };
-$endif
 
 $if _sparc
 	__cerror		{ FLAGS = NODYNSORT; };
 $endif
 
-$if sparc32
-	__cerror64		{ FLAGS = NODYNSORT; };
-$endif
-
 $if sparcv9
 	__cleanup		{ FLAGS = NODYNSORT; };
-$endif
-
-$if i386
-	_syscall6		{ FLAGS = NODYNSORT; };
-	__systemcall6		{ FLAGS = NODYNSORT; };
 $endif
 
 $if amd64

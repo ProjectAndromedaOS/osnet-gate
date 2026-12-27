@@ -28,6 +28,7 @@
 /*
  * Copyright 2009 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*	Copyright (c) 1988 AT&T	*/
@@ -749,12 +750,7 @@ mktime1(struct tm *tmptr, int usetz)
 		/* Attempt to convert time to GMT based on tm_isdst setting */
 		t += (tmptr->tm_isdst > 0) ? altzone : timezone;
 
-#ifdef _ILP32
-		overflow = t > LONG_MAX || t < LONG_MIN ||
-		    tmptr->tm_year < 1 || tmptr->tm_year > 138;
-#else
 		overflow = t > LONG_MAX || t < LONG_MIN;
-#endif
 		set_zone_context((time_t)t);
 		if (tmptr->tm_isdst < 0) {
 			long dst_delta = timezone - altzone;
@@ -1392,14 +1388,12 @@ offtime_u(time_t t, long offset, struct tm *tmptr)
 	tmptr->tm_mday = (int)(days + 1);
 	tmptr->tm_isdst = 0;
 
-#ifdef _LP64
 	/* do as much as possible before checking for error. */
 	if ((y > (long)INT_MAX + TM_YEAR_BASE) ||
 	    (y < (long)INT_MIN + TM_YEAR_BASE)) {
 		errno = EOVERFLOW;
 		return (NULL);
 	}
-#endif
 	return (tmptr);
 }
 

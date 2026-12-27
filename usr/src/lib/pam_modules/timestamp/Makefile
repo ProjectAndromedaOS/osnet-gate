@@ -9,6 +9,7 @@
 # http://www.illumos.org/license/CDDL.
 #
 # Copyright 2014 Nexenta Systems, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 include		../../Makefile.lib
@@ -17,8 +18,7 @@ TEXT_DOMAIN=	SUNW_OST_SYSOSPAM
 POFILE=		pam_timestamp.po
 MSGFILES=	pam_timestamp.c
 
-SUBDIRS=		$(MACH)
-$(BUILD64)SUBDIRS +=	$(MACH64)
+SUBDIRS=		$(MACH64)
 
 all :=		TARGET= all
 clean :=	TARGET= clean

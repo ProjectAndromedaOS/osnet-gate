@@ -21,6 +21,7 @@
 
 /*
  * Copyright (c) 1991, 2010, Oracle and/or its affiliates. All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -173,7 +174,7 @@ currently being used for swapping.\n");
 			}
 			map[C_PARTITION].dkl_nblk = ncyl * spc();
 
-#if defined(i386)
+#if defined(__x86)
 			/*
 			 * Adjust for the boot and possibly alternates
 			 * partitions.
@@ -184,7 +185,7 @@ currently being used for swapping.\n");
 				map[J_PARTITION].dkl_nblk = 2 * spc();
 				map[J_PARTITION].dkl_cylno = spc() / spc();
 			}
-#endif			/* defined(i386) */
+#endif			/* defined(__x86) */
 		}
 		break;
 	case L_TYPE_EFI:
@@ -233,13 +234,13 @@ currently being used for swapping.\n");
 		 */
 		if (sel_type == 1) {
 			map[free_hog].dkl_nblk = map[C_PARTITION].dkl_nblk;
-#if defined(i386)
+#if defined(__x86)
 			map[free_hog].dkl_nblk -= map[I_PARTITION].dkl_nblk;
 			if (cur_ctype->ctype_ctype != DKC_SCSI_CCS) {
 				map[free_hog].dkl_nblk -=
 				    map[J_PARTITION].dkl_nblk;
 			}
-#endif			/* defined(i386) */
+#endif			/* defined(__x86) */
 			break;
 		}
 		/*
@@ -306,7 +307,7 @@ currently being used for swapping.\n");
 		for (i = 0; i < NDKMAP; i++) {
 			cur_parts->pinfo_map[i].dkl_nblk = map[i].dkl_nblk;
 			cur_parts->pinfo_map[i].dkl_cylno = map[i].dkl_cylno;
-#ifdef i386
+#ifdef __x86
 			cur_parts->vtoc.v_part[i].p_start =
 			    map[i].dkl_cylno * nhead * nsect;
 			cur_parts->vtoc.v_part[i].p_size =
@@ -383,7 +384,7 @@ check_map(struct dk_map32 *map)
 	diskaddr_t	cyloffset = 0;
 	diskaddr_t	tot_blks = 0;
 
-#ifdef i386
+#ifdef __x86
 	/*
 	 * On x86, we must account for the boot and alternates
 	 */
@@ -409,7 +410,7 @@ check_map(struct dk_map32 *map)
 			return (-1);
 		}
 		if (i != C_PARTITION && map[i].dkl_nblk) {
-#ifdef	i386
+#ifdef	__x86
 			if (i == I_PARTITION || i == J_PARTITION)
 				continue;
 #endif

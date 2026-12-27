@@ -11,9 +11,8 @@
 
 #
 # Copyright 2025 Oxide Computer Company
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
-
-include $(SRC)/Makefile.master.64
 
 ROOTOPTPKG = $(ROOT)/opt/os-tests
 TESTDIR = $(ROOTOPTPKG)/tests/mac
@@ -45,7 +44,6 @@ DATAFILES = \
 	ipv6_eh_udp.snoop
 
 include $(SRC)/cmd/Makefile.cmd
-include $(SRC)/cmd/Makefile.cmd.64
 include $(SRC)/cmd/Makefile.ctf
 include $(SRC)/test/Makefile.com
 

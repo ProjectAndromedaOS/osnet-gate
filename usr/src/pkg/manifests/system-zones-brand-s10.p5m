@@ -22,6 +22,7 @@
 #
 # Copyright (c) 2010, Oracle and/or its affiliates. All rights reserved.
 # Copyright 2022 Garrett D'Amore
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 set name=pkg.fmri value=pkg:/system/zones/brand/s10@$(PKGVERS)
@@ -46,14 +47,8 @@ $(i386_ONLY)dir path=usr/kernel/brand group=sys
 $(i386_ONLY)dir path=usr/kernel/brand/$(ARCH64) group=sys
 $(i386_ONLY)file path=usr/kernel/brand/$(ARCH64)/s10_brand group=sys mode=0755
 dir  path=usr/lib
-dir  path=usr/lib/$(ARCH64)
-file path=usr/lib/$(ARCH64)/s10_brand.so.1
-file path=usr/lib/$(ARCH64)/s10_npreload.so.1
 dir  path=usr/lib/brand
-dir  path=usr/lib/brand/solaris10 group=sys
-dir  path=usr/lib/brand/solaris10/$(ARCH64)
-file path=usr/lib/brand/solaris10/$(ARCH64)/solaris10_librtld_db.so.1
-link path=usr/lib/brand/solaris10/64 target=$(ARCH64)
+dir  path=usr/lib/brand/solaris10
 file path=usr/lib/brand/solaris10/attach mode=0755
 file path=usr/lib/brand/solaris10/clone mode=0755
 file path=usr/lib/brand/solaris10/common.ksh mode=0444

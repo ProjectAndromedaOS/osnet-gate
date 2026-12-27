@@ -22,18 +22,15 @@
 #
 # Copyright 2007 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 #
 
 include		../Makefile.com
 
-install:	all $(ROOTPROG) $(ROOTPROG64) \
-	$(ROOTCCSBINLINK) $(ROOTCCSBINLINK64)
-
-$(ROOTBIN64)/ld:
-	$(RM) $@; $(SYMLINK) ../../bin/ld $@
+install:	all $(ROOTPROG) \
+	$(ROOTCCSBINLINK)
 
 .KEEP_STATE:
 
 include		../Makefile.targ
-include		$(SRC)/Makefile.master.64

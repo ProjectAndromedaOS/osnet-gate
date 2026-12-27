@@ -23,6 +23,7 @@
 # Use is subject to license terms.
 #
 # Copyright 2019 Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 CRTI = crti.o
@@ -43,19 +44,14 @@ POST_PROCESS_O = $(PROCESS_COMMENT) $@ ; $(STRIP) -x $@
 OBJECTS = $(VALUES) $(CRT1) $(CRTI) $(CRTN)
 
 ROOTLIB=	$(ROOT)/usr/lib
-ROOTLIB64=	$(ROOTLIB)/$(MACH64)
 ROOTOBJECTS=	$(OBJECTS:%=$(ROOTLIB)/%)
-ROOTOBJECTS64=	$(OBJECTS:%=$(ROOTLIB64)/%)
 
 $(INTEL_BLD)ROOTOBJECTS += $(ROOTLIB)/gcrt1.o
-$(INTEL_BLD)ROOTOBJECTS64 += $(ROOTLIB64)/gcrt1.o
 
 ASFLAGS +=	-D_ASM -DPIC $(AS_PICFLAGS)
-ASFLAGS64 +=	-D_ASM -DPIC $(AS_PICFLAGS)
 
 values-xpg6.o := CPPFLAGS += -I$(SRC)/lib/libc/inc
 $(COMMON_CRT) $(VALUES) := CFLAGS += $(C_PICFLAGS)
-$(COMMON_CRT) $(VALUES) := CFLAGS64 += $(C_PICFLAGS64)
 
 # intentional double exit
 SMOFF += unreachable
@@ -67,31 +63,12 @@ COMPATLINKS=	usr/ccs/lib/values-Xa.o \
 		usr/ccs/lib/values-xpg4.o \
 		usr/ccs/lib/values-xpg6.o
 
-COMPATLINKS64=	usr/ccs/lib/$(MACH64)/values-Xa.o \
-		usr/ccs/lib/$(MACH64)/values-Xc.o \
-		usr/ccs/lib/$(MACH64)/values-Xs.o \
-		usr/ccs/lib/$(MACH64)/values-Xt.o \
-		usr/ccs/lib/$(MACH64)/values-xpg4.o \
-		usr/ccs/lib/$(MACH64)/values-xpg6.o
-
 $(ROOT)/usr/ccs/lib/values-Xa.o:=	COMPATLINKTARGET=../../lib/values-Xa.o
 $(ROOT)/usr/ccs/lib/values-Xc.o:=	COMPATLINKTARGET=../../lib/values-Xc.o
 $(ROOT)/usr/ccs/lib/values-Xs.o:=	COMPATLINKTARGET=../../lib/values-Xs.o
 $(ROOT)/usr/ccs/lib/values-Xt.o:=	COMPATLINKTARGET=../../lib/values-Xt.o
 $(ROOT)/usr/ccs/lib/values-xpg4.o:=	COMPATLINKTARGET=../../lib/values-xpg4.o
 $(ROOT)/usr/ccs/lib/values-xpg6.o:=	COMPATLINKTARGET=../../lib/values-xpg6.o
-$(ROOT)/usr/ccs/lib/$(MACH64)/values-Xa.o:= \
-	COMPATLINKTARGET=../../../lib/$(MACH64)/values-Xa.o
-$(ROOT)/usr/ccs/lib/$(MACH64)/values-Xc.o:= \
-	COMPATLINKTARGET=../../../lib/$(MACH64)/values-Xc.o
-$(ROOT)/usr/ccs/lib/$(MACH64)/values-Xs.o:= \
-	COMPATLINKTARGET=../../../lib/$(MACH64)/values-Xs.o
-$(ROOT)/usr/ccs/lib/$(MACH64)/values-Xt.o:= \
-	COMPATLINKTARGET=../../../lib/$(MACH64)/values-Xt.o
-$(ROOT)/usr/ccs/lib/$(MACH64)/values-xpg4.o:= \
-	COMPATLINKTARGET=../../../lib/$(MACH64)/values-xpg4.o
-$(ROOT)/usr/ccs/lib/$(MACH64)/values-xpg6.o:= \
-	COMPATLINKTARGET=../../../lib/$(MACH64)/values-xpg6.o
 
 .KEEP_STATE:
 
@@ -123,11 +100,5 @@ $(ROOTLIB)/%.o: %.o
 $(ROOTLIB)/gcrt1.o:
 	$(RM) $(ROOTLIB)/gcrt1.o; $(SYMLINK) crt1.o $(ROOTLIB)/gcrt1.o
 
-$(ROOTLIB64)/%.o: %.o
-	$(INS.file)
-
-$(ROOTLIB64)/gcrt1.o:
-	$(RM) $(ROOTLIB64)/gcrt1.o; $(SYMLINK) crt1.o $(ROOTLIB64)/gcrt1.o
-
-$(ROOTCOMPATLINKS) $(ROOTCOMPATLINKS64):
+$(ROOTCOMPATLINKS):
 	$(RM) $@; $(SYMLINK) $(COMPATLINKTARGET) $@

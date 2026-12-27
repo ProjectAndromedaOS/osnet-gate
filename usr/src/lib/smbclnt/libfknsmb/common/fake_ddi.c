@@ -27,6 +27,7 @@
  * Use is subject to license terms.
  *
  * Copyright 2017 Nexenta Systems, Inc.  All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -52,11 +53,7 @@
 major_t
 getmajor(dev_t dev)
 {
-#ifdef _LP64
 	return ((major_t)((dev >> NBITSMINOR64) & MAXMAJ64));
-#else
-	return ((major_t)((dev >> NBITSMINOR) & MAXMAJ));
-#endif
 }
 
 /*
@@ -66,11 +63,7 @@ getmajor(dev_t dev)
 minor_t
 getminor(dev_t dev)
 {
-#ifdef _LP64
 	return ((minor_t)(dev & MAXMIN64));
-#else
-	return ((minor_t)(dev & MAXMIN));
-#endif
 }
 
 /*
@@ -80,11 +73,7 @@ getminor(dev_t dev)
 dev_t
 makedevice(major_t maj, minor_t minor)
 {
-#ifdef _LP64
 	return (((dev_t)maj << NBITSMINOR64) | (minor & MAXMIN64));
-#else
-	return (((dev_t)maj << NBITSMINOR) | (minor & MAXMIN));
-#endif
 }
 
 /*
@@ -95,7 +84,6 @@ makedevice(major_t maj, minor_t minor)
 int
 cmpldev(dev32_t *dst, dev_t dev)
 {
-#if defined(_LP64)
 	if (dev == NODEV) {
 		*dst = NODEV32;
 	} else {
@@ -109,9 +97,6 @@ cmpldev(dev32_t *dst, dev_t dev)
 
 		*dst = (dev32_t)((major << L_BITSMINOR32) | minor);
 	}
-#else
-	*dst = (dev32_t)dev;
-#endif
 	return (1);
 }
 
@@ -122,12 +107,8 @@ cmpldev(dev32_t *dst, dev_t dev)
 dev_t
 expldev(dev32_t dev32)
 {
-#ifdef _LP64
 	if (dev32 == NODEV32)
 		return (NODEV);
 	return (makedevice((dev32 >> L_BITSMINOR32) & L_MAXMAJ32,
 	    dev32 & L_MAXMIN32));
-#else
-	return ((dev_t)dev32);
-#endif
 }

@@ -21,6 +21,7 @@
 #
 # Copyright 2009 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 LIBRARY=	libreparse.a
@@ -39,7 +40,6 @@ SRCS =		$(LOCOBJS:%.o=$(SRCDIR)/%.c) $(COMOBJS:%.o=$(COMDIR)/%.c)
 LIBS =		$(DYNLIB)
 LDLIBS +=	-lc -lnvpair
 
-CFLAGS +=	$(CCVERBOSE)
 CPPFLAGS +=	-I$(COMDIR) -D_FILE_OFFSET_BITS=64
 
 

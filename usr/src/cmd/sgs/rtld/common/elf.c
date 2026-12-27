@@ -28,6 +28,7 @@
 /*
  * Copyright (c) 2012, Joyent, Inc.  All rights reserved.
  * Copyright 2022 Oxide Computer Company
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -54,24 +55,14 @@
  * Default and secure dependency search paths.
  */
 static Spath_defn _elf_def_dirs[] = {
-#if	defined(_ELF64)
-	{ MSG_ORIG(MSG_PTH_LIB_64),		MSG_PTH_LIB_64_SIZE },
-	{ MSG_ORIG(MSG_PTH_USRLIB_64),		MSG_PTH_USRLIB_64_SIZE },
-#else
 	{ MSG_ORIG(MSG_PTH_LIB),		MSG_PTH_LIB_SIZE },
 	{ MSG_ORIG(MSG_PTH_USRLIB),		MSG_PTH_USRLIB_SIZE },
-#endif
 	{ 0, 0 }
 };
 
 static Spath_defn _elf_sec_dirs[] = {
-#if	defined(_ELF64)
-	{ MSG_ORIG(MSG_PTH_LIBSE_64),		MSG_PTH_LIBSE_64_SIZE },
-	{ MSG_ORIG(MSG_PTH_USRLIBSE_64),	MSG_PTH_USRLIBSE_64_SIZE },
-#else
 	{ MSG_ORIG(MSG_PTH_LIBSE),		MSG_PTH_LIBSE_SIZE },
 	{ MSG_ORIG(MSG_PTH_USRLIBSE),		MSG_PTH_USRLIBSE_SIZE },
-#endif
 	{ 0, 0 }
 };
 
@@ -308,22 +299,6 @@ elf_rtld_load()
 	if (elf_needed(lml, ALIST_OFF_DATA, lmp, NULL) == 0)
 		return (0);
 
-#if	defined(__i386)
-	/*
-	 * This is a kludge to give ld.so.1 a performance benefit on i386.
-	 * It's based around two factors.
-	 *
-	 *  -	JMPSLOT relocations (PLT's) actually need a relative relocation
-	 *	applied to the GOT entry so that they can find PLT0.
-	 *
-	 *  -	ld.so.1 does not exercise *any* PLT's before it has made a call
-	 *	to elf_lazy_load().  This is because all dynamic dependencies
-	 *	are recorded as lazy dependencies.
-	 */
-	(void) elf_reloc_relative_count((ulong_t)JMPREL(lmp),
-	    (ulong_t)(PLTRELSZ(lmp) / RELENT(lmp)), (ulong_t)RELENT(lmp),
-	    (ulong_t)ADDR(lmp), lmp, NULL, 0);
-#endif
 	lml->lm_flags |= LML_FLG_PLTREL;
 	return (1);
 }
@@ -959,11 +934,7 @@ _elf_lookup_filtee(Slookup *slp, Sresult *srp, uint_t *binfo, uint_t ndx,
 			 * our interpretor.  The most common filter is
 			 * libdl.so.1, which is a filter on ld.so.1.
 			 */
-#if	defined(_ELF64)
-			if (strcmp(filtee, MSG_ORIG(MSG_PTH_RTLD_64)) == 0) {
-#else
 			if (strcmp(filtee, MSG_ORIG(MSG_PTH_RTLD)) == 0) {
-#endif
 				uint_t	hflags, rdflags, cdflags;
 
 				/*

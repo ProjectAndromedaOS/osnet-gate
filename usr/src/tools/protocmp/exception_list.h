@@ -21,6 +21,7 @@
 /*
  * Copyright 2009 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #ifndef _EXCEPTION_LIST_H
@@ -28,7 +29,7 @@
 
 #if defined(sparc)
 #define	EXCEPTION_FILE "/opt/onbld/etc/exception_list"
-#elif defined(i386)
+#elif defined(__x86)
 #define	EXCEPTION_FILE "/opt/onbld/etc/exception_list_i386"
 #elif defined(__ppc)
 #define	EXCEPTION_FILE "/opt/onbld/etc/exception_list_ppc"

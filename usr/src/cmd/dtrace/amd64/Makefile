@@ -22,14 +22,9 @@
 #
 # Copyright 2004 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 include ../Makefile.com
-include ../../Makefile.cmd.64
 
-ROOTLINK = $(PROG:%=$(ROOTUSRSBIN64)/%)
-
-install: all $(ROOTUSRSBINPROG) $(ROOTLINK)
-
-$(ROOTLINK): all
-	$(RM) $@; $(SYMLINK) ../../sbin/$(@F) $@
+install: all $(ROOTUSRSBINPROG)

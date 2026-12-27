@@ -24,6 +24,7 @@
 #
 # Copyright (c) 2018, Joyent, Inc.
 # Copyright 2020 Peter Tribble
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 PROG =		poold
@@ -34,7 +35,6 @@ MANIFEST=	poold.xml
 SVCMETHOD=	svc-poold
 
 include $(SRC)/cmd/Makefile.cmd
-include $(SRC)/cmd/Makefile.cmd.64
 
 JAVA_SUBDIRS =	com/sun/solaris/service/exception \
 		com/sun/solaris/service/kstat \
@@ -62,7 +62,7 @@ JARFILE =	JPool.jar
 
 JAVA_LIB_PATH =	$(JAVA_ROOT)/jre/lib/$(MACH64)/server
 $(BLD_JAVA_11)JAVA_LIB_PATH =	$(JAVA_ROOT)/lib/server
-LIBPOOL_PATH = $(ROOTLIB64)
+LIBPOOL_PATH = $(ROOTLIB)
 
 # JAVA_SUBDIRS and PACKAGEDOCS must be synchronized to ensure
 # javadoc documentation is generated for all packages.

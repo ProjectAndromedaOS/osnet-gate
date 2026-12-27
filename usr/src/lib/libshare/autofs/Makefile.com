@@ -22,6 +22,7 @@
 # Copyright (c) 2010, Oracle and/or its affiliates. All rights reserved.
 #
 # Copyright (c) 2018, Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
 LIBRARY =	libshare_autofs.a
 VERS =		.1
@@ -34,7 +35,6 @@ OBJECTS =	$(LIBOBJS) $(OTHOBJS)
 include ../../../Makefile.lib
 
 ROOTLIBDIR =	$(ROOT)/usr/lib/fs/autofs
-ROOTLIBDIR64 =	$(ROOT)/usr/lib/fs/autofs/$(MACH64)
 
 LIBSRCS = $(LIBOBJS:%.o=$(SRCDIR)/%.c)
 
@@ -45,7 +45,6 @@ NATIVE_LIBS +=	libxml2.so
 CSTD =		$(CSTD_GNU99)
 
 #add nfs/lib directory as part of the include path
-CFLAGS +=	$(CCVERBOSE)
 
 CPPFLAGS +=	-D_REENTRANT -I$(AUTOFSSMFLIB_DIR) \
 			-I$(ADJUNCT_PROTO)/usr/include/libxml2 \
@@ -55,16 +54,13 @@ CPPFLAGS +=	-D_REENTRANT -I$(AUTOFSSMFLIB_DIR) \
 
 all: $(LIBS)
 
-install: $(ROOTLIBDIR) $(ROOTLIBDIR64) all
+install: $(ROOTLIBDIR) all
 
 pics/%.o:       $(AUTOFSSMFLIB_DIR)/%.c
 	$(COMPILE.c) -o $@ $<
 	$(POST_PROCESS_O)
 
 $(ROOTLIBDIR):
-	$(INS.dir)
-
-$(ROOTLIBDIR64):
 	$(INS.dir)
 
 include ../../../Makefile.targ

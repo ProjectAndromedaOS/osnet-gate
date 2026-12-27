@@ -21,6 +21,7 @@
 /*
  * Copyright 2004 Sun Microsystems, Inc. All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <stdio.h>
@@ -34,15 +35,10 @@
 #include <sys/errno.h>
 #include <errno.h>		/* errno */
 
-#if defined(_LP64)
 /*
  * The symbols _sys_errlist and _sys_nerr are not visible in the
  * LP64 libc.  Use strerror(3C) instead.
  */
-#else  /* #_LP64 */
-extern	char *		sys_errlist[];
-extern	int		sys_nerr;
-#endif /* #_LP64 */
 
 static	void		file_lock_error();
 
@@ -157,16 +153,7 @@ file_lock_error(char * msg, char * file, const char * str, char * arg1,
 	len = strlen(msg);
 	(void) sprintf(&msg[len], str, arg1, arg2);
 	(void) strcat(msg, " failed - ");
-#if defined(_LP64)
 	/* Needs to be changed to use strerror(3C) instead. */
 	len = strlen(msg);
 	(void) sprintf(&msg[len], "errno %d", errno);
-#else  /* #_LP64 */
-	if (errno < sys_nerr) {
-		(void) strcat(msg, sys_errlist[errno]);
-	} else {
-		len = strlen(msg);
-		(void) sprintf(&msg[len], "errno %d", errno);
-	}
-#endif /* #_LP64 */
 }

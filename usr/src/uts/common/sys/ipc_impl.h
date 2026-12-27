@@ -20,6 +20,7 @@
  */
 /*
  * Copyright (c) 2002, 2010, Oracle and/or its affiliates. All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #ifndef	_IPC_IMPL_H
@@ -201,8 +202,8 @@ typedef struct ipc_service {
 
 int ipcperm_access(kipc_perm_t *, int, cred_t *);
 int ipcperm_set(ipc_service_t *, struct cred *, kipc_perm_t *,
-    struct ipc_perm *, model_t);
-void ipcperm_stat(struct ipc_perm *, kipc_perm_t *, model_t);
+    struct ipc_perm *);
+void ipcperm_stat(struct ipc_perm *, kipc_perm_t *);
 int ipcperm_set64(ipc_service_t *, struct cred *, kipc_perm_t *,
     ipc_perm64_t *);
 void ipcperm_stat64(ipc_perm64_t *, kipc_perm_t *);

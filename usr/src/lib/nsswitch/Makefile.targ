@@ -21,6 +21,7 @@
 #
 # Copyright 2006 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 all:		$(LIBS)
@@ -28,9 +29,7 @@ all:		$(LIBS)
 # include global library targets.
 include		$(SRC)/lib/Makefile.targ
 
-
-$(ROOT32DYNLIB) := FILEMODE= 755
-$(ROOT64DYNLIB) := FILEMODE= 755
+$(ROOTDYNLIB1) := FILEMODE= 755
 
 $(DYNLIB1) :=	CTFMERGE_POST = $(CTFMERGE_LIB)
 
@@ -48,6 +47,6 @@ objs/%.o pics/%.o: ../common/%.c
 
 # Leaf target makefiles establish exactly what they will install.  Use of
 # ROOTLIBS will install both the default archive library and DYNLIB1,
-# use of ROOT64DYNLIB creates DYNLIB1 only.
+# use of ROOTDYNLIB1 creates DYNLIB1 only.
 
 .KEEP_STATE:

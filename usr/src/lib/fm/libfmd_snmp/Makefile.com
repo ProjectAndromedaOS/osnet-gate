@@ -23,6 +23,7 @@
 # Use is subject to license terms.
 #
 # Copyright 2020 Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 LIBRARY = libfmd_snmp.a
@@ -51,7 +52,6 @@ CSTD= $(CSTD_GNU99)
 CPPFLAGS += -I../common -I.
 $(NOT_RELEASE_BUILD)CPPFLAGS += -DDEBUG
 CFLAGS += $(CCVERBOSE) $(C_BIGPICFLAGS)
-CFLAGS64 += $(CCVERBOSE) $(C_BIGPICFLAGS)
 
 SNMPLIBS = -lnetsnmp -lnetsnmpagent
 NATIVE_LIBS += libnetsnmp.so libnetsnmpagent.so

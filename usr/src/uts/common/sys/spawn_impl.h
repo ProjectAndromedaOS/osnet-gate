@@ -27,6 +27,7 @@
 /*
  * Copyright (c) 2011 by Delphix. All rights reserved.
  * Copyright 2026 Oxide Computer Company
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #ifndef _SYS_SPAWN_IMPL_H
@@ -231,10 +232,6 @@ typedef struct kspawn_param {
 	 * Marshalled argument and environment vectors for exec.
 	 */
 	spawn_args_t	*ksp_args;
-	/*
-	 * Data model of the parent, used to read the marshalled data.
-	 */
-	model_t		ksp_parent_model;
 	/*
 	 * Lowest fd named by a closefrom() action, or INT_MAX if none. Set
 	 * rom pre-scanning the file actions. The child copies the parent's fd

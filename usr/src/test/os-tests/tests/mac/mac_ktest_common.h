@@ -11,6 +11,7 @@
 
 /*
  * Copyright 2025 Oxide Computer Compnay
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #ifndef _MAC_KTEST_COMMON_H
@@ -29,11 +30,7 @@ typedef struct snoop_pkt_hdr {
 	uint32_t		sph_msglen;
 	uint32_t		sph_totlen;
 	uint32_t		sph_drops;
-#if defined(_LP64)
 	struct timeval32	sph_timestamp;
-#else
-#error	"ktest is expected to be 64-bit for now"
-#endif
 } snoop_pkt_hdr_t;
 
 typedef struct snoop_file_hdr {

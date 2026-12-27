@@ -22,6 +22,7 @@
 #
 # Copyright (c) 1999, 2010, Oracle and/or its affiliates. All rights reserved.
 # Copyright 2019 OmniOS Community Edition (OmniOSce) Association.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 COMOBJS64 =	rd_elf64.o
@@ -33,13 +34,12 @@ include		../Makefile.com
 SGSMSGTARG +=	$(SGSMSGINTEL)
 
 CPPFLAGS +=	-D_SYSCALL32
-CONVLIBDIR =	$(CONVLIBDIR64)
 
 .KEEP_STATE:
 
 all:		$(DYNLIB)
 
-install:	all $(ROOTLIBS64) $(ROOTLINKS64) $(ROOTCOMPATLINKS64)
+install:	all $(ROOTLIBS) $(ROOTLINKS) $(ROOTCOMPATLINKS)
 
 pics/plt32_resolution.o: ../i386/plt32_resolution.c
 		$(COMPILE.c) -D_ELF32 $(PICFLAGS) -o $@ \
@@ -47,4 +47,3 @@ pics/plt32_resolution.o: ../i386/plt32_resolution.c
 		$(POST_PROCESS_O)
 
 include		../Makefile.targ
-include		$(SRC)/Makefile.master.64

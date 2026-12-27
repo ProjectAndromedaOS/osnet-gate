@@ -11,6 +11,7 @@
 
 #
 # Copyright 2022 Oxide Computer Company
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 include $(SRC)/cmd/Makefile.cmd
@@ -58,31 +59,29 @@ DATA = \
 	gpio-sim01-p.out \
 	gpio-sim01.out
 
-PROGS32 = $(PROGS:%=%.32)
 PROGS64 = $(PROGS:%=%.64)
 
 ROOTOPTDIR = $(ROOT)/opt/os-tests/tests
 ROOTOPTGPIO = $(ROOTOPTDIR)/gpio
 ROOTOPTGPIODATA = $(ROOTOPTDIR)/gpio/data
-ROOTOPTPROGS = $(PROGS32:%=$(ROOTOPTGPIO)/%) \
+ROOTOPTPROGS = \
 	$(PROGS64:%=$(ROOTOPTGPIO)/%) \
 	$(SCRIPTS:%=$(ROOTOPTGPIO)/%)
 ROOTOPTDATA = $(DATA:%=$(ROOTOPTGPIODATA)/%)
 $(ROOTOPTDATA) := FILEMODE = 0444
 CSTD = $(CSTD_GNU17)
 
-gpio_attr.32 := LDLIBS += -lnvpair
-gpio_attr.64 := LDLIBS64 += -lnvpair
+gpio_attr.64 := LDLIBS += -lnvpair
 
 .KEEP_STATE:
 
-all: $(PROGS32) $(PROGS64)
+all: $(PROGS64)
 
 install: $(ROOTOPTPROGS) $(ROOTOPTDATA)
 
 clean:
 
-$(ROOTOPTPROGS): $(PROGS32) $(PROGS64) $(ROOTOPTGPIO)
+$(ROOTOPTPROGS): $(PROGS64) $(ROOTOPTGPIO)
 $(ROOTOPTDATA): $(ROOTOPTGPIODATA)
 
 $(ROOTOPTDIR):
@@ -104,14 +103,10 @@ $(ROOTOPTGPIO)/%: %.ksh
 	$(INS.rename)
 
 %.64: %.c
-	$(LINK64.c) -o $@ $< $(LDLIBS64)
-	$(POST_PROCESS)
-
-%.32: %.c
 	$(LINK.c) -o $@ $< $(LDLIBS)
 	$(POST_PROCESS)
 
 clobber:
-	$(RM) $(PROGS32) $(PROGS64)
+	$(RM) $(PROGS64)
 
 FRC:

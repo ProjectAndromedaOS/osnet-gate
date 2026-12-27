@@ -11,6 +11,10 @@
 #
 
 # Copyright 2012, Richard Lowe.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
+
+# The 32-bit links use -nostdlib: they exercise the link-editor's ELFCLASS32
+# support, and no ILP32 startup objects or C library are delivered.
 
 TESTDIR=$(dirname $0)
 
@@ -41,7 +45,7 @@ function should_succeed {
 	mapfile=$1
 	msg=$2
 
-	if gcc -m32 -shared $LDFLAGS -Wl,-M,${TESTDIR}/$mapfile \
+	if gcc -m32 -nostdlib -shared $LDFLAGS -Wl,-M,${TESTDIR}/$mapfile \
 	    ${TESTDIR}/object.c -o object.so; then
 		echo "pass (32): $msg"
 	else
@@ -63,7 +67,7 @@ function should_fail {
 	msg=$2
 	error=$3
 
-	if gcc -m32 -shared $LDFLAGS -Wl,-M,${TESTDIR}/$mapfile \
+	if gcc -m32 -nostdlib -shared $LDFLAGS -Wl,-M,${TESTDIR}/$mapfile \
 	    ${TESTDIR}/object.c -o object.so 2>&1 | \
 		   /usr/bin/grep -Eq "$error"; then
 		echo "pass (32): $msg"

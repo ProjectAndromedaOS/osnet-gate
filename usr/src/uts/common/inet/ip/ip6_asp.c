@@ -287,8 +287,7 @@ ip6_asp_check_for_updates(ip_stack_t *ipst)
 		table_size = iocp->ioc_count;
 	}
 
-	ip6_asp_replace(mp, table, table_size, B_TRUE, ipst,
-	    iocp->ioc_flag & IOC_MODELS);
+	ip6_asp_replace(mp, table, table_size, B_TRUE, ipst);
 }
 
 /*
@@ -298,10 +297,9 @@ ip6_asp_check_for_updates(ip_stack_t *ipst)
  * table.  The caller is responsible for making sure that there are exactly
  * new_count policy entries in new_table.
  */
-/*ARGSUSED5*/
 void
 ip6_asp_replace(mblk_t *mp, ip6_asp_t *new_table, size_t new_size,
-    boolean_t locked, ip_stack_t *ipst, model_t datamodel)
+    boolean_t locked, ip_stack_t *ipst)
 {
 	int			ret_val = 0;
 	ip6_asp_t		*tmp_table;

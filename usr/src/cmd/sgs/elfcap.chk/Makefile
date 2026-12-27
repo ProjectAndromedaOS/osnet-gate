@@ -11,13 +11,13 @@
 
 #
 # Copyright 2025 Oxide Computer Company
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 PROG	= elfcap.chk
 OBJS	= elfcap_chk.o elfcap.o
 
 include	$(SRC)/Makefile.master
-include	$(SRC)/Makefile.master.64
 include	$(SRC)/Makefile.native
 include	../Makefile.com
 

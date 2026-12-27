@@ -160,6 +160,105 @@ mt_check "the OS tests cover the retired IA-32 execution" \
     grep -Fxq "tests = ['ldt', 'exec32', 'badseg']" \
     "$MT_SRC/test/os-tests/runfiles/default.run"
 
+# Native LP64 userland.  Libraries live in /lib and /usr/lib; ELF32
+# remains a format for the link-editor and the debuggers.
+for f in Makefile.master.64 lib/Makefile.lib.64 cmd/Makefile.cmd.64 \
+    lib/libc/i386/Makefile lib/libc/port/gen/isaexec.c \
+    lib/extendedFILE/Makefile boot/efi/loader/i386/Makefile; do
+	mt_check "$f is absent" test ! -e "$MT_SRC/$f"
+done
+mt_check "the native compiler flags select LP64" \
+    grep -Eq '^amd64_XARCH=[[:space:]]+-m64 ' "$MT_SRC/Makefile.master"
+mt_check "the link-editor searches /lib and /usr/lib by default" \
+    grep -Fxq 'static char	def_Plibpath[] = "/lib:/usr/lib";' \
+    "$MT_SRC/cmd/sgs/libld/common/ldmain.c"
+mt_check "libc filters the runtime linker in /usr/lib" \
+    grep -Fq 'FILTER = /usr/lib/ld.so.1;' "$MT_SRC/lib/libc/port/mapfile-vers"
+mt_check "libc no longer provides isaexec" \
+    mt_rejects_pattern '\<isaexec\>' "$MT_SRC/lib/libc/port/mapfile-vers"
+mt_check "exec uses the runtime linker in /usr/lib" \
+    grep -Fq '#define	USR_LIB_RTLD	"/usr/lib/ld.so.1"' \
+    "$MT_SRC/uts/common/exec/elf/elf_impl.h"
+mt_check "the compiler driver uses the native interpreter and SDK paths" \
+    test "$(grep -Fc -e 'return "/usr/lib/ld.so.1";' -e '"/usr/sdk/lib"' \
+    "$MT_SRC/contrib/llvm/clang/lib/Driver/ToolChains/Andromeda.cpp")" = 2
+mt_check "the proto area has no 64-bit subdirectories or links" \
+    mt_rejects_pattern 'DIRS64|\$\(BUILD64\)|\$\(MACH32\)' "$MT_SRC/Targetdirs"
+mt_check "the packages deliver no ISA subdirectories of the native paths" \
+    mt_rejects_pattern 'path=(usr/)?(lib|bin|sbin)(/[^ ]*)?/(\$\(ARCH64\)|\$\(ARCH32\)|64|32|amd64|i386)( |/|$)' \
+    "$MT_SRC"/pkg/manifests/*.p5m
+mt_check "the packages deliver no 32-bit loader, isaexec or extendedFILE" \
+    mt_rejects_pattern 'loader32\.efi|usr/lib/isaexec|isaexec\.3c|extendedFILE' \
+    "$MT_SRC"/pkg/manifests/*.p5m
+mt_check "the ELF32 link-editor support remains" \
+    test -f "$MT_SRC/cmd/sgs/libld/common/machrel.intel.c"
+mt_check "no kernel module builds 32-bit objects" \
+    mt_rejects_pattern 'DEF_BUILDS32|ALL_BUILDS32' "$MT_SRC"/uts/intel/*/Makefile
+mt_check "the compatibility-mode erratum workaround is not configured" \
+    mt_rejects_pattern 'OPTERON_ERRATUM_100' "$MT_SRC/uts/i86pc/Makefile.workarounds" \
+    "$MT_SRC/uts/i86pc/os/mp_startup.c"
+mt_check "kernel interfaces take no invariant data model argument" \
+    mt_rejects_pattern 'model_t\)' "$MT_SRC/uts/common/nfs/nfssys.h" \
+    "$MT_SRC/uts/common/rpc/rpcsys.h" "$MT_SRC/uts/common/sys/file.h" \
+    "$MT_SRC/uts/common/sys/ipc_impl.h" "$MT_SRC/uts/common/sys/contract_impl.h"
+mt_check "sysinfo(2) has no 32-bit architecture command" \
+    mt_rejects_pattern 'SI_ARCHITECTURE_32' "$MT_SRC/uts/common/sys/systeminfo.h" \
+    "$MT_SRC/uts/common/syscall/systeminfo.c" "$MT_SRC/cmd/isainfo/isainfo.c" \
+    "$MT_SRC/cmd/halt/halt.c" "$MT_SRC/cmd/powertop/common/util.c" \
+    "$MT_SRC/cmd/truss/print.c" "$MT_SRC/cmd/ast/libast/amd64/conftab.c" \
+    "$MT_SRC/man/man2/sysinfo.2"
+mt_check "sysinfo(2) command 516 stays reserved" \
+    grep -Fxq '/* 516 is reserved and must not be reassigned */' \
+    "$MT_SRC/uts/common/sys/systeminfo.h"
+mt_check "the kernel reports its native architecture as the ISA list" \
+    mt_rejects_pattern 'setx86isalist' "$MT_SRC/uts/i86pc/os/startup.c"
+mt_check "amt has no ISA dispatch wrapper" test ! -e "$MT_SRC/cmd/amt/amt.sh"
+mt_check "stdio has no extended FILE enabling function" \
+    mt_rejects_pattern 'enable_extended_FILE_stdio' "$MT_SRC/head/stdio_ext.h" \
+    "$MT_SRC/man/man3c/Makefile" "$MT_SRC/man/man3c/fopen.3c" \
+    "$MT_SRC/man/man3lib/libc.3lib" \
+    "$MT_SRC/pkg/manifests/system-library.man3c.inc"
+mt_check "the C library headers have no C89 ILP32 aliases" \
+    mt_rejects_pattern '_c89\>' "$MT_SRC/head/inttypes.h" \
+    "$MT_SRC/head/iso/stdio_iso.h" "$MT_SRC/head/iso/stdio_c99.h" \
+    "$MT_SRC/head/iso/wchar_iso.h" "$MT_SRC/head/iso/wchar_c99.h" \
+    "$MT_SRC/cmd/abi/appcert/etc/etc.tweaks.in"
+mt_check "crle has no -64 option" \
+    mt_rejects_pattern 'MSG_ARG_OPTIONS.*"6|MSG_CMD_64|INSCFG_RET_NEED64|crle -64' \
+    "$MT_SRC/cmd/sgs/crle/common/crle.msg" "$MT_SRC/cmd/sgs/crle/common/_crle.h" \
+    "$MT_SRC/cmd/sgs/crle/common/print.c" "$MT_SRC/man/man1/crle.1" \
+    "$MT_SRC/tools/scripts/check_rtime.pl"
+mt_check "the linkers recognize no class-specific environment variables" \
+    mt_rejects_pattern 'ld_arch_env|ENV_TYP_ISA|(LD_[A-Z_]+|SGS_SUPPORT)_(32|64)\>' \
+    "$MT_SRC/cmd/sgs/rtld/common/util.c" "$MT_SRC/cmd/sgs/libld/common/libld.msg" \
+    "$MT_SRC/cmd/sgs/ldd/common/ldd.msg" "$MT_SRC/cmd/dmake/bin/main.cc" \
+    "$MT_SRC/man/man1/ld.so.1.1" "$MT_SRC/man/man1/crle.1" \
+    "$MT_SRC/tools/scripts/nightly" "$MT_SRC/tools/scripts/bldenv"
+mt_check "dmake passes libmakestate to the link-editor through SGS_SUPPORT" \
+    grep -Fxq '#define	LD_SUPPORT_ENV_VAR	"SGS_SUPPORT"' \
+    "$MT_SRC/cmd/dmake/bin/main.cc"
+mt_check "the GSS mechanisms are loaded from the native library directory" \
+    mt_rejects_pattern 'MECH_LIB_PREFIX2' \
+    "$MT_SRC/lib/gss_mechs/mech_dh/dh_common/dh_common.c" \
+    "$MT_SRC/lib/libnsl/nis/gen/nis_misc_proc.c" \
+    "$MT_SRC/lib/libnsl/nis/gen/nis_sec_mechs.c" "$MT_SRC/lib/libgss/g_initialize.c"
+mt_check "x86 conditionals of the native userland do not test i386" \
+    mt_rejects_pattern '^[[:space:]]*#[[:space:]]*(if|ifdef|ifndef|elif)\>.*\<(__)?i386\>' \
+    "$MT_SRC"/cmd/format/*.[ch] "$MT_SRC/cmd/fdisk/fdisk.c" \
+    "$MT_SRC/cmd/fmthard/fmthard.c" "$MT_SRC/cmd/rmformat/rmf_slice.c" \
+    "$MT_SRC/cmd/boot/bootadm/bootadm.c" "$MT_SRC/cmd/uadmin/uadmin.c" \
+    "$MT_SRC/cmd/devfsadm/port_link.c" "$MT_SRC/cmd/power/sys-suspend.c" \
+    "$MT_SRC"/cmd/fm/modules/common/cpumem-retire/cma*.[ch] \
+    "$MT_SRC"/lib/libgrubmgmt/common/libgrub_*.c \
+    "$MT_SRC"/tools/protocmp/*.[ch] "$MT_SRC/tools/protolist/protolist.c" \
+    "$MT_SRC/cmd/date/date.c" "$MT_SRC/cmd/cmd-inet/usr.bin/rdate.c" \
+    "$MT_SRC/cmd/cmd-inet/usr.sbin/snoop/snoop_mip.h" \
+    "$MT_SRC/cmd/mailx/stralloc.c" "$MT_SRC/cmd/ttymon/tmautobaud.c"
+mt_check "the native userland has no ILP32 branches" \
+    mt_rejects_pattern '^[[:space:]]*#[[:space:]]*(if|ifdef|ifndef|elif)\>.*(\<_ILP32\>|\<__i386\>[)]?[[:space:]]*$)' \
+    "$MT_SRC"/lib/libproc/common/*.c "$MT_SRC"/cmd/mdb/common/mdb/*.c \
+    "$MT_SRC"/cmd/sgs/rtld/common/*.c "$MT_SRC"/lib/libc/port/threads/*.c
+
 # The host.
 hm=
 ! mt_needmake ||

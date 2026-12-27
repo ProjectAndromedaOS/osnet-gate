@@ -12,6 +12,7 @@
 #
 # Copyright (c) 2018, Joyent, Inc.
 # Copyright 2026 Oxide Computer Company
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 include $(SRC)/Makefile.master
@@ -40,17 +41,15 @@ SRCS =	smbios.c \
 	smbios_test_tpm.c
 PROGS = smbios
 
-PROGS32 = $(PROGS:%=%.32)
 PROGS64 = $(PROGS:%=%.64)
 
-OBJS32 = $(SRCS:%.c=%.32.o)
 OBJS64 = $(SRCS:%.c=%.64.o)
 
 include $(SRC)/cmd/Makefile.cmd
 include $(SRC)/cmd/Makefile.ctf
 include $(SRC)/test/Makefile.com
 
-CMDS = $(PROGS32:%=$(TESTDIR)/%) $(PROGS64:%=$(TESTDIR)/%)
+CMDS = $(PROGS64:%=$(TESTDIR)/%)
 $(CMDS) := FILEMODE = 0555
 CSTD = $(CSTD_GNU17)
 CTF_MODE = link
@@ -64,21 +63,19 @@ CTF_MODE = link
 STACKPROTECT = all
 
 LDLIBS += -lsmbios -lumem
-LDLIBS64 += -lsmbios -lumem
 CFLAGS += -_gcc=-Wall -_gcc=-Wextra
-CFLAGS64 += -_gcc=-Wall -_gcc=-Wextra
 
-all: $(PROGS32) $(PROGS64)
+all: $(PROGS64)
 
 install: all $(CMDS)
 
 clobber: clean
-	-$(RM) $(PROGS32) $(PROGS64)
+	-$(RM) $(PROGS64)
 
 clean:
-	-$(RM) $(OBJS32) $(OBJS64)
+	-$(RM) $(OBJS64)
 
-$(CMDS): $(TESTDIR) $(PROGS32) $(PROGS64)
+$(CMDS): $(TESTDIR) $(PROGS64)
 
 $(TESTDIR):
 	$(INS.dir)
@@ -86,19 +83,10 @@ $(TESTDIR):
 $(TESTDIR)/%: %
 	$(INS.file)
 
-%.32.o: %.c
+%.64.o: %.c
 	$(COMPILE.c) -o $@ $<
 	$(POST_PROCESS_O)
 
-%.64.o: %.c
-	$(COMPILE64.c) -o $@ $<
-	$(POST_PROCESS_O)
-
-
-$(PROGS32): $(OBJS32)
-	$(LINK.c) -o $@ $(OBJS32) $(LDLIBS)
-	$(POST_PROCESS)
-
 $(PROGS64): $(OBJS64)
-	$(LINK64.c) -o $@ $(OBJS64) $(LDLIBS64)
+	$(LINK.c) -o $@ $(OBJS64) $(LDLIBS)
 	$(POST_PROCESS)

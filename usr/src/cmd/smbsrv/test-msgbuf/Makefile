@@ -21,6 +21,7 @@
 #
 # Copyright (c) 2007, 2010, Oracle and/or its affiliates. All rights reserved.
 # Copyright 2018 Nexenta Systems, Inc.  All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 
@@ -54,7 +55,6 @@ INCS +=	-I../../../common/smbsrv
 CSTD=		$(CSTD_GNU99)
 
 CFLAGS += $(CCVERBOSE)
-CFLAGS64 += $(CCVERBOSE)
 
 CERRWARN	+= -_gcc=-Wno-parentheses
 

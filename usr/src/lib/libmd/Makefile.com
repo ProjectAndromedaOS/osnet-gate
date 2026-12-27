@@ -23,6 +23,7 @@
 # Copyright (c) 2006, 2010, Oracle and/or its affiliates. All rights reserved.
 # Copyright 2013 Saso Kiselkov. All rights reserved.
 # Copyright (c) 2018, Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 LIBS =		$(DYNLIB)
@@ -39,6 +40,5 @@ COMDIR =	$(SRC)/common/crypto
 SRCDIR =	../common
 MAPFILEDIR =	$(SRCDIR)
 
-CFLAGS +=	$(CCVERBOSE)
 CPPFLAGS +=	-I$(SRCDIR)
 LDLIBS +=	-lc

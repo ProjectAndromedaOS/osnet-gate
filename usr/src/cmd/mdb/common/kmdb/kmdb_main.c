@@ -21,6 +21,7 @@
 /*
  * Copyright 2006 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <sys/types.h>
@@ -72,16 +73,10 @@ caddr_t kmdb_main_stack;
 size_t kmdb_main_stack_size;
 
 #define	KMDB_DEF_IPATH	"internal"
-#if defined(_LP64)
 #define	KMDB_DEF_LPATH	\
 	"%r/platform/%p/kernel/kmdb/%i:" \
 	"%r/platform/%m/kernel/kmdb/%i:" \
 	"%r/kernel/kmdb/%i"
-#else
-#define	KMDB_DEF_LPATH	\
-	"%r/platform/%m/kernel/kmdb:" \
-	"%r/kernel/kmdb"
-#endif
 
 #define	MDB_DEF_PROMPT "[%<_cpuid>]> "
 
@@ -103,11 +98,7 @@ const char *volatile _mdb_abort_str;	/* reason for failure */
 static char *
 kmdb_modpath2lpath(const char *modpath)
 {
-#ifdef	_LP64
 	static const char suffix[] = "/kmdb/%i:";
-#else
-	static const char suffix[] = "/kmdb:";
-#endif
 	const char *c;
 	char *lpath, *lpend, *nlpath;
 	size_t lpsz, lpres;

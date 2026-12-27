@@ -23,14 +23,13 @@
 # Use is subject to license terms.
 #
 # Copyright (c) 2018, Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
 include		$(SRC)/lib/Makefile.lib
 
 SRCDIR =	../common
 
-ROOT32DYNLIB =	$(ROOTLIBDIR)/$(DYNLIB1)
-ROOT64DYNLIB =	$(ROOTLIBDIR64)/$(DYNLIB1)
-
+ROOTDYNLIB1 =	$(ROOTLIBDIR)/$(DYNLIB1)
 
 CPPFLAGS +=	-D_REENTRANT
 

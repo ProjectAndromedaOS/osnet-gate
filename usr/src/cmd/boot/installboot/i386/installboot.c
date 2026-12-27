@@ -23,6 +23,7 @@
  * Copyright 2012 Nexenta Systems, Inc. All rights reserved.
  * Copyright 2019 Toomas Soome <tsoome@me.com>
  * Copyright 2025 Edgecast Cloud LLC.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <stdio.h>
@@ -126,14 +127,11 @@ static char		*boot_dir = "/boot";
 /* Our boot programs */
 #define	STAGE1		"pmbr"
 #define	STAGE2		"gptzfsboot"
-#define	BOOTIA32	"bootia32.efi"
 #define	BOOTX64		"bootx64.efi"
-#define	LOADER32	"loader32.efi"
 #define	LOADER64	"loader64.efi"
 
 static char *stage1;
 static char *stage2;
-static char *efi32;
 static char *efi64;
 
 #define	GRUB_VERSION_OFF (0x3e)
@@ -1205,20 +1203,7 @@ probe_gpt(ib_data_t *data)
 		STAILQ_INSERT_TAIL(data->plist, pl, pl_next);
 	}
 
-	/* ESP can have 32- and 64-bit boot code. */
-	if (!allocate_slice(data, vtoc, V_SYSTEM, &pl))
-		goto done;
-	if (pl != NULL) {
-		pl->pl_device->stage.path = "/EFI/Boot/" BOOTIA32;
-		pl->pl_src_name = efi32;
-		pl->pl_type = IB_BBLK_EFI;
-		pl->pl_cb.compare = compare_einfo_cb;
-		pl->pl_cb.install = install_esp_cb;
-		pl->pl_cb.read = read_einfo_esp_cb;
-		pl->pl_cb.read_bbl = read_stage2_file_cb;
-		pl->pl_cb.print = print_einfo_cb;
-		STAILQ_INSERT_TAIL(data->plist, pl, pl_next);
-	}
+	/* The ESP holds the 64-bit UEFI boot code. */
 	if (!allocate_slice(data, vtoc, V_SYSTEM, &pl))
 		goto done;
 	if (pl != NULL) {
@@ -2107,10 +2092,6 @@ handle_install(char *progname, int argc, char **argv)
 			perror(gettext("Memory Allocation Failure"));
 			goto done;
 		}
-		if (asprintf(&efi32, "%s/%s", boot_dir, LOADER32) < 0) {
-			perror(gettext("Memory Allocation Failure"));
-			goto done;
-		}
 		if (asprintf(&efi64, "%s/%s", boot_dir, LOADER64) < 0) {
 			perror(gettext("Memory Allocation Failure"));
 			goto done;
@@ -2126,10 +2107,6 @@ handle_install(char *progname, int argc, char **argv)
 			goto done;
 		}
 		if ((device_path = strdup(argv[2])) == NULL) {
-			perror(gettext("Memory Allocation Failure"));
-			goto done;
-		}
-		if (asprintf(&efi32, "%s/%s", boot_dir, LOADER32) < 0) {
 			perror(gettext("Memory Allocation Failure"));
 			goto done;
 		}
@@ -2162,7 +2139,7 @@ handle_install(char *progname, int argc, char **argv)
 				/*
 				 * We will ignore ESP updates in case of
 				 * older system where we are missing
-				 * loader64.efi and loader32.efi.
+				 * loader64.efi.
 				 */
 				if (pl->pl_type != IB_BBLK_EFI)
 					goto cleanup;
@@ -2195,7 +2172,6 @@ cleanup:
 done:
 	free(stage1);
 	free(stage2);
-	free(efi32);
 	free(efi64);
 	free(device_path);
 	return (ret);

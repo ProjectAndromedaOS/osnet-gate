@@ -22,6 +22,7 @@
 /*
  * Copyright 2009 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 
@@ -119,7 +120,7 @@ print_dependencies(const char *pkgname, pkg_list *dependlist)
 #endif
 
 static char *suffix_list[] = {
-#if defined(__i386)
+#if defined(__x86)
 	".i",
 #elif defined(__sparc)
 	".c",

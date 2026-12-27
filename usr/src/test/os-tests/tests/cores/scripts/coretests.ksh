@@ -13,13 +13,14 @@
 
 #
 # Copyright 2021 Oxide Computer Company
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 #
 # The goal of this test suite is to test certain aspects of core dump
 # generation and different core contents being specified. The
-# 'dumper.32' and 'dumper.64' programs are designed to be told what to
-# set a core content and path to, after which point we use both gcore
+# 'dumper.64' program is designed to be told what to set a core
+# content and path to, after which point we use both gcore
 # and the kernel to generate a core dump for the file and verify that it
 # has what we expect. The verification is done by the secmapper program.
 #
@@ -29,7 +30,6 @@ set -o pipefail
 
 core_arg0="$(basename $0)"
 core_dir="$(dirname $0)"
-core_dumper32="$core_dir/dumper.32"
 core_dumper64="$core_dir/dumper.64"
 core_checker="$core_dir/secmapper"
 
@@ -70,7 +70,7 @@ core_dump_one()
 	$prog "$cont" "$kpath" &
 	pid=$!
 	if (( $? != 0 )); then
-		warn "failed to spawn $core_dumper32: $cont $kpath"
+		warn "failed to spawn $prog: $cont $kpath"
 		return 1
 	fi
 
@@ -107,8 +107,7 @@ core_dump_one()
 	fi
 }
 
-if [[ ! -x "$core_dumper32" || ! -x "$core_dumper64" || \
-     ! -f "$core_checker" ]]; then
+if [[ ! -x "$core_dumper64" || ! -f "$core_checker" ]]; then
 	warn "missing expected files"
 	exit $core_exit
 fi
@@ -122,7 +121,6 @@ for c in $core_contents; do
 	kpattern="$core_tmpdir/%f.kernel.$c.%p"
 	gpattern="$core_tmpdir/%f.gcore.$c"
 
-	core_dump_one "$core_dumper32" "$c" "$kpattern" "$gpattern"
 	core_dump_one "$core_dumper64" "$c" "$kpattern" "$gpattern"
 
 done

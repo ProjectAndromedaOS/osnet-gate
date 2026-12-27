@@ -13,6 +13,7 @@
 
 #
 # Copyright 2023 Oxide Computer Company
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 #
@@ -30,9 +31,7 @@
 #
 # We have to discover what kind of hardware our target is running on and then
 # that allows us to ensure that we can match up the right input and output
-# files. We always run both the 32-bit and 64-bit versions of this; however,
-# because 32-bit programs have access to fewer registers, they have a different
-# data file to match against.
+# files.
 #
 # We also reprat the process of 'proc_xregs_set' using the fpregs binary
 # instead. That allows us to also verify some of the same behavior, but also
@@ -54,21 +53,15 @@ pw_datadir="$pw_dir/data"
 # updated.
 #
 typeset -A pw_start
-pw_start["xregs32"]="0xc120ff06"
 pw_start["xregs64"]="0xfaceecaf"
-pw_start["fpregs32"]="0x20190909"
 pw_start["fpregs64"]="0x28186002"
 
 typeset -A pw_hwtypes
 typeset -A pw_dump
 typeset -A pw_prog
-pw_hwtypes["32"]="$pw_dir/xsu_hwtype.32"
 pw_hwtypes["64"]="$pw_dir/xsu_hwtype.64"
-pw_dump["32"]="$pw_dir/xregs_dump.32"
 pw_dump["64"]="$pw_dir/xregs_dump.64"
-pw_prog["xregs32"]="$pw_dir/proc_xregs_set.32"
 pw_prog["xregs64"]="$pw_dir/proc_xregs_set.64"
-pw_prog["fpregs32"]="$pw_dir/fpregs.32"
 pw_prog["fpregs64"]="$pw_dir/fpregs.64"
 
 #
@@ -130,9 +123,7 @@ run_single()
 	rm -f $output
 }
 
-run_single xregs 32
 run_single xregs 64
-run_single fpregs 32
 run_single fpregs 64
 
 if (( pw_exit == 0 )); then

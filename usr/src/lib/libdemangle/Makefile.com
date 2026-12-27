@@ -12,6 +12,7 @@
 #
 # Copyright 2018 Jason King
 # Copyright 2019 Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 LIBRARY = libdemangle-sys.a
@@ -36,7 +37,6 @@ LDLIBS +=	-lc -lcustr
 SRCDIR =	../common
 
 CSTD =		$(CSTD_GNU99)
-CFLAGS +=	$(CCVERBOSE)
 CPPFLAGS +=	-I$(SRCDIR) -D_REENTRANT -D__EXTENSIONS__
 
 .KEEP_STATE:

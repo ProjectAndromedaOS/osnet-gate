@@ -11,6 +11,7 @@
 
 #
 # Copyright 2024 Oxide Computer Company
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 PROGS = \
@@ -24,5 +25,4 @@ TESTDIR = syscall
 
 include $(SRC)/test/libproc-tests/Makefile.com
 
-pr_inject.32 := LDLIBS += -lproc
-pr_inject.64 := LDLIBS64 += -lproc
+pr_inject.64 := LDLIBS += -lproc

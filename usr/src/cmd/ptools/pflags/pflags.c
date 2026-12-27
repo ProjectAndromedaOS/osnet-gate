@@ -26,10 +26,10 @@
 
 /*
  * Copyright (c) 2013, Joyent, Inc. All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <stdio.h>
-#include <stdio_ext.h>
 #include <stdlib.h>
 #include <unistd.h>
 #include <ctype.h>
@@ -113,7 +113,6 @@ main(int argc, char **argv)
 	if (getrlimit(RLIMIT_NOFILE, &rlim) == 0) {
 		rlim.rlim_cur = rlim.rlim_max;
 		(void) setrlimit(RLIMIT_NOFILE, &rlim);
-		(void) enable_extended_FILE_stdio(-1, -1);
 	}
 
 	while (argc-- > 0)
@@ -528,12 +527,6 @@ prgregset_n_to_32(const prgreg_t *src, prgreg32_t *dst)
 	dst[SS] = src[REG_SS];
 }
 
-#elif defined(__i386)
-static const char * const regname[NPRGREG] = {
-	" %gs", " %fs", " %es", " %ds", "%edi", "%esi", "%ebp", "%esp",
-	"%ebx", "%edx", "%ecx", "%eax", "%trapno", "%err", "%eip", " %cs",
-	"%efl", "%uesp", " %ss"
-};
 #endif /* __i386 */
 
 #if defined(__amd64)

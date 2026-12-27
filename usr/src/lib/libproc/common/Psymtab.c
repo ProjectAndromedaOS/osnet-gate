@@ -24,6 +24,7 @@
  * Copyright 2016 Joyent, Inc.
  * Copyright (c) 2013 by Delphix. All rights reserved.
  * Copyright 2023 Oxide Computer Company
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <assert.h>
@@ -59,10 +60,8 @@ static map_info_t *object_name_to_map(struct ps_prochandle *,
 static GElf_Sym *sym_by_name(sym_tbl_t *, const char *, GElf_Sym *, uint_t *);
 static int read_ehdr32(struct ps_prochandle *, Elf32_Ehdr *, uint_t *,
     uintptr_t);
-#ifdef _LP64
 static int read_ehdr64(struct ps_prochandle *, Elf64_Ehdr *, uint_t *,
     uintptr_t);
-#endif
 static uint32_t psym_crc32[] = { CRC32_TABLE };
 
 #define	DATA_TYPES	\
@@ -146,7 +145,6 @@ get_saddrs(struct ps_prochandle *P, uintptr_t ehdr_start, uint_t *n)
 			addrs[naddrs++] = addr;
 			addrs[naddrs++] = last = addr + phdr.p_memsz - 1;
 		}
-#ifdef _LP64
 	} else {
 		Elf64_Ehdr ehdr;
 		Elf64_Phdr phdr;
@@ -174,7 +172,6 @@ get_saddrs(struct ps_prochandle *P, uintptr_t ehdr_start, uint_t *n)
 			addrs[naddrs++] = addr;
 			addrs[naddrs++] = last = addr + phdr.p_memsz - 1;
 		}
-#endif
 	}
 
 	if (unordered)
@@ -1100,7 +1097,6 @@ read_dynamic_phdr32(struct ps_prochandle *P, const Elf32_Ehdr *ehdr,
 	return (-1);
 }
 
-#ifdef _LP64
 static int
 read_ehdr64(struct ps_prochandle *P, Elf64_Ehdr *ehdr, uint_t *phnum,
     uintptr_t addr)
@@ -1153,7 +1149,6 @@ read_dynamic_phdr64(struct ps_prochandle *P, const Elf64_Ehdr *ehdr,
 
 	return (-1);
 }
-#endif	/* _LP64 */
 
 /*
  * The text segment for each load object contains the elf header and
@@ -1225,10 +1220,8 @@ found_shdr:
 
 	if (P->status.pr_dmodel == PR_MODEL_ILP32)
 		ndyn = shdr.sh_size / sizeof (Elf32_Dyn);
-#ifdef _LP64
 	else if (P->status.pr_dmodel == PR_MODEL_LP64)
 		ndyn = shdr.sh_size / sizeof (Elf64_Dyn);
-#endif
 	else
 		return (0);
 
@@ -1287,7 +1280,6 @@ found_cksum:
 		Pdprintf("image cksum value is %llx\n",
 		    (u_longlong_t)dync.d_un.d_val);
 		return (dync.d_un.d_val != cksum);
-#ifdef _LP64
 	} else if (P->status.pr_dmodel == PR_MODEL_LP64) {
 		Elf64_Ehdr ehdr;
 		Elf64_Phdr phdr;
@@ -1322,7 +1314,6 @@ found_cksum:
 		Pdprintf("image cksum value is %llx\n",
 		    (u_longlong_t)dync.d_un.d_val);
 		return (dync.d_un.d_val != cksum);
-#endif	/* _LP64 */
 	}
 
 	return (0);
@@ -1358,7 +1349,6 @@ fake_elf(struct ps_prochandle *P, file_info_t *fptr)
 			return (NULL);
 
 		elf = fake_elf32(P, fptr, addr, &ehdr, phnum, &phdr);
-#ifdef _LP64
 	} else {
 		Elf64_Ehdr ehdr;
 		Elf64_Phdr phdr;
@@ -1368,7 +1358,6 @@ fake_elf(struct ps_prochandle *P, file_info_t *fptr)
 			return (NULL);
 
 		elf = fake_elf64(P, fptr, addr, &ehdr, phnum, &phdr);
-#endif
 	}
 
 	return (elf);

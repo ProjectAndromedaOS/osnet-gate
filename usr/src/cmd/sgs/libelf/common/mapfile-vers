@@ -20,6 +20,7 @@
 #
 #
 # Copyright (c) 2006, 2010, Oracle and/or its affiliates. All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 #
@@ -171,8 +172,4 @@ SYMBOL_VERSION SUNWprivate_1.1 {
 	_elf_swap_wrimage;
 	_gelf_getdyndtflags_1;
 	_gelf_getdynval;
-
-$if _ELF32
-	elf_demangle;
-$endif
 };

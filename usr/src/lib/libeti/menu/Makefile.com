@@ -21,6 +21,7 @@
 #
 # Copyright 2008 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 LIBRARY=	libmenu.a
@@ -68,17 +69,13 @@ LIBS =          $(DYNLIB)
 SRCDIR=		../common
 
 CPPFLAGS +=	-I../inc
-CFLAGS +=       $(CCVERBOSE)
 LDLIBS +=       -lcurses -lc
 
 CERRWARN +=	-_gcc=-Wno-parentheses
 
 COMPATLINKS=	usr/ccs/lib/libmenu.so
-COMPATLINKS64=	usr/ccs/lib/$(MACH64)/libmenu.so
 
 $(ROOT)/usr/ccs/lib/libmenu.so := COMPATLINKTARGET= ../../lib/libmenu.so.1
-$(ROOT)/usr/ccs/lib/$(MACH64)/libmenu.so:= \
-	COMPATLINKTARGET=../../../lib/$(MACH64)/libmenu.so.1
 
 .KEEP_STATE:
 

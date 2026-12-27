@@ -1,6 +1,7 @@
 #
 # Copyright (c) 2001, 2010, Oracle and/or its affiliates. All rights reserved.
 # Copyright 2011 Nexenta Systems, Inc. All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 #
@@ -106,12 +107,9 @@ SYMBOL_VERSION ILLUMOS_0.1 {
 	tcpd_buf		{
 				  ASSERT = {
 					  TYPE = OBJECT;
-					  $if _x86 && _ELF64
+					  $if _x86
 
 					  SIZE = addrsize[8];
-					  $elif _x86 && _ELF32
-
-					  SIZE = addrsize[10];
 					  $elif _sparc
 
 					  SIZE = addrsize[12];

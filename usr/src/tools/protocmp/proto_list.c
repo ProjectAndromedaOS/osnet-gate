@@ -25,6 +25,7 @@
 
 /*
  * Copyright (c) 2018, Joyent, Inc.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <stdio.h>
@@ -211,7 +212,7 @@ parse_line(char **v, elem *e)
 				e->arch = P_SUN4m;
 			else if (strncmp(e->symsrc, "sun4v/", 6) == 0)
 				e->arch = P_SUN4v;
-#elif defined(__i386)
+#elif defined(__x86)
 			if (strncmp(e->symsrc, "i86pc/", 6) == 0)
 				e->arch = P_I86PC;
 #elif defined(__ppc)

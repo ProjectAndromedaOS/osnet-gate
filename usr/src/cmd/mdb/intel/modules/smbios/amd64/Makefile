@@ -11,6 +11,7 @@
 
 #
 # Copyright 2020 Oxide Computer Company
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 
@@ -20,7 +21,6 @@ MDBTGT = kvm
 MODSRCS = smbios.c
 
 include ../../../../../Makefile.cmd
-include ../../../../../Makefile.cmd.64
 include ../../../Makefile.amd64
 include ../../../../Makefile.module
 

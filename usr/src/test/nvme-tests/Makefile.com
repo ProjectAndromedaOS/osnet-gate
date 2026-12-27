@@ -11,6 +11,7 @@
 
 #
 # Copyright 2025 Oxide Computer Company
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 #
@@ -18,16 +19,14 @@
 # tests.
 #
 
-PROGS32 += $(PROGS:%=%.32)
 PROGS64 += $(PROGS:%=%.64)
 
-EXTRA_OBJS32 = $(COMMON_SRCS:%.c=%.o.32)
 EXTRA_OBJS64 = $(COMMON_SRCS:%.c=%.o.64)
 
 ROOTOPTDIR = $(ROOT)/opt/nvme-tests
 ROOTOPTTESTS = $(ROOTOPTDIR)/tests
 ROOTOPTTARG = $(ROOTOPTTESTS)/$(TESTDIR)
-ROOTOPTPROGS = $(PROGS32:%=$(ROOTOPTTARG)/%) $(PROGS64:%=$(ROOTOPTTARG)/%)
+ROOTOPTPROGS = $(PROGS64:%=$(ROOTOPTTARG)/%)
 ROOTOPTPROGS += $(SCRIPTS:%=$(ROOTOPTTARG)/%)
 
 include $(SRC)/cmd/Makefile.cmd
@@ -39,13 +38,13 @@ CTF_MODE = link
 
 .KEEP_STATE:
 
-all: $(PROGS32) $(PROGS64)
+all: $(PROGS64)
 
 clobber: clean
-	-$(RM) $(PROGS32) $(PROGS64)
+	-$(RM) $(PROGS64)
 
 clean:
-	-$(RM) *.o.32 *.o.64
+	-$(RM) *.o.64
 
 install: $(ROOTOPTTARG) .WAIT $(ROOTOPTPROGS)
 
@@ -64,26 +63,14 @@ $(ROOTOPTTARG)/%: %
 $(ROOTOPTTARG)/%: %.ksh
 	$(INS.rename)
 
-%.o.32: %.c
-	$(COMPILE.c) -o $@ -c $<
-	$(POST_PROCESS_O)
-
 %.o.64: %.c
-	$(COMPILE64.c) -o $@ -c $<
-	$(POST_PROCESS_O)
-
-%.o.32: $(SRC)/common/nvme/%.c
 	$(COMPILE.c) -o $@ -c $<
 	$(POST_PROCESS_O)
 
 %.o.64: $(SRC)/common/nvme/%.c
-	$(COMPILE64.c) -o $@ -c $<
+	$(COMPILE.c) -o $@ -c $<
 	$(POST_PROCESS_O)
 
 %.64: %.o.64 $(EXTRA_OBJS64)
-	$(LINK64.c) -o $@ $< $(EXTRA_OBJS64) $(LDLIBS64)
-	$(POST_PROCESS)
-
-%.32: %.o.32 $(EXTRA_OBJS32)
-	$(LINK.c) -o $@ $< $(EXTRA_OBJS32) $(LDLIBS)
+	$(LINK.c) -o $@ $< $(EXTRA_OBJS64) $(LDLIBS)
 	$(POST_PROCESS)

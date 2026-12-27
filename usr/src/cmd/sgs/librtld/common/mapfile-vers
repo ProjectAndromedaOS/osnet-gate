@@ -21,6 +21,7 @@
 
 #
 # Copyright (c) 1995, 2010, Oracle and/or its affiliates. All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 #
@@ -55,17 +56,8 @@ SYMBOL_SCOPE {
 		ld_entry_cnt	{ TYPE = DATA; FLAGS = PARENT };
 		lml_main	{ TYPE = DATA; FLAGS = PARENT };
 
-
-$if _ELF32
-		do32_reloc_rtld	{ TYPE = FUNCTION; FLAGS = PARENT };
-		reloc32_table	{ TYPE = DATA; FLAGS = PARENT };
-$elif _ELF64
 		do64_reloc_rtld	{ TYPE = FUNCTION; FLAGS = PARENT };
 		reloc64_table	{ TYPE = DATA; FLAGS = PARENT };
-$else
-$error unknown ELFCLASS
-$endif
-
 
 	local:
 		*;

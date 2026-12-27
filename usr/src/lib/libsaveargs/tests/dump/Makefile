@@ -11,24 +11,22 @@
 
 #
 # Copyright 2012, Richard Lowe.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 include $(SRC)/Makefile.master
-include $(SRC)/Makefile.master.64
 
 .KEEP_STATE:
 
 OBJECTS = dump.o
 PROG = dump
 
-CFLAGS += -m64
-
-LDLIBS64 += -lctf -lelf -lsaveargs
+LDLIBS += -lctf -lelf -lsaveargs
 
 CSTD = $(CSTD_GNU99)
 
 $(PROG): $(OBJECTS)
-	$(LINK.c) -o $@ $(OBJECTS) $(LDLIBS64)
+	$(LINK.c) -o $@ $(OBJECTS) $(LDLIBS)
 clean:
 	$(RM) $(OBJECTS) $(PROG)
 

@@ -23,6 +23,7 @@
 # Copyright (c) 2011, 2016 by Delphix. All rights reserved.
 #
 # Copyright (c) 2018, Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
 LIBRARY = libdtrace.a
 VERS = .1
@@ -126,7 +127,6 @@ CLOBBERFILES += $(LIBDAUDIT) drti.o
 
 CPPFLAGS += -I../common -I.
 CFLAGS += $(CCVERBOSE) $(C_BIGPICFLAGS)
-CFLAGS64 += $(CCVERBOSE) $(C_BIGPICFLAGS)
 
 CERRWARN += -_gcc=-Wno-unused-variable
 CERRWARN += -_gcc=-Wno-parentheses
@@ -151,11 +151,9 @@ LFLAGS = -t -v
 YFLAGS = -d -v
 
 ROOTDLIBDIR = $(ROOT)/usr/lib/dtrace
-ROOTDLIBDIR64 = $(ROOT)/usr/lib/dtrace/64
 
 ROOTDLIBS = $(DLIBSRCS:%=$(ROOTDLIBDIR)/%)
 ROOTDOBJS = $(ROOTDLIBDIR)/$(DRTIOBJ) $(ROOTDLIBDIR)/$(LIBDAUDIT)
-ROOTDOBJS64 = $(ROOTDLIBDIR64)/$(DRTIOBJ) $(ROOTDLIBDIR64)/$(LIBDAUDIT)
 
 #
 # We do not build drti.o with the stack protector as otherwise
@@ -167,9 +165,7 @@ $(DRTIOBJ) := STACKPROTECT = none
 
 $(ROOTDLIBDIR)/%.d := FILEMODE=444
 $(ROOTDLIBDIR)/%.o := FILEMODE=444
-$(ROOTDLIBDIR64)/%.o :=	FILEMODE=444
 $(ROOTDLIBDIR)/%.so := FILEMODE=555
-$(ROOTDLIBDIR64)/%.so := FILEMODE=555
 
 .KEEP_STATE:
 
@@ -185,7 +181,6 @@ dt_grammar.c dt_grammar.h: $(SRCDIR)/dt_grammar.y
 	@mv y.tab.c dt_grammar.c
 
 pics/dt_lex.o pics/dt_grammar.o := CFLAGS += $(YYCFLAGS)
-pics/dt_lex.o pics/dt_grammar.o := CFLAGS64 += $(YYCFLAGS)
 
 ../common/dt_errtags.c: ../common/mkerrtags.sh ../common/dt_errtags.h
 	sh ../common/mkerrtags.sh < ../common/dt_errtags.h > $@
@@ -245,13 +240,7 @@ $(LIBDAUDIT): $(LIBDAUDITOBJS)
 $(ROOTDLIBDIR):
 	$(INS.dir)
 
-$(ROOTDLIBDIR64): $(ROOTDLIBDIR)
-	$(INS.dir)
-
 $(ROOTDLIBDIR)/%.d: ../common/%.d
-	$(INS.file)
-
-$(ROOTDLIBDIR)/%.d: ../$(MACH)/%.d
 	$(INS.file)
 
 $(ROOTDLIBDIR)/%.d: %.d
@@ -260,19 +249,11 @@ $(ROOTDLIBDIR)/%.d: %.d
 $(ROOTDLIBDIR)/%.o: %.o
 	$(INS.file)
 
-$(ROOTDLIBDIR64)/%.o: %.o
-	$(INS.file)
-
 $(ROOTDLIBDIR)/%.so: %.so
-	$(INS.file)
-
-$(ROOTDLIBDIR64)/%.so: %.so
 	$(INS.file)
 
 $(ROOTDLIBS): $(ROOTDLIBDIR)
 
 $(ROOTDOBJS): $(ROOTDLIBDIR)
-
-$(ROOTDOBJS64): $(ROOTDLIBDIR64)
 
 include ../../Makefile.targ

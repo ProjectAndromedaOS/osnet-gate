@@ -11,21 +11,20 @@
 
 #
 # Copyright 2026 Oxide Computer Company
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 PROGS = \
 	memlist_test
 
-PROGS32 = $(PROGS:%=%.32)
 PROGS64 = $(PROGS:%=%.64)
 
 COMOBJS = memlist_new.o
-COMOBJS32 = $(COMOBJS:.o=.32.o)
 COMOBJS64 = $(COMOBJS:.o=.64.o)
 
 ROOTOPTDIR = $(ROOT)/opt/os-tests/tests
 ROOTOPTMEMLIST = $(ROOTOPTDIR)/memlist
-ROOTOPTPROGS = $(PROGS32:%=$(ROOTOPTMEMLIST)/%) $(PROGS64:%=$(ROOTOPTMEMLIST)/%)
+ROOTOPTPROGS = $(PROGS64:%=$(ROOTOPTMEMLIST)/%)
 
 include $(SRC)/cmd/Makefile.cmd
 include $(SRC)/cmd/Makefile.ctf
@@ -39,18 +38,17 @@ CPPFLAGS += -I$(SRC)/uts/common
 CPPFLAGS += -DDEBUG
 
 LDLIBS += -lfakekernel
-LDLIBS64 += -lfakekernel
 
 .KEEP_STATE:
 
-all: $(PROGS32) $(PROGS64)
+all: $(PROGS64)
 
 install: $(ROOTOPTPROGS)
 
 clean:
-	$(RM) $(COMOBJS32) $(COMOBJS64)
+	$(RM) $(COMOBJS64)
 
-$(ROOTOPTPROGS): $(PROGS32) $(PROGS64) $(ROOTOPTMEMLIST)
+$(ROOTOPTPROGS): $(PROGS64) $(ROOTOPTMEMLIST)
 
 $(ROOTOPTDIR):
 	$(INS.dir)
@@ -61,23 +59,15 @@ $(ROOTOPTMEMLIST): $(ROOTOPTDIR)
 $(ROOTOPTMEMLIST)/%: %
 	$(INS.file)
 
-%.32: %.c $(COMOBJS32)
+%.64: %.c $(COMOBJS64)
 	$(LINK.c) -o $@ $^ $(LDLIBS)
 	$(POST_PROCESS)
 
-%.64: %.c $(COMOBJS64)
-	$(LINK64.c) -o $@ $^ $(LDLIBS64)
-	$(POST_PROCESS)
-
-memlist_new.32.o: $(SRC)/uts/common/os/memlist_new.c
+memlist_new.64.o: $(SRC)/uts/common/os/memlist_new.c
 	$(COMPILE.c) -o $@ $(SRC)/uts/common/os/memlist_new.c
 	$(POST_PROCESS_O)
 
-memlist_new.64.o: $(SRC)/uts/common/os/memlist_new.c
-	$(COMPILE64.c) -o $@ $(SRC)/uts/common/os/memlist_new.c
-	$(POST_PROCESS_O)
-
 clobber: clean
-	$(RM) $(PROGS32) $(PROGS64)
+	$(RM) $(PROGS64)
 
 FRC:

@@ -24,6 +24,7 @@
 # Copyright 2018 Jason King
 #
 # Copyright (c) 2018, Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
 LIBRARY =	pkcs11_tpm.a
 VERS =		.1
@@ -77,20 +78,17 @@ SRCS=	$(OBJECTS:%.o=$(SRCDIR)/%.c)
 POST_PROCESS_SO +=      ; $(ELFSIGN_CRYPTO)
 
 ROOTLIBDIR=$(ROOT)/usr/lib/security
-ROOTLIBDIR64=$(ROOT)/usr/lib/security/$(MACH64)
 
-LIBS=$(DYNLIB) $(DYNLIB64)
+LIBS=$(DYNLIB)
 
 TSSROOT=$(ADJUNCT_PROTO)
 TSPILIBDIR=$(TSSROOT)/usr/lib
 TSPIINCDIR=$(TSSROOT)/usr/include
 TSSLIB=-L$(TSPILIBDIR)
-TSSLIB64=-L$(TSPILIBDIR)/$(MACH64)
 TSSINC=-I$(TSPIINCDIR)
 
 LDLIBS += $(TSSLIB) -L$(ADJUNCT_PROTO)/lib -lc -luuid -lmd -ltspi -lsoftcrypto
 CPPFLAGS += -D_POSIX_PTHREAD_SEMANTICS $(TSSINC) $(SOFTCRYPTOFLAGS)
-CPPFLAGS64 += $(CPPFLAGS)
 CSTD=        $(CSTD_GNU99)
 
 CERRWARN +=	-_gcc=-Wno-parentheses

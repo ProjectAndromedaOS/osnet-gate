@@ -295,12 +295,12 @@ fa=$("$NM" "$W/s.out" | awk '$3 == "f" { sub(/^0+/, "", $1); print $1 }')
 check "tf-lld-call-resolved" "the call of f in _start targets f" \
     has "$O/s-d.out" "call.*0x$fa <f>"
 
-run l-pie "$LLD" -pie --dynamic-linker=/usr/lib/amd64/ld.so.1 -e _start \
+run l-pie "$LLD" -pie --dynamic-linker=/usr/lib/ld.so.1 -e _start \
     "$F/apie.o" "$F/bpie.o" -o "$W/p.out"
 "$RE" -h -l -d "$W/p.out" > "$O/p-hld.out" 2>&1
 check "tf-lld-pie" "PIE: DYN with interpreter and DF_1_PIE" \
     eval 'ok l-pie && has "$O/p-hld.out" "Type:  *DYN (Shared object file)" &&
-    has "$O/p-hld.out" "program interpreter: /usr/lib/amd64/ld.so.1" &&
+    has "$O/p-hld.out" "program interpreter: /usr/lib/ld.so.1" &&
     has "$O/p-hld.out" "(FLAGS_1) .*PIE"'
 
 run l-shared "$LLD" -shared -soname libx.so.1 "$F/vis.o" -o "$W/libx.so"
@@ -312,7 +312,7 @@ check "tf-lld-visibility" "hidden is local, protected and default exported" \
     eval 'has "$O/x-hd.out" "PROTECTED .* prot$" &&
     has "$O/x-hd.out" "DEFAULT .* f$" && hasnt "$O/x-hd.out" " hid$"'
 
-run l-dyn "$LLD" -pie --dynamic-linker=/usr/lib/amd64/ld.so.1 -e _start \
+run l-dyn "$LLD" -pie --dynamic-linker=/usr/lib/ld.so.1 -e _start \
     -z relro -z now "$F/dyn.o" "$W/libx.so" -o "$W/d.out"
 "$RE" -d -r -l -W --dyn-syms "$W/d.out" > "$O/d-all.out" 2>&1
 check "tf-lld-dynamic-link" "dynamic link: NEEDED libx.so.1, undefined f, g2" \
@@ -323,7 +323,7 @@ check "tf-lld-dynamic-relocs" "dynamic relocations: R_X86_64_JUMP_SLOT for f" \
 check "tf-lld-relro-now" "-z relro -z now: PT_GNU_RELRO and BIND_NOW" \
     eval 'same "$(segs "$W/d.out" GNU_RELRO)" 1 &&
     has "$O/d-all.out" "(FLAGS) .*BIND_NOW"'
-run l-norelro "$LLD" -pie --dynamic-linker=/usr/lib/amd64/ld.so.1 \
+run l-norelro "$LLD" -pie --dynamic-linker=/usr/lib/ld.so.1 \
     -e _start -z norelro "$F/dyn.o" "$W/libx.so" -o "$W/d2.out"
 check "tf-lld-norelro" "-z norelro: no PT_GNU_RELRO" \
     eval 'ok l-norelro && same "$(segs "$W/d2.out" GNU_RELRO)" 0'

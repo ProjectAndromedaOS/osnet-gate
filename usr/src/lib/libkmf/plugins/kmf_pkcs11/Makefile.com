@@ -22,6 +22,7 @@
 # Use is subject to license terms.
 #
 # Copyright (c) 2018, Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
 LIBRARY=	kmf_pkcs11.a
 VERS=		.1
@@ -46,8 +47,6 @@ SRCS =  \
         $(PKCS11_COBJECTS:%.o=$(SRCDIR)/%.c) \
         $(BIGNUM_COBJECTS:%.o=$(BIGNUMDIR)/%.c)
 
-
-CFLAGS		+=	$(CCVERBOSE)
 CPPFLAGS	+=	-D_REENTRANT $(KMFINC) -I$(INCDIR) \
 			-I$(ADJUNCT_PROTO)/usr/include/libxml2 -I$(BIGNUMDIR)
 
@@ -59,7 +58,6 @@ PICS=	$(OBJECTS:%=pics/%)
 LDLIBS	+=	$(PKCS11LIBS)
 
 ROOTLIBDIR=	$(ROOTFS_LIBDIR)/crypto
-ROOTLIBDIR64=	$(ROOTFS_LIBDIR)/crypto/$(MACH64)
 
 .KEEP_STATE:
 

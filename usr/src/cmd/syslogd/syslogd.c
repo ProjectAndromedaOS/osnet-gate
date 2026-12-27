@@ -28,6 +28,7 @@
 /*
  *	Copyright (c) 1984, 1986, 1987, 1988, 1989 AT&T
  *	All Rights Reserved
+ *	Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -63,7 +64,6 @@
 #include <errno.h>
 #include <sys/types.h>
 #include <stdio.h>
-#include <stdio_ext.h>
 #include <stdlib.h>
 #include <ctype.h>
 #include <signal.h>
@@ -413,7 +413,6 @@ main(int argc, char **argv)
 		rlim.rlim_cur = rlim.rlim_max;
 	if (setrlimit(RLIMIT_NOFILE, &rlim) < 0)
 		logerror("Unable to increase file descriptor limit.");
-	(void) enable_extended_FILE_stdio(-1, -1);
 
 	/* block all signals from all threads initially */
 	(void) sigfillset(&allsigs);

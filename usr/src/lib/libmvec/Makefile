@@ -20,14 +20,7 @@ VERS=		.1
 # include common library definitions
 include $(SRC)/lib/Makefile.lib
 
-COMPS_i386	= i386_hwcap1
-COMPONENTS	= $(COMPS_$(MACH))
-
-COMPS_amd64	=
-COMPONENTS64	= $(COMPS_$(MACH64))
-
-SUBDIRS		= $(MACH) $(COMPONENTS)
-$(BUILD64)SUBDIRS += $(MACH64) $(COMPONENTS64)
+SUBDIRS		= $(MACH64)
 
 all	:=	TARGET= all
 install	:=	TARGET= install

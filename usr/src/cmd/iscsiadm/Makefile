@@ -23,6 +23,7 @@
 # Use is subject to license terms.
 #
 # Copyright (c) 2018, Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
 PROG = iscsiadm
 OBJS = cmdparse.o sun_ima.o iscsiadm_main.o
@@ -59,7 +60,6 @@ $(PROG): $(OBJS) $(COMMON_OBJS)
 	$(POST_PROCESS)
 
 lint	:= LINTFLAGS += -u -DSOLARIS
-lint	:= LINTFLAGS64 += -u -DSOLARIS
 
 lint:	$$(SRCS)
 	$(LINT.c) $(SRCS) $(LDLIBS)

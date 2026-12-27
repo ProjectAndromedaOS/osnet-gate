@@ -21,6 +21,7 @@
 /*
  * Copyright 2017 Joyent Inc
  * Copyright (c) 1999, 2010, Oracle and/or its affiliates. All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -28,7 +29,6 @@
  */
 
 #include <stdio.h>
-#include <stdio_ext.h>
 #include <unistd.h>
 #include <pwd.h>
 #include <grp.h>
@@ -155,7 +155,6 @@ gssd_setup(char *arg)
 				GSSD_FD_LIMIT : rl.rlim_max;
 		if ((setrlimit(RLIMIT_NOFILE, &rl)) == 0)
 			max_contexts = rl.rlim_cur * FDCACHE_PERCENTAGE;
-		(void) enable_extended_FILE_stdio(-1, -1);
 	}
 
 	gssd_ctx_slot_tbl = (struct gssd_ctx_slot *)

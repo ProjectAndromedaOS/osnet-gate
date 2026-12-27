@@ -21,6 +21,7 @@
 #
 # Copyright 2007 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 LIBRARY = libmtmalloc.a
@@ -36,7 +37,6 @@ SRCS =		../common/mtmalloc.c
 
 LIBS		 = $(DYNLIB)
 LDLIBS		+= -lc
-CFLAGS		+= $(CCVERBOSE) $(C_PICFLAGS)
 CPPFLAGS	+= -I../common -I../../common/inc -D_REENTRANT
 DYNFLAGS	+= $(ZINTERPOSE)
 

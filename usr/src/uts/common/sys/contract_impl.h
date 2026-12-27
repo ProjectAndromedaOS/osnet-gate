@@ -21,6 +21,7 @@
 /*
  * Copyright 2008 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #ifndef	_SYS_CONTRACT_IMPL_H
@@ -220,7 +221,7 @@ typedef struct contops {
 	void	(*contop_abandon)(struct contract *);
 	void	(*contop_destroy)(struct contract *);
 	void	(*contop_status)(struct contract *, zone_t *, int, nvlist_t *,
-	    void *, model_t);
+	    void *);
 	int	(*contop_ack)(struct contract *, uint_t evtype,
 	    uint64_t evid);
 	int	(*contop_nack)(struct contract *, uint_t evtype,
@@ -365,7 +366,7 @@ void contract_rele(contract_t *);
 uint64_t contract_getzuniqid(contract_t *);
 void contract_setzuniqid(contract_t *, uint64_t);
 void contract_rele_unlocked(contract_t *);
-void contract_status_common(contract_t *, zone_t *, void *, model_t);
+void contract_status_common(contract_t *, zone_t *, void *);
 void contract_orphan(contract_t *);
 ctid_t contract_lookup(uint64_t, ctid_t);
 ctid_t contract_plookup(struct proc *, ctid_t, uint64_t);

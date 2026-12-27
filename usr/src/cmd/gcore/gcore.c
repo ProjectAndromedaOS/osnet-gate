@@ -21,11 +21,11 @@
 /*
  * Copyright 2006 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <stdlib.h>
 #include <stdio.h>
-#include <stdio_ext.h>
 #include <limits.h>
 #include <libproc.h>
 #include <sys/corectl.h>
@@ -231,7 +231,6 @@ main(int argc, char **argv)
 	if (getrlimit(RLIMIT_NOFILE, &rlim) == 0) {
 		rlim.rlim_cur = rlim.rlim_max;
 		(void) setrlimit(RLIMIT_NOFILE, &rlim);
-		(void) enable_extended_FILE_stdio(-1, -1);
 	}
 
 	for (i = 0; i < argc; i++) {

@@ -23,6 +23,7 @@
 /*
  * Copyright 2006 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -43,7 +44,6 @@ x_putlong(XDR *xdrs, long *ip)
 	return (TRUE);
 }
 
-#if defined(_LP64)
 /* ARGSUSED1 */
 static bool_t
 x_putint32_t(XDR *xdrs, int32_t *ip)
@@ -51,7 +51,6 @@ x_putint32_t(XDR *xdrs, int32_t *ip)
 	xdrs->x_handy += BYTES_PER_XDR_UNIT;
 	return (TRUE);
 }
-#endif
 
 /* ARGSUSED */
 static bool_t
@@ -114,13 +113,11 @@ harmless_getbytes(XDR *xdr __unused, caddr_t p __unused, int i __unused)
 	return (FALSE);
 }
 
-#if defined(_LP64)
 static bool_t
 harmless_getint32(XDR *xdr __unused, int32_t *p __unused)
 {
 	return (FALSE);
 }
-#endif
 
 static void
 x_destroy(XDR *xdrs)
@@ -148,10 +145,8 @@ xdr_sizeof(xdrproc_t func, void *data)
 	ops.x_getpostn = x_getpostn;
 	ops.x_setpostn = x_setpostn;
 	ops.x_destroy = x_destroy;
-#if defined(_LP64)
 	ops.x_getint32 = harmless_getint32;
 	ops.x_putint32 = x_putint32_t;
-#endif
 
 	/* the other harmless ones */
 	ops.x_getbytes = harmless_getbytes;

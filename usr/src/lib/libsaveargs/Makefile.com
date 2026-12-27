@@ -23,6 +23,7 @@
 # Use is subject to license terms.
 #
 # Copyright (c) 2019, Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
 #
 # The build process for libsaveargs is sightly different from that used by other
@@ -79,8 +80,6 @@ LDFLAGS = $(LDFLAGS_$(CURTYPE))
 
 ASFLAGS_standalone = -DDIS_STANDALONE
 ASFLAGS_library =
-ASFLAGS += $(ASFLAGS_$(CURTYPE)) -D_ASM
-
 
 # We want the thread-specific errno in the library, but we don't want it in
 # the standalone.  $(DTS_ERRNO) is designed to add -D_TS_ERRNO to $(CPPFLAGS),
@@ -93,12 +92,8 @@ CPPFLAGS_standalone = -DDIS_STANDALONE
 CPPFLAGS_library = -D_REENTRANT
 CPPFLAGS +=	-I$(COMDIR) $(CPPFLAGS_$(CURTYPE))
 
-CFLAGS_standalone = $(STAND_FLAGS_32)
-CFLAGS_common =
-CFLAGS += $(CFLAGS_$(CURTYPE)) $(CFLAGS_common)
-
-CFLAGS64_standalone = $(STAND_FLAGS_64)
-CFLAGS64 += $(CCVERBOSE) $(CFLAGS64_$(CURTYPE)) $(CFLAGS64_common)
+CFLAGS_standalone = $(STAND_FLAGS)
+CFLAGS += $(CCVERBOSE) $(CFLAGS_$(CURTYPE))
 
 DYNFLAGS +=     $(ZINTERPOSE)
 

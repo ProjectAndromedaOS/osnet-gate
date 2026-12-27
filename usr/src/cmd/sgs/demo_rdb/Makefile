@@ -27,10 +27,7 @@ include		$(SRC)/Makefile.master
 include		$(SRC)/cmd/sgs/Makefile.sub
 
 MACHDEMOFILES= \
-		i386/regs.c \
 		i386/m_utils.c \
-		i386/rdb_mach.h \
-		i386/Makefile \
 		amd64/regs.c \
 		amd64/rdb_mach.h \
 		amd64/Makefile

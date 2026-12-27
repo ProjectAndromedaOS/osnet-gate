@@ -11,6 +11,7 @@
 
 #
 # Copyright 2021 Oxide Computer Company
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 LIBRARY =	libdumper.a
@@ -21,7 +22,6 @@ include $(SRC)/lib/Makefile.lib
 include ../../Makefile.com
 
 ROOTLIBDIR = $(ROOTOPTCORE)
-ROOTLIBDIR64 = $(ROOTOPTCORE)/$(MACH64)
 
 LIBS =		$(DYNLIB)
 LDLIBS +=	-lc
@@ -39,7 +39,7 @@ $(ROOTOPTDIR):
 $(ROOTLIBDIR): $(ROOTOPTDIR)
 	$(INS.dir)
 
-$(ROOTLIBDIR64): $(ROOTLIBDIR)
+$(ROOTLIBDIR): $(ROOTLIBDIR)
 	$(INS.dir)
 
 .KEEP_STATE:

@@ -27,6 +27,7 @@
  *
  * Copyright 2017 Nexenta Systems, Inc.  All rights reserved.
  * Copyright 2022 Garrett D'Amore
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <sys/types.h>
@@ -81,15 +82,9 @@
 #define	MBLK_BAND_FLAG_WORD(mp)	(*((uint32_t *)&(mp)->b_band))
 
 static size_t dblk_sizes[] = {
-#ifdef _LP64
 	16, 80, 144, 208, 272, 336, 528, 1040, 1488, 1936, 2576, 3856,
 	8192, 12048, 16384, 20240, 24576, 28432, 32768, 36624,
 	40960, 44816, 49152, 53008, 57344, 61200, 65536, 69392,
-#else
-	64, 128, 320, 576, 1088, 1536, 1984, 2624, 3904,
-	8192, 12096, 16384, 20288, 24576, 28480, 32768, 36672,
-	40960, 44864, 49152, 53056, 57344, 61248, 65536, 69440,
-#endif
 	DBLK_MAX_CACHE, 0
 };
 

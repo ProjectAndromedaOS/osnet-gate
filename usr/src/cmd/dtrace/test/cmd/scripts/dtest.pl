@@ -28,6 +28,7 @@
 #
 # Copyright (c) 2011, Joyent, Inc. All rights reserved.
 # Copyright (c) 2012 by Delphix. All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 require 5.8.4;
 
@@ -39,8 +40,8 @@ use Cwd 'abs_path';
 
 $PNAME = $0;
 $PNAME =~ s:.*/::;
-$OPTSTR = 'abd:fFghi:jlnqsx:';
-$USAGE = "Usage: $PNAME [-abfFghjlnqs] [-d dir] [-i isa] "
+$OPTSTR = 'abd:fFghjlnqsx:';
+$USAGE = "Usage: $PNAME [-abfFghjlnqs] [-d dir] "
     . "[-x opt[=arg]] [file | dir ...]\n";
 ($MACH = `uname -p`) =~ s/\W*\n//;
 ($PLATFORM = `uname -i`) =~ s/\W*\n//;
@@ -97,7 +98,6 @@ sub usage
 	print "\t -f  force bypassed tests to run\n";
 	print "\t -F  force tests to be run, even if missing dependencies\n";
 	print "\t -h  display verbose usage message\n";
-	print "\t -i  specify ISA to test instead of isaexec(3C) default\n";
 	print "\t -j  execute test suite using jdtrace (Java API) only\n";
 	print "\t -l  save log file of results and PIDs used by tests\n";
 	print "\t -n  execute test suite using dtrace(8) only\n";
@@ -586,11 +586,10 @@ $jdtrace_path = "$bindir/jdtrace";
 
 %exception_lists = ("$jdtrace_path" => "$bindir/exception.lst");
 
-if ($opt_j || $opt_n || $opt_i) {
+if ($opt_j || $opt_n) {
 	@dtrace_cmds = ();
 	push(@dtrace_cmds, $dtrace_path) if ($opt_n);
 	push(@dtrace_cmds, $jdtrace_path) if ($opt_j);
-	push(@dtrace_cmds, "/usr/sbin/$opt_i/dtrace") if ($opt_i);
 } else {
 	@dtrace_cmds = ($dtrace_path);
 }

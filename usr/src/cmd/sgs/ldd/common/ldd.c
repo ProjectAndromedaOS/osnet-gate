@@ -23,6 +23,7 @@
  *
  *
  * Copyright (c) 1990, 2010, Oracle and/or its affiliates. All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -123,7 +124,7 @@
 #include	"msg.h"
 
 static int	elf_check(int, char *, char *, Elf *, int);
-static int	run(int, char *, char *, const char *, int);
+static int	run(int, char *, char *, const char *);
 
 
 /*
@@ -146,7 +147,7 @@ static char	bind[] =	"LD_BIND_NOW= ",
 		defr[] =	"LD_DEFERRED= ";
 static char	*load;
 
-static const char	*prefile_32, *prefile_64, *prefile;
+static const char	*prefile;
 static APlist		*eopts = NULL;
 
 int
@@ -244,48 +245,24 @@ main(int argc, char **argv, char **envp)
 	}
 
 	/*
-	 * Determine if any of the LD_PRELOAD family is already set in the
-	 * environment, if so we'll continue to analyze each object with the
-	 * appropriate setting.
+	 * Determine if LD_PRELOAD is already set in the environment, if so
+	 * we'll continue to analyze each object with that setting.
 	 */
-	if (((prefile_32 = getenv(MSG_ORIG(MSG_LD_PRELOAD_32))) == NULL) ||
-	    (*prefile_32 == '\0')) {
-		prefile_32 = MSG_ORIG(MSG_STR_EMPTY);
-	}
-	if (((prefile_64 = getenv(MSG_ORIG(MSG_LD_PRELOAD_64))) == NULL) ||
-	    (*prefile_64 == '\0')) {
-		prefile_64 = MSG_ORIG(MSG_STR_EMPTY);
-	}
 	if (((prefile = getenv(MSG_ORIG(MSG_LD_PRELOAD))) == NULL) ||
 	    (*prefile == '\0')) {
 		prefile = MSG_ORIG(MSG_STR_EMPTY);
 	}
 
 	/*
-	 * Determine if any environment requests are for the LD_PRELOAD family,
-	 * and if so override any environment settings we've established above.
+	 * Determine if any environment requests are for LD_PRELOAD, and if so
+	 * override any environment setting we've established above.
 	 */
 	for (APLIST_TRAVERSE(eopts, idx, str)) {
-		if ((strncmp(str, MSG_ORIG(MSG_LD_PRELOAD_32),
-		    MSG_LD_PRELOAD_32_SIZE)) == 0) {
-			str += MSG_LD_PRELOAD_32_SIZE;
-			if ((*str++ == '=') && (*str != '\0'))
-				prefile_32 = str;
-			continue;
-		}
-		if ((strncmp(str, MSG_ORIG(MSG_LD_PRELOAD_64),
-		    MSG_LD_PRELOAD_64_SIZE)) == 0) {
-			str += MSG_LD_PRELOAD_64_SIZE;
-			if ((*str++ == '=') && (*str != '\0'))
-				prefile_64 = str;
-			continue;
-		}
 		if ((strncmp(str, MSG_ORIG(MSG_LD_PRELOAD),
 		    MSG_LD_PRELOAD_SIZE)) == 0) {
 			str += MSG_LD_PRELOAD_SIZE;
 			if ((*str++ == '=') && (*str != '\0'))
 				prefile = str;
-			continue;
 		}
 	}
 
@@ -423,12 +400,6 @@ elf_check(int nfile, char *fname, char *cname, Elf *elf, int fflag)
 		}
 		break;
 	case ELFCLASS64:
-		/* Requires 64-bit kernel */
-		if (conv_sys_eclass() == ELFCLASS32) {
-			(void) fprintf(stderr, MSG_INTL(MSG_ELF_KCLASS32),
-			    cname, fname, conv_ehdr_class(class, 0, &inv_buf));
-			return (1);
-		}
 		break;
 	default:
 		(void) fprintf(stderr, MSG_INTL(MSG_ELF_CLASS), cname, fname,
@@ -488,7 +459,7 @@ elf_check(int nfile, char *fname, char *cname, Elf *elf, int fflag)
 		 * when ldd is against it.
 		 */
 		if ((fflag == 0) && (geteuid() == 0) &&
-		    (strcmp(fname, conv_lddstub(class)) != 0)) {
+		    (strcmp(fname, conv_lddstub()) != 0)) {
 			char	*interpreter;
 
 			/*
@@ -543,9 +514,9 @@ elf_check(int nfile, char *fname, char *cname, Elf *elf, int fflag)
 	 * use of lddstub).
 	 */
 	if ((ehdr.e_type == ET_EXEC) && interp)
-		return (run(nfile, cname, fname, (const char *)fname, class));
+		return (run(nfile, cname, fname, (const char *)fname));
 	else
-		return (run(nfile, cname, fname, conv_lddstub(class), class));
+		return (run(nfile, cname, fname, conv_lddstub()));
 }
 
 
@@ -554,7 +525,7 @@ elf_check(int nfile, char *fname, char *cname, Elf *elf, int fflag)
  * variables accordingly.
  */
 static int
-run(int nfile, char *cname, char *fname, const char *ename, int class)
+run(int nfile, char *cname, char *fname, const char *ename)
 {
 	const char	*preload = 0;
 	int		pid, status;
@@ -608,22 +579,6 @@ run(int nfile, char *cname, char *fname, const char *ename, int class)
 			}
 
 			preload = MSG_ORIG(MSG_LD_PRELOAD);
-
-			/*
-			 * Determine which preload files and preload environment
-			 * variable to use.
-			 */
-			if (class == ELFCLASS64) {
-				if (prefile_64 != MSG_ORIG(MSG_STR_EMPTY)) {
-					files = prefile_64;
-					preload = MSG_ORIG(MSG_LD_PRELOAD_64);
-				}
-			} else {
-				if (prefile_32 != MSG_ORIG(MSG_STR_EMPTY)) {
-					files = prefile_32;
-					preload = MSG_ORIG(MSG_LD_PRELOAD_32);
-				}
-			}
 
 			if ((str = (char *)malloc(strlen(preload) +
 			    strlen(fname) + strlen(files) + 5)) == 0) {

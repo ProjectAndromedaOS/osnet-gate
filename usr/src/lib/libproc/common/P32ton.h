@@ -22,6 +22,7 @@
 /*
  * Copyright 2004 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #ifndef	_P32TON_H
@@ -41,8 +42,6 @@ extern "C" {
 
 extern dev_t prexpldev(dev32_t);
 extern dev32_t prcmpldev(dev_t);
-
-#ifdef _LP64
 
 extern void timestruc_32_to_n(const timestruc32_t *, timestruc_t *);
 extern void stack_32_to_n(const stack32_t *, stack_t *);
@@ -74,8 +73,6 @@ extern void lwpstatus_n_to_32(const lwpstatus_t *, lwpstatus32_t *);
 extern void pstatus_n_to_32(const pstatus_t *, pstatus32_t *);
 extern void lwpsinfo_n_to_32(const lwpsinfo_t *, lwpsinfo32_t *);
 extern void psinfo_n_to_32(const psinfo_t *, psinfo32_t *);
-
-#endif /* _LP64 */
 
 #ifdef	__cplusplus
 }

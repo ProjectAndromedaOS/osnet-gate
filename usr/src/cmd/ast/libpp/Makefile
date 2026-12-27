@@ -23,6 +23,7 @@
 # Use is subject to license terms.
 #
 # Copyright 2021 OmniOS Community Edition (OmniOSce) Association.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 SHELL= /usr/bin/ksh93
@@ -46,8 +47,7 @@ _feature:
 include ../Makefile.ast
 include Makefile.defs
 HDRS= $(HEADERINSTALL)
-HDRDIR32= $(ASTSRC)
-HDRDIR64= $(ASTSRC)
+HDRDIR= $(ASTSRC)
 include ../Makefile.asthdr
 
 install_h: $(ROOTHDRS)

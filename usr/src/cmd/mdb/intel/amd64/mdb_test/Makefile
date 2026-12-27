@@ -23,6 +23,7 @@
 # Copyright 2004 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
 # Copyright 2025 Edgecast Cloud LLC.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 MODULE = mdb_test.so
@@ -33,6 +34,5 @@ MODSRCS = mdb_test.c
 dmod/mdb_test.o := CERRWARN += -_gcc=-Wno-null-dereference
 
 include ../../../../Makefile.cmd
-include ../../../../Makefile.cmd.64
 include ../../Makefile.amd64
 include ../../../Makefile.module

@@ -466,20 +466,6 @@ dir  path=tmp group=sys mode=1777
 dir  path=usr group=sys
 link path=usr/adm target=../var/adm
 dir  path=usr/bin
-dir  path=usr/bin/$(ARCH32)
-$(i386_ONLY)file path=usr/bin/$(ARCH32)/amt mode=0555
-dir  path=usr/bin/$(ARCH64)
-file path=usr/bin/$(ARCH64)/amt mode=0555
-link path=usr/bin/$(ARCH64)/decrypt target=../../bin/decrypt
-link path=usr/bin/$(ARCH64)/digest target=../../bin/digest
-link path=usr/bin/$(ARCH64)/encrypt target=../../bin/encrypt
-file path=usr/bin/$(ARCH64)/ls mode=0555
-link path=usr/bin/$(ARCH64)/mac target=../../bin/mac
-file path=usr/bin/$(ARCH64)/moe mode=0555
-link path=usr/bin/$(ARCH64)/newtask target=../../bin/newtask
-link path=usr/bin/$(ARCH64)/nohup target=../../bin/nohup
-link path=usr/bin/$(ARCH64)/prctl target=../../bin/prctl
-link path=usr/bin/$(ARCH64)/prstat target=../../bin/prstat
 $(i386_ONLY)file path=usr/bin/addbadsec mode=0555
 file path=usr/bin/amt mode=0555
 file path=usr/bin/arch mode=0555
@@ -702,8 +688,6 @@ dir  path=usr/kernel/pcbe/$(ARCH64) group=sys
 dir  path=usr/kvm
 file path=usr/kvm/README group=sys
 dir  path=usr/lib
-dir  path=usr/lib/$(ARCH64)
-file path=usr/lib/$(ARCH64)/libshare.so.1
 dir  path=usr/lib/audit
 file path=usr/lib/audit/audit_record_attr mode=0444
 dir  path=usr/lib/class
@@ -730,7 +714,6 @@ file path=usr/lib/expreserve mode=0555
 file path=usr/lib/exrecover mode=0555
 dir  path=usr/lib/fs group=sys
 dir  path=usr/lib/fs/autofs group=sys
-dir  path=usr/lib/fs/autofs/$(ARCH64) group=sys
 dir  path=usr/lib/fs/bootfs group=sys
 file path=usr/lib/fs/bootfs/mount mode=0555
 dir  path=usr/lib/fs/ctfs group=sys
@@ -744,7 +727,6 @@ file path=usr/lib/fs/lofs/mount mode=0555
 dir  path=usr/lib/fs/mntfs group=sys
 file path=usr/lib/fs/mntfs/mount mode=0555
 dir  path=usr/lib/fs/nfs group=sys
-dir  path=usr/lib/fs/nfs/$(ARCH64) group=sys
 dir  path=usr/lib/fs/objfs group=sys
 file path=usr/lib/fs/objfs/mount mode=0555
 dir  path=usr/lib/fs/proc group=sys
@@ -967,8 +949,6 @@ file path=usr/lib/help/profiles/locale/C/RtZFSStorageMngmnt.html
 file path=usr/lib/help/profiles/locale/C/RtZoneMngmnt.html
 file path=usr/lib/help/profiles/locale/C/RtZoneSecurity.html
 dir  path=usr/lib/inet
-dir  path=usr/lib/inet/$(ARCH64)
-file path=usr/lib/isaexec mode=0555
 file path=usr/lib/libshare.so.1
 dir  path=usr/lib/locale
 dir  path=usr/lib/locale/C
@@ -1075,8 +1055,6 @@ file path=usr/sadm/install/scripts/r.pkcs11conf group=sys mode=0555
 file path=usr/sadm/install/scripts/r.rbac group=sys mode=0555
 file path=usr/sadm/ugdates mode=0444
 dir  path=usr/sbin
-$(i386_ONLY)dir path=usr/sbin/$(ARCH32)
-dir  path=usr/sbin/$(ARCH64)
 file path=usr/sbin/acctadm mode=0555
 file path=usr/sbin/audit mode=0555
 file path=usr/sbin/auditconfig mode=0555

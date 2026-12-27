@@ -27,6 +27,7 @@
  * Use is subject to license terms.
  *
  * Copyright 2019 Nexenta by DDN, Inc. All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include	<stdio.h>
@@ -933,7 +934,6 @@ parmount(char **mntlist, int count, char *fstype)
 		if (setrlimit(RLIMIT_NOFILE, &rl) == 0)
 			maxfd = (int)rl.rlim_cur;
 	}
-	(void) enable_extended_FILE_stdio(-1, -1);
 
 	/*
 	 * The parent needs to maintain 3 of its own fd's, plus 2 for

@@ -21,6 +21,7 @@
 /*
  * Copyright 2008 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -49,15 +50,9 @@ static int	check_header();
 static int	get_record();
 
 static char	empty_file_token[] = {
-#ifdef _LP64
 		AUT_OTHER_FILE64, /* token id */
 		0, 0, 0, 0, 0, 0, 0, 0, /* seconds of time */
 		0, 0, 0, 0, 0, 0, 0, 0, /* microseconds of time */
-#else
-		AUT_OTHER_FILE32, /* token id */
-		0, 0, 0, 0, /* seconds of time */
-		0, 0, 0, 0, /* microseconds of time */
-#endif
 		0, 0, /* length of path name */
 };
 

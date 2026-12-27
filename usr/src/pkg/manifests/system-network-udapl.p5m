@@ -22,6 +22,7 @@
 #
 # Copyright (c) 2010, Oracle and/or its affiliates. All rights reserved.
 # Copyright 2019 OmniOS Community Edition (OmniOSce) Association.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 #
@@ -42,9 +43,6 @@ file path=etc/dat/dat.conf group=sys original_name=SUNWudapl:etc/dat/dat.conf \
     preserve=true
 dir  path=usr group=sys
 dir  path=usr/lib
-dir  path=usr/lib/$(ARCH64)
-link path=usr/lib/$(ARCH64)/libdat.so target=libdat.so.1
-file path=usr/lib/$(ARCH64)/libdat.so.1
 link path=usr/lib/libdat.so target=libdat.so.1
 file path=usr/lib/libdat.so.1
 dir  path=usr/sbin

@@ -22,6 +22,7 @@
 #
 # Copyright 2004 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 XPG4PROG = nohup
@@ -30,18 +31,13 @@ OBJS = nohup.o
 XPG4OBJS = $(OBJS:%.o=xpg4_%.o)
 
 include ../Makefile.cmd
-include ../Makefile.cmd.64
 
 CLEANFILES += $(OBJS) $(XPG4OBJS)
-
-CFLAGS += $(CCVERBOSE)
 
 $(XPG4) := CPPFLAGS += -DXPG4
 
 # not needed for xpg4/nohup
 EXTRALIBS = -lproc
-
-ROOTLINK = $(PROG:%=$(ROOTBIN64)/%)
 
 .KEEP_STATE:
 
@@ -49,13 +45,10 @@ ROOTLINK = $(PROG:%=$(ROOTBIN64)/%)
 
 all: $(PROG) $(XPG4)
 
-install: all $(ROOTPROG) $(ROOTXPG4PROG) $(ROOTLINK)
+install: all $(ROOTPROG) $(ROOTXPG4PROG)
 
 clean:
 	$(RM) $(CLEANFILES)
-
-$(ROOTLINK):
-	$(RM) $@; $(SYMLINK) ../../bin/$(@F) $@
 
 $(PROG): $(OBJS)
 	$(LINK.c) -o $@ $(OBJS) $(LDLIBS) $(EXTRALIBS)

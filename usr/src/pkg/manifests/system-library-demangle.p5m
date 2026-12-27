@@ -22,6 +22,7 @@
 #
 # Copyright 2018 Jason King
 # Copyright 2019 OmniOS Community Edition (OmniOSce) Association.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 set name=pkg.fmri value=pkg:/system/library/demangle@$(PKGVERS)
@@ -33,9 +34,6 @@ dir  path=usr group=sys
 dir  path=usr/include
 file path=usr/include/demangle-sys.h
 dir  path=usr/lib
-dir  path=usr/lib/$(ARCH64)
-link path=usr/lib/$(ARCH64)/libdemangle-sys.so target=./libdemangle-sys.so.1
-file path=usr/lib/$(ARCH64)/libdemangle-sys.so.1
 link path=usr/lib/libdemangle-sys.so target=./libdemangle-sys.so.1
 file path=usr/lib/libdemangle-sys.so.1
 license lic_CDDL license=lic_CDDL

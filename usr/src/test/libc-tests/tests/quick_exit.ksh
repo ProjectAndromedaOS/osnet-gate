@@ -12,6 +12,7 @@
 
 #
 # Copyright 2016 Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 #
@@ -26,9 +27,7 @@ set -o errexit
 set -o pipefail
 
 qe_root=$(dirname $0)
-qe_status32=$qe_root/quick_exit_status.32
 qe_status64=$qe_root/quick_exit_status.64
-qe_order32=$qe_root/quick_exit_order.32
 qe_order64=$qe_root/quick_exit_order.64
 
 function fatal
@@ -41,12 +40,6 @@ function fatal
 function check_status
 {
 	typeset stat=$1
-	$qe_status32 $stat
-	if [[ $? -ne $stat ]]; then
-		fatal "Test failed: Expected $qestatus32 to exit $stat " \
-		    "got $?"
-	fi
-
 	$qe_status64 $stat
 	if [[ $? -ne $stat ]]; then
 		fatal "Test failed: Expected $qestatus64 to exit $stat " \
@@ -56,8 +49,7 @@ function check_status
 
 function check_order
 {
-	$qe_order32 || fatal "$qe_order32 returned $?"
-	$qe_order64 || fatal "$qe_order32 returned $?"
+	$qe_order64 || fatal "$qe_order64 returned $?"
 }
 
 check_status 0

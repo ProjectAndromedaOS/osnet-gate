@@ -22,6 +22,7 @@
 /*
  * Copyright 2004 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #ifndef _MACH_H
@@ -62,19 +63,6 @@ extern "C" {
 #define	GETFRAME(regset)	(regset->lr_rbp)
 #define	GETPREVPC(regset)	(*(uintptr_t *)regset->lr_rsp)
 
-#elif defined(i386)
-
-#define	GETARG0(regset)		(((ulong_t *)regset->lr_esp)[1])
-#define	GETARG1(regset)		(((ulong_t *)regset->lr_esp)[2])
-#define	GETARG2(regset)		(((ulong_t *)regset->lr_esp)[3])
-#define	GETARG3(regset)		(((ulong_t *)regset->lr_esp)[4])
-#define	GETARG4(regset)		(((ulong_t *)regset->lr_esp)[5])
-#define	GETARG5(regset)		(((ulong_t *)regset->lr_esp)[6])
-
-#define	GETARG_6NUP(i, regset)	(((ulong_t *)regset->lr_esp)[i+1])
-
-#define	GETFRAME(regset)	(regset->lr_ebp)
-#define	GETPREVPC(regset)	(*(uintptr_t *)regset->lr_esp)
 #else
 #error	unsupported architecture!
 #endif

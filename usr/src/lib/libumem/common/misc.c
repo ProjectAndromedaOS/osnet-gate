@@ -22,6 +22,7 @@
 /*
  * Copyright 2008 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <unistd.h>
@@ -107,11 +108,9 @@ highbit(ulong_t i)
 
 	if (i == 0)
 		return (0);
-#ifdef _LP64
 	if (i & 0xffffffff00000000ul) {
 		h += 32; i >>= 32;
 	}
-#endif
 	if (i & 0xffff0000) {
 		h += 16; i >>= 16;
 	}
@@ -137,11 +136,9 @@ lowbit(ulong_t i)
 
 	if (i == 0)
 		return (0);
-#ifdef _LP64
 	if (!(i & 0xffffffff)) {
 		h += 32; i >>= 32;
 	}
-#endif
 	if (!(i & 0xffff)) {
 		h += 16; i >>= 16;
 	}

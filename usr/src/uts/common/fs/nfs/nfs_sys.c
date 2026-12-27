@@ -82,7 +82,7 @@ nfs_export(void *arg)
 	if (copyin(arg, &ea, sizeof (ea)))
 		return (set_errno(EFAULT));
 
-	return (exportfs(&ea, get_udatamodel(), CRED()));
+	return (exportfs(&ea, CRED()));
 }
 
 int
@@ -161,7 +161,7 @@ nfssys(enum nfssys_op opcode, void *arg)
 		if (copyin(arg, &nsa, sizeof (nsa)))
 			return (set_errno(EFAULT));
 
-		error = nfs_svc(&nsa, get_udatamodel());
+		error = nfs_svc(&nsa);
 		break;
 	}
 
@@ -176,7 +176,7 @@ nfssys(enum nfssys_op opcode, void *arg)
 		if (copyin(arg, &nga, sizeof (nga)))
 			return (set_errno(EFAULT));
 
-		error = nfs_getfh(&nga, get_udatamodel(), CRED());
+		error = nfs_getfh(&nga, CRED());
 		break;
 	}
 
@@ -188,7 +188,7 @@ nfssys(enum nfssys_op opcode, void *arg)
 
 		/* This call performs its own privilege checking */
 		error = sec_clnt_revoke(nra.authtype,
-		    nra.uid, CRED(), NULL, get_udatamodel());
+		    nra.uid, CRED(), NULL);
 		break;
 	}
 
@@ -213,7 +213,7 @@ nfssys(enum nfssys_op opcode, void *arg)
 		if (copyin(arg, &nfa, sizeof (nfa)))
 			return (set_errno(EFAULT));
 
-		error = nfsl_flush(&nfa, get_udatamodel());
+		error = nfsl_flush(&nfa);
 		break;
 	}
 
@@ -224,7 +224,7 @@ nfssys(enum nfssys_op opcode, void *arg)
 		if (copyin(arg, &nsa, sizeof (nsa)))
 			return (set_errno(EFAULT));
 
-		error = nfs4_svc(&nsa, get_udatamodel());
+		error = nfs4_svc(&nsa);
 		break;
 	}
 

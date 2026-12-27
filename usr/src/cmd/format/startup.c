@@ -24,6 +24,7 @@
  * Copyright (c) 2011 Gary Mills
  *
  * Copyright (c) 1993, 2010, Oracle and/or its affiliates. All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -113,7 +114,7 @@ static char *other_ctlrs[] = {
 	};
 #define	OTHER_CTLRS 1
 
-#elif defined(i386)
+#elif defined(__x86)
 static char *other_ctlrs[] = {
 	"ISP-80"
 	};

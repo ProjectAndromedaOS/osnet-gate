@@ -23,6 +23,7 @@
 # Copyright (c) 2010, Oracle and/or its affiliates. All rights reserved.
 #
 # Copyright (c) 2018, Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
 LIBRARY = libsmp.a
 VERS = .1
@@ -40,7 +41,6 @@ SRCS = $(OBJECTS:%.o=../common/%.c)
 CSTD = $(CSTD_GNU99)
 CPPFLAGS += -I../common -I. -D_REENTRANT
 $(NOT_RELEASE_BUILD)CPPFLAGS += -DDEBUG
-CFLAGS += $(CCVERBOSE)
 
 CERRWARN += -_gcc=-Wno-type-limits
 CERRWARN += $(CNOWARN_UNINIT)
@@ -52,7 +52,6 @@ LDLIBS += \
 	-lc
 LIBS =		$(DYNLIB)
 ROOTLIBDIR =	$(ROOTSCSILIBDIR)
-ROOTLIBDIR64 =	$(ROOTSCSILIBDIR)/$(MACH64)
 
 CLEANFILES += \
 	../common/smp_errno.c

@@ -46,7 +46,6 @@ $(NOT_RELEASE_BUILD)DEBUG = -DDEBUG
 CSTD_GNU89 =	$(CSTD_GNU99)
 
 CFLAGS +=	$(CCVERBOSE) $(DEBUG)
-CFLAGS64 +=	$(CCVERBOSE) $(DEBUG)
 
 NATIVE_CFLAGS +=	$(CCVERBOSE) $(DEBUG)
 
@@ -62,9 +61,6 @@ ELFCAP=		$(SRC)/common/elfcap
 CPPFLAGS =	-I. -I../common -I$(SGSHOME)/include -I$(SGSHOME)/include/$(MACH) \
 		$(CPPFLAGS.master) -I$(ELFCAP)
 
-# PICS64 is unique to our environment
-$(PICS64) :=	CPPFLAGS += -DPIC -D_REENTRANT
-
 LDFLAGS +=	$(ZIGNORE)
 DYNFLAGS +=	$(ZIGNORE)
 
@@ -76,26 +72,19 @@ SGSTOOLS =	$(SGSHOME)/tools
 SGSMSGID =	$(SGSHOME)/messages
 SGSMSGDIR =	$(SGSHOME)/messages/$(MACH)
 SGSONLD =	$(ROOT)/opt/SUNWonld
-SGSRPATH =	/usr/lib
-SGSRPATH64 =	$(SGSRPATH)/$(MACH64)
 
 #
 # Macros to be used to include link against libconv and include vernote.o
 #
 VERSREF =	-ulink_ver_string
 
-LDLIBDIR =	-L$(SGSHOME)/libld/$(MACH)
-LDLIBDIR64 =	-L$(SGSHOME)/libld/$(MACH64)
+LDLIBDIR =	-L$(SGSHOME)/libld/$(MACH64)
 
-CONVLIBDIR =	-L$(SGSHOME)/libconv/$(MACH)
-CONVLIBDIR64 =	-L$(SGSHOME)/libconv/$(MACH64)
+CONVLIBDIR =	-L$(SGSHOME)/libconv/$(MACH64)
 
-ELFLIBDIR =	-L$(SGSHOME)/libelf/$(MACH)
-ELFLIBDIR64 =	-L$(SGSHOME)/libelf/$(MACH64)
+ELFLIBDIR =	-L$(SGSHOME)/libelf/$(MACH64)
 
-LDDBGLIBDIR =	-L$(SGSHOME)/liblddbg/$(MACH)
-LDDBGLIBDIR64 =	-L$(SGSHOME)/liblddbg/$(MACH64)
-
+LDDBGLIBDIR =	-L$(SGSHOME)/liblddbg/$(MACH64)
 
 # The cmd/Makefile.com and lib/Makefile.com define TEXT_DOMAIN.  We don't need
 # this definition as the sgs utilities obtain their domain via sgsmsg(1l).

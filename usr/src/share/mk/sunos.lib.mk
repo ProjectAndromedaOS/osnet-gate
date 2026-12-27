@@ -42,9 +42,9 @@
 #   LDADD        libraries of the shared library and their search
 #                directories (optional)
 #   LIBDIR       shared library directory below DESTDIR, such as
-#                /usr/lib/amd64
+#                /usr/lib
 #   SDKLIBDIR    archive directory below DESTDIR, such as
-#                /usr/sdk/lib/amd64
+#                /usr/sdk/lib
 #   INCS         headers relative to INCSRC, installed below INCSDIR with
 #                the same relative paths (optional)
 #   INCSRC       directory of INCS

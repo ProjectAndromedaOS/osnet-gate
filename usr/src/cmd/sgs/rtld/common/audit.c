@@ -808,11 +808,7 @@ _audit_pltenter(APlist *list, Rt_map *rlmp, Rt_map *dlmp, Sym *sym,
 	Audit_list	*alp;
 	Aliste		idx;
 	Lm_list		*rlml = LIST(rlmp);
-#if	defined(_ELF64)
 	const char	*name = (const char *)(sym->st_name + STRTAB(dlmp));
-#else
-	const char	*name = (const char *)(sym->st_name);
-#endif
 
 	for (APLIST_TRAVERSE(list, idx, alp)) {
 		Audit_client	*racp, *dacp;
@@ -837,11 +833,7 @@ _audit_pltenter(APlist *list, Rt_map *rlmp, Rt_map *dlmp, Sym *sym,
 		sym->st_value = (Addr)(*alp->al_pltenter)(sym, ndx,
 		    &(racp->ac_cookie), &(dacp->ac_cookie), regs,
 		/* BEGIN CSTYLED */
-#if	defined(_ELF64)
 		    flags, name);
-#else
-		    flags);
-#endif
 		/* END CSTYLED */
 		(void) enter(thr_flg_reenter);
 
@@ -893,11 +885,7 @@ _audit_pltexit(APlist *list, uintptr_t retval, Rt_map *rlmp, Rt_map *dlmp,
 {
 	Audit_list	*alp;
 	Aliste		idx;
-#if	defined(_ELF64)
 	const char	*name = (const char *)(sym->st_name + STRTAB(dlmp));
-#else
-	const char	*name = (const char *)(sym->st_name);
-#endif
 	Lm_list		*rlml = LIST(rlmp);
 
 	for (APLIST_TRAVERSE(list, idx, alp)) {
@@ -921,11 +909,7 @@ _audit_pltexit(APlist *list, uintptr_t retval, Rt_map *rlmp, Rt_map *dlmp,
 		retval = (*alp->al_pltexit)(sym, ndx,
 		    &(racp->ac_cookie), &(dacp->ac_cookie),
 		/* BEGIN CSTYLED */
-#if	defined(_ELF64)
 		    retval, name);
-#else
-		    retval);
-#endif
 		/* END CSTYLED */
 		(void) enter(thr_flg_reenter);
 	}
@@ -973,11 +957,7 @@ _audit_symbind(APlist *list, Rt_map *rlmp, Rt_map *dlmp, Sym *sym, uint_t ndx,
 	Audit_list	*alp;
 	Aliste		idx;
 	Lm_list		*rlml = LIST(rlmp);
-#if	defined(_ELF64)
 	const char	*name = (const char *)(sym->st_name + STRTAB(dlmp));
-#else
-	const char	*name = (const char *)(sym->st_name);
-#endif
 
 	for (APLIST_TRAVERSE(list, idx, alp)) {
 		Audit_client	*racp, *dacp;
@@ -1016,11 +996,7 @@ _audit_symbind(APlist *list, Rt_map *rlmp, Rt_map *dlmp, Sym *sym, uint_t ndx,
 		sym->st_value = (*alp->al_symbind)(sym, ndx, racp == NULL ?
 		    NULL : &(racp->ac_cookie), &(dacp->ac_cookie),
 		/* BEGIN CSTYLED */
-#if	defined(_ELF64)
 		    &lflags, name);
-#else
-		    &lflags);
-#endif
 		/* END CSTYLED */
 		(void) enter(thr_flg_reenter);
 
@@ -1063,9 +1039,6 @@ audit_symbind(Rt_map *rlmp, Rt_map *dlmp, Sym *sym, uint_t ndx, Addr value,
 	if (rt_critical())
 		return (nsym.st_value);
 
-#if	!defined(_ELF64)
-	nsym.st_name += (Word)STRTAB(dlmp);
-#endif
 	APPLICATION_ENTER(rtldflags);
 
 	if (auditors && (auditors->ad_flags & LML_TFLG_AUD_SYMBIND))
@@ -1276,27 +1249,13 @@ static const Aud_info aud_info[] = {
 	{ MSG_SYM_LAACTIVITY,		/* MSG_ORIG(MSG_SYM_LAACTIVITY) */
 	    LML_TFLG_AUD_ACTIVITY, 0 },
 
-#if	defined(_ELF64)
 	{ MSG_SYM_LASYMBIND_64,		/* MSG_ORIG(MSG_SYM_LASYMBIND_64) */
-#else
-	{ MSG_SYM_LASYMBIND,		/* MSG_ORIG(MSG_SYM_LASYMBIND) */
-#endif
 	    LML_TFLG_AUD_SYMBIND, 0 },
 
-#if	defined(__amd64)
 	{ MSG_SYM_LAAMD64PLTENTER, /* MSG_ORIG(MSG_SYM_LAAMD64PLTENTER) */
-#elif	defined(__i386)
-	{ MSG_SYM_LAX86PLTENTER,	/* MSG_ORIG(MSG_SYM_LAX86PLTENTER) */
-#else
-#error platform not defined!
-#endif
 	    LML_TFLG_AUD_PLTENTER, AF_PLTENTER },
 
-#if	defined(_ELF64)
 	{ MSG_SYM_LAPLTEXIT_64,		/* MSG_ORIG(MSG_SYM_LAPLTEXIT_64) */
-#else
-	{ MSG_SYM_LAPLTEXIT,		/* MSG_ORIG(MSG_SYM_LAPLTEXIT) */
-#endif
 	    LML_TFLG_AUD_PLTEXIT, AF_PLTEXIT }
 };
 

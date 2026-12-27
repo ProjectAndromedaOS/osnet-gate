@@ -22,6 +22,7 @@
 /*
  * Copyright 2008 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*	Copyright (c) 1988 AT&T	*/
@@ -71,12 +72,6 @@ _common(boolean_t large_file __unused)
 		++*q;
 	lmutex_unlock(&seed_lk);
 
-#if !defined(_LP64)
-	if (large_file == B_TRUE) {
-		if ((mkret = mkstemp64(tfname)) == -1)
-			return (NULL);
-	} else
-#endif
 		if ((mkret = mkstemp(tfname)) == -1)
 			return (NULL);
 
@@ -91,14 +86,6 @@ _common(boolean_t large_file __unused)
 
 	return (p);
 }
-
-#if !defined(_LP64)
-FILE *
-tmpfile64(void)
-{
-	return (_common(B_TRUE));
-}
-#endif	/* _LP64 */
 
 /*
  * This is a bit confusing -- some explanation is in order.

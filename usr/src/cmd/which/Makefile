@@ -12,12 +12,12 @@
 #
 # Copyright 2022 Oxide Computer Company
 # Copyright 2023 OmniOS Community Edition (OmniOSce) Association.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 PROG= which
 
 include ../Makefile.cmd
-include ../Makefile.cmd.64
 include ../Makefile.ctf
 
 OBJS= which.o

@@ -622,10 +622,6 @@ uintptr_t
 la_amd64_pltenter(Elf64_Sym *symp, uint_t symndx, uintptr_t *refcookie,
 	uintptr_t *defcookie, La_amd64_regs *regset, uint_t *sbflags,
 	const char *sym_name)
-#elif	defined(__i386)
-uintptr_t
-la_i86_pltenter(Elf32_Sym *symp, uint_t symndx, uintptr_t *refcookie,
-	uintptr_t *defcookie, La_i86_regs *regset, uint_t *sbflags)
 #else
 #error unexpected architecture!
 #endif
@@ -642,11 +638,6 @@ la_i86_pltenter(Elf32_Sym *symp, uint_t symndx, uintptr_t *refcookie,
 	 * The callers return address is on the top of the stack for amd64
 	 */
 	from = *(caddr_t *)(regset->lr_rsp);
-#elif defined(__i386)
-	/*
-	 * The callers return address is on the top of the stack for i386
-	 */
-	from = *(caddr_t *)(regset->lr_esp);
 #else
 #error unexpected architecture!
 #endif

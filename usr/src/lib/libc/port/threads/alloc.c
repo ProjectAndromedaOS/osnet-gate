@@ -22,6 +22,7 @@
 /*
  * Copyright (c) 2000, 2010, Oracle and/or its affiliates. All rights reserved.
  * Copyright (c) 2015, Joyent, Inc.  All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include "lint.h"
@@ -158,10 +159,8 @@ getbucketnum(size_t size)
 	if (size-- <= MINSIZE)
 		return (0);
 
-#ifdef _LP64
 	if (size & 0xffffffff00000000ul)
 		highbit += 32, size >>= 32;
-#endif
 	if (size & 0xffff0000)
 		highbit += 16, size >>= 16;
 	if (size & 0xff00)
@@ -331,11 +330,7 @@ bad:
  * Such objects can only be freed by calling libc_free().
  */
 
-#ifdef	_LP64
 #define	ALIGNMENT	16
-#else
-#define	ALIGNMENT	8
-#endif
 
 typedef union {
 	size_t	private_size;

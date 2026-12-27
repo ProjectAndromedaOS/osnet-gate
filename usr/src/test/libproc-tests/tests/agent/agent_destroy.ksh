@@ -13,10 +13,11 @@
 
 #
 # Copyright 2026 Oxide Computer Company
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 #
-# This runs the agent_destroy tests against targets of each data model.
+# This runs the agent_destroy tests against a target process.
 #
 
 unalias -a
@@ -24,23 +25,11 @@ set -o pipefail
 
 at_arg0=$(basename $0)
 at_dir=$(dirname $0)
-at_prog32="$at_dir/agent_destroy.32"
 at_prog64="$at_dir/agent_destroy.64"
-at_targ32="$at_dir/agent_target.32"
 at_targ64="$at_dir/agent_target.64"
 at_exit=0
 
-printf "Running 32-bit controller against 32-bit target\n"
-if ! $at_prog32 $at_targ32; then
-	at_exit=1
-fi
-
-printf "\nRunning 64-bit controller against 32-bit target\n"
-if ! $at_prog64 $at_targ32; then
-	at_exit=1
-fi
-
-printf "\nRunning 64-bit controller against 64-bit target\n"
+printf "Running 64-bit controller against 64-bit target\n"
 if ! $at_prog64 $at_targ64; then
 	at_exit=1
 fi

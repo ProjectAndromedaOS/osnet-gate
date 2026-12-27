@@ -21,6 +21,7 @@
 
 /*
  * Copyright (c) 2010, Oracle and/or its affiliates. All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <mdb/mdb_modapi.h>
@@ -48,13 +49,8 @@ struct rwindow {
 #define	STACKS_REGS_FP	"rbp"
 #define	STACKS_REGS_RC	"rip"
 #else
-#ifdef __i386
-#define	STACKS_REGS_FP	"ebp"
-#define	STACKS_REGS_RC	"eip"
-#else
 #define	STACKS_REGS_FP	"fp"
 #define	STACKS_REGS_RC	"pc"
-#endif
 #endif
 
 #define	STACKS_SOBJ_MX	(uintptr_t)"MX"
@@ -269,14 +265,12 @@ stacks_findstack(uintptr_t addr, findstack_info_t *fsip, uint_t print_warnings)
 
 	fsip->fsi_sp = fp = (uintptr_t)reg;
 
-#if !defined(__i386)
 	if (mdb_getareg(addr, STACKS_REGS_RC, &reg) != 0) {
 		mdb_warn("couldn't read program counter for thread 0x%p", addr);
 		return (-1);
 	}
 
 	fsip->fsi_pc = (uintptr_t)reg;
-#endif
 
 	while (fp != 0) {
 		if (mdb_vread(&frame, sizeof (frame), fp) == -1) {

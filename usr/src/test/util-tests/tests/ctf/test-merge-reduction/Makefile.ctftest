@@ -11,6 +11,7 @@
 
 #
 # Copyright 2019 Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 #
@@ -49,9 +50,15 @@ BINS =		$(BUILDDIR)/test-merge-reduction-32c.so.1 \
 		$(BUILDDIR)/test-merge-reduction-64c.so.1 \
 		$(BUILDDIR)/test-merge-reduction-64m.so.1 \
 
+#
+# The 32-bit objects are only inspected, never loaded.  They are linked without
+# the C library, which is not delivered for ELFCLASS32, and so without -zdefs.
+#
 CFLAGS = -fPIC
-LDFLAGS = -shared -Wl,-Mmapfile-vers -Wl,-ztext -Wl,-zdefs \
-	  -Wl,-htest-merge-reduction.so.1 -lc
+LDFLAGS = -shared -Wl,-Mmapfile-vers -Wl,-ztext \
+	  -Wl,-htest-merge-reduction.so.1
+LDFLAGS32 = $(LDFLAGS) -nostdlib
+LDFLAGS64 = $(LDFLAGS) -Wl,-zdefs -lc
 
 build: $(BINS)
 
@@ -70,19 +77,23 @@ $(BUILDDIR)/%.64.m.o: %.c
 	$(CTFCONVERT) $@
 
 $(BUILDDIR)/test-merge-reduction-32c.so.1: $(OBJS_C_32)
-	$(CC) $(CFLAGS32) $(CFLAGS) $(LDFLAGS) $(DEBUGFLAGS) -o $@ $(OBJS_C_32)
+	$(CC) $(CFLAGS32) $(CFLAGS) $(LDFLAGS32) $(DEBUGFLAGS) -o $@ \
+	    $(OBJS_C_32)
 	$(CTFCONVERT) $@
 
 $(BUILDDIR)/test-merge-reduction-64c.so.1: $(OBJS_C_64)
-	$(CC) $(CFLAGS64) $(CFLAGS) $(LDFLAGS) $(DEBUGFLAGS) -o $@ $(OBJS_C_64)
+	$(CC) $(CFLAGS64) $(CFLAGS) $(LDFLAGS64) $(DEBUGFLAGS) -o $@ \
+	    $(OBJS_C_64)
 	$(CTFCONVERT) $@
 
 $(BUILDDIR)/test-merge-reduction-32m.so.1: $(OBJS_M_32)
-	$(CC) $(CFLAGS32) $(CFLAGS) $(LDFLAGS) $(DEBUGFLAGS) -o $@ $(OBJS_M_32)
+	$(CC) $(CFLAGS32) $(CFLAGS) $(LDFLAGS32) $(DEBUGFLAGS) -o $@ \
+	    $(OBJS_M_32)
 	$(CTFMERGE) -t -o $@ $(OBJS_M_32)
 
 $(BUILDDIR)/test-merge-reduction-64m.so.1: $(OBJS_M_64)
-	$(CC) $(CFLAGS64) $(CFLAGS) $(LDFLAGS) $(DEBUGFLAGS) -o $@ $(OBJS_M_64)
+	$(CC) $(CFLAGS64) $(CFLAGS) $(LDFLAGS64) $(DEBUGFLAGS) -o $@ \
+	    $(OBJS_M_64)
 	$(CTFMERGE) -t -o $@ $(OBJS_M_64)
 
 run-test:

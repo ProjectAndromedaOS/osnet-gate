@@ -13,6 +13,7 @@
 
 #
 # Copyright 2023 Oxide Computer Company
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 #
@@ -33,13 +34,10 @@ mx_data="$mx_dir/data"
 mx_tmpdir="/tmp/mdb_xregs.$$"
 
 typeset -A mx_seed
-mx_seed["32"]=0x12900922
 mx_seed["64"]=0x11900456
 typeset -A mx_hwtype
-mx_hwtype["32"]="$mx_dir/xsu_hwtype.32"
 mx_hwtype["64"]="$mx_dir/xsu_hwtype.64"
 typeset -A mx_setprog
-mx_setprog["32"]="$mx_dir/xregs_set.32"
 mx_setprog["64"]="$mx_dir/xregs_set.64"
 
 warn()
@@ -184,7 +182,6 @@ run_one_isa()
 setup
 trap 'cleanup' EXIT
 
-run_one_isa "32"
 run_one_isa "64"
 
 exit $mx_exit

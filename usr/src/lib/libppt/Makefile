@@ -11,11 +11,12 @@
 
 #
 # Copyright 2018 Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 include $(SRC)/lib/Makefile.lib
 
-SUBDIRS = $(MACH) $(BUILD64) $(MACH64)
+SUBDIRS = $(MACH64)
 
 HDRS = libppt.h
 HDRDIR = common

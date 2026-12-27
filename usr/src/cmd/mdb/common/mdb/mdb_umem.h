@@ -22,6 +22,7 @@
 /*
  * Copyright 2004 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #ifndef	_MDB_UMEM_H
@@ -52,13 +53,7 @@ extern void mdb_recycle(mdb_mblk_t **);
  * have accidentally underflowed their size arguments. They represent
  * allocations that are impossible.
  */
-#if	defined(_ILP32)
-#define	MDB_ALLOC_MAX	INT32_MAX
-#elif	defined(_LP64)
 #define	MDB_ALLOC_MAX	INT64_MAX
-#else
-#error	"Unknown data model"
-#endif
 
 
 #endif /* _MDB */

@@ -21,6 +21,7 @@
 #
 # Copyright (c) 1989, 2010, Oracle and/or its affiliates. All rights reserved.
 # Copyright (c) 2019, Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 #
@@ -38,10 +39,7 @@ $(ROOTLIBDIR)/$(DYNLIBCCC) :=	FILEMODE= 755
 $(ROOTFS_LIBDIR)/$(DYNLIB) :=	FILEMODE= 755
 $(ROOTFS_LIBDIR)/$(DYNLIBCCC) :=	FILEMODE= 755
 
-$(ROOTLIBDIR64)/$(DYNLIB) :=	FILEMODE= 755
-$(ROOTLIBDIR64)/$(DYNLIBCCC) :=	FILEMODE= 755
-
-$(ROOTLIBPC) $(ROOTLIBPC64) :=	FILEMODE= 444
+$(ROOTLIBPC) :=	FILEMODE= 444
 
 # install rules
 $(ROOTHDRDIR)/%: $(HDRDIR)/%
@@ -49,22 +47,14 @@ $(ROOTHDRDIR)/%: $(HDRDIR)/%
 
 $(ROOTLIBDIR)/%: %
 	$(INS.file)
-$(ROOTLIBDIR64)/%: %
-	$(INS.file)
 $(ROOTFS_LIBDIR)/%: %
-	$(INS.file)
-$(ROOTFS_LIBDIR64)/%: %
 	$(INS.file)
 
 $(ROOTLIBDIR)/$(LIBLINKS): $(ROOTLIBDIR)/$(LIBLINKS)$(VERS)
 	$(INS.liblink)
-$(ROOTLIBDIR64)/$(LIBLINKS): $(ROOTLIBDIR64)/$(LIBLINKS)$(VERS)
-	$(INS.liblink64)
 
 $(ROOTLIBDIR)/$(LIBLINKSCCC): $(ROOTLIBDIR)/$(LIBLINKSCCC)$(VERS)
 	$(INS.liblinkccc)
-$(ROOTLIBDIR64)/$(LIBLINKSCCC): $(ROOTLIBDIR64)/$(LIBLINKSCCC)$(VERS)
-	$(INS.liblinkccc64)
 
 $(ROOTDEMODIRS):
 	$(INS.dir)
@@ -86,10 +76,6 @@ $(ROOTLIBPCDIR):
 	$(INS.dir)
 $(ROOTLIBPC): $(ROOTLIBPCDIR) $(PCFILE)
 	$(INS.file) $(PCFILE)
-$(ROOTLIBPCDIR64):
-	$(INS.dir)
-$(ROOTLIBPC64): $(ROOTLIBPCDIR64) $(PCFILE)
-	$(INS.file) $(PCFILE)
 %.pc: $(SRCDIR)/%.pc.in
 	$(RM) $@; \
 	$(SED)  -e "s@__LIBDIR__@$(PCLIBDIR)@g" \
@@ -110,9 +96,6 @@ $(DYNLIBCCC): pics .WAIT $$(PICS) $$(ALTPICS) $$(EXTPICS)
 	$(BUILDCCC.SO)
 	$(POST_PROCESS_SO)
 
-$(TYPECHECK): $(TYPECHECK_LIB32) $(TYPECHECK_LIB64)
-	$(TYPECHECK.lib)
-
 clobber: clean
 	-$(RM) $(CLOBBERTARGFILES)
 
@@ -120,8 +103,5 @@ clean:
 	-$(RM) $(OBJS) $(PICS) $(DUPLICATE_SRC) $(CLEANFILES)
 
 $(ROOTCOMPATLINKS):
-	$(RM) $@; $(SYMLINK) $(COMPATLINKTARGET) $@
-
-$(ROOTCOMPATLINKS64):
 	$(RM) $@; $(SYMLINK) $(COMPATLINKTARGET) $@
 

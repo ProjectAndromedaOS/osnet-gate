@@ -21,6 +21,7 @@
 /*
  * Copyright 2008 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -179,30 +180,11 @@ ps_pglobal_sym(struct ps_prochandle *P, const char *object,
     const char *name, ps_sym_t *symp)
 {
 	mdb_tgt_t *t = mdb_tgt_from_pshandle(P);
-#if defined(_ILP32)
-	GElf_Sym sym;
-
-	if (t == NULL)
-		return (ps_ops.ps_pglobal_sym(P, object, name, symp));
-
-	if (mdb_tgt_lookup_by_name(t, object, name, &sym, NULL) == 0) {
-		symp->st_name = (Elf32_Word)sym.st_name;
-		symp->st_value = (Elf32_Addr)sym.st_value;
-		symp->st_size = (Elf32_Word)sym.st_size;
-		symp->st_info = ELF32_ST_INFO(
-		    GELF_ST_BIND(sym.st_info), GELF_ST_TYPE(sym.st_info));
-		symp->st_other = sym.st_other;
-		symp->st_shndx = sym.st_shndx;
-		return (PS_OK);
-	}
-
-#elif defined(_LP64)
 	if (t == NULL)
 		return (ps_ops.ps_pglobal_sym(P, object, name, symp));
 
 	if (mdb_tgt_lookup_by_name(t, object, name, symp, NULL) == 0)
 		return (PS_OK);
-#endif
 
 	return (PS_NOSYM);
 }

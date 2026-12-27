@@ -11,6 +11,7 @@
 
 /*
  * Copyright 2019 Joyent, Inc.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -165,14 +166,6 @@ flock_cmdname(int cmd)
 		return ("F_FLOCK");
 	case F_FLOCKW:
 		return ("F_FLOCKW");
-#if !defined(_LP64)
-	case F_OFD_SETLK64:
-		return ("F_OFD_SETLK64");
-	case F_OFD_SETLKW64:
-		return ("F_OFD_SETLKW64");
-	case F_OFD_GETLK64:
-		return ("F_OFD_GETLK64");
-#endif
 	default:
 		abort();
 	}

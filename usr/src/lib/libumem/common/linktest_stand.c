@@ -22,6 +22,7 @@
 /*
  * Copyright 2008 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -53,18 +54,6 @@ void strtoul(void) {}
 void umem_err_recoverable(void) {}
 void umem_panic(void) {}
 void vsnprintf(void) {}
-
-#ifdef	__i386
-void __mul64(void) {}
-void __rem64(void) {}
-void __div64(void) {}
-
-#ifdef	__GNUC__
-void __divdi3(void) {}
-void __moddi3(void) {}
-#endif	/* __GNUC__ */
-
-#endif	/* __i386 */
 
 int __ctype;
 int errno;

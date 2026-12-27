@@ -28,6 +28,7 @@
 /*
  * Copyright (c) 2012, Joyent, Inc.  All rights reserved.
  * Copyright 2017 RackTop Systems.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -753,13 +754,8 @@ createargv(Ofl_desc *ofl, int *usage)
 	 *	ld32=	or
 	 *	ld64=
 	 */
-#if	defined(_LP64)
 	if (optarg[2] == '3')
 		return (0);
-#else
-	if (optarg[2] == '6')
-		return (0);
-#endif
 
 	p0 = &optarg[5];
 

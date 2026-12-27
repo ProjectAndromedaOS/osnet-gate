@@ -24,6 +24,7 @@
  *
  * Copyright 2004 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -45,18 +46,6 @@ extern "C" {
 #endif
 
 /* Introduced in ISO/IEC 9899:1999 standard */
-
-#if !defined(_LP64) && !defined(_LONGLONG_TYPE)
-#ifdef __PRAGMA_REDEFINE_EXTNAME
-#pragma	redefine_extname vfwscanf	_vfwscanf_c89
-#pragma	redefine_extname vswscanf	_vswscanf_c89
-#pragma	redefine_extname vwscanf	_vwscanf_c89
-#else
-#define	vfwscanf	_vfwscanf_c89
-#define	vswscanf	_vswscanf_c89
-#define	vwscanf		_vwscanf_c89
-#endif
-#endif /* !defined(_LP64) && !defined(_LONGLONG_TYPE) */
 
 #if defined(_STDC_C99) || \
 	(!defined(_STRICT_STDC) && !defined(__XOPEN_OR_POSIX)) || \

@@ -25,6 +25,7 @@
 #
 # Copyright (c) 2018, Joyent, Inc.
 # Copyright 2020 OmniOS Community Edition (OmniOSce) Association.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
 LIBRARY = libproc.a
 VERS = .1
@@ -95,7 +96,6 @@ CPPFLAGS +=	$($(MACH64)_CPPFLAGS) -I$(SRC)/common/core
 
 SRCDIR =	../common
 
-CFLAGS +=	$(CCVERBOSE)
 CPPFLAGS +=	-I$(SRCDIR)
 
 CERRWARN +=	$(CNOWARN_UNINIT)

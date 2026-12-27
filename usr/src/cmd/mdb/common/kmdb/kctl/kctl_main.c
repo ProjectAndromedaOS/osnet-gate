@@ -21,6 +21,7 @@
 /*
  * Copyright 2009 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <kmdb/kctl/kctl.h>
@@ -46,11 +47,7 @@ kctl_t kctl;
 
 #define	KCTL_EXECNAME		"/kernel/drv/kmdb"
 
-#if defined(_LP64)
 #define	KCTL_MEM_GOALSZ		(20 * 1024 * 1024)
-#else
-#define	KCTL_MEM_GOALSZ		(10 * 1024 * 1024)
-#endif
 
 /*
  * kmdb will call its own copies of the promif routines during

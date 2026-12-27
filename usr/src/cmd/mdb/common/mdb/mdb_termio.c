@@ -27,6 +27,7 @@
 /*
  * Copyright (c) 2012 by Delphix. All rights reserved.
  * Copyright 2017 Joyent, Inc.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -1572,12 +1573,6 @@ mdb_termio_create(const char *name, mdb_io_t *rio, mdb_io_t *wio)
 
 	if (!termio_setup_attrs(td, name))
 		goto err;
-
-	/*
-	 * Do not re-issue terminal capability warnings when mdb re-execs.
-	 */
-	if (mdb.m_flags & MDB_FL_EXEC)
-		td->tio_flags |= TIO_TTYWARN | TIO_CAPWARN;
 
 	/*
 	 * Initialize i/o structures and command-line buffer:

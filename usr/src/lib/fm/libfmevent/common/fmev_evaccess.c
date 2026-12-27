@@ -21,6 +21,7 @@
 
 /*
  * Copyright (c) 2009, 2010, Oracle and/or its affiliates. All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -242,11 +243,7 @@ fmev_timespec(fmev_t ev, struct timespec *tp)
 	if (!FMEV_API_ENTER(iep, 1))
 		return (fmev_errno);
 
-#ifdef	_LP64
 	timetlimit = INT64_MAX;
-#else
-	timetlimit = INT32_MAX;
-#endif
 
 	if (iep->ei_fmtime[FM_TIME_SEC] > timetlimit)
 		return (FMEVERR_OVERFLOW);

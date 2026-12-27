@@ -21,10 +21,10 @@
 
 /*
  * Copyright (c) 2010, Oracle and/or its affiliates. All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <sys/types.h>
-#include <sys/systeminfo.h>
 #include <sys/scsi/generic/commands.h>
 #include <sys/scsi/impl/commands.h>
 
@@ -268,17 +268,9 @@ smp_plugin_load_dir(smp_target_t *tp, const char *pluginroot)
 	DIR *dirp;
 	struct dirent64 *dp;
 	char *c_vendor, *vendor, *product, *revision;
-	char isa[257];
 
 	(void) snprintf(path, sizeof (path), "%s/%s",
 	    pluginroot, LIBSMP_PLUGIN_FRAMEWORK);
-
-#if defined(_LP64)
-	if (sysinfo(SI_ARCHITECTURE_64, isa, sizeof (isa)) < 0)
-		isa[0] = '\0';
-#else
-	isa[0] = '\0';
-#endif
 
 	if ((dirp = opendir(path)) != NULL) {
 		while ((dp = readdir64(dirp)) != NULL) {
@@ -286,9 +278,8 @@ smp_plugin_load_dir(smp_target_t *tp, const char *pluginroot)
 			    strcmp(dp->d_name, "..") == 0)
 				continue;
 
-			(void) snprintf(path, sizeof (path), "%s/%s/%s/%s",
-			    pluginroot, LIBSMP_PLUGIN_FRAMEWORK,
-			    isa, dp->d_name);
+			(void) snprintf(path, sizeof (path), "%s/%s/%s",
+			    pluginroot, LIBSMP_PLUGIN_FRAMEWORK, dp->d_name);
 
 			if (smp_plugin_loadone(tp, path, 0) != 0) {
 				(void) closedir(dirp);
@@ -331,40 +322,40 @@ smp_plugin_load_dir(smp_target_t *tp, const char *pluginroot)
 	smp_plugin_cleanstr(revision);
 
 	if (tp->st_component_vendor != NULL) {
-		(void) snprintf(path, sizeof (path), "%s/%s/%s/component_%s%s",
-		    pluginroot, LIBSMP_PLUGIN_VENDOR, isa, c_vendor,
+		(void) snprintf(path, sizeof (path), "%s/%s/component_%s%s",
+		    pluginroot, LIBSMP_PLUGIN_VENDOR, c_vendor,
 		    LIBSMP_PLUGIN_EXT);
 		if (smp_plugin_loadone(tp, path, 1) != 0)
 			return (-1);
 
 		(void) snprintf(path, sizeof (path),
-		    "%s/%s/%s/component_%s-%04x%s",
-		    pluginroot, LIBSMP_PLUGIN_VENDOR, isa, c_vendor,
+		    "%s/%s/component_%s-%04x%s",
+		    pluginroot, LIBSMP_PLUGIN_VENDOR, c_vendor,
 		    tp->st_component_id, LIBSMP_PLUGIN_EXT);
 		if (smp_plugin_loadone(tp, path, 2) != 0)
 			return (-1);
 
 		(void) snprintf(path, sizeof (path),
-		    "%s/%s/%s/component_%s-%04x-%02x%s",
-		    pluginroot, LIBSMP_PLUGIN_VENDOR, isa, c_vendor,
+		    "%s/%s/component_%s-%04x-%02x%s",
+		    pluginroot, LIBSMP_PLUGIN_VENDOR, c_vendor,
 		    tp->st_component_id, tp->st_component_revision,
 		    LIBSMP_PLUGIN_EXT);
 		if (smp_plugin_loadone(tp, path, 3) != 0)
 			return (-1);
 	}
 
-	(void) snprintf(path, sizeof (path), "%s/%s/%s/%s%s", pluginroot,
-	    LIBSMP_PLUGIN_VENDOR, isa, vendor, LIBSMP_PLUGIN_EXT);
+	(void) snprintf(path, sizeof (path), "%s/%s/%s%s", pluginroot,
+	    LIBSMP_PLUGIN_VENDOR, vendor, LIBSMP_PLUGIN_EXT);
 	if (smp_plugin_loadone(tp, path, 4) != 0)
 		return (-1);
 
-	(void) snprintf(path, sizeof (path), "%s/%s/%s/%s-%s%s", pluginroot,
-	    LIBSMP_PLUGIN_VENDOR, isa, vendor, product, LIBSMP_PLUGIN_EXT);
+	(void) snprintf(path, sizeof (path), "%s/%s/%s-%s%s", pluginroot,
+	    LIBSMP_PLUGIN_VENDOR, vendor, product, LIBSMP_PLUGIN_EXT);
 	if (smp_plugin_loadone(tp, path, 5) != 0)
 		return (-1);
 
-	(void) snprintf(path, sizeof (path), "%s/%s/%s/%s-%s-%s%s", pluginroot,
-	    LIBSMP_PLUGIN_VENDOR, isa, vendor, product,
+	(void) snprintf(path, sizeof (path), "%s/%s/%s-%s-%s%s", pluginroot,
+	    LIBSMP_PLUGIN_VENDOR, vendor, product,
 	    revision, LIBSMP_PLUGIN_EXT);
 	if (smp_plugin_loadone(tp, path, 6) != 0)
 		return (-1);

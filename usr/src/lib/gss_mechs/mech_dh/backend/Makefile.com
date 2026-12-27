@@ -23,6 +23,7 @@
 # Use is subject to license terms.
 #
 # Copyright (c) 2018, Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
 #
 # This make file will build mech_dh.so.1. This shared object
@@ -71,12 +72,8 @@ CSRCS= $(MECH:%.o=../mech/%.c) $(CRYPTO:%.o=../crypto/%.c)
 SRCS=	$(CSRCS)
 
 ROOTLIBDIR = $(ROOT)/usr/lib/gss
-ROOTLIBDIR64 = $(ROOT)/usr/lib/$(MACH64)/gss
 
 $(ROOTLIBDIR):
-	$(INS.dir)
-
-$(ROOTLIBDIR64):
 	$(INS.dir)
 
 $(OBJS): ../mech/dh_gssapi.h ../mech/token.h ../mech/oid.h

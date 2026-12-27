@@ -25,6 +25,7 @@
 /*
  * Copyright 2019 Joyent, Inc.
  * Copyright 2025 Oxide Computer Company
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -1583,8 +1584,6 @@ mdb_kvm_tgt_create(mdb_tgt_t *t, int argc, const char *argv[])
 #endif
 #elif defined(__amd64)
 	kt_amd64_init(t);
-#elif defined(__i386)
-	kt_ia32_init(t);
 #else
 #error	"unknown ISA"
 #endif

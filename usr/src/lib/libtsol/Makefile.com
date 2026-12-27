@@ -23,6 +23,7 @@
 # Use is subject to license terms.
 #
 # Copyright (c) 2018, Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
 LIBRARY =	libtsol.a
 VERS =		.2
@@ -50,7 +51,6 @@ SRCDIR =	../common
 
 COMMONDIR=	$(SRC)/common/tsol
 
-CFLAGS +=	$(CCVERBOSE)
 CPPFLAGS +=	-D_REENTRANT -I$(SRCDIR) -I$(COMMONDIR)
 
 CERRWARN +=	$(CNOWARN_UNINIT)

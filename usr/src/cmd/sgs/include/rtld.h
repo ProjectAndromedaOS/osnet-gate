@@ -23,6 +23,7 @@
  * Copyright (c) 1995, 2010, Oracle and/or its affiliates. All rights reserved.
  * Copyright (c) 2017, Joyent, Inc.
  * Copyright 2022 Oxide Computer Company
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 #ifndef	_RTLD_H
 #define	_RTLD_H
@@ -49,15 +50,7 @@
 extern "C" {
 #endif
 
-/*
- * We use rtld_ino_t instead of ino_t so that we can get
- * access to large inode values from 32-bit code.
- */
-#ifdef _LP64
 typedef ino_t		rtld_ino_t;
-#else
-typedef ino64_t		rtld_ino_t;
-#endif
 
 typedef struct rt_map	Rt_map;
 typedef struct slookup	Slookup;

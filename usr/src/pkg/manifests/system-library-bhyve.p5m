@@ -15,6 +15,7 @@
 
 #
 # Copyright 2021 OmniOS Community Edition (OmniOSce) Association.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 set name=pkg.fmri value=pkg:/system/library/bhyve@$(PKGVERS)
@@ -24,14 +25,11 @@ set name=info.classification \
     value=org.opensolaris.category.2008:System/Virtualization
 set name=variant.arch value=i386
 dir  path=lib group=bin
-dir  path=lib/$(ARCH64) group=bin
-file path=lib/$(ARCH64)/libvmm.so.1
-file path=lib/$(ARCH64)/libvmmapi.so.1
+file path=lib/libvmm.so.1
+file path=lib/libvmmapi.so.1
 dir  path=usr group=sys
 dir  path=usr/lib group=bin
-dir  path=usr/lib/$(ARCH64) group=bin
-file path=usr/lib/$(ARCH64)/lib9p.so.1
-file path=usr/lib/$(ARCH64)/libppt.so.1
+file path=usr/lib/lib9p.so.1
 file path=usr/lib/libppt.so.1
 license lic_CDDL license=lic_CDDL
 license usr/src/lib/lib9p/COPYRIGHT license=usr/src/lib/lib9p/COPYRIGHT

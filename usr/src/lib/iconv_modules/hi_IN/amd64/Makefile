@@ -11,15 +11,15 @@
 
 #
 # Copyright 2017 Alexander Pyhalov
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 include ../Makefile.com
-include ../../Makefile.iconv.64
 
 CFLAGS +=  -I.. -I../common/ -I../include/
 
-ICONV_LIBS      = $(PROGS:%=$(ICONV_DIR_64)/%)
+ICONV_LIBS      = $(PROGS:%=$(ICONV_DIR)/%)
 
 $(ICONV_LIBS) := FILEMODE= 755
 
-install: all $(ICONV_DIR_64) .WAIT $(ICONV_LIBS)
+install: all $(ICONV_DIR) .WAIT $(ICONV_LIBS)

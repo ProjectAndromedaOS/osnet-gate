@@ -11,19 +11,18 @@
 
 #
 # Copyright 2025 Oxide Computer Company
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 PROGS = statvfs \
 	syncfs
 
-PROGS32 = $(PROGS:%=%.32)
 PROGS64 = $(PROGS:%=%.64)
 
-OBJS32 = $(PROGS:%=%.32.o)
 OBJS64 = $(PROGS:%=%.64.o)
 
 ROOTOPTDIR =	$(ROOT)/opt/os-tests/tests
-ROOTOPTPROGS =	$(PROGS32:%=$(ROOTOPTDIR)/%) \
+ROOTOPTPROGS = \
 		$(PROGS64:%=$(ROOTOPTDIR)/%)
 
 include $(SRC)/cmd/Makefile.cmd
@@ -32,27 +31,22 @@ include $(SRC)/cmd/Makefile.ctf
 CSTD = $(CSTD_GNU17)
 CTF_MODE = link
 
-statvfs.32	:= CPPFLAGS += -D_LARGEFILE64_SOURCE -D_FILE_OFFSET_BITS=64
-statvfs.32	:= LDLIBS += -lsocket
-statvfs.64	:= LDLIBS64 += -lsocket
+statvfs.64	:= LDLIBS += -lsocket
 
-syncfs.32	:= CPPFLAGS += -D_LARGEFILE64_SOURCE -D_FILE_OFFSET_BITS=64
-syncfs.32	:= LDLIBS += -lsocket
-syncfs.64	:= LDLIBS64 += -lsocket
+syncfs.64	:= LDLIBS += -lsocket
 
 .KEEP_STATE:
 
-all: $(PROGS32) $(PROGS64)
+all: $(PROGS64)
 
 install: $(ROOTOPTPROGS)
 
 clean:
-	$(RM) $(OBJS32) $(OBJS64)
+	$(RM) $(OBJS64)
 
-$(PROGS32): $(OBJS32)
 $(PROGS64): $(OBJS64)
 
-$(ROOTOPTPROGS): $(PROGS32) $(PROGS64) $(ROOTOPTDIR)
+$(ROOTOPTPROGS): $(PROGS64) $(ROOTOPTDIR)
 
 $(ROOTOPTDIR):
 	$(INS.dir)
@@ -60,23 +54,15 @@ $(ROOTOPTDIR):
 $(ROOTOPTDIR)/%: %
 	$(INS.file)
 
-%.32.o: %.c
+%.64.o: %.c
 	$(COMPILE.c) -o $@ $<
 	$(POST_PROCESS_O)
 
-%.64.o: %.c
-	$(COMPILE64.c) -o $@ $<
-	$(POST_PROCESS_O)
-
 %.64: %.64.o
-	$(LINK64.c) -o $@ $< $(LDLIBS64)
-	$(POST_PROCESS)
-
-%.32: %.32.o
 	$(LINK.c) -o $@ $< $(LDLIBS)
 	$(POST_PROCESS)
 
 clobber: clean
-	$(RM) $(PROGS32) $(PROGS64)
+	$(RM) $(PROGS64)
 
 FRC:

@@ -11,6 +11,7 @@
 
 #
 # Copyright 2021 OmniOS Community Edition (OmniOSce) Association.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 LIBRARY=	lib9p.a
@@ -40,8 +41,6 @@ LDLIBS +=	-lc -lcustr -lsocket -lsec -lnvpair
 SRCDIR =	..
 
 CSTD =		$(CSTD_GNU99)
-
-CFLAGS +=	$(CCVERBOSE)
 
 CPPFLAGS +=	-D__illumos__
 CPPFLAGS +=	-D_POSIX_PTHREAD_SEMANTICS -D__EXTENSIONS__

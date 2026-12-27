@@ -22,6 +22,7 @@
 /*
  * Copyright (c) 1999 by Sun Microsystems, Inc.
  * All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #ifndef _ICONV_TM_H
@@ -104,13 +105,7 @@ typedef long		itm_num_t;
 typedef union itm_place_union {
 	int64_t		itm_64d;	/* positon of real data */
 	struct {
-#if !defined(_LP64) && !defined(_LITTLE_ENDIAN)
-		pad_t		pad;
-#endif
 		itm_place2_t   ptr;
-#if !defined(_LP64) && defined(_LITTLE_ENDIAN)
-		pad_t		pad;
-#endif
 	}itm_place_union_struct;
 	char			itm_c[8];
 }	itm_place_t;
@@ -119,13 +114,7 @@ typedef union itm_place_union {
 
 
 typedef struct {
-#if !defined(_LP64) && !defined(_LITTLE_ENDIAN)
-	pad_t		pad;
-#endif
 	itm_size_t	size;		/* size in bytes */
-#if !defined(_LP64) && defined(_LITTLE_ENDIAN)
-	pad_t		pad;
-#endif
 
 	itm_place_t	place;		/* place of data */
 } itm_data_t;
@@ -136,23 +125,11 @@ typedef struct {
  */
 
 typedef struct {
-#if !defined(_LP64) && !defined(_LITTLE_ENDIAN)
-	pad_t		pad1;
-#endif
 	itm_size_t	size;		/* size in bytes */
-#if !defined(_LP64) && defined(_LITTLE_ENDIAN)
-	pad_t		pad1;
-#endif
 
 	itm_place_t	place;		/* place of place table */
 
-#if !defined(_LP64) && !defined(_LITTLE_ENDIAN)
-	pad_t		pad2;
-#endif
 	itm_num_t	number;		/* number of entry */
-#if !defined(_LP64) && defined(_LITTLE_ENDIAN)
-	pad_t		pad2;
-#endif
 } itm_place_tbl_info_t;
 
 
@@ -161,23 +138,11 @@ typedef struct {
  */
 
 typedef struct {
-#if !defined(_LP64) && !defined(_LITTLE_ENDIAN)
-	pad_t		pad1;
-#endif
 	itm_size_t	size;		/* size in bytes */
-#if !defined(_LP64) && defined(_LITTLE_ENDIAN)
-	pad_t		pad1;
-#endif
 
 	itm_place_t	place;		/* place of table section */
 
-#if !defined(_LP64) && !defined(_LITTLE_ENDIAN)
-	pad_t		pad2;
-#endif
 	itm_num_t	number;		/* number of table */
-#if !defined(_LP64) && defined(_LITTLE_ENDIAN)
-	pad_t		pad2;
-#endif
 
 } itm_section_info_t;
 
@@ -215,30 +180,12 @@ typedef struct {
 #define	ITM_TBL_ESCAPESEQ_NONE		(ITM_TBL_ESCAPESEQ | 0x00000000UL)
 
 typedef struct {
-#if !defined(_LP64) && !defined(_LITTLE_ENDIAN)
-	pad_t		pad1;
-#endif
 	itm_type_t	type;		/* type of table */
-#if !defined(_LP64) && defined(_LITTLE_ENDIAN)
-	pad_t		pad1;
-#endif
 	itm_place_t	name;		/* name of table */
 
-#if !defined(_LP64) && !defined(_LITTLE_ENDIAN)
-	pad_t		pad2;
-#endif
 	itm_size_t	size;		/* size of table */
-#if !defined(_LP64) && defined(_LITTLE_ENDIAN)
-	pad_t		pad2;
-#endif
 
-#if !defined(_LP64) && !defined(_LITTLE_ENDIAN)
-	pad_t		pad3;
-#endif
 	itm_num_t	number;		/* number of entry */
-#if !defined(_LP64) && defined(_LITTLE_ENDIAN)
-	pad_t		pad3;
-#endif
 } itm_tbl_hdr_t;
 
 
@@ -253,13 +200,7 @@ typedef struct {
 	unsigned char	padding[ITM_PAD_LEN];	/* padding  */
 
 
-#if !defined(_LP64) && !defined(_LITTLE_ENDIAN)
-	pad_t		pad1;
-#endif
 	itm_size_t	itm_hdr_size;		/* ITM header size */
-#if !defined(_LP64) && defined(_LITTLE_ENDIAN)
-	pad_t		pad1;
-#endif
 
 	itm_place_t	itm_size;		/* size of ITM (file size) */
 	itm_data_t	type_id;		/* type identifier */
@@ -268,13 +209,7 @@ typedef struct {
 	itm_place_t	op_reset_tbl;		/* reset operation table */
 	itm_place_t	direc_init_tbl;		/* initial direction table */
 
-#if !defined(_LP64) && !defined(_LITTLE_ENDIAN)
-	pad_t		pad3;
-#endif
 	itm_num_t	reg_num;		/* number of register */
-#if !defined(_LP64) && defined(_LITTLE_ENDIAN)
-	pad_t		pad3;
-#endif
 
 	itm_place_t	info_hdr;		/* ITM Info header */
 } itm_hdr_t;
@@ -345,31 +280,13 @@ typedef struct {
 } itm_cond_t;
 
 typedef struct {
-#if !defined(_LP64) && !defined(_LITTLE_ENDIAN)
-	pad_t		pad;
-#endif
 	itm_size_t	len;
-#if !defined(_LP64) && defined(_LITTLE_ENDIAN)
-	pad_t		pad;
-#endif
 } itm_range_hdr_t;
 
 typedef struct {
-#if !defined(_LP64) && !defined(_LITTLE_ENDIAN)
-	pad_t		pad1;
-#endif
 	itm_size_t	len_min;
-#if !defined(_LP64) && defined(_LITTLE_ENDIAN)
-	pad_t		pad1;
-#endif
 
-#if !defined(_LP64) && !defined(_LITTLE_ENDIAN)
-	pad_t		pad2;
-#endif
 	itm_size_t	len_max;
-#if !defined(_LP64) && defined(_LITTLE_ENDIAN)
-	pad_t		pad2;
-#endif
 } itm_escapeseq_hdr_t;
 
 
@@ -378,29 +295,14 @@ typedef struct {
  */
 
 typedef struct {
-#if !defined(_LP64) && !defined(_LITTLE_ENDIAN)
-	pad_t		pad1;
-#endif
 	itm_size_t	source_len;	/* source length */
-#if !defined(_LP64) && defined(_LITTLE_ENDIAN)
-	pad_t		pad1;
-#endif
 
 
-#if !defined(_LP64) && !defined(_LITTLE_ENDIAN)
-	pad_t		pad2;
-#endif
 	itm_size_t	result_len;	/* result length */
-#if !defined(_LP64) && defined(_LITTLE_ENDIAN)
-	pad_t		pad2;
-#endif
 
 	itm_place_t	start;		/* start offset */
 	itm_place_t	end;		/* end offset */
 
-#if !defined(_LP64) && !defined(_LITTLE_ENDIAN)
-	pad_t		pad3_num;
-#endif
 	itm_num_t	default_error;
 /*
  *		-1:path through
@@ -408,17 +310,8 @@ typedef struct {
  *		 1:with error table
  *		 2:without error table
  */
-#if !defined(_LP64) && defined(_LITTLE_ENDIAN)
-	pad_t		pad3_num;
-#endif
 
-#if !defined(_LP64) && !defined(_LITTLE_ENDIAN)
-	pad_t		pad4_num;
-#endif
 	itm_num_t	error_num;
-#if !defined(_LP64) && defined(_LITTLE_ENDIAN)
-	pad_t		pad4_num;
-#endif
 
 
 } itm_map_idx_fix_hdr_t;
@@ -428,25 +321,10 @@ typedef struct {
  */
 
 typedef struct {
-#if !defined(_LP64) && !defined(_LITTLE_ENDIAN)
-	pad_t		pad1;
-#endif
 	itm_size_t	source_len;	/* source length */
-#if !defined(_LP64) && defined(_LITTLE_ENDIAN)
-	pad_t		pad1;
-#endif
 
-#if !defined(_LP64) && !defined(_LITTLE_ENDIAN)
-	pad_t		pad2;
-#endif
 	itm_size_t	result_len;	/* result length */
-#if !defined(_LP64) && defined(_LITTLE_ENDIAN)
-	pad_t		pad2;
-#endif
 
-#if !defined(_LP64) && !defined(_LITTLE_ENDIAN)
-	pad_t		pad3_num;
-#endif
 	itm_num_t	default_error;
 /*
  *		-1:path through
@@ -454,17 +332,8 @@ typedef struct {
  *		 1:with error table
  *		 2:without error table
  */
-#if !defined(_LP64) && defined(_LITTLE_ENDIAN)
-	pad_t		pad3_num;
-#endif
 
-#if !defined(_LP64) && !defined(_LITTLE_ENDIAN)
-	pad_t		pad4_num;
-#endif
 	itm_num_t	error_num;
-#if !defined(_LP64) && defined(_LITTLE_ENDIAN)
-	pad_t		pad4_num;
-#endif
 } itm_map_lookup_hdr_t;
 
 /*
@@ -472,57 +341,18 @@ typedef struct {
  */
 
 typedef struct {
-#if !defined(_LP64) && !defined(_LITTLE_ENDIAN)
-	pad_t		pad1;
-#endif
 	itm_size_t	source_len;	/* source length */
-#if !defined(_LP64) && defined(_LITTLE_ENDIAN)
-	pad_t		pad1;
-#endif
 
-#if !defined(_LP64) && !defined(_LITTLE_ENDIAN)
-	pad_t		pad2;
-#endif
 	itm_size_t	result_len;	/* result length */
-#if !defined(_LP64) && defined(_LITTLE_ENDIAN)
-	pad_t		pad2;
-#endif
 
-#if !defined(_LP64) && !defined(_LITTLE_ENDIAN)
-	pad_t		pad3;
-#endif
 	itm_size_t	hash_tbl_size;	/* hash table size */
-#if !defined(_LP64) && defined(_LITTLE_ENDIAN)
-	pad_t		pad3;
-#endif
 
-#if !defined(_LP64) && !defined(_LITTLE_ENDIAN)
-	pad_t		pad4;
-#endif
 	itm_num_t	hash_tbl_num;	/* hash table entryies */
-#if !defined(_LP64) && defined(_LITTLE_ENDIAN)
-	pad_t		pad4;
-#endif
 
-#if !defined(_LP64) && !defined(_LITTLE_ENDIAN)
-	pad_t		pad5;
-#endif
 	itm_size_t	hash_of_size;	/* hash overflow table size */
-#if !defined(_LP64) && defined(_LITTLE_ENDIAN)
-	pad_t		pad5;
-#endif
 
-#if !defined(_LP64) && !defined(_LITTLE_ENDIAN)
-	pad_t		pad6;
-#endif
 	itm_num_t	hash_of_num;	/* hash overflow table entryies */
-#if !defined(_LP64) && defined(_LITTLE_ENDIAN)
-	pad_t		pad6;
-#endif
 
-#if !defined(_LP64) && !defined(_LITTLE_ENDIAN)
-	pad_t		pad7_num;
-#endif
 	itm_num_t	default_error;
 /*
  *		-1:path through
@@ -530,17 +360,8 @@ typedef struct {
  *		 1:with error table
  *		 2:without error table
  */
-#if !defined(_LP64) && defined(_LITTLE_ENDIAN)
-	pad_t		pad7_num;
-#endif
 
-#if !defined(_LP64) && !defined(_LITTLE_ENDIAN)
-	pad_t		pad8_num;
-#endif
 	itm_num_t	error_num;
-#if !defined(_LP64) && defined(_LITTLE_ENDIAN)
-	pad_t		pad8_num;
-#endif
 
 } itm_map_hash_hdr_t;
 
@@ -549,25 +370,10 @@ typedef struct {
  */
 
 typedef struct {
-#if !defined(_LP64) && !defined(_LITTLE_ENDIAN)
-	pad_t		pad1;
-#endif
 	itm_size_t	source_len;	/* source length */
-#if !defined(_LP64) && defined(_LITTLE_ENDIAN)
-	pad_t		pad1;
-#endif
 
-#if !defined(_LP64) && !defined(_LITTLE_ENDIAN)
-	pad_t		pad2;
-#endif
 	itm_size_t	result_len;	/* result length */
-#if !defined(_LP64) && defined(_LITTLE_ENDIAN)
-	pad_t		pad2;
-#endif
 
-#if !defined(_LP64) && !defined(_LITTLE_ENDIAN)
-	pad_t		pad3_num;
-#endif
 	itm_num_t	default_error;
 /*
  *		-1:path through
@@ -576,17 +382,7 @@ typedef struct {
  *		 2:without error table
  */
 
-#if !defined(_LP64) && defined(_LITTLE_ENDIAN)
-	pad_t		pad3_num;
-#endif
-
-#if !defined(_LP64) && !defined(_LITTLE_ENDIAN)
-	pad_t		pad4_num;
-#endif
 	itm_num_t	error_num;
-#if !defined(_LP64) && defined(_LITTLE_ENDIAN)
-	pad_t		pad4_num;
-#endif
 } itm_map_dense_enc_hdr_t;
 
 
@@ -630,13 +426,7 @@ typedef struct {
 		itm_place_t		operand[3];
 		itm_data_t		value;
 		struct {
-#if !defined(_LP64) && !defined(_LITTLE_ENDIAN)
-			pad_t		pad_num;
-#endif
 			itm_num_t	num;
-#if !defined(_LP64) && defined(_LITTLE_ENDIAN)
-			pad_t		pad_num;
-#endif
 		}			itm_op_num;
 	}		data;
 } itm_op_t;
@@ -736,13 +526,7 @@ typedef struct {
 		itm_place_t		operand[2];
 		itm_data_t		value;
 		struct {
-#if !defined(_LP64) && !defined(_LITTLE_ENDIAN)
-			pad_t		pad_num;
-#endif
 			itm_num_t	num;
-#if !defined(_LP64) && defined(_LITTLE_ENDIAN)
-			pad_t		pad_num;
-#endif
 		}			itm_ex_num;
 	}	data;
 } itm_expr_t;

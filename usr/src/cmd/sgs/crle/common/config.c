@@ -21,6 +21,7 @@
 /*
  * Copyright 2009 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include	<sys/mman.h>
@@ -255,9 +256,7 @@ genconfig(Crle_desc *crle)
 		head->ch_cnflags |= RTC_HDR_IGNORE;
 		head->ch_dlflags = crle->c_dlflags;
 	}
-#ifdef _ELF64
 	head->ch_cnflags |= RTC_HDR_64;
-#endif
 
 	head->ch_cnflags |= RTC_HDR_UPM;
 	/*

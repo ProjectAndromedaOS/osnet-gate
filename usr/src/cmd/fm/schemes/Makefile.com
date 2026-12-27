@@ -22,6 +22,7 @@
 #
 # Copyright 2008 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 .KEEP_STATE:
@@ -40,13 +41,10 @@ SRCS = scheme.c
 OBJS = $(SRCS:%.c=%.o)
 
 ROOTPROG = $(ROOT)/usr/lib/fm/fmd/schemes/$(PROG)
-ROOTPROG64 = $(ROOT)/usr/lib/fm/fmd/schemes/$(MACH64)/$(PROG)
 MAPFILE = ../../../fmd/common/fmd_fmri.map
 
 CFLAGS += $(CTF_FLAGS) $(CCVERBOSE) $(CC_PICFLAGS)
 CFLAGS += $(GSHARED)
-CFLAGS64 += $(CTF_FLAGS) $(CCVERBOSE) $(CC_PICFLAGS)
-CFLAGS64 += $(GSHARED)
 CPPFLAGS += -D_POSIX_PTHREAD_SEMANTICS -D_REENTRANT -D$(MACH) -I..
 LDFLAGS += $(ZTEXT) $(ZDEFS) $(ZIGNORE) -Wl,-M$(MAPFILE)
 LDLIBS += -lnvpair -lc

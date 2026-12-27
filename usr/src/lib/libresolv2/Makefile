@@ -20,6 +20,7 @@
 #
 #
 # Copyright (c) 1996, 2010, Oracle and/or its affiliates. All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 
@@ -40,8 +41,7 @@ $(ROOTSVCMETHOD) :=	FILEMODE = 0555
 
 CHKMANIFEST=	$(MANIFEST:%.xml=%.xmlchk)
 
-SUBDIRS=	include $(MACH)
-$(BUILD64)SUBDIRS +=	$(MACH64)
+SUBDIRS=	include $(MACH64)
 
 all :=		TARGET= all
 clean :=	TARGET= clean

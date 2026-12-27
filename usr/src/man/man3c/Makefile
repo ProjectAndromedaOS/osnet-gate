@@ -18,6 +18,7 @@
 # Copyright 2018 Jason King
 # Copyright 2022 OmniOS Community Edition (OmniOSce) Association.
 # Copyright 2025 Hans Rosenfeld
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 include		$(SRC)/Makefile.master
@@ -115,7 +116,6 @@ MANFILES=	__fbufsize.3c					\
 		dup2.3c						\
 		econvert.3c					\
 		ecvt.3c						\
-		enable_extended_FILE_stdio.3c			\
 		encrypt.3c					\
 		end.3c						\
 		endian.3c					\
@@ -224,7 +224,6 @@ MANFILES=	__fbufsize.3c					\
 		initgroups.3c					\
 		insque.3c					\
 		is_system_labeled.3c				\
-		isaexec.3c					\
 		isastream.3c					\
 		isatty.3c					\
 		isnand.3c					\

@@ -22,6 +22,7 @@
 /*
  * Copyright 2009 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #pragma	weak _crypt = crypt
@@ -62,13 +63,8 @@
 #define	CRYPT_CONFLINELENGTH	1024
 
 #define	CRYPT_MODULE_ISA	"/$ISA/"
-#ifdef	_LP64
-#define	CRYPT_MODULE_DIR	"/usr/lib/security/64/"
-#define	CRYPT_ISA_DIR		"/64/"
-#else	/* !_LP64 */
 #define	CRYPT_MODULE_DIR	"/usr/lib/security/"
 #define	CRYPT_ISA_DIR		"/"
-#endif	/* _LP64 */
 
 /*
  * MAX_ALGNAME_LEN:

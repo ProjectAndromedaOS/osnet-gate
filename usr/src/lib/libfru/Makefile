@@ -28,8 +28,7 @@
 
 include	$(SRC)/lib/Makefile.lib
 
-SUBDIRS_i386 = libfrureg $(MACH)
-$(BUILD64)SUBDIRS_i386 += $(MACH64)
+SUBDIRS_i386 = libfrureg $(MACH64)
 SUBDIRS_i386 += .WAIT libnvfru libfruraw conf
 
 SUBDIRS = $(SUBDIRS_$(MACH))

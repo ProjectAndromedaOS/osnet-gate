@@ -7,6 +7,7 @@
 # BSD 3 Clause License
 #
 # Copyright (c) 2007, The Storage Networking Industry Association.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 # Redistribution and use in source and binary forms, with or without
 # modification, are permitted provided that the following conditions
@@ -43,8 +44,7 @@ HDRS=		libndmp.h
 
 HDRDIR=		common
 
-SUBDIRS=	$(MACH)
-$(BUILD64)SUBDIRS += $(MACH64)
+SUBDIRS=	$(MACH64)
 
 all :=		TARGET= all
 clean :=	TARGET= clean

@@ -23,6 +23,7 @@
  * Copyright (c) 2010, Oracle and/or its affiliates. All rights reserved.
  * Copyright (c) 2012 by Delphix. All rights reserved.
  * Copyright 2020 Joyent, Inc.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <mdb/mdb_modapi.h>
@@ -234,9 +235,7 @@ stacks_findstack(uintptr_t addr, findstack_info_t *fsip, uint_t print_warnings)
 	if (sp >= ubase && sp <= utop) {
 		if (crawl(sp, kbase, ktop, ubase, 0, fsip) == CRAWL_FOUNDALL) {
 			fsip->fsi_sp = (uintptr_t)thr.t_sp;
-#if !defined(__i386)
 			fsip->fsi_pc = (uintptr_t)thr.t_pc;
-#endif
 			goto found;
 		}
 	}

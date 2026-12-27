@@ -24,16 +24,14 @@
 # Use is subject to license terms.
 #
 # Copyright 2019 OmniOS Community Edition (OmniOSce) Association.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 include		../Makefile.com
 
-CONVLIBDIR=	$(CONVLIBDIR64)
-
-MISCOBJS=	$(MISCOBJS64)
-
 .KEEP_STATE:
 
-install:	all .WAIT $(ROOTLIBS64) $(ROOTLINKS64) $(ROOTCOMPATLINKS64)
+install:	all .WAIT $(ROOTLIBS) $(ROOTLINKS) \
+		.WAIT $(ROOTDEMODIRS) .WAIT $(ROOTDEMOFILES) $(ROOTCOMPATLINKS)
 
-include		../Makefile.targ.64
+include		../Makefile.targ

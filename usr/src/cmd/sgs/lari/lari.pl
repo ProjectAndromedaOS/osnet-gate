@@ -23,6 +23,7 @@
 #
 # Copyright 2010 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 # Link Analysis of Runtime Interfaces.
 #
@@ -47,9 +48,7 @@ $Rtld = qr{
 	/lib/ld\.so\.1 |
 	/usr/lib/ld\.so\.1 |
 	/lib/sparcv9/ld\.so\.1 |
-	/usr/lib/sparcv9/ld\.so\.1 |
-	/lib/amd64/ld\.so\.1 |
-	/usr/lib/amd64/ld\.so\.1
+	/usr/lib/sparcv9/ld\.so\.1
 }x;
 
 # Pattern matching required to determine a global symbol.

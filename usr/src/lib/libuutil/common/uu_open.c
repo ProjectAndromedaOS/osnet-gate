@@ -22,6 +22,7 @@
 /*
  * Copyright 2004 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include "libuutil_common.h"
@@ -34,11 +35,7 @@
 #include <stdio.h>
 #include <unistd.h>
 
-#ifdef _LP64
 #define	TMPPATHFMT	"%s/uu%ld"
-#else /* _LP64 */
-#define	TMPPATHFMT	"%s/uu%lld"
-#endif /* _LP64 */
 
 /*ARGSUSED*/
 int

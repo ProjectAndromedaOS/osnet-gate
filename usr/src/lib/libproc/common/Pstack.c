@@ -22,6 +22,7 @@
 /*
  * Copyright 2004 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -189,7 +190,6 @@ load_uclist(uclist_t *ucl, const lwpstatus_t *psp)
 			} else
 				break; /* abort if allocation failure */
 		}
-#ifdef _LP64
 		if (P->status.pr_dmodel == PR_MODEL_ILP32) {
 			ucontext32_t u32;
 
@@ -197,7 +197,6 @@ load_uclist(uclist_t *ucl, const lwpstatus_t *psp)
 				break; /* abort if we fail to read ucontext */
 			uc.uc_link = (ucontext_t *)(uintptr_t)u32.uc_link;
 		} else
-#endif
 		if (Pread(P, &uc, sizeof (uc), addr) != sizeof (uc))
 			break; /* abort if we fail to read ucontext */
 

@@ -11,13 +11,14 @@
 
 #
 # Copyright 2016 Toomas Soome <tsoome@me.com>
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 .KEEP_STATE:
 
 include $(SRC)/Makefile.master
 
-SUBDIRS = $(MACH) $(MACH64)
+SUBDIRS = $(MACH64)
 
 all	:=	TARGET = all
 clean	:=	TARGET = clean

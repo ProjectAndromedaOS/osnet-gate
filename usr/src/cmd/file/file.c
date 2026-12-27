@@ -29,6 +29,7 @@
  * Copyright 2009 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
  * Copyright (c) 2018, Joyent, Inc.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #define	_LARGEFILE64_SOURCE
@@ -634,16 +635,7 @@ def_position_tests(char *file)
 		(void) putchar('\n');
 		return (1);
 	} else if (*(int *)fbuf == CORE_MAGIC) {
-#if !defined(_LP64)
-		struct core *corep = (struct core *)fbuf;
-#endif
-
 		(void) printf("a.out core file");
-
-#if !defined(_LP64)
-		if (*(corep->c_cmdname) != '\0')
-			(void) printf(" from '%s'", corep->c_cmdname);
-#endif
 		(void) putchar('\n');
 		return (1);
 	}

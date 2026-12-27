@@ -32,19 +32,7 @@
 
 @ _END_
 
-@ MSG_PTH_CONFIG_64	"/var/ld/64/ld.config"
-@ MSG_PTH_LDPROF_64	"/usr/lib/link_audit/64/ldprof.so.1"
-@ MSG_PTH_LDPROFSE_64	"/usr/lib/secure/64/ldprof.so.1"
-@ MSG_PTH_RTLD_64	"/usr/lib/64/ld.so.1"
-@ MSG_PTH_LIB_64	"/lib/64
-@ MSG_PTH_USRLIB_64	"/usr/lib/64
-@ MSG_PTH_LIBSE_64	"/lib/secure/64"
-@ MSG_PTH_USRLIBSE_64	"/usr/lib/secure/64"
-
-@ MSG_SYM_LAX86PLTENTER		"la_i86_pltenter"
 @ MSG_SYM_LAAMD64PLTENTER	"la_amd64_pltenter"
 
-@ MSG_SYM_LAPLTEXIT	"la_pltexit"
 @ MSG_SYM_LAPLTEXIT_64	"la_pltexit64"
-@ MSG_SYM_LASYMBIND	"la_symbind"
 @ MSG_SYM_LASYMBIND_64	"la_symbind64"

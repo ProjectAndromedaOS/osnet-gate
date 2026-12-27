@@ -11,17 +11,17 @@
 
 #
 # Copyright 2025 Bill Sommerfeld
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 include $(SRC)/cmd/Makefile.cmd
 include $(SRC)/test/Makefile.com
 
-PROG =	idmaptest.32 idmaptest.64
+PROG =	idmaptest.64
 
 SCRIPTS = idmap_init idmap_fini
 
 LDLIBS += -lidmap
-LDLIBS64 += -lidmap
 
 CSTD = $(CSTD_GNU17)
 
@@ -53,9 +53,5 @@ $(TESTDIR)/%: %.ksh
 	$(INS.rename)
 
 %.64: %.c
-	$(LINK64.c) -o $@ $< $(LDLIBS64)
-	$(POST_PROCESS)
-
-%.32: %.c
 	$(LINK.c) -o $@ $< $(LDLIBS)
 	$(POST_PROCESS)

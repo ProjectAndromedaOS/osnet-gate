@@ -26,6 +26,7 @@
 
 /*
  * Copyright (c) 2015, Joyent, Inc. All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #ifndef	_LIBUUTIL_IMPL_H
@@ -56,11 +57,7 @@ struct uu_dprintf {
  * storing them with swapped endianness;  this is not perfect, but it's about
  * the best we can do without wasting a lot of space.
  */
-#ifdef _LP64
 #define	UU_PTR_ENCODE(ptr)		BSWAP_64((uintptr_t)(void *)(ptr))
-#else
-#define	UU_PTR_ENCODE(ptr)		BSWAP_32((uintptr_t)(void *)(ptr))
-#endif
 
 #define	UU_PTR_DECODE(ptr)		((void *)UU_PTR_ENCODE(ptr))
 

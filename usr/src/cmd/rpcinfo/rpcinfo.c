@@ -26,6 +26,7 @@
 /*
  * Copyright 2010 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 /* Copyright (c) 1983, 1984, 1985, 1986, 1987, 1988, 1989 AT&T */
 /* All Rights Reserved */
@@ -1776,13 +1777,8 @@ print_rmtcallstat(rtype, infp)
 		if (rpc)
 			(void) printf("%-16s", rpc->r_name);
 		else
-#if defined(_LP64)
 			(void) printf("%-16u", pr->prog);
 		(void) printf("%u\t%u\t%-7s ",
-#else
-			(void) printf("%-16lu", pr->prog);
-		(void) printf("%lu\t%lu\t%-7s ",
-#endif
 			pr->vers, pr->proc, pr->netid);
 		if (rtype == RPCBVERS_4_STAT)
 			(void) printf("%d\t ", pr->indirect);
@@ -1805,13 +1801,8 @@ print_getaddrstat(rtype, infp)
 		if (rpc)
 			(void) printf("%-16s", rpc->r_name);
 		else
-#if defined(_LP64)
 			(void) printf("%-16u", al->prog);
 		(void) printf("%u\t%-9s %-12d\t%d\n",
-#else
-			(void) printf("%-16lu", al->prog);
-		(void) printf("%lu\t%-9s %-12d\t%d\n",
-#endif
 			al->vers, al->netid,
 			al->success, al->failure);
 	}

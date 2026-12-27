@@ -24,6 +24,7 @@
 
 /*
  * Copyright (c) 2019, Joyent, Inc.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -1194,11 +1195,7 @@ do_audit(char *event, char sorf, int retval, char *audit_str)
 		if (au_write(rd, tokp) == -1)
 			exit_error(gettext("Could not construct text token of "
 			    "audit record\n"));
-#ifdef _LP64
 		if ((tokp = au_to_return64(sorf, retval)) == NULL)
-#else
-		if ((tokp = au_to_return32(sorf, retval)) == NULL)
-#endif
 			exit_error(
 			    gettext("Could not allocate return token\n"));
 		if (au_write(rd, tokp) == -1) {

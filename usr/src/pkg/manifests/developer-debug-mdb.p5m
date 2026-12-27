@@ -25,6 +25,7 @@
 # Copyright 2021 Tintri by DDN, Inc. All rights reserved.
 # Copyright 2022 Garrett D'Amore
 # Copyright 2026 OmniOS Community Edition (OmniOSce) Association.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 set name=pkg.fmri value=pkg:/developer/debug/mdb@$(PKGVERS)
@@ -86,80 +87,56 @@ $(i386_ONLY)file path=platform/i86pc/kernel/kmdb/$(ARCH64)/uppc group=sys \
     mode=0555
 dir  path=usr group=sys
 dir  path=usr/bin
-dir  path=usr/bin/$(ARCH32)
-hardlink path=usr/bin/$(ARCH32)/adb target=../../../usr/bin/$(ARCH32)/mdb
-file path=usr/bin/$(ARCH32)/mdb mode=0555
-dir  path=usr/bin/$(ARCH64)
-hardlink path=usr/bin/$(ARCH64)/adb target=../../../usr/bin/$(ARCH64)/mdb
-file path=usr/bin/$(ARCH64)/mdb mode=0555
-hardlink path=usr/bin/adb target=../../usr/lib/isaexec
-hardlink path=usr/bin/mdb target=../../usr/lib/isaexec
+hardlink path=usr/bin/adb target=mdb
+file path=usr/bin/mdb mode=0555
 dir  path=usr/include
 dir  path=usr/include/sys
 file path=usr/include/sys/mdb_modapi.h
 dir  path=usr/lib
 dir  path=usr/lib/mdb group=sys
 dir  path=usr/lib/mdb/kvm group=sys
-dir  path=usr/lib/mdb/kvm/$(ARCH64) group=sys
-file path=usr/lib/mdb/kvm/$(ARCH64)/arp.so group=sys mode=0555
-file path=usr/lib/mdb/kvm/$(ARCH64)/cpc.so group=sys mode=0555
-$(i386_ONLY)file path=usr/lib/mdb/kvm/$(ARCH64)/cpu.generic.so group=sys \
-    mode=0555
-$(i386_ONLY)file path=usr/lib/mdb/kvm/$(ARCH64)/cpu_ms.AuthenticAMD.15.so \
+file path=usr/lib/mdb/kvm/arp.so group=sys mode=0555
+file path=usr/lib/mdb/kvm/cpc.so group=sys mode=0555
+$(i386_ONLY)file path=usr/lib/mdb/kvm/cpu.generic.so group=sys mode=0555
+$(i386_ONLY)file path=usr/lib/mdb/kvm/cpu_ms.AuthenticAMD.15.so \
     group=sys mode=0555
-file path=usr/lib/mdb/kvm/$(ARCH64)/crypto.so group=sys mode=0555
-file path=usr/lib/mdb/kvm/$(ARCH64)/genunix.so group=sys mode=0555
-file path=usr/lib/mdb/kvm/$(ARCH64)/hook.so group=sys mode=0555
-$(i386_ONLY)file path=usr/lib/mdb/kvm/$(ARCH64)/i40e.so group=sys mode=0555
-file path=usr/lib/mdb/kvm/$(ARCH64)/ip.so group=sys mode=0555
-file path=usr/lib/mdb/kvm/$(ARCH64)/ipc.so group=sys mode=0555
-file path=usr/lib/mdb/kvm/$(ARCH64)/ipp.so group=sys mode=0555
-file path=usr/lib/mdb/kvm/$(ARCH64)/klmmod.so group=sys mode=0555
-file path=usr/lib/mdb/kvm/$(ARCH64)/krtld.so group=sys mode=0555
-file path=usr/lib/mdb/kvm/$(ARCH64)/lofs.so group=sys mode=0555
-file path=usr/lib/mdb/kvm/$(ARCH64)/logindmux.so group=sys mode=0555
-file path=usr/lib/mdb/kvm/$(ARCH64)/mac.so group=sys mode=0555
-file path=usr/lib/mdb/kvm/$(ARCH64)/mdb_ks.so group=sys mode=0555
-file path=usr/lib/mdb/kvm/$(ARCH64)/mm.so group=sys mode=0555
-file path=usr/lib/mdb/kvm/$(ARCH64)/neti.so group=sys mode=0555
-file path=usr/lib/mdb/kvm/$(ARCH64)/nfs.so group=sys mode=0555
-file path=usr/lib/mdb/kvm/$(ARCH64)/ptm.so group=sys mode=0555
-file path=usr/lib/mdb/kvm/$(ARCH64)/random.so group=sys mode=0555
-file path=usr/lib/mdb/kvm/$(ARCH64)/s1394.so group=sys mode=0555
-$(i386_ONLY)file path=usr/lib/mdb/kvm/$(ARCH64)/sata.so group=sys mode=0555
-file path=usr/lib/mdb/kvm/$(ARCH64)/scsi_vhci.so group=sys mode=0555
-file path=usr/lib/mdb/kvm/$(ARCH64)/sctp.so group=sys mode=0555
-file path=usr/lib/mdb/kvm/$(ARCH64)/sd.so group=sys mode=0555
-$(i386_ONLY)file path=usr/lib/mdb/kvm/$(ARCH64)/smbios.so group=sys mode=0555
-file path=usr/lib/mdb/kvm/$(ARCH64)/sockfs.so group=sys mode=0555
-file path=usr/lib/mdb/kvm/$(ARCH64)/specfs.so group=sys mode=0555
-file path=usr/lib/mdb/kvm/$(ARCH64)/sppp.so group=sys mode=0555
-file path=usr/lib/mdb/kvm/$(ARCH64)/ufs.so group=sys mode=0555
-$(i386_ONLY)file path=usr/lib/mdb/kvm/$(ARCH64)/uhci.so group=sys mode=0555
-file path=usr/lib/mdb/kvm/$(ARCH64)/usba.so group=sys mode=0555
-dir  path=usr/lib/mdb/proc group=sys
-$(i386_ONLY)dir path=usr/lib/mdb/proc/$(ARCH64)
-file path=usr/lib/mdb/proc/$(ARCH64)/ld.so group=sys mode=0555
-file path=usr/lib/mdb/proc/$(ARCH64)/libavl.so group=sys mode=0555
-file path=usr/lib/mdb/proc/$(ARCH64)/libc.so group=sys mode=0555
-file path=usr/lib/mdb/proc/$(ARCH64)/libnvpair.so group=sys mode=0555
-file path=usr/lib/mdb/proc/$(ARCH64)/libproc.so group=sys mode=0555
-file path=usr/lib/mdb/proc/$(ARCH64)/libpython$(PYTHON3_VERSION).so group=sys \
-    mode=0555
-$(i386_ONLY)file path=usr/lib/mdb/proc/$(ARCH64)/libsmbios.so group=sys \
-    mode=0555
-file path=usr/lib/mdb/proc/$(ARCH64)/libsysevent.so group=sys mode=0555
-file path=usr/lib/mdb/proc/$(ARCH64)/libtopo.so group=sys mode=0555
-file path=usr/lib/mdb/proc/$(ARCH64)/libumem.so group=sys mode=0555
-file path=usr/lib/mdb/proc/$(ARCH64)/libuutil.so group=sys mode=0555
-file path=usr/lib/mdb/proc/$(ARCH64)/list.so group=sys mode=0555
-file path=usr/lib/mdb/proc/$(ARCH64)/mdb_ds.so group=sys mode=0555
-$(i386_ONLY)file path=usr/lib/mdb/proc/$(ARCH64)/mdb_test.so group=sys mode=0555
+file path=usr/lib/mdb/kvm/crypto.so group=sys mode=0555
+file path=usr/lib/mdb/kvm/genunix.so group=sys mode=0555
+file path=usr/lib/mdb/kvm/hook.so group=sys mode=0555
+$(i386_ONLY)file path=usr/lib/mdb/kvm/i40e.so group=sys mode=0555
+file path=usr/lib/mdb/kvm/ip.so group=sys mode=0555
+file path=usr/lib/mdb/kvm/ipc.so group=sys mode=0555
+file path=usr/lib/mdb/kvm/ipp.so group=sys mode=0555
+file path=usr/lib/mdb/kvm/klmmod.so group=sys mode=0555
+file path=usr/lib/mdb/kvm/krtld.so group=sys mode=0555
+file path=usr/lib/mdb/kvm/lofs.so group=sys mode=0555
+file path=usr/lib/mdb/kvm/logindmux.so group=sys mode=0555
+file path=usr/lib/mdb/kvm/mac.so group=sys mode=0555
+file path=usr/lib/mdb/kvm/mdb_ks.so group=sys mode=0555
+file path=usr/lib/mdb/kvm/mm.so group=sys mode=0555
+file path=usr/lib/mdb/kvm/neti.so group=sys mode=0555
+file path=usr/lib/mdb/kvm/nfs.so group=sys mode=0555
+file path=usr/lib/mdb/kvm/ptm.so group=sys mode=0555
+file path=usr/lib/mdb/kvm/random.so group=sys mode=0555
+file path=usr/lib/mdb/kvm/s1394.so group=sys mode=0555
+$(i386_ONLY)file path=usr/lib/mdb/kvm/sata.so group=sys mode=0555
+file path=usr/lib/mdb/kvm/scsi_vhci.so group=sys mode=0555
+file path=usr/lib/mdb/kvm/sctp.so group=sys mode=0555
+file path=usr/lib/mdb/kvm/sd.so group=sys mode=0555
+$(i386_ONLY)file path=usr/lib/mdb/kvm/smbios.so group=sys mode=0555
+file path=usr/lib/mdb/kvm/sockfs.so group=sys mode=0555
+file path=usr/lib/mdb/kvm/specfs.so group=sys mode=0555
+file path=usr/lib/mdb/kvm/sppp.so group=sys mode=0555
+file path=usr/lib/mdb/kvm/ufs.so group=sys mode=0555
+$(i386_ONLY)file path=usr/lib/mdb/kvm/uhci.so group=sys mode=0555
+file path=usr/lib/mdb/kvm/usba.so group=sys mode=0555
+$(i386_ONLY)dir path=usr/lib/mdb/proc
 file path=usr/lib/mdb/proc/ld.so group=sys mode=0555
 file path=usr/lib/mdb/proc/libavl.so group=sys mode=0555
 file path=usr/lib/mdb/proc/libc.so group=sys mode=0555
 file path=usr/lib/mdb/proc/libnvpair.so group=sys mode=0555
 file path=usr/lib/mdb/proc/libproc.so group=sys mode=0555
+file path=usr/lib/mdb/proc/libpython$(PYTHON3_VERSION).so group=sys mode=0555
 $(i386_ONLY)file path=usr/lib/mdb/proc/libsmbios.so group=sys mode=0555
 file path=usr/lib/mdb/proc/libsysevent.so group=sys mode=0555
 file path=usr/lib/mdb/proc/libtopo.so group=sys mode=0555
@@ -167,27 +144,21 @@ file path=usr/lib/mdb/proc/libumem.so group=sys mode=0555
 file path=usr/lib/mdb/proc/libuutil.so group=sys mode=0555
 file path=usr/lib/mdb/proc/list.so group=sys mode=0555
 file path=usr/lib/mdb/proc/mdb_ds.so group=sys mode=0555
+$(i386_ONLY)file path=usr/lib/mdb/proc/mdb_test.so group=sys mode=0555
 file path=usr/lib/mdb/proc/svc.configd.so group=sys mode=0555
 file path=usr/lib/mdb/proc/svc.startd.so group=sys mode=0555
 $(i386_ONLY)dir path=usr/lib/mdb/raw group=sys
-$(i386_ONLY)dir path=usr/lib/mdb/raw/$(ARCH64) group=sys
-$(i386_ONLY)file path=usr/lib/mdb/raw/$(ARCH64)/disk_label.so group=sys \
-    mode=0555
 $(i386_ONLY)file path=usr/lib/mdb/raw/disk_label.so group=sys mode=0555
 dir  path=usr/platform group=sys
 $(i386_ONLY)dir path=usr/platform/i86pc group=sys
 $(i386_ONLY)dir path=usr/platform/i86pc/lib
 $(i386_ONLY)dir path=usr/platform/i86pc/lib/mdb group=sys
 $(i386_ONLY)dir path=usr/platform/i86pc/lib/mdb/kvm group=sys
-$(i386_ONLY)dir path=usr/platform/i86pc/lib/mdb/kvm/$(ARCH64) group=sys
-$(i386_ONLY)file path=usr/platform/i86pc/lib/mdb/kvm/$(ARCH64)/apix.so \
+$(i386_ONLY)file path=usr/platform/i86pc/lib/mdb/kvm/apix.so group=sys mode=0555
+$(i386_ONLY)file path=usr/platform/i86pc/lib/mdb/kvm/pcplusmp.so \
     group=sys mode=0555
-$(i386_ONLY)file path=usr/platform/i86pc/lib/mdb/kvm/$(ARCH64)/pcplusmp.so \
-    group=sys mode=0555
-$(i386_ONLY)file path=usr/platform/i86pc/lib/mdb/kvm/$(ARCH64)/unix.so \
-    group=sys mode=0555
-$(i386_ONLY)file path=usr/platform/i86pc/lib/mdb/kvm/$(ARCH64)/uppc.so \
-    group=sys mode=0555
+$(i386_ONLY)file path=usr/platform/i86pc/lib/mdb/kvm/unix.so group=sys mode=0555
+$(i386_ONLY)file path=usr/platform/i86pc/lib/mdb/kvm/uppc.so group=sys mode=0555
 dir  path=usr/share/man
 dir  path=usr/share/man/man1
 file path=usr/share/man/man1/adb.1

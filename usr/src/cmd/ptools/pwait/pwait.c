@@ -22,10 +22,10 @@
  * Copyright 2006 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
  * Copyright 2022 Spencer Evans-Cole.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <stdio.h>
-#include <stdio_ext.h>
 #include <ctype.h>
 #include <stdlib.h>
 #include <unistd.h>
@@ -92,7 +92,6 @@ main(int argc, char **argv)
 				return (2);
 			}
 		}
-		(void) enable_extended_FILE_stdio(-1, -1);
 	}
 
 	pollfd = (struct pollfd *)malloc(argc*sizeof (struct pollfd));

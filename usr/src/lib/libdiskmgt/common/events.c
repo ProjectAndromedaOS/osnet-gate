@@ -25,6 +25,7 @@
  */
 /*
  * Copyright 2019 Joyent, Inc.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <stdio.h>
@@ -444,11 +445,7 @@ print_nvlist(char *prefix, nvlist_t *list)
 
 	    case DATA_TYPE_UINT64:
 		(void) nvpair_value_uint64(nvp, &ui64);
-#ifdef _LP64
 		(void) fprintf(stderr, "%s%s: %lu\n", prefix, attrname, ui64);
-#else
-		(void) fprintf(stderr, "%s%s: %llu\n", prefix, attrname, ui64);
-#endif
 		break;
 
 

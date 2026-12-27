@@ -455,14 +455,13 @@ nfsdyn_mountroot(vfs_t *vfsp, whymountroot_t why)
 }
 
 int
-nfs_setopts(vnode_t *vp, model_t model, struct nfs_args *buf)
+nfs_setopts(vnode_t *vp, struct nfs_args *buf)
 {
 	mntinfo_t *mi;			/* mount info, pointed at by vfs */
 	struct nfs_args *args = NULL;
 	int flags;
 
 #ifdef lint
-	model = model;
 #endif
 
 	args = buf;

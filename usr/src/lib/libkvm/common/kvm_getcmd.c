@@ -22,6 +22,7 @@
 /*
  * Copyright 2004 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <kvm.h>
@@ -76,7 +77,6 @@ static int
 kvm_getcmd32(kvm_t *kd,
     struct proc *p, struct user *u, char ***arg, char ***env)
 {
-#if defined(_LP64) || defined(lint)
 	size_t size32;
 	void *stack32;
 	int i, argc, envc;
@@ -247,7 +247,6 @@ kvm_getcmd32(kvm_t *kd,
 		}
 		*env = envp;
 	}
-#endif	/* _LP64 || lint */
 	return (0);
 }
 

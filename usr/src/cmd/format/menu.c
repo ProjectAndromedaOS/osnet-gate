@@ -21,6 +21,7 @@
 /*
  * Copyright 2008 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -325,7 +326,7 @@ scsi_expert(void)
 	return (SCSI && expert_mode);
 }
 
-#if	defined(i386)
+#if	defined(__x86)
 /*
  * Return true for menu items enabled if expert mode is enabled
  */
@@ -334,7 +335,7 @@ expert(void)
 {
 	return (expert_mode);
 }
-#endif	/* defined(i386) */
+#endif	/* defined(__x86) */
 
 /*
  * Return true for menu items enabled if developer mode is enabled
@@ -366,7 +367,7 @@ support_fdisk_on_sparc(void)
 	} else {
 		return (0);
 	}
-#elif defined(i386)
+#elif defined(__x86)
 	return (1);
 #else
 #error  No Platform defined

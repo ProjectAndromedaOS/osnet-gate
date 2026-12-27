@@ -71,7 +71,7 @@
 /*
  * From rpcsec module (common/rpcsec).
  */
-extern int sec_clnt_loadinfo(struct sec_data *, struct sec_data **, model_t);
+extern int sec_clnt_loadinfo(struct sec_data *, struct sec_data **);
 extern void sec_clnt_freeinfo(struct sec_data *);
 
 static int pathconf_copyin(struct nfs_args *, struct pathcnf *);
@@ -450,8 +450,7 @@ nfs_copyin(char *data, int datalen, struct nfs_args *nargs, nfs_fhandle *fh)
 			 */
 			if (args.nfs_ext_u.nfs_extA.secdata != NULL) {
 				error = sec_clnt_loadinfo((struct sec_data *)
-				    args.nfs_ext_u.nfs_extA.secdata, &secdata,
-				    get_udatamodel());
+				    args.nfs_ext_u.nfs_extA.secdata, &secdata);
 			}
 			nargs->nfs_ext_u.nfs_extA.secdata = secdata;
 		}
@@ -977,7 +976,7 @@ proceed:
 	if (svp_head->sv_next)
 		mi->mi_flags |= MI_LLOCK;
 
-	error = nfs_setopts(rtvp, DATAMODEL_NATIVE, args);
+	error = nfs_setopts(rtvp, args);
 	if (!error) {
 		/* static pathconf kludge */
 		error = pathconf_get(mi, args);
@@ -1035,9 +1034,7 @@ pathconf_copyin(struct nfs_args *args, struct pathcnf *pc)
 	struct pathcnf pc_tmp;
 	struct nfs_args *ap = NULL;
 	int i;
-	model_t	model;
 
-	model = get_udatamodel();
 	ap = args;
 
 	if ((ap->flags & NFSMNT_POSIX) &&
@@ -1742,7 +1739,7 @@ nfs_mountroot(vfs_t *vfsp, whymountroot_t why)
 		return (error);
 	}
 
-	error = nfs_setopts(rtvp, DATAMODEL_NATIVE, &args);
+	error = nfs_setopts(rtvp, &args);
 	if (error) {
 		nfs_cmn_err(error, CE_WARN,
 		    "nfs_mountroot: invalid root mount options");

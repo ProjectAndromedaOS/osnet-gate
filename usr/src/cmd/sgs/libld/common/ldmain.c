@@ -26,6 +26,7 @@
  * Copyright (c) 1989, 2010, Oracle and/or its affiliates. All rights reserved.
  *
  * Copyright 2020 Joyent, Inc.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -60,7 +61,7 @@ Target		ld_targ;
  * part of the path processing.
  */
 #if	defined(_ELF64)
-static char	def_Plibpath[] = "/lib/64:/usr/lib/64";
+static char	def_Plibpath[] = "/lib:/usr/lib";
 #else
 static char	def_Plibpath[] = "/usr/ccs/lib:/lib:/usr/lib";
 #endif
@@ -218,12 +219,7 @@ ld_main(int argc, char **argv, Half mach)
 	 * (either through the SGS_SUPPORT environment variable and/or
 	 * through the -S option).
 	 */
-#if	defined(_LP64)
-	if ((sgs_support = getenv(MSG_ORIG(MSG_SGS_SUPPORT_64))) == NULL)
-#else
-	if ((sgs_support = getenv(MSG_ORIG(MSG_SGS_SUPPORT_32))) == NULL)
-#endif
-		sgs_support = getenv(MSG_ORIG(MSG_SGS_SUPPORT));
+	sgs_support = getenv(MSG_ORIG(MSG_SGS_SUPPORT));
 
 	if (sgs_support && sgs_support[0]) {
 		const char	*sep = MSG_ORIG(MSG_STR_COLON);

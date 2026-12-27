@@ -32,6 +32,7 @@
 
 /*
  * Copyright (c) 2013 Gary Mills
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -115,10 +116,6 @@ extern void old_globfree(old_glob_t *);
  * _glob_ext() and _globfree_ext() to have a 64 suffix. When building the LFS
  * version, we do not include the old versions.
  */
-#if !defined(_LP64) && _FILE_OFFSET_BITS == 64
-#define	_glob_ext	_glob_ext64
-#define	_globfree_ext	_globfree_ext64
-#endif	/* !_LP64 && _FILE_OFFSET_BITS == 64 */
 
 #define	DOLLAR		'$'
 #define	DOT		'.'
@@ -1283,8 +1280,6 @@ g_Ctoc(const wcat_t *str, char *buf, uint_t len)
 	return (1);
 }
 
-#if defined(_LP64) || _FILE_OFFSET_BITS != 64
-
 /* glob() function with legacy glob structure */
 int
 old_glob(const char *pattern, int flags, int (*errfunc)(const char *, int),
@@ -1356,5 +1351,3 @@ old_globfree(old_glob_t *pglob)
 	pglob->gl_pathn = gl.gl_pathn;
 
 }
-
-#endif	/* _LP64 || _FILE_OFFSET_BITS != 64 */

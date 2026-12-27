@@ -23,6 +23,7 @@
 # Use is subject to license terms.
 #
 # Copyright (c) 2018, Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
 LIBS =		$(DYNLIB)
 
@@ -30,12 +31,10 @@ CPPFLAGS +=	-I../inc -I$(SRC)/cmd/smserverd/
 LDLIBS +=	-lc $(PLUGIN_SPECIFIC_LIB)
 
 PLUGINDIR = $(ROOTLIBDIR)/smedia
-PLUGINDIR64 = $(ROOTLIBDIR)/smedia/$(MACH64)
 FILEMODE = 555
 
 SOFILES	= $(LIBRARY:%.a=%.so)
 PLUGINS  = $(LIBS:%=$(PLUGINDIR)/%)
-PLUGINS64  = $(LIBS:%=$(PLUGINDIR64)/%)
 
 SRCDIR =	../common
 
@@ -52,12 +51,6 @@ objs/%.o pics/%.o: ../common/%.c
 $(PLUGINDIR) :
 	${INS.dir}
 
-$(PLUGINDIR64) :
-	${INS.dir}
-
 $(PLUGINDIR)/% : %
-	${INS.file}
-
-$(PLUGINDIR64)/% : %
 	${INS.file}
 

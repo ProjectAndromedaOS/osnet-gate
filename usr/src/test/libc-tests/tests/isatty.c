@@ -11,6 +11,7 @@
 
 /*
  * Copyright 2022 Oxide Computer Company
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -38,7 +39,7 @@ main(void)
 	int sfd, mfd;
 	int ret = EXIT_SUCCESS;
 	const int badfds[] = { 3, -1, INT_MAX, INT_MIN, 7777 };
-	const char *notttys[] = { "/proc/self/status", "/usr/lib/64/libc.so.1",
+	const char *notttys[] = { "/proc/self/status", "/lib/libc.so.1",
 	    "/dev/zero", "/dev/tcp", "/dev/poll", "/etc/default/init" };
 
 	/*

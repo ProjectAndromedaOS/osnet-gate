@@ -22,17 +22,14 @@
 /*
  * Copyright 2008 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
  *	attropen -- C library extension routine
  */
 
-#if !defined(_LP64) && _FILE_OFFSET_BITS == 64
-#pragma weak _attropen64 = attropen64
-#else
 #pragma weak _attropen = attropen
-#endif
 
 #include "lint.h"
 #include <sys/types.h>
@@ -42,39 +39,6 @@
 #include <errno.h>
 #include <unistd.h>
 #include <stdarg.h>
-
-#if !defined(_LP64) && _FILE_OFFSET_BITS == 64
-
-int
-attropen64(const char *file, const char *attr, int oflag, ...)
-{
-	int fd;
-	int attrfd;
-	int saverrno;
-	va_list ap;
-
-	va_start(ap, oflag);
-
-	if ((fd = open64(file, O_RDONLY|O_NONBLOCK)) == -1) {
-		va_end(ap);
-		return (-1);
-	}
-
-	if ((attrfd = openat64(fd, attr, oflag | O_XATTR,
-	    va_arg(ap, mode_t))) == -1) {
-		saverrno = errno;
-		(void) close(fd);
-		errno = saverrno;
-		va_end(ap);
-		return (-1);
-	}
-
-	(void) close(fd);
-	va_end(ap);
-	return (attrfd);
-}
-
-#else
 
 int
 attropen(const char *file, const char *attr, int oflag, ...)
@@ -104,5 +68,3 @@ attropen(const char *file, const char *attr, int oflag, ...)
 	va_end(ap);
 	return (attrfd);
 }
-
-#endif /* _FILE_OFFSET_BITS == 64 */

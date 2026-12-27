@@ -23,6 +23,7 @@
 /*
  * Copyright 2006 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /* Copyright (c) 1983, 1984, 1985, 1986, 1987, 1988, 1989 AT&T */
@@ -125,12 +126,10 @@ xdr_time_t(XDR *xdrs, time_t *tp)
 	 * Don't want to send OTW the time value too large to
 	 * handle by the protocol.
 	 */
-#if defined(_LP64)
 	if (*tp > INT32_MAX)
 		*tp = INT32_MAX;
 	else if (*tp < INT32_MIN)
 		*tp = INT32_MIN;
-#endif
 		i =  (int32_t)*tp;
 		return (XDR_PUTINT32(xdrs, &i));
 
@@ -192,10 +191,8 @@ xdr_long(XDR *xdrs, long *lp)
 
 	switch (xdrs->x_op) {
 	case XDR_ENCODE:
-#if defined(_LP64)
 		if ((*lp > INT32_MAX) || (*lp < INT32_MIN))
 			return (FALSE);
-#endif
 		i = (int32_t)*lp;
 		return (XDR_PUTINT32(xdrs, &i));
 	case XDR_DECODE:
@@ -220,10 +217,8 @@ xdr_u_long(XDR *xdrs, ulong_t *ulp)
 
 	switch (xdrs->x_op) {
 	case XDR_ENCODE:
-#if defined(_LP64)
 		if (*ulp > UINT32_MAX)
 			return (FALSE);
-#endif
 		ui = (uint32_t)*ulp;
 		return (XDR_PUTINT32(xdrs, (int32_t *)&ui));
 	case XDR_DECODE:

@@ -22,6 +22,7 @@
 #
 # Copyright 2006 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 # Fake up a scenario where _DTRACE_VERSION is not defined by having our own
@@ -69,12 +70,12 @@ main(int argc, char **argv)
 }
 EOF
 
-gcc -I. -m32 -c test.c
+gcc -I. -m64 -c test.c
 if [ $? -ne 0 ]; then
 	print -u2 "failed to compile test.c"
 	exit 1
 fi
-gcc -m32 -o test test.o
+gcc -m64 -o test test.o
 if [ $? -ne 0 ]; then
 	print -u2 "failed to link final executable"
 	exit 1

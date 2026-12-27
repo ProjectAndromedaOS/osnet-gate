@@ -21,6 +21,7 @@
 #
 # Copyright 2006 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 LIBRARY =	libfstyp.a
@@ -34,7 +35,6 @@ SRCDIR =	../common
 LIBS =		$(DYNLIB)
 LDLIBS +=	-lc
 INCS +=		-I$(SRCDIR)
-CFLAGS +=	$(CCVERBOSE)
 CPPFLAGS +=	-D_POSIX_PTHREAD_SEMANTICS -D_LARGEFILE64_SOURCE
 CPPFLAGS +=	$(INCS)
 

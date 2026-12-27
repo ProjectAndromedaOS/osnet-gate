@@ -24,6 +24,7 @@
  * Copyright 2012 Nexenta Systems, Inc. All rights reserved.
  * Copyright (c) 2013, Joyent, Inc. All rights reserved.
  * Copyright 2024 Oxide Computer Co.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <alloca.h>
@@ -164,17 +165,8 @@ fmdump_date(char *buf, size_t len, const fmd_log_record_t *rp)
 char *
 fmdump_year(char *buf, size_t len, const fmd_log_record_t *rp)
 {
-#ifdef _ILP32
-	if (rp->rec_sec > LONG_MAX) {
-		fmdump_warn("record time is too large for 32-bit utility\n");
-		(void) snprintf(buf, len, "0x%llx", rp->rec_sec);
-	} else {
-#endif
 		time_t tod = (time_t)rp->rec_sec;
 		(void) strftime(buf, len, "%b %d %Y %T", localtime(&tod));
-#ifdef _ILP32
-	}
-#endif
 	return (buf);
 }
 

@@ -16,6 +16,7 @@
 # Copyright 2026 OmniOS Community Edition (OmniOSce) Association.
 # Copyright 2023 Bill Sommerfeld <sommerfeld@alum.mit.edu>
 # Copyright 2026 Oxide Computer Company
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 SUBDIRS = \
@@ -94,89 +95,60 @@ SCRIPTS = \
 
 CPPFLAGS += -D_REENTRANT
 
-PROGS32 = $(PROGS:%=%.32)
 PROGS64 = \
 	$(PROGS:%=%.64) \
 	printf-6961.64
 
-aio_cancel.32 :=	CSTD=$(CSTD_GNU17)
 aio_cancel.64 :=	CSTD=$(CSTD_GNU17)
-aio_cancel.32 :=	LDLIBS += -lproc
-aio_cancel.64 :=	LDLIBS64 += -lproc
+aio_cancel.64 :=	LDLIBS += -lproc
 
-aligned_alloc.32 :=	CSTD=$(CSTD_GNU17)
 aligned_alloc.64 :=	CSTD=$(CSTD_GNU17)
-aligned_alloc.32 :=	LDLIBS += -lproc
-aligned_alloc.64 :=	LDLIBS64 += -lproc
-posix_memalign.32 :=	LDLIBS += -lproc
-posix_memalign.64 :=	LDLIBS64 += -lproc
+aligned_alloc.64 :=	LDLIBS += -lproc
+posix_memalign.64 :=	LDLIBS += -lproc
 
-asprintf-14933.32 :=	CSTD=$(CSTD_GNU17)
 asprintf-14933.64 :=	CSTD=$(CSTD_GNU17)
 
-crypt_bsdbf.32 :=	CSTD=$(CSTD_GNU17)
 crypt_bsdbf.64 :=	CSTD=$(CSTD_GNU17)
 
-dprintf.32 :=	CSTD=$(CSTD_GNU17)
 dprintf.64 :=	CSTD=$(CSTD_GNU17)
-dprintf.32 :=	CPPFLAGS += -D_XOPEN_SOURCE=700 -D__EXTENSIONS__
 dprintf.64 :=	CPPFLAGS += -D_XOPEN_SOURCE=700 -D__EXTENSIONS__
 
-memset_s.32 :=	CPPFLAGS += -D__STDC_WANT_LIB_EXT1__=1
 memset_s.64 :=	CPPFLAGS += -D__STDC_WANT_LIB_EXT1__=1
-set_constraint_handler_s.32 := CPPFLAGS += -D__STDC_WANT_LIB_EXT1__=1
 set_constraint_handler_s.64 := CPPFLAGS += -D__STDC_WANT_LIB_EXT1__=1
 
-getlocname.32 := CSTD=$(CSTD_GNU17)
 getlocname.64 := CSTD=$(CSTD_GNU17)
 
-isatty.32 :=	CSTD=$(CSTD_GNU17)
 isatty.64 :=	CSTD=$(CSTD_GNU17)
 
-localeconv.32 :=	CSTD=$(CSTD_GNU17)
 localeconv.64 :=	CSTD=$(CSTD_GNU17)
 
-mutex-16200.32 :=	LDLIBS += -lproc
-mutex-16200.64 :=	LDLIBS64 += -lproc
-mutex-16200.32 :=	CSTD=$(CSTD_GNU17)
+mutex-16200.64 :=	LDLIBS += -lproc
 mutex-16200.64 :=	CSTD=$(CSTD_GNU17)
-mutex_attr.32 :=	CSTD=$(CSTD_GNU17)
 mutex_attr.64 :=	CSTD=$(CSTD_GNU17)
 
-ptsname.32 :=		LDLIBS += -lsocket
-ptsname.64 :=		LDLIBS64 += -lsocket
+ptsname.64 :=		LDLIBS += -lsocket
 
-stdbit.32 :=	CSTD=$(CSTD_GNU17)
 stdbit.64 :=	CSTD=$(CSTD_GNU17)
 
-strtonum.32 :=		CSTD=$(CSTD_GNU17)
 strtonum.64 :=		CSTD=$(CSTD_GNU17)
 
-strtox.32 :=		CSTD=$(CSTD_GNU17)
 strtox.64 :=		CSTD=$(CSTD_GNU17)
 
-timespec_get.32 :=	CSTD=$(CSTD_GNU17)
 timespec_get.64 :=	CSTD=$(CSTD_GNU17)
-timespec_getres.32 :=	CSTD=$(CSTD_GNU17)
 timespec_getres.64 :=	CSTD=$(CSTD_GNU17)
 
-uchar.32 :=		CSTD=$(CSTD_GNU17)
 uchar.64 :=		CSTD=$(CSTD_GNU17)
 
-wcsftime.32 :=		CSTD=$(CSTD_GNU17)
 wcsftime.64 :=		CSTD=$(CSTD_GNU17)
 
 # This tests the XPG4 wcsftime(), so build it with XPG4-era C.
-wcsftime_old.32 :=	CSTD=$(CSTD_GNU89)
 wcsftime_old.64 :=	CSTD=$(CSTD_GNU89)
 
-wcslcat.32 :=		CSTD=$(CSTD_GNU17)
 wcslcat.64 :=		CSTD=$(CSTD_GNU17)
-wcslcpy.32 :=		CSTD=$(CSTD_GNU17)
 wcslcpy.64 :=		CSTD=$(CSTD_GNU17)
 
 ROOTOPTDIR = $(ROOT)/opt/libc-tests/tests
-ROOTOPTPROGS = $(PROGS32:%=$(ROOTOPTDIR)/%) \
+ROOTOPTPROGS = \
 	$(PROGS64:%=$(ROOTOPTDIR)/%) \
 	$(SCRIPTS:%=$(ROOTOPTDIR)/%)
 
@@ -192,11 +164,11 @@ lint    :=      TARGET = lint
 
 install: $(SUBDIRS) $(ROOTOPTPROGS)
 
-all: $(SUBDIRS) $(PROGS32) $(PROGS64)
+all: $(SUBDIRS) $(PROGS64)
 
 clean lint: $(SUBDIRS)
 
-$(ROOTOPTPROGS): $(PROGS32) $(PROGS64) $(ROOTOPTDIR)
+$(ROOTOPTPROGS): $(PROGS64) $(ROOTOPTDIR)
 
 $(ROOTOPTDIR):
 	$(INS.dir)
@@ -208,15 +180,11 @@ $(ROOTOPTDIR)/%: %.ksh
 	$(INS.rename)
 
 %.64: %.c
-	$(LINK64.c) -o $@ $< $(LDLIBS64)
-	$(POST_PROCESS)
-
-%.32: %.c
 	$(LINK.c) -o $@ $< $(LDLIBS)
 	$(POST_PROCESS)
 
 clobber: $(SUBDIRS)
-	$(RM) $(PROGS32) $(PROGS64)
+	$(RM) $(PROGS64)
 
 $(SUBDIRS): FRC
 	@cd $@; pwd; $(MAKE) $(TARGET)

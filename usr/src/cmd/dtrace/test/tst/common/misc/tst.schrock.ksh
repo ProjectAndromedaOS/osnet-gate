@@ -21,6 +21,7 @@
 
 #
 # Copyright 2006 Sun Microsystems, Inc.  All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 # Use is subject to license terms.
 #
 
@@ -31,13 +32,7 @@ fi
 
 dtrace=$1
 
-#
-# Some variants of nm may exec a 64-bit version of themselves. DTrace uses
-# libproc (which uses /proc) to find out when the traced process exits, but a
-# 32-bit process can't examine a 64-bit one with libproc. The LD_NOEXEC_64
-# variable prevents nm from re-execing itself.
-#
-LD_NOEXEC_64=nono $dtrace -F -s /dev/stdin -c 'nm /bin/ls' stat <<EOF
+$dtrace -F -s /dev/stdin -c 'nm /bin/ls' stat <<EOF
 
 pid\$target::\$1:entry
 {

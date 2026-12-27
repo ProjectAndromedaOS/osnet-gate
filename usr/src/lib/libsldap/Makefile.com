@@ -23,6 +23,7 @@
 # Use is subject to license terms.
 #
 # Copyright (c) 2018, Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
 LIBRARY= libsldap.a
 VERS= .1
@@ -44,7 +45,6 @@ LDLIBS +=	-lnsl -lldap -lscf -lc
 
 SRCDIR =	../common
 
-CFLAGS +=	$(CCVERBOSE)
 LOCFLAGS +=	-D_REENTRANT -DSUNW_OPTIONS
 CPPFLAGS +=	-I../common -I$(SRC)/lib/libldap5/include/ldap \
 		-I$(ADJUNCT_PROTO)/usr/include/mps $(LOCFLAGS)

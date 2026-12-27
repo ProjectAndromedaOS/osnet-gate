@@ -24,6 +24,7 @@
 # Use is subject to license terms.
 #
 # Copyright 2019 OmniOS Community Edition (OmniOSce) Association.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 LIBRARY=	libldmake.a
@@ -34,12 +35,10 @@ include		$(SRC)/lib/Makefile.lib
 include		$(SRC)/cmd/sgs/Makefile.com
 
 ROOTLIBDIR=	$(ROOT)/opt/SUNWonld/lib
-ROOTLIBDIR64=	$(ROOT)/opt/SUNWonld/lib/$(MACH64)
 
 SRCDIR =	../common
 
 CFLAGS +=	$(C_PICFLAGS)
-CFLAGS64 +=	$(C_PICFLAGS64)
 
 SRCS=		$(OBJECTS:%.o=../common/%.c)
 LDLIBS +=	-lc
@@ -48,4 +47,3 @@ CLEANFILES +=
 CLOBBERFILES +=	$(DYNLIB)
 
 ROOTDYNLIB=	$(DYNLIB:%=$(ROOTLIBDIR)/%)
-ROOTDYNLIB64=	$(DYNLIB:%=$(ROOTLIBDIR64)/%)

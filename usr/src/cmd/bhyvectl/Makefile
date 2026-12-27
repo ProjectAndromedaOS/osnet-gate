@@ -12,12 +12,12 @@
 #
 # Copyright 2013 Pluribus Networks Inc.
 # Copyright 2019 Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 PROG =		bhyvectl
 
 include ../Makefile.cmd
-include ../Makefile.cmd.64
 
 SRCS =		bhyvectl.c
 OBJS =		$(SRCS:.c=.o) humanize_number.o
@@ -27,7 +27,6 @@ CLOBBERFILES +=	$(ROOTUSRSBINPROG)
 
 .KEEP_STATE:
 
-CFLAGS +=	$(CCVERBOSE)
 CPPFLAGS =	-I$(COMPAT)/bhyve -I$(CONTRIB)/bhyve \
 		-I$(COMPAT)/bhyve/amd64 -I$(CONTRIB)/bhyve/amd64 \
 		$(CPPFLAGS.master) \

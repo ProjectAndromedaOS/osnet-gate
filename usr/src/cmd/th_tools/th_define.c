@@ -21,12 +21,12 @@
 /*
  * Copyright 2007 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <sys/time_impl.h>
 #include <sys/wait.h>
 #include <stdio.h>
-#include <stdio_ext.h>
 #include <stdlib.h>
 #include <stdarg.h>
 #include <ctype.h>
@@ -1617,7 +1617,6 @@ up_resources()
 		if (setrlimit(RLIMIT_NOFILE, &rl) < 0)
 			msg(0, "failed to set RLIMIT_NOFILE: %s\n",
 			    strerror(errno));
-		(void) enable_extended_FILE_stdio(-1, -1);
 	}
 	if (getrlimit(RLIMIT_DATA, &rl) < 0)
 		msg(0, "failed to obtain RLIMIT_DATA: %s\n", strerror(errno));

@@ -25,6 +25,7 @@
 
 /*
  * Copyright (c) 2018, Joyent, Inc.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include	<stdlib.h>
@@ -117,12 +118,10 @@ rd_get_dyns(rd_agent_t *rap, psaddr_t addr, void **dynpp, size_t *dynpp_sz)
 		return (rap->rd_helper.rh_ops->rho_get_dyns(
 		    rap->rd_helper.rh_data, addr, dynpp, dynpp_sz));
 
-#ifdef _LP64
 	if (rap->rd_dmodel == PR_MODEL_LP64)
 		return (_rd_get_dyns64(rap,
 		    addr, (Elf64_Dyn **)dynpp, dynpp_sz));
 	else
-#endif
 		return (_rd_get_dyns32(rap,
 		    addr, (Dyn **)dynpp, dynpp_sz));
 }
@@ -136,7 +135,6 @@ rd_reset(struct rd_agent *rap)
 
 	rap->rd_flags = 0;
 
-#ifdef _LP64
 	/*
 	 * Determine if client is 32-bit or 64-bit.
 	 */
@@ -149,7 +147,6 @@ rd_reset(struct rd_agent *rap)
 	if (rap->rd_dmodel == PR_MODEL_LP64)
 		err = _rd_reset64(rap);
 	else
-#endif
 		err = _rd_reset32(rap);
 
 	RDAGUNLOCK(rap);
@@ -201,11 +198,9 @@ rd_loadobj_iter(rd_agent_t *rap, rl_iter_f *cb, void *client_data)
 
 	RDAGLOCK(rap);
 
-#ifdef _LP64
 	if (rap->rd_dmodel == PR_MODEL_LP64)
 		err = _rd_loadobj_iter64(rap, cb, client_data);
 	else
-#endif
 		err = _rd_loadobj_iter32(rap, cb, client_data);
 
 	RDAGUNLOCK(rap);
@@ -219,12 +214,10 @@ rd_plt_resolution(rd_agent_t *rap, psaddr_t pc, lwpid_t lwpid,
 {
 	rd_err_e	err;
 	RDAGLOCK(rap);
-#ifdef	_LP64
 	if (rap->rd_dmodel == PR_MODEL_LP64)
 		err = plt64_resolution(rap, pc, lwpid, pltbase,
 		    rpi);
 	else
-#endif
 		err = plt32_resolution(rap, pc, lwpid, pltbase,
 		    rpi);
 	RDAGUNLOCK(rap);
@@ -275,11 +268,9 @@ rd_event_enable(rd_agent_t *rap, int onoff)
 
 	RDAGLOCK(rap);
 
-#ifdef _LP64
 	if (rap->rd_dmodel == PR_MODEL_LP64)
 		err = _rd_event_enable64(rap, onoff);
 	else
-#endif
 		err = _rd_event_enable32(rap, onoff);
 
 	RDAGUNLOCK(rap);
@@ -294,11 +285,9 @@ rd_event_getmsg(rd_agent_t *rap, rd_event_msg_t *emsg)
 
 	RDAGLOCK(rap);
 
-#ifdef _LP64
 	if (rap->rd_dmodel == PR_MODEL_LP64)
 		err = _rd_event_getmsg64(rap, emsg);
 	else
-#endif
 		err = _rd_event_getmsg32(rap, emsg);
 
 	RDAGUNLOCK(rap);
@@ -334,11 +323,9 @@ rd_objpad_enable(struct rd_agent *rap, size_t padsize)
 
 	RDAGLOCK(rap);
 
-#ifdef _LP64
 	if (rap->rd_dmodel == PR_MODEL_LP64)
 		err = _rd_objpad_enable64(rap, padsize);
 	else
-#endif
 		err = _rd_objpad_enable32(rap, padsize);
 
 	RDAGUNLOCK(rap);

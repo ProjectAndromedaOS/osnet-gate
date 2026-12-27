@@ -15,15 +15,15 @@
 # Copyright (c) 2018, Joyent, Inc.
 # Copyright 2020 OmniOS Community Edition (OmniOSce) Association.
 # Copyright 2020 Tintri by DDN, Inc. All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 include $(SRC)/cmd/Makefile.cmd
 include $(SRC)/test/Makefile.com
 
-PROG =	ksid.32 ksid.64
+PROG =	ksid.64
 
 LDLIBS += -lfakekernel
-LDLIBS64 += -lfakekernel
 
 CSTD = $(CSTD_GNU99)
 CPPFLAGS.first += -I$(SRC)/lib/libfakekernel/common -D_FAKE_KERNEL
@@ -52,9 +52,5 @@ $(TESTDIR)/%: %
 	$(INS.file)
 
 %.64: %.c
-	$(LINK64.c) -o $@ $< $(LDLIBS64)
-	$(POST_PROCESS)
-
-%.32: %.c
 	$(LINK.c) -o $@ $< $(LDLIBS)
 	$(POST_PROCESS)

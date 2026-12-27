@@ -22,6 +22,7 @@
 /*
  * Copyright 2007 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <stdio.h>
@@ -55,7 +56,7 @@ assign_arch(const char *architecture)
 		arch = P_SUN4m;
 	else if (strcmp(architecture, "sparc.sun4v") == 0)
 		arch = P_SUN4v;
-#elif defined(__i386)
+#elif defined(__x86)
 	if (strcmp(architecture, "i386") == 0)
 		arch = P_I386;
 	else if (strcmp(architecture, "ISA") == 0)

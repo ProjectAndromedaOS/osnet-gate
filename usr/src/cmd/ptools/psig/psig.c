@@ -21,10 +21,10 @@
 /*
  * Copyright 2006 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <stdio.h>
-#include <stdio_ext.h>
 #include <stdlib.h>
 #include <unistd.h>
 #include <ctype.h>
@@ -88,7 +88,6 @@ main(int argc, char **argv)
 	if (getrlimit(RLIMIT_NOFILE, &rlim) == 0) {
 		rlim.rlim_cur = rlim.rlim_max;
 		(void) setrlimit(RLIMIT_NOFILE, &rlim);
-		(void) enable_extended_FILE_stdio(-1, -1);
 	}
 
 	for (; optind != argc; optind++) {
@@ -114,7 +113,6 @@ uberdata_addr(struct ps_prochandle *Pr, char dmodel)
 
 	if (Plookup_by_name(Pr, "libc.so", "_tdb_bootstrap", &sym) < 0)
 		return ((uintptr_t)NULL);
-#ifdef _LP64
 	if (dmodel != PR_MODEL_NATIVE) {
 		caddr32_t uaddr;
 		caddr32_t addr;
@@ -127,7 +125,6 @@ uberdata_addr(struct ps_prochandle *Pr, char dmodel)
 		    uaddr != 0)
 			return ((uintptr_t)uaddr);
 	}
-#endif
 	if (dmodel == PR_MODEL_NATIVE) {
 		uintptr_t uaddr;
 		uintptr_t addr;
@@ -233,7 +230,6 @@ look(char *arg)
 		aharrlen = 0;
 		intfnaddr = 0;
 	} else {
-#ifdef _LP64
 		if (psinfo.pr_dmodel != PR_MODEL_NATIVE) {
 			caddr32_t addr;
 			aharraddr = uberaddr +
@@ -243,7 +239,6 @@ look(char *arg)
 			    uberaddr + offsetof(uberdata32_t, sigacthandler));
 			intfnaddr = (uintptr_t)addr;
 		} else
-#endif
 		{
 			aharraddr = uberaddr +
 			    offsetof(uberdata_t, siguaction);
@@ -409,7 +404,6 @@ deinterpose(int sig, void *aharr, psinfo_t *psinfo, struct sigaction *sp)
 {
 	if (sp->sa_handler == SIG_DFL || sp->sa_handler == SIG_IGN)
 		return ((uintptr_t)sp->sa_handler);
-#ifdef _LP64
 	if (psinfo->pr_dmodel != PR_MODEL_NATIVE) {
 		struct sigaction32 *sa32 = (struct sigaction32 *)
 		    ((uintptr_t)aharr + sig * sizeof (siguaction32_t) +
@@ -420,7 +414,6 @@ deinterpose(int sig, void *aharr, psinfo_t *psinfo, struct sigaction *sp)
 		(void) memcpy(&sp->sa_mask, &sa32->sa_mask,
 		    sizeof (sp->sa_mask));
 	} else
-#endif
 	{
 		struct sigaction *sa = (struct sigaction *)
 		    ((uintptr_t)aharr + sig * sizeof (siguaction_t) +

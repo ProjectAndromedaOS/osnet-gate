@@ -11,6 +11,7 @@
 
 #
 # Copyright 2018 Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 MODULE = i40e.so
@@ -19,7 +20,6 @@ MDBTGT = kvm
 MODSRCS = i40e.c
 
 include ../../../../../Makefile.cmd
-include ../../../../../Makefile.cmd.64
 include ../../../Makefile.amd64
 include ../../../../Makefile.module
 

@@ -29,6 +29,7 @@
 /*
  * Copyright (c) 1983, 1984, 1985, 1986, 1987, 1988, 1989 AT&T
  * All Rights Reserved
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  *
  * Portions of this source code were derived from Berkeley
  * 4.3 BSD under license from the regents of the University of
@@ -37,16 +38,7 @@
 
 #include <sys/feature_tests.h>
 
-#if !defined(_LP64) && _FILE_OFFSET_BITS == 64
-#define	mkstemp		mkstemp64
-#define	mkstemps	mkstemps64
-#define	mkostemp	mkostemp64
-#define	mkostemps	mkostemps64
-#define	libc_mkstemps	libc_mkstemps64		/* prefer unique statics */
-#pragma weak _mkstemp64 = mkstemp64
-#else
 #pragma weak _mkstemp = mkstemp
-#endif
 
 #include "lint.h"
 #include <sys/fcntl.h>

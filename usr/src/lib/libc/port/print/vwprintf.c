@@ -29,6 +29,7 @@
  */
 /*
  * Copyright 2025 Hans Rosenfeld
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include "lint.h"
@@ -48,26 +49,6 @@
 #include "mse.h"
 #include <stdio_ext.h>
 #include <upanic.h>
-
-#ifdef _C89_INTMAX32
-#pragma redefine_extname vfwprintf _vfwprintf_c89
-#pragma redefine_extname vswprintf _vswprintf_c89
-#pragma redefine_extname vwprintf _vwprintf_c89
-#pragma redefine_extname fwprintf _fwprintf_c89
-#pragma redefine_extname swprintf _swprintf_c89
-#pragma redefine_extname wprintf _wprintf_c89
-#endif
-
-/*
- * 32-bit shadow functions _vwprintf_c89(), _vfwprintf_c89(), _vswprintf_c89(),
- * _wprintf_c89(), _fwprintf_c89(), and _swprintf_c89() are included here.
- * When using the c89 compiler to build 32-bit applications, the size
- * of intmax_t is 32-bits, otherwise the size of intmax_t is 64-bits.
- * The shadow function uses 32-bit size of intmax_t for j conversion.
- * The #pragma redefine_extname in <wchar.h> selects the proper routine
- * at compile time for the user application.
- * NOTE: shadow functions only exist in the 32-bit library.
- */
 
 int
 vfwprintf(FILE *iop, const wchar_t *format, va_list ap)
@@ -92,11 +73,7 @@ vfwprintf(FILE *iop, const wchar_t *format, va_list ap)
 			return (EOF);
 		}
 	}
-#ifdef _C89_INTMAX32
-	count = _ndoprnt(format, ap, iop, _F_INTMAX32);
-#else
 	count = _ndoprnt(format, ap, iop, 0);
-#endif
 	if (FERROR(iop) || count == EOF) {
 		FUNLOCKFILE(lk);
 		return (EOF);

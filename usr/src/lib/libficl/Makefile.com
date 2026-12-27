@@ -14,6 +14,7 @@
 #
 # Copyright 2020 Joyent, Inc.
 # Copyright 2023 OmniOS Community Edition (OmniOSce) Association.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
 LIBRARY=libficl-sys.a
 MAJOR = 4
@@ -38,7 +39,6 @@ CPPFLAGS +=	-I.. -I$(FICLDIR) -I$(FICLDIR)/emu -D_LARGEFILE64_SOURCE=1
 # adjunct.
 CPPFLAGS.first +=	-I$(PNGLITE) -I$(LZ4)
 CFLAGS += $(C_BIGPICFLAGS)
-CFLAGS64 += $(C_BIGPICFLAGS64)
 
 LDLIBS +=	-lumem -luuid -lz -lc -lm
 NATIVE_LIBS +=	libz.so

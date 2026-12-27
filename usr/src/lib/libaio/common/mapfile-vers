@@ -20,6 +20,7 @@
 #
 #
 # Copyright (c) 2006, 2010, Oracle and/or its affiliates. All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 #
@@ -54,14 +55,7 @@ SYMBOL_VERSION SUNW_1.1 {
 
 SYMBOL_VERSION SUNW_1.0 {
     global:
-$if _ELF32
-	aioread64		{ TYPE = FUNCTION };
-	aiowrite64		{ TYPE = FUNCTION };
-$elif _ELF64
 	SUNW_1.0;
-$else
-$error unknown ELFCLASS
-$endif
 } SUNW_0.7;
 
 #
@@ -74,12 +68,6 @@ SYMBOL_VERSION SUNW_0.7 {
 	close			{ TYPE = FUNCTION; FLAGS = NODIRECT };
 	fork			{ TYPE = FUNCTION; FLAGS = NODIRECT };
 	sigaction		{ TYPE = FUNCTION };
-$if _sparc && _ELF32
-} SISCD_2.3;
-
-SYMBOL_VERSION SISCD_2.3 {
-    global:
-$endif
 	aiocancel		{ TYPE = FUNCTION };
 	aioread			{ TYPE = FUNCTION };
 	aiowait			{ TYPE = FUNCTION };

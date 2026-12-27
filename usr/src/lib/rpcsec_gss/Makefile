@@ -22,10 +22,11 @@
 #
 # Copyright (c) 1995,1997, by Sun Microsystems, Inc.
 # All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 include ../../Makefile.master
 
-SUBDIRS= $(MACH) $(BUILD64) $(MACH64)
+SUBDIRS= $(MACH64)
 
 # include library definitions
 include ../Makefile.lib
@@ -70,7 +71,7 @@ check: $(CHECKHDRS)
 # include library targets
 include ../Makefile.targ
 
-$(MACH) $(MACH64):	FRC
+$(MACH64):	FRC
 	@cd $@; pwd; $(MAKE) $(TARGET)
 
 _msg:	$(MSGDOMAIN) $(POFILE)

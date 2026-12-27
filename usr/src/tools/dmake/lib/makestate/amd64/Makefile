@@ -10,8 +10,8 @@
 #
 
 # Copyright 2015, Richard Lowe.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
 include ../Makefile.com
-include $(SRC)/lib/Makefile.lib.64
 
 install: all $(ROOTONBLDLIBMACH64)/libmakestate.so.1

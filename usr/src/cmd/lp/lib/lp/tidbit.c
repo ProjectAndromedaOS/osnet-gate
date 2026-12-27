@@ -21,6 +21,7 @@
 /*
  * Copyright 2007 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*	Copyright (c) 1984, 1986, 1987, 1988, 1989 AT&T	*/
@@ -70,9 +71,9 @@ static int		open_terminfo_file();
  * convenient and small to do this on a pdp-11.
  */
 
-#if	vax || pdp11 || i386
+#if	vax || pdp11 || defined(__x86)
 #define	_Getsh(ip)	(*((short *)((char *)(ip))))
-#endif	/* vax || pdp11 || i386 */
+#endif	/* vax || pdp11 || __x86 */
 
 /*
  * The following macro is partly due to Mike Laman, laman@sdcsvax

@@ -24,7 +24,7 @@ Copyright 2005 Sun Microsystems, Inc.  All rights reserved.
 Use is subject to license terms.
 
 Copyright 2022 Garrett D'Amore
-
+Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
 1. Introduction
 
@@ -42,14 +42,12 @@ Guide".  This document is available on-line at http://docs.sun.com.
 As the files in this directory are owned by the administrator, you should make
 a copy of this directory to your home directory or other location before you
 begin experimenting with MDB.  If you wish to change the configuration, edit
-the CC macro definitions in Makefile.i386 and Makefile.amd64 to point to the
-appropriate pathnames.
+the CC macro definition in Makefile.amd64 to point to the appropriate
+pathname.
 
 The Makefiles contained in this directory are set up to use the C compiler (cc)
-found in your $PATH.  These four Makefiles can also be used to define base
-compiler settings for the corresponding instruction set architecture (ISA):
+found in your $PATH.  Makefile.amd64 also defines the base compiler settings:
 
-	Makefile.i386		- rules for building 32-bit x86 objects
 	Makefile.amd64		- rules for building 64-bit x86 objects
 
 The Makefile.common file adds common compiler and linker flags to these base
@@ -81,8 +79,7 @@ execute the default "make all" target.
 4. Loading Modules
 
 After you successfully compile the example modules, the module object files
-reside in one or more of the i386/, amd64/ subdirectories
-depending on the ISAs supported on your machine.  In order to load the example
+reside in the amd64/ subdirectory.  In order to load the example
 modules, you can either use the ::load built-in dcmd with the absolute pathname
 of a given module, or you can adjust the module library path to include the
 directory where your modules are located.  This can be done using the ::set -L

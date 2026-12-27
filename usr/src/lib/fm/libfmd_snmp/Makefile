@@ -20,6 +20,7 @@
 #
 #
 # Copyright (c) 2006, 2010, Oracle and/or its affiliates. All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 #
 
@@ -29,8 +30,7 @@ include ../Makefile.lib
 FMHDRS = fmd_snmp.h
 HDRDIR = common
 
-SUBDIRS = $(MACH)
-$(BUILD64)SUBDIRS += $(MACH64)
+SUBDIRS = $(MACH64)
 
 MIBFILES = SUN-FM-MIB.mib SUN-IREPORT-MIB.mib
 

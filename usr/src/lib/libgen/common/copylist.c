@@ -22,6 +22,7 @@
 /*
  * Copyright 2008 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*	Copyright (c) 1988 AT&T	*/
@@ -74,21 +75,6 @@ common_copylist(const char *filenm, off64_t size)
 }
 
 
-#ifndef _LP64
-char *
-copylist64(const char *filenm, off64_t *szptr)
-{
-	struct	stat64	stbuf;
-
-	/* get size of file */
-	if (stat64(filenm, &stbuf) == -1) {
-		return (NULL);
-	}
-	*szptr = stbuf.st_size;
-
-	return (common_copylist(filenm, stbuf.st_size));
-}
-#endif
 
 
 char *

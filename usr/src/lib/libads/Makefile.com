@@ -23,6 +23,7 @@
 # Use is subject to license terms.
 #
 # Copyright 2014 Nexenta Systems, Inc.  All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 LIBRARY =	libads.a
@@ -37,7 +38,6 @@ LIBS =		$(DYNLIB)
 LDLIBS +=	-lnsl -lc
 SRCDIR =	../common
 
-CFLAGS +=	$(CCVERBOSE)
 CPPFLAGS +=	-D_REENTRANT -I$(SRCDIR) -I..
 # CPPFLAGS +=	-I$(SRC)/lib/libldap5/include/ldap
 

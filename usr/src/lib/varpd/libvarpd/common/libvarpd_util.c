@@ -11,6 +11,7 @@
 
 /*
  * Copyright 2015 Joyent, Inc.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <libvarpd_impl.h>
@@ -27,8 +28,6 @@ libvarpd_isaext(void)
 {
 #if defined(__amd64)
 	return ("64");
-#elif defined(__i386)
-	return ("");
 #else
 #error	"unknown ISA"
 #endif

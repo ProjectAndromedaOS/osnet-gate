@@ -25,13 +25,13 @@
 # Copyright (c) 2016 by Delphix. All rights reserved.
 # Copyright 2017 RackTop Systems.
 # Copyright 2020 Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 PROG= zinject
 OBJS= $(PROG).o translate.o
 
 include ../Makefile.cmd
-include ../Makefile.cmd.64
 include ../Makefile.ctf
 
 INCS +=	-I../../lib/libzpool/common

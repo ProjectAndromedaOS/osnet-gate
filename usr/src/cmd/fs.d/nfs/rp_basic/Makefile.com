@@ -22,6 +22,7 @@
 # Use is subject to license terms.
 #
 # Copyright (c) 2018, Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
 LIBRARY =	libnfs_basic.a
 VERS =		.1
@@ -33,7 +34,6 @@ OBJECTS =	$(LIBOBJS) $(COMMON)
 include $(SRC)/lib/Makefile.lib
 
 ROOTLIBDIR =	$(ROOT)/usr/lib/reparse
-ROOTLIBDIR64 =	$(ROOT)/usr/lib/reparse/$(MACH64)
 
 LIBSRCS = $(LIBOBJS:%.o=$(SRCDIR)/%.c)
 
@@ -41,7 +41,6 @@ LIBS =		$(DYNLIB)
 LDLIBS +=	-lc -lnsl
 
 CSTD =		$(CSTD_GNU99)
-CFLAGS +=	$(CCVERBOSE)
 CPPFLAGS +=	-D_REENTRANT -I$(SRC)/cmd/fs.d/nfs/lib
 
 # not linted
@@ -53,16 +52,13 @@ ZGUIDANCE=	-Wl,-zguidance=noasserts
 
 all: $(LIBS)
 
-install: $(ROOTLIBDIR) $(ROOTLIBDIR64) all
+install: $(ROOTLIBDIR) all
 
 pics/ref_subr.o:     ../../lib/ref_subr.c
 	$(COMPILE.c) -o pics/ref_subr.o ../../lib/ref_subr.c
 	$(POST_PROCESS_O)
 
 $(ROOTLIBDIR):
-	$(INS.dir)
-
-$(ROOTLIBDIR64):
 	$(INS.dir)
 
 include $(SRC)/lib/Makefile.targ

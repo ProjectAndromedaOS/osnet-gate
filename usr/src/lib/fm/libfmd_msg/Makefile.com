@@ -23,6 +23,7 @@
 # Use is subject to license terms.
 #
 # Copyright (c) 2018, Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
 LIBRARY = libfmd_msg.a
 VERS = .1
@@ -40,7 +41,6 @@ SRCDIR =	../common
 
 CPPFLAGS += -I../common -I.
 CFLAGS += $(CCVERBOSE) $(C_BIGPICFLAGS)
-CFLAGS64 += $(CCVERBOSE) $(C_BIGPICFLAGS)
 CERRWARN += -_gcc=-Wno-switch
 CERRWARN += $(CNOWARN_UNINIT)
 
@@ -58,8 +58,7 @@ all: $(LIBS)
 include ../../../Makefile.targ
 include ../../Makefile.targ
 
-LDLIBS_$(MACH) = -L$(ROOT)/usr/lib/fm -R$(ROOT)/usr/lib/fm
-LDLIBS_$(MACH64) = -L$(ROOT)/usr/lib/fm/$(MACH64) -R$(ROOT)/usr/lib/fm/$(MACH64)
+TESTLDLIBS = -L$(ROOT)/usr/lib/fm -R$(ROOT)/usr/lib/fm
 
 #
 # To ease the development and maintenance of libfmd_msg, a test suite is built
@@ -90,4 +89,4 @@ test: install fmd_msg_test
 
 fmd_msg_test: $(SRCDIR)/fmd_msg_test.c
 	$(LINK.c) -o fmd_msg_test $(SRCDIR)/fmd_msg_test.c \
-	    $(LDLIBS_$(TARGETMACH)) -lfmd_msg -lnvpair -lumem
+	    $(TESTLDLIBS) -lfmd_msg -lnvpair -lumem

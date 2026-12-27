@@ -510,7 +510,7 @@ ipcperm_access(kipc_perm_t *p, int mode, cred_t *cr)
 
 int
 ipcperm_set(ipc_service_t *service, struct cred *cr,
-    kipc_perm_t *kperm, struct ipc_perm *perm, model_t model)
+    kipc_perm_t *kperm, struct ipc_perm *perm)
 {
 	struct ipc_perm *lperm = NULL;
 	uid_t uid;
@@ -543,7 +543,7 @@ ipcperm_set(ipc_service_t *service, struct cred *cr,
 }
 
 void
-ipcperm_stat(struct ipc_perm *perm, kipc_perm_t *kperm, model_t model)
+ipcperm_stat(struct ipc_perm *perm, kipc_perm_t *kperm)
 {
 	struct ipc_perm *lperm = NULL;
 

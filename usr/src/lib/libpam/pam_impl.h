@@ -21,6 +21,7 @@
 /*
  * Copyright 2009 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #ifndef	_PAM_IMPL_H
@@ -39,11 +40,7 @@ extern "C" {
 #define	PAM_CONFIG	"/etc/pam.conf"
 #define	PAM_ISA		"/$ISA/"
 #define	PAM_LIB_DIR	"/usr/lib/security/"
-#ifdef	_LP64
-#define	PAM_ISA_DIR	"/64/"
-#else	/* !_LP64 */
 #define	PAM_ISA_DIR	"/"
-#endif	/* _LP64 */
 
 /* Service Module Types */
 

@@ -23,16 +23,15 @@
 # Use is subject to license terms.
 #
 # Copyright 2024 Oxide Computer Company
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
 PROG = smbios
 OBJS = smbios.o bitext.o $(HEXDUMP_OBJS)
 SRCS = $(OBJS:%.o=%.c)
 
 include ../Makefile.cmd
-include ../Makefile.cmd.64
 include $(SRC)/common/hexdump/Makefile.com
 
-CFLAGS += $(CCVERBOSE)
 LDLIBS += -lsmbios -ljedec
 
 FILEMODE = 0555

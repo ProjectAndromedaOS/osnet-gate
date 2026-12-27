@@ -21,6 +21,7 @@
 /*
  * Copyright 2010 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include	<stdlib.h>
@@ -42,7 +43,6 @@
  * second time with _ELF64 defined.  These defines should make
  * all the necessary adjustments to the code.
  */
-#ifdef _LP64
 #ifdef _ELF64
 #define	_rd_event_enable32	_rd_event_enable64
 #define	_rd_event_getmsg32	_rd_event_getmsg64
@@ -68,13 +68,6 @@
 #define	Lm_list			Lm_list32
 #define	MSG_SYM_BRANDOPS	MSG_SYM_BRANDOPS_32
 #endif	/* _ELF64 */
-#else	/* _LP64 */
-#define	TAPlist			APlist
-#define	TLm_list		Lm_list
-#define	TList			List
-#define	TListnode		Listnode
-#define	MSG_SYM_BRANDOPS	MSG_SYM_BRANDOPS_32
-#endif	/* _LP64 */
 
 /*
  * BrandZ added ps_pbrandname().  Many debuggers that link directly
@@ -288,22 +281,16 @@ _rd_reset32(struct rd_agent *rap)
 	ps_pbrandname = (ps_pbrandname_fp_t)dlsym(RTLD_PROBE, "ps_pbrandname");
 	while ((ps_pbrandname != NULL) &&
 	    (ps_pbrandname(php, brandname, MAXPATHLEN) == PS_OK)) {
-		const char *isa = "";
-
-#ifdef _LP64
-		isa = MSG_ORIG(MSG_DB_64BIT_PREFIX);
-#endif /* _LP64 */
-
 		if (rtld_db_helper_path[0] != '\0')
 			(void) snprintf(brandlib, MAXPATHLEN,
 			    MSG_ORIG(MSG_DB_BRAND_HELPERPATH_PREFIX),
 			    rtld_db_helper_path,
-			    MSG_ORIG(MSG_DB_HELPER_PREFIX), brandname, isa,
+			    MSG_ORIG(MSG_DB_HELPER_PREFIX), brandname,
 			    brandname);
 		else
 			(void) snprintf(brandlib, MAXPATHLEN,
 			    MSG_ORIG(MSG_DB_BRAND_HELPERPATH),
-			    MSG_ORIG(MSG_DB_HELPER_PREFIX), brandname, isa,
+			    MSG_ORIG(MSG_DB_HELPER_PREFIX), brandname,
 			    brandname);
 
 		rap->rd_helper.rh_dlhandle = dlopen(brandlib,

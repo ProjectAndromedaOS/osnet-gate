@@ -21,6 +21,7 @@
 
 #
 # Copyright (c) 2003, 2010, Oracle and/or its affiliates. All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 #
@@ -39,7 +40,7 @@
 
 $mapfile_version 2
 
-$if _x86 && _ELF64
+$if _x86
 $add amd64
 $endif
 
@@ -96,13 +97,6 @@ SYMBOL_VERSION SUNW_0.8 {
 #
 SYMBOL_VERSION SUNW_0.7 {
 	global:
-$if _sparc && _ELF32
-		SUNW_0.7;
-} SISCD_2.3;
-
-SYMBOL_VERSION SISCD_2.3 {
-	global:
-$endif
 		dlclose		{ TYPE = FUNCTION };
 		dlerror		{ TYPE = FUNCTION };
 		dlopen			{ TYPE = FUNCTION };

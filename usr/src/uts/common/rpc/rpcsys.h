@@ -22,6 +22,7 @@
 /*
  * Copyright 2005 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #ifndef	_RPC_RPCSYS_H
@@ -79,7 +80,7 @@ struct krpc_revauth32 {
 #ifdef _KERNEL
 
 extern	int	rpcsys(enum rpcsys_op opcode, void *arg);
-extern	int	sec_clnt_revoke(int, uid_t, cred_t *, void *, model_t);
+extern	int	sec_clnt_revoke(int, uid_t, cred_t *, void *);
 
 #endif
 

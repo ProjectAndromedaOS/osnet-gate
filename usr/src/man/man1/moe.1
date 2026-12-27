@@ -1,15 +1,16 @@
 '\" te
 .\"  Copyright (c) 2005 by Sun Microsystems, Inc. All rights reserved.
+.\"  Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 .\" The contents of this file are subject to the terms of the Common Development and Distribution License (the "License").  You may not use this file except in compliance with the License.
 .\" You can obtain a copy of the license at usr/src/OPENSOLARIS.LICENSE or http://www.opensolaris.org/os/licensing.  See the License for the specific language governing permissions and limitations under the License.
 .\" When distributing Covered Code, include this CDDL HEADER in each file and include the License file at usr/src/OPENSOLARIS.LICENSE.  If applicable, add the following below this CDDL HEADER, with the fields enclosed by brackets "[]" replaced with your own identifying information: Portions Copyright [yyyy] [name of copyright owner]
-.TH MOE 1 "Feb 2, 2005"
+.TH MOE 1 "Dec 26, 2026"
 .SH NAME
 moe \- manifest the optimal expansion of a pathname
 .SH SYNOPSIS
 .LP
 .nf
-\fBmoe\fR [\fB-c\fR] [\fB-32\fR | \fB-64\fR] [\fB-s\fR | \fB-v\fR] \fIpath\fR
+\fBmoe\fR [\fB-c\fR] [\fB-64\fR] [\fB-s\fR | \fB-v\fR] \fIpath\fR
 .fi
 
 .SH DESCRIPTION
@@ -38,15 +39,7 @@ result of the \fBdlmopen()\fR call, the \fBRTLD_FIRST\fR flag insures only the
 optimal object is processed.
 .sp
 .LP
-By default, \fBmoe\fR analyzes the specified \fIpath\fR twice. The first
-analysis looks for 32-bit objects. The second analysis, if applicable, looks
-for 64-bit objects. Typically, 32-bit objects and 64-bit objects are isolated
-to different directories. These directories are frequently named to reflect the
-class of object the directory contains. The multiple passes of \fBmoe\fR catch
-any instances where 32-bit objects and 64-bit objects occupy the same
-directory. Multiple passes also provide flexibility when the pathname that is
-specified does not convey to the user the class of object the directory might
-contain.
+\fBmoe\fR analyzes the specified \fIpath\fR for 64-bit objects.
 .sp
 .LP
 For a complete description of the reserved token expansion carried out by the
@@ -55,15 +48,6 @@ runtime linker, refer to the \fILinker and Libraries Guide\fR.
 .sp
 .LP
 The following options are supported:
-.sp
-.ne 2
-.na
-\fB\fB-32\fR\fR
-.ad
-.RS 7n
-Only analyze 32-bit objects.
-.RE
-
 .sp
 .ne 2
 .na
@@ -89,8 +73,8 @@ Prefix each pathname with the class of the object.
 .ad
 .RS 7n
 Silent. No optimal name, or error diagnostics are displayed. Only an error
-return is made available. This option is only meaningful with the \fB-32\fR and
-\fB-64\fR options. The \fB-s\fR option can not be used with the \fB-v\fR
+return is made available. This option is only meaningful with the \fB-64\fR
+option. The \fB-s\fR option can not be used with the \fB-v\fR
 option.
 .RE
 
@@ -122,13 +106,13 @@ The pathname to be expanded.
 .sp
 .LP
 The following example uses \fBmoe\fR to display the optimal expansion of
-objects in the directory \fB/usr/lib/libc\fR. This directory contains a family
+objects in the directory \fB/opt/ISV/hwcap\fR. This directory contains a family
 of Intel objects that are built to use various hardware capabilities.
 .sp
 .in +2
 .nf
-% \fBmoe '/usr/lib/libc/$HWCAP'\fR
-/usr/lib/libc/libc_hwcap.so.1
+% \fBmoe '/opt/ISV/hwcap/$HWCAP'\fR
+/opt/ISV/hwcap/isa_hwcap.so.1
 .fi
 .in -2
 .sp
@@ -139,8 +123,8 @@ The \fB-c\fR option can be used to clarify the class of the optimal object.
 .sp
 .in +2
 .nf
-% \fBmoe -c '/usr/lib/libc/$HWCAP'\fR
-32-bit: /usr/lib/libc/libc_hwcap.so.1
+% \fBmoe -c '/opt/ISV/hwcap/$HWCAP'\fR
+64-bit: /opt/ISV/hwcap/isa_hwcap.so.1
 .fi
 .in -2
 .sp
@@ -149,12 +133,12 @@ The \fB-c\fR option can be used to clarify the class of the optimal object.
 .LP
 The following example uses \fBmoe\fR to display the optimal expansion of
 objects under the \fB/opt/ISV/cpu\fR directory hierarchy. These directories
-contain a family of SPARC objects that are built for various platforms.
+contain a family of objects that are built for various platforms.
 .sp
 .in +2
 .nf
 % \fBmoe -c -64 '/opt/ISV/$ISALIST/isa.so.1'\fR
-64-bit: /opt/ISV/sparcv9/isa.so.1
+64-bit: /opt/ISV/amd64/isa.so.1
 .fi
 .in -2
 .sp
@@ -162,13 +146,12 @@ contain a family of SPARC objects that are built for various platforms.
 .sp
 .LP
 The \fB-v\fR can be used to diagnose the instance where an optimal name is not
-returned. An attempt to inspect the previous pathname as a 32-bit object, would
-result in the following diagnostic being produced.
+returned.
 .sp
 .in +2
 .nf
-% \fBmoe -c -v -32 '/opt/ISV/$ISALIST/isa.so.1'\fR
-32-bit: /opt/ISV/sparcv9/isa.so.1: wrong ELF class: ELFCLASS64
+% \fBmoe -c -v -64 '/opt/ISV/$ISALIST/missing.so.1'\fR
+64-bit: /opt/ISV/$ISALIST/missing.so.1: open failed: No such file or directory
 .fi
 .in -2
 .sp
@@ -176,9 +159,9 @@ result in the following diagnostic being produced.
 .SH EXIT STATUS
 .sp
 .LP
-When the \fB-32\fR or \fB-64\fR options are in effect, a successful optimal
-expansion returns \fB0\fR, otherwise non-zero. Without the \fB-32\fR or
-\fB-64\fR options in effect, the return value is always \fB0\fR.
+When the \fB-64\fR option is in effect, a successful optimal expansion returns
+\fB0\fR, otherwise non-zero. Without the \fB-64\fR option in effect, the return
+value is always \fB0\fR.
 .SH ATTRIBUTES
 .sp
 .LP

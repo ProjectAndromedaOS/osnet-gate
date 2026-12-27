@@ -9,9 +9,9 @@ Files:     clang/lib/Driver/Driver.cpp
 Purpose:   toolchains::Andromeda (Generic_ELF, no GCC installation):
            integrated assembler, LLD (ld.lld) with GNU-style options,
            --hash-style=sysv (the runtime linker reads DT_HASH),
-           interpreter /usr/lib/ARCHDIR/ld.so.1, the SDK headers
+           interpreter /usr/lib/ld.so.1, the SDK headers
            (SYSROOT/usr/sdk/include, c++/v1), startup objects and
-           libraries (SYSROOT/usr/sdk/lib/ARCHDIR: crt1.o, crti.o,
+           libraries (SYSROOT/usr/sdk/lib: crt1.o, crti.o,
            values-*.o, crtn.o), compiler-rt (crtbegin, crtend,
            builtins), libc++, libc++abi and LLVM libunwind.  The
            libraries of the system interfaces are linked with
@@ -65,7 +65,7 @@ Upstream status: Andromeda-specific; not intended for upstream.
    ToolChains/BareMetal.cpp
 --- /dev/null
 +++ b/clang/lib/Driver/ToolChains/Andromeda.h
-@@ -0,0 +1,90 @@
+@@ -0,0 +1,86 @@
 +//===--- Andromeda.h - Andromeda ToolChain Implementations ------*- C++ -*-===//
 +//
 +// Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -109,16 +109,12 @@ Upstream status: Andromeda-specific; not intended for upstream.
 +
 +/// Andromeda: the compiler, the integrated assembler and LLD of the SDK,
 +/// with the headers, the startup objects and the static system libraries
-+/// of the SDK (SYSROOT/usr/sdk/include, SYSROOT/usr/sdk/lib/ARCHDIR).
++/// of the SDK (SYSROOT/usr/sdk/include, SYSROOT/usr/sdk/lib).
 +/// No GCC installation is used.
 +class LLVM_LIBRARY_VISIBILITY Andromeda final : public Generic_ELF {
 +public:
 +  Andromeda(const Driver &D, const llvm::Triple &Triple,
 +            const llvm::opt::ArgList &Args);
-+
-+  /// The library directory of the target: amd64 for x86_64 (the LP64
-+  /// library directory of the system), the architecture name otherwise.
-+  static llvm::StringRef getArchDir(const llvm::Triple &Triple);
 +
 +  bool HasNativeLLVMSupport() const override { return true; }
 +  bool IsIntegratedAssemblerDefault() const override { return true; }
@@ -158,7 +154,7 @@ Upstream status: Andromeda-specific; not intended for upstream.
 +#endif // LLVM_CLANG_LIB_DRIVER_TOOLCHAINS_ANDROMEDA_H
 --- /dev/null
 +++ b/clang/lib/Driver/ToolChains/Andromeda.cpp
-@@ -0,0 +1,217 @@
+@@ -0,0 +1,212 @@
 +//===--- Andromeda.cpp - Andromeda ToolChain Implementations ----*- C++ -*-===//
 +//
 +// Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -172,8 +168,10 @@ Upstream status: Andromeda-specific; not intended for upstream.
 +// The Andromeda SDK (SYSROOT is empty natively, or --sysroot):
 +//   SYSROOT/usr/sdk/include          system headers
 +//   SYSROOT/usr/sdk/include/c++/v1   libc++ headers
-+//   SYSROOT/usr/sdk/lib/ARCHDIR      startup objects and static libraries
-+// The program interpreter is the runtime linker, /usr/lib/ARCHDIR/ld.so.1.
++//   SYSROOT/usr/sdk/lib              startup objects and static libraries
++// The program interpreter is the runtime linker, /usr/lib/ld.so.1.  The
++// system has a single, LP64 data model, so neither path names an
++// architecture.
 +//
 +// Application model: the libraries of the system interfaces (libc, libm,
 +// libc++, libc++abi, libunwind) are linked statically; the libraries an
@@ -321,18 +319,11 @@ Upstream status: Andromeda-specific; not intended for upstream.
 +Andromeda::Andromeda(const Driver &D, const llvm::Triple &Triple,
 +                     const ArgList &Args)
 +    : Generic_ELF(D, Triple, Args) {
-+  getFilePaths().push_back(
-+      concat(D.SysRoot, "/usr/sdk/lib/", getArchDir(Triple)));
-+}
-+
-+llvm::StringRef Andromeda::getArchDir(const llvm::Triple &Triple) {
-+  if (Triple.getArch() == llvm::Triple::x86_64)
-+    return "amd64";
-+  return Triple.getArchName();
++  getFilePaths().push_back(concat(D.SysRoot, "/usr/sdk/lib"));
 +}
 +
 +std::string Andromeda::getDynamicLinker(const ArgList &Args) const {
-+  return concat("/usr/lib/", getArchDir(getTriple()), "/ld.so.1");
++  return "/usr/lib/ld.so.1";
 +}
 +
 +Tool *Andromeda::buildLinker() const {

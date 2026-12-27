@@ -30,6 +30,7 @@
 /*
  * Copyright (c) 2012, Joyent, Inc.  All rights reserved.
  * Copyright 2022 Oxide Computer Company
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -759,7 +760,6 @@ setup(char **envp, auxv_t *auxv, Word _flags, char *_platform, int _syspagsz,
 			return (0);
 	}
 
-#if	defined(_ELF64)
 	/*
 	 * If this is a 64-bit process, determine whether this process has
 	 * restricted the process address space to 32-bits.  Any dependencies
@@ -768,7 +768,6 @@ setup(char **envp, auxv_t *auxv, Word _flags, char *_platform, int _syspagsz,
 	 */
 	if (CAPSET(mlmp).sc_sf_1 & SF1_SUNW_ADDR32)
 		rtld_flags2 |= RT_FL2_ADDR32;
-#endif
 	/*
 	 * Establish any alternative capabilities, and validate this object
 	 * if it defines it's own capabilities information.

@@ -23,6 +23,7 @@
 /*
  * Copyright 2006 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /* Copyright (c) 1983, 1984, 1985, 1986, 1987, 1988, 1989 AT&T */
@@ -46,11 +47,7 @@ gethostname(char *hname, int hlen)
 {
 	struct utsname u;
 
-#if defined(__i386) && !defined(__amd64)
-	if (_nuname(&u) < 0) {
-#else
 	if (_uname(&u) < 0) {
-#endif /* __i386 */
 		return (-1);
 	}
 	(void) strncpy(hname, u.nodename, hlen);

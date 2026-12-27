@@ -22,6 +22,7 @@
 /*
  * Copyright 2006 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -100,19 +101,9 @@ static const char	dh_str[] = "diffie_hellman";
 
 #define	MECH_LIB_PREFIX1	"/usr/lib/"
 
-#ifdef _LP64
-
-#define	MECH_LIB_PREFIX2	"64/"
-
-#else   /* _LP64 */
-
-#define	MECH_LIB_PREFIX2	""
-
-#endif  /* _LP64 */
-
 #define	MECH_LIB_DIR		"gss/"
 
-#define	MECH_LIB_PREFIX	MECH_LIB_PREFIX1 MECH_LIB_PREFIX2 MECH_LIB_DIR
+#define	MECH_LIB_PREFIX	MECH_LIB_PREFIX1 MECH_LIB_DIR
 
 
 static void

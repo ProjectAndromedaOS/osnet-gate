@@ -21,6 +21,7 @@
 #
 # Copyright 2006 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 MODULE = libproc.so
@@ -31,11 +32,10 @@ MODSRCS_DIR = ../../../common/modules/libproc
 MODSRCS = libproc.c
 
 include ../../../../Makefile.cmd
-include ../../../../Makefile.cmd.64
 include ../../Makefile.amd64
 include ../../../Makefile.module
 
-CFLAGS64 += -I../../../../../lib/libproc/common
+CFLAGS += -I../../../../../lib/libproc/common
 
 %.o: $(MODSRCS_DIR)/%.c
 	$(COMPILE.c) $<

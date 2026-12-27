@@ -23,6 +23,7 @@
 # Use is subject to license terms.
 #
 # Copyright (c) 2018, Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
 LIBRARY= libldap.a
 VERS= .5
@@ -60,8 +61,6 @@ include ../../Makefile.lib
 NSS_LIBS=	-lnspr4 -lplc4 -lnss3 -lssl3
 NSS_HDRS=	$(ADJUNCT_PROTO)/usr/include/mps
 NSS_LDPATH=	/usr/lib/mps
-NSS_LDPATH64=	$(NSS_LDPATH)/64
-
 
 LDAP_FLAGS=     -DSVR4 -DSYSV -D__svr4 -D__svr4__ -DSOLARIS \
                 -D_SOLARIS_SDK \
@@ -95,8 +94,7 @@ sparcv9_C_PICFLAGS =	$(sparcv9_C_BIGPICFLAGS)
 #i386_C_PICFLAGS =	$(i386_C_BIGPICFLAGS)
 #amd64_C_PICFLAGS =	$(amd64_C_BIGPICFLAGS)
 
-CFLAGS +=	$(CCVERBOSE) $(LOCFLAGS)
-CFLAGS64 +=	$(LOCFLAGS)
+CFLAGS +=	$(LOCFLAGS)
 
 CERRWARN +=	-_gcc=-Wno-parentheses
 CERRWARN +=	$(CNOWARN_UNINIT)

@@ -27,6 +27,7 @@
  * Copyright 2018 Joyent, Inc.
  * Copyright (c) 2014 by Delphix. All rights reserved.
  * Copyright 2026 Oxide Computer Company
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -104,7 +105,6 @@
 #include <sys/stat.h>
 #include <termio.h>
 #include <signal.h>
-#include <stdio_ext.h>
 #include <stdlib.h>
 #include <string.h>
 #include <ctype.h>
@@ -231,11 +231,9 @@ typedef struct tdb_mapping {
 } tdb_mapping_t;
 
 static const tdb_mapping_t tdb_map[] = {
-	{ "/lwp/amd64/libthread.so",	"/usr/lib/lwp/", "libthread_db.so" },
 	{ "/lwp/sparcv9/libthread.so",	"/usr/lib/lwp/", "libthread_db.so" },
 	{ "/lwp/libthread.so",		"/usr/lib/lwp/", "libthread_db.so" },
 	{ "/libthread.so",		"/lib/", "libthread_db.so" },
-	{ "/libc_hwcap",		"/lib/", "libc_db.so" },
 	{ "/libc.so",			"/lib/", "libc_db.so" }
 };
 
@@ -275,9 +273,6 @@ thr_check(mdb_tgt_t *t, const prmap_t *pmp, const char *name)
 	path[0] = '\0';
 	(void) strlcat(path, mdb.m_root, sizeof (path));
 	(void) strlcat(path, tdb_map[libn].tm_db_dir, sizeof (path));
-#if !defined(_ILP32)
-	(void) strlcat(path, "64/", sizeof (path));
-#endif /* !_ILP32 */
 	(void) strlcat(path, tdb_map[libn].tm_db_name, sizeof (path));
 
 	/* Append the trailing library version number. */
@@ -918,8 +913,7 @@ pt_exec(mdb_tgt_t *t, int vid, void *private)
 			    "/proc/%d/object/a.out", (int)pid);
 		}
 
-		if (follow_exec == FALSE || psp->pr_dmodel == PR_MODEL_NATIVE)
-			warn("target performed exec of %s\n", execname);
+		warn("target performed exec of %s\n", execname);
 
 		io = mdb_fdio_create_path(NULL, execname, pt->p_oflags, 0);
 		if (io == NULL) {
@@ -943,58 +937,8 @@ pt_exec(mdb_tgt_t *t, int vid, void *private)
 	pt->p_ptl_ops = &proc_lwp_ops;
 	pt->p_ptl_hdl = NULL;
 
-	if (follow_exec && psp->pr_dmodel != PR_MODEL_NATIVE) {
-		const char *argv[3];
-		char *state, *env;
-		char pidarg[16];
-		size_t envlen;
-
-		if (realpath(getexecname(), execname) == NULL) {
-			warn("cannot follow PID %d -- failed to resolve "
-			    "debugger pathname for re-exec", (int)pid);
-			return;
-		}
-
-		warn("restarting debugger to follow PID %d ...\n", (int)pid);
-		mdb_dprintf(MDB_DBG_TGT, "re-exec'ing %s\n", execname);
-
-		(void) mdb_snprintf(pidarg, sizeof (pidarg), "-p%d", (int)pid);
-
-		state = mdb_get_config();
-		envlen = strlen(MDB_CONFIG_ENV_VAR) + 1 + strlen(state) + 1;
-		env = mdb_alloc(envlen, UM_SLEEP);
-		(void) snprintf(env, envlen,
-		    "%s=%s", MDB_CONFIG_ENV_VAR, state);
-
-		(void) putenv(env);
-
-		argv[0] = mdb.m_pname;
-		argv[1] = pidarg;
-		argv[2] = NULL;
-
-		if (mdb.m_term != NULL)
-			IOP_SUSPEND(mdb.m_term);
-
-		Prelease(P, PRELEASE_CLEAR | PRELEASE_HANG);
-		(void) execv(execname, (char *const *)argv);
-		warn("failed to re-exec debugger");
-
-		if (mdb.m_term != NULL)
-			IOP_RESUME(mdb.m_term);
-
-		t->t_pshandle = pt->p_idlehandle;
-		return;
-	}
-
 	pt_post_attach(t);	/* install tracing flags and activate events */
 	pt_activate_common(t);	/* initialize librtld_db and libthread_db */
-
-	if (psp->pr_dmodel != PR_MODEL_NATIVE && mdb.m_term != NULL) {
-		warn("loadable dcmds will not operate on non-native %d-bit "
-		    "data model\n", psp->pr_dmodel == PR_MODEL_ILP32 ? 32 : 64);
-		warn("use ::release -a and then run mdb -p %d to restart "
-		    "debugger\n", (int)pid);
-	}
 
 	if (follow_exec)
 		(void) mdb_tgt_continue(t, NULL);
@@ -4659,30 +4603,6 @@ pt_getareg(mdb_tgt_t *t, mdb_tgt_tid_t tid,
 		if (!MDB_TGT_R_IS_FP(rd_flags)) {
 			mdb_tgt_reg_t r = 0;
 
-#if defined(__sparc) && defined(_ILP32)
-			/*
-			 * If we are debugging on 32-bit SPARC, the globals and
-			 * outs can have 32 upper bits hiding in the xregs.
-			 */
-			/* gcc doesn't like >= R_G0 because R_G0 == 0 */
-			int is_g = (rd_num == R_G0 ||
-			    rd_num >= R_G1 && rd_num <= R_G7);
-			int is_o = (rd_num >= R_O0 && rd_num <= R_O7);
-			prxregset_t xrs;
-
-			if (is_g && PTL_GETXREGS(t, tid, &xrs) == 0 &&
-			    xrs.pr_type == XR_TYPE_V8P) {
-				r |= (uint64_t)xrs.pr_un.pr_v8p.pr_xg[
-				    rd_num - R_G0 + XR_G0] << 32;
-			}
-
-			if (is_o && PTL_GETXREGS(t, tid, &xrs) == 0 &&
-			    xrs.pr_type == XR_TYPE_V8P) {
-				r |= (uint64_t)xrs.pr_un.pr_v8p.pr_xo[
-				    rd_num - R_O0 + XR_O0] << 32;
-			}
-#endif	/* __sparc && _ILP32 */
-
 			/*
 			 * Avoid sign-extension by casting: recall that procfs
 			 * defines prgreg_t as a long or int and our native
@@ -5470,7 +5390,6 @@ mdb_proc_tgt_create(mdb_tgt_t *t, int argc, const char *argv[])
 	if (getrlimit(RLIMIT_NOFILE, &rlim) == 0) {
 		rlim.rlim_cur = rlim.rlim_max;
 		(void) setrlimit(RLIMIT_NOFILE, &rlim);
-		(void) enable_extended_FILE_stdio(-1, -1);
 	}
 
 	/*

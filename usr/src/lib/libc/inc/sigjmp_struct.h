@@ -21,6 +21,7 @@
 
 /*
  * Copyright (c) 2003, 2010, Oracle and/or its affiliates. All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #ifndef _SIGJMP_STRUCT_H
@@ -62,10 +63,8 @@ typedef struct {
 	ucontext_t	*sjs_uclink;
 	ulong_t		sjs_pad[_JBLEN - 6];
 	sigset_t	sjs_sigmask;
-#if defined(_LP64)
 	greg_t		sjs_asi;
 	greg_t		sjs_fprs;
-#endif
 	stack_t		sjs_stack;
 } sigjmp_struct_t;
 

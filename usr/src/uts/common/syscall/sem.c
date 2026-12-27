@@ -345,7 +345,6 @@ semctl(int semid, uint_t semnum, int cmd, uintptr_t arg)
 	int			retval = 0;
 	struct cred		*cr;
 	kmutex_t		*lock;
-	model_t			mdl = get_udatamodel();
 	struct semid_ds sid;
 	struct semid_ds64	ds64;
 
@@ -397,7 +396,7 @@ semctl(int semid, uint_t semnum, int cmd, uintptr_t arg)
 	case IPC_SET:
 
 		if (error = ipcperm_set(sem_svc, cr, &sp->sem_perm,
-		    &sid.sem_perm, mdl)) {
+		    &sid.sem_perm)) {
 			mutex_exit(lock);
 			return (set_errno(error));
 		}
@@ -413,7 +412,7 @@ semctl(int semid, uint_t semnum, int cmd, uintptr_t arg)
 			return (set_errno(error));
 		}
 
-		ipcperm_stat(&sid.sem_perm, &sp->sem_perm, mdl);
+		ipcperm_stat(&sid.sem_perm, &sp->sem_perm);
 		sid.sem_base = NULL;	/* kernel addr */
 		sid.sem_nsems = sp->sem_nsems;
 		sid.sem_otime = sp->sem_otime;

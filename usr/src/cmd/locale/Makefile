@@ -24,12 +24,12 @@
 # All rights reserved.
 #
 # Copyright 2022 Garrett D'Amore
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 PROG=	locale
 
 include ../Makefile.cmd
-include ../Makefile.cmd.64
 
 all: $(PROG)
 

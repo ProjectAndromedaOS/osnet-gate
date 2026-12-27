@@ -11,6 +11,7 @@
 
 #
 # Copyright 2014 Garrett D'Amore <garrett@damore.org>
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 include $(SRC)/Makefile.master
@@ -20,4 +21,3 @@ PROG = fpround_test
 include ../Makefile.com
 
 LDLIBS += -lm
-LDLIBS64 += -lm

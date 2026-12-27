@@ -22,6 +22,7 @@
 #
 # Copyright (c) 2007, 2010, Oracle and/or its affiliates. All rights reserved.
 # Copyright 2021 OmniOS Community Edition (OmniOSce) Association.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 #
@@ -122,7 +123,6 @@ SYMBOL_VERSION SUNWprivate_1.1 {
 	nv_unset;
 
 	# semi-private, needed for shcomp
-$if _ELF64
 	$if _x86
 	sh	{ ASSERT = { TYPE = OBJECT; SIZE = 1888; }; };
 	$elif _sparc
@@ -130,17 +130,6 @@ $if _ELF64
 	$else
 	$error Unknown architecture
 	$endif
-$elif _ELF32
-	$if _x86
-	sh	{ ASSERT = { TYPE = OBJECT; SIZE = 1216; }; };
-	$elif _sparc
-	sh	{ ASSERT = { TYPE = OBJECT; SIZE = 1224; }; };
-	$else
-	$error Unknown architecture
-	$endif
-$else
-$error unknown ELFCLASS
-$endif
 	e_dict	{ ASSERT = { TYPE = OBJECT; SIZE = 9; }; };
 
     local:

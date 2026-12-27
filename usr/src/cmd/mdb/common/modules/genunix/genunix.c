@@ -26,6 +26,7 @@
  * Copyright 2022 Garrett D'Amore
  * Copyright 2023 RackTop Systems, Inc.
  * Copyright 2026 Oxide Computer Company
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <mdb/mdb_param.h>
@@ -2092,14 +2093,10 @@ lg_walk_step(mdb_walk_state_t *wsp)
 }
 
 /*
- * The space available for the path corresponding to the locked vnode depends
- * on whether we are printing 32- or 64-bit addresses.
+ * The space available for the path corresponding to the locked vnode, given
+ * the width of the 64-bit addresses printed alongside it.
  */
-#ifdef _LP64
 #define	LM_VNPATHLEN	20
-#else
-#define	LM_VNPATHLEN	30
-#endif
 
 typedef struct mdb_lminfo_proc {
 	struct {
@@ -3240,17 +3237,12 @@ cpuinfo_walk_ithread(uintptr_t addr, const kthread_t *thr, cpuinfo_data_t *cid)
 #define	CPUINFO_IDWIDTH		3
 #define	CPUINFO_FLAGWIDTH	9
 
-#ifdef _LP64
 #if defined(__amd64)
 #define	CPUINFO_TWIDTH		16
 #define	CPUINFO_CPUWIDTH	16
 #else
 #define	CPUINFO_CPUWIDTH	11
 #define	CPUINFO_TWIDTH		11
-#endif
-#else
-#define	CPUINFO_CPUWIDTH	8
-#define	CPUINFO_TWIDTH		8
 #endif
 
 #define	CPUINFO_THRDELT		(CPUINFO_IDWIDTH + CPUINFO_CPUWIDTH + 9)

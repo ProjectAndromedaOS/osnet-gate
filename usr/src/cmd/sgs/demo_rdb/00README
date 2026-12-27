@@ -38,9 +38,8 @@ Makefile.com
 Makefile.targ	- common Makefiles included by ${MACH)/Makefile
 common/*	- common source code used for all architectures
 amd64/		- build directory contains architecture specific source files
-i386/		 	"	"	"	"
-amd64/Makefile	- makefiles to build rdb for each architecture
-i386/Makefile		"	"	"	"
+i386/		- x86 source files shared with the amd64 build
+amd64/Makefile	- makefile to build rdb
 test/*		- sample command files which can be used to test rdb
 
 
@@ -49,8 +48,7 @@ Building rdb
 
 To build rdb:
 
- % cd {amd64,i386}	- depending on which architecture
-					  you are building for
+ % cd amd64
  % make all
 
 To test the demo:

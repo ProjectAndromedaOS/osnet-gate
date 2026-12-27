@@ -72,7 +72,7 @@
 /*
  * From rpcsec module (common/rpcsec).
  */
-extern int sec_clnt_loadinfo(struct sec_data *, struct sec_data **, model_t);
+extern int sec_clnt_loadinfo(struct sec_data *, struct sec_data **);
 extern void sec_clnt_freeinfo(struct sec_data *);
 
 /*
@@ -431,8 +431,7 @@ nfs3_copyin(char *data, int datalen, struct nfs_args *nargs, nfs_fhandle *fh)
 			 */
 			if (args.nfs_ext_u.nfs_extA.secdata != NULL) {
 				error = sec_clnt_loadinfo((struct sec_data *)
-				    args.nfs_ext_u.nfs_extA.secdata, &secdata,
-				    get_udatamodel());
+				    args.nfs_ext_u.nfs_extA.secdata, &secdata);
 			}
 			nargs->nfs_ext_u.nfs_extA.secdata = secdata;
 		}
@@ -950,7 +949,7 @@ proceed:
 	if (svp_head->sv_next)
 		mi->mi_flags |= MI_LLOCK;
 
-	error = nfs_setopts(rtvp, DATAMODEL_NATIVE, args);
+	error = nfs_setopts(rtvp, args);
 
 errout:
 	if (rtvp != NULL) {
@@ -1741,7 +1740,7 @@ nfs3_mountroot(vfs_t *vfsp, whymountroot_t why)
 		return (error);
 	}
 
-	error = nfs_setopts(rtvp, DATAMODEL_NATIVE, &args);
+	error = nfs_setopts(rtvp, &args);
 	if (error) {
 		nfs_cmn_err(error, CE_WARN,
 		    "nfs3_mountroot: invalid root mount options");

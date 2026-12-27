@@ -22,6 +22,7 @@
 #
 # Copyright 2010 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 @ _START_
@@ -651,7 +652,7 @@
 @ MSG_STR_HLPOPTARG	"%s";
 @ MSG_STR_HLPOPTARG2	"%s %s";
 @ MSG_STR_ENVVAR	"ELFEDIT_PATH"
-@ MSG_STR_MODPATH	"%r/usr/lib/elfedit/%I"
+@ MSG_STR_MODPATH	"%r/usr/lib/elfedit"
 @ MSG_STR_EMPTY		""
 @ MSG_STR_DOT		"."
 @ MSG_STR_COLON		":"

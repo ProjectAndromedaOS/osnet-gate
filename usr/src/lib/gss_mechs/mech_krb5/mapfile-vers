@@ -19,6 +19,7 @@
 # CDDL HEADER END
 #
 # Copyright (c) 2006, 2010, Oracle and/or its affiliates. All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 #
@@ -293,11 +294,7 @@ SYMBOL_VERSION SUNWprivate_1.1 {
 	kg_seal;
 	kg_unseal;
 $if _x86
-$if _ELF64
 	kg_vdb	{ ASSERT = { TYPE = OBJECT; SIZE = 48; }; };
-$elif _ELF32
-	kg_vdb	{ ASSERT = { TYPE = OBJECT; SIZE = 36; }; };
-$endif
 $elif _sparc
 	kg_vdb	{ ASSERT = { TYPE = OBJECT; SIZE = 48; }; };
 $else
@@ -411,23 +408,12 @@ $endif
 						  SIZE = 4;
 						};
 					};
-$if _ELF64
 	krb5_cksumtypes_list		{
 					  ASSERT = {
 						  TYPE = OBJECT;
 						  SIZE = 672;
 						};
 					};
-$elif _ELF32
-	krb5_cksumtypes_list		{
-					  ASSERT = {
-						  TYPE = OBJECT;
-						  SIZE = 384;
-						};
-					};
-$else
-$error unknown ELFCLASS
-$endif
 	krb5_clear_error_message;
 	krb5_copy_addr;
 	krb5_copy_addresses;

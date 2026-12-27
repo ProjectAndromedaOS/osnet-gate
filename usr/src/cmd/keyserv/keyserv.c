@@ -23,6 +23,7 @@
  * Copyright 2017 Joyent Inc
  * Copyright 2009 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*	Copyright (c) 1984, 1986, 1987, 1988, 1989 AT&T */
@@ -47,7 +48,6 @@
  */
 
 #include <stdio.h>
-#include <stdio_ext.h>
 #include <stdlib.h>
 #include <sys/types.h>
 #include <sys/stat.h>
@@ -187,7 +187,6 @@ main(int argc, char *argv[])
 			limit = FD_SETSIZE;
 		rl.rlim_cur = limit;
 		(void) setrlimit(RLIMIT_NOFILE, &rl);
-		(void) enable_extended_FILE_stdio(-1, -1);
 	}
 
 	__key_encryptsession_pk_LOCAL = &__key_encrypt_pk_2_svc;

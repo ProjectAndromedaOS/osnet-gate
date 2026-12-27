@@ -22,6 +22,7 @@
 #
 # Copyright (c) 1999, 2010, Oracle and/or its affiliates. All rights reserved.
 # Copyright 2019 OmniOS Community Edition (OmniOSce) Association.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 include		$(SRC)/cmd/sgs/librtld/Makefile.com
@@ -32,13 +33,9 @@ CPPFLAGS +=	-I../../../../uts/intel/amd64/krtld
 
 all:		$(DYNLIB) $(LIBLINKS)
 
-install:	all $(ROOTLIBS64) $(ROOTCOMPATLINKS64)
+install:	all $(ROOTLIBS) $(ROOTCOMPATLINKS)
 
 CPPFLAGS +=	-D_ELF64
 
 
 include		$(SRC)/cmd/sgs/librtld/Makefile.targ
-include		$(SRC)/Makefile.master.64
-
-CONVLIBDIR =	$(CONVLIBDIR64)
-ELFLIBDIR =	$(ELFLIBDIR64)

@@ -21,6 +21,7 @@
 #
 # Copyright (c) 2001, 2010, Oracle and/or its affiliates. All rights reserved.
 # Copyright 2019 OmniOS Community Edition (OmniOSce) Association.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 LIBRARY=	rtld.a
@@ -69,7 +70,6 @@ DYNFLAGS +=	$(VERSREF)
 LDLIBS +=	$(CONVLIBDIR) -lconv -lc
 
 ROOTMDBLIB=	$(ROOT)/usr/lib/mdb/proc
-ROOTMDBLIB64=	$(ROOTMDBLIB)/$(MACH64)
-ROOTMDBLIBS=	$(ROOTMDBLIB)/$(MTARG)$(DYNLIB)
+ROOTMDBLIBS=	$(ROOTMDBLIB)/$(DYNLIB)
 
 CLEANFILES +=	$(BLTFILES)

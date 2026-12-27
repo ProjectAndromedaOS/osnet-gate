@@ -24,16 +24,13 @@
 /*
  * Copyright 2005 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #pragma weak __ccoshf = ccoshf
 
 #include "libm.h"
 #include "complex_wrapper.h"
-
-#if defined(__i386) && !defined(__amd64)
-extern int __swapRP(int);
-#endif
 
 static const float zero = 0.0F, half = 0.5F;
 
@@ -68,17 +65,10 @@ ccoshf(fcomplex z) {
 					F_IM(ans) = S * x;
 				}
 			} else {
-#if defined(__i386) && !defined(__amd64)
-				int	rp = __swapRP(fp_extended);
-#endif
 				/* return (C, S) * exp(x) / 2 */
 				w = __k_cexp((double)x, &n);
 				F_RE(ans) = (float)scalbn(C * w, n - 1);
 				F_IM(ans) = (float)scalbn(S * w, n - 1);
-#if defined(__i386) && !defined(__amd64)
-				if (rp != fp_extended)
-					(void) __swapRP(rp);
-#endif
 			}
 		} else {
 			t = expf(x) * half;

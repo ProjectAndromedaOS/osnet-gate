@@ -26,6 +26,7 @@
 #
 # Copyright (c) 2010, Intel Corporation.
 # All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 #
@@ -38,7 +39,7 @@ SVCMETHOD = svc-acpihpd
 
 include ../Makefile.cmd
 
-$(64ONLY)SUBDIRS= $(MACH)
+SUBDIRS= $(MACH)
 
 ROOTMANIFESTDIR = $(ROOTSVCPLATFORM)/${PLATFORM}
 

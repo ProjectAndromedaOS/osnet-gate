@@ -72,11 +72,7 @@
 
 #include "avl.h"
 
-#ifdef _LP64
 #define	LSPAN(type)	(P2ROUNDUP(sizeof (type), 16))
-#else
-#define	LSPAN(type)	(P2ROUNDUP(sizeof (type), 8))
-#endif
 
 #define	vpgtob(n)	((n) * sizeof (struct vpage))
 

@@ -11,11 +11,12 @@
 
 #
 # Copyright 2021 OmniOS Community Edition (OmniOSce) Association.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 include ../Makefile.lib
 
-$(BUILD64)SUBDIRS += $(MACH64)
+SUBDIRS = $(MACH64)
 
 HDRS =		lib9p.h
 HDRDIR =	common

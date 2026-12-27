@@ -25,6 +25,7 @@
  * Copyright 2016 Nexenta Systems, Inc.  All rights reserved.
  * Copyright 2022 RackTop Systems.
  * Copyright 2026 Oxide Computer Company
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*	Copyright (c) 1983, 1984, 1985, 1986, 1987, 1988, 1989 AT&T	*/
@@ -36,7 +37,6 @@
  */
 
 #include <stdio.h>
-#include <stdio_ext.h>
 #include <stdlib.h>
 #include <ctype.h>
 #include <sys/types.h>
@@ -494,8 +494,6 @@ main(int argc, char *argv[])
 		if (setrlimit(RLIMIT_NOFILE, &rl) != 0)
 			syslog(LOG_ERR, "setrlimit failed");
 	}
-
-	(void) enable_extended_FILE_stdio(-1, -1);
 
 	/* Upgrade SMF settings, if necessary. */
 	nfs_config_upgrade(NFSD);

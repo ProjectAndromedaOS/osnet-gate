@@ -23,6 +23,7 @@
 /*
  * Copyright 2006 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <stdio.h>
@@ -74,15 +75,6 @@ static char const *APPTRACE_VERBOSE_EXCLUDE = "APPTRACE_VERBOSE_EXCLUDE=";
 
 /* Some default values for the above */
 static char *LD_AUDIT = "LD_AUDIT=/usr/lib/abi/apptrace.so.1";
-#if	defined(sparc) || defined(__sparcv9)
-static char *LD_AUDIT_64 =
-	"LD_AUDIT_64=/usr/lib/abi/sparcv9/apptrace.so.1";
-#elif	defined(i386) || defined(__amd64)
-static char *LD_AUDIT_64 =
-	"LD_AUDIT_64=/usr/lib/abi/amd64/apptrace.so.1";
-#else
-#error Unsupported Platform
-#endif
 
 static char const *one = "1";
 
@@ -203,7 +195,6 @@ main(int argc, char **argv)
 	 * is exec()ed.
 	 */
 	(void) putenv(LD_AUDIT);
-	(void) putenv(LD_AUDIT_64);
 
 	/*
 	 * The environment is now all setup.
@@ -256,7 +247,6 @@ main(int argc, char **argv)
 				(void) fputs(gettext("\nRunning pstack:\n"),
 				    stderr);
 				(void) putenv("LD_AUDIT=");
-				(void) putenv("LD_AUDIT_64=");
 				(void) system("/usr/proc/bin/pstack core");
 #endif
 			}

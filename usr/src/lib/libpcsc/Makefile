@@ -11,14 +11,14 @@
 
 #
 # Copyright 2019 Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 include		../Makefile.lib
 
 HDRS =		wintypes.h winscard.h
 HDRDIR =	common
-SUBDIRS =	$(MACH)
-$(BUILD64)SUBDIRS +=	$(MACH64)
+SUBDIRS =	$(MACH64)
 
 all :=		TARGET = all
 clean :=	TARGET = clean

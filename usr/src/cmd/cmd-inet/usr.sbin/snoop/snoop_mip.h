@@ -22,6 +22,7 @@
 /*
  * Copyright (c) 1999 by Sun Microsystems, Inc.
  * All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #ifndef	_SNOOP_MIP_H
@@ -101,7 +102,7 @@ typedef struct registration_request_str {
 #endif /* _BIT_FIELDS_HTOL */
 #endif /* __sparc */
 
-#ifdef __i386
+#ifdef __x86
 #ifdef _BIT_FIELDS_LTOH
 typedef struct registration_request_str {
 	uchar_t		type;		/* must be REG_TYPE_REQ */
@@ -121,7 +122,7 @@ typedef struct registration_request_str {
 	ident_t		identification;	/* for replay protection */
 } regreq_t;
 #endif /* _BIT_FIELDS_LTOH */
-#endif /* __i386 */
+#endif /* __x86 */
 
 /*
  * Registration Reply sent by a home agent to a mobile node in
@@ -297,7 +298,7 @@ typedef struct mobility_agt_adv_extension {
 #endif /* _BIT_FIELDS_HTOL */
 #endif /* __sparc */
 
-#ifdef __i386
+#ifdef __x86
 #ifdef _BIT_FIELDS_LTOH
 typedef struct mobility_agt_adv_extension {
 	uchar_t		type;
@@ -316,7 +317,7 @@ typedef struct mobility_agt_adv_extension {
 	uchar_t		reserved;
 } mobagtadvext_t;
 #endif /* _BIT_FIELDS_LTOH */
-#endif /* __i386 */
+#endif /* __x86 */
 
 #ifdef __cplusplus
 }

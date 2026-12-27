@@ -23,6 +23,7 @@
 # Use is subject to license terms.
 #
 # Copyright 2018 Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 #
@@ -82,6 +83,5 @@ CPPFLAGS +=	-I$(SRC)/lib/libctf/common	\
 		-I$(SRC)/lib/libdwarf/common	\
 		-I$(SRC)/lib/mergeq		\
 		-DCTF_OLD_VERSIONS
-CFLAGS += $(CCVERBOSE)
 
 CERRWARN += $(CNOWARN_UNINIT)

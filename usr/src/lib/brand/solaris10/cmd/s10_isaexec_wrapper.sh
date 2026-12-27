@@ -20,6 +20,7 @@
 # CDDL HEADER END
 #
 # Copyright (c) 2009, 2010, Oracle and/or its affiliates. All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 #
@@ -30,8 +31,8 @@
 # All native executables must be run using the native linker.
 # By default, the kernel loads the linker at /lib/ld.so.1, which
 # in an s10 zone is the s10 linker.  Hence when we run the native
-# executable below, we explicitly specify /.SUNWnative/lib/ld.so.1 as our 32-
-# bit linker and /.SUNWnative/lib/64/ld.so.1 as our 64-bit linker.
+# executable below, we explicitly specify the native linker,
+# /.SUNWnative/lib/ld.so.1.
 # For convience we define "n" to be the native path prefix.
 # The initial s10_native argument is used as a way to tell the brand
 # emulation that it needs to set up the process to run as an unbranded
@@ -46,9 +47,6 @@ bname=`/usr/bin/basename $0`
 dname=`/usr/bin/dirname $0`
 echo $dname | /usr/bin/grep "^/" >/dev/null || dname=`/bin/pwd`/$dname
 dname=`(cd $dname 2>/dev/null && /bin/pwd 2>/dev/null)`
-arch64=/
-LC_ALL=C /usr/bin/file $n/$dname/$bname | /usr/bin/grep "64-bit" \
-    >/dev/null && arch64=/64/
 
 # This wrapper is running in the S10 zone so there is no L10N for the
 # following error msg.
@@ -58,11 +56,9 @@ if [ ! -f $n$dname/$bname ]; then
 fi
 
 exec $n/usr/lib/brand/solaris10/s10_native \
-    $n/lib${arch64}ld.so.1 \
+    $n/lib/ld.so.1 \
     -e LD_NOENVIRON=1 \
     -e LD_NOCONFIG=1 \
-    -e LD_PRELOAD_32=s10_npreload.so.1 \
-    -e LD_PRELOAD_64=s10_npreload.so.1 \
-    -e LD_LIBRARY_PATH_32="$n/lib:$n/usr/lib:$n/usr/lib/mps" \
-    -e LD_LIBRARY_PATH_64="$n/lib/64:$n/usr/lib/64:$n/usr/lib/mps/64" \
+    -e LD_PRELOAD=s10_npreload.so.1 \
+    -e LD_LIBRARY_PATH="$n/lib:$n/usr/lib:$n/usr/lib/mps" \
     $n$dname/$bname "$@"

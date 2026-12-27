@@ -23,6 +23,7 @@
 # Use is subject to license terms.
 #
 # Copyright (c) 2018, Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
 COMMONOBJS=	plugin_common.o
 OBJECTS=	$(PLUG_OBJS) $(COMMONOBJS)
@@ -44,11 +45,8 @@ LDLIBS +=	-lsocket -lc $(PLUG_LIBS)
 MAPFILES =	../../mapfile-vers
 
 ROOTLIBDIR=	$(ROOT)/usr/lib/sasl
-ROOTLIBDIR64=	$(ROOT)/usr/lib/sasl/$(MACH64)
 
-
-CFLAGS +=	$(CCVERBOSE) $(ENC_FLAGS)
-CFLAGS64 +=	$(ENC_FLAGS)
+CFLAGS +=	$(ENC_FLAGS)
 
 .KEEP_STATE:
 

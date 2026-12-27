@@ -20,6 +20,7 @@
 #
 #
 # Copyright (c) 2006, 2010, Oracle and/or its affiliates. All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 #
@@ -559,23 +560,12 @@ SYMBOL_VERSION SUNWprivate_1.1 {
 					  SIZE = 1;
 					};
 				};
-$if _ELF64
 	_first_term		{
 				  ASSERT = {
 					  TYPE = OBJECT;
 					  SIZE = 2032;
 					};
 				};
-$elif _ELF32
-	_first_term		{
-				  ASSERT = {
-					  TYPE = OBJECT;
-					  SIZE = 1340;
-					};
-				};
-$else
-$error unknown ELFCLASS
-$endif
 	fixterm;
 	force_doupdate;
 	_frst_bools		{

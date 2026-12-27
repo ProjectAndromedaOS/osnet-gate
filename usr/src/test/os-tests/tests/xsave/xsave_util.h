@@ -11,6 +11,7 @@
 
 /*
  * Copyright 2023 Oxide Computer Company
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #ifndef _XSAVE_UTIL_H
@@ -18,7 +19,7 @@
 
 /*
  * This file contains misc. pieces for use between our tests. This is
- * implemented in both xsave_util.c and xsave_asm32.s and xsave_asm64.s.
+ * implemented in both xsave_util.c and xsave_asm64.S.
  */
 
 #ifndef	_ASM

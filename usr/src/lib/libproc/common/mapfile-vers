@@ -349,10 +349,8 @@ SYMBOL_VERSION SUNWprivate_1.1 {
 
 $if _sparc
 	Plwp_getgwindows;
-$if _ELF64
 	Plwp_getasrs;
 	Plwp_setasrs;
-$endif
 $endif
 
     local:

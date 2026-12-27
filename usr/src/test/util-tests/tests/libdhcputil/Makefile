@@ -11,6 +11,7 @@
 
 #
 # Copyright 2026 Oxide Computer Company
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 include $(SRC)/Makefile.master
@@ -21,54 +22,42 @@ TESTDIR = $(ROOTOPTPKG)/tests
 SRCS = libdhcputil.c
 PROG = libdhcputil
 
-PROG32 = $(PROG:%=%.32)
 PROG64 = $(PROG:%=%.64)
 
-OBJS32 = $(SRCS:%.c=%.32.o)
 OBJS64 = $(SRCS:%.c=%.64.o)
 
 include $(SRC)/cmd/Makefile.cmd
 include $(SRC)/cmd/Makefile.ctf
 include $(SRC)/test/Makefile.com
 
-CMDS = $(PROG32:%=$(TESTDIR)/%) $(PROG64:%=$(TESTDIR)/%)
+CMDS = $(PROG64:%=$(TESTDIR)/%)
 $(CMDS) := FILEMODE = 0555
 
 CSTD = $(CSTD_GNU17)
 CTF_MODE = link
 
 LDLIBS += -ldhcputil
-LDLIBS64 += -ldhcputil
 CFLAGS += -_gcc=-Wall -_gcc=-Wextra
-CFLAGS64 += -_gcc=-Wall -_gcc=-Wextra
 
-all: $(PROG32) $(PROG64)
+all: $(PROG64)
 
 install: all $(CMDS)
 
 clobber: clean
-	-$(RM) $(PROG32) $(PROG64)
+	-$(RM) $(PROG64)
 
 clean:
-	-$(RM) $(OBJS32) $(OBJS64)
+	-$(RM) $(OBJS64)
 
-%.32.o: %.c
+%.64.o: %.c
 	$(COMPILE.c) -o $@ -c $<
 	$(POST_PROCESS_O)
 
-%.64.o: %.c
-	$(COMPILE64.c) -o $@ -c $<
-	$(POST_PROCESS_O)
-
-$(PROG32): $(OBJS32)
-	$(LINK.c) $(OBJS32) -o $@ $(LDLIBS)
-	$(POST_PROCESS)
-
 $(PROG64): $(OBJS64)
-	$(LINK64.c) $(OBJS64) -o $@ $(LDLIBS64)
+	$(LINK.c) $(OBJS64) -o $@ $(LDLIBS)
 	$(POST_PROCESS)
 
-$(CMDS): $(TESTDIR) $(PROG32) $(PROG64)
+$(CMDS): $(TESTDIR) $(PROG64)
 
 $(TESTDIR):
 	$(INS.dir)

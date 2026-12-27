@@ -23,6 +23,7 @@
 # Copyright (c) 1990, 2010, Oracle and/or its affiliates. All rights reserved.
 # Copyright (c) 2018, Joyent, Inc.
 # Copyright 2019 OmniOS Community Edition (OmniOSce) Association.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 LIBRARY=	libelf.a
@@ -44,9 +45,7 @@ COMOBJS=	ar.o		begin.o		cntl.o		cook.o \
 CLASSOBJS=	clscook64.o	newehdr64.o	newphdr64.o	update64.o \
 		checksum64.o
 BLTOBJS=	msg.o		xlate.o		xlate64.o
-MISCOBJS=	String.o	args.o		demangle.o	nlist.o \
-		nplist.o
-MISCOBJS64=	nlist.o
+MISCOBJS=	nlist.o
 
 OBJECTS=	$(BLTOBJS)  $(MACHOBJS)  $(COMOBJS)  $(CLASSOBJS) $(MISCOBJS)
 
@@ -79,9 +78,8 @@ BLTMESG=	$(SGSMSGDIR)/libelf
 BLTFILES=	$(BLTDEFS) $(BLTDATA) $(BLTMESG)
 
 SGSMSGCOM=	$(SRCDIR)/common/libelf.msg
-SGSMSG32=	$(SRCDIR)/common/libelf.32.msg
 SGSMSGTARG=	$(SGSMSGCOM)
-SGSMSGALL=	$(SGSMSGCOM) $(SGSMSG32)
+SGSMSGALL=	$(SGSMSGCOM)
 
 SGSMSGFLAGS1=	$(SGSMSGFLAGS) -m $(BLTMESG)
 SGSMSGFLAGS2=	$(SGSMSGFLAGS) -h $(BLTDEFS) -d $(BLTDATA) -n libelf_msg

@@ -29,6 +29,7 @@
 # Copyright 2026 Oxide Computer Company
 # Copyright 2025 Hans Rosenfeld
 # Copyright 2025 MNX Cloud, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 LIBCBASE=	.
@@ -148,12 +149,6 @@ GENOBJS=			\
 	strncpy.o		\
 	strnlen.o		\
 	sync_instruction_memory.o
-
-# Preserved solely to ease maintenance of 32-bit and 64-bit library builds
-# This macro should ALWAYS be empty; native APIs are already 'large file'.
-COMSYSOBJS64=
-
-SYSOBJS64=
 
 COMSYSOBJS=			\
 	__clock_timer.o		\
@@ -317,10 +312,6 @@ SYSOBJS=			\
 	uname.o			\
 	vforkx.o
 
-# Preserved solely to ease maintenance of 32-bit and 64-bit library builds
-# This macro should ALWAYS be empty; native APIs are already 'large file'.
-PORTGEN64=
-
 # objects from source under $(LIBCDIR)/port
 PORTFP=				\
 	__flt_decim.o		\
@@ -455,7 +446,6 @@ PORTGEN=			\
 	index.o			\
 	initgroups.o		\
 	insque.o		\
-	isaexec.o		\
 	isastream.o		\
 	isatty.o		\
 	killpg.o		\
@@ -629,10 +619,6 @@ PORTPRINT=			\
 	vfprintf.o		\
 	vsnprintf.o		\
 	vsprintf.o
-
-# Preserved solely to ease maintenance of 32-bit and 64-bit library builds
-# This macro should ALWAYS be empty; native APIs are already 'large file'.
-PORTSTDIO64=
 
 PORTSTDIO_W=			\
 	doscan_w.o
@@ -889,15 +875,11 @@ UNWINDMACHOBJS=			\
 	thrp_unwind.o		\
 	unwind.o
 
-pics/unwind.o:= COPTFLAG64 =
+pics/unwind.o:= COPTFLAG =
 
 UNWINDASMOBJS=			\
 	unwind_frame.o		\
 	unwind_wrap.o
-
-# Preserved solely to ease maintenance of 32-bit and 64-bit library builds
-# This macro should ALWAYS be empty; native APIs are already 'large file'.
-PORTSYS64=
 
 PORTSYS=			\
 	_autofssys.o		\
@@ -994,7 +976,6 @@ MOSTOBJS=			\
 	$(GENOBJS)		\
 	$(PORTFP)		\
 	$(PORTGEN)		\
-	$(PORTGEN64)		\
 	$(PORTI18N)		\
 	$(PORTI18N_COND)	\
 	$(PORTINET)		\
@@ -1003,10 +984,8 @@ MOSTOBJS=			\
 	$(PORTPRINT_W)		\
 	$(PORTREGEX)		\
 	$(PORTSTDIO)		\
-	$(PORTSTDIO64)		\
 	$(PORTSTDIO_W)		\
 	$(PORTSYS)		\
-	$(PORTSYS64)		\
 	$(AIOOBJS)		\
 	$(RTOBJS)		\
 	$(SECFLAGSOBJS)		\
@@ -1019,8 +998,6 @@ MOSTOBJS=			\
 	$(UNWINDASMOBJS)	\
 	$(COMSYSOBJS)		\
 	$(SYSOBJS)		\
-	$(COMSYSOBJS64)		\
-	$(SYSOBJS64)		\
 	$(VALUES)		\
 	$(BITOBJS)
 
@@ -1041,9 +1018,8 @@ CRTSRCS= ../../crt/amd64
 
 # include common library definitions
 include ../../Makefile.lib
-include ../../Makefile.lib.64
 
-CFLAGS64 += $(CTF_FLAGS)
+CFLAGS += $(CTF_FLAGS)
 
 CERRWARN += -_gcc=-Wno-parentheses
 CERRWARN += -_gcc=-Wno-switch
@@ -1080,8 +1056,6 @@ CPPFLAGS=	-D_REENTRANT -D$(MACH64) -D__$(MACH64) $(THREAD_DEBUG) \
 # breaks the libc compilation environment.
 ASFLAGS=	$(AS_PICFLAGS) -D_ASM \
 		$(CPPFLAGS) $(amd64_XARCH) -D__XOPEN_OR_POSIX=1
-ASFLAGS64=	$(AS_PICFLAGS) -D_ASM \
-		$(CPPFLAGS) $(amd64_XARCH) -D__XOPEN_OR_POSIX=1
 
 # As a favor to the dtrace syscall provider, libc still calls the
 # old syscall traps that have been obsoleted by the *at() interfaces.
@@ -1089,7 +1063,7 @@ ASFLAGS64=	$(AS_PICFLAGS) -D_ASM \
 CPPFLAGS += -D_RETAIN_OLD_SYSCALLS
 
 # proc64_id.o is built with defines in $(SRC)/uts/intel/sys/x86_archext.h
-pics/proc64_id.o	:= CFLAGS64 += -I$(SRC)/uts/intel
+pics/proc64_id.o	:= CFLAGS += -I$(SRC)/uts/intel
 
 # Inform the run-time linker about libc specialized initialization
 RTLDINFO =	-z rtldinfo=tls_rtldinfo
@@ -1130,34 +1104,11 @@ CLOBBERFILES +=	$(LIB_PIC)
 $(DYNLIB) := CRTI = crti.o
 $(DYNLIB) := CRTN = crtn.o
 
-# large-file-aware components that should be built large
-
-#$(COMSYSOBJS64:%=pics/%) := \
-#	CPPFLAGS += -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64
-
-#$(SYSOBJS64:%=pics/%) := \
-#	CPPFLAGS += -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64
-
-#$(PORTGEN64:%=pics/%) := \
-#	CPPFLAGS += -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64
-
-#$(PORTSTDIO64:%=pics/%) := \
-#	CPPFLAGS += -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64
-
-#$(PORTSYS64:%=pics/%) := \
-#	CPPFLAGS += -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64
-
 $(PORTSTDIO_W:%=pics/%) := \
 	CPPFLAGS += -D_WIDE
 
 $(PORTPRINT_W:%=pics/%) := \
 	CPPFLAGS += -D_WIDE
-
-$(PORTPRINT_C89:%=pics/%) := \
-	CPPFLAGS += -D_C89_INTMAX32
-
-$(PORTSTDIO_C89:%=pics/%) := \
-	CPPFLAGS += -D_C89_INTMAX32
 
 $(PORTI18N_COND:%=pics/%) := \
 	CPPFLAGS += -D_WCS_LONGLONG

@@ -23,6 +23,7 @@
 # Use is subject to license terms.
 #
 # Copyright (c) 2018, Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
 LIBRARY = libinetutil.a
 VERS =	  .1
@@ -43,7 +44,6 @@ SRCS =		$(COMDIR)/octet.c $(SRCDIR)/inetutil.c \
 
 LDLIBS +=	-lsocket -lc
 
-CFLAGS +=	$(CCVERBOSE)
 CPPFLAGS +=	-I$(SRCDIR)
 
 CERRWARN +=	-_gcc=-Wno-parentheses

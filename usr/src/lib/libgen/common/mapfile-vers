@@ -20,6 +20,7 @@
 #
 #
 # Copyright (c) 2006, 2010, Oracle and/or its affiliates. All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 #
@@ -78,9 +79,6 @@ SYMBOL_VERSION SUNW_1.1 {
 	strrspn;
 	strtrns;
 
-$if _ELF32
-	copylist64;	# largefiles interfaces for 32-bit applications
-$endif
 };
 
 SYMBOL_VERSION SUNWprivate_1.1 {

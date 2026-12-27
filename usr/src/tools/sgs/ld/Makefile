@@ -21,6 +21,7 @@
 #
 # Copyright (c) 1996 by Sun Microsystems, Inc.
 # All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
 include		../../Makefile.tools
 include		$(SRC)/cmd/sgs/ld/Makefile.com
@@ -31,7 +32,6 @@ NATIVE_LIBS +=	libc.so libumem.so
 MAPFILES =	$(SRCDIR)/common/mapfile-intf
 RPATH =		'-R$$ORIGIN/../../lib/$(MACH)/64'
 
-include		$(SRC)/Makefile.master.64
 include		$(SRC)/Makefile.native
 
 install: $(ROOTONBLDMACH64PROG)

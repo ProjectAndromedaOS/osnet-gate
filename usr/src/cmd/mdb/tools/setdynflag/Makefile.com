@@ -22,6 +22,7 @@
 #
 # Copyright 2004 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 .KEEP_STATE:
@@ -45,7 +46,6 @@ include $(SRC)/Makefile.native
 
 CPPFLAGS = -I../../common
 CFLAGS += $(CCVERBOSE)
-CFLAGS64 += $(CCVERBOSE)
 LDFLAGS += $(ZLAZYLOAD) $(BDIRECT)
 LDLIBS = -lelf
 NATIVE_LIBS += libelf.so libc.so

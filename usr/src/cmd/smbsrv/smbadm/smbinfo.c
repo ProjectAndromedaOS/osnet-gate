@@ -11,6 +11,7 @@
 
 /*
  * Copyright 2022 RackTop Systems, Inc.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <err.h>
@@ -300,12 +301,10 @@ cmd_close_ofile(int argc, char **argv)
 			warnx(_("Invalid file id '%s'"), argv[i]);
 			return (2);
 		}
-#ifdef _LP64
 		if (ul > UINT32_MAX) {
 			warnx(_("File id %lu too large"), ul);
 			return (2);
 		}
-#endif
 
 		/*
 		 * See SMB_IOC_FILE_CLOSE (ioc.uniqid)

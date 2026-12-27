@@ -11,11 +11,10 @@
 
 # Copyright 2016, Richard Lowe.
 # Copyright (c) 2018, Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
 include $(SRC)/Makefile.master
-include $(SRC)/Makefile.master.64
 include $(SRC)/cmd/Makefile.cmd
-include $(SRC)/cmd/Makefile.cmd.64
 
 ROOTOPTPKG = $(ROOT)/opt/libc-tests
 TESTDIR = $(ROOTOPTPKG)/tests/select
@@ -26,7 +25,7 @@ PROGS= select_test
 CSTD= $(CSTD_GNU99)
 
 select_test: select_test.c
-	$(LINK64.c) -o $@ select_test.c $(LDLIBS64)
+	$(LINK.c) -o $@ select_test.c $(LDLIBS)
 	$(POST_PROCESS)
 
 SCRIPTS=select.sh
@@ -55,9 +54,6 @@ $(ROOTBINDIR)/%: %
 
 $(TESTDIR):
 	$(INS.dir)
-
-$(TESTDIR)/%: %
-	$(INS.file)
 
 $(TESTDIR)/%: %
 	$(INS.file)

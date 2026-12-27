@@ -11,11 +11,11 @@
 
 #
 # Copyright (c) 2015 by Delphix. All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 include $(SRC)/Makefile.master
 
-SUBDIRS = $(MACH)
-$(BUILD64) SUBDIRS += $(MACH64)
+SUBDIRS = $(MACH64)
 
 include $(SRC)/test/Makefile.com

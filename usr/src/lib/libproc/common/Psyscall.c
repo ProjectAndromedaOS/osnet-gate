@@ -26,6 +26,7 @@
 /*
  * Copyright (c) 2013, Joyent, Inc. All rights reserved.
  * Copyright 2026 Oxide Computer Company
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <stdio.h>
@@ -333,11 +334,6 @@ Psyscall(struct ps_prochandle *P,
 		goto bad1;	/* dead processes can't perform system calls */
 
 	model = P->status.pr_dmodel;
-#ifndef _LP64
-	/* We must be a 64-bit process to deal with a 64-bit process */
-	if (model == PR_MODEL_LP64)
-		goto bad9;
-#endif
 
 	/*
 	 * Create the /proc agent LWP in the process to do all the work.
@@ -364,7 +360,6 @@ Psyscall(struct ps_prochandle *P,
 	 * Validate arguments and compute the stack frame parameters.
 	 * Begin with the current stack pointer.
 	 */
-#ifdef _LP64
 	if (model == PR_MODEL_LP64) {
 		sp = P->status.pr_lwp.pr_reg[R_SP] + STACK_BIAS;
 #if defined(__amd64)
@@ -379,12 +374,9 @@ Psyscall(struct ps_prochandle *P,
 #endif
 		sp = PSTACK_ALIGN64(sp);
 	} else {
-#endif
 		sp = (uint32_t)P->status.pr_lwp.pr_reg[R_SP];
 		sp = PSTACK_ALIGN32(sp);
-#ifdef _LP64
 	}
-#endif
 
 	/*
 	 * For each AT_BYREF argument, compute the necessary
@@ -411,11 +403,9 @@ Psyscall(struct ps_prochandle *P,
 			/* allocate stack space for BYREF argument */
 			if (adp->arg_size == 0 || adp->arg_size > MAXARGL)
 				goto bad7;	/* programming error */
-#ifdef _LP64
 			if (model == PR_MODEL_LP64)
 				sp = PSTACK_ALIGN64(sp - adp->arg_size);
 			else
-#endif
 				sp = PSTACK_ALIGN32(sp - adp->arg_size);
 			adp->arg_value = sp;	/* stack address for object */
 			break;
@@ -578,9 +568,6 @@ bad17:	Perr++;
 	Perr++;
 	Perr++;
 bad10:	Perr++;
-#ifndef _LP64
-bad9:
-#endif
 	Perr++;
 bad8:	Perr++;
 bad7:	Perr++;

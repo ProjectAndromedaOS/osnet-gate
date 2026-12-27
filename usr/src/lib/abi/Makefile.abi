@@ -22,6 +22,7 @@
 #
 # Copyright 2004 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 # ident	"%Z%%M%	%I%	%E% SMI"
 #
@@ -31,13 +32,11 @@
 include		$(SRC)/lib/Makefile.lib
 
 SRCDIR = 	../common
-CFLAGS +=	$(CCVERBOSE)
 
 #
 # All ABI libraries are installed under usr/lib/abi rather than usr/lib,
 # so override it here.
 #
 ROOTLIBDIR =	$(ROOT)/usr/lib/abi
-ROOTLIBDIR64 =	$(ROOT)/usr/lib/abi/$(MACH64)
 
 .KEEP_STATE:

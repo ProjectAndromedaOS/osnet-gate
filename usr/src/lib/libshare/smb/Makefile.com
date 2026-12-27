@@ -25,6 +25,7 @@
 # Copyright 2017 Nexenta Systems, Inc.  All rights reserved.
 #
 # Copyright (c) 2018, Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
 LIBRARY =	libshare_smb.a
 VERS =		.1
@@ -40,7 +41,6 @@ OBJECTS =	$(LIBOBJS) $(SMBCOMMON_OBJ) $(SMBBASE_OBJ)
 include ../../../Makefile.lib
 
 ROOTLIBDIR =	$(ROOT)/usr/lib/fs/smb
-ROOTLIBDIR64 =	$(ROOT)/usr/lib/fs/smb/$(MACH64)
 
 LIBSRCS = $(LIBOBJS:%.o=$(SRCDIR)/%.c)
 
@@ -49,8 +49,6 @@ LDLIBS +=	-lshare -lscf -luuid -ldlpi -lnsl -lnvpair -lxml2 -lumem -lc
 NATIVE_LIBS +=	libxml2.so
 
 CSTD =		$(CSTD_GNU99)
-
-CFLAGS +=	$(CCVERBOSE)
 
 CPPFLAGS +=	-D_REENTRANT -I$(ADJUNCT_PROTO)/usr/include/libxml2 \
 		-I$(SRCDIR)/../common

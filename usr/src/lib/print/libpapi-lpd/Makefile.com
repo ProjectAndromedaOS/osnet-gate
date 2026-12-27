@@ -23,6 +23,7 @@
 # Use is subject to license terms.
 #
 # Copyright (c) 2018, Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
 LIBRARY =		psm-lpd.a
 VERS =			.1
@@ -35,7 +36,6 @@ include ../../../Makefile.lib
 SRCDIR =	../common
 
 ROOTLIBDIR=	$(ROOT)/usr/lib/print
-ROOTLIBDIR64=	$(ROOT)/usr/lib/print/$(MACH)
 
 EXTRALINKS=	$(ROOTLIBDIR)/psm-rfc-1179.so
 $(EXTRALINKS):	$(ROOTLINKS)

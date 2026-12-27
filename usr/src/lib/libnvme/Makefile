@@ -11,6 +11,7 @@
 
 #
 # Copyright 2024 Oxide Computer Company
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 include ../Makefile.lib
@@ -18,21 +19,7 @@ include ../Makefile.lib
 HDRS = libnvme.h
 HDRDIR = common
 
-#
-# Most of the types that we use to talk to the kernel have embedded pointers or
-# sizes in them. For the ones that should be agnostic, verify that here.
-#
-TYPECHECK_LIB =	libnvme.so.1
-TYPELIST = \
-	nvme_ioctl_ctrl_info_t	\
-	nvme_ioctl_common_t	\
-	nvme_ioctl_format_t	\
-	nvme_ioctl_fw_commit_t	\
-	nvme_ioctl_lock_t	\
-	nvme_ioctl_unlock_t
-
-SUBDIRS = $(MACH)
-$(BUILD64)SUBDIRS += $(MACH64)
+SUBDIRS = $(MACH64)
 
 all := TARGET = all
 clean := TARGET = clean
@@ -47,7 +34,7 @@ install: install_h $(SUBDIRS)
 
 install_h: $(ROOTHDRS)
 
-check: $(CHECKHDRS) $(TYPECHECK)
+check: $(CHECKHDRS)
 
 $(SUBDIRS): FRC
 	@cd $@; pwd; $(MAKE) $(TARGET)

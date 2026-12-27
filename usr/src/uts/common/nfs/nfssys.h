@@ -22,6 +22,7 @@
  * Copyright 2008 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
  * Copyright 2023 MNX Cloud, Inc.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*	Copyright (c) 1983, 1984, 1985, 1986, 1987, 1988, 1989 AT&T	*/
@@ -313,13 +314,13 @@ struct nfs4_svc_args32 {
 #include <sys/systm.h>		/* for rval_t typedef */
 
 extern int	nfssys(enum nfssys_op opcode, void *arg);
-extern int	exportfs(struct exportfs_args *, model_t, cred_t *);
-extern int	nfs_getfh(struct nfs_getfh_args *, model_t, cred_t *);
-extern int	nfs_svc(struct nfs_svc_args *, model_t);
+extern int	exportfs(struct exportfs_args *, cred_t *);
+extern int	nfs_getfh(struct nfs_getfh_args *, cred_t *);
+extern int	nfs_svc(struct nfs_svc_args *);
 extern int	lm_svc(struct lm_svc_args *uap);
 extern int	lm_shutdown(void);
-extern int	nfsl_flush(struct nfsl_flush_args *, model_t);
-extern int	nfs4_svc(struct nfs4_svc_args *, model_t);
+extern int	nfsl_flush(struct nfsl_flush_args *);
+extern int	nfs4_svc(struct nfs4_svc_args *);
 extern int	rdma_start(struct rdma_svc_args *);
 extern int	rfs4_clear_client_state(struct nfs4clrst_args *);
 extern void	nfs_idmap_args(struct nfsidmap_args *);

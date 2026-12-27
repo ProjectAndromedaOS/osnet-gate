@@ -21,6 +21,7 @@
 #
 # Copyright 2006 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
 Writing Library Makefiles in ON
 ===============================
@@ -54,11 +55,11 @@ Your library should consist of a hierarchical collection of Makefiles:
 
 	lib/<library>/<isa>/Makefile
 
-	  These are your library's ISA-specific Makefiles, one per ISA
-	  (usually sparc and i386, and often sparcv9 and amd64).  These
-	  Makefiles should include your common Makefile and then provide any
-	  needed ISA-specific rules and definitions, perhaps overriding those
-	  provided in your common Makefile.
+	  This is your library's ISA-specific Makefile, in the $(MACH64)
+	  directory (amd64).  It should include your common Makefile and then
+	  provide any needed ISA-specific rules and definitions, perhaps
+	  overriding those provided in your common Makefile.  All libraries
+	  are built as native 64-bit objects.
 
 To simplify their maintenance and construction, $(SRC)/lib has a handful of
 provided Makefiles that yours must include; the examples provided throughout
@@ -68,11 +69,6 @@ Makefiles before introducing your own custom build macros or rules.
 	lib/Makefile.lib:
 
 	  This contains the bulk of the macros for building shared objects.
-
-	lib/Makefile.lib.64
-
-	  This contains macros for building 64-bit objects, and should be
-	  included in Makefiles for 64-bit native ISAs.
 
 	lib/Makefile.rootfs
 
@@ -213,15 +209,7 @@ ISA-specific Makefiles.  You can do this by:
 
 	1. Setting SUBDIRS to the list of directories to descend into:
 
-		SUBDIRS = $(MACH)
-
-	   Note that if your library is also built 64-bit, then you should
-	   also specify
-
-		$(BUILD64)SUBDIRS += $(MACH64)
-
-	   so that SUBDIRS contains $(MACH64) if and only if you're compiling
-	   on a 64-bit ISA.
+		SUBDIRS = $(MACH64)
 
 	2. Providing a common "descend into SUBDIRS" rule:
 
@@ -254,8 +242,7 @@ top-level library Makefile (license notice and copyright omitted):
 
 	HDRS =		libinetutil.h
 	HDRDIR =	common
-	SUBDIRS =	$(MACH)
-	$(BUILD64)SUBDIRS += $(MACH64)
+	SUBDIRS =	$(MACH64)
 
 	all :=		TARGET = all
 	clean :=	TARGET = clean
@@ -285,8 +272,7 @@ definitions that are the same on all ISAs.  However, for reasons of
 maintainability and cleanliness, you're encouraged to place even
 ISA-dependent rules and definitions, as long you express them in an
 ISA-independent way (e.g., by using $(MACH), $(TARGETMACH), and their kin).
-(TARGETMACH is the same as MACH for 32-bit targets, and the same as MACH64
-for 64-bit targets).
+(TARGETMACH is the same as MACH64).
 
 The common Makefile can be conceptually split up into four sections:
 
@@ -355,17 +341,10 @@ The third section typically consists of the following macros:
 
 	ROOTLIBDIR (if your library installs to a nonstandard directory)
 
-	  Set to the directory your 32-bit shared objects will install into
-	  with the standard $(ROOTxxx) macros.  Since this defaults to
+	  Set to the directory your shared objects will install into with
+	  the standard $(ROOTxxx) macros.  Since this defaults to
 	  $(ROOT)/usr/lib ($(ROOT)/lib if you included Makefile.rootfs),
 	  you usually do not need to set this.
-
-	ROOTLIBDIR64 (if your library installs to a nonstandard directory)
-
-	  Set to the directory your 64-bit shared objects will install into
-	  with the standard $(ROOTxxx64) macros.  Since this defaults to
-	  $(ROOT)/usr/lib/$(MACH64) ($(ROOT)/lib/$(MACH64) if you included
-	  Makefile.rootfs), you usually do not need to set this.
 
 	SRCDIR
 
@@ -407,8 +386,7 @@ The third section typically consists of the following macros:
 
 	   Appended with any flags that need to be passed to the C
 	   preprocessor (typically -D and -I flags).  When compiling MT-safe
-	   code, CPPFLAGS *must* include -D_REENTRANT.  When compiling large
-	   file aware code, CPPFLAGS *must* include -D_FILE_OFFSET_BITS=64.
+	   code, CPPFLAGS *must* include -D_REENTRANT.
 
 	CFLAGS
 
@@ -416,25 +394,11 @@ The third section typically consists of the following macros:
 	   Minimally, append `$(CCVERBOSE)'.  Keep in mind that you should
 	   add any C preprocessor flags to CPPFLAGS, not CFLAGS.
 
-	CFLAGS64 (if necessary)
-
-	   Appended with any flags that need to be passed to the C compiler
-	   when compiling 64-bit code.  Since all 64-bit code is compiled
-	   $(CCVERBOSE), you usually do not need to modify CFLAGS64.
-
 	COPTFLAG (if necessary)
 
-	   Set to control the optimization level used by the C compiler when
-	   compiling 32-bit code.  You should only set this if absolutely
-	   necessary, and it should only contain optimization-related
-	   settings (or -g).
-
-	COPTFLAG64 (if necessary)
-
-	   Set to control the optimization level used by the C compiler when
-	   compiling 64-bit code.  You should only set this if absolutely
-	   necessary, and it should only contain optimization-related
-	   settings (or -g).
+	   Set to control the optimization level used by the C compiler.
+	   You should only set this if absolutely necessary, and it should
+	   only contain optimization-related settings (or -g).
 
 	COMPATLINKS (if necessary)
 
@@ -444,10 +408,6 @@ The third section typically consists of the following macros:
 
           COMPATLINKS= usr/lib/libfoo.so
           $(ROOT)/usr/lib/libfoo.so := COMPATLINKTARGET= libbar.so
-
-	COMPATLINKS64 (if necessary)
-
-          As COMPATLINKS, above, for 64bit objects.
 
 Of course, you may use other macros as necessary.
 
@@ -520,48 +480,24 @@ automatically picked up.
 The ISA-Specific Makefiles
 --------------------------
 
-As the name implies, your ISA-specific Makefiles should contain macros and
+As the name implies, your ISA-specific Makefile should contain macros and
 rules that cannot be expressed in an ISA-independent way.  Usually, the only
-rule you will need to put here is `install', which has different dependencies
-for 32-bit and 64-bit libraries.  For instance, here are the ISA-specific
-Makefiles for libinetutil:
-
-	sparc/Makefile:
-
-		include ../Makefile.com
-
-		install: all $(ROOTLIBS) $(ROOTLINKS)
-
-	sparcv9/Makefile:
-
-		include ../Makefile.com
-		include ../../Makefile.lib.64
-
-		install: all $(ROOTLIBS64) $(ROOTLINKS64)
-
-	i386/Makefile:
-
-		include ../Makefile.com
-
-		install: all $(ROOTLIBS) $(ROOTLINKS)
+rule you will need to put here is `install'.  For instance, here is the
+ISA-specific Makefile for libinetutil:
 
 	amd64/Makefile:
 
 		include ../Makefile.com
-		include ../../Makefile.lib.64
 
-		install: all $(ROOTLIBS64) $(ROOTLINKS64)
+		install: all $(ROOTLIBS) $(ROOTLINKS) $(ROOTCOMPATLINKS)
 
-If you included Makefile.rootfs to install your library into /lib, you should
-also add $(ROOTCOMPATLINKS) and $(ROOTCOMPATLINKS64) to your install: target
-to install compatibility symlinks into /usr/lib.
+Since libinetutil includes Makefile.rootfs to install the library into /lib,
+$(ROOTCOMPATLINKS) is added to the install: target to install compatibility
+symlinks into /usr/lib.
 
-Observe that there is no .KEEP_STATE directive in these Makefiles, since all
-of these Makefiles include libinetutil/Makefile.com, and it already has a
-.KEEP_STATE directive.  Also, note that the 64-bit Makefiles also include
-Makefile.lib.64, which overrides some of the definitions contained in the
-higher level Makefiles included by the common Makefile so that 64-bit
-compiles work correctly.
+Observe that there is no .KEEP_STATE directive in this Makefile, since it
+includes libinetutil/Makefile.com, and that already has a .KEEP_STATE
+directive.
 
 CTF Data in Libraries
 ---------------------
@@ -585,12 +521,12 @@ outlined in this document:
 
 	lib/libdhcputil
 
-	  Example of a simple 32-bit only library.
+	  Example of a simple library.
 
 	lib/libdhcpagent
 
-	  Example of a simple 32/64-bit library that obtains its sources
-	  from multiple directories.
+	  Example of a simple library that obtains its sources from multiple
+	  directories.
 
 	lib/nametoaddr/straddr
 

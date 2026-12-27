@@ -21,6 +21,7 @@
 #
 # Copyright 2009 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 LIBRARY=	libdevid.a
 VERS=		.1
@@ -37,8 +38,6 @@ LIBS =		$(DYNLIB)
 # Libraries added to the next line must be present in miniroot
 #
 LDLIBS +=	-ldevinfo -lc
-
-CFLAGS +=	$(CCVERBOSE)
 
 .KEEP_STATE:
 

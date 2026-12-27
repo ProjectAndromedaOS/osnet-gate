@@ -24,6 +24,7 @@
 # Use is subject to license terms.
 #
 # Copyright (c) 2018, Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
 #
 #	Paths to the base of the uts directory trees
@@ -52,7 +53,6 @@ INSTALL_TARGET	= $(BINARY) $(ROOTMODULE) $(ROOT_CONFFILE)
 INC_PATH	+= -I$(CONF_SRCDIR)
 
 CFLAGS		+=  -DSOLARIS11 -xO4
-CFLAGS64	+=  -DSOLARIS11 -xO -I./
 
 #
 #	Driver depends on MAC & IP

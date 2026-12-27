@@ -11,6 +11,7 @@
 
 /*
  * Copyright 2020 Robert Mustacchi
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -233,11 +234,7 @@ open_memstream(char **bufp, size_t *sizep)
 		goto cleanup;
 	}
 
-#ifdef	_LP64
 	iop->_flag = (iop->_flag & ~_DEF_FLAG_MASK) | _IOWRT;
-#else
-	iop->_flag = _IOWRT;
-#endif
 
 	/*
 	 * Update the user pointers now, in case a call to fflush() happens

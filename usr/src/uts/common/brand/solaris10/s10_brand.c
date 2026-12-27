@@ -209,10 +209,8 @@ s10_native(void *cmd, void *args)
 	 * The sizeof has an extra value for the trailing '\0' so this covers
 	 * the appended " " in the following strcmps.
 	 */
-	if (strncmp(up->u_psargs, BRAND_NATIVE_LINKER64 " ",
-	    sizeof (BRAND_NATIVE_LINKER64)) != 0 &&
-	    strncmp(up->u_psargs, BRAND_NATIVE_LINKER32 " ",
-	    sizeof (BRAND_NATIVE_LINKER32)) != 0)
+	if (strncmp(up->u_psargs, BRAND_NATIVE_LINKER " ",
+	    sizeof (BRAND_NATIVE_LINKER)) != 0)
 		return (0);
 
 	mutex_enter(&curproc->p_lock);

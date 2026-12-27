@@ -26,6 +26,7 @@
 # Copyright 2016 RackTop Systems.
 # Copyright 2026 OmniOS Community Edition (OmniOSce) Association.
 # Copyright 2020 Peter Tribble
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 include $(SRC)/Makefile.master
@@ -138,8 +139,8 @@ PKGVERS= $(PKGVERS_COMPONENT),$(PKGVERS_BUILTON)-$(PKGVERS_BRANCH)
 
 #
 # The ARCH32 and ARCH64 macros are used in the manifests to express
-# architecture-specific subdirectories in the installation paths
-# for isaexec'd commands.
+# architecture-specific components of the installation paths, such as
+# platform names and kernel module subdirectories.
 #
 # We can't simply use $(MACH32) and $(MACH64) here, because they're
 # only defined for the build architecture.  To do cross-platform
@@ -178,10 +179,8 @@ PKGMOG_DEFINES= \
 	PKGVERS_BRANCH=$(PKGVERS_BRANCH) \
 	PKGVERS=$(PKGVERS) \
 	PERL_ARCH=$(PERL_ARCH) \
-	PERL_ARCH64=$(PERL_ARCH64) \
 	PERL_VERSION=$(PERL_VERSION) \
 	PERL_PKGVERS=$(PERL_PKGVERS) \
-	BUILDPERL32=$(BUILDPERL32) \
 	BUILDPERL64=$(BUILDPERL64) \
 	PYTHON3_VERSION=$(PYTHON3_VERSION) \
 	PYTHON3b_VERSION=$(PYTHON3b_VERSION) \

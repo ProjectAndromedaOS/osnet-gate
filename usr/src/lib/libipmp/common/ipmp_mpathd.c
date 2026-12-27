@@ -22,6 +22,7 @@
  * Use is subject to license terms.
  *
  * Copyright 2021 Tintri by DDN, Inc. All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -195,10 +196,8 @@ ipmp_writetlv(int fd, ipmp_infotype_t type, size_t len, void *value)
 	int	retval;
 	uint32_t tlen;
 
-#if defined(_LP64)
 	if (len > UINT32_MAX)
 		return (IPMP_EPROTO);
-#endif
 
 	tlen = (uint32_t)len;
 

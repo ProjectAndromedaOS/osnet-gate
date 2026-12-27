@@ -26,6 +26,7 @@
 /*
  * Copyright (c) 2012, Joyent, Inc. All rights reserved.
  * Copyright (c) 2016 by Delphix. All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <assert.h>
@@ -39,7 +40,6 @@
 #include <signal.h>
 #include <stdarg.h>
 #include <stdio.h>
-#include <stdio_ext.h>
 #include <stdlib.h>
 #include <string.h>
 #include <syslog.h>
@@ -712,10 +712,6 @@ main(int argc, char *argv[])
 	 */
 	fd_new.rlim_max = fd_new.rlim_cur = CONFIGD_MAX_FDS;
 	(void) setrlimit(RLIMIT_NOFILE, &fd_new);
-
-#ifndef NATIVE_BUILD /* Allow building on snv_38 and earlier; remove later. */
-	(void) enable_extended_FILE_stdio(-1, -1);
-#endif
 
 	if ((ret = backend_init(dbpath, npdbpath, have_npdb)) !=
 	    CONFIGD_EXIT_OKAY)

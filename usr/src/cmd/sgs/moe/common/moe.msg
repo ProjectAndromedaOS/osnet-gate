@@ -1,6 +1,7 @@
 #
 # Copyright 2005 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 # CDDL HEADER START
 #
@@ -32,19 +33,17 @@
 
 # Usage Messages
 
-@ MSG_ARG_USAGE		"usage: %s [-c] [-32 | -64] [-s | -v] path\n\
+@ MSG_ARG_USAGE		"usage: %s [-c] [-64] [-s | -v] path\n\
 			 \t[-c]\t\tdisplay the class of object\n\
-			 \t[-32]\t\tonly expand 32-bit objects\n\
 			 \t[-64]\t\tonly expand 64-bit objects\n\
 			 \t[-s]\t\tsuppress all messages\n\
 			 \t[-v]\t\tverbose (show error messages)\n"
 
-@ MSG_PRE_32		"32-bit: "
 @ MSG_PRE_64		"64-bit: "
 
 @ _END_
 
-@ MSG_STR_OPTIONS	"c3:6:l:sv"
+@ MSG_STR_OPTIONS	"c6:l:sv"
 @ MSG_STR_EMPTY		""
 
 @ MSG_FMT_SIMPLE	"%s%s\n"

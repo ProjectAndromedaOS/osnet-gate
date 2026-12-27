@@ -22,13 +22,13 @@
 #
 # Copyright 2004 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 .KEEP_STATE:
 
 include ../Makefile.com
-include ../../Makefile.cmd.64
 
-all: $(LIB)
+all:	$(PROG) $(LIB)
 
-install: all  $(ROOTLIB64) $(ROOTLINKS64)
+install: all $(ROOTBIN) $(ROOTPROG) $(ROOTICONVLIB)

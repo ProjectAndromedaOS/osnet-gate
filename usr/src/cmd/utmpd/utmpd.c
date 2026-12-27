@@ -26,6 +26,7 @@
 /*
  * Copyright 2007 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*	Copyright (c) 1984, 1986, 1987, 1988, 1989 AT&T	*/
@@ -295,8 +296,6 @@ main(int argc, char *argv[])
 		}
 	} else
 		fatal("getrlimit returned failure");
-
-	(void) enable_extended_FILE_stdio(-1, -1);
 
 	if ((WTMPXfd = open(WTMPX_FILE, O_RDONLY)) < 0)
 		nonfatal("WARNING: unable to open " WTMPX_FILE " for update.");

@@ -26,6 +26,7 @@
 # Copyright (c) 2019 Carlos Neira <cneirabustos@gmail.com>
 # Copyright 2019 OmniOS Community Edition (OmniOSce) Association.
 # Copyright 2019 Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 .KEEP_STATE:
@@ -105,17 +106,14 @@ proc_TGTFLAGS		= -D_USER
 CSTD			= $(CSTD_GNU99)
 
 CFLAGS			+= $(CCVERBOSE)
-CFLAGS64		+= $(CCVERBOSE)
 CPPFLAGS		+= $($(MDBTGT)_TGTFLAGS) -I../../../common
 LDFLAGS			+= $(ZTEXT)
-LDFLAGS64		+= $(ZTEXT)
 AS_CPPFLAGS		+= -D_ASM
 
 SMOFF += all_func_returns,index_overflow
 
 # Module type-specific compiler flags
 $(MODOBJS) :=	CFLAGS += $(C_BIGPICFLAGS)
-$(MODOBJS) :=	CFLAGS64 += $(C_BIGPICFLAGS)
 $(KMODOBJS) :=	CPPFLAGS += -D_KMDB
 $(KMODOBJS) :=	DTS_ERRNO =
 $(KMODFILE) :=	STACKPROTECT = none
@@ -129,7 +127,7 @@ MAPFILE-EXT	= $(SRC)/cmd/mdb/common/modules/conf/mapfile-extern
 
 #
 # kmdb is a kernel module, so we'll use the kernel's build flags.
-$(KMODOBJS) := CFLAGS64 += $(STAND_FLAGS_64)
+$(KMODOBJS) := CFLAGS += $(STAND_FLAGS)
 
 #
 # Override this to pull source files from another directory

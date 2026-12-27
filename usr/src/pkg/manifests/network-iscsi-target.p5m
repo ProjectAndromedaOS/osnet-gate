@@ -23,6 +23,7 @@
 # Copyright (c) 2010, Oracle and/or its affiliates. All rights reserved.
 # Copyright 2012 Nexenta Systems, Inc. All rights reserved.
 # Copyright 2019 OmniOS Community Edition (OmniOSce) Association.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 set name=pkg.fmri value=pkg:/network/iscsi/target@$(PKGVERS)
@@ -52,9 +53,6 @@ dir  path=usr/include/sys
 dir  path=usr/include/sys/iscsit
 file path=usr/include/sys/iscsit/iscsit_common.h
 dir  path=usr/lib
-dir  path=usr/lib/$(ARCH64)
-link path=usr/lib/$(ARCH64)/libiscsit.so target=libiscsit.so.1
-file path=usr/lib/$(ARCH64)/libiscsit.so.1
 link path=usr/lib/libiscsit.so target=libiscsit.so.1
 file path=usr/lib/libiscsit.so.1
 dir  path=usr/sbin

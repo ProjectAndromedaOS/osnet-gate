@@ -22,6 +22,7 @@
 #
 # Copyright (c) 1997 by Sun Microsystems, Inc.
 # All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 PROG=	ls
@@ -29,8 +30,7 @@ DCFILE= $(PROG).dc
 
 include ../Makefile.cmd
 
-SUBDIRS=	$(MACH)
-$(BUILD64)SUBDIRS += $(MACH64)
+SUBDIRS=	$(MACH64)
 
 all	:=	TARGET = all
 install	:=	TARGET = install
@@ -45,9 +45,6 @@ all:	$(SUBDIRS)
 clean clobber lint:	$(SUBDIRS)
 
 install:	$(SUBDIRS)
-# Don't install isaexec yet
-#	-$(RM) $(ROOTPROG)
-#	-$(LN) $(ISAEXEC) $(ROOTPROG)
 
 $(SUBDIRS):	FRC
 	@cd $@; pwd; $(MAKE) $(TARGET)

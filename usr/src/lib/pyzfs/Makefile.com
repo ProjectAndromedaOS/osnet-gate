@@ -22,6 +22,7 @@
 # Copyright (c) 2009, 2010, Oracle and/or its affiliates. All rights reserved.
 # Copyright 2018 OmniOS Community Edition (OmniOSce) Association.
 # Copyright (c) 2018, Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 LIBRARY =	ioctl.a
@@ -37,7 +38,6 @@ include ../../Makefile.lib
 LIBLINKS =
 SRCDIR =	../common
 ROOTLIBDIR=	$(ROOT)/usr/lib/python$(PYVER)/vendor-packages/zfs
-ROOTLIBDIR64=	$(ROOTLIBDIR)/64
 PYOBJS=		$(PYSRCS:%.py=$(SRCDIR)/%.pyc)
 PYFILES=	$(PYSRCS) $(PYSRCS:%.py=%.pyc)
 ROOTPYZFSFILES= $(PYFILES:%=$(ROOTLIBDIR)/%)
@@ -47,7 +47,6 @@ CSTD=        $(CSTD_GNU99)
 LIBS =		$(DYNLIB)
 LDLIBS +=	-lc -lnvpair -lpython$(PYVER)$(PYSUFFIX) -lzfs
 NATIVE_LIBS +=	libpython$(PYVER)$(PYSUFFIX).so
-CFLAGS +=	$(CCVERBOSE)
 CERRWARN +=	-_gcc=-Wno-unused-variable
 CPPFLAGS +=	\
 	-I$(ADJUNCT_PROTO)/usr/include/python$(PYVER)$(PYSUFFIX)
@@ -69,12 +68,6 @@ $(ROOTLIBDIR)/%: %
 	$(INS.pyfile)
 
 $(ROOTLIBDIR)/%: ../common/%
-	$(INS.pyfile)
-
-$(ROOTLIBDIR64)/%: %
-	$(INS.pyfile)
-
-$(ROOTLIBDIR64)/%: ../common/%
 	$(INS.pyfile)
 
 include ../../Makefile.targ

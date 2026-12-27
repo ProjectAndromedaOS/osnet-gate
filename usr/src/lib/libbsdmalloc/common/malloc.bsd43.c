@@ -7,6 +7,7 @@
  * wizard:/space/4.3reno/usr/src/lib/libc/stdlib/malloc.c
  * Copyright (c) 1983 Regents of the University of California.
  * All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  *
  * Redistribution and use in source and binary forms are permitted
  * provided that: (1) source distributions retain this entire copyright
@@ -74,16 +75,11 @@ union	overhead {
 
 /*
  * nextf[i] is the pointer to the next free block of size 2^(i+EXP).
- * The smallest allocatable block is 8 bytes (ILP32) or 16 bytes (LP64).
+ * The smallest allocatable block is 16 bytes.
  * The overhead information precedes the data area returned to the user.
  */
-#ifdef _LP64
 #define	EXP	4
 #define	NBUCKETS 60
-#else
-#define	EXP	3
-#define	NBUCKETS 29
-#endif
 static	union overhead *nextf[NBUCKETS];
 
 static	int	pagesz;			/* page size */

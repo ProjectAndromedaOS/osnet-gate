@@ -22,6 +22,7 @@
 /*
  * Copyright 2006 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*	Copyright (c) 1984, 1986, 1987, 1988, 1989 AT&T	*/
@@ -38,7 +39,6 @@
 #include <sys/resource.h>
 #include <syslog.h>
 #include <locale.h>
-#include <stdio_ext.h>
 
 
 int			lock_fd		= -1;
@@ -152,7 +152,6 @@ main(int argc, char *argv[])
 	rlim.rlim_max = rlim.rlim_cur = fd_limit;
 	setrlimit(RLIMIT_NOFILE, &rlim);
 	getrlimit(RLIMIT_NOFILE, &rlim);
-	(void) enable_extended_FILE_stdio(-1, -1);
 	syslog(LOG_DEBUG, "file descriptor resource limit is %d (~%d printers)",
 		rlim.rlim_cur, (rlim.rlim_cur - 12)/ 2);
 

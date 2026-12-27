@@ -23,6 +23,7 @@
 #
 # Copyright 2019 Joyent, Inc.
 # Copyright 2019 Peter Tribble.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 LIBRARY=	libucb.a
@@ -79,7 +80,6 @@ OBJECTS= $(SYSOBJS) $(PORTGENOBJS) $(PORTSYSOBJS) $(PORTSTDIOOBJS)
 include $(SRC)/lib/Makefile.lib
 
 ROOTLIBDIR=	$(ROOT)/usr/ucblib
-ROOTLIBDIR64=	$(ROOT)/usr/ucblib/$(MACH64)
 
 MAPFILES =	../port/mapfile-vers
 
@@ -89,8 +89,7 @@ SRCS=		$(PORTGENOBJS:%.o=../port/gen/%.c) \
 
 LIBS = $(DYNLIB)
 
-CFLAGS	+=	$(CCVERBOSE)
-CFLAGS64 +=	$(CCVERBOSE)
+CFLAGS +=	$(CCVERBOSE)
 LDLIBS +=	-lelf -lc
 
 CPPFLAGS = -D$(MACH) -I$(SRC)/ucbhead -I../inc \
@@ -103,8 +102,6 @@ CERRWARN +=	-_gcc=-Wno-uninitialized
 
 # not linted
 SMATCH=off
-
-ASFLAGS= -D__STDC__ -DLOCORE -D_SYS_SYS_S -D_ASM $(CPPFLAGS)
 
 pics/%.o:= ASFLAGS += $(AS_PICFLAGS)
 

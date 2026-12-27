@@ -11,6 +11,7 @@
 
 /*
  * Copyright 2026 Oxide Computer Company
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -482,8 +483,7 @@ spawn_factions_apply(const kspawn_param_t *ksp)
 		switch (kfa->kfa_type) {
 		case FA_OPEN:
 			fd = kopenat(AT_FDCWD, (char *)kfa->kfa_path,
-			    kfa->kfa_oflag, kfa->kfa_mode,
-			    ksp->ksp_parent_model);
+			    kfa->kfa_oflag, kfa->kfa_mode);
 			if (fd < 0) {
 				err = lwp->lwp_errno;
 			} else if (fd != kfa->kfa_filedes) {
@@ -1207,7 +1207,6 @@ spawn(void *path, void *sparam, uint32_t spsize, void *sargs, uint32_t sasize)
 
 	ksp->ksp_param = sp;
 	ksp->ksp_args = sa;
-	ksp->ksp_parent_model = get_udatamodel();
 	ksp->ksp_audit = AU_AUDITING();
 	spawn_prescan(sp, ksp);
 

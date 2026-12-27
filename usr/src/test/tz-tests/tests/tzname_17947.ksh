@@ -12,6 +12,7 @@
 
 #
 # Copyright 2025 Oxide Computer Company
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 #
@@ -26,7 +27,6 @@ set -o pipefail
 export LANG=C.UTF-8
 
 tz_dir=$(dirname $0)
-tz_n32="$tz_dir/tznames.32"
 tz_n64="$tz_dir/tznames.64"
 tz_exit=0
 
@@ -37,10 +37,6 @@ tz_none="   "
 
 test_one()
 {
-	if ! $tz_n32 "$1" "$2" "$3"; then
-		tz_exit=1
-	fi
-
 	if ! $tz_n64 "$1" "$2" "$3"; then
 		tz_exit=1
 	fi

@@ -22,6 +22,7 @@
 #
 # Copyright 2006 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 # Interface definition for libmvec.so.1
 
@@ -41,19 +42,10 @@
 
 $mapfile_version 2
 
-$if _ELF32
-$add lf64
-$endif
-$if _sparc && _ELF32
-$add sparc32
-$endif
-$if _sparc && _ELF64
+$if _sparc
 $add sparcv9
 $endif
-$if _x86 && _ELF32
-$add i386
-$endif
-$if _x86 && _ELF64
+$if _x86
 $add amd64
 $endif
 

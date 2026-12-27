@@ -11,15 +11,14 @@
 
 #
 # Copyright 2021 Oxide Computer Company
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 PROG= pcidb
 
 include ../Makefile.cmd
-include ../Makefile.cmd.64
 include ../Makefile.ctf
 
-CFLAGS += $(CCVERBOSE)
 CSTD = $(CSTD_GNU99)
 LDLIBS += -lpcidb -lofmt
 OBJS = pcidb.o

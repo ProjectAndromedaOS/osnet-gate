@@ -47,7 +47,7 @@
 #include <sys/zone.h>
 
 static int
-copyout_siginfo(model_t datamodel, k_siginfo_t *ksip, void *uaddr)
+copyout_siginfo(k_siginfo_t *ksip, void *uaddr)
 {
 	zoneid_t zoneid = getzoneid();
 
@@ -86,7 +86,6 @@ sigtimedwait(sigset_t *setp, siginfo_t *siginfop, timespec_t *timeoutp)
 	int ret;
 	int error = 0;
 	k_siginfo_t info, *infop;
-	model_t datamodel = get_udatamodel();
 
 	if (timeoutp) {
 		timespec_t now;
@@ -173,7 +172,7 @@ sigtimedwait(sigset_t *setp, siginfo_t *siginfop, timespec_t *timeoutp)
 	mutex_exit(&p->p_lock);
 
 	if (siginfop)
-		ret = copyout_siginfo(datamodel, infop, siginfop);
+		ret = copyout_siginfo(infop, siginfop);
 	if (lwp->lwp_curinfo) {
 		siginfofree(lwp->lwp_curinfo);
 		lwp->lwp_curinfo = NULL;

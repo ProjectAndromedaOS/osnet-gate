@@ -22,6 +22,7 @@
 /*
  * Copyright 2009 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -55,19 +56,9 @@ extern int hex2bin(int len, char *hexnum, char *binnum);
 
 #define	MECH_LIB_PREFIX1	"/usr/lib/"
 
-#ifdef  _LP64
-
-#define	MECH_LIB_PREFIX2	"64/"
-
-#else   /* _LP64 */
-
-#define	MECH_LIB_PREFIX2	""
-
-#endif  /* _LP64 */
-
 #define	MECH_LIB_DIR		"gss/"
 
-#define	MECH_LIB_PREFIX MECH_LIB_PREFIX1 MECH_LIB_PREFIX2
+#define	MECH_LIB_PREFIX MECH_LIB_PREFIX1
 
 #define	MECHDH		MECH_LIB_PREFIX MECH_LIB_DIR "mech_dh.so.1"
 #define	LIBGSS		MECH_LIB_PREFIX "libgss.so.1"

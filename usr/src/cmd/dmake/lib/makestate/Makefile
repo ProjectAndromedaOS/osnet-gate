@@ -10,10 +10,11 @@
 #
 
 # Copyright 2015, Richard Lowe.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
 include $(SRC)/Makefile.master
 
-SUBDIRS=$(MACH) $(MACH64)
+SUBDIRS=$(MACH64)
 
 all	:=	TARGET = all
 install :=	TARGET = install

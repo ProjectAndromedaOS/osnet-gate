@@ -12,6 +12,7 @@
 #
 # Copyright 2011, Richard Lowe
 # Copyright 2014 Nexenta Systems, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 link path=usr/share/man/man7/advance.7 target=regexp.7
@@ -32,7 +33,6 @@ file path=usr/share/man/man7/crypt_unix.7
 link path=usr/share/man/man7/endian.7 target=byteorder.7
 file path=usr/share/man/man7/environ.7
 file path=usr/share/man/man7/eventfd.7
-file path=usr/share/man/man7/extendedFILE.7
 file path=usr/share/man/man7/fnmatch.7
 file path=usr/share/man/man7/isalist.7
 file path=usr/share/man/man7/largefile.7

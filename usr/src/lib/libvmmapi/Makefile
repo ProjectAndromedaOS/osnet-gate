@@ -11,6 +11,7 @@
 
 #
 # Copyright 2013 Pluribus Networks Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 include		../Makefile.lib
@@ -21,7 +22,7 @@ HDRDIR =	common
 
 CHECKHDRS =
 
-$(BUILD64)SUBDIRS += $(MACH64)
+SUBDIRS = $(MACH64)
 
 all:=		TARGET= all
 install:=	TARGET= install

@@ -22,6 +22,7 @@
 /*
  * Copyright 2010 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <dlfcn.h>
@@ -41,8 +42,7 @@ locale()
 
 	/*
 	 * Defer localization overhead until a localized message, is required.
-	 * For successful specific (32-bit or 64-bit) commands, none of this
-	 * overhead should be incurred.
+	 * For successful commands, none of this overhead should be incurred.
 	 */
 	if (localeinit++)
 		return;
@@ -88,8 +88,7 @@ trim_msg(char *str)
 		return (ptr + 2);
 }
 
-#define	ONLY32	1
-#define	ONLY64	2
+#define	ONLY64	1
 
 static int
 openlib(const char *prog, const char *name, int class, int silent, int verbose)
@@ -102,11 +101,7 @@ openlib(const char *prog, const char *name, int class, int silent, int verbose)
 	 */
 	if (class) {
 		locale();
-#if	defined(_LP64)
 		modestr = MSG_INTL(MSG_PRE_64);
-#else
-		modestr = MSG_INTL(MSG_PRE_32);
-#endif
 	} else
 		modestr = MSG_ORIG(MSG_STR_EMPTY);
 
@@ -171,14 +166,6 @@ main(int argc, char **argv, char **envp)
 		case 'c':
 			class++;
 			break;
-		case '3':
-#if	!defined(_LP64)
-			if ((optarg[0] == '2') && (mode == 0))
-				mode = ONLY32;
-			else
-#endif
-				error++;
-			break;
 		case '6':
 			if ((optarg[0] == '4') && (mode == 0))
 				mode = ONLY64;
@@ -212,27 +199,9 @@ main(int argc, char **argv, char **envp)
 	if (silent)
 		class = 0;
 
-	/*
-	 * Process any 32-bit expansion.
-	 */
-#if	!defined(_LP64)
-	if (mode != ONLY64) {
-#endif
-		if (openlib(prog, argv[optind], class, silent, verbose) != 0) {
-			if (mode)
-				error++;
-		}
-#if	!defined(_LP64)
+	if (openlib(prog, argv[optind], class, silent, verbose) != 0) {
+		if (mode)
+			error++;
 	}
-#endif
-	if (mode == ONLY32)
-		return (error);
-
-	/*
-	 * Re-exec ourselves to process any 64-bit expansion.
-	 */
-#if	!defined(__sparcv9) && !defined(__amd64)
-	(void) conv_check_native(argv, envp);
-#endif
 	return (error);
 }

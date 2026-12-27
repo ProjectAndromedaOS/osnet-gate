@@ -11,6 +11,7 @@
 
 #
 # Copyright (c) 2014 Joyent, Inc.  All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 include ../Makefile.lib
@@ -18,8 +19,7 @@ include ../Makefile.lib
 HDRS = libidspace.h
 HDRDIR = common
 
-SUBDIRS = $(MACH)
-$(BUILD64)SUBDIRS += $(MACH64)
+SUBDIRS = $(MACH64)
 
 all := TARGET = all
 clean := TARGET = clean

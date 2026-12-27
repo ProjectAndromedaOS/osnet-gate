@@ -21,6 +21,7 @@
 
 /*
  * Copyright (c) 1995, 2010, Oracle and/or its affiliates. All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <stdio.h>
@@ -47,20 +48,6 @@
 
 #include "rdb.h"
 #include "disasm.h"
-
-#if	!defined(_LP64)
-static void
-gelf_sym_to_elf32(GElf_Sym *src, Elf32_Sym *dst)
-{
-	dst->st_name	= src->st_name;
-	dst->st_value	= src->st_value;
-	dst->st_size	= src->st_size;
-	dst->st_info	= ELF32_ST_INFO(GELF_ST_BIND(src->st_info),
-	    GELF_ST_TYPE(src->st_info));
-	dst->st_other	= src->st_other;
-	dst->st_shndx	= src->st_shndx;
-}
-#endif
 
 #define	PROCSIZE	20
 
@@ -91,32 +78,26 @@ get_ldbase(struct ps_prochandle *procp)
 	procp->pp_auxvp = auxvptr;
 	auxvtail = (void *)((uintptr_t)auxvptr + stbuf.st_size);
 
-#if defined(_LP64)
 	if (procp->pp_dmodel == PR_MODEL_ILP32)
 		entsize = sizeof (auxv32_t);
 	else
-#endif
 		entsize = sizeof (auxv_t);
 
 	while (auxvptr < auxvtail) {
 		auxvp = auxvptr;
 		if (auxvp->a_type == AT_BASE) {
-#if defined(_LP64)
 			if (procp->pp_dmodel == PR_MODEL_ILP32)
 				procp->pp_ldsobase =
 				    ((uintptr_t)((auxv32_t *)auxvp)->
 				    a_un.a_val);
 			else
-#endif
 				procp->pp_ldsobase =  auxvp->a_un.a_val;
 		} else if (auxvp->a_type == AT_PHDR) {
-#if defined(_LP64)
 			if (procp->pp_dmodel == PR_MODEL_ILP32)
 				procp->pp_execphdr =
 				    ((uintptr_t)((auxv32_t *)auxvp)->
 				    a_un.a_val);
 			else
-#endif
 				procp->pp_execphdr =  auxvp->a_un.a_val;
 		}
 		auxvptr = (void *)((uintptr_t)auxvptr + entsize);
@@ -148,10 +129,6 @@ ps_init(int pctlfd, int pstatusfd, pid_t pid, struct ps_prochandle *procp)
 	if (ps_pdmodel(procp, &procp->pp_dmodel) != PS_OK)
 		perr("psi: data model");
 
-#if	!defined(_LP64)
-	if (procp->pp_dmodel == PR_MODEL_LP64)
-		perr("psi:  run 64-bit rdb to debug a 64-bit process");
-#endif
 	get_ldbase(procp);
 
 	(void) load_map(procp, (caddr_t)procp->pp_ldsobase,
@@ -287,11 +264,7 @@ ps_pglobal_sym(struct ps_prochandle *ph, const char *object_name,
 	if (str_map_sym(sym_name, mip, &gsym, NULL) == RET_FAILED)
 		return (PS_ERR);
 
-#if	defined(_LP64)
 	*symp = gsym;
-#else
-	gelf_sym_to_elf32(&gsym, (Elf32_Sym *)symp);
-#endif
 
 	return (PS_OK);
 }

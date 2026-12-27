@@ -21,6 +21,7 @@
 /*
  * Copyright 2009 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include	<sys/types.h>
@@ -141,7 +142,7 @@ depend(Crle_desc *crle, const char *name, Half flags, GElf_Ehdr *ehdr)
 		exename = name;
 		preload = NULL;
 	} else {
-		exename = conv_lddstub(M_CLASS);
+		exename = conv_lddstub();
 		preload = name;
 	}
 

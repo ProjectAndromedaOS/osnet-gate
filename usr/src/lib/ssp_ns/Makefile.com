@@ -11,6 +11,7 @@
 
 #
 # Copyright 2020 Oxide Computer Company
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 LIBRARY =	libssp_ns.a
@@ -28,7 +29,6 @@ include ../../Makefile.lib
 #
 LIBS =		$(LIBRARY)
 SRCDIR =	../common
-CFLAGS +=	$($(MACH)_C_PICFLAGS)
 
 #
 # Disable stack protection for the things providing the stack

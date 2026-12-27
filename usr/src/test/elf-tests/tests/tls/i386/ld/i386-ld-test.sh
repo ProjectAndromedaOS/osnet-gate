@@ -11,6 +11,7 @@
 #
 
 # Copyright 2012, Richard Lowe.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
 function grep_test {
     name=$1
@@ -38,6 +39,3 @@ make -f ${TESTDIR}/Makefile.test TESTDIR=${TESTDIR}
 
 dis_test "call-->nop" main half-ldm \
     'main\+0x9:  0f 1f 44 00 00     nopl   0x0(%eax,%eax)'
-
-./half-ldm | grep_test 'half-ldm execution' \
-    '^foo: foo ([a-f0-9]*)$'

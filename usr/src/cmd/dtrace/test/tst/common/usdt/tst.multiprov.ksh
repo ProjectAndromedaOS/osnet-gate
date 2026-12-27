@@ -21,6 +21,7 @@
 
 #
 # Copyright (c) 2013, Joyent, Inc. All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 if [ $# != 1 ]; then
@@ -64,14 +65,14 @@ provider $oogle {
 };
 EOF
 
-	gcc -m32 -c $oogle.c
+	gcc -m64 -c $oogle.c
 
 	if [ $? -ne 0 ]; then
 		print -u2 "failed to compile $oogle.c"
 		exit 1
 	fi
 
-	$dtrace -G -32 -s $oogle.d $oogle.o -o $oogle.d.o
+	$dtrace -G -64 -s $oogle.d $oogle.o -o $oogle.d.o
 
 	if [ $? -ne 0 ]; then
 		print -u2 "failed to process $oogle.d"
@@ -87,7 +88,7 @@ echo "}" >> test.c
 
 echo 'END{printa("%-10s %@d\\n", @)}' >> test.d
 
-gcc -m32 -o test test.c $objs
+gcc -m64 -o test test.c $objs
 
 if [ $? -ne 0 ]; then
 	print -u2 "failed to compile test.c"

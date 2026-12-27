@@ -24,6 +24,7 @@
 # Use is subject to license terms.
 #
 # Copyright 2019 Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 #
@@ -83,7 +84,6 @@ XGE_CFLAGS	= $(HAL_CFLAGS) $(TRACE_CFLAGS) $(CCVERBOSE) \
 		-I$(UTSBASE)/common/io/xge/drv -DSOLARIS
 
 CFLAGS		+= $(XGE_CFLAGS) -xO4
-CFLAGS64	+= $(XGE_CFLAGS) -xO4
 
 #
 #	Driver depends on MAC & IP

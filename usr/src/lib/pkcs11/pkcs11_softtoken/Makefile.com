@@ -23,6 +23,7 @@
 #
 # Copyright 2010 Nexenta Systems, Inc.  All rights reserved.
 # Copyright 2020 Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 LIBRARY = pkcs11_softtoken.a
@@ -63,8 +64,6 @@ LCL_OBJECTS = \
 	softASN1.o		\
 	softBlowfishCrypt.o	\
 	softEC.o
-
-ASFLAGS = $(AS_PICFLAGS) -D__STDC__ -D_ASM $(CPPFLAGS)
 
 ECC_COBJECTS = \
 	ec.o ec2_163.o ec2_mont.o ecdecode.o ecl_mult.o ecp_384.o \
@@ -124,8 +123,6 @@ LDLIBS  +=      -lc -lmd -lcryptoutil -lsoftcrypto -lgen -lavl
 
 CSTD =	$(CSTD_GNU99)
 
-CFLAGS	+=      $(CCVERBOSE)
-
 CERRWARN +=	-_gcc=-Wno-parentheses
 CERRWARN +=	$(CNOWARN_UNINIT)
 CERRWARN +=	-_gcc=-Wno-type-limits
@@ -144,7 +141,6 @@ CPPFLAGS += -I$(AESDIR) -I$(BLOWFISHDIR) -I$(ARCFOURDIR) -I$(DESDIR) \
 
 
 ROOTLIBDIR=     $(ROOT)/usr/lib/security
-ROOTLIBDIR64=   $(ROOT)/usr/lib/security/$(MACH64)
 
 .KEEP_STATE:
 

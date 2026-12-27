@@ -22,6 +22,7 @@
 #
 # Copyright (c) 2006, 2010, Oracle and/or its affiliates. All rights reserved.
 # Copyright 2018 Nexenta Systems, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 #
@@ -123,14 +124,6 @@ SYMBOL_VERSION SUNW_1.1 {	# SunOS 5.6 (Solaris 2.6)
     global:
 	clnt_create_vers_timed;
 	clnt_door_create;
-$if _ELF32
-	_new_svc_fdset	{
-			  ASSERT = {
-				  TYPE = OBJECT;
-				  SIZE = 8192;
-				};
-			};
-$endif
 	rpc_gss_getcred;
 	rpc_gss_get_error;
 	rpc_gss_get_mechanisms;
@@ -331,12 +324,6 @@ SYMBOL_VERSION SUNW_0.7 {	# SunOS 5.3 (Solaris 2.3)
 	ypprot_err;
 	yp_unbind;
 	yp_update;
-$if _sparc && _ELF32
-} SISCD_2.3;
-
-SYMBOL_VERSION SISCD_2.3 {
-    global:
-$endif
 	gethostbyaddr;
 	gethostbyname;
 	inet_addr	{ TYPE = FUNCTION; FILTER = libc.so.1; };
@@ -345,12 +332,6 @@ $endif
 	_null_auth	{ ASSERT = { TYPE = OBJECT; SIZE = addrsize[3]; }; };
 	rpc_broadcast_exp;
 	svc_fdset	{ ASSERT = { TYPE = OBJECT; SIZE = 8192; }; };
-$if _ELF32
-} SYSVABI_1.3;
-
-SYMBOL_VERSION SYSVABI_1.3 {
-    global:
-$endif
 	authdes_getucred;
 	authdes_seccreate;
 	authnone_create;

@@ -22,6 +22,7 @@
 /*
  * Copyright 2008 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*	Copyright (c) 1988 AT&T	*/
@@ -74,21 +75,8 @@ _endopen(const char *name, const char *type, FILE *iop, int largefile)
 		return (NULL);
 
 	/* As long as we make sure _flag stays != 0, we don't need to lock */
-#ifdef	_LP64
 	iop->_file = fd;
 	iop->_flag = (iop->_flag & ~_DEF_FLAG_MASK) | fflag;
-#else
-	if (fd <= _FILE_FD_MAX) {
-		SET_FILE(iop, fd);
-	} else if (_file_set(iop, fd, type) != 0) {
-		/* errno set in _file_set() */
-		int err = errno;
-		(void) close(fd);
-		errno = err;
-		return (NULL);
-	}
-	iop->_flag = fflag;
-#endif	/*	_LP64	*/
 
 	if (oflag == (O_WRONLY | O_APPEND | O_CREAT)) {	/* type == "a" */
 		if (_xseek64(iop, (off64_t)0, SEEK_END) < (off64_t)0) {

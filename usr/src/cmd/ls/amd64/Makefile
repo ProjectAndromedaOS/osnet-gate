@@ -22,12 +22,12 @@
 #
 # Copyright 2004 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 # ident	"%Z%%M%	%I%	%E% SMI"
 #
 
 include ../Makefile.com
-include ../../Makefile.cmd.64
 
-# doesn't install ROOTXPG4PROG64 yet, no such place
-install: all $(ROOTPROG64)
+# doesn't install ROOTXPG4PROG yet, no such place
+install: all $(ROOTPROG) $(ROOTXPG4PROG) $(ROOTXPG6PROG)

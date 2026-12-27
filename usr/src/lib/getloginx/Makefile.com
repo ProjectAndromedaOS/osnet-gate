@@ -23,6 +23,7 @@
 #
 # Copyright 2007 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 LIBRARY = getloginx.a
@@ -38,7 +39,6 @@ SRCDIR = ../common
 LIBS = $(DYNLIB)
 LDLIBS += -lc
 CFLAGS += $(CCVERBOSE)
-CFLAGS64 += $(CCVERBOSE)
 CPPFLAGS += -I../common -I../../common/inc -D_REENTRANT
 DYNFLAGS += $(ZINTERPOSE)
 

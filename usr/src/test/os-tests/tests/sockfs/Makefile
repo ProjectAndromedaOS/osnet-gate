@@ -15,20 +15,20 @@
 # Copyright (c) 2018, Joyent, Inc.
 # Copyright 2020 OmniOS Community Edition (OmniOSce) Association.
 # Copyright 2024 Oxide Computer Company
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 include $(SRC)/cmd/Makefile.cmd
 include $(SRC)/test/Makefile.com
 
-# These test programs are built as both 32- and 64-bit variants
+# Test programs installed with a .64 suffix
 PROGDA = rights recvmsg timeouts
 
 PROG =	conn dgram drop_priv nosignal sockpair \
-	$(PROGDA:%=%.32) $(PROGDA:%=%.64) \
+	$(PROGDA:%=%.64) \
 	so_protocol
 
 LDLIBS += -lsocket
-LDLIBS64 += -lsocket
 
 CSTD = $(CSTD_GNU99)
 CPPFLAGS += -D_XOPEN_SOURCE=600 -D__EXTENSIONS__
@@ -37,8 +37,7 @@ CPPFLAGS += -D_XOPEN_SOURCE=600 -D__EXTENSIONS__
 SMOFF += all_func_returns
 
 nosignal := LDLIBS += -lnsl
-rights.32 := LDLIBS += -lproc
-rights.64 := LDLIBS64 += -lproc
+rights.64 := LDLIBS += -lproc
 
 ROOTOPTPKG = $(ROOT)/opt/os-tests
 TESTDIR = $(ROOTOPTPKG)/tests/sockfs
@@ -64,9 +63,5 @@ $(TESTDIR)/%: %
 	$(INS.file)
 
 %.64: %.c
-	$(LINK64.c) -o $@ $< $(LDLIBS64)
-	$(POST_PROCESS)
-
-%.32: %.c
 	$(LINK.c) -o $@ $< $(LDLIBS)
 	$(POST_PROCESS)

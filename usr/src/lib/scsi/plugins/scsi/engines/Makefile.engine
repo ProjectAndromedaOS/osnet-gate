@@ -22,6 +22,7 @@
 #
 # Copyright 2008 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 .KEEP_STATE:
@@ -44,20 +45,16 @@ OBJS = $(YOBJS) $(SRCS:%.c=%.o)
 # be built in a subdirectory.
 #
 ROOTDMOD = $(DMOD:%.so=$(ROOT)/usr/lib/mdb/proc/%.so)
-ROOTDMOD64 = $(DMOD:%.so=$(ROOT)/usr/lib/mdb/proc/$(MACH64)/%.so)
 DMODPROG = $(DMOD:%=dmod/%)
 DMOD_OBJS = $(DMOD_SRCS:%.c=%.o)
 
 ROOTPROG = $(ROOTPLUGINLIBDIR)/scsi/engines/$(PROG)
-ROOTPROG64 = $(ROOTPLUGINLIBDIR)/scsi/engines/$(MACH64)/$(PROG)
 
 APIMAP = ../../../../../libscsi/libscsi_api.map
 
 CSTD = $(CSTD_GNU99)
 CFLAGS += $(CTF_FLAGS) $(CCVERBOSE) $(CC_PICFLAGS)
 CFLAGS += $(GSHARED)
-CFLAGS64 += $(CTF_FLAGS) $(CCVERBOSE) $(CC_PICFLAGS)
-CFLAGS64 += $(GSHARED)
 CPPFLAGS += -D_POSIX_PTHREAD_SEMANTICS -D_REENTRANT
 CPPFLAGS += -I../../../../../libscsi/common
 $(NOT_RELEASE_BUILD)CPPFLAGS += -DDEBUG

@@ -11,6 +11,7 @@
 
 #
 # Copyright 2025 Oxide Computer Company
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 PROG = secmapper
@@ -23,7 +24,6 @@ ALLOBJS = $(OBJS)
 PROGS64 = $(PROG)
 
 include $(SRC)/cmd/Makefile.cmd
-include $(SRC)/cmd/Makefile.cmd.64
 include ../Makefile.com
 
 ROOTOPTPROGS = $(PROG:%=$(ROOTOPTCORE)/%)

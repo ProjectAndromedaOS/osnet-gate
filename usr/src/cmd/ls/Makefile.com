@@ -23,6 +23,7 @@
 # Use is subject to license terms.
 #
 # Copyright 2019 Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 PROG=		ls
@@ -34,14 +35,12 @@ SRCS=           $(OBJS:%.o=../%.c)
 include ../../Makefile.cmd
 
 LDLIBS += -lsec -lnvpair -lcmdutils -lcurses
-CFLAGS	+=	$(CCVERBOSE)
 $(XPG4) := CFLAGS += -DXPG4
 
 # Include all XPG4 changes in the XPG6 version
 $(XPG6) := CFLAGS += -DXPG4 -DXPG6
-$(XPG6) := CFLAGS64 += -DXPG4 -DXPG6
 
-CFLAGS64 +=	$(CCVERBOSE)
+CFLAGS +=	$(CCVERBOSE)
 CPPFLAGS += -D_FILE_OFFSET_BITS=64
 
 # main() can be too hairy

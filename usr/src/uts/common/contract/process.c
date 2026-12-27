@@ -22,6 +22,7 @@
  * Copyright 2009 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
  * Copyright 2019 Joyent, Inc.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <sys/mutex.h>
@@ -663,7 +664,7 @@ contract_process_destroy(contract_t *ct)
  */
 static void
 contract_process_status(contract_t *ct, zone_t *zone, int detail, nvlist_t *nvl,
-    void *status, model_t model)
+    void *status)
 {
 	cont_process_t *ctp = ct->ct_data;
 	uint32_t *pids, *ctids;
@@ -673,7 +674,7 @@ contract_process_status(contract_t *ct, zone_t *zone, int detail, nvlist_t *nvl,
 
 	if (detail == CTD_FIXED) {
 		mutex_enter(&ct->ct_lock);
-		contract_status_common(ct, zone, status, model);
+		contract_status_common(ct, zone, status);
 		local_svc_zone_enter = ctp->conp_svc_zone_enter;
 		mutex_exit(&ct->ct_lock);
 		pids = NULL;
@@ -703,7 +704,7 @@ contract_process_status(contract_t *ct, zone_t *zone, int detail, nvlist_t *nvl,
 			kmem_free(pids, spids * sizeof (uint32_t));
 			kmem_free(ctids, sctids * sizeof (uint32_t));
 		}
-		contract_status_common(ct, zone, status, model);
+		contract_status_common(ct, zone, status);
 		for (loc = 0, cnext = list_head(&ctp->conp_inherited); cnext;
 		    cnext = list_next(&ctp->conp_inherited, cnext))
 			ctids[loc++] = cnext->ct_id;

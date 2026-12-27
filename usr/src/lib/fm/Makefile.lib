@@ -22,19 +22,18 @@
 #
 # Copyright 2006 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 #ident	"%Z%%M%	%I%	%E% SMI"
 
 #
 # Common Makefile to be included by lower-level lib/fm Makefiles.  We reset
-# the Makefile.lib macros ROOTLIBDIR and ROOTLIBDIR64 to refer to usr/lib/fm.
+# the Makefile.lib macros ROOTLIBDIR and ROOTLIBDIR to refer to usr/lib/fm.
 #
 ROOTFMHDRDIR = $(ROOTHDRDIR)/fm
 ROOTFMHDRS   = $(FMHDRS:%=$(ROOTFMHDRDIR)/%)
 
 ROOTLIBDIR = $(ROOT)/usr/lib/fm
-ROOTLIBDIR64 = $(ROOTLIBDIR)/$(MACH64)
 
 ROOTLIBTOPODIR = $(ROOT)/usr/lib/fm/topo
-ROOTLIBTOPODIR64 = $(ROOTLIBTOPODIR)/$(MACH64)
 

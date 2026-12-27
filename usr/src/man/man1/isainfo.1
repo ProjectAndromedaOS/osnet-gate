@@ -1,9 +1,10 @@
 '\" te
 .\"  Copyright (c) 2007, Sun Microsystems, Inc.  All Rights Reserved
+.\" Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 .\" The contents of this file are subject to the terms of the Common Development and Distribution License (the "License").  You may not use this file except in compliance with the License.
 .\" You can obtain a copy of the license at usr/src/OPENSOLARIS.LICENSE or http://www.opensolaris.org/os/licensing.  See the License for the specific language governing permissions and limitations under the License.
 .\" When distributing Covered Code, include this CDDL HEADER in each file and include the License file at usr/src/OPENSOLARIS.LICENSE.  If applicable, add the following below this CDDL HEADER, with the fields enclosed by brackets "[]" replaced with your own identifying information: Portions Copyright [yyyy] [name of copyright owner]
-.TH ISAINFO 1 "Feb 8, 2007"
+.TH ISAINFO 1 "Dec 26, 2026"
 .SH NAME
 isainfo \- describe instruction set architectures
 .SH SYNOPSIS
@@ -81,19 +82,20 @@ platform.
 
 .SH EXAMPLES
 .LP
-\fBExample 1 \fRInvoking \fBisainfo\fR on a 32-bit x86 Platform
+\fBExample 1 \fRInvoking \fBisainfo\fR on an AMD64 Platform
 .sp
 .LP
-The following example invokes \fBisainfo\fR on a 32-bit x86 platform:
+The following example invokes \fBisainfo\fR on an AMD64 platform:
 
 .sp
 .in +2
 .nf
-example% isainfo -v
-32-bit i386 applications
-
+example% isainfo
+amd64
+example% isainfo -b
+64
 example% isainfo -k
-i386
+amd64
 .fi
 .in -2
 .sp
@@ -133,7 +135,7 @@ Opteron CPU:
 .in +2
 .nf
 example% isainfo -x
-i386: fpu tsc cx8 sep cmov mmx ammx a3dnow a3dnowx fxsr sse sse2 pause
+amd64: sse2 sse fxsr amd_3dnowx amd_3dnow amd_mmx mmx cmov amd_sysc cx8 tsc fpu
 .fi
 .in -2
 .sp

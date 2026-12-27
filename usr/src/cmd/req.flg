@@ -25,8 +25,8 @@
 #
 # Copyright 2007 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
 echo_file usr/src/cmd/Makefile.cmd
 echo_file usr/src/cmd/Makefile.targ
-echo_file usr/src/cmd/Makefile.cmd.64
 find_files "s.*" usr/src/common/mapfiles

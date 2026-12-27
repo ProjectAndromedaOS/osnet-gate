@@ -22,11 +22,12 @@
 #
 # Copyright (c) 2000-2001 by Sun Microsystems, Inc.
 # All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 include	$(SRC)/lib/Makefile.lib
 
-SUBDIRS = .WAIT $(MACH) $(BUILD64) $(MACH64)
+SUBDIRS = .WAIT $(MACH64)
 
 # conditional assignments
 all :=		TARGET= all
@@ -47,8 +48,7 @@ CHECKHDRS=      $(HDRS:%.h=%.check)
 
 all install clean clobber: $(SUBDIRS)
 
-_msg:	$(MACH) $(MACH64)
-
+_msg:	$(MACH64)
 
 $(ROOTHDRDIR)/%: %
 	$(INS.file)
@@ -58,7 +58,7 @@ $(ROOTHDRDIR):
 
 check: $(CHECKHDRS)
 
-$(MACH) $(MACH64): FRC
+$(MACH64): FRC
 	@cd $@; pwd; $(MAKE) $(TARGET)
 
 FRC:

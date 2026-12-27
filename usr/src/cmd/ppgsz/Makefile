@@ -22,15 +22,13 @@
 #
 # Copyright 2004 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 PROG=	ppgsz
 OBJS=	ppgsz.o
 
 include ../Makefile.cmd
-include ../Makefile.cmd.64
-
-ROOTLINK = $(PROG:%=$(ROOTBIN64)/%)
 
 CPPFLAGS	+= -D_SYSCALL32
 
@@ -40,11 +38,8 @@ LDLIBS	+= -lproc
 
 all: $(PROG)
 
-install: all $(ROOTPROG) $(ROOTLINK)
+install: all $(ROOTPROG)
 
 clean:
-
-$(ROOTLINK):
-	$(RM) $@; $(SYMLINK) ../../bin/$(@F) $@
 
 include ../Makefile.targ

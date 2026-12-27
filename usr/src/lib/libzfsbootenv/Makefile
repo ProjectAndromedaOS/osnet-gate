@@ -11,6 +11,7 @@
 
 #
 # Copyright 2020 Toomas Soome <tsoome@me.com>
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 include		../Makefile.lib
@@ -19,8 +20,7 @@ HDRS=		libzfsbootenv.h
 
 HDRDIR=		common
 
-SUBDIRS=	$(MACH)
-$(BUILD64)SUBDIRS += $(MACH64)
+SUBDIRS=	$(MACH64)
 
 all :=		TARGET= all
 clean :=	TARGET= clean

@@ -23,6 +23,7 @@
 # Use is subject to license terms.
 #
 # Copyright (c) 2018, Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
 PROG= utmpd
 OBJS= $(PROG).o
@@ -31,7 +32,6 @@ MANIFEST= utmp.xml
 SVCMETHOD= svc-utmpd
 
 include ../Makefile.cmd
-include ../Makefile.cmd.64
 include ../Makefile.ctf
 
 ROOTMANIFESTDIR = $(ROOTSVCSYSTEM)

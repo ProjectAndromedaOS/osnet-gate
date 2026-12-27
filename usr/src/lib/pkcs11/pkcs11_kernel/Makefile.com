@@ -23,6 +23,7 @@
 # Use is subject to license terms.
 #
 # Copyright (c) 2018, Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
 LIBRARY= pkcs11_kernel.a
 VERS= .1
@@ -84,15 +85,12 @@ CORESRCS =  \
 LIBS	=	$(DYNLIB)
 LDLIBS  +=      -lc -lcryptoutil -lmd
 
-CFLAGS  +=      $(CCVERBOSE)
-
 CERRWARN +=	$(CNOWARN_UNINIT)
 
 # not linted
 SMATCH=off
 
 ROOTLIBDIR=     $(ROOT)/usr/lib/security
-ROOTLIBDIR64=   $(ROOT)/usr/lib/security/$(MACH64)
 
 .KEEP_STATE:
 

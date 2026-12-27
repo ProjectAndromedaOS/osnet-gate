@@ -21,6 +21,7 @@
 
 /*
  * Copyright (c) 2010, Oracle and/or its affiliates. All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <assert.h>
@@ -72,7 +73,6 @@
  * are compiled to deal with 64-bit targets we'll re-define uing32_t
  * to be a uint64_t.
  */
-#ifdef _LP64
 #ifdef _ELF64
 #define	uint32_t			uint64_t
 #define	Elf32_Dyn			Elf64_Dyn
@@ -89,7 +89,6 @@
 #define	brand_ldb_loadobj_iter32	brand_ldb_loadobj_iter64
 #define	brand_ldb_get_dyns32		brand_ldb_get_dyns64
 #endif /* _ELF64 */
-#endif /* _LP64 */
 
 /* Included from usr/src/cmd/sgs/librtld_db/common */
 #include <_rtld_db.h>

@@ -23,6 +23,7 @@
 # Copyright (c) 1994, 2010, Oracle and/or its affiliates. All rights reserved.
 # Copyright 2016 RackTop Systems.
 # Copyright 2019 OmniOS Community Edition (OmniOSce) Association.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 LIBRARY =	liblddbg.a
@@ -59,7 +60,6 @@ include		$(SRC)/cmd/sgs/Makefile.com
 LIBS =		$(DYNLIB)
 
 COMPATLINKS =	usr/lib/$(DYNLIB)
-COMPATLINKS64 =	usr/lib/$(MACH64)/$(DYNLIB)
 
 SRCDIR =	$(SGSHOME)/liblddbg
 MAPFILEDIR =	$(SRCDIR)/common

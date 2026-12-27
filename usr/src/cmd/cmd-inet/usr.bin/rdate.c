@@ -22,6 +22,7 @@
 /*
  * Copyright 2004 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*	Copyright (c) 1983, 1984, 1985, 1986, 1987, 1988, 1989 AT&T	*/
@@ -168,7 +169,7 @@ main(int argc, char **argv)
 		exit(EXIT_FAILURE);
 	} else {
 		(void) printf("%s", ctime(&timestruct.tv_sec));
-#if defined(i386)
+#if defined(__x86)
 		(void) system("/usr/sbin/rtc -c > /dev/null 2>&1");
 #endif
 	}

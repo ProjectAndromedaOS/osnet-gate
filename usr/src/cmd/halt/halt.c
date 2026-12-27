@@ -27,6 +27,7 @@
  * Copyright (c) 2015 by Delphix. All rights reserved.
  * Copyright 2016 Toomas Soome <tsoome@me.com>
  * Copyright 2018 OmniOS Community Edition (OmniOSce) Association.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*	Copyright (c) 1984, 1986, 1987, 1988, 1989 AT&T	*/
@@ -1166,19 +1167,13 @@ parse_fastboot_args(char *bootargs_buf, size_t buf_size,
 		 */
 		char isa[20];
 
-		if (sysinfo(SI_ARCHITECTURE_64, isa, sizeof (isa)) != -1)
-			(void) snprintf(&unixfile[mplen],
-			    sizeof (unixfile) - mplen,
-			    "/platform/i86pc/kernel/%s/unix", isa);
-		else if (sysinfo(SI_ARCHITECTURE_32, isa, sizeof (isa)) != -1) {
-			(void) snprintf(&unixfile[mplen],
-			    sizeof (unixfile) - mplen,
-			    "/platform/i86pc/kernel/unix");
-		} else {
+		if (sysinfo(SI_ARCHITECTURE_64, isa, sizeof (isa)) == -1) {
 			(void) fprintf(stderr,
 			    gettext("%s: Unknown architecture"), cmdname);
 			return (EINVAL);
 		}
+		(void) snprintf(&unixfile[mplen], sizeof (unixfile) - mplen,
+		    "/platform/i86pc/kernel/%s/unix", isa);
 	}
 
 	/*

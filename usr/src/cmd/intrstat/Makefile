@@ -23,15 +23,14 @@
 # Use is subject to license terms.
 #
 # Copyright 2025 Hans Rosenfeld
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
 PROG = intrstat
 OBJS = intrstat.o
 
 include ../Makefile.cmd
-include ../Makefile.cmd.64
 include ../stat/Makefile.stat
 
-CFLAGS += $(CCVERBOSE)
 CERRWARN += $(CNOWARN_UNINIT)
 LDLIBS += -ldtrace
 
@@ -39,16 +38,11 @@ FILEMODE = 0555
 
 CLEANFILES += $(OBJS)
 
-ROOTLINK = $(PROG:%=$(ROOTUSRSBIN64)/%)
-
 .KEEP_STATE:
 
 all: $(PROG)
 
-install: all $(ROOTUSRSBINPROG) $(ROOTLINK)
-
-$(ROOTLINK):
-	$(RM) $@; $(SYMLINK) ../../sbin/$(@F) $@
+install: all $(ROOTUSRSBINPROG)
 
 $(PROG): $(OBJS)
 	$(LINK.c) -o $@ $(OBJS) $(LDLIBS)

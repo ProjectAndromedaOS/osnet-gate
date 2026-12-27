@@ -11,6 +11,7 @@
 
 #
 # Copyright 2025 Oxide Computer Company
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 PROGS = secure_getenv checker
@@ -20,7 +21,6 @@ ROOTOPTTEST = $(ROOTOPTDIR)/secure_getenv
 ROOTOPTPROGS =	$(PROGS:%=$(ROOTOPTTEST)/%)
 
 include $(SRC)/cmd/Makefile.cmd
-include $(SRC)/cmd/Makefile.cmd.64
 include $(SRC)/cmd/Makefile.ctf
 
 CSTD = $(CSTD_GNU17)

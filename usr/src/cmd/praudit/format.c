@@ -24,6 +24,7 @@
 /*
  * Copyright 2009 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 
@@ -2702,13 +2703,6 @@ do_mtime64(pr_context_t *context, int status, int flag, uint64_t scale)
 		return (returnstat);
 	if ((returnstat = pr_adr_u_int64(context, &t64_msec, 1)) == 0) {
 		if (!(context->format & PRF_RAWM)) {
-#ifndef	_LP64
-			/*
-			 * N.B.
-			 * This fails for years from 2038
-			 * The Y2K+38 problem
-			 */
-#endif	/* !_LP64 */
 			tv_sec = (time_t)t64_sec;
 			(void) localtime_r(&tv_sec, &tm);
 			(void) strftime(time_created,

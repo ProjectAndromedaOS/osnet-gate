@@ -22,6 +22,7 @@
 /*
  * Copyright 2008 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <stdio.h>
@@ -36,11 +37,8 @@
 #include <sys/stat.h>
 #include <dirent.h>
 #include <libintl.h>
-#include <sys/systeminfo.h>
 #include <thread.h>
 #include <synch.h>
-
-#define	MAXISALEN	257	/* based on sysinfo(2) man page */
 
 /*
  * protocol plugin interface
@@ -93,15 +91,6 @@ proto_plugin_init()
 	struct dirent *dent;
 	int ret = SA_OK;
 	struct stat st;
-	char isa[MAXISALEN];
-
-#if defined(_LP64)
-	if (sysinfo(SI_ARCHITECTURE_64, isa, MAXISALEN) == -1)
-		isa[0] = '\0';
-#else
-	isa[0] = '\0';
-#endif
-
 	if ((dir = opendir(SA_LIB_DIR)) == NULL)
 		return (SA_OK);
 
@@ -112,8 +101,8 @@ proto_plugin_init()
 			continue;
 
 		(void) snprintf(path, MAXPATHLEN,
-		    "%s/%s/%s/libshare_%s.so.1", SA_LIB_DIR,
-		    dent->d_name, isa, dent->d_name);
+		    "%s/%s/libshare_%s.so.1", SA_LIB_DIR,
+		    dent->d_name, dent->d_name);
 
 		/*
 		 * If file doesn't exist, don't try to map it

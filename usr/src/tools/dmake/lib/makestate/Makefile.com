@@ -34,9 +34,6 @@ all: $(LIBS)
 
 lint:
 
-$(ROOTONBLDLIBMACH)/%: %
-	$(INS.file)
-
 $(ROOTONBLDLIBMACH64)/%: %
 	$(INS.file)
 

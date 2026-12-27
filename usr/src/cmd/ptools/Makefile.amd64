@@ -22,16 +22,16 @@
 #
 # Copyright 2004 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 include ../../../Makefile.cmd
-include ../../../Makefile.cmd.64
 
 CPPFLAGS += -D_SYSCALL32
-CFLAGS64 += $(CCVERBOSE)
+CFLAGS += $(CCVERBOSE)
 
-ROOTISAPROG=$(ROOTBIN64)/$(PROG)
-ROOTISALN=$(LN_$(PROG):%=$(ROOTBIN64)/%)
+ROOTISAPROG=$(ROOTBIN)/$(PROG)
+ROOTISALN=$(LN_$(PROG):%=$(ROOTBIN)/%)
 
 include ../../Makefile.bld
 

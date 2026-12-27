@@ -21,6 +21,7 @@
 #
 # Copyright (c) 2006, 2010, Oracle and/or its affiliates. All rights reserved.
 # Copyright 2020 Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 LIBRARY =	sn1_brand.a
@@ -43,8 +44,7 @@ SRCS =		$(CSRCS)
 #
 # Note that the architecture specific makefiles MUST update DYNFLAGS to
 # explicily specify an interpreter for the brand emulation library.
-# Normally this would be the native linker, /.SUNWnative/usr/lib/ld.so.1
-# or /.SUNWnative/usr/lib/64/ld.so.1.
+# Normally this would be the native linker, /.SUNWnative/usr/lib/ld.so.1.
 #
 # Note that we make sure to link our brand emulation library
 # libmapmalloc.  This is required because in most cases there will be two
@@ -64,7 +64,6 @@ SRCS =		$(CSRCS)
 NATIVE_DIR =	/.SUNWnative
 CPPFLAGS +=	-D_REENTRANT -U_ASM \
 		-I. -I$(BRAND_SHARED)/brand/sys -I$(UTSBASE)/common/brand/sn1
-CFLAGS +=	$(CCVERBOSE)
 DYNFLAGS +=	$(DYNFLAGS_$(CLASS))
 DYNFLAGS +=	$(BLOCAL) $(ZNOVERSION) -Wl,-e_start
 #DYNFLAGS +=	-R$(NATIVE_DIR)/lib -R$(NATIVE_DIR)/usr/lib

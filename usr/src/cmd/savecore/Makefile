@@ -23,23 +23,21 @@
 # Copyright (c) 1998, 2010, Oracle and/or its affiliates. All rights reserved.
 # Copyright (c) 2018, Joyent, Inc.
 # Copyright 2024 Oxide Computer Company
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 PROG= savecore
 OBJS= savecore.o compress.o
 
 include ../Makefile.cmd
-include ../Makefile.cmd.64
 include ../Makefile.ctf
 
 CSTD = $(CSTD_GNU99)
 
-CFLAGS += $(CCVERBOSE)
 CPPFLAGS += -DBZ_NO_STDIO -I$(SRC)/common -I$(SRC)/uts/common
 
-LDLIBS += -L$(ROOT)/usr/lib/fm/64 -lfmevent -lnvpair
-LDFLAGS += -R/usr/lib/fm/64
-
+LDLIBS += -L$(ROOT)/usr/lib/fm -lfmevent -lnvpair
+LDFLAGS += -R/usr/lib/fm
 
 #
 # savecore is compiled with bits from $(SRC)/common/bzip2 and some function

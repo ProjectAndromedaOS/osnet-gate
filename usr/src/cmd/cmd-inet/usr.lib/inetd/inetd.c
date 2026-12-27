@@ -22,6 +22,7 @@
  * Copyright (c) 2011 Gary Mills
  *
  * Copyright (c) 2004, 2010, Oracle and/or its affiliates. All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -87,7 +88,6 @@
 
 #include <netdb.h>
 #include <stdio.h>
-#include <stdio_ext.h>
 #include <stdlib.h>
 #include <strings.h>
 #include <unistd.h>
@@ -3874,8 +3874,6 @@ main(int argc, char *argv[])
 	}
 
 	msg_init();	/* setup logging */
-
-	(void) enable_extended_FILE_stdio(-1, -1);
 
 	/* inetd invocation syntax is inetd [alt_conf_file] method_name */
 

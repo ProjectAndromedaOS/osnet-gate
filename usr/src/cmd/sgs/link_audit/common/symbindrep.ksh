@@ -20,6 +20,7 @@
 # CDDL HEADER END
 #
 # Copyright (c) 1996, 2010, Oracle and/or its affiliates. All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
 usage() {
 	echo "usage: symbindrep -[$optlet] utility"
@@ -40,8 +41,7 @@ usage() {
 
 bindto=""
 bindfrom=""
-symbindreplib32="/opt/SUNWonld/lib/32/symbindrep.so.1"
-symbindreplib64="/opt/SUNWonld/lib/64/symbindrep.so.1"
+symbindreplib="/opt/SUNWonld/lib/symbindrep.so.1"
 
 optlet="f:t:l:"
 
@@ -55,8 +55,7 @@ do
 		bindto="$OPTARG"
 		;;
 	l)
-		symbindreplib32="$OPTARG"
-		symbindreplib64="$OPTARG"
+		symbindreplib="$OPTARG"
 		;;
 	\?)
 		usage
@@ -73,8 +72,7 @@ shift `expr $OPTIND - 1`
 SYMBINDREP_BINDTO="$bindto" \
 SYMBINDREP_BINDFROM="$bindfrom" \
 LD_BIND_NOW=1 \
-LD_AUDIT_32="$symbindreplib32" \
-LD_AUDIT_64="$symbindreplib64" \
+LD_AUDIT="$symbindreplib" \
 $*
 
 exit 0

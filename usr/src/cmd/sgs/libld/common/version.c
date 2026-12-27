@@ -21,6 +21,7 @@
 
 /*
  * Copyright (c) 1993, 2010, Oracle and/or its affiliates. All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include	<string.h>
@@ -1008,12 +1009,7 @@ ld_vers_verify(Ofl_desc *ofl)
 	 * As with the runtime environment, disable all version verification if
 	 * requested.
 	 */
-#if	defined(_ELF64)
-	if ((nv = getenv(MSG_ORIG(MSG_LD_NOVERSION_64))) == NULL)
-#else
-	if ((nv = getenv(MSG_ORIG(MSG_LD_NOVERSION_32))) == NULL)
-#endif
-		nv = getenv(MSG_ORIG(MSG_LD_NOVERSION));
+	nv = getenv(MSG_ORIG(MSG_LD_NOVERSION));
 
 	if (nv && nv[0])
 		return (1);

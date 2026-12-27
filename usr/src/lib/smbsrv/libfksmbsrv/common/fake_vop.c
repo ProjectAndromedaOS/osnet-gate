@@ -12,6 +12,7 @@
 /*
  * Copyright 2017 Nexenta Systems, Inc.  All rights reserved.
  * Copyright 2024 RackTop Systems, Inc.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <sys/types.h>
@@ -963,17 +964,7 @@ fop_frlock(
 	cred_t *cr,
 	caller_context_t *ct)
 {
-#if defined(_LP64)
 	offset_t maxoffset = INT64_MAX;
-#elif defined(_ILP32)
-	/*
-	 * Sadly, the fcntl API enforces 32-bit offsets,
-	 * even though we have _FILE_OFFSET_BITS=64
-	 */
-	offset_t maxoffset = INT32_MAX;
-#else
-#error "unsupported env."
-#endif
 	int fd = vncache_getfd(vp);
 
 	/* See fs_frlock */

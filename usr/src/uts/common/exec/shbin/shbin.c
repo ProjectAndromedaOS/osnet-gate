@@ -23,6 +23,7 @@
  * Copyright 2010 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
  * Copyright 2019 Joyent, Inc.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <sys/types.h>
@@ -66,26 +67,12 @@ shbinexec(
 extern char shbinmagicstr[];
 
 /*
- * Our list where we may find a copy of ksh93. The ordering is:
- * 1. 64bit (may not be installed or not supported in hardware)
- * 2. 32bit
- * 3. Use /sbin/ksh93 when /usr is not available
- *
- * ([1] and [2] explicitly bypass /usr/bin/ksh93 to avoid the
- * isaexec overhead).
+ * Our list where we may find a copy of ksh93; /sbin/ksh93 is used when /usr
+ * is not available.
  */
 static char *shell_list[] =
 {
-/* Bypass /usr/bin/ksh93 (which is "isaexec") for performance */
-#if defined(__sparc)
-	"/usr/bin/sparcv9/ksh93",
-	"/usr/bin/sparcv7/ksh93",
-#elif defined(__x86)
-	"/usr/bin/amd64/ksh93",
-	"/usr/bin/i86/ksh93",
-#else
-#error "Unrecognized platform/CPU (use /usr/bin/ksh93 when in doubt)."
-#endif
+	"/usr/bin/ksh93",
 	"/sbin/ksh93",
 	NULL
 };

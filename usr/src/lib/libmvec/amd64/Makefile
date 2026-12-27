@@ -11,6 +11,7 @@
 
 #
 # Copyright 2011 Nexenta Systems, Inc.  All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 TARGET_ARCH	= amd64
@@ -21,10 +22,9 @@ VERS		= .1
 OBJECTS		= $(mvecOBJS)
 
 include ../Makefile.com
-include	$(SRC)/lib/Makefile.lib.64
 
 SRCS		= $(SRCS_mvec)
 
-install: all $(ROOTLIBS64) $(ROOTLINKS64) $(ROOTCOMPATLINKS64)
+install: all $(ROOTLIBS) $(ROOTLINKS) $(ROOTCOMPATLINKS)
 
 include $(SRC)/lib/libm/Makefile.targ

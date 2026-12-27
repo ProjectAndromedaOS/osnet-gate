@@ -52,7 +52,6 @@ include		$(SRC)/cmd/sgs/Makefile.com
 SRCDIR =	../common
 ELFCAP =	$(SRC)/common/elfcap
 
-PLAT_i386 =	intel/ia32
 PLAT_amd64 =	intel/amd64
 PLAT = $(PLAT_$(BASEPLAT))
 
@@ -65,7 +64,6 @@ MAPFILES +=	$(MAPFILE-ORDER)
 # This library needs to be placed in /lib to allow
 # dlopen() functionality while in single-user mode.
 ROOTFS_DYNLIB=	$(RTLD:%=$(ROOTFS_LIBDIR)/%)
-ROOTFS_DYNLIB64=	$(RTLD:%=$(ROOTFS_LIBDIR64)/%)
 
 # For the libc/libthread separated world:
 # A version of this library needs to be placed in /etc/lib to allow
@@ -74,16 +72,12 @@ ETCLIBDIR=	$(ROOT)/etc/lib
 ETCDYNLIB=	$(RTLD:%=$(ETCLIBDIR)/%)
 
 ROOTDYNLIB=	$(RTLD:%=$(ROOTFS_LIBDIR)/%)
-ROOTDYNLIB64=	$(RTLD:%=$(ROOTFS_LIBDIR64)/%)
 
 COMPATLINKS=	etc/lib/ld.so.1 \
 		usr/lib/ld.so.1
-COMPATLINKS64=	usr/lib/$(MACH64)/ld.so.1
 
 $(ROOT)/etc/lib/ld.so.1 := COMPATLINKTARGET= ../../lib/ld.so.1
 $(ROOT)/usr/lib/ld.so.1 := COMPATLINKTARGET= ../../lib/ld.so.1
-$(ROOT)/usr/lib/$(MACH64)/ld.so.1 := \
-	COMPATLINKTARGET= ../../../lib/$(MACH64)/ld.so.1
 
 FILEMODE =	755
 
@@ -96,7 +90,6 @@ CPPFLAGS +=	-I$(SRC)/lib/libc/inc \
 		 $(CPPFEATUREMACROS)
 
 ASFLAGS +=	-D_ASM $(CPPFLAGS)
-ASFLAGS64 +=	-D_ASM $(CPPFLAGS)
 LDLIB =		-L ../../libld/$(MACH)
 RTLDLIB =	-L ../../librtld/$(MACH)
 
@@ -108,8 +101,7 @@ SMATCH=off
 # These definitions require that libc be built in the same workspace
 # as the run-time linker and before the run-time linker is built.
 # This is required for the system's self-consistency in any case.
-CPICLIB =	-L $(SRC)/lib/libc/$(MACH)
-CPICLIB64 =	-L $(SRC)/lib/libc/$(MACH64)
+CPICLIB =	-L $(SRC)/lib/libc/$(MACH64)
 CLIB =		-lc_pic
 
 LDLIBS +=	$(CONVLIBDIR) -lconv \
@@ -128,15 +120,13 @@ BLTMESG=	$(SGSMSGDIR)/rtld
 BLTFILES=	$(BLTDEFS) $(BLTDATA) $(BLTMESG)
 
 SGSMSGCOM=	../common/rtld.msg
-SGSMSG32=	../common/rtld.32.msg
 SGSMSG64=	../common/rtld.64.msg
 SGSMSGINTEL=	../common/rtld.intel.msg
-SGSMSGINTEL32=	../common/rtld.intel32.msg
 SGSMSGINTEL64=	../common/rtld.intel64.msg
 SGSMSGCHK=	../common/rtld.chk.msg
 SGSMSGTARG=	$(SGSMSGCOM)
-SGSMSGALL=	$(SGSMSGCOM) $(SGSMSG32) $(SGSMSG64) \
-		$(SGSMSGINTEL) $(SGSMSGINTEL32) $(SGSMSGINTEL64)
+SGSMSGALL=	$(SGSMSGCOM) $(SGSMSG64) \
+		$(SGSMSGINTEL) $(SGSMSGINTEL64)
 
 SGSMSGFLAGS1=	$(SGSMSGFLAGS) -m $(BLTMESG)
 SGSMSGFLAGS2=	$(SGSMSGFLAGS) -h $(BLTDEFS) -d $(BLTDATA) -n rtld_msg

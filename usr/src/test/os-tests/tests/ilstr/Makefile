@@ -11,27 +11,25 @@
 
 #
 # Copyright 2025 Oxide Computer Company
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 PROGS = \
 	ilstr_basic
 
-PROGS32 = $(PROGS:%=%.32)
 PROGS64 = $(PROGS:%=%.64)
 
 COMOBJS = ilstr.o
-COMOBJS32 = $(COMOBJS:.o=.32.o)
 COMOBJS64 = $(COMOBJS:.o=.64.o)
 
 ROOTOPTDIR = $(ROOT)/opt/os-tests/tests
 ROOTOPTILSTR = $(ROOTOPTDIR)/ilstr
-ROOTOPTPROGS = $(PROGS32:%=$(ROOTOPTILSTR)/%) $(PROGS64:%=$(ROOTOPTILSTR)/%)
+ROOTOPTPROGS = $(PROGS64:%=$(ROOTOPTILSTR)/%)
 
 include $(SRC)/cmd/Makefile.cmd
 include $(SRC)/cmd/Makefile.ctf
 
 LDLIBS += -lumem
-LDLIBS64 += -lumem
 
 CTF_MODE = link
 
@@ -39,14 +37,14 @@ CSTD = $(CSTD_GNU17)
 
 .KEEP_STATE:
 
-all: $(PROGS32) $(PROGS64)
+all: $(PROGS64)
 
 install: $(ROOTOPTPROGS)
 
 clean:
-	$(RM) $(COMOBJS32) $(COMOBJS64)
+	$(RM) $(COMOBJS64)
 
-$(ROOTOPTPROGS): $(PROGS32) $(PROGS64) $(ROOTOPTILSTR)
+$(ROOTOPTPROGS): $(PROGS64) $(ROOTOPTILSTR)
 
 $(ROOTOPTDIR):
 	$(INS.dir)
@@ -57,23 +55,15 @@ $(ROOTOPTILSTR): $(ROOTOPTDIR)
 $(ROOTOPTILSTR)/%: %
 	$(INS.file)
 
-%.32: %.c $(COMOBJS32)
+%.64: %.c $(COMOBJS64)
 	$(LINK.c) -o $@ $^ $(LDLIBS)
 	$(POST_PROCESS)
 
-%.64: %.c $(COMOBJS64)
-	$(LINK64.c) -o $@ $^ $(LDLIBS64)
-	$(POST_PROCESS)
-
-%.32.o: $(SRC)/common/ilstr/%.c
+%.64.o: $(SRC)/common/ilstr/%.c
 	$(COMPILE.c) $< -o $@
 	$(POST_PROCESS_O)
 
-%.64.o: $(SRC)/common/ilstr/%.c
-	$(COMPILE64.c) $< -o $@
-	$(POST_PROCESS_O)
-
 clobber: clean
-	$(RM) $(PROGS32) $(PROGS64)
+	$(RM) $(PROGS64)
 
 FRC:

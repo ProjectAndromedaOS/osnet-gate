@@ -24,6 +24,7 @@
  */
 /*
  * Copyright 2012 Nexenta Systems, Inc.  All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <scsi/libses.h>
@@ -281,17 +282,9 @@ ses_plugin_load_dir(ses_target_t *tp, const char *pluginroot)
 	DIR *dirp;
 	struct dirent64 *dp;
 	char *vendor, *product, *revision;
-	char isa[257];
 
 	(void) snprintf(path, sizeof (path), "%s/%s",
 	    pluginroot, LIBSES_PLUGIN_FRAMEWORK);
-
-#if defined(_LP64)
-	if (sysinfo(SI_ARCHITECTURE_64, isa, sizeof (isa)) < 0)
-		isa[0] = '\0';
-#else
-	isa[0] = '\0';
-#endif
 
 	if ((dirp = opendir(path)) != NULL) {
 		while ((dp = readdir64(dirp)) != NULL) {
@@ -299,9 +292,8 @@ ses_plugin_load_dir(ses_target_t *tp, const char *pluginroot)
 			    strcmp(dp->d_name, "..") == 0)
 				continue;
 
-			(void) snprintf(path, sizeof (path), "%s/%s/%s/%s",
-			    pluginroot, LIBSES_PLUGIN_FRAMEWORK,
-			    isa, dp->d_name);
+			(void) snprintf(path, sizeof (path), "%s/%s/%s",
+			    pluginroot, LIBSES_PLUGIN_FRAMEWORK, dp->d_name);
 
 			if (ses_plugin_loadone(tp, path, 0) != 0) {
 				(void) closedir(dirp);
@@ -324,20 +316,20 @@ ses_plugin_load_dir(ses_target_t *tp, const char *pluginroot)
 	ses_plugin_cleanstr(product);
 	ses_plugin_cleanstr(revision);
 
-	(void) snprintf(path, sizeof (path), "%s/%s/%s/%s%s", pluginroot,
-	    LIBSES_PLUGIN_VENDOR, isa, vendor,
+	(void) snprintf(path, sizeof (path), "%s/%s/%s%s", pluginroot,
+	    LIBSES_PLUGIN_VENDOR, vendor,
 	    LIBSES_PLUGIN_EXT);
 	if (ses_plugin_loadone(tp, path, 1) != 0)
 		return (-1);
 
-	(void) snprintf(path, sizeof (path), "%s/%s/%s/%s-%s%s", pluginroot,
-	    LIBSES_PLUGIN_VENDOR, isa, vendor, product,
+	(void) snprintf(path, sizeof (path), "%s/%s/%s-%s%s", pluginroot,
+	    LIBSES_PLUGIN_VENDOR, vendor, product,
 	    LIBSES_PLUGIN_EXT);
 	if (ses_plugin_loadone(tp, path, 2) != 0)
 		return (-1);
 
-	(void) snprintf(path, sizeof (path), "%s/%s/%s/%s-%s-%s%s", pluginroot,
-	    LIBSES_PLUGIN_VENDOR, isa, vendor, product,
+	(void) snprintf(path, sizeof (path), "%s/%s/%s-%s-%s%s", pluginroot,
+	    LIBSES_PLUGIN_VENDOR, vendor, product,
 	    revision, LIBSES_PLUGIN_EXT);
 	if (ses_plugin_loadone(tp, path, 3) != 0)
 		return (-1);

@@ -22,6 +22,7 @@
 #
 # Copyright 2009 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 if [ $# != 1 ]; then
@@ -50,7 +51,7 @@ main(int argc, char *argv[])
 }
 EOF
 
-gcc -m32 -o test test.c
+gcc -m64 -o test test.c
 if [ $? -ne 0 ]; then
 	print -u2 "failed to compile test.c"
 	exit 1

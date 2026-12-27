@@ -12,6 +12,7 @@
 /*
  * Copyright 2019 Joyent, Inc.
  * Copyright 2021 Jason King
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <inttypes.h>
@@ -213,7 +214,6 @@ rustv0_puny_decode(rust_state_t *restrict st, strview_t *restrict src,
 		(void) memmove(buf + i + 1, buf + i,
 		    (buflen - i) * sizeof (uint32_t));
 
-#if _LP64
 		/*
 		 * This is always false for ILP32 and smatch will also complain,
 		 * so we just omit it for ILP32.
@@ -223,7 +223,6 @@ rustv0_puny_decode(rust_state_t *restrict st, strview_t *restrict src,
 			    __func__);
 			goto done;
 		}
-#endif
 
 		buf[i] = (uint32_t)n;
 	}

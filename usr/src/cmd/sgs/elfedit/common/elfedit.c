@@ -22,6 +22,7 @@
 /*
  * Copyright 2010 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include	<sys/types.h>
@@ -163,10 +164,6 @@ static const char *isa_I_str = MSG_ORIG(MSG_STR_EMPTY);
 #endif
 #endif
 
-#ifdef __i386
-static const char *isa_i_str = MSG_ORIG(MSG_ISA_X86_32);
-static const char *isa_I_str = MSG_ORIG(MSG_STR_EMPTY);
-#endif
 #ifdef __amd64
 static const char *isa_i_str = MSG_ORIG(MSG_ISA_X86_64);
 static const char *isa_I_str = MSG_ORIG(MSG_ISA_X86_64);
@@ -2773,11 +2770,9 @@ establish_modpath(const char *cmdline_path)
 
 
 	/*
-	 * Root of tree containing running for running program. 32-bit elfedit
-	 * is installed in /usr/bin, and 64-bit elfedit is one level lower
-	 * in an ISA-specific subdirectory. So, we find the root by
-	 * getting the $ORGIN of the current running program, and trimming
-	 * off the last 2 (32-bit) or 3 (64-bit) directories.
+	 * Root of tree containing the running program. elfedit is installed
+	 * in /usr/bin, so we find the root by getting the $ORIGIN of the
+	 * current running program, and trimming off the last 2 directories.
 	 *
 	 * On a standard system, this will simply yield '/'. However,
 	 * doing it this way allows us to run elfedit from a proto area,
@@ -2786,7 +2781,7 @@ establish_modpath(const char *cmdline_path)
 	 */
 	if (dlinfo(RTLD_SELF, RTLD_DI_ORIGIN, &origin_root) == -1)
 		elfedit_msg(ELFEDIT_MSG_ERR, MSG_INTL(MSG_ERR_CNTGETORIGIN));
-	len = (sizeof (char *) == 8) ? 3 : 2;
+	len = 2;
 	src = origin_root + strlen(origin_root);
 	while ((src > origin_root) && (len > 0)) {
 		if (*(src - 1) == '/')
@@ -3461,9 +3456,8 @@ main(int argc, char **argv, char **envp)
 
 		case 'e':
 			/*
-			 * Delay parsing the -e options until after the call to
-			 * conv_check_native() so that we won't bother loading
-			 * modules of the wrong class.
+			 * Delay parsing the -e options until the input file
+			 * is known, so that modules are loaded for its class.
 			 */
 			if (batch_list == NULL)
 				batch_list = elfedit_malloc(
@@ -3514,20 +3508,6 @@ main(int argc, char **argv, char **envp)
 		usage(0);
 
 	state.file.present = (argc != 0);
-
-	/*
-	 * If we have a file to edit, and unless told otherwise by the
-	 * caller, we try to run the 64-bit version of this program
-	 * when the system is capable of it. If that fails, then we
-	 * continue on with the currently running version.
-	 *
-	 * To force 32-bit execution on a 64-bit host, set the
-	 * LD_NOEXEC_64 environment variable to a non-empty value.
-	 *
-	 * There is no reason to bother with this if in "no file" mode.
-	 */
-	if (state.file.present != 0)
-		(void) conv_check_native(argv, envp);
 
 	elfedit_msg(ELFEDIT_MSG_DEBUG, MSG_INTL(MSG_DEBUG_VERSION),
 	    (sizeof (char *) == 8) ? 64 : 32);

@@ -21,6 +21,7 @@
 #
 # Copyright (c) 2007, 2010, Oracle and/or its affiliates. All rights reserved.
 # Copyright 2020 Tintri by DDN, Inc. All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 #
 
@@ -96,22 +97,6 @@ SYMBOL_VERSION SUNWprivate {
 	nds_destruct;
 	nds_initialize;
 
-$if _ELF32
-	ndt__char	{ ASSERT = { TYPE = OBJECT; SIZE = 16; }; };
-	ndt_s_char	{ ASSERT = { TYPE = OBJECT; SIZE = 16; }; };
-	ndt__uchar	{ ASSERT = { TYPE = OBJECT; SIZE = 16; }; };
-	ndt_s_uchar	{ ASSERT = { TYPE = OBJECT; SIZE = 16; }; };
-	ndt__wchar	{ ASSERT = { TYPE = OBJECT; SIZE = 16; }; };
-	ndt_s_wchar	{ ASSERT = { TYPE = OBJECT; SIZE = 16; }; };
-	ndt__short	{ ASSERT = { TYPE = OBJECT; SIZE = 16; }; };
-	ndt_s_short	{ ASSERT = { TYPE = OBJECT; SIZE = 16; }; };
-	ndt__ushort	{ ASSERT = { TYPE = OBJECT; SIZE = 16; }; };
-	ndt_s_ushort	{ ASSERT = { TYPE = OBJECT; SIZE = 16; }; };
-	ndt__long	{ ASSERT = { TYPE = OBJECT; SIZE = 16; }; };
-	ndt_s_long	{ ASSERT = { TYPE = OBJECT; SIZE = 16; }; };
-	ndt__ulong	{ ASSERT = { TYPE = OBJECT; SIZE = 16; }; };
-	ndt_s_ulong	{ ASSERT = { TYPE = OBJECT; SIZE = 16; }; };
-$elif _ELF64
 	ndt__char	{ ASSERT = { TYPE = OBJECT; SIZE = 24; }; };
 	ndt_s_char	{ ASSERT = { TYPE = OBJECT; SIZE = 24; }; };
 	ndt__uchar	{ ASSERT = { TYPE = OBJECT; SIZE = 24; }; };
@@ -126,9 +111,6 @@ $elif _ELF64
 	ndt_s_long	{ ASSERT = { TYPE = OBJECT; SIZE = 24; }; };
 	ndt__ulong	{ ASSERT = { TYPE = OBJECT; SIZE = 24; }; };
 	ndt_s_ulong	{ ASSERT = { TYPE = OBJECT; SIZE = 24; }; };
-$else
-$error unknown ELFCLASS
-$endif
 
     local:
 	*;

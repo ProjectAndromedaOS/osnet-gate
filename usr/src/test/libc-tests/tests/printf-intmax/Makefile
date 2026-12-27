@@ -11,24 +11,23 @@
 
 #
 # Copyright 2025 Hans Rosenfeld
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 SCRIPTS = printf-intmax
 
 PROG = printf-intmax
 
-PROG32 = $(PROG:%=%.32)
 PROG64 = $(PROG:%=%.64)
 PROGC89 = $(PROG:%=%.c89)
 
 OBJS = printf-intmax.o
 
-OBJS32 = $(OBJS:%.o=%.32.o)
 OBJS64 = $(OBJS:%.o=%.64.o)
 OBJSC89 = $(OBJS:%.o=%.c89.o)
 
 ROOTOPTDIR = $(ROOT)/opt/libc-tests/tests
-ROOTOPTPROGS =	$(PROG32:%=$(ROOTOPTDIR)/%) \
+ROOTOPTPROGS = \
 		$(PROG64:%=$(ROOTOPTDIR)/%) \
 		$(PROGC89:%=$(ROOTOPTDIR)/%)
 ROOTOPTSCRIPTS = $(SCRIPTS:%=$(ROOTOPTDIR)/%)
@@ -49,7 +48,7 @@ CSTD = $(CSTD_GNU99)
 
 .KEEP_STATE:
 
-all: $(PROG32) $(PROG64) $(PROGC89)
+all: $(PROG64) $(PROGC89)
 
 install: $(ROOTOPTPROGS) $(ROOTOPTSCRIPTS) $(ROOTOPTDIR)
 
@@ -70,26 +69,18 @@ $(ROOTOPTDIR)/%: %.ksh
 	$(LINK.c) -o $@ $(OBJSC89) $(LDLIBS)
 	$(POST_PROCESS)
 
-%.32.o: %.c
+%.64.o: %.c
 	$(COMPILE.c) -o $@ $<
 	$(POST_PROCESS_O)
 
-%.32: $(OBJS32)
-	$(LINK.c) -o $@ $(OBJS32) $(LDLIBS)
-	$(POST_PROCESS)
-
-%.64.o: %.c
-	$(COMPILE64.c) -o $@ $<
-	$(POST_PROCESS_O)
-
 %.64: $(OBJS64)
-	$(LINK64.c) -o $@ $(OBJS64) $(LDLIBS64)
+	$(LINK.c) -o $@ $(OBJS64) $(LDLIBS)
 	$(POST_PROCESS)
 
 clean:
-	-$(RM) $(OBJS32) $(OBJS64) $(OBJSC89)
+	-$(RM) $(OBJS64) $(OBJSC89)
 
 clobber: clean
-	-$(RM) $(PROG32) $(PROG64) $(PROGC89)
+	-$(RM) $(PROG64) $(PROGC89)
 
 

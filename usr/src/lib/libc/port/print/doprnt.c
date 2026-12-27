@@ -28,6 +28,7 @@
  * Use is subject to license terms.
  * Copyright 2025 MNX Cloud, Inc.
  * Copyright 2026 Edgecast Cloud LLC.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -832,18 +833,7 @@ _ndoprnt(const CHAR_T *format, va_list in_args, FILE *iop, int prflag)
 			}
 			goto charswitch;
 		case 'j':
-#ifndef _LP64
-			/*
-			 * *printf_c89() in 32-bit libc uses
-			 * 32-bit intmax_t; otherwise intmax_t
-			 * is 64-bits.
-			 */
-			if (!(prflag & _F_INTMAX32)) {
-#endif
 				flagword |= XLONG;	/* [u]intmax_t (64) */
-#ifndef _LP64
-			}
-#endif
 			goto charswitch;
 
 		case 't':
@@ -2178,18 +2168,7 @@ _mkarglst(CHAR_T *fmt, stva_list args, stva_list arglst[], int prflag __unused)
 			}
 			goto again;
 		case 'j':
-#ifndef _LP64
-			/*
-			 * *printf_c89() in 32-bit libc uses
-			 * 32-bit intmax_t; otherwise intmax_t
-			 * is 64-bits.
-			 */
-			if (!(prflag & _F_INTMAX32)) {
-#endif
 				flags |= FLAG_LONG_LONG;	/* 64-bit */
-#ifndef _LP64
-			}
-#endif
 			goto again;
 		case 't':
 			flags |= FLAG_LONG;
@@ -2359,18 +2338,7 @@ _getarg(CHAR_T *fmt, stva_list *pargs, long argno, int prflag __unused)
 				}
 				goto again;
 			case 'j':
-#ifndef _LP64
-				/*
-				 * *printf_c89() in 32-bit libc uses
-				 * 32-bit intmax_t; otherwise intmax_t
-				 * is 64-bits.
-				 */
-				if (!(prflag & _F_INTMAX32)) {
-#endif
 					flags |= FLAG_LONG_LONG;  /* 64-bit */
-#ifndef _LP64
-				}
-#endif
 				goto again;
 			case 't':
 				flags |= FLAG_LONG;

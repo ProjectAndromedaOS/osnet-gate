@@ -22,6 +22,7 @@
  * Copyright (c) 1991, 2010, Oracle and/or its affiliates. All rights reserved.
  * Copyright 2013 Nexenta Systems, Inc.  All rights reserved.
  * Copyright 2017 RackTop Systems.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #ifndef _SYS_MUTEX_H
@@ -68,9 +69,7 @@ typedef struct _kmutex kmutex_t;
 /* See the real sys/mutex.h */
 typedef struct pad_mutex {
 	kmutex_t	pad_mutex;
-#ifdef _LP64
 	char		pad_pad[64 - sizeof (kmutex_t)];
-#endif
 } pad_mutex_t;
 #endif	/* _KERNEL */
 

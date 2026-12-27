@@ -23,6 +23,7 @@
  * Copyright (c) 1988, 2010, Oracle and/or its affiliates. All rights reserved.
  * Copyright 2020 Robert Mustacchi
  * Copyright 2025 Hans Rosenfeld
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*	Copyright (c) 1988 AT&T	*/
@@ -53,11 +54,8 @@
 
 #define	FILE_ARY_SZ	8 /* a nice size for FILE array & end_buffer_ptrs */
 
-#ifdef	_LP64
-
 /*
- * Macros to declare and loop over a fp or fp/xfp combo to
- * avoid some of the _LP64 ifdef hell.
+ * Macros to declare and loop over the FILE structures of a link.
  */
 
 #define	FPDECL(fp)		FILE *fp
@@ -68,44 +66,9 @@
 
 #define	xFILE			FILE
 
-#else
-
-#define	FPDECL(fp)		FILE *fp; xFILE *x##fp
-#define	FIRSTFP(lp, fp)		x##fp = lp->iobp; \
-				fp = x##fp ? &x##fp->_iob : &_iob[0]
-#define	NEXTFP(fp)		(x##fp ? fp = &(++x##fp)->_iob : ++fp)
-#define	FPLOCK(fp)		x##fp ? \
-				    &x##fp->xlock : &_xftab[IOPIND(fp)]._lock
-#define	FPSTATE(fp)		x##fp ? \
-				    &x##fp->xstate : &_xftab[IOPIND(fp)]._state
-
-/* The extended 32-bit file structure for use in link buffers */
-typedef struct xFILE {
-	FILE			_iob;		/* must be first! */
-	struct xFILEdata	_xdat;
-} xFILE;
-
-#define	xmagic			_xdat._magic
-#define	xend			_xdat._end
-#define	xlock			_xdat._lock
-#define	xstate			_xdat._state
-
-#define	FILEx(fp)		((struct xFILE *)(uintptr_t)fp)
-
-/*
- * The magic number stored is actually the pointer scrambled with
- * a magic number.  Pointers to data items live everywhere in memory
- * so we scramble the pointer in order to avoid accidental collisions.
- */
-#define	XFILEMAGIC		0x63687367
-#define	XMAGIC(xfp)		((uintptr_t)(xfp) ^ XFILEMAGIC)
-
-#endif /* _LP64 */
-
 struct _link_	/* manages a list of streams */
 {
 	xFILE *iobp;		/* the array of (x)FILE's */
-				/* NULL for the __first_link in ILP32 */
 	int	niob;		/* length of the arrays */
 	struct _link_	*next;	/* next in the list */
 };
@@ -114,18 +77,10 @@ struct _link_	/* manages a list of streams */
  * With dynamic linking, iob may be in either the library or in the user's
  * a.out, so the run time linker fixes up the first entry in __first_link at
  * process startup time.
- *
- * In 32 bit processes, we don't have xFILE[FILE_ARY_SZ] but FILE[],
- * and _xftab[] instead; this is denoted by having iobp set to NULL in
- * 32 bit mode for the first link entry.
  */
 struct _link_ __first_link =	/* first in linked list */
 {
-#if !defined(_LP64)
-	NULL,
-#else
 	&_iob[0],
-#endif
 	_NFILE,
 	NULL
 };
@@ -229,24 +184,10 @@ _findiop(void)
 	struct _link_ *lp, **prev;
 
 	/* used so there only needs to be one malloc() */
-#ifdef _LP64
 	typedef	struct	{
 		struct _link_	hdr;
 		FILE	iob[FILE_ARY_SZ];
 	} Pkg;
-#else
-	typedef union {
-		struct {				/* Normal */
-			struct _link_	hdr;
-			xFILE	iob[FILE_ARY_SZ];
-		} Pkgn;
-		struct {				/* Reversed */
-			xFILE	iob[FILE_ARY_SZ];
-			struct _link_	hdr;
-		} Pkgr;
-	} Pkg;
-	uintptr_t delta;
-#endif
 	Pkg *pkgp;
 	struct _link_ *hdr;
 	FPDECL(fp);
@@ -321,61 +262,16 @@ rescan:
 
 	(void) memset(pkgp, 0, sizeof (Pkg));
 
-#ifdef _LP64
 	hdr = &pkgp->hdr;
 	hdr->iobp = &pkgp->iob[0];
-#else
-	/*
-	 * The problem with referencing a word after a FILE* is the possibility
-	 * of a SIGSEGV if a non-stdio issue FILE structure ends on a page
-	 * boundary.  We run this check so we never need to run an expensive
-	 * check like mincore() in order to know whether it is
-	 * safe to dereference ((xFILE*)fp)->xmagic.
-	 * We allocate the block with two alternative layouts; if one
-	 * layout is not properly aligned for our purposes, the other layout
-	 * will be because the size of _link_ is small compared to
-	 * sizeof (xFILE).
-	 * The check performed is this:
-	 *	If the distance from pkgp to the end of the page is
-	 *	less than the the offset of the last xmagic field in the
-	 *	xFILE structure, (the 0x1000 boundary is inside our just
-	 *	allocated structure) and the distance modulo the size of xFILE
-	 *	is identical to the offset of the first xmagic in the
-	 *	structure (i.e., XXXXXX000 points to an xmagic field),
-	 *	we need to use the reverse structure.
-	 */
-	if ((delta = 0x1000 - ((uintptr_t)pkgp & 0xfff)) <=
-	    offsetof(Pkg, Pkgn.iob[FILE_ARY_SZ-1].xmagic) &&
-	    delta % sizeof (struct xFILE) ==
-	    offsetof(Pkg, Pkgn.iob[0].xmagic)) {
-		/* Use reversed structure */
-		hdr = &pkgp->Pkgr.hdr;
-		hdr->iobp = &pkgp->Pkgr.iob[0];
-	} else {
-		/* Use normal structure */
-		hdr = &pkgp->Pkgn.hdr;
-		hdr->iobp = &pkgp->Pkgn.iob[0];
-	}
-#endif /* _LP64 */
 
 	hdr->niob = FILE_ARY_SZ;
 	nchunks++;
 
-#ifdef	_LP64
 	fp = hdr->iobp;
 	for (i = 0; i < FILE_ARY_SZ; i++)
 		(void) mutex_init(&fp[i]._lock,
 		    USYNC_THREAD | LOCK_RECURSIVE, NULL);
-#else
-	xfp = hdr->iobp;
-	fp = &xfp->_iob;
-
-	for (i = 0; i < FILE_ARY_SZ; i++) {
-		xfp[i].xmagic = XMAGIC(&xfp[i]);
-		(void) mutex_init(&xfp[i].xlock,
-		    USYNC_THREAD | LOCK_RECURSIVE, NULL);
-	}
-#endif	/*	_LP64	*/
 
 	lastlink = *prev = hdr;
 	fp->_ptr = 0;
@@ -431,7 +327,6 @@ isseekable(FILE *iop)
 	errno = save_errno;
 }
 
-#ifdef	_LP64
 void
 _setbufend(FILE *iop, Uchar *end)	/* set the end pointer for this iop */
 {
@@ -447,78 +342,6 @@ _realbufend(FILE *iop)		/* get the end pointer for this iop */
 {
 	return (iop->_end);
 }
-
-#else /* _LP64 */
-
-/*
- * Awkward functions not needed for the sane 64 bit environment.
- */
-/*
- * xmagic must not be aligned on a 4K boundary. We guarantee this in
- * _findiop().
- */
-#define	VALIDXFILE(xfp) \
-	(((uintptr_t)&(xfp)->xmagic & 0xfff) && \
-	    (xfp)->xmagic == XMAGIC(FILEx(xfp)))
-
-static struct xFILEdata *
-getxfdat(FILE *iop)
-{
-	if (STDIOP(iop))
-		return (&_xftab[IOPIND(iop)]);
-	else if (VALIDXFILE(FILEx(iop)))
-		return (&FILEx(iop)->_xdat);
-	else
-		return (NULL);
-}
-
-void
-_setbufend(FILE *iop, Uchar *end)	/* set the end pointer for this iop */
-{
-	struct xFILEdata *dat = getxfdat(iop);
-
-	if (dat != NULL)
-		dat->_end = end;
-
-	isseekable(iop);
-
-	/*
-	 * For binary compatibility with user programs using the
-	 * old _bufend macro.  This is *so* broken, fileno()
-	 * is not the proper index.
-	 */
-	if (iop->_magic < _NFILE)
-		_bufendtab[iop->_magic] = end;
-
-}
-
-Uchar *
-_realbufend(FILE *iop)		/* get the end pointer for this iop */
-{
-	struct xFILEdata *dat = getxfdat(iop);
-
-	if (dat != NULL)
-		return (dat->_end);
-
-	return (NULL);
-}
-
-/*
- * _reallock() is invoked in each stdio call through the IOB_LCK() macro,
- * it is therefor extremely performance sensitive.  We get better performance
- * by inlining the STDIOP check in IOB_LCK and inlining a custom version
- * of getfxdat() here.
- */
-rmutex_t *
-_reallock(FILE *iop)
-{
-	if (VALIDXFILE(FILEx(iop)))
-		return (&FILEx(iop)->xlock);
-
-	return (NULL);
-}
-
-#endif	/*	_LP64	*/
 
 /* make sure _cnt, _ptr are correct */
 void
@@ -849,9 +672,6 @@ getiop(FILE *fp, rmutex_t *lk, mbstate_t *mb)
 		return (NULL);	/* locked: fp in use */
 
 	if (fp->_flag == 0) {	/* unused */
-#ifndef	_LP64
-		fp->__orientation = 0;
-#endif /* _LP64 */
 		fp->_cnt = 0;
 		fp->_ptr = NULL;
 		fp->_base = NULL;
@@ -865,132 +685,6 @@ getiop(FILE *fp, rmutex_t *lk, mbstate_t *mb)
 	return (NULL);
 }
 
-#ifndef	_LP64
-/*
- * DESCRIPTION:
- * This function gets the pointer to the mbstate_t structure associated
- * with the specified iop.
- *
- * RETURNS:
- * If the associated mbstate_t found, the pointer to the mbstate_t is
- * returned.  Otherwise, NULL is returned.
- */
-mbstate_t *
-_getmbstate(FILE *iop)
-{
-	struct xFILEdata *dat = getxfdat(iop);
-
-	if (dat != NULL)
-		return (&dat->_state);
-
-	return (NULL);
-}
-
-/*
- * More 32-bit only functions.
- * They lookup/set large fd's for extended FILE support.
- */
-
-/*
- * The negative value indicates that Extended fd FILE's has not
- * been enabled by the user.
- */
-static int bad_fd = -1;
-
-int
-_file_get(FILE *iop)
-{
-	int altfd;
-
-	/*
-	 * Failure indicates a FILE * not allocated through stdio;
-	 * it means the flag values are probably bogus and that if
-	 * a file descriptor is set, it's in _magic.
-	 * Inline getxfdat() for performance reasons.
-	 */
-	if (STDIOP(iop))
-		altfd = _xftab[IOPIND(iop)]._altfd;
-	else if (VALIDXFILE(FILEx(iop)))
-		altfd = FILEx(iop)->_xdat._altfd;
-	else
-		return (iop->_magic);
-	/*
-	 * if this is not an internal extended FILE then check
-	 * if _file is being changed from underneath us.
-	 * It should not be because if
-	 * it is then then we lose our ability to guard against
-	 * silent data corruption.
-	 */
-	if (!iop->__xf_nocheck && bad_fd > -1 && iop->_magic != bad_fd) {
-		(void) fprintf(stderr,
-		    "Application violated extended FILE safety mechanism.\n"
-		    "Please read the man page for extendedFILE.\nAborting\n");
-		abort();
-	}
-	return (altfd);
-}
-
-int
-_file_set(FILE *iop, int fd, const char *type)
-{
-	struct xFILEdata *dat;
-	int Fflag;
-
-	/* Already known to contain at least one byte */
-	while (*++type != '\0')
-		;
-
-	Fflag = type[-1] == 'F';
-	if (!Fflag && bad_fd < 0) {
-		errno = EMFILE;
-		return (-1);
-	}
-
-	dat = getxfdat(iop);
-	iop->__extendedfd = 1;
-	iop->__xf_nocheck = Fflag;
-	dat->_altfd = fd;
-	iop->_magic = (unsigned char)bad_fd;
-	return (0);
-}
-
-/*
- * Activates extended fd's in FILE's
- */
-
-static const int tries[] = {196, 120, 60, 3};
-#define	NTRIES	(sizeof (tries)/sizeof (int))
-
-int
-enable_extended_FILE_stdio(int fd, int action)
-{
-	int i;
-
-	if (action < 0)
-		action = SIGABRT;	/* default signal */
-
-	if (fd < 0) {
-		/*
-		 * search for an available fd and make it the badfd
-		 */
-		for (i = 0; i < NTRIES; i++) {
-			fd = fcntl(tries[i], F_BADFD, action);
-			if (fd >= 0)
-				break;
-		}
-		if (fd < 0)	/* failed to find an available fd */
-			return (-1);
-	} else {
-		/* caller requests that fd be the chosen badfd */
-		int nfd = fcntl(fd, F_BADFD, action);
-		if (nfd < 0 || nfd != fd)
-			return (-1);
-	}
-	bad_fd = fd;
-	return (0);
-}
-#endif
-
 /*
  * Wrappers around the various system calls that stdio needs to make on a file
  * descriptor.
@@ -998,37 +692,21 @@ enable_extended_FILE_stdio(int fd, int action)
 static stdio_ops_t *
 get_stdops(FILE *iop)
 {
-#ifdef	_LP64
 	return (iop->_ops);
-#else
-	struct xFILEdata *dat = getxfdat(iop);
-	return (dat->_ops);
-#endif
 }
 
 static void
 set_stdops(FILE *iop, stdio_ops_t *ops)
 {
-#ifdef	_LP64
 	ASSERT3P(iop->_ops, ==, NULL);
 	iop->_ops = ops;
-#else
-	struct xFILEdata *dat = getxfdat(iop);
-	ASSERT3P(dat->_ops, ==, NULL);
-	dat->_ops = ops;
-#endif
 
 }
 
 static void
 clr_stdops(FILE *iop)
 {
-#ifdef	_LP64
 	iop->_ops = NULL;
-#else
-	struct xFILEdata *dat = getxfdat(iop);
-	dat->_ops = NULL;
-#endif
 
 }
 
@@ -1153,13 +831,5 @@ _get_fd(FILE *iop)
 	if (get_stdops(iop) != NULL) {
 		return (-1);
 	}
-#ifdef  _LP64
 	return (iop->_file);
-#else
-	if (iop->__extendedfd) {
-		return (_file_get(iop));
-	} else {
-		return (iop->_magic);
-	}
-#endif
 }

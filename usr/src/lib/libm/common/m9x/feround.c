@@ -25,6 +25,7 @@
 /*
  * Copyright 2006 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #pragma weak __fegetround = fegetround
@@ -37,10 +38,6 @@
 #include <thread.h>
 #include "fex_handler.h"
 #include "fenv_inlines.h"
-
-#if defined(__i386) && !defined(__amd64)
-#include <float.h>
-#endif
 
 int fegetround(void)
 {
@@ -59,9 +56,6 @@ int fesetround(int r)
 	__fenv_getfsr(&fsr);
 	__fenv_set_rd(fsr, r);
 	__fenv_setfsr(&fsr);
-#if defined(__i386) && !defined(__amd64)
-	FLT_ROUNDS = (0x2D >> (r << 1)) & 3;	/* 0->1, 1->3, 2->2, 3->0 */
-#endif
 	return 0;
 }
 
@@ -74,8 +68,5 @@ int fesetround96(int r)
 	__fenv_getfsr(&fsr);
 	__fenv_set_rd(fsr, r);
 	__fenv_setfsr(&fsr);
-#if defined(__i386) && !defined(__amd64)
-	FLT_ROUNDS = (0x2D >> (r << 1)) & 3;	/* 0->1, 1->3, 2->2, 3->0 */
-#endif
 	return 1;
 }

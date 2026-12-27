@@ -23,10 +23,11 @@
 # All Rights Reserved.
 #
 # Copyright 2019 OmniOS Community Edition (OmniOSce) Association.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
 include		../../../Makefile.master
 
-SUBDIRS=	$(MACH) $(BUILD64) $(MACH64)
+SUBDIRS=	$(MACH64)
 
 CSRC=		common/y1.c common/y2.c common/y3.c common/y4.c
 
@@ -55,7 +56,7 @@ $(POFILE):
 	sed "/^domain/d" < messages.po > $@
 	$(RM) messages.po
 
-$(MACH) $(MACH64): FRC
+$(MACH64): FRC
 	@cd $@; pwd; $(MAKE) $(TARGET)
 
 FRC:

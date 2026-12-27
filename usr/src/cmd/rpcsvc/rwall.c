@@ -21,6 +21,7 @@
 /*
  * Copyright 2006 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 /* Copyright (c) 1983, 1984, 1985, 1986, 1987, 1988, 1989 AT&T */
 /* All Rights Reserved */
@@ -40,7 +41,6 @@
  */
 
 #include <stdio.h>
-#include <stdio_ext.h>
 #include <sys/types.h>
 #include <stdlib.h>
 #include <unistd.h>
@@ -88,7 +88,6 @@ main(int argc, char *argv[])
 		rl.rlim_cur = (rl.rlim_max < MAX_THREADS ?
 		    rl.rlim_max : MAX_THREADS);
 		(void) setrlimit(RLIMIT_NOFILE, &rl);
-		(void) enable_extended_FILE_stdio(-1, -1);
 	}
 
 	(void) gethostname(hostname, sizeof (hostname));

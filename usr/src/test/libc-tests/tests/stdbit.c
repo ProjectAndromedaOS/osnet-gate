@@ -11,6 +11,7 @@
 
 /*
  * Copyright 2025 Oxide Computer Company
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -1070,22 +1071,11 @@ stdbit_test_one(const stdbit_test_t *test, const stdbit_ops_t *ops)
 			ret = false;
 		}
 
-#ifdef	_ILP32
-		res = ops->so_ul(test->st_val);
-		if (res != comp) {
-			warnx("TEST FAILED: %s (0x%" PRIx64 ") 32-bit (ulong) "
-			    "returned 0x%x, expected 0x%" PRIx64,
-			    ops->so_name, test->st_val, res, comp);
-			ret = false;
-		}
-#endif	/* _ILP32 */
-
 		comp += ops->so_delta[2];
 	}
 
 	if ((test->st_types & STDBIT_TEST_U64) != 0) {
 		unsigned res;
-#ifdef	_LP64
 		res = ops->so_ul(test->st_val);
 		if (res != comp) {
 			warnx("TEST FAILED: %s (0x%" PRIx64 ") 64-bit (ulong) "
@@ -1093,7 +1083,6 @@ stdbit_test_one(const stdbit_test_t *test, const stdbit_ops_t *ops)
 			    ops->so_name, test->st_val, res, comp);
 			ret = false;
 		}
-#endif	/* _LP64 */
 
 		res = ops->so_ull(test->st_val);
 		if (res != comp) {
@@ -1261,21 +1250,10 @@ stdbit_1b_test_one(const stdbit_test_t *test)
 			    res ? "true" : "false", comp ? "true" : "false");
 			ret = false;
 		}
-
-#ifdef	_ILP32
-		res = stdc_has_single_bit_ul(test->st_val);
-		if (res != comp) {
-			warnx("TEST FAILED: Single-bit (0x%" PRIx64 ") 32-bit "
-			    "(ulong) returned %s, expected %s", test->st_val,
-			    res ? "true" : "false", comp ? "true" : "false");
-			ret = false;
-		}
-#endif	/* _ILP32 */
 	}
 
 	if ((test->st_types & STDBIT_TEST_U64) != 0) {
 		bool res;
-#ifdef	_LP64
 		res = stdc_has_single_bit_ul(test->st_val);
 		if (res != comp) {
 			warnx("TEST FAILED: Single-bit (0x%" PRIx64 ") 64-bit "
@@ -1283,7 +1261,6 @@ stdbit_1b_test_one(const stdbit_test_t *test)
 			    res ? "true" : "false", comp ? "true" : "false");
 			ret = false;
 		}
-#endif	/* _LP64 */
 
 		res = stdc_has_single_bit_ull(test->st_val);
 		if (res != comp) {
@@ -1494,30 +1471,11 @@ stdbit_fc_test_one(const stdbit_fc_test_t *test)
 			    PRIx64, test->sfc_val, res, test->sfc_ceil);
 			ret = false;
 		}
-
-#ifdef	_ILP32
-		res = stdc_bit_floor_ul(test->sfc_val);
-		if (res != test->sfc_floor) {
-			warnx("TEST FAILED: Bit Floor (0x%" PRIx64 ") 32-bit "
-			    "(ulong) returned 0x%" PRIx64 ", expected 0x%"
-			    PRIx64, test->sfc_val, res, test->sfc_floor);
-			ret = false;
-		}
-
-		res = stdc_bit_ceil_ul(test->sfc_val);
-		if (res != test->sfc_ceil) {
-			warnx("TEST FAILED: Bit Ceiling (0x%" PRIx64 ") 32-bit "
-			    "(ulong) returned 0x%" PRIx64 ", expected 0x%"
-			    PRIx64, test->sfc_val, res, test->sfc_ceil);
-			ret = false;
-		}
-#endif	/* _ILP32 */
 	}
 
 	if ((test->sfc_types & STDBIT_TEST_U64) != 0) {
 		uint64_t res;
 
-#ifdef	_LP64
 		res = stdc_bit_floor_ul(test->sfc_val);
 		if (res != test->sfc_floor) {
 			warnx("TEST FAILED: Bit Floor (0x%" PRIx64 ") 64-bit "
@@ -1533,7 +1491,6 @@ stdbit_fc_test_one(const stdbit_fc_test_t *test)
 			    PRIx64, test->sfc_val, res, test->sfc_ceil);
 			ret = false;
 		}
-#endif	/* _LP64 */
 
 		res = stdc_bit_floor_ull(test->sfc_val);
 		if (res != test->sfc_floor) {

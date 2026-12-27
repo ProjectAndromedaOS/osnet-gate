@@ -24,6 +24,7 @@
 # Use is subject to license terms.
 #
 # Copyright (c) 2018, Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
 LIBRARY=	libinstzones.a
 VERS=		.1
@@ -61,7 +62,6 @@ DYNFLAGS += $(ZLAZYLOAD)
 
 LDLIBS +=	-lc -lcontract -lzonecfg
 
-CFLAGS +=	$(CCVERBOSE)
 CPPFLAGS +=	-I$(SRCDIR)
 
 .KEEP_STATE:

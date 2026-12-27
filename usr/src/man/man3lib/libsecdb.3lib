@@ -15,8 +15,9 @@
 .\"
 .\" Copyright (c) 2004, Sun Microsystems, Inc.  All Rights Reserved.
 .\" Copyright 2026 OmniOS Community Edition (OmniOSce) Association.
+.\" Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 .\"
-.Dd August 8, 2026
+.Dd December 26, 2026
 .Dt LIBSECDB 3LIB
 .Os
 .Sh NAME
@@ -50,11 +51,9 @@ for additional information on shared object interfaces.
 .It setauthattr Ta setexecattr Ta setprofattr Ta setuserattr
 .El
 .Sh FILES
-.Bl -tag -width /lib/64/libsecdb.so.1
+.Bl -tag -width /lib/libsecdb.so.1
 .It Pa /lib/libsecdb.so.1
 shared object
-.It Pa /lib/64/libsecdb.so.1
-64-bit shared object
 .El
 .Sh MT-LEVEL
 .Sy MT-Safe

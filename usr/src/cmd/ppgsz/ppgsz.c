@@ -22,6 +22,7 @@
 /*
  * Copyright 2001-2003 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <stdio.h>
@@ -595,22 +596,18 @@ err:
 }
 
 static struct memcntl_mha	gmha;
-#ifdef _LP64
 static struct memcntl_mha32	gmha32;
-#endif
 
 static caddr_t
 /* ARGSUSED */
 setup_mha(uint_t command, size_t pagesize, int dmodel)
 {
-#ifdef _LP64
 	if (dmodel == PR_MODEL_ILP32) {
 		gmha32.mha_cmd = command;
 		gmha32.mha_flags = 0;
 		gmha32.mha_pagesize = pagesize;
 		return ((caddr_t)&gmha32);
 	}
-#endif
 	gmha.mha_cmd = command;
 	gmha.mha_flags = 0;
 	gmha.mha_pagesize = pagesize;

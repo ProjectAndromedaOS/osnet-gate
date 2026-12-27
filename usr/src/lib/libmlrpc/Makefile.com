@@ -24,6 +24,7 @@
 # Use is subject to license terms.
 #
 # Copyright 2020 Tintri by DDN, Inc. All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 LIBRARY =	libmlrpc.a
@@ -57,7 +58,6 @@ SRCS=   $(OBJS_COMMON:%.o=$(SRCDIR)/%.c)
 
 NDLDIR =	$(SRCDIR)
 
-CFLAGS +=	$(CCVERBOSE)
 INCS = -I. -I$(SRCDIR)
 CPPFLAGS += $(INCS) -D_REENTRANT
 

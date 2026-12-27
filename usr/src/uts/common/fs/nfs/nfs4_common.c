@@ -101,14 +101,13 @@ rfs4_tsize(struct svc_req *req)
 }
 
 int
-nfs4_setopts(vnode_t *vp, model_t model, struct nfs_args *buf)
+nfs4_setopts(vnode_t *vp, struct nfs_args *buf)
 {
 	mntinfo4_t *mi;			/* mount info, pointed at by vfs */
 	struct nfs_args *args = NULL;
 	int flags;
 
 #ifdef lint
-	model = model;
 #endif
 
 	args = buf;

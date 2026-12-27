@@ -21,6 +21,7 @@
 /*
  * Copyright 2007 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #ifndef	_PSYMTAB_MACHELF_H
@@ -33,10 +34,8 @@ extern "C" {
 
 extern Elf *fake_elf32(struct ps_prochandle *P, file_info_t *fptr,
     uintptr_t addr, Elf32_Ehdr *ehdr, uint_t phnum, Elf32_Phdr *phdr);
-#ifdef _LP64
 extern Elf *fake_elf64(struct ps_prochandle *P, file_info_t *fptr,
     uintptr_t addr, Elf64_Ehdr *ehdr, uint_t phnum, Elf64_Phdr *phdr);
-#endif
 
 
 #ifdef	__cplusplus

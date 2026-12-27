@@ -22,6 +22,7 @@
 #
 # Copyright 2006 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 #
 
@@ -34,7 +35,6 @@ CPPFLAGS +=	-I$(SRC)/lib/libc/inc -I$(ELFCAP) \
 	-I$(SRC)/lib/libdemangle/common
 
 include		$(SRC)/Makefile.native
-include		$(SRC)/Makefile.master.64
 
 .PARALLEL:	$(PICS)
 .KEEP_STATE:
@@ -42,4 +42,3 @@ include		$(SRC)/Makefile.master.64
 install all:	$(LIBRARY)
 
 include		$(SGSHOME)/libconv/Makefile.targ
-include		$(SRC)/Makefile.master.64

@@ -1,6 +1,7 @@
 #
 # Copyright 2005 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 # CDDL HEADER START
 #
@@ -29,11 +30,3 @@
 
 @ MSG_SYM_LASYMBIND_64	"la_symbind64"
 @ MSG_SYM_LAPLTEXIT_64	"la_pltexit64"
-
-@ MSG_PTH_CONFIG_64	"/var/ld/64/ld.config"
-@ MSG_PTH_LDPROF_64	"/usr/lib/link_audit/64/ldprof.so.1"
-@ MSG_PTH_LDPROFSE_64	"/usr/lib/secure/64/ldprof.so.1"
-@ MSG_PTH_LIB_64	"/lib/64"
-@ MSG_PTH_USRLIB_64	"/usr/lib/64"
-@ MSG_PTH_LIBSE_64	"/lib/secure/64"
-@ MSG_PTH_USRLIBSE_64	"/usr/lib/secure/64"

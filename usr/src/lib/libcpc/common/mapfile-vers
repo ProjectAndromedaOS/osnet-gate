@@ -20,6 +20,7 @@
 #
 #
 # Copyright (c) 2006, 2010, Oracle and/or its affiliates. All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 #
@@ -82,7 +83,7 @@ SYMBOL_VERSION SUNW_1.2 {
 
 	# On all platforms other than amd64, SUNW_1.2 inherts SUNW_1.1,
 	# which supplies additional functions. On amd64, there is no SUNW_1.1.
-$if !(_x86 && _ELF64)
+$if !_x86
 } SUNW_1.1 ;
 
 SYMBOL_VERSION SUNW_1.1 {

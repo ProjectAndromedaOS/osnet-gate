@@ -21,23 +21,29 @@
 #
 # Copyright 2006 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
-
-ASFLAGS += $(AS_PICFLAGS) -D_ASM
 
 MACHOBJS = dis_tables.o
 
 include ../Makefile.com
-include ../../Makefile.lib.64
 
 SRCS += $(SRC)/common/dis/i386/dis_tables.c
 CPPFLAGS += -I$(SRC)/common/dis/i386
 CPPFLAGS += -D_ELF64
 
+CLEANFILES += regs.sed regs.d
+
+regs.sed: ../$(MACH)/regs.sed.in
+	$(COMPILE.cpp) -D_KERNEL ../$(MACH)/regs.sed.in | \
+	tr -d ' ' | tr '@' ' ' | tr '"' '@' | grep '^s/' > $@
+
+regs.d: regs.sed ../$(MACH)/regs.d.in
+	sed -f regs.sed < ../$(MACH)/regs.d.in > $@
 
 pics/%.o: $(SRC)/common/dis/i386/%.c
 	$(COMPILE.c) -o $@ $<
 	$(POST_PROCESS_O)
 
-install yydebug: all $(ROOTLIBS64) $(ROOTLINKS64) \
-	$(ROOTDLIBS) $(ROOTDOBJS64)
+install yydebug: all $(ROOTLIBS) $(ROOTLINKS) \
+	$(ROOTDLIBS) $(ROOTDOBJS)

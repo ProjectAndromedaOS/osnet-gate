@@ -23,6 +23,7 @@
 /*
  * Copyright 2005 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 /* Copyright (c) 1983, 1984, 1985, 1986, 1987, 1988, 1989 AT&T */
 /* All Rights Reserved */
@@ -301,10 +302,8 @@ xdrrec_putlong(XDR *xdrs, long *lp)
 {
 	int32_t i;
 
-#if defined(_LP64)
 	if ((*lp > INT32_MAX) || (*lp < INT32_MIN))
 		return (FALSE);
-#endif
 
 	i = (int32_t)*lp;
 
@@ -1181,10 +1180,8 @@ xdrrec_ops(void)
 		ops.x_inline = xdrrec_inline;
 		ops.x_destroy = xdrrec_destroy;
 		ops.x_control = xdrrec_control;
-#if defined(_LP64)
 		ops.x_getint32 = xdrrec_getint32;
 		ops.x_putint32 = xdrrec_putint32;
-#endif
 	}
 	(void) mutex_unlock(&ops_lock);
 	return (&ops);

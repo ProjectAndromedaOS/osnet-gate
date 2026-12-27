@@ -24,6 +24,7 @@
 # Use is subject to license terms.
 #
 # Copyright (c) 2018, Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
 LIBRARY =	libefi.a
 VERS =		.1
@@ -38,8 +39,6 @@ SRCDIR =	../common
 
 LIBS =		$(DYNLIB)
 LDLIBS +=	-luuid -lsmbios -lc
-CFLAGS +=	$(CCVERBOSE)
-
 
 SMOFF += kmalloc_wrong_size
 

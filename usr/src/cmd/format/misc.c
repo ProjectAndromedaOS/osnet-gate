@@ -20,6 +20,7 @@
  */
 /*
  * Copyright (c) 1991, 2010, Oracle and/or its affiliates. All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -641,7 +642,7 @@ conventional_name(char *name)
 	return (*name == 0);
 }
 
-#ifdef i386
+#ifdef __x86
 /*
  * Return true if a device name match the emc powerpath name scheme:
  * emcpowerN[a-p,p0,p1,p2,p3,p4]

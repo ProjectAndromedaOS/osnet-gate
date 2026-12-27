@@ -23,6 +23,7 @@
 # Use is subject to license terms.
 #
 # Copyright (c) 2018, Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
 LIBRARY= librsm.a
 VERS= .2
@@ -45,7 +46,6 @@ $(NOT_RELEASE_BUILD)DEBUG = -DDEBUG
 # The COPTFLAG is used for optimization purposes.
 # It is disabled for debug builds
 $(NOT_RELEASE_BUILD)COPTFLAG =
-$(NOT_RELEASE_BUILD)COPTFLAG64 =
 
 CPPFLAGS = -I../inc -I../../common/inc $(CPPFLAGS.master) -D_REENTRANT $(DEBUG)
 

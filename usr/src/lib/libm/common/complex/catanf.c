@@ -24,16 +24,13 @@
 /*
  * Copyright 2005 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #pragma weak __catanf = catanf
 
 #include "libm.h"
 #include "complex_wrapper.h"
-
-#if defined(__i386) && !defined(__amd64)
-extern int __swapRP(int);
-#endif
 
 static const float
 	pi_2 = 1.570796326794896558e+00F,
@@ -115,9 +112,6 @@ catanf(fcomplex z) {
 		 *     4     [ x*x+(y-1)*(y-1) ]   4         x*x + (y-1)*(y-1)
 		 */
 		/* INDENT ON */
-#if defined(__i386) && !defined(__amd64)
-		int	rp = __swapRP(fp_extended);
-#endif
 		dx = (double)ax;
 		dy = (double)ay;
 		F_RE(ans) = (float)(0.5 * atan2(dx + dx,
@@ -125,10 +119,6 @@ catanf(fcomplex z) {
 		dt = dy - 1.0;
 		F_IM(ans) = (float)(0.25 * log1p(4.0 * dy /
 		    (dx * dx + dt * dt)));
-#if defined(__i386) && !defined(__amd64)
-		if (rp != fp_extended)
-			(void) __swapRP(rp);
-#endif
 	}
 	if (hx < 0)
 		F_RE(ans) = -F_RE(ans);

@@ -430,7 +430,7 @@ nfs_srv_set_sc_versions(struct file *fp, SVC_CALLOUT_TABLE **sctpp,
  * uap->fd is the fd of an open transport provider
  */
 int
-nfs_svc(struct nfs_svc_args *arg, model_t model)
+nfs_svc(struct nfs_svc_args *arg)
 {
 	nfs_globals_t *ng;
 	file_t *fp;

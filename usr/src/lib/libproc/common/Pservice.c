@@ -355,23 +355,7 @@ ps_err_e
 ps_pglobal_sym(struct ps_prochandle *P, const char *object_name,
     const char *sym_name, ps_sym_t *symp)
 {
-#if defined(_ILP32)
-	GElf_Sym sym;
-
-	if (Plookup_by_name(P, object_name, sym_name, &sym) == 0) {
-		symp->st_name = (Elf32_Word)sym.st_name;
-		symp->st_value = (Elf32_Addr)sym.st_value;
-		symp->st_size = (Elf32_Word)sym.st_size;
-		symp->st_info = ELF32_ST_INFO(
-		    GELF_ST_BIND(sym.st_info), GELF_ST_TYPE(sym.st_info));
-		symp->st_other = sym.st_other;
-		symp->st_shndx = sym.st_shndx;
-		return (PS_OK);
-	}
-
-#elif defined(_LP64)
 	if (Plookup_by_name(P, object_name, sym_name, symp) == 0)
 		return (PS_OK);
-#endif
 	return (PS_NOSYM);
 }

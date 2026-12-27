@@ -22,6 +22,7 @@
 # Copyright 2015 Gary Mills
 # Copyright 2006 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 include  ../../Makefile.master
@@ -31,8 +32,7 @@ HEAD_DIR= ../../head/rpcsvc
 UTS_DIR= ../../uts/common/rpcsvc
 RPC_DIR= ../../uts/common/rpc
 
-SUBDIRS=	$(MACH)
-$(BUILD64)SUBDIRS += $(MACH64)
+SUBDIRS=	$(MACH64)
 
 DERIVED_FILES=  \
 	common/bootparam_prot_xdr.c	\

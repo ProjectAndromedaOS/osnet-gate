@@ -22,6 +22,7 @@
 /*
  * Copyright 2008 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*	Copyright (c) 1988 AT&T	*/
@@ -41,15 +42,8 @@
 #include <thread.h>
 #include <synch.h>
 
-#if !defined(_LP64) && _FILE_OFFSET_BITS == 64
-#undef ftw
-#undef ftw64
-#define	ftw	ftw64
-#pragma weak _ftw64 = ftw64
-#else
 #undef ftw
 #pragma weak _ftw = ftw
-#endif
 
 int
 ftw(const char *path, int (*fn)(), int depth)

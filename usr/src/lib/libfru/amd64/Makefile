@@ -21,20 +21,20 @@
 #
 # Copyright 2009 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 #
 
 # include common Makefiles
 include ../Makefile.obj
-include ../../Makefile.lib.64
 include ../Makefile.flag
 LDLIBS += -lc
 LDLIBS += -L$(SRC)/lib/libfruutils/$(MACH64) -lfruutils
 LDLIBS += -L$(SRC)/lib/libfru/libfrureg/$(MACH64) -lfrureg
 
-install: all $(ROOTLIBDIR64) $(ROOTLINKSCCC64)
+install: all $(ROOTLIBDIR) $(ROOTLINKSCCC)
 
-$(ROOTLIBDIR64):
+$(ROOTLIBDIR):
 	$(INS.dir)
 
 include ../Makefile.targ

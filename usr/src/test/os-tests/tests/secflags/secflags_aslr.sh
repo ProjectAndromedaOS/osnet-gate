@@ -12,6 +12,7 @@
 #
 
 # Copyright 2015, Richard Lowe.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
 # Verify that aslr messes things up, by comparing the mappings of 2 identical
 # processes
@@ -66,8 +67,6 @@ check() {
 ACCEPTABLE=70
 
 ret=0
-check 32bit /opt/os-tests/tests/secflags/addrs-32
-(( $? > $ACCEPTABLE )) && ret=1
 check 64bit /opt/os-tests/tests/secflags/addrs-64
 (( $? > $ACCEPTABLE )) && ret=1
 

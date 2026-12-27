@@ -43,8 +43,9 @@
 .\" Copyright 1989 AT&T.
 .\" Portions Copyright (c) 1997, The Open Group. All Rights Reserved.
 .\" Copyright (c) 2006, Sun Microsystems, Inc.   All Rights Reserved.
+.\" Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 .\"
-.TH POPEN 3C "Dec 14, 2006"
+.TH POPEN 3C "Dec 26, 2026"
 .SH NAME
 popen, pclose \- initiate a pipe to or from a process
 .SH SYNOPSIS
@@ -73,8 +74,8 @@ that one can write to the standard input of the command, if the I/O mode is
 read from the standard output of the command, if the I/O mode is \fBr\fR, by
 reading from the file \fIstream\fR. Because open files are shared, a type
 \fBr\fR command may be used as an input filter and a type \fIw\fR as an output
-filter. A trailing \fBF\fR character can also be included in the \fImode\fR
-argument as described in \fBfopen\fR(3C) to enable extended FILE facility.
+filter. A trailing \fBF\fR character in the \fImode\fR argument is ignored, as
+described in \fBfopen\fR(3C).
 .sp
 .LP
 The environment of the executed command will be as if a child process were

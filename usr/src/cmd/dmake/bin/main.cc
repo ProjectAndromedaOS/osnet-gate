@@ -25,6 +25,7 @@
  * Copyright 2019, Joyent, Inc.
  * Copyright 2019 RackTop Systems.
  * Copyright 2019 OmniOS Community Edition (OmniOSce) Association.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -69,9 +70,7 @@ extern void job_adjust_fini();
 /*
  * Defined macros
  */
-#define	LD_SUPPORT_ENV_VAR	"SGS_SUPPORT_32"
-#define	LD_SUPPORT_ENV_VAR_32	"SGS_SUPPORT_32"
-#define	LD_SUPPORT_ENV_VAR_64	"SGS_SUPPORT_64"
+#define	LD_SUPPORT_ENV_VAR	"SGS_SUPPORT"
 #define	LD_SUPPORT_MAKE_LIB	"libmakestate.so.1"
 #ifdef __x86
 #define	LD_SUPPORT_MAKE_ARCH	"i386"
@@ -1678,68 +1677,43 @@ add_to_env(const char *var, const char *value, const char *fallback)
  *	The SGS_SUPPORT env var and libmakestate.so.1 is used by
  *	  the linker ld to report .make.state info back to make.
  *
- * In the new world we always will set the 32-bit and 64-bit versions of this
- * variable explicitly so that we can take into account the correct isa and our
- * prefix. So say that the prefix was /opt/local. Then we would want to search
+ * The library is located relative to our installation prefix. So say that the
+ * prefix was /opt/local. Then we would want to search
  * /opt/local/lib/libmakestate.so.1:libmakestate.so.1. We still want to search
  * the original location just as a safety measure.
  */
 static void
 set_sgs_support()
 {
-	int		len;
-	char		*newpath, *newpath64;
-	char		*lib32, *lib64;
-	static char	*prev_path, *prev_path64;
+	char		*newpath;
+	char		*lib;
+	static char	*prev_path;
 	char		*origin = make_install_prefix();
 	struct stat st;
 
-	asprintf(&lib32, "%s/%s/%s", origin, "../lib",
+	asprintf(&lib, "%s/%s/%s", origin, "../lib",
 	    LD_SUPPORT_MAKE_LIB);
 
-	if (stat(lib32, &st) != 0) {
-		free(lib32);
+	if (stat(lib, &st) != 0) {
+		free(lib);
 		// Try the tools path
-		asprintf(&lib32, "%s/%s/%s/%s", origin, "../../lib/",
+		asprintf(&lib, "%s/%s/%s/64/%s", origin, "../../lib/",
 		    LD_SUPPORT_MAKE_ARCH, LD_SUPPORT_MAKE_LIB);
 
-		if (stat(lib32, &st) != 0) {
-			free(lib32);
-			lib32 = NULL;
+		if (stat(lib, &st) != 0) {
+			free(lib);
+			lib = NULL;
 		}
 	}
 
-	asprintf(&lib64, "%s/%s/64/%s", origin, "../lib",
-	    LD_SUPPORT_MAKE_LIB);
-
-	if (stat(lib64, &st) != 0) {
-		free(lib64);
-		// Try the tools path
-		asprintf(&lib64, "%s/%s/%s/64/%s", origin, "../../lib/",
-		    LD_SUPPORT_MAKE_ARCH, LD_SUPPORT_MAKE_LIB);
-
-		if (stat(lib64, &st) != 0) {
-			free(lib64);
-			lib64 = NULL;
-		}
-	}
-
-	newpath = add_to_env(LD_SUPPORT_ENV_VAR_32, lib32, LD_SUPPORT_MAKE_LIB);
-	newpath64 = add_to_env(LD_SUPPORT_ENV_VAR_64, lib64, LD_SUPPORT_MAKE_LIB);
+	newpath = add_to_env(LD_SUPPORT_ENV_VAR, lib, LD_SUPPORT_MAKE_LIB);
 
 	putenv(newpath);
 	if (prev_path) {
 		free(prev_path);
 	}
 	prev_path = newpath;
-
-	putenv(newpath64);
-	if (prev_path64) {
-		free(prev_path64);
-	}
-	prev_path64 = newpath64;
-	free(lib32);
-	free(lib64);
+	free(lib);
 	free(origin);
 }
 

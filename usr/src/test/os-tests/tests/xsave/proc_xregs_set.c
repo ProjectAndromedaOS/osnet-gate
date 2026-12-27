@@ -11,10 +11,11 @@
 
 /*
  * Copyright 2023 Oxide Computer Company
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
- * This program pairs with the xregs_dump.32 and xregs_dump.64 program. It's
+ * This program pairs with the xregs_dump.64 program. It's
  * main purpose is to use /proc to overwrite the FPU contents right before our
  * target program calls xsu_getfpu().
  *
@@ -69,11 +70,9 @@ main(int argc, char *argv[])
 		errx(EXIT_FAILURE, "seed value is bad: %s", argv[3]);
 	}
 
-#if defined(_LP64)
 	if (ul > UINT32_MAX) {
 		errx(EXIT_FAILURE, "seed %s, exceeds [0, UINT32_MAX]", argv[3]);
 	}
-#endif
 
 	seed = (uint32_t)ul;
 	hwsup = xsu_hwsupport();

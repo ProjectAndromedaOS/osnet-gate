@@ -22,6 +22,7 @@
 #
 # Copyright 2006 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 include		../../Makefile.tools
@@ -32,7 +33,6 @@ include		../Makefile.com
 
 CONVLIBDIR=	-L../libconv
 CPPFLAGS +=	-I$(SRC)/lib/libc/inc
-SGSMSGTARG +=	$(SGSMSG32)
 NATIVE_LIBS +=	libc.so
 LDLIBS +=	$(CONVLIBDIR) -lconv
 
@@ -40,7 +40,6 @@ LDLIBS +=	$(CONVLIBDIR) -lconv
 MAPFILES =
 
 include		$(SRC)/Makefile.native
-include		$(SRC)/Makefile.master.64
 
 all:		$(DYNLIB) $(LIBLINKS)
 

@@ -25,6 +25,7 @@
 /*
  * Copyright 2006 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #pragma weak __llrintf = llrintf
@@ -55,9 +56,6 @@ llrintf(float x) {
 		/* add and subtract a power of two to round x to an integer */
 #if defined(__sparc) || defined(__amd64)
 		yy.i = (xx.i & 0x80000000) | 0x4b000000;
-#elif defined(__i386)
-		/* assume 64-bit precision */
-		yy.i = (xx.i & 0x80000000) | 0x5f000000;
 #else
 #error Unknown architecture
 #endif

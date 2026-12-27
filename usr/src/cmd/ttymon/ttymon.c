@@ -21,13 +21,13 @@
 /*
  * Copyright 2009 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*	Copyright (c) 1984, 1986, 1987, 1988, 1989 AT&T	*/
 /*	  All Rights Reserved	*/
 
 #include <ctype.h>
-#include <stdio_ext.h>
 #include <stdlib.h>
 #include <fcntl.h>
 #include <errno.h>
@@ -188,8 +188,6 @@ initialize(void)
 	rlimit.rlim_cur = rlimit.rlim_max = Rlimit.rlim_max;
 	if (setrlimit(RLIMIT_NOFILE, &rlimit) == -1)
 		fatal("setrlimit failed: %s", strerror(errno));
-
-	(void) enable_extended_FILE_stdio(-1, -1);
 
 	Maxfiles = rlimit.rlim_cur;
 	Maxfds = Maxfiles - FILE_RESERVED;

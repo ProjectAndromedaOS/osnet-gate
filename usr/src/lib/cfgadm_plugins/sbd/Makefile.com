@@ -23,6 +23,7 @@
 # Use is subject to license terms.
 #
 # Copyright (c) 2018, Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
 LIBRARY= sbd.a
 VERS= .1
@@ -36,16 +37,13 @@ USR_PLAT_DIR		= $(ROOT)/usr/platform
 USR_PSM_DIR		= $(USR_PLAT_DIR)/$(PLATFORM)
 USR_PSM_LIB_DIR		= $(USR_PSM_DIR)/lib
 USR_PSM_LIB_CFG_DIR	= $(USR_PSM_LIB_DIR)/cfgadm
-USR_PSM_LIB_CFG_DIR_64	= $(USR_PSM_LIB_CFG_DIR)/$(MACH64)
 
 ROOTLIBDIR=     $(USR_PSM_LIB_CFG_DIR)
-ROOTLIBDIR64=   $(USR_PSM_LIB_CFG_DIR_64)
 
 SRCDIR =	../common
 
 LIBS = $(DYNLIB)
 
-CFLAGS +=	$(CCVERBOSE)
 LDLIBS +=	-lc -lkstat -lnvpair
 
 CERRWARN +=	-_gcc=-Wno-parentheses
@@ -78,13 +76,7 @@ $(USR_PSM_LIB_DIR):	$(USR_PSM_DIR)
 $(USR_PSM_LIB_CFG_DIR):	$(USR_PSM_LIB_DIR)
 	-$(INS.dir)
 
-$(USR_PSM_LIB_CFG_DIR_64):	$(USR_PSM_LIB_CFG_DIR)
-	-$(INS.dir)
-
 $(USR_PSM_LIB_CFG_DIR)/%: % $(USR_PSM_LIB_CFG_DIR)
-	-$(INS.file)
-
-$(USR_PSM_LIB_CFG_DIR_64)/%: % $(USR_PSM_LIB_CFG_DIR_64)
 	-$(INS.file)
 
 CLOBBERFILES += ../common/ap_err.c sbdgenerr $(GENERR)

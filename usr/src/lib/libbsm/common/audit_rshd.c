@@ -20,6 +20,7 @@
  */
 /*
  * Copyright (c) 1992, 2010, Oracle and/or its affiliates. All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <sys/types.h>
@@ -159,11 +160,7 @@ generate_record(char *remuser,	/* username at machine requesting service */
 		(void) au_write(rd, au_to_text(msg));
 	}
 
-#ifdef _LP64
 	(void) au_write(rd, au_to_return64(sf_flag, (int64_t)0));
-#else
-	(void) au_write(rd, au_to_return32(sf_flag, (int32_t)0));
-#endif
 
 	if (au_close(rd, 1, rshd_event) < 0) {
 		(void) au_close(rd, 0, 0);

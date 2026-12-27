@@ -21,6 +21,7 @@
 #
 #
 # Copyright (c) 2010, Oracle and/or its affiliates. All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 include ../Makefile.lib
@@ -28,8 +29,7 @@ include ../Makefile.lib
 HDRS =		libshare.h libshare_impl.h scfutil.h
 HDRDIR =	common
 
-MACHS = $(MACH)
-$(BUILD64)MACHS += $(MACH64)
+MACHS = $(MACH64)
 
 # Add plugin module directories here. They need to build after the libshare
 # objects are built.

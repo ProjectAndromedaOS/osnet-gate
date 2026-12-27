@@ -20,6 +20,7 @@
 #
 # Copyright 2008 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 # This makefile contains workaround defines to be shared
 # by Makefile.i86pc and the genunix Makefile.
@@ -49,11 +50,6 @@ WORKAROUND_DEFS += -DOPTERON_ERRATUM_95
 # DRAM scrubber must not be enabled on a node with discontiguous cs range
 #
 WORKAROUND_DEFS += -DOPTERON_ERRATUM_99
-
-#
-# Compatibility Mode Branches Transfer to Illegal Address
-#
-WORKAROUND_DEFS += -DOPTERON_ERRATUM_100
 
 #
 # DRAM Scrubber May Cause Data Corruption When Using Node-Interleaved Memory

@@ -22,6 +22,7 @@
 /*
  * Copyright 2006 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -69,15 +70,6 @@ extern void __fpurge(FILE *stream);
 extern size_t __fpending(FILE *stream);
 extern void _flushlbf(void);
 extern int __fsetlocking(FILE *stream, int type);
-
-/*
- * Extended FILE enabling function.
- */
-#if defined(_LP64) && !defined(__lint)
-#define	enable_extended_FILE_stdio(fd, act)		(0)
-#else
-extern int enable_extended_FILE_stdio(int, int);
-#endif
 
 #ifdef	__cplusplus
 }

@@ -23,17 +23,16 @@
 # Use is subject to license terms.
 #
 # Copyright (c) 2018, Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
 PROG= lockstat
 OBJS= lockstat.o sym.o
 
 include ../Makefile.cmd
-include ../Makefile.cmd.64
 
 LDLIBS += -lelf -lkstat -ldtrace
 CPPFLAGS += -D_ELF64
 CFLAGS += $(CCVERBOSE)
-CFLAGS64 += $(CCVERBOSE)
 CERRWARN += $(CNOWARN_UNINIT)
 
 SMOFF += index_overflow
@@ -42,16 +41,11 @@ FILEMODE= 0555
 
 CLEANFILES += $(OBJS)
 
-ROOTLINK = $(PROG:%=$(ROOTUSRSBIN64)/%)
-
 .KEEP_STATE:
 
 all: $(PROG)
 
-install: all $(ROOTUSRSBINPROG) $(ROOTLINK)
-
-$(ROOTLINK):
-	$(RM) $@; $(SYMLINK) ../../sbin/$(@F) $@
+install: all $(ROOTUSRSBINPROG)
 
 $(PROG):	$(OBJS)
 	$(LINK.c) -o $(PROG) $(OBJS) $(LDLIBS)

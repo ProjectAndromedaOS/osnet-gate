@@ -24,6 +24,7 @@
 #
 # Copyright (c) 2018, Joyent, Inc.
 # Copyright 2019 Joshua M. Clulow <josh@sysmgr.org>
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
 LIBRARY =	libdhcputil.a
 VERS =		.1
@@ -47,7 +48,6 @@ SRCDIR =	../common
 SRCS =		$(LOCOBJS:%.o=$(SRCDIR)/%.c) $(COMOBJS:%.o=$(COMDIR)/%.c) \
 		$(ILSTROBJS:%.o=$(ILSTRDIR)/%.c)
 
-CFLAGS +=	$(CCVERBOSE)
 CERRWARN +=	-_gcc=-Wno-switch
 CERRWARN +=	$(CNOWARN_UNINIT)
 CPPFLAGS +=	-I$(COMDIR)

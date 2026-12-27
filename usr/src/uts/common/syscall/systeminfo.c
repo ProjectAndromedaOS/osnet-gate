@@ -20,6 +20,7 @@
  */
 /*
  * Copyright 2020 Oxide Computer Company
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  * Copyright 2009 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
  */
@@ -46,7 +47,6 @@
 #include <sys/sunddi.h>
 #include <sys/promif.h>
 #include <sys/zone.h>
-#include <sys/model.h>
 #include <netinet/inetutil.h>
 
 static void get_netif_name(char *, char *);
@@ -82,33 +82,17 @@ systeminfo(int command, char *buf, long count)
 	case SI_MACHINE:
 		kstr = utsname.machine;
 		break;
-#ifdef _LP64
 	case SI_ADDRESS_WIDTH:
 		kstr = "64";
 		break;
 	case SI_ARCHITECTURE_64:
 	case SI_ARCHITECTURE_K:
+	case SI_ARCHITECTURE_NATIVE:
 		kstr = architecture;
 		break;
-	case SI_ARCHITECTURE_32:
 	case SI_ARCHITECTURE:
 		kstr = architecture_32;
 		break;
-	case SI_ARCHITECTURE_NATIVE:
-		kstr = get_udatamodel() == DATAMODEL_NATIVE ?
-		    architecture : architecture_32;
-		break;
-#else
-	case SI_ADDRESS_WIDTH:
-		kstr = "32";
-		break;
-	case SI_ARCHITECTURE_K:
-	case SI_ARCHITECTURE_32:
-	case SI_ARCHITECTURE:
-	case SI_ARCHITECTURE_NATIVE:
-		kstr = architecture;
-		break;
-#endif
 	case SI_HW_SERIAL:
 		(void) snprintf(hostidp, sizeof (hostidp), "%u",
 		    zone_get_hostid(curzone));

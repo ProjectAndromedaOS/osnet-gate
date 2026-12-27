@@ -18,6 +18,7 @@
 # Copyright 2020 Joyent, Inc.
 # Copyright 2026 OmniOS Community Edition (OmniOSce) Association.
 # Copyright 2025 Hans Rosenfeld
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 link path=usr/share/man/man3c/FD_CLR.3c target=select.3c
@@ -328,7 +329,6 @@ link path=usr/share/man/man3c/duplocale.3c target=newlocale.3c
 file path=usr/share/man/man3c/econvert.3c
 file path=usr/share/man/man3c/ecvt.3c
 link path=usr/share/man/man3c/edata.3c target=end.3c
-file path=usr/share/man/man3c/enable_extended_FILE_stdio.3c
 file path=usr/share/man/man3c/encrypt.3c
 file path=usr/share/man/man3c/end.3c
 link path=usr/share/man/man3c/endgrent.3c target=getgrnam.3c
@@ -579,7 +579,6 @@ link path=usr/share/man/man3c/initstate.3c target=random.3c
 link path=usr/share/man/man3c/innetgr.3c target=getnetgrent.3c
 file path=usr/share/man/man3c/insque.3c
 file path=usr/share/man/man3c/is_system_labeled.3c
-file path=usr/share/man/man3c/isaexec.3c
 link path=usr/share/man/man3c/isalnum.3c target=ctype.3c
 link path=usr/share/man/man3c/isalnum_l.3c target=ctype.3c
 link path=usr/share/man/man3c/isalpha.3c target=ctype.3c

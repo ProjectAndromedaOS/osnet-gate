@@ -22,6 +22,7 @@
 /*
  * Copyright 2010 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <fcntl.h>
@@ -176,11 +177,7 @@ typedef	struct net_table_s {
 #define	NET_TIME_LESSER		1
 #define	NET_TIME_EQUAL		2
 
-#ifndef _LP64
-#define	FMT_UINT64	"%-15llu"
-#else
 #define	FMT_UINT64	"%-15lu"
-#endif
 
 /*
  * Given a timebuf of the form M/D/Y,H:M:S break it into individual elements.

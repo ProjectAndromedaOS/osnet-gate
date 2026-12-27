@@ -25,6 +25,7 @@
  * Copyright (c) 2013 Gary Mills
  *
  * Copyright (c) 1989, 2010, Oracle and/or its affiliates. All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*	Copyright (c) 1988 AT&T	*/
@@ -408,7 +409,6 @@ extern char *getusershell(void);
  */
 #if !defined(__XOPEN_OR_POSIX) || defined(__EXTENSIONS__)
 extern int ioctl(int, int, ...);
-extern int isaexec(const char *, char *const *, char *const *);
 extern int issetugid(void);
 #endif
 extern int isatty(int);

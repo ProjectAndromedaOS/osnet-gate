@@ -26,6 +26,7 @@
 # Copyright (c) 2013 Andrew Stormont.  All rights reserved.
 # Copyright 2026 OmniOS Community Edition (OmniOSce) Association.
 # Copyright 2019 Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 #
 #	This makefile contains the common definitions for the i86pc unix
@@ -106,8 +107,8 @@ CFLAGS_XARCH_32		= $(i386_CFLAGS)
 CFLAGS_XARCH_64		= $(amd64_CFLAGS)
 CFLAGS_XARCH		= $(CFLAGS_XARCH_$(CLASS))
 
-COPTFLAG_32		= $(COPTFLAG)
-COPTFLAG_64		= $(COPTFLAG64)
+COPTFLAG_32		= $(i386_COPTFLAG)
+COPTFLAG_64		= $(amd64_COPTFLAG)
 COPTIMIZE		= $(COPTFLAG_$(CLASS))
 
 CFLAGS			= $(CFLAGS_XARCH)

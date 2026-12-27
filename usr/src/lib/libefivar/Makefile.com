@@ -9,6 +9,7 @@
 # http://www.illumos.org/license/CDDL.
 #
 # Copyright 2026 Argo Technology East
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 LIBRARY =	libefivar.a
@@ -26,7 +27,6 @@ SRCDIR =	../common
 CPPFLAGS +=	-I../common
 LIBS =		$(DYNLIB)
 LDLIBS +=	-lc
-CFLAGS +=	$(CCVERBOSE)
 
 .KEEP_STATE:
 

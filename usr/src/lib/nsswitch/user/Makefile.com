@@ -21,6 +21,7 @@
 #
 # Copyright 2008 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 LIBRARY =	libnss_user.a
@@ -38,11 +39,8 @@ include ../../../Makefile.rootfs
 DYNLIB1 =	nss_user.so$(VERS)
 
 COMPATLINKS=	usr/lib/$(DYNLIB1)
-COMPATLINKS64=	usr/lib/$(MACH64)/$(DYNLIB1)
 
 $(ROOT)/usr/lib/$(DYNLIB1) := COMPATLINKTARGET=../../lib/$(DYNLIB1)
-$(ROOT)/usr/lib/$(MACH64)/$(DYNLIB1) := \
-	COMPATLINKTARGET=../../../lib/$(MACH64)/$(DYNLIB1)
 
 CPPFLAGS +=	-I../../../common/inc
 

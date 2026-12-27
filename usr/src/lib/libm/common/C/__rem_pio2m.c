@@ -24,6 +24,7 @@
 /*
  * Copyright 2005 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -137,10 +138,6 @@
 #include <assert.h>
 #include "libm.h"
 
-#if defined(__i386) && !defined(__amd64)
-extern int __swapRP(int);
-#endif
-
 static const int init_jk[] = { 3, 4, 4, 6 }; /* initial value for jk */
 
 static const double pio2[] = {
@@ -169,11 +166,6 @@ __rem_pio2m(double *x, double *y, int e0, int nx, int prec, const int *ipio2)
 	int	jz, jx, jv, jp, jk, carry, n, iq[20];
 	int	i, j, k, m, q0, ih;
 	double	z, fw, f[20], fq[20], q[20];
-#if defined(__i386) && !defined(__amd64)
-	int	rp;
-
-	rp = __swapRP(fp_extended);
-#endif
 
 	fq[0] = NAN;	/* Make gcc happy */
 	/* initialize jk */
@@ -360,8 +352,5 @@ recompute:
 		}
 	}
 
-#if defined(__i386) && !defined(__amd64)
-	(void) __swapRP(rp);
-#endif
 	return (n & 7);
 }

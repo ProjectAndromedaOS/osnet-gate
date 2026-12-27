@@ -12,6 +12,7 @@
 /*
  * Copyright 2017 Jason King
  * Copyright 2019, Joyent, Inc.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <errno.h>
@@ -52,13 +53,6 @@ xcalloc(sysdem_ops_t *ops, size_t n, size_t elsize)
 		errno = ENOMEM;
 		return (NULL);
 	}
-
-#ifndef _LP64
-	if (sz > SIZE_MAX) {
-		errno = ENOMEM;
-		return (NULL);
-	}
-#endif
 
 	return (zalloc(ops, sz));
 }

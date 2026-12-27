@@ -21,6 +21,7 @@
 #
 # Copyright 2009 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 LIBRARY=	libdbm.a
@@ -32,11 +33,9 @@ OBJECTS= dbm.o
 include $(SRC)/lib/Makefile.lib
 
 ROOTLIBDIR=	$(ROOT)/usr/ucblib
-ROOTLIBDIR64=	$(ROOT)/usr/ucblib/$(MACH64)
 
 LIBS = $(DYNLIB)
 
-CFLAGS	+=	$(CCVERBOSE)
 LDLIBS +=	-lc
 
 CPPFLAGS = -I$(SRC)/ucbhead $(CPPFLAGS.master)

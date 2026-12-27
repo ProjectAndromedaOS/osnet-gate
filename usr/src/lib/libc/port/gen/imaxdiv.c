@@ -22,6 +22,7 @@
 /*
  * Copyright 2004 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <sys/feature_tests.h>
@@ -41,20 +42,3 @@ imaxdiv(intmax_t numer, intmax_t denom)
 
 	return (__imax_lldiv(numer, denom));
 }
-
-#if !defined(_LP64)
-
-/*
- * 32-bit shadow function of imaxdiv.
- * When using the c89 compiler the largest int is 32-bits hence
- * this function.  The pragma redefine_extname in inttypes.h selects
- * the proper routine at compile time for the user application.
- * NOTE: this function is only available in the 32-bit library.
- */
-
-div_t
-_imaxdiv_c89(int32_t numer, int32_t denom)
-{
-	return (div(numer, denom));
-}
-#endif

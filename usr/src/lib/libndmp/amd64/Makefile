@@ -7,6 +7,7 @@
 # BSD 3 Clause License
 #
 # Copyright (c) 2007, The Storage Networking Industry Association.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 # Redistribution and use in source and binary forms, with or without
 # modification, are permitted provided that the following conditions
@@ -37,6 +38,5 @@
 # POSSIBILITY OF SUCH DAMAGE.
 #
 include ../Makefile.com
-include $(SRC)/lib/Makefile.lib.64
 
-install: all $(ROOTLIBS64) $(ROOTLINKS64)
+install: all $(ROOTLIBS) $(ROOTLINKS)

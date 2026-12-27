@@ -24,6 +24,7 @@
 # Copyright 2012 Nexenta Systems, Inc. All rights reserved.
 # Copyright 2014 Garrett D'Amore <garrett@damore.org>
 # Copyright 2017, Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 #
@@ -89,8 +90,7 @@ dir  path=usr group=sys
 dir  path=usr/lib
 dir  path=usr/lib/mdb group=sys
 dir  path=usr/lib/mdb/kvm group=sys
-dir  path=usr/lib/mdb/kvm/$(ARCH64) group=sys
-$(i386_ONLY)file path=usr/lib/mdb/kvm/$(ARCH64)/xhci.so group=sys mode=0555
+$(i386_ONLY)file path=usr/lib/mdb/kvm/xhci.so group=sys mode=0555
 $(i386_ONLY)dir path=usr/lib/xhci group=sys
 $(i386_ONLY)file path=usr/lib/xhci/xhci_portsc group=sys mode=0555
 dir  path=usr/share

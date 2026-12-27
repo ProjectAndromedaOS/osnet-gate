@@ -12,6 +12,7 @@
 #
 # Copyright (c) 2018, Joyent, Inc.
 # Copyright 2025 Oxide Computer Company
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 include $(SRC)/Makefile.master
@@ -20,10 +21,9 @@ ROOTOPTPKG = $(ROOT)/opt/util-tests
 TESTDIR = $(ROOTOPTPKG)/tests/
 
 PROGS = libjedec_vendors libjedec_temp libjedec_spd
-PROGS32 = $(PROGS:%=%.32)
 PROGS64 = $(PROGS:%=%.64)
 
-ROOTOPTPROGS = $(PROGS32:%=$(TESTDIR)/%) \
+ROOTOPTPROGS = \
 	$(PROGS64:%=$(TESTDIR)/%)
 
 include $(SRC)/cmd/Makefile.cmd
@@ -35,10 +35,8 @@ CMDS = $(PROGS:%=$(TESTDIR)/%)
 $(CMDS) := FILEMODE = 0555
 
 LDLIBS += -ljedec
-LDLIBS64 += -ljedec
 
-libjedec_spd.32		:= LDLIBS += -lnvpair
-libjedec_spd.64		:= LDLIBS64 += -lnvpair
+libjedec_spd.64		:= LDLIBS += -lnvpair
 
 CSTD = $(CSTD_GNU17)
 
@@ -53,14 +51,14 @@ clobber :=      TARGET = clobber
 $(SUBDIRS): FRC
 	cd $@; pwd; $(MAKE) $(TARGET)
 
-all: $(PROGS32) $(PROGS64) $(SUBDIRS)
+all: $(PROGS64) $(SUBDIRS)
 
 $(ROOTOPTPROGS): all
 
 install: all $(ROOTOPTPROGS) $(SUBDIRS)
 
 clobber: clean $(SUBDIRS)
-	-$(RM) $(PROGS32) $(PGROGS64)
+	-$(RM) $(PGROGS64)
 
 clean: $(SUBDIRS)
 
@@ -73,10 +71,6 @@ $(TESTDIR)/%: %
 	$(INS.file)
 
 %.64: %.c
-	$(LINK64.c) -o $@ $< $(LDLIBS64)
-	$(POST_PROCESS)
-
-%.32: %.c
 	$(LINK.c) -o $@ $< $(LDLIBS)
 	$(POST_PROCESS)
 

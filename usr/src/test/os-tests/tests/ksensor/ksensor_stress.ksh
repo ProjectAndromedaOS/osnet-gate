@@ -13,6 +13,7 @@
 
 #
 # Copyright 2020 Oxide Computer Company
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 #
@@ -72,11 +73,7 @@ for ((i = 0; i < $sensor_unloaders; i++)); do
 done
 
 for ((i = 0; i < $sensor_readers; i++)); do
-	if [[ $(( $i % 2 )) -eq 0 ]]; then
-		./ksensor_sread.32 $sensor_inst $sensor_count &
-	else
-		./ksensor_sread.64 $sensor_inst $sensor_count &
-	fi
+	./ksensor_sread.64 $sensor_inst $sensor_count &
 done
 
 while :; do

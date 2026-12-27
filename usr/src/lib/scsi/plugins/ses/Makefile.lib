@@ -22,6 +22,7 @@
 #
 # Copyright 2008 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 .KEEP_STATE:
@@ -44,30 +45,24 @@ OBJS = $(YOBJS) $(SRCS:%.c=%.o)
 # be built in a subdirectory.
 #
 ROOTDMOD = $(DMOD:%.so=$(ROOT)/usr/lib/mdb/proc/%.so)
-ROOTDMOD64 = $(DMOD:%.so=$(ROOT)/usr/lib/mdb/proc/$(MACH64)/%.so)
 DMODPROG = $(DMOD:%=dmod/%)
 DMOD_OBJS = $(DMOD_SRCS:%.c=%.o)
 
 ROOTPLUGINDIR = $(ROOTPLUGINLIBDIR)/ses/$(PLUGINTYPE)
-ROOTPLUGINDIR64 = $(ROOTPLUGINLIBDIR)/ses/$(PLUGINTYPE)/$(MACH64)
 
 ROOTPROG = $(ROOTPLUGINDIR)/$(PROG)
-ROOTPROG64 = $(ROOTPLUGINDIR64)/$(PROG)
 
 #
 # A module can set ALIASES as a list of additional names to correspond to the
 # same library.
 #
 ROOTALIASES = $(ALIASES:%=$(ROOTPLUGINDIR)/%.so)
-ROOTALIASES64 = $(ALIASES:%=$(ROOTPLUGINDIR64)/%.so)
 
 APIMAP = ../../../../libses/libses_api.map
 
 CSTD = $(CSTD_GNU99)
 CFLAGS += $(CTF_FLAGS) $(CCVERBOSE) $(CC_PICFLAGS)
 CFLAGS += $(GSHARED)
-CFLAGS64 += $(CTF_FLAGS) $(CCVERBOSE) $(CC_PICFLAGS)
-CFLAGS64 += $(GSHARED)
 CPPFLAGS += -D_POSIX_PTHREAD_SEMANTICS -D_REENTRANT
 $(NOT_RELEASE_BUILD)CPPFLAGS += -DDEBUG
 LDFLAGS += $(ZTEXT) $(ZIGNORE)

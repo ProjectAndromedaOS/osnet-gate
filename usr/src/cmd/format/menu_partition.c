@@ -20,6 +20,7 @@
  */
 /*
  * Copyright (c) 1991, 2010, Oracle and/or its affiliates. All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -137,7 +138,7 @@ p_ipart(void)
 	return (0);
 }
 
-#if defined(i386)
+#if defined(__x86)
 /*
  * This routine implements the 'j' command.  It changes the 'j' partition.
  */
@@ -148,7 +149,7 @@ p_jpart(void)
 	change_partition(9);
 	return (0);
 }
-#endif	/* defined(i386) */
+#endif	/* defined(__x86) */
 
 int
 p_expand(void)
@@ -188,7 +189,7 @@ p_select(void)
 	u_ioparam_t		ioparam;
 	int			i, index, deflt, *defltptr = NULL;
 	blkaddr_t		b_cylno;
-#if defined(i386)
+#if defined(__x86)
 	blkaddr_t		cyl_offset;
 #endif
 
@@ -233,7 +234,7 @@ p_select(void)
 		fmt_print("\n");
 		return (0);
 	}
-#if defined(i386)
+#if defined(__x86)
 	/*
 	 * Adjust for the boot and alternate sectors partition - assuming that
 	 * the alternate sectors partition physical location follows
@@ -246,18 +247,18 @@ p_select(void)
 		    ((pptr->pinfo_map[J_PARTITION].dkl_nblk +
 		    (spc() - 1)) / spc());
 	}
-#else	/* !defined(i386) */
+#else	/* !defined(__x86) */
 
 	b_cylno = 0;
 
-#endif	/* defined(i386) */
+#endif	/* defined(__x86) */
 
 	/*
 	 * Before we blow the current map away, do some limits checking.
 	 */
 	for (i = 0; i < NDKMAP; i++)  {
 
-#if defined(i386)
+#if defined(__x86)
 		if (i == I_PARTITION || i == J_PARTITION || i == C_PARTITION) {
 			b_cylno = 0;
 		} else if (pptr->pinfo_map[i].dkl_nblk == 0) {
@@ -268,7 +269,7 @@ p_select(void)
 		} else {
 			b_cylno = cyl_offset;
 		}
-#endif		/* defined(i386) */
+#endif		/* defined(__x86) */
 		if (pptr->pinfo_map[i].dkl_cylno < b_cylno ||
 		    pptr->pinfo_map[i].dkl_cylno > (ncyl-1)) {
 			err_print("partition %c: starting cylinder %d is out "

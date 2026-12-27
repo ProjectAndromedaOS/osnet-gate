@@ -68,10 +68,10 @@ CXXFLAGS=	-std=c++26 -nostdinc++ -faligned-allocation \
 		-fvisibility-inlines-hidden -fvisibility=hidden \
 		-fsized-deallocation
 DPSRCS=		${LIBCXX_GENHDRS}
-LDADD=		-L${DESTDIR}/usr/lib/${MACHINE} -l:libc++abi.so.1 \
-		-L=/usr/lib/${MACHINE} -lm -lc
-LIBDIR=		/usr/lib/${MACHINE}
-SDKLIBDIR=	/usr/sdk/lib/${MACHINE}
+LDADD=		-L${DESTDIR}/usr/lib -l:libc++abi.so.1 \
+		-L=/usr/lib -lm -lc
+LIBDIR=		/usr/lib
+SDKLIBDIR=	/usr/sdk/lib
 INCSRC=		${_CXX}/include
 INCS!=		awk '/^set\(files/ { f = 1; next } f && /^[ \t]*\)/ { exit } \
 		    f && NF && $$1 !~ /^\#/ { print $$1 }' \

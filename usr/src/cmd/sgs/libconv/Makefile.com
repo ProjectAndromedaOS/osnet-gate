@@ -23,6 +23,7 @@
 # Copyright (c) 1994, 2010, Oracle and/or its affiliates. All rights reserved.
 # Copyright 2018 Joyent, Inc.
 # Copyright 2019 OmniOS Community Edition (OmniOSce) Association.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 LIBRARY =	libconv.a
@@ -35,7 +36,7 @@ COMOBJS64 =	cap_machelf64.o		dynamic_machelf64.o \
 		globals_machelf64.o	sections_machelf64.o \
 		symbols_machelf64.o	symbols_sparc_machelf64.o
 
-COMOBJS=	arch.o			audit.o \
+COMOBJS=	audit.o \
 		c_literal.o \
 		cap.o			config.o \
 		corenote.o		data.o \
@@ -57,7 +58,7 @@ ELFCAP_OBJS=	elfcap.o
 
 ASOBJS=		vernote.o
 
-BLTOBJS=	arch_msg.o		audit_msg.o \
+BLTOBJS=	audit_msg.o \
 		c_literal_msg.o \
 		cap_msg.o		config_msg.o \
 		corenote_msg.o		data_msg.o \

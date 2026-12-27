@@ -24,6 +24,7 @@
 #
 # Copyright (c) 2019, Joyent, Inc.
 # Copyright 2021 OmniOS Community Edition (OmniOSce) Association.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
 SHELL= /usr/bin/ksh93
 
@@ -61,7 +62,6 @@ CPPFLAGS= \
 	    "[--catalog?libpp]"'
 
 CFLAGS += $(ASTCFLAGS)
-CFLAGS64 += $(ASTCFLAGS64)
 
 CERRWARN	+= -_gcc=-Wno-parentheses
 CERRWARN	+= $(CNOWARN_UNINIT)

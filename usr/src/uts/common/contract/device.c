@@ -21,6 +21,7 @@
 /*
  * Copyright (c) 2007, 2010, Oracle and/or its affiliates. All rights reserved.
  * Copyright 2019 Joyent, Inc.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <sys/mutex.h>
@@ -869,14 +870,14 @@ contract_device_destroy(contract_t *ct)
  */
 static void
 contract_device_status(contract_t *ct, zone_t *zone, int detail, nvlist_t *nvl,
-    void *status, model_t model)
+    void *status)
 {
 	cont_device_t *ctd = ct->ct_data;
 
 	ASSERT(detail == CTD_FIXED || detail == CTD_ALL);
 
 	mutex_enter(&ct->ct_lock);
-	contract_status_common(ct, zone, status, model);
+	contract_status_common(ct, zone, status);
 
 	/*
 	 * There's no need to hold the contract lock while accessing static

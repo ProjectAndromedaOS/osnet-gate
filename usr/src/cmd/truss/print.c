@@ -32,6 +32,7 @@
 /*
  * Copyright (c) 2013, OmniTI Computer Consulting, Inc. All rights reserved.
  * Copyright 2026 OmniOS Community Edition (OmniOSce) Association.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #define	_SYSCALL32	/* make 32-bit compat headers visible */
@@ -1013,7 +1014,6 @@ prt_inf(private_t *pri, int raw, long val)	/* print sysinfo code */
 		case SI_VERSION:	s = "SI_VERSION";	break;
 		case SI_MACHINE:	s = "SI_MACHINE";	break;
 		case SI_ARCHITECTURE:	s = "SI_ARCHITECTURE";	break;
-		case SI_ARCHITECTURE_32:s = "SI_ARCHITECTURE_32"; break;
 		case SI_ARCHITECTURE_64:s = "SI_ARCHITECTURE_64"; break;
 		case SI_ARCHITECTURE_K:	s = "SI_ARCHITECTURE_K"; break;
 		case SI_HW_SERIAL:	s = "SI_HW_SERIAL";	break;

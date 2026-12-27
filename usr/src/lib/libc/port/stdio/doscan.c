@@ -24,6 +24,7 @@
  * Use is subject to license terms.
  *
  * Copyright 2026 Edgecast Cloud LLC.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*	Copyright (c) 1988 AT&T	*/
@@ -321,14 +322,7 @@ charswitch:	/* target of a goto 8-( */
 		} else if ((size == 't') || (size == 'z')) {
 			size = 'l';
 		} else if (size == 'j') {
-#ifndef _LP64
-			/* check scflag for size of u/intmax_t (32-bit libc) */
-			if (!(scflag & _F_INTMAX32)) {
-#endif
 				size = 'm';
-#ifndef _LP64
-			}
-#endif
 		}
 		if (ch == '\0') {
 			return (EOF);		/* unexpected end of format */
@@ -639,9 +633,7 @@ number(int *chcount, int *flag_eof, int stow, int type, int len, int size,
 		base = 8;
 		break;
 	case 'p':
-#ifdef	_LP64
 		size = 'l'; /* pointers are long in LP64 */
-#endif	/*	_LP64	*/
 		/* FALLTHROUGH */
 	case 'x':
 		base = 16;

@@ -29,6 +29,7 @@
 /*
  * Copyright (c) 2013 by Delphix. All rights reserved.
  * Copyright 2019 Nexenta by DDN, Inc. All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #ifndef	_NFS_NFS_H
@@ -1015,7 +1016,7 @@ extern void	nfsauth_fini(void);
 extern void	nfsauth_zone_init(nfs_globals_t *);
 extern void	nfsauth_zone_fini(nfs_globals_t *);
 extern void	nfsauth_zone_shutdown(nfs_globals_t *);
-extern int	nfs_setopts(vnode_t *, model_t, struct nfs_args *);
+extern int	nfs_setopts(vnode_t *, struct nfs_args *);
 extern int	nfs_mount_label_policy(vfs_t *, struct netbuf *,
     struct knetconfig *, cred_t *);
 extern boolean_t nfs_has_ctty(void);

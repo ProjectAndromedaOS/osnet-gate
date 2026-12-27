@@ -22,6 +22,7 @@
 /*
  * Copyright 2008 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include "lint.h"
@@ -36,11 +37,7 @@
  */
 int primary_link_map = 0;
 
-#if defined(_LP64)
 #define	ALIGN	16
-#else
-#define	ALIGN	8
-#endif
 
 /*
  * Grow the TLS module information array as necessary to include the

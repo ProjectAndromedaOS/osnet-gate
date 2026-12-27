@@ -20,11 +20,12 @@
 #
 # Copyright 2007 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 include     ../../../Makefile.master
 
-FILES_SUBDIRS=    $(MACH) $(BUILD64) $(MACH64)
+FILES_SUBDIRS=    $(MACH64)
 
 all:=		TARGET= all
 clean:=		TARGET= clean
@@ -35,7 +36,7 @@ install:=	TARGET= install
 
 all clean clobber install debugmod: $(FILES_SUBDIRS)
 
-$(MACH) $(MACH64): FRC
+$(MACH64): FRC
 	@cd $@; pwd; $(MAKE) $(TARGET)
 
 FRC:

@@ -23,6 +23,7 @@
 # Use is subject to license terms.
 #
 # Copyright 2019 Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 SRCS =	kvm_amd64dep.c \
@@ -43,7 +44,6 @@ SRCS =	kvm_amd64dep.c \
 	$(CTFCONVERT_O)
 
 include $(SRC)/cmd/Makefile.cmd
-include $(SRC)/cmd/Makefile.cmd.64
 include $(SRC)/cmd/mdb/intel/Makefile.amd64
 include $(SRC)/cmd/mdb/Makefile.mdb
 include $(SRC)/Makefile.psm
@@ -52,4 +52,4 @@ CPPFLAGS += -I../../mdb
 
 LDLIBS += -lsaveargs -lvmm
 
-install: all $(ISAEXEC) $(ROOTPROG64) $(ROOTLINK64)
+install: all $(ROOTPROG) $(ROOTLINK)

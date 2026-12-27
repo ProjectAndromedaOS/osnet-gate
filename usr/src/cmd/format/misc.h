@@ -20,6 +20,7 @@
  */
 /*
  * Copyright (c) 1991, 2010, Oracle and/or its affiliates. All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #ifndef	_MISC_H
@@ -150,7 +151,7 @@ void	charmode_off(void);
 char	*alloc_string(char *s);
 char	**build_argvlist(char **, int *, int *, char *);
 int	conventional_name(char *name);
-#ifdef i386
+#ifdef __x86
 int	emcpower_name(char *name);
 #endif
 

@@ -10,9 +10,9 @@
 #
 
 # Copyright 2022, Richard Lowe.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
 include ../Makefile.com
-include $(SRC)/cmd/perl/Makefile.perl.64
 
 all: $(PERLEXT)
 install: $(ROOTPERLEXT) $(ROOTPERLMOD)

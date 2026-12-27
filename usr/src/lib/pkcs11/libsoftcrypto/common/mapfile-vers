@@ -23,6 +23,7 @@
 # Copyright (c) 2008, 2010, Oracle and/or its affiliates. All rights reserved.
 # Copyright 2017 Jason King.
 # Copyright 2019 Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 #
@@ -55,7 +56,6 @@ SYMBOL_VERSION SUNWprivate {
 	aes_xor_block;
 	arcfour_crypt;
 	arcfour_key_init;
-$if _ELF64
 	big_One			{
 				  ASSERT = {
 					  TYPE = OBJECT;
@@ -68,22 +68,6 @@ $if _ELF64
 					  SIZE = 24;
 					};
 				};
-$elif _ELF32
-	big_One			{
-				  ASSERT = {
-					  TYPE = OBJECT;
-					  SIZE = 20;
-					};
-				};
-	big_Two			{
-				  ASSERT = {
-					  TYPE = OBJECT;
-					  SIZE = 20;
-					};
-				};
-$else
-$error unknown ELFCLASS
-$endif
 	big_Two;
 	big_add;
 	big_bitlength;

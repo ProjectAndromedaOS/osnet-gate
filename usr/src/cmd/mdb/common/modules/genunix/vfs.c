@@ -20,6 +20,7 @@
  */
 /*
  * Copyright (c) 2004, 2010, Oracle and/or its affiliates. All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <mdb/mdb_modapi.h>
@@ -169,11 +170,7 @@ read_fsname(uintptr_t vfsp, char *fsname)
 /*
  * Column widths for mount point display in ::fsinfo output.
  */
-#ifdef _LP64
 #define	FSINFO_MNTLEN	48
-#else
-#define	FSINFO_MNTLEN	56
-#endif
 
 /* ARGSUSED */
 int

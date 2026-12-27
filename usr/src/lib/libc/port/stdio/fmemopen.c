@@ -11,6 +11,7 @@
 
 /*
  * Copyright 2020 Robert Mustacchi
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -248,11 +249,7 @@ fmemopen(void *_RESTRICT_KYWD buf, size_t size,
 		goto cleanup;
 	}
 
-#ifdef	_LP64
 	iop->_flag = (iop->_flag & ~_DEF_FLAG_MASK) | fflags;
-#else
-	iop->_flag = fflags;
-#endif
 	if (_xassoc(iop, fmemopen_read, fmemopen_write, fmemopen_seek,
 	    fmemopen_close, fmp) != 0) {
 		goto cleanup;

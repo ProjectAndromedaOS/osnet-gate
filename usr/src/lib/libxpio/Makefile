@@ -11,6 +11,7 @@
 
 #
 # Copyright 2022 Oxide Computer Company
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 include ../Makefile.lib
@@ -18,8 +19,7 @@ include ../Makefile.lib
 HDRS = libxpio.h
 HDRDIR = common
 
-SUBDIRS = $(MACH)
-$(BUILD64)SUBDIRS += $(MACH64)
+SUBDIRS = $(MACH64)
 
 all := TARGET = all
 clean := TARGET = clean

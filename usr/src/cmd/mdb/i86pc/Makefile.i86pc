@@ -22,19 +22,16 @@
 #
 # Copyright 2004 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
-ROOTMOD = $(ROOT)/usr/platform/i86pc/lib/mdb/$(MDBTGT)$(MACHMODDIR)
+ROOTMOD = $(ROOT)/usr/platform/i86pc/lib/mdb/$(MDBTGT)
 ROOTKMOD = $(ROOT)/platform/i86pc/kernel/kmdb$(MACHMODDIR)
 
 $(ROOT)/usr/platform/i86pc/lib/mdb:
 	$(INS.dir)
 
 $(ROOT)/usr/platform/i86pc/lib/mdb/$(MDBTGT): $(ROOT)/usr/platform/i86pc/lib/mdb
-	$(INS.dir)
-
-$(ROOT)/usr/platform/i86pc/lib/mdb/$(MDBTGT)/amd64: \
-    $(ROOT)/usr/platform/i86pc/lib/mdb/$(MDBTGT)
 	$(INS.dir)
 
 $(ROOT)/platform/i86pc/kernel:

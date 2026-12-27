@@ -27,6 +27,7 @@
  */
 /*
  * Copyright (c) 2012, Joyent, Inc.  All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -375,14 +376,8 @@ ld_lib_setup(Ofl_desc *ofl)
 	/*
 	 * Determine whether an LD_LIBRARY_PATH setting is in effect.
 	 */
-	if (!(ofl->ofl_flags & FLG_OF_IGNENV)) {
-#if	defined(_ELF64)
-		if ((cp = getenv(MSG_ORIG(MSG_LD_LIBPATH_64))) == NULL)
-#else
-		if ((cp = getenv(MSG_ORIG(MSG_LD_LIBPATH_32))) == NULL)
-#endif
-			cp  = getenv(MSG_ORIG(MSG_LD_LIBPATH));
-	}
+	if (!(ofl->ofl_flags & FLG_OF_IGNENV))
+		cp = getenv(MSG_ORIG(MSG_LD_LIBPATH));
 
 	if (cp && cp[0]) {
 		if ((path = libld_malloc(strlen(cp) + 1)) == NULL)

@@ -12,6 +12,7 @@
 /*
  * Copyright 2016, Richard Lowe.
  * Copyright 2020 OmniOS Community Edition (OmniOSce) Association.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -44,11 +45,6 @@ int __longdouble_used = 0;
 extern void __fpstart(void);
 #endif
 
-#if defined(__i386)		/* Not amd64 */
-#pragma weak __fsr_init_value
-extern long __fsr_init_value;
-extern void __fsr(uintptr_t);
-#endif
 
 
 /*
@@ -98,13 +94,6 @@ _start_crt(int argc, char **argv, void (*exit_handler)(void))
 	if (ret == 0) {
 #if defined(__x86)
 		__fpstart();
-#endif
-#if defined(__i386)		/* Not amd64 */
-		/*
-		 * Note that Studio cc(1) sets the _value of the symbol_, that
-		 * is, its address.  Not the value _at_ that address.
-		 */
-		__fsr((uintptr_t)&__fsr_init_value);
 #endif
 		_init();
 		ret = main(argc, argv, _environ);

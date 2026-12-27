@@ -23,6 +23,7 @@
 # Use is subject to license terms.
 #
 # Copyright (c) 2018, Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
 LIBRARY =	libpool.a
 VERS =		.1
@@ -48,7 +49,6 @@ LDLIBS +=	-lscf -lnvpair -lexacct -lc
 
 SRCDIR =	../common
 
-CFLAGS +=	$(CCVERBOSE)
 CPPFLAGS +=	-D_REENTRANT -D_FILE_OFFSET_BITS=64 \
 		-I$(ADJUNCT_PROTO)/usr/include/libxml2
 

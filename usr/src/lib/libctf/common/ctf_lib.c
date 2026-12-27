@@ -25,6 +25,7 @@
  */
 /*
  * Copyright (c) 2019, Joyent, Inc.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <sys/types.h>
@@ -39,11 +40,7 @@
 #include <zlib.h>
 #include <sys/debug.h>
 
-#ifdef _LP64
-static const char *_libctf_zlib = "/usr/lib/64/libz.so.1";
-#else
 static const char *_libctf_zlib = "/usr/lib/libz.so.1";
-#endif
 
 static struct {
 	int (*z_uncompress)(uchar_t *, ulong_t *, const uchar_t *, ulong_t);

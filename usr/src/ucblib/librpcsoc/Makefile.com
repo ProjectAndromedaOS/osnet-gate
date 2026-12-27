@@ -23,6 +23,7 @@
 # Use is subject to license terms.
 #
 # Copyright (c) 2018, Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
 LIBRARY= librpcsoc.a
 VERS = .1
@@ -46,7 +47,6 @@ CPPFLAGS += -DPORTMAP
 DYNFLAGS += $(ZINTERPOSE)
 
 ROOTLIBDIR=	$(ROOT)/usr/ucblib
-ROOTLIBDIR64=   $(ROOT)/usr/ucblib/$(MACH64)
 
 CPPFLAGS = -I$(SRC)/ucbhead -I../../../lib/libc/inc $(CPPFLAGS.master)
 

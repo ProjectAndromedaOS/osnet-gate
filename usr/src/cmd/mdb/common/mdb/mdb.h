@@ -26,6 +26,7 @@
 /*
  * Copyright (c) 2012 by Delphix. All rights reserved.
  * Copyright (c) 2017 Joyent, Inc. All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #ifndef	_MDB_H
@@ -89,7 +90,6 @@ extern "C" {
 #define	MDB_FL_VCREATE	0x000400	/* Victim process created by debugger */
 #define	MDB_FL_JOBCTL	0x000800	/* Victim process jobctl on same tty */
 #define	MDB_FL_DEMANGLE	0x001000	/* Demangle symbols as part of %a */
-#define	MDB_FL_EXEC	0x002000	/* Debugger exec'd by a prev instance */
 #define	MDB_FL_NOCTF	0x004000	/* Skip automatic CTF data loading */
 #define	MDB_FL_BPTNOSYMSTOP 0x008000	/* Stop on def bkpts for unk symbols */
 #define	MDB_FL_TERMGUESS 0x010000	/* m_termtype derived from userland */

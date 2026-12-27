@@ -24,16 +24,13 @@
 /*
  * Copyright 2005 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #pragma weak __cexpf = cexpf
 
 #include "libm.h"
 #include "complex_wrapper.h"
-
-#if defined(__i386) && !defined(__amd64)
-extern int __swapRP(int);
-#endif
 
 static const float zero = 0.0F;
 
@@ -76,16 +73,9 @@ cexpf(fcomplex z) {
 	} else {
 		sincosf(y, &s, &c);
 		if (ix >= 0x42B171AA) {	/* |x| > 88.722... ~ log(2**128) */
-#if defined(__i386) && !defined(__amd64)
-			int	rp = __swapRP(fp_extended);
-#endif
 			t = __k_cexp(x, &n);
 			F_RE(ans) = (float)scalbn(t * (double)c, n);
 			F_IM(ans) = (float)scalbn(t * (double)s, n);
-#if defined(__i386) && !defined(__amd64)
-			if (rp != fp_extended)
-				(void) __swapRP(rp);
-#endif
 		} else {
 			t = expf(x);
 			F_RE(ans) = t * c;

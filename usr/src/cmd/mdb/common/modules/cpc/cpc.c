@@ -24,6 +24,7 @@
  * Use is subject to license terms.
  *
  * Copyright 2019 Joyent, Inc.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <sys/mdb_modapi.h>
@@ -35,11 +36,7 @@
 /*
  * Assume 64-bit kernel address max is 100000000000 - 1.
  */
-#ifdef _LP64
 #define	ADDR_WIDTH 11
-#else
-#define	ADDR_WIDTH 8
-#endif
 
 struct cpc_ctx_aux {
 	uintptr_t  cca_hash[KCPC_HASH_BUCKETS];

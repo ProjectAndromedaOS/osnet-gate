@@ -89,7 +89,7 @@ extern void aio_zerolen(aio_req_t *);
 static int aiowait(struct timeval *, int, long	*);
 static int aiowaitn(void *, uint_t, uint_t *, timespec_t *);
 static int aio_unlock_requests(caddr_t iocblist, int iocb_index,
-    aio_req_t *reqlist, aio_t *aiop, model_t model);
+    aio_req_t *reqlist, aio_t *aiop);
 static int aio_reqlist_concat(aio_t *aiop, aio_req_t **reqlist, int max);
 static int aiosuspend(void *, int, struct  timespec *, int,
     long	*);
@@ -434,7 +434,6 @@ aiowaitn(void *uiocb, uint_t nent, uint_t *nwait, timespec_t *timout)
 	size_t		iocbsz;			/* users iocb size */
 	size_t		riocbsz;		/* returned iocb size */
 	int		iocb_index = 0;
-	model_t		model = get_udatamodel();
 	int		blocking = 1;
 	int		timecheck;
 	timestruc_t	rqtime;
@@ -582,7 +581,7 @@ aiowaitn(void *uiocb, uint_t nent, uint_t *nwait, timespec_t *timout)
 	if (cnt > 0) {
 
 		iocb_index = aio_unlock_requests(iocblist, iocb_index, reqlist,
-		    aiop, model);
+		    aiop);
 
 		riocbsz = (sizeof (aiocb_t *) * cnt);
 
@@ -616,8 +615,7 @@ aio_unlock_requests(
 	caddr_t	iocblist,
 	int	iocb_index,
 	aio_req_t *reqlist,
-	aio_t	*aiop,
-	model_t	model)
+	aio_t	*aiop)
 {
 	aio_req_t	*reqp, *nreqp;
 

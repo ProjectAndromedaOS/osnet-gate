@@ -21,6 +21,7 @@
 #
 # Copyright (c) 2006, 2010, Oracle and/or its affiliates. All rights reserved.
 # Copyright 2024 Oxide Computer Company
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 #
@@ -59,14 +60,10 @@ SYMBOL_VERSION SUNWprivate_1.1 {
 	dump_keystr;
 	dump_sadb_idtype;
 	dump_sockaddr;
-$if _x86 && _ELF64
+$if _x86
 	env		{ ASSERT = { TYPE = OBJECT; SIZE = 64; }; };
-$elif _x86 && _ELF32
-	env		{ ASSERT = { TYPE = OBJECT; SIZE = 40; }; };
-$elif _sparc && _ELF64
+$elif _sparc
 	env		{ ASSERT = { TYPE = OBJECT; SIZE = 96; }; };
-$elif _sparc && _ELF32
-	env		{ ASSERT = { TYPE = OBJECT; SIZE = 48; }; };
 $else
 $error Unknown architecture
 $endif

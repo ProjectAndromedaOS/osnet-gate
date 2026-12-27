@@ -1810,10 +1810,9 @@ file path=usr/sdk/include/unwind.h
 file path=usr/sdk/include/unwind_arm_ehabi.h
 file path=usr/sdk/include/unwind_itanium.h
 dir  path=usr/sdk/lib
-dir  path=usr/sdk/lib/$(ARCH64)
-file path=usr/sdk/lib/$(ARCH64)/libc++.a
-file path=usr/sdk/lib/$(ARCH64)/libc++abi.a
-file path=usr/sdk/lib/$(ARCH64)/libunwind.a
+file path=usr/sdk/lib/libc++.a
+file path=usr/sdk/lib/libc++abi.a
+file path=usr/sdk/lib/libunwind.a
 license usr/src/contrib/llvm/libcxx/LICENSE.TXT \
     license=usr/src/contrib/llvm/libcxx/LICENSE.TXT
 license usr/src/contrib/llvm/libcxxabi/LICENSE.TXT \

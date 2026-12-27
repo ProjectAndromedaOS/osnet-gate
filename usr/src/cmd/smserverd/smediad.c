@@ -26,10 +26,10 @@
 
 /*
  * Copyright 2026 Oxide Computer Company
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <stdio.h>
-#include <stdio_ext.h>
 #include <errno.h>
 #include <ctype.h>
 #include <syslog.h>
@@ -2707,7 +2707,6 @@ init_server(void *argp)
 	if (setrlimit(RLIMIT_NOFILE, &rlim) < 0) {
 		warning(gettext("setrlimit for fd's failed; %m\n"));
 	}
-	(void) enable_extended_FILE_stdio(-1, -1);
 
 	server_door = door_create(main_servproc, (void *)&server_data, 0);
 	if (server_door == -1) {

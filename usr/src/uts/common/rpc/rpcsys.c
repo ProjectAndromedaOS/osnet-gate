@@ -56,8 +56,7 @@ rpcsys(enum rpcsys_op opcode, void *arg)
 
 		result = sec_clnt_revoke(nra.rpcsec_flavor_1,
 				nra.uid_1, CRED(),
-				nra.flavor_data_1,
-				get_udatamodel());
+				nra.flavor_data_1);
 		return ((result != 0) ? set_errno(result) : 0);
 		}
 

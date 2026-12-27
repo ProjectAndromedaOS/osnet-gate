@@ -21,6 +21,7 @@
 
 /*
  * Copyright (c) 1998, 2010, Oracle and/or its affiliates. All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include "fields.h"
@@ -306,13 +307,8 @@ field_add_to_chain(field_t **F, field_t *A)
 }
 
 #ifdef DEBUG
-#ifndef _LP64
-#define	FIELD_FMT \
-"\nStart field: %d\tStart offset: %d\nEnd field: %d\tEnd offset: %d\n"
-#else /* !_LP64 */
 #define	FIELD_FMT \
 "\nStart field: %ld\tStart offset: %ld\nEnd field: %ld\tEnd offset: %ld\n"
-#endif /* !_LP64 */
 
 /*
  * field_print is used only for debugging purposes.

@@ -22,16 +22,16 @@
 #
 # Copyright 2004 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 CRTSRCS= ../../crt/amd64
 
 include ../Makefile.com
-include ../../Makefile.lib.64
 
 CPPFLAGS += -D_SYSCALL32
 
 BUILD.SO= $(LD) -o $@ $(GSHARED) $(DYNFLAGS) $(PICS) $(LDLIBS)
 
-install: all $(ROOTLIBDIR64) .WAIT $(ROOTLIBS64) $(ROOTLINKS64) \
-	$(ROOTCOMPATLINKS64)
+install: all $(ROOTLIBDIR) .WAIT $(ROOTLIBS) $(ROOTLINKS) \
+	$(ROOTCOMPATLINKS)

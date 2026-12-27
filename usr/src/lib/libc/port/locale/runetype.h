@@ -37,6 +37,7 @@
  *
  * Copyright (c) 2002 Mike Barcroft <mike@FreeBSD.org>
  * All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -86,11 +87,7 @@
  * the definition.)
  */
 
-#if	defined(_LP64)
 typedef int		__ct_rune_t;	/* arg type for ctype funcs */
-#else
-typedef	int		__ct_rune_t;
-#endif
 
 typedef	int		__rune_t;	/* rune_t (see above) */
 

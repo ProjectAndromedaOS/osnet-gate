@@ -21,6 +21,7 @@
 /*
  * Copyright 2008 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -50,15 +51,7 @@
 #include <utmpx.h>
 #include <limits.h>
 
-#ifdef _LP64
-#ifdef __sparc
-#define	PATHNAME "/usr/lib/smedia/sparcv9"
-#else
-#define	PATHNAME "/usr/lib/smedia/amd64"
-#endif
-#else
 #define	PATHNAME "/usr/lib/smedia"
-#endif
 
 #define	PERROR(string)	my_perror(gettext(string))
 #define	RUN_LIBSMEDIA_SERVER	"	/usr/lib/smedia/rpc.smserverd &\n"

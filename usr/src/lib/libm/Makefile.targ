@@ -13,6 +13,7 @@
 # Copyright 2011 Nexenta Systems, Inc.  All rights reserved.
 #
 # Copyright (c) 2019, Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 pics/%.o: $(LIBMDIR)/$(TARGETMACH)/src/%.S
@@ -40,9 +41,6 @@ pics/%.o: $(SRCDIR)/m9x/%.c
 	$(POST_PROCESS_O)
 
 $(ROOTLIBDIR): $(ROOTFS_LIBDIR)
-	$(INS.dir)
-
-$(ROOTLIBDIR64): $(ROOTFS_LIBDIR64)
 	$(INS.dir)
 
 include $(SRC)/lib/Makefile.targ

@@ -31,6 +31,7 @@
  * Copyright 2017 RackTop Systems.
  * Copyright 2018 OmniOS Community Edition (OmniOSce) Association.
  * Copyright 2026 Oxide Computer Company
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -92,8 +93,6 @@
 #include "libzfs_taskq.h"
 
 #include <libshare.h>
-#include <sys/systeminfo.h>
-#define	MAXISALEN	257	/* based on sysinfo(2) man page */
 
 static int mount_tq_nthr = 512;	/* taskq threads for multi-threaded mounting */
 
@@ -642,19 +641,9 @@ static void
 _zfs_init_libshare(void)
 {
 	void *libshare;
-	char path[MAXPATHLEN];
-	char isa[MAXISALEN];
 
-#if defined(_LP64)
-	if (sysinfo(SI_ARCHITECTURE_64, isa, MAXISALEN) == -1)
-		isa[0] = '\0';
-#else
-	isa[0] = '\0';
-#endif
-	(void) snprintf(path, MAXPATHLEN,
-	    "/usr/lib/%s/libshare.so.1", isa);
-
-	if ((libshare = dlopen(path, RTLD_LAZY | RTLD_GLOBAL)) != NULL) {
+	if ((libshare = dlopen("/usr/lib/libshare.so.1",
+	    RTLD_LAZY | RTLD_GLOBAL)) != NULL) {
 		_sa_init = (sa_handle_t (*)(int))dlsym(libshare, "sa_init");
 		_sa_init_arg = (sa_handle_t (*)(int, void *))dlsym(libshare,
 		    "sa_init_arg");

@@ -23,6 +23,7 @@
 #
 # Copyright 2008 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 #
@@ -45,10 +46,10 @@ cat > Makefile <<EOF
 all: main
 
 main: main.o
-	gcc -m32 -o main main.o
+	gcc -m64 -o main main.o
 
 main.o: main.c
-	gcc -m32 -c main.c
+	gcc -m64 -c main.c
 EOF
 
 cat > main.c <<EOF

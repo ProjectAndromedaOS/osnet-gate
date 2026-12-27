@@ -11,12 +11,12 @@
 
 #
 # Copyright 2021 Oxide Computer Company
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 PROG =		rsrvrctl
 
 include ../Makefile.cmd
-include ../Makefile.cmd.64
 include ../Makefile.ctf
 
 SRCS =		rsrvrctl.c
@@ -27,7 +27,6 @@ CLOBBERFILES +=	$(ROOTUSRSBINPROG)
 
 .KEEP_STATE:
 
-CFLAGS +=	$(CCVERBOSE)
 CPPFLAGS =	-I$(COMPAT)/bhyve -I$(CONTRIB)/bhyve \
 		-I$(COMPAT)/bhyve/amd64 -I$(CONTRIB)/bhyve/amd64 \
 		$(CPPFLAGS.master) \

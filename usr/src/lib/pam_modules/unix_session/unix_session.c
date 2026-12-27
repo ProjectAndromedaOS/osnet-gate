@@ -24,6 +24,7 @@
  * Use is subject to license terms.
  * Copyright 2016 Toomas Soome <tsoome@me.com>
  * Copyright 2023 OmniOS Community Edition (OmniOSce) Association.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <strings.h>
@@ -151,11 +152,7 @@ pam_sm_open_session(pam_handle_t *pamh, int flags, int argc,
 		(void) time(&cur_time);
 
 		bzero((char *)&newll, sizeof (struct lastlog));
-#ifdef _LP64
 		newll.ll_time = (time32_t)cur_time;
-#else
-		newll.ll_time = cur_time;
-#endif
 		if ((strncmp(ttyn, "/dev/", 5) == 0)) {
 			(void) strlcpy(newll.ll_line,
 			    (ttyn + sizeof ("/dev/")-1),

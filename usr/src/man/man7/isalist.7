@@ -1,9 +1,10 @@
 '\" te
 .\"  Copyright (c) 2008 Sun Microsystems, Inc. All Rights Reserved.
+.\" Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 .\" The contents of this file are subject to the terms of the Common Development and Distribution License (the "License").  You may not use this file except in compliance with the License.
 .\" You can obtain a copy of the license at usr/src/OPENSOLARIS.LICENSE or http://www.opensolaris.org/os/licensing.  See the License for the specific language governing permissions and limitations under the License.
 .\" When distributing Covered Code, include this CDDL HEADER in each file and include the License file at usr/src/OPENSOLARIS.LICENSE.  If applicable, add the following below this CDDL HEADER, with the fields enclosed by brackets "[]" replaced with your own identifying information: Portions Copyright [yyyy] [name of copyright owner]
-.TH ISALIST 7 "Mar 20, 2008"
+.TH ISALIST 7 "Dec 26, 2026"
 .SH NAME
 isalist \- the native instruction sets known to Solaris software
 .SH DESCRIPTION
@@ -151,68 +152,7 @@ and multiply-subtract instructions.
 .sp
 .ne 2
 .na
-\fB1. \fBi386\fR\fR
-.ad
-.RS 22n
-The Intel 80386 instruction set, as described in \fI\fR The i386 Microprocessor
-Programmer's Reference Manual.
-.RE
-
-.sp
-.ne 2
-.na
-\fB2. \fBi486\fR\fR
-.ad
-.RS 22n
-The Intel 80486 instruction set, as described in \fI\fR The i486 Microprocessor
-Programmer's Reference Manual. (This is effectively i386, plus the CMPXCHG,
-BSWAP, and XADD instructions.)
-.RE
-
-.sp
-.ne 2
-.na
-\fB3. \fBpentium\fR\fR
-.ad
-.RS 22n
-The Intel Pentium instruction set, as described in \fI\fR The Pentium Processor
-User's Manual. (This is effectively i486, plus the CPU_ID instruction, and any
-features that the CPU_ID instruction indicates are present.)
-.RE
-
-.sp
-.ne 2
-.na
-\fB4. \fBpentium+mmx\fR\fR
-.ad
-.RS 22n
-Like pentium, with the MMX instructions guaranteed present.
-.RE
-
-.sp
-.ne 2
-.na
-\fB5. \fBpentium_pro\fR\fR
-.ad
-.RS 22n
-The Intel PentiumPro instruction set, as described in \fI\fR The PentiumPro
-Family Developer's Manual. (This is effectively pentium, with the CMOVcc,
-FCMOVcc, FCOMI, and RDPMC instructions guaranteed present.)
-.RE
-
-.sp
-.ne 2
-.na
-\fB6. \fBpentium_pro+mmx\fR\fR
-.ad
-.RS 22n
-Like pentium_pro, with the MMX instructions guaranteed present.
-.RE
-
-.sp
-.ne 2
-.na
-\fB7. \fBamd64\fR\fR
+\fB1. \fBamd64\fR\fR
 .ad
 .RS 22n
 The AMD Opteron instruction set, as described in the \fIAMD64 Architecture

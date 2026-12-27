@@ -27,6 +27,7 @@
 # Copyright (c) 2018, Joyent, Inc.
 # Copyright 2019 OmniOS Community Edition (OmniOSce) Association.
 # Copyright 2025 Hans Rosenfeld
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
 PROG=		netstat
 
@@ -37,7 +38,6 @@ include ../../../Makefile.cmd
 # netstat uses libproc to grab processes and extract information about their
 # sockets. In order to be able to grab 64-bit processes, netstat itself must
 # be built 64-bit.
-$(BUILD64) include ../../../Makefile.cmd.64
 
 include ../../Makefile.cmd-inet
 

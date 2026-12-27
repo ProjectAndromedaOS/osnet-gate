@@ -27,7 +27,6 @@ PROG = pax
 OBJS = pax.o sparse.o volume.o tar.o cpio.o cpiostat.o utils.o getresponse.o
 
 include ../Makefile.cmd
-include ../Makefile.cmd.64
 include ../Makefile.ctf
 
 CSTD = $(CSTD_GNU17)

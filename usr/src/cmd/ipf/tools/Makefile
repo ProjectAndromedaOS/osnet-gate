@@ -25,13 +25,13 @@
 # Copyright 2013 Nexenta Systems, Inc.  All rights reserved.
 #
 # Copyright (c) 2012, Joyent Inc. All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 # cmd/ipf/tools/Makefile
 #
 #
 
 include ../../Makefile.cmd
-include ../../Makefile.cmd.64
 include ../Makefile.ipf
 include ../../Makefile.ctf
 
@@ -61,7 +61,6 @@ USRLIBIPFLICENCE=	$(LICENCE:%=$(USRLIBIPF)/%)
 
 $(USRLIBIPFLICENCE):=FILEMODE= 0644
 
-CFLAGS += -D_ELF64
 LDLIBS += -L ../lib -lipf
 
 LDLIBS		+= $(LIBBPF)

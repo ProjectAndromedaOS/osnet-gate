@@ -20,6 +20,7 @@
  */
 /*
  * Copyright (c) 2003, 2010, Oracle and/or its affiliates. All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  *
  * write binary audit records directly to a file.
  */
@@ -408,15 +409,9 @@ write_file_token(int fd, char *name)
 	(void) gettimeofday(&tv, (struct timezone *)0);
 	i = strlen(name) + 1;
 	adr_start(&adr, for_adr);
-#ifdef _LP64
 		token_id = AUT_OTHER_FILE64;
 		adr_char(&adr, &token_id, 1);
 		adr_int64(&adr, (int64_t *)& tv, 2);
-#else
-		token_id = AUT_OTHER_FILE32;
-		adr_char(&adr, &token_id, 1);
-		adr_int32(&adr, (int32_t *)& tv, 2);
-#endif
 
 	adr_short(&adr, &i, 1);
 	adr_char(&adr, name, i);

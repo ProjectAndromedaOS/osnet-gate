@@ -24,16 +24,13 @@
 /*
  * Copyright 2005 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #pragma weak __clogf = clogf
 
 #include "libm.h"
 #include "complex_wrapper.h"
-
-#if defined(__i386) && !defined(__amd64)
-extern int __swapRP(int);
-#endif
 
 fcomplex
 clogf(fcomplex z) {
@@ -60,9 +57,6 @@ clogf(fcomplex z) {
 		else
 			F_RE(ans) = ax + ay;
 	} else {
-#if defined(__i386) && !defined(__amd64)
-		int	rp = __swapRP(fp_extended);
-#endif
 		dx = (double)ax;
 		dy = (double)ay;
 		if (ix == 0x3f800000)
@@ -73,10 +67,6 @@ clogf(fcomplex z) {
 			F_RE(ans) = -1.0f / ax;
 		else
 			F_RE(ans) = (float)(0.5 * log(dx * dx + dy * dy));
-#if defined(__i386) && !defined(__amd64)
-		if (rp != fp_extended)
-			(void) __swapRP(rp);
-#endif
 	}
 	return (ans);
 }

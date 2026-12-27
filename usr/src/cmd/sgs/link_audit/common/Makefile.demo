@@ -22,38 +22,22 @@
 #
 # Copyright (c) 1996, 2010, Oracle and/or its affiliates. All rights reserved.
 # Copyright 2015 RackTop Systems.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
-MACH:sh=	uname -p
-
-sparc_XARCH=
-sparc64_XARCH=	-m64
-i386_XARCH=	
-i38664_XARCH=	-m64
 C_PICFLAGS=	-Kpic
-C_PICFLAGS64=	-Kpic
 
 PROGS=		dumpbind
 LIBS=		truss.so.1 symbindrep.so.1 perfcnt.so.1 who.so.1 bindings.so.1
 KSHSRC=		sotruss.ksh symbindrep.ksh perfcnt.ksh whocalls.ksh
 SCRIPTS=	$(KSHSRC:%.ksh=%)
 
-DIRS=		obj32 obj64 lib32 lib64
+DIRS=		obj lib
 
-sparc_LIBS32=	$(LIBS:%=lib32/%)
-sparc_LIBS64=	$(LIBS:%=lib64/%)
-i386_LIBS32=	$(LIBS:%=lib32/%)
-i386_LIBS64=	$(LIBS:%=lib64/%)
+ALLIBS=		$(LIBS:%=lib/%)
 
-LIBS64=		$($(MACH)_LIBS64)
-LIBS32=		$($(MACH)_LIBS32)
-
-ALLIBS=		$(LIBS32) $(LIBS64)
-
-$(LIBS32):=	CFLAGS += $($(MACH)_XARCH) $(C_PICFLAGS)
-$(LIBS32):=	LDLIBS += -lmapmalloc -ldl -lc
-$(LIBS64):=	CFLAGS += $($(MACH)64_XARCH) $(C_PICFLAGS64)
-$(LIBS64):=	LDLIBS += -lmapmalloc -ldl -lc
+$(ALLIBS):=	CFLAGS += $(C_PICFLAGS)
+$(ALLIBS):=	LDLIBS += -lmapmalloc -ldl -lc
 
 CPPFLAGS +=	-Isrc -D__EXTENSIONS__
 LDFLAGS =	$(ZDEFS) $(ZTEXT) $(ZIGNORE)
@@ -65,62 +49,39 @@ all:	$(DIRS) .WAIT $(ALLIBS) $(SCRIPTS) $(PROGS)
 
 %:	src/%.ksh
 	$(RM) $@
-	cat $< | sed -e s,/opt/SUNWonld/lib/,`pwd`/lib, | \
-		sed -e s,/usr/lib/link_audit/,`pwd`/lib, > $@
+	cat $< | sed -e s,/opt/SUNWonld/lib/,`pwd`/lib/, | \
+		sed -e s,/usr/lib/link_audit/,`pwd`/lib/, > $@
 	chmod a+x $@
 
-obj32/%.o \
-obj64/%.o: src/%.c
+obj/%.o: src/%.c
 	$(COMPILE.c) $< -o $@
 
 dumpbind: \
-	obj32/dumpbind.o
-	$(LINK.c) obj32/dumpbind.o -o $@ $(LDLIBS)
+	obj/dumpbind.o
+	$(LINK.c) obj/dumpbind.o -o $@ $(LDLIBS)
 
-lib32/bindings.so.1: \
-	obj32/bindings.o obj32/env.o
-	$(LINK.c) -G obj32/bindings.o obj32/env.o -o $@ $(LDLIBS)
+lib/bindings.so.1: \
+	obj/bindings.o obj/env.o
+	$(LINK.c) -G obj/bindings.o obj/env.o -o $@ $(LDLIBS)
 
-lib64/bindings.so.1: \
-	obj64/bindings.o obj64/env.o
-	$(LINK.c) -G obj64/bindings.o obj64/env.o -o $@ $(LDLIBS)
+lib/perfcnt.so.1: \
+	obj/perfcnt.o obj/hash.o obj/env.o
+	$(LINK.c) -G obj/perfcnt.o obj/hash.o obj/env.o -o $@ $(LDLIBS)
 
-lib32/perfcnt.so.1: \
-	obj32/perfcnt.o obj32/hash.o obj32/env.o
-	$(LINK.c) -G obj32/perfcnt.o obj32/hash.o obj32/env.o -o $@ $(LDLIBS)
+lib/symbindrep.so.1: \
+	obj/symbindrep.o obj/env.o
+	$(LINK.c) -G obj/symbindrep.o obj/env.o -o $@ $(LDLIBS)
 
-lib64/perfcnt.so.1: \
-	obj64/perfcnt.o obj64/hash.o obj64/env.o
-	$(LINK.c) -G obj64/perfcnt.o obj64/hash.o obj64/env.o -o $@ $(LDLIBS)
+lib/truss.so.1: \
+	obj/truss.o obj/env.o
+	$(LINK.c) -G obj/truss.o obj/env.o -o $@ $(LDLIBS)
 
-lib32/symbindrep.so.1: \
-	obj32/symbindrep.o obj32/env.o
-	$(LINK.c) -G obj32/symbindrep.o obj32/env.o -o $@ $(LDLIBS)
+lib/who.so.1: \
+	obj/who.o obj/env.o
+	$(LINK.c) -G obj/who.o obj/env.o -o $@ -lelf $(LDLIBS)
 
-lib64/symbindrep.so.1: \
-	obj64/symbindrep.o obj64/env.o
-	$(LINK.c) -G obj64/symbindrep.o obj64/env.o -o $@ $(LDLIBS)
-
-lib32/truss.so.1: \
-	obj32/truss.o obj32/env.o
-	$(LINK.c) -G obj32/truss.o obj32/env.o -o $@ $(LDLIBS)
-
-lib64/truss.so.1: \
-	obj64/truss.o obj64/env.o
-	$(LINK.c) -G obj64/truss.o obj64/env.o -o $@ $(LDLIBS)
-
-lib32/who.so.1: \
-	obj32/who.o obj32/env.o
-	$(LINK.c) -G obj32/who.o obj32/env.o -o $@ -lelf $(LDLIBS)
-
-lib64/who.so.1: \
-	obj64/who.o obj64/env.o
-	$(LINK.c) -G obj64/who.o obj64/env.o -o $@ -lelf $(LDLIBS)
-
-obj32 \
-obj64 \
-lib32 \
-lib64:
+obj \
+lib:
 	@mkdir $@ | cat
 
 clean \

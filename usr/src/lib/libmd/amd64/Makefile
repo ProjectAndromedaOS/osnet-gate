@@ -21,6 +21,7 @@
 #
 # Copyright (c) 2006, 2010, Oracle and/or its affiliates. All rights reserved.
 # Copyright 2013 Saso Kiselkov. All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 LIBRARY =	libmd.a
@@ -31,7 +32,6 @@ OBJECTS =	edonr.o md4.o md5.o sha1.o sha2.o \
 
 include		$(SRC)/lib/Makefile.lib
 include		$(SRC)/lib/Makefile.rootfs
-include		$(SRC)/lib/Makefile.lib.64
 include		../Makefile.com
 
 CAPFILES =	pics/sha1-ni.o \
@@ -60,7 +60,7 @@ AS_CPPFLAGS += -D_ASM
 
 all:		$(LIBS)
 
-install:	all $(ROOTLIBS64) $(ROOTLINKS64) $(ROOTCOMPATLINKS64)
+install:	all $(ROOTLIBS) $(ROOTLINKS) $(ROOTCOMPATLINKS)
 
 pics/%.o: %.s
 		$(COMPILE.s) -o $@ ${@F:.o=.s}

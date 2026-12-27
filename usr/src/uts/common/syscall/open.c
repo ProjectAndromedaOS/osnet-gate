@@ -305,7 +305,7 @@ out:
  * -1 with the error left in lwp_errno, and the file descriptor otherwise.
  */
 int
-kopenat(int startfd, char *path, int fmode, int cmode, model_t model)
+kopenat(int startfd, char *path, int fmode, int cmode)
 {
 	klwp_t *lwp = ttolwp(curthread);
 	int fd;

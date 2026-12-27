@@ -22,6 +22,7 @@
 /*
  * Copyright 2008 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <stdio.h>
@@ -756,9 +757,6 @@ rsm_memseg_export_create(rsmapi_controller_handle_t controller,
 	rsmseg_handle_t *p;
 	rsm_ioctlmsg_t msg;
 	int e;
-#ifndef	_LP64
-	int tmpfd;
-#endif
 
 	DBPRINTF((RSM_LIBRARY|RSM_EXPORT, RSM_DEBUG_VERBOSE,
 	    "rsm_memseg_export_create: enter\n"));
@@ -829,23 +827,6 @@ rsm_memseg_export_create(rsmapi_controller_handle_t controller,
 		free((void *)p);
 		return (RSMERR_INSUFFICIENT_RESOURCES);
 	}
-
-#ifndef	_LP64
-	/*
-	 * libc can't handle fd's greater than 255,  in order to
-	 * insure that these values remain available make /dev/rsm
-	 * fd > 255. Note: not needed for LP64
-	 */
-	tmpfd = fcntl(p->rsmseg_fd, F_DUPFD, 256);
-	e = errno;
-	if (tmpfd < 0) {
-		DBPRINTF((RSM_LIBRARY|RSM_EXPORT, RSM_ERR,
-		    "F_DUPFD failed\n"));
-	} else {
-		(void) close(p->rsmseg_fd);
-		p->rsmseg_fd = tmpfd;
-	}
-#endif	/*	_LP64	*/
 
 	DBPRINTF((RSM_LIBRARY, RSM_DEBUG_VERBOSE, ""
 	    "rsmseg_fd is %d\n", p->rsmseg_fd));
@@ -1165,9 +1146,6 @@ rsm_memseg_import_connect(rsmapi_controller_handle_t controller,
 	rsm_ioctlmsg_t msg;
 	rsmseg_handle_t *p;
 	rsm_controller_t *cntr = (rsm_controller_t *)controller;
-#ifndef	_LP64		/* added for fd > 255 fix */
-	int tmpfd;
-#endif
 	int e;
 
 	DBPRINTF((RSM_LIBRARY|RSM_IMPORT, RSM_DEBUG_VERBOSE,
@@ -1211,23 +1189,6 @@ rsm_memseg_import_connect(rsmapi_controller_handle_t controller,
 		free((void *)p);
 		return (RSMERR_INSUFFICIENT_RESOURCES);
 	}
-
-#ifndef	_LP64
-	/*
-	 * libc can't handle fd's greater than 255,  in order to
-	 * insure that these values remain available make /dev/rsm
-	 * fd > 255. Note: not needed for LP64
-	 */
-	tmpfd = fcntl(p->rsmseg_fd, F_DUPFD, 256); /* make fd > 255 */
-	e = errno;
-	if (tmpfd < 0) {
-		DBPRINTF((RSM_LIBRARY|RSM_IMPORT, RSM_ERR,
-		    "F_DUPFD failed\n"));
-	} else {
-		(void) close(p->rsmseg_fd);
-		p->rsmseg_fd = tmpfd;
-	}
-#endif	/* _LP64 */
 
 	DBPRINTF((RSM_LIBRARY, RSM_DEBUG_VERBOSE,
 	    "rsmseg_fd is %d\n", p->rsmseg_fd));

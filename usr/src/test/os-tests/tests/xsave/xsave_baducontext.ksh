@@ -13,10 +13,11 @@
 
 #
 # Copyright 2023 Oxide Computer Company
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 #
-# This test goes through and runs our 32 and 64-bit bad xsave contexts
+# This test goes through and runs our 64-bit bad xsave contexts
 # tests using getcontextx() in lieu of the signal handler to create
 # invalid states. setcontext(2) in libc will try to kill the process if
 # this fails in most situations, so we basically go through and detect
@@ -29,7 +30,6 @@ set -o pipefail
 
 xsave_arg0="$(basename $0)"
 xsave_dir="$(dirname $0)"
-xsave_bad32="$xsave_dir/xsave_baducontext.32"
 xsave_bad64="$xsave_dir/xsave_baducontext.64"
 xsave_exit=0
 
@@ -107,7 +107,6 @@ run_prog()
 	}
 }
 
-run_prog $xsave_bad32
 run_prog $xsave_bad64
 
 if (( xsave_exit == 0 )); then

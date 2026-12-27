@@ -23,6 +23,7 @@
  * Copyright 2025 Hans Rosenfeld
  * Copyright 2008 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*	Copyright (c) 1984, 1986, 1987, 1988, 1989 AT&T	*/
@@ -41,22 +42,6 @@
 #include <stdio_ext.h>
 #include <upanic.h>
 
-#ifdef _C89_INTMAX32
-#pragma redefine_extname vsnprintf _vsnprintf_c89
-#pragma redefine_extname snprintf _snprintf_c89
-#endif
-
-/*
- * 32-bit shadow functions _vsnprintf_c89() and _snprintf_c89() are included
- * here.
- * When using the c89 compiler to build 32-bit applications, the size
- * of intmax_t is 32-bits, otherwise the size of intmax_t is 64-bits.
- * The shadow function uses 32-bit size of intmax_t for j conversion.
- * The #pragma redefine_extname in <stdio.h> selects the proper routine
- * at compile time for the user application.
- * NOTE: the shadow functions only exist in the 32-bit library.
- */
-
 int
 vsnprintf(char *string, size_t n, const char *format, va_list ap)
 {
@@ -74,7 +59,6 @@ vsnprintf(char *string, size_t n, const char *format, va_list ap)
 	siop._flag = _IOWRT | _IOREAD;
 	siop._cnt = n - 1;
 	siop._base = siop._ptr = (unsigned char *)string;
-#ifdef _LP64
 	/*
 	 * _bufend() (_realbufend()) should return NULL for v/snprintf,
 	 * so PUT() macro in _doprnt() will bounds check.  For 32-bit,
@@ -83,7 +67,6 @@ vsnprintf(char *string, size_t n, const char *format, va_list ap)
 	 * list of FILE strucutres.  See bug 4274368.
 	 */
 	siop._end = NULL;
-#endif  /* _LP64 */
 
 	/*
 	 * Mark the dummy FILE so that no locking is ever done.

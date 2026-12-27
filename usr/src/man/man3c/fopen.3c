@@ -47,8 +47,9 @@
 .\" All Rights Reserved.
 .\" Portions Copyright (c) 2014, Joyent, Inc.  All Rights Reserved.
 .\" Copyright 2014 Nexenta Systems, Inc.  All rights reserved.
+.\" Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 .\"
-.TH FOPEN 3C "Nov 24, 2014"
+.TH FOPEN 3C "Dec 26, 2026"
 .SH NAME
 fopen \- open a stream
 .SH SYNOPSIS
@@ -179,22 +180,9 @@ and \fBst_mtime\fR fields of the file.  The \fBfopen()\fR function will
 allocate a file descriptor as \fBopen\fR(2) does.
 .sp
 .LP
-Normally, 32-bit applications return an \fBEMFILE\fR error when attempting to
-associate a stream with a file accessed by a file descriptor with a value
-greater than 255. If the last character of \fImode\fR is \fBF\fR, 32-bit
-applications will be allowed to associate a stream with a file accessed by a
-file descriptor with a value greater than 255. A \fBFILE\fR pointer obtained in
-this way must never be used by any code that might directly access fields in
-the \fBFILE\fR structure. If the fields in the \fBFILE\fR structure are used
-directly by 32-bit applications when the last character of mode is \fBF\fR,
-data corruption could occur. See the USAGE section of this manual page and the
-\fBenable_extended_FILE_stdio\fR(3C) manual page for other options for enabling
-the extended FILE facility.
-.sp
-.LP
-In 64-bit applications, the last character of \fImode\fR is silently ignored if
-it is \fBF\fR.  64-bit applications are always allowed to associate a stream
-with a file accessed by a file descriptor with any value.
+The last character of \fImode\fR is silently ignored if it is \fBF\fR.
+Applications are always allowed to associate a stream with a file accessed by a
+file descriptor with any value.
 .sp
 .LP
 The largest value that can be represented correctly in an object of type
@@ -394,23 +382,7 @@ The file is a pure procedure (shared text) file that is being executed and
 .SH USAGE
 .LP
 A process is allowed to have at least {\fBFOPEN_MAX\fR} \fBstdio\fR streams
-open at a time. For 32-bit applications, however, the underlying ABIs formerly
-required that no file descriptor used to access the file underlying a
-\fBstdio\fR stream have a value greater than 255. To maintain binary
-compatibility with earlier Solaris releases, this limit still constrains 32-bit
-applications. However, when a 32-bit application is aware that no code that has
-access to the \fBFILE\fR pointer returned by \fBfopen()\fR will use the
-\fBFILE\fR pointer to directly access any fields in the \fBFILE\fR structure,
-the \fBF\fR character can be used as the last character in the \fImode\fR
-argument to circumvent this limit. Because it could lead to data corruption,
-the \fBF\fR character in \fImode\fR must never be used when the \fBFILE\fR
-pointer might later be used by binary code unknown to the user. The \fBF\fR
-character in \fImode\fR is intended to be used by library functions that need a
-\fBFILE\fR pointer to access data to process a user request, but do not need to
-pass the \fBFILE\fR pointer back to the user. 32-bit applications that have
-been inspected can use the extended FILE facility to circumvent this limit if
-the inspection shows that no \fBFILE\fR pointers will be used to directly
-access \fBFILE\fR structure contents.
+open at a time.
 .sp
 .LP
 The \fBfopen()\fR function has a transitional interface for 64-bit file
@@ -439,7 +411,6 @@ respects this function is Standard.
 .SH SEE ALSO
 .LP
 .BR open (2),
-.BR enable_extended_FILE_stdio (3C),
 .BR fclose (3C),
 .BR fcloseall (3C),
 .BR fdopen (3C),

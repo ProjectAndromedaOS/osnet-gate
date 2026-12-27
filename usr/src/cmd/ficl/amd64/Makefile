@@ -11,9 +11,9 @@
 
 #
 # Copyright 2016 Toomas Soome <tsoome@me.com>
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 include ../Makefile.com
-include ../../Makefile.cmd.64
 
 install: all $(ROOTPROG)

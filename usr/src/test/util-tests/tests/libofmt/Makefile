@@ -11,6 +11,7 @@
 
 #
 # Copyright 2026 Jason King
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 include $(SRC)/Makefile.master
@@ -19,31 +20,29 @@ ROOTOPTPKG = $(ROOT)/opt/util-tests
 TESTDIR = $(ROOTOPTPKG)/tests
 
 PROGS = libofmt_print
-PROGS32 = $(PROGS:%=%.32)
 PROGS64 = $(PROGS:%=%.64)
 
-ROOTOPTPROGS = $(PROGS32:%=$(TESTDIR)/%) \
+ROOTOPTPROGS = \
 	$(PROGS64:%=$(TESTDIR)/%)
 
 include $(SRC)/cmd/Makefile.cmd
 include $(SRC)/test/Makefile.com
 
-CMDS = $(PROGS32:%=$(TESTDIR)/%) $(PROGS64:%=$(TESTDIR)/%)
+CMDS = $(PROGS64:%=$(TESTDIR)/%)
 $(CMDS) := FILEMODE = 0555
 
 LDLIBS += -lofmt
-LDLIBS64 += -lofmt
 
 CSTD = $(CSTD_GNU17)
 
 .KEEP_STATE:
 
-all: $(PROGS32) $(PROGS64)
+all: $(PROGS64)
 
 install: all $(ROOTOPTPROGS)
 
 clobber: clean
-	-$(RM) $(PROGS32) $(PROGS64)
+	-$(RM) $(PROGS64)
 
 clean:
 
@@ -56,9 +55,5 @@ $(TESTDIR)/%: %
 	$(INS.file)
 
 %.64: %.c
-	$(LINK64.c) -o $@ $< $(LDLIBS64)
-	$(POST_PROCESS)
-
-%.32: %.c
 	$(LINK.c) -o $@ $< $(LDLIBS)
 	$(POST_PROCESS)

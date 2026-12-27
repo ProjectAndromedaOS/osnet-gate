@@ -20,6 +20,7 @@
 #
 #
 # Copyright (c) 2006, 2010, Oracle and/or its affiliates. All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 include $(SRC)/Makefile.master
@@ -27,7 +28,6 @@ include $(SRC)/Makefile.master
 ROOTDIR=	$(ROOT)/usr/lib/brand
 ROOTTEMPLATEDIR=	$(ROOT)/etc/zones
 ROOTBRANDDIR=	$(ROOTDIR)/$(BRAND)
-ROOTBRANDDIR64=	$(ROOTDIR)/$(BRAND)/$(MACH64)
 ROOTSHAREDDIR=	$(ROOTDIR)/shared
 ETCBRANDDIR=	$(ROOT)/etc/brand/$(BRAND)
 
@@ -55,7 +55,7 @@ $(ROOTTXTS) :=	FILEMODE = 444
 
 $(ROOTPROGS) :=	FILEMODE = 755
 
-$(ROOTBRANDDIR)/% $(ROOTBRANDDIR64)/% $(ROOTTEMPLATEDIR)/% $(ROOTSHAREDDIR)/% $(ETCBRANDDIR)/%: %
+$(ROOTBRANDDIR)/% $(ROOTTEMPLATEDIR)/% $(ROOTSHAREDDIR)/% $(ETCBRANDDIR)/%: %
 	$(INS.file)
 
 $(ETCUSER) :=	FILEMODE = 644

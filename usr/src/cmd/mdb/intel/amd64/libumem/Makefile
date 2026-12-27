@@ -21,6 +21,7 @@
 #
 # Copyright 2008 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 MODULE = libumem.so
@@ -39,7 +40,6 @@ MODSRCS = \
 	umem.c
 
 include ../../../../Makefile.cmd
-include ../../../../Makefile.cmd.64
 
 CPPFLAGS += -I$(SRC)/lib/libumem/common
 CPPFLAGS += -I$(SRC)/lib/libc/inc

@@ -11,10 +11,10 @@
 
 #
 # Copyright 2012, Richard Lowe.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 include $(SRC)/cmd/Makefile.cmd
-include $(SRC)/Makefile.master.64
 include	$(SRC)/cmd/Makefile.ctf
 
 CTF_MODE = link

@@ -22,6 +22,7 @@
 /*
  * Copyright (c) 1998-2001 by Sun Microsystems, Inc.
  * All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <stdlib.h>
@@ -74,14 +75,10 @@ pr_memcntl(struct ps_prochandle *Pr,
 		adp->arg_object = arg;
 		adp->arg_type = AT_BYREF;
 		adp->arg_inout = AI_INPUT;
-#ifdef _LP64
 		if (Pstatus(Pr)->pr_dmodel == PR_MODEL_ILP32)
 			adp->arg_size = sizeof (struct memcntl_mha32);
 		else
 			adp->arg_size = sizeof (struct memcntl_mha);
-#else
-		adp->arg_size = sizeof (struct memcntl_mha);
-#endif
 	} else {
 		adp->arg_value = (uintptr_t)arg;
 		adp->arg_object = NULL;

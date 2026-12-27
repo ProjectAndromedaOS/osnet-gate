@@ -22,6 +22,7 @@
 /*
  * Copyright 2008 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*	Copyright (c) 1988 AT&T	*/
@@ -36,13 +37,6 @@
  */
 
 #include <sys/feature_tests.h>
-
-#if !defined(_LP64) && _FILE_OFFSET_BITS == 64
-#pragma weak _ftruncate64 = ftruncate64
-#pragma weak _truncate64 = truncate64
-#define	ftruncate	ftruncate64
-#define	truncate	truncate64
-#endif /* !_LP64 && _FILE_OFFSET_BITS == 64 */
 
 #include "lint.h"
 #include <unistd.h>

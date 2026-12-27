@@ -26,6 +26,7 @@
 
 /*
  * Copyright (c) 2012 by Delphix. All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #pragma D option destructive
@@ -39,7 +40,7 @@ BEGIN
 	 * and therefore don't activate their ustack() helper by default, we
 	 * use the DTrace helper audit library to activate it.
 	 */
-	system("LD_AUDIT_32=/usr/lib/dtrace/libdtrace_forceload.so %s",
+	system("LD_AUDIT=/usr/lib/dtrace/libdtrace_forceload.so %s",
 	    "java -version");
 }
 

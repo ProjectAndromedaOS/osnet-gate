@@ -23,6 +23,7 @@
 # Use is subject to license terms.
 #
 # Copyright (c) 2018, Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
 LIBRARY=	libtermcap.a
 VERS=		.1
@@ -35,12 +36,10 @@ OBJECTS= termcap.o	\
 include $(SRC)/lib/Makefile.lib
 
 ROOTLIBDIR=	$(ROOT)/usr/ucblib
-ROOTLIBDIR64=	$(ROOT)/usr/ucblib/$(MACH64)
 
 LIBS = $(DYNLIB)
 
-CFLAGS	+=	$(CCVERBOSE)
-CFLAGS64 +=	$(CCVERBOSE)
+CFLAGS +=	$(CCVERBOSE)
 LDLIBS +=	-lc
 
 DEFS= -DCM_N -DCM_GT -DCM_B -DCM_D

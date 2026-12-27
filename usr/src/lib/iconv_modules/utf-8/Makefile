@@ -21,12 +21,12 @@
 #
 # Copyright 2006 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 include $(SRC)/Makefile.master
 
-SUBDIRS =       $(MACH)
-$(BUILD64)SUBDIRS += $(MACH64)
+SUBDIRS =       $(MACH64)
 
 CODESETS	= IBM-037 \
 		  IBM-273 IBM-277 IBM-278 IBM-280 IBM-284 IBM-285 IBM-297 \

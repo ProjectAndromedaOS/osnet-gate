@@ -9,6 +9,10 @@
 # http://www.illumos.org/license/CDDL.
 #
 
+#
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
+#
+
 set name=pkg.fmri value=pkg:/system/library/libutempter@$(PKGVERS)
 set name=pkg.summary value="Interface to record user sessions in utmpx database"
 set name=pkg.description \
@@ -20,9 +24,6 @@ dir  path=usr group=sys
 dir  path=usr/include
 file path=usr/include/utempter.h
 dir  path=usr/lib
-dir  path=usr/lib/$(ARCH64)
-link path=usr/lib/$(ARCH64)/libutempter.so target=libutempter.so.1
-file path=usr/lib/$(ARCH64)/libutempter.so.1
 link path=usr/lib/libutempter.so target=libutempter.so.1
 file path=usr/lib/libutempter.so.1
 dir  path=usr/share

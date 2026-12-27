@@ -27,6 +27,7 @@
  * Copyright 2016 Joyent, Inc.
  * Copyright 2018 Nexenta Systems, Inc.
  * Copyright 2026 Oxide Computer Company
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #ifndef _THR_UBERDATA_H
@@ -213,13 +214,8 @@ typedef union {
  */
 
 /* double the default stack size for 64-bit processes */
-#ifdef _LP64
 #define	MINSTACK	(8 * 1024)
 #define	DEFAULTSTACK	(2 * 1024 * 1024)
-#else
-#define	MINSTACK	(4 * 1024)
-#define	DEFAULTSTACK	(1024 * 1024)
-#endif
 
 #define	MUTEX_TRY	0
 #define	MUTEX_LOCK	1
@@ -408,9 +404,6 @@ typedef union {
 		void		*q_wchan;	/* valid only while locked */
 		struct queue_root *q_root;	/* valid only while locked */
 		struct queue_root *q_hlist;
-#if !defined(_LP64)
-		caddr_t		q_pad2[3];
-#endif
 		queue_root_t	q_def_root;
 		uint32_t	q_hlen;
 		uint32_t	q_hmax;
@@ -556,9 +549,7 @@ typedef struct ulwp {
 	uint32_t	ul_dreturn;	/* dtrace: return %o0 */
 #endif
 	struct ulwp	*ul_self;	/* pointer to self */
-#if defined(__i386)
-	uint8_t		ul_dinstr[40];	/* scratch space for dtrace */
-#elif defined(__amd64)
+#if defined(__amd64)
 	uint8_t		ul_dinstr[56];	/* scratch space for dtrace */
 #endif
 	struct uberdata *ul_uberdata;	/* uber (super-global) data */
@@ -921,9 +912,6 @@ typedef struct _qexthdlr {
 typedef struct {
 	mutex_t		exitfns_lock;
 	_qexthdlr_t	*head;
-#if !defined(_LP64)
-	uint32_t	pad;
-#endif
 } quickexit_root_t;
 
 #ifdef _SYSCALL32

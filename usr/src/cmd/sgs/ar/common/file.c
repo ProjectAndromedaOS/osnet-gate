@@ -27,6 +27,7 @@
 /*
  *	Copyright (c) 1988 AT&T
  *	  All Rights Reserved
+ *	Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  *
  */
 
@@ -494,7 +495,6 @@ mksymtab(const char *arname, ARFILEP **symlist, int *found_obj)
 			elf = fptr->ar_elf;
 		} else if ((fptr->ar_elf == NULL) &&
 		    (fptr->ar_pathname != NULL)) {
-#ifdef _LP64
 			/*
 			 * The archive member header ar_size field is 10
 			 * decimal digits, sufficient to represent a 32-bit
@@ -524,7 +524,6 @@ mksymtab(const char *arname, ARFILEP **symlist, int *found_obj)
 				num_errs++;
 				continue;
 			}
-#endif
 			if ((newfd  =
 			    open(fptr->ar_pathname, O_RDONLY)) == -1) {
 				int err = errno;
@@ -1084,12 +1083,7 @@ writefile(Cmd_info *cmd_info)
 	 * 64-bit symbol table.
 	 */
 	if (require64(nsyms, found_obj, longnames)) {
-#ifdef _LP64
 		symtbl_eltsize = 8;
-#else
-		(void) fprintf(stderr, MSG_INTL(MSG_TOOBIG4G));
-		exit(1);
-#endif
 	}
 
 	/*

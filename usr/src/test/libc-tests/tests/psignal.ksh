@@ -12,6 +12,7 @@
 
 #
 # Copyright 2016 Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 #
@@ -23,7 +24,6 @@ set -o errexit
 set -o pipefail
 
 ps_root=$(dirname $0)
-ps_sig32=$ps_root/psignal-5097.32
 ps_sig64=$ps_root/psignal-5097.64
 ps_out=/tmp/$(basename $0).$$
 
@@ -53,7 +53,6 @@ Information Request ( from process  0 )
 EOF
 
 [[ $? -ne 0 ]] && fatal "failed to set up output file"
-test_one $ps_sig32
 test_one $ps_sig64
 rm -f $ps_out
 exit 0

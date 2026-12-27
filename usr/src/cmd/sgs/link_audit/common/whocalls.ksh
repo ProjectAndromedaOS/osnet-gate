@@ -20,6 +20,7 @@
 # CDDL HEADER END
 #
 # Copyright (c) 1996, 2010, Oracle and/or its affiliates. All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
 usage() {
 	cat 1>&2 << 'EOF'
@@ -44,16 +45,14 @@ if [[ $# -lt 2 ]]; then
 	exit 1
 fi
 
-wholib32="/usr/lib/link_audit/32/who.so.1"
-wholib64="/usr/lib/link_audit/64/who.so.1"
+wholib="/usr/lib/link_audit/who.so.1"
 detail=""
 
 while getopts $optlet c
 do
 	case $c in
 	l)
-		wholib32="$OPTARG"
-		wholib64="$OPTARG"
+		wholib="$OPTARG"
 		;;
 	s)
 		detail="1"
@@ -69,8 +68,7 @@ shift `expr $OPTIND - 1`
 func=$1
 shift 1
 
-LD_AUDIT_32="$wholib32" \
-LD_AUDIT_64="$wholib64" \
+LD_AUDIT="$wholib" \
 WHO_DETAIL="$detail" \
 WHOCALLS="$func" \
 "$@"

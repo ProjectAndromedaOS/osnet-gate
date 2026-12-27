@@ -101,9 +101,8 @@ zone_key_t auth_zone_key;
 /*
  *  Load RPCSEC_GSS specific data from user space to kernel space.
  */
-/*ARGSUSED*/
 static int
-gss_clnt_loadinfo(caddr_t usrdata, caddr_t *kdata, model_t model)
+gss_clnt_loadinfo(caddr_t usrdata, caddr_t *kdata)
 {
 	struct gss_clnt_data *data;
 	caddr_t	elements;
@@ -138,9 +137,8 @@ gss_clnt_loadinfo(caddr_t usrdata, caddr_t *kdata, model_t model)
 /*
  *  Load AUTH_DES specific data from user space to kernel space.
  */
-/*ARGSUSED2*/
 int
-dh_k4_clnt_loadinfo(caddr_t usrdata, caddr_t *kdata, model_t model)
+dh_k4_clnt_loadinfo(caddr_t usrdata, caddr_t *kdata)
 {
 	size_t nlen;
 	int error = 0;
@@ -271,7 +269,7 @@ dh_k4_clnt_freeinfo(caddr_t cdata)
  *
  */
 int
-sec_clnt_loadinfo(struct sec_data *in, struct sec_data **out, model_t model)
+sec_clnt_loadinfo(struct sec_data *in, struct sec_data **out)
 {
 	struct	sec_data	*secdata;
 	int	error = 0;
@@ -293,12 +291,12 @@ sec_clnt_loadinfo(struct sec_data *in, struct sec_data **out, model_t model)
 
 		case AUTH_DES:
 			error = dh_k4_clnt_loadinfo(secdata->data,
-			    &secdata->data, model);
+			    &secdata->data);
 			break;
 
 		case RPCSEC_GSS:
 			error = gss_clnt_loadinfo(secdata->data,
-			    &secdata->data, model);
+			    &secdata->data);
 			break;
 
 		default:
@@ -619,10 +617,8 @@ revoke_key(AUTH *auth, int newkey)
  *
  *  Returns error number.
  */
-/*ARGSUSED*/
 int
-sec_clnt_revoke(int rpcflavor, uid_t uid, cred_t *cr, void *mechanism,
-						model_t model)
+sec_clnt_revoke(int rpcflavor, uid_t uid, cred_t *cr, void *mechanism)
 {
 	struct desauthent *da;
 	int error = 0;

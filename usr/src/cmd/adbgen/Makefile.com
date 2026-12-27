@@ -26,6 +26,7 @@
 # Copyright 2015 RackTop Systems.
 #
 # Copyright (c) 2018, Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
 PROGS = adbgen1 adbgen3 adbgen4
 OBJS = adbsub.o
@@ -42,9 +43,7 @@ include ../../Makefile.targ
 # not linted
 SMATCH=off
 
-ROOTADBDIR32	= $(ROOT)/usr/lib/adb
-ROOTADBDIR64	= $(ROOT)/usr/lib/adb/$(MACH64)
-ROOTADBDIR	= $(ROOTADBDIR32)
+ROOTADBDIR	= $(ROOT)/usr/lib/adb
 
 ROOTPROGS	= $(PROGS:%=$(ROOTADBDIR)/%)
 ROOTOBJS	= $(OBJS:%=$(ROOTADBDIR)/%)
@@ -71,14 +70,8 @@ adbgen%: ../common/adbgen%.c
 	cat $< >$@
 	chmod +x $@
 
-$(ROOTADBDIR32)/%: % $(ROOTADBDIR32)
+$(ROOTADBDIR)/%: % $(ROOTADBDIR)
 	$(INS.file)
 
-$(ROOTADBDIR64)/%: % $(ROOTADBDIR64)
-	$(INS.file)
-
-$(ROOTADBDIR32):
-	$(INS.dir)
-
-$(ROOTADBDIR64): $(ROOTADBDIR32)
+$(ROOTADBDIR):
 	$(INS.dir)

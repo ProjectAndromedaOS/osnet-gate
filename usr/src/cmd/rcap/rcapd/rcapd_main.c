@@ -21,6 +21,7 @@
 
 /*
  * Copyright (c) 2003, 2010, Oracle and/or its affiliates. All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -52,7 +53,6 @@
 #include <signal.h>
 #include <stdarg.h>
 #include <stdio.h>
-#include <stdio_ext.h>
 #include <stdlib.h>
 #include <libscf.h>
 #include <strings.h>
@@ -1542,7 +1542,6 @@ main(int argc, char *argv[])
 		rl.rlim_cur = rl.rlim_max;
 		(void) setrlimit(RLIMIT_NOFILE, &rl);
 	}
-	(void) enable_extended_FILE_stdio(-1, -1);
 
 	if (getrlimit(RLIMIT_NOFILE, &rl) == 0)
 		debug("fd limit: %lu\n", rl.rlim_cur);

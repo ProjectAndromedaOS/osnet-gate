@@ -4,6 +4,7 @@
 # Use is subject to license terms.
 #
 # Copyright (c) 2018, Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
 #
 # Debugging targets
@@ -52,7 +53,6 @@ XPG4OBJS = $(OBJS:%.o=xpg4_%.o)
 CLEANFILES = $(OBJS) $(XPG4OBJS)
 
 include ../Makefile.cmd
-include ../Makefile.cmd.64
 
 DCFILE =	$(PROG).dc
 
@@ -69,10 +69,8 @@ $(XPG4)	:=	CFLAGS += -DXPG4
 
 debug :=	SORT_DEBUG = $(CCGDEBUG) -DDEBUG
 debug :=	COPTFLAG =
-debug :=	COPTFLAG64 =
 stats	:=	SORT_DEBUG = $(CCGDEBUG) -DSTATS -DDEBUG
 stats	:=	COPTFLAG =
-stats	:=	COPTFLAG64 =
 
 .KEEP_STATE :
 
@@ -119,14 +117,9 @@ POFILES = $(SRCS:.c=.po)
 XGETFLAGS += -a -x sort.xcl
 CLOBBERFILES = $(DCFILE) $(POFILE) $(POFILES)
 
-ROOTLINK = $(PROG:%=$(ROOTBIN64)/%)
-
 .KEEP_STATE:
 
-install : $(ROOTPROG) $(ROOTXPG4PROG) $(ROOTLINK)
-
-$(ROOTLINK):
-	$(RM) $@; $(SYMLINK) ../../bin/$(@F) $@
+install : $(ROOTPROG) $(ROOTXPG4PROG)
 
 $(POFILE) : $(POFILES)
 	echo $(SRCS)

@@ -11,6 +11,13 @@
 #
 
 # Copyright 2021, Richard Lowe.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
+
+# The object is linked into a shared object without startup objects or the C
+# library, which are not delivered for ELFCLASS32.  The link-editor must
+# resolve the R_386_GOT32X reference to foo through a GOT entry that the
+# runtime linker fills in, so the output carries an R_386_GLOB_DAT relocation
+# against foo.
 
 TESTDIR=$(dirname $0)
 
@@ -53,15 +60,17 @@ if (( $? != 0 )); then
 	exit 1;
 fi
 
-gcc -m32 got32x.o -o got32x
+ld -G got32x.o -o got32x.so
 if (( $? != 0 )); then
 	print -u2 "Couldn't link ${TESTDIR}/got32x.s"
 	exit 1;
 fi
 
-./got32x | grep -q '^string$'
+$PROTO/bin/elfdump -r got32x.so | \
+	awk '$1 == "R_386_GLOB_DAT" && $NF == "foo" { found = 1 }
+	     END { exit(found ? 0 : 1) }'
 if (( $? != 0 )); then
-	print -u2 "${TESTDIR}/got32x.s ran incorrectly"
+	print -u2 "Linked ${TESTDIR}/got32x.s has no GOT relocation for foo"
 	exit 1;
 fi
 

@@ -21,6 +21,7 @@
 #
 # Copyright 2006 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 LIBRARY= libvolmgt.a
@@ -36,7 +37,6 @@ SRCDIR =	../common
 LIBS =		$(DYNLIB)
 
 CPPFLAGS =	-I.. $(CPPFLAGS.master)
-CFLAGS +=	$(CCVERBOSE)
 
 CERRWARN +=	-_gcc=-Wno-unused-variable
 

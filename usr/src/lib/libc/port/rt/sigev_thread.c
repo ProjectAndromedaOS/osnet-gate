@@ -22,6 +22,7 @@
 /*
  * Copyright 2008 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include "lint.h"
@@ -306,9 +307,6 @@ aio_spawner(void *arg)
 		argument.sival_ptr = port_event.portev_user;
 		switch (port_event.portev_events) {
 		case AIOLIO:
-#if !defined(_LP64)
-		case AIOLIO64:
-#endif
 			sigevp = (struct sigevent *)port_event.portev_object;
 			function = sigevp->sigev_notify_function;
 			attrp = sigevp->sigev_notify_attributes;
@@ -323,18 +321,6 @@ aio_spawner(void *arg)
 			attrp = aiocbp->aio_sigevent.sigev_notify_attributes;
 			break;
 			}
-#if !defined(_LP64)
-		case AIOAREAD64:
-		case AIOAWRITE64:
-		case AIOFSYNC64:
-			{
-			aiocb64_t *aiocbp =
-			    (aiocb64_t *)port_event.portev_object;
-			function = aiocbp->aio_sigevent.sigev_notify_function;
-			attrp = aiocbp->aio_sigevent.sigev_notify_attributes;
-			break;
-			}
-#endif
 		default:
 			function = NULL;
 			attrp = NULL;
@@ -677,16 +663,6 @@ _aio_sigev_thread(aiocb_t *aiocbp)
 		return (0);
 	return (_aio_sigev_thread_init(&aiocbp->aio_sigevent));
 }
-
-#if !defined(_LP64)
-int
-_aio_sigev_thread64(aiocb64_t *aiocbp)
-{
-	if (aiocbp == NULL)
-		return (0);
-	return (_aio_sigev_thread_init(&aiocbp->aio_sigevent));
-}
-#endif
 
 /*
  * Cleanup POSIX aio after fork1() in the child process.

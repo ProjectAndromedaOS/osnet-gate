@@ -22,6 +22,7 @@
 # Use is subject to license terms.
 #
 # Copyright (c) 2018, Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
 LIBRARY=	kmf_openssl.a
 VERS=		.1
@@ -34,7 +35,6 @@ LIBLINKS=	$(DYNLIB:.so.1=.so)
 KMFINC=		-I../../../include -I../../../ber_der/inc
 
 BERLIB=		-lkmf -lkmfberder
-BERLIB64=	$(BERLIB)
 
 OPENSSLLIBS=	$(BERLIB) -lcrypto -lcryptoutil -lc
 OPENSSLLIBS64=	$(BERLIB64) -lcrypto -lcryptoutil -lc
@@ -44,7 +44,6 @@ NATIVE_LIBS +=	libcrypto.so
 SRCDIR=		../common
 INCDIR=		../../include
 
-CFLAGS		+=	$(CCVERBOSE)
 CPPFLAGS	+=	-D_REENTRANT $(KMFINC) \
 			-I$(INCDIR) -I$(ADJUNCT_PROTO)/usr/include/libxml2
 
@@ -63,10 +62,9 @@ SMATCH=off
 
 PICS=	$(OBJECTS:%=pics/%)
 
-LDLIBS32	+=	$(OPENSSLLIBS)
+LDLIBS	+=	$(OPENSSLLIBS)
 
 ROOTLIBDIR=	$(ROOTFS_LIBDIR)/crypto
-ROOTLIBDIR64=	$(ROOTFS_LIBDIR)/crypto/$(MACH64)
 
 .KEEP_STATE:
 

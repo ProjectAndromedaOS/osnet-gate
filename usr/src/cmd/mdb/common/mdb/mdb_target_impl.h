@@ -25,6 +25,7 @@
 /*
  * Copyright (c) 2018, Joyent, Inc.  All rights reserved.
  * Copyright 2026 Oxide Computer Company
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #ifndef	_MDB_TARGET_IMPL_H
@@ -373,11 +374,7 @@ extern int no_se_cont(mdb_tgt_t *, mdb_sespec_t *, mdb_tgt_status_t *);
 #define	MDB_TGT_MODEL_ILP32	1	/* Target data model is ILP32 */
 #define	MDB_TGT_MODEL_LP64	2	/* Target data model is LP64 */
 
-#ifdef _LP64
 #define	MDB_TGT_MODEL_NATIVE	MDB_TGT_MODEL_LP64
-#else
-#define	MDB_TGT_MODEL_NATIVE	MDB_TGT_MODEL_ILP32
-#endif
 
 extern int mdb_prop_datamodel;
 

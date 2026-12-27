@@ -18,6 +18,7 @@
 # Copyright 2018 Gary Mills
 # Copyright 2019 OmniOS Community Edition (OmniOSce) Association.
 # Copyright 2019 Peter Tribble
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 include		$(SRC)/Makefile.master
@@ -50,7 +51,6 @@ _MANFILES=	Intro.7			\
 		eqn.7			\
 		eqnchar.7		\
 		eventfd.7		\
-		extendedFILE.7		\
 		filesystem.7		\
 		fnmatch.7		\
 		formats.7		\

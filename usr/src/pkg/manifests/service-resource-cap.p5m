@@ -21,6 +21,7 @@
 
 #
 # Copyright (c) 2010, Oracle and/or its affiliates. All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 set name=pkg.fmri value=pkg:/service/resource-cap@$(PKGVERS)
@@ -38,8 +39,6 @@ dir  path=usr/bin
 file path=usr/bin/rcapstat mode=0555
 dir  path=usr/lib
 dir  path=usr/lib/rcap
-dir  path=usr/lib/rcap/$(ARCH32)
-dir  path=usr/lib/rcap/$(ARCH64)
 file path=usr/lib/rcap/rcapd mode=0555
 dir  path=usr/sbin
 file path=usr/sbin/rcapadm mode=0555

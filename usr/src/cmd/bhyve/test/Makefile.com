@@ -12,11 +12,11 @@
 #
 # Copyright 2019 Joyent, Inc.
 # Copyright 2022 Oxide Computer Company
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 include $(SRC)/Makefile.master
 include $(SRC)/cmd/Makefile.cmd
-include $(SRC)/cmd/Makefile.cmd.64
 
 #
 # Force c99 for everything

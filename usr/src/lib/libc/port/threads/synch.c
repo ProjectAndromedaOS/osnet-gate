@@ -25,6 +25,7 @@
  * Copyright 2015, Joyent, Inc.
  * Copyright (c) 2016 by Delphix. All rights reserved.
  * Copyright 2024 Oxide Computer Company
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include "lint.h"
@@ -1446,13 +1447,6 @@ mutex_trylock_process(mutex_t *mp, int tryhard)
 	int max_count;
 	uint8_t max_spinners;
 
-#if defined(__sparc) && !defined(_LP64)
-	/* horrible hack, necessary only on 32-bit sparc */
-	int fix_alignment_problem =
-	    (((uintptr_t)mp & (_LONG_LONG_ALIGNMENT - 1)) &&
-	    self->ul_misaligned && !(mp->mutex_type & LOCK_ROBUST));
-#endif
-
 	ASSERT(mp->mutex_type & USYNC_PROCESS);
 
 	if (shared_mutex_held(mp))
@@ -1471,17 +1465,6 @@ mutex_trylock_process(mutex_t *mp, int tryhard)
 	 * Make one attempt to acquire the lock before
 	 * incurring the overhead of the spin loop.
 	 */
-#if defined(__sparc) && !defined(_LP64)
-	/* horrible hack, necessary only on 32-bit sparc */
-	if (fix_alignment_problem) {
-		if (set_lock_byte(&mp->mutex_lockw) == 0) {
-			mp->mutex_ownerpid = udp->pid;
-			mp->mutex_owner = (uintptr_t)self;
-			error = 0;
-			goto done;
-		}
-	} else
-#endif
 	if (set_lock_byte64(lockp, udp->pid) == 0) {
 		mp->mutex_owner = (uintptr_t)self;
 		/* mp->mutex_ownerpid was set by set_lock_byte64() */
@@ -1507,18 +1490,6 @@ mutex_trylock_process(mutex_t *mp, int tryhard)
 		goto done;
 	DTRACE_PROBE1(plockstat, mutex__spin, mp);
 	for (count = 1; ; count++) {
-#if defined(__sparc) && !defined(_LP64)
-		/* horrible hack, necessary only on 32-bit sparc */
-		if (fix_alignment_problem) {
-			if ((*lockp & LOCKMASK64) == 0 &&
-			    set_lock_byte(&mp->mutex_lockw) == 0) {
-				mp->mutex_ownerpid = udp->pid;
-				mp->mutex_owner = (uintptr_t)self;
-				error = 0;
-				break;
-			}
-		} else
-#endif
 		if ((*lockp & LOCKMASK64) == 0 &&
 		    set_lock_byte64(lockp, udp->pid) == 0) {
 			mp->mutex_owner = (uintptr_t)self;
@@ -1547,16 +1518,6 @@ mutex_trylock_process(mutex_t *mp, int tryhard)
 		 * necessary for correctness, to avoid ending up with an
 		 * unheld mutex with waiters but no one to wake them up.
 		 */
-#if defined(__sparc) && !defined(_LP64)
-		/* horrible hack, necessary only on 32-bit sparc */
-		if (fix_alignment_problem) {
-			if (set_lock_byte(&mp->mutex_lockw) == 0) {
-				mp->mutex_ownerpid = udp->pid;
-				mp->mutex_owner = (uintptr_t)self;
-				error = 0;
-			}
-		} else
-#endif
 		if (set_lock_byte64(lockp, udp->pid) == 0) {
 			mp->mutex_owner = (uintptr_t)self;
 			/* mp->mutex_ownerpid was set by set_lock_byte64() */
@@ -1740,23 +1701,6 @@ mutex_unlock_process(mutex_t *mp, int release_all)
 	DTRACE_PROBE2(plockstat, mutex__release, mp, 0);
 	sigoff(self);
 	mp->mutex_owner = 0;
-#if defined(__sparc) && !defined(_LP64)
-	/* horrible hack, necessary only on 32-bit sparc */
-	if (((uintptr_t)mp & (_LONG_LONG_ALIGNMENT - 1)) &&
-	    self->ul_misaligned && !(mp->mutex_type & LOCK_ROBUST)) {
-		uint32_t old_lockword;
-		mp->mutex_ownerpid = 0;
-		old_lockword = clear_lockbyte(&mp->mutex_lockword);
-		if ((old_lockword & WAITERMASK) &&
-		    (release_all || (old_lockword & SPINNERMASK) == 0)) {
-			no_preempt(self);	/* ensure a prompt wakeup */
-			(void) ___lwp_mutex_wakeup(mp, release_all);
-			preempt(self);
-		}
-		sigon(self);
-		return;
-	}
-#endif
 	/* mp->mutex_ownerpid is cleared by clear_lockbyte64() */
 	old_lockword64 = clear_lockbyte64(&mp->mutex_lockword64);
 	if ((old_lockword64 & WAITERMASK64) &&
@@ -2188,19 +2132,6 @@ fast_process_lock(mutex_t *mp, timespec_t *tsp, int mtype, int try)
 	 */
 	ASSERT((mtype & ~(USYNC_PROCESS|LOCK_RECURSIVE|LOCK_ERRORCHECK)) == 0);
 	enter_critical(self);
-#if defined(__sparc) && !defined(_LP64)
-	/* horrible hack, necessary only on 32-bit sparc */
-	if (((uintptr_t)mp & (_LONG_LONG_ALIGNMENT - 1)) &&
-	    self->ul_misaligned) {
-		if (set_lock_byte(&mp->mutex_lockw) == 0) {
-			mp->mutex_ownerpid = udp->pid;
-			mp->mutex_owner = (uintptr_t)self;
-			exit_critical(self);
-			DTRACE_PROBE3(plockstat, mutex__acquire, mp, 0, 0);
-			return (0);
-		}
-	} else
-#endif
 	if (set_lock_byte64(&mp->mutex_lockword64, udp->pid) == 0) {
 		mp->mutex_owner = (uintptr_t)self;
 		/* mp->mutex_ownerpid was set by set_lock_byte64() */

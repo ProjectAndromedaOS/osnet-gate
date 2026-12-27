@@ -25,6 +25,7 @@
  *
  * Copyright (c) 1990, 2010, Oracle and/or its affiliates. All rights reserved.
  * Copyright (c) 2012, Joyent, Inc. All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -2310,14 +2311,6 @@ dl_iterate_phdr(int (*callback)(struct dl_phdr_info *, size_t, void *),
 	for (APLIST_TRAVERSE(dynlm_list, idx1, lml)) {
 		for (ALIST_TRAVERSE(lml->lm_lists, idx2, lmc)) {
 			for (lmp = lmc->lc_head; lmp; lmp = NEXT_RT_MAP(lmp)) {
-#if defined(_sparc) && !defined(_LP64)
-				/*
-				 * On 32-bit sparc, the possibility exists that
-				 * this object is not ELF.
-				 */
-				if (THIS_IS_NOT_ELF(lmp))
-					continue;
-#endif
 				/* Prepare the object information structure */
 				ehdr = (Ehdr *) ADDR(lmp);
 				info.dlpi_addr = (ehdr->e_type == ET_EXEC) ?

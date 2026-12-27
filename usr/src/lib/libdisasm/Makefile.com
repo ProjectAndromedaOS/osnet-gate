@@ -24,6 +24,7 @@
 # Copyright 2012 Joshua M. Clulow <josh@sysmgr.org>
 # Copyright 2015 Nexenta Systems, Inc.  All rights reserved.
 # Copyright (c) 2018, Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 #
@@ -116,7 +117,6 @@ LDFLAGS = $(LDFLAGS_$(CURTYPE))
 
 ASFLAGS_standalone = -DDIS_STANDALONE
 ASFLAGS_library =
-ASFLAGS += $(ASFLAGS_$(CURTYPE)) -D_ASM
 
 CERRWARN +=	-_gcc=-Wno-parentheses
 CERRWARN +=	$(CNOWARN_UNINIT)
@@ -144,12 +144,8 @@ CPPFLAGS +=	-I$(COMDIR) $(CPPFLAGS_$(CURTYPE))
 # For the x86 disassembler we have to include sources from usr/src/common
 CPPFLAGS += -I$(SRC)/common/dis/i386 -DDIS_TEXT
 
-CFLAGS_standalone = $(STAND_FLAGS_32)
-CFLAGS_common =
-CFLAGS += $(CFLAGS_$(CURTYPE)) $(CFLAGS_common)
-
-CFLAGS64_standalone = $(STAND_FLAGS_64)
-CFLAGS64 += $(CCVERBOSE) $(CFLAGS64_$(CURTYPE)) $(CFLAGS64_common)
+CFLAGS_standalone = $(STAND_FLAGS)
+CFLAGS += $(CCVERBOSE) $(CFLAGS_$(CURTYPE))
 
 CSTD = $(CSTD_GNU99)
 

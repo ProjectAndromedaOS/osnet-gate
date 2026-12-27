@@ -99,7 +99,7 @@ static int nfs4_chkdup_servinfo4(servinfo4_t *, servinfo4_t *);
 /*
  * From rpcsec module (common/rpcsec).
  */
-extern int sec_clnt_loadinfo(struct sec_data *, struct sec_data **, model_t);
+extern int sec_clnt_loadinfo(struct sec_data *, struct sec_data **);
 extern void sec_clnt_freeinfo(struct sec_data *);
 
 /*
@@ -652,8 +652,7 @@ nfs4_copyin(char *data, int datalen, struct nfs_args *nargs)
 			 */
 			if (args.nfs_ext_u.nfs_extA.secdata != NULL) {
 				error = sec_clnt_loadinfo((struct sec_data *)
-				    args.nfs_ext_u.nfs_extA.secdata, &secdata,
-				    get_udatamodel());
+				    args.nfs_ext_u.nfs_extA.secdata, &secdata);
 			}
 			nargs->nfs_ext_u.nfs_extA.secdata = secdata;
 		}
@@ -1146,7 +1145,7 @@ proceed:
 		mi->mi_flags |= MI4_LLOCK;
 		mutex_exit(&mi->mi_lock);
 	}
-	error = nfs4_setopts(rtvp, DATAMODEL_NATIVE, args);
+	error = nfs4_setopts(rtvp, args);
 	if (error)
 		goto errout;
 
@@ -3061,7 +3060,7 @@ nfs4_mountroot(vfs_t *vfsp, whymountroot_t why)
 		goto errout;
 	}
 
-	error = nfs4_setopts(rtvp, DATAMODEL_NATIVE, &args);
+	error = nfs4_setopts(rtvp, &args);
 	if (error) {
 		nfs_cmn_err(error, CE_WARN,
 		    "nfs4_mountroot: invalid root mount options");

@@ -708,13 +708,6 @@ Pxcreate(const char *file,	/* executable file name */
 		 * Turn off all tracing flags and return success.
 		 */
 		restore_tracing_flags(P);
-#ifndef _LP64
-		/* We must be a 64-bit process to deal with a 64-bit process */
-		if (P->status.pr_dmodel == PR_MODEL_LP64) {
-			rc = C_LP64;
-			goto bad;
-		}
-#endif
 		/*
 		 * Set run-on-last-close so the controlled process
 		 * runs even if we die on a signal.
@@ -957,12 +950,6 @@ again:	/* Come back here if we lose it in the Window of Vulnerability */
 	 * silent about this and pretend there was no process.
 	 */
 	if (Pstopstatus(P, PCNULL, 0) != 0) {
-#ifndef _LP64
-		if (errno == EOVERFLOW) {
-			rc = G_LP64;
-			goto err;
-		}
-#endif
 		if (P->state == PS_LOST) {	/* WoV */
 			(void) mutex_destroy(&P->proc_lock);
 			goto again;
@@ -983,15 +970,6 @@ again:	/* Come back here if we lose it in the Window of Vulnerability */
 		rc = G_SYS;
 		goto err;
 	}
-#ifndef _LP64
-	/*
-	 * We must be a 64-bit process to deal with a 64-bit process
-	 */
-	if (P->status.pr_dmodel == PR_MODEL_LP64) {
-		rc = G_LP64;
-		goto err;
-	}
-#endif
 
 	/*
 	 * Remember the status for use by Prelease().
@@ -1088,12 +1066,6 @@ again:	/* Come back here if we lose it in the Window of Vulnerability */
 		if (((P->status.pr_lwp.pr_flags & PR_STOPPED) &&
 		    Pstopstatus(P, PCDSTOP, 0) != 0) ||
 		    Pstopstatus(P, PCSTOP, 2000) != 0) {
-#ifndef _LP64
-			if (errno == EOVERFLOW) {
-				rc = G_LP64;
-				goto err;
-			}
-#endif
 			if (P->state == PS_LOST) {	/* WoV */
 				(void) mutex_destroy(&P->proc_lock);
 				goto again;
@@ -1120,16 +1092,6 @@ again:	/* Come back here if we lose it in the Window of Vulnerability */
 			rc = G_STRANGE;
 			goto err;
 		}
-#ifndef _LP64
-		/*
-		 * Test this again now because the 32-bit victim process may
-		 * have exec'd a 64-bit process in the meantime.
-		 */
-		if (P->status.pr_dmodel == PR_MODEL_LP64) {
-			rc = G_LP64;
-			goto err;
-		}
-#endif
 	}
 
 	/*
@@ -1485,11 +1447,7 @@ Psync(struct ps_prochandle *P)
 	}
 	if (P->flags & SETREGS) {
 		cmd[1] = PCSREG;
-#ifdef __i386
-		/* XX64 we should probably restore REG_GS after this */
-		if (ctlfd == P->agentctlfd)
-			P->status.pr_lwp.pr_reg[GS] = 0;
-#elif defined(__amd64)
+#if defined(__amd64)
 		/* XX64 */
 #endif
 		iov[n].iov_base = (caddr_t)&cmd[1];
@@ -1599,10 +1557,6 @@ Preopen(struct ps_prochandle *P)
 	 */
 	P->state = PS_RUN;
 	if (Pwait(P, 0) == -1) {
-#ifdef _ILP32
-		if (errno == EOVERFLOW)
-			P->status.pr_dmodel = PR_MODEL_LP64;
-#endif
 		P->status.pr_lwp.pr_why = PR_SYSEXIT;
 		P->status.pr_lwp.pr_what = SYS_execve;
 		P->status.pr_lwp.pr_errno = 0;
@@ -3847,7 +3801,6 @@ Lstack(struct ps_lwphandle *L, stack_t *stkp)
 	if (P->status.pr_dmodel == PR_MODEL_NATIVE) {
 		if (Pread(P, stkp, sizeof (*stkp), addr) != sizeof (*stkp))
 			return (-1);
-#ifdef _LP64
 	} else {
 		stack32_t stk32;
 
@@ -3855,7 +3808,6 @@ Lstack(struct ps_lwphandle *L, stack_t *stkp)
 			return (-1);
 
 		stack_32_to_n(&stk32, stkp);
-#endif
 	}
 
 	return (0);
@@ -3883,7 +3835,6 @@ Lmain_stack(struct ps_lwphandle *L, stack_t *stkp)
 		if (Pread(P, stkp, sizeof (*stkp),
 		    (uintptr_t)&ctxp->uc_stack) != sizeof (*stkp))
 			return (-1);
-#ifdef _LP64
 	} else {
 		ucontext32_t *ctxp = (void *)L->lwp_status.pr_oldcontext;
 		stack32_t stk32;
@@ -3893,7 +3844,6 @@ Lmain_stack(struct ps_lwphandle *L, stack_t *stkp)
 			return (-1);
 
 		stack_32_to_n(&stk32, stkp);
-#endif
 	}
 
 	return (0);

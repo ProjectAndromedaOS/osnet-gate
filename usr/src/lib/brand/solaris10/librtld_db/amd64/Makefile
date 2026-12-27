@@ -20,13 +20,13 @@
 #
 #
 # Copyright (c) 2008, 2010, Oracle and/or its affiliates. All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 COBJS64 =	brand_librtld_db64.o
 
 include ../Makefile.com
-include $(SRC)/lib/Makefile.lib.64
 
-CLOBBERFILES =	$(ROOTLIBDIR64)/$(DYNLIB)
+CLOBBERFILES =	$(ROOTLIBDIR)/$(DYNLIB)
 
-install: all $(ROOTLIBS64)
+install: all $(ROOTLIBS)

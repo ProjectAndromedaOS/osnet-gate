@@ -22,6 +22,7 @@
 #
 # Copyright (c) 2004, 2010, Oracle and/or its affiliates. All rights reserved.
 # Copyright 2019 OmniOS Community Edition (OmniOSce) Association.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 include		../Makefile.com
@@ -50,7 +51,7 @@ DEMOCFLAGS=
 
 catalog:
 
-install:	all $(ROOTONLDBINPROG64)
+install:	all $(ROOTONLDBINPROG)
 # DEMO DELETE END
 
 include		../Makefile.targ
@@ -60,5 +61,4 @@ $(OBJDIR)/%.o:	../i386/%.c
 		$(POST_PROCESS_O)
 
 # DEMO DELETE START
-include		../../../../Makefile.master.64
 # DEMO DELETE END

@@ -11,6 +11,7 @@
 
 #
 # Copyright 2024 Bill Sommerfeld <sommerfeld@hamachi.org>
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 TESTDIR	= $(ROOT)/opt/crypto-tests/tests/longhash
@@ -19,18 +20,14 @@ include $(SRC)/cmd/Makefile.cmd
 include $(SRC)/test/Makefile.com
 include $(SRC)/cmd/Makefile.ctf
 
-PROGS_32 = $(BASEPROG)_32
 PROGS_64 = $(BASEPROG)_64
-PROGS = $(PROGS_32) $(PROGS_64)
+PROGS = $(PROGS_64)
 
-COMMON_OBJS_32 = $(COMMON_OBJS:%.o=%.32.o)
 COMMON_OBJS_64 = $(COMMON_OBJS:%.o=%.64.o)
 
 COMMONDIR = $(SRC)/test/crypto-tests/tests/common
 
-$(PROGS_32) := OBJS += $(BASEPROG:%=%.32.o) $(COMMON_OBJS_32)
 $(PROGS_64) := OBJS += $(BASEPROG:%=%.64.o) $(COMMON_OBJS_64)
-$(PROGS_64) := LDLIBS += $(LDLIBS64)
 
 LDLIBS += -lmd
 
@@ -42,20 +39,12 @@ $(CMDS) := FILEMODE = 0555
 
 all: $(PROGS)
 
-%_32: %.32.o $(COMMON_OBJS_32)
+%_64: %.64.o $(COMMON_OBJS_64)
 	$(LINK.c) $(OBJS) -o $@ $(LDLIBS)
 	$(POST_PROCESS)
 
-%_64: %.64.o $(COMMON_OBJS_64)
-	$(LINK64.c) $(OBJS) -o $@ $(LDLIBS)
-	$(POST_PROCESS)
-
-%.32.o: %.c
-	$(COMPILE.c) -o $@ $<
-	$(POST_PROCESS_O)
-
 %.64.o: %.c
-	$(COMPILE64.c) -o $@ $<
+	$(COMPILE.c) -o $@ $<
 	$(POST_PROCESS_O)
 
 install: all $(CMDS)
@@ -70,9 +59,6 @@ $(CMDS): $(TESTDIR) $(PROGS)
 
 $(TESTDIR):
 	$(INS.dir)
-
-$(TESTDIR)/%_32: %_32
-	$(INS.file)
 
 $(TESTDIR)/%_64: %_64
 	$(INS.file)

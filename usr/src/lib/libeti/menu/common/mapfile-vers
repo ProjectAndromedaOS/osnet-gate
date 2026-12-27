@@ -20,6 +20,7 @@
 #
 #
 # Copyright (c) 2006, 2010, Oracle and/or its affiliates. All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 #
@@ -108,7 +109,6 @@ SYMBOL_VERSION SUNWprivate_1.1 {
 	_chk_current;
 	_chk_top;
 	_connect;
-$if _ELF64
 	_Default_Item	{
 			  ASSERT = {
 				  TYPE = OBJECT;
@@ -121,22 +121,6 @@ $if _ELF64
 				  SIZE = 192;
 				};
 			};
-$elif _ELF32
-	_Default_Item	{
-			  ASSERT = {
-				  TYPE = OBJECT;
-				  SIZE = 60;
-				};
-			};
-	_Default_Menu	{
-			  ASSERT = {
-				  TYPE = OBJECT;
-				  SIZE = 128;
-				};
-			 };
-$else
-$error unknown ELFCLASS
-$endif
 	_disconnect;
 	_draw;
 	_link_items;

@@ -22,6 +22,7 @@
 # Copyright (c) 2010, Oracle and/or its affiliates. All rights reserved.
 #
 # Copyright (c) 2018, Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
 include $(SRC)/lib/Makefile.lib
 
@@ -47,7 +48,6 @@ UTSBASE	=	$(SRC)/uts
 DYNFLAGS +=	$(VERSREF) -Wl,-M$(BRAND_SHARED)/librtld_db/common/mapfile-vers
 LIBS =		$(DYNLIB)
 LDLIBS +=	-lc -lrtld_db
-CFLAGS +=	$(CCVERBOSE)
 CPPFLAGS +=	-D_REENTRANT \
 			-I$(SRC)/cmd/sgs/librtld_db/common \
 			-I$(SRC)/cmd/sgs/include \
@@ -57,7 +57,6 @@ CPPFLAGS +=	-D_REENTRANT \
 SMATCH=off
 
 ROOTLIBDIR =	$(ROOT)/usr/lib/brand/$(BRAND)
-ROOTLIBDIR64 =	$(ROOT)/usr/lib/brand/$(BRAND)/$(MACH64)
 
 #
 # The top level Makefiles define define TEXT_DOMAIN.  But librtld_db.so.1

@@ -32,6 +32,7 @@
  * XCurses Library
  *
  * Copyright 1990, 1995 by Mortice Kern Systems Inc.  All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  *
  */
 
@@ -78,11 +79,7 @@ typedef void (*t_action)(int, int);
 #define	LC(i, j) 	(lc[(i) * (LINES + 1) + (j)])
 
 static lcost *lc = NULL;
-#if defined(_LP64)
 static unsigned int	*nhash = NULL;
-#else
-static unsigned long	*nhash = NULL;
-#endif
 static t_action *del = NULL;
 static t_action *ins_rep = NULL;
 
@@ -151,11 +148,7 @@ __m_doupdate_init(void)
 		return (-1);
 	if (nhash != NULL)
 		free(nhash);
-#if defined(_LP64)
 	nhash = (unsigned int *) new;
-#else
-	nhash = (unsigned long *) new;
-#endif
 
 	nlines = lines;
 
@@ -791,11 +784,7 @@ cost(int fr, int lr)
 {
 	lcost	*lcp;
 	int	or, nr, cc;
-#if defined(_LP64)
 	unsigned int	*ohash = __m_screen->_hash;
-#else
-	unsigned long	*ohash = __m_screen->_hash;
-#endif
 
 	/*
 	 * Prepare initial row and column of cost matrix.
@@ -1181,11 +1170,7 @@ idlok(WINDOW *w, bool bf)
  * for the window line.
  */
 void
-#if defined(_LP64)
 __m_cc_hash(WINDOW *w, unsigned int *array, int y)
-#else
-__m_cc_hash(WINDOW *w, unsigned long *array, int y)
-#endif
 {
 	array[y] = 0;
 	m_crcposix(&array[y], (unsigned char *) w->_line[y],

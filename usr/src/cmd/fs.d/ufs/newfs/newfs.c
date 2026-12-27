@@ -23,6 +23,7 @@
  * newfs: friendly front end to mkfs
  *
  * Copyright (c) 1990, 2010, Oracle and/or its affiliates. All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <sys/param.h>
@@ -588,7 +589,7 @@ main(int argc, char *argv[])
 		if (minfree <= 0)
 			minfree = 1;
 	}
-#ifdef i386	/* Bug 1170182 */
+#ifdef __x86	/* Bug 1170182 */
 	if (ntracks > 32 && (ntracks % 16) != 0) {
 		ntracks -= (ntracks % 16);
 	}

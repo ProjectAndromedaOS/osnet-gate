@@ -24,6 +24,7 @@
  *
  * Copyright 2019 Joyent, Inc.
  * Copyright 2025 Oxide Computer Company
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <kmdb/kmdb_kvm.h>
@@ -200,11 +201,9 @@ kmt_bcopy(const void *s1, void *s2, size_t n)
 	 * We need to guarantee atomic accesses for certain sizes.  bcopy won't
 	 * make that guarantee, so we need to do it ourselves.
 	 */
-#ifdef	_LP64
 	if (n == 8 && ((uintptr_t)s1 & 7) == 0 && ((uintptr_t)s2 & 7) == 0)
 		*(uint64_t *)s2 = *(uint64_t *)s1;
 	else
-#endif
 	if (n == 4 && ((uintptr_t)s1 & 3) == 0 && ((uintptr_t)s2 & 3) == 0)
 		*(uint32_t *)s2 = *(uint32_t *)s1;
 	else if (n == 2 && ((uintptr_t)s1 & 1) == 0 && ((uintptr_t)s2 & 1) == 0)

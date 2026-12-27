@@ -21,6 +21,7 @@
 #
 # Copyright 2006 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 # ident	"%Z%%M%	%I%	%E% SMI"
 #
@@ -29,10 +30,9 @@ include ../Makefile.targ
 include	../../../../Makefile.lib
 include	../../../../Makefile.targ
 include ../../Makefile.com
-include ../../../../Makefile.lib.64
 
 .KEEP_STATE:
 
 all:    $(LIBS) $(TXTS)
 
-install: all $(PLUGINDIR64) .WAIT $(PLUGINS64)
+install: all $(PLUGINDIR) .WAIT $(PLUGINS)

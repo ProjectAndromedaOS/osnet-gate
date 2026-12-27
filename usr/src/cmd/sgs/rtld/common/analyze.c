@@ -26,6 +26,7 @@
 /*
  *	Copyright (c) 1988 AT&T
  *	  All Rights Reserved
+ *	Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include	<string.h>
@@ -406,10 +407,6 @@ _relocate_lmc(Lm_list *lml, Aliste lmco, Rt_map *nlmp, int *relocated,
 		Aliste		idx1;
 		Word		tracing;
 
-#if	defined(__i386)
-		if (elf_copy_gen(nlmp) == 0)
-			return (0);
-#endif
 		if (COPY_S(nlmp) == NULL)
 			return (1);
 

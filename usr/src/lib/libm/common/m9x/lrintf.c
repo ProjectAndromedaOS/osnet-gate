@@ -25,6 +25,7 @@
 /*
  * Copyright 2006 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #pragma weak __lrintf = lrintf
@@ -32,39 +33,4 @@
 #include <sys/isa_defs.h>	/* _ILP32 */
 #include "libm.h"
 
-#if defined(_ILP32)
-long
-lrintf(float x) {
-	/*
-	 * Note: The following code works on x86 (in the default rounding
-	 * precision mode), but one should just use the fistpl instruction
-	 * instead.
-	 */
-	union {
-		unsigned i;
-		float f;
-	} xx, yy;
-	unsigned hx;
-
-	xx.f = x;
-	hx = xx.i & ~0x80000000;
-	if (hx < 0x4b000000) {	/* |x| < 2^23 */
-		/* add and subtract a power of two to round x to an integer */
-#if defined(__sparc)
-		yy.i = (xx.i & 0x80000000) | 0x4b000000;
-#elif defined(__x86)
-		/* assume 64-bit precision */
-		yy.i = (xx.i & 0x80000000) | 0x5f000000;
-#else
-#error Unknown architecture
-#endif
-		x = (x + yy.f) - yy.f;
-		return ((long) x);
-	}
-
-	/* now x is nan, inf, or integral */
-	return ((long) x);
-}
-#else
 #error Unsupported architecture
-#endif	/* defined(_ILP32) */

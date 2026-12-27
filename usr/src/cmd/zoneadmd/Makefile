@@ -24,12 +24,12 @@
 # Copyright 2020 Joyent, Inc.
 # Copyright 2025 Edgecast Cloud LLC.
 # Copyright 2026 EFit Partners
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 PROG= zoneadmd
 
 include ../Makefile.cmd
-include ../Makefile.cmd.64
 include ../Makefile.ctf
 
 CSTD= $(CSTD_GNU99)
@@ -40,8 +40,6 @@ OBJS= zoneadmd.o zcons.o vplat.o
 SRCS = $(OBJS:.o=.c)
 POFILE=zoneadmd_all.po
 POFILES= $(OBJS:%.o=%.po)
-
-CFLAGS += $(CCVERBOSE)
 
 LDLIBS += -lsocket -lzonecfg -lnsl -ldevinfo -ldevice -lnvpair \
 	-lgen -lbsm -lcontract -lzfs -luuid -lbrand -ldladm \

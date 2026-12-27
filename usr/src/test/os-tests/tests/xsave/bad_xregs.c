@@ -11,6 +11,7 @@
 
 /*
  * Copyright 2023 Oxide Computer Company
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -505,42 +506,6 @@ bad_xregs_xsave_bad_rsvd5(void **bufp, size_t *sizep)
 	xsave->prx_xsh_reserved[5] = 0x2374013;
 }
 
-/*
- * The following tests are all 32-bit specific.
- */
-#ifdef __i386
-static void
-bad_xregs_ymm_ilp32(void **bufp, size_t *sizep)
-{
-	prxregset_hdr_t *hdr = bad_xregs_std_init(bufp, sizep);
-	prxregset_info_t *info = bad_xregs_find_info(hdr, PRX_INFO_YMM);
-	VERIFY3P(info, !=, NULL);
-	prxregset_ymm_t *ymm = (void *)((uintptr_t)*bufp + info->pri_offset);
-	ymm->prx_rsvd[4]._l[3] = 0x12345;
-}
-
-static void
-bad_xregs_zmm_ilp32(void **bufp, size_t *sizep)
-{
-	prxregset_hdr_t *hdr = bad_xregs_std_init(bufp, sizep);
-	prxregset_info_t *info = bad_xregs_find_info(hdr, PRX_INFO_ZMM);
-	VERIFY3P(info, !=, NULL);
-	prxregset_zmm_t *zmm = (void *)((uintptr_t)*bufp + info->pri_offset);
-	zmm->prx_rsvd[2]._l[5] = 0x23456;
-}
-
-static void
-bad_xregs_hi_zmm_ilp32(void **bufp, size_t *sizep)
-{
-	prxregset_hdr_t *hdr = bad_xregs_std_init(bufp, sizep);
-	prxregset_info_t *info = bad_xregs_find_info(hdr, PRX_INFO_HI_ZMM);
-	VERIFY3P(info, !=, NULL);
-	prxregset_hi_zmm_t *hi_zmm = (void *)((uintptr_t)*bufp +
-	    info->pri_offset);
-	hi_zmm->prx_rsvd[1]._l[9] = 0x34567;
-}
-#endif	/* __i386 */
-
 static const bad_xregs_test_t bad_tests[] = {
 	{ "no data (NULL buffer)", EINVAL, XSU_YMM, bad_xregs_no_data },
 	{ "NULL buffer, non-zero count", EFAULT, XSU_YMM, bad_xregs_null_buf },
@@ -627,18 +592,6 @@ static const bad_xregs_test_t bad_tests[] = {
 	    bad_xregs_xsave_bad_rsvd4 },
 	{ "prxregset_xsave_t illegal rsvd[5]", EINVAL, XSU_YMM,
 	    bad_xregs_xsave_bad_rsvd5 },
-/*
- * These next sets of tests are specific to 32-bit binaries as they're not
- * allowed to access a bunch of the additional registers that exist.
- */
-#ifdef __i386
-	{ "prxregset_ymm_t has non-zero reserved i386 reg", EINVAL, XSU_YMM,
-	    bad_xregs_ymm_ilp32 },
-	{ "prxregset_zmm_t has non-zero reserved i386 reg", EINVAL, XSU_ZMM,
-	    bad_xregs_zmm_ilp32 },
-	{ "prxregset_hi_zmm_t has non-zero reserved i386 reg", EINVAL, XSU_ZMM,
-	    bad_xregs_hi_zmm_ilp32 },
-#endif
 };
 
 int

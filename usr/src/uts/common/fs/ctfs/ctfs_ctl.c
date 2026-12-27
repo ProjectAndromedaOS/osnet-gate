@@ -286,7 +286,6 @@ ctfs_stat_ioctl(
 	nvlist_t	*foo;
 	char		*bufp = NULL;
 	size_t		len;
-	model_t		mdl = get_udatamodel();
 	uint_t		detail;
 
 	if (cmd != CT_SSTATUS)
@@ -297,12 +296,12 @@ ctfs_stat_ioctl(
 	detail = st.ctst_detail;
 	if (detail == CTD_COMMON) {
 		mutex_enter(&ct->ct_lock);
-		contract_status_common(ct, VTOZONE(vp), &st, mdl);
+		contract_status_common(ct, VTOZONE(vp), &st);
 		mutex_exit(&ct->ct_lock);
 	} else if (detail <= CTD_ALL) {
 		VERIFY(nvlist_alloc(&foo, NV_UNIQUE_NAME, KM_SLEEP) == 0);
 		type->ct_type_ops->contop_status(ct, VTOZONE(vp), detail, foo,
-		    &st, mdl);
+		    &st);
 		VERIFY(nvlist_pack(foo, &bufp, &len, NV_ENCODE_NATIVE,
 		    KM_SLEEP) == 0);
 		nvlist_free(foo);

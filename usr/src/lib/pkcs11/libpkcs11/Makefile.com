@@ -23,6 +23,7 @@
 # Use is subject to license terms.
 #
 # Copyright (c) 2018, Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
 LIBRARY= libpkcs11.a
 VERS= .1
@@ -70,7 +71,6 @@ INCDIR=		../../include
 LIBS =		$(DYNLIB)
 LDLIBS +=	-lcryptoutil -lc
 
-CFLAGS	+=	$(CCVERBOSE)
 CPPFLAGS +=	-I$(INCDIR) -I$(SRCDIR) -D_REENTRANT
 
 

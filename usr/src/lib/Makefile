@@ -77,7 +77,6 @@ SUBDIRS +=				\
 	c_synonyms	\
 	cfgadm_plugins	\
 	crypt_modules	\
-	extendedFILE	\
 	fm		\
 	getloginx	\
 	gss_mechs/mech_dh	\

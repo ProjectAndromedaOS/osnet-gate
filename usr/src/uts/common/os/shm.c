@@ -607,7 +607,6 @@ shmctl(int shmid, int cmd, void *arg)
 	int			error = 0;
 	struct cred		*cr = CRED();
 	kmutex_t		*lock;
-	model_t			mdl = get_udatamodel();
 	struct shmid_ds64	ds64;
 	shmatt_t		nattch;
 
@@ -636,7 +635,7 @@ shmctl(int shmid, int cmd, void *arg)
 	/* Set ownership and permissions. */
 	case IPC_SET:
 		if (error = ipcperm_set(shm_svc, cr, &sp->shm_perm,
-		    &ds.shm_perm, mdl))
+		    &ds.shm_perm))
 				break;
 		sp->shm_ctime = gethrestime_sec();
 		break;
@@ -647,7 +646,7 @@ shmctl(int shmid, int cmd, void *arg)
 
 		nattch = sp->shm_perm.ipc_ref - 1;
 
-		ipcperm_stat(&ds.shm_perm, &sp->shm_perm, mdl);
+		ipcperm_stat(&ds.shm_perm, &sp->shm_perm);
 		ds.shm_segsz = sp->shm_segsz;
 		ds.shm_amp = NULL;	/* kernel addr */
 		ds.shm_lkcnt = sp->shm_lkcnt;

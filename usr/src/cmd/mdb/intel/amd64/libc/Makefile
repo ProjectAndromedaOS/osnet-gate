@@ -20,6 +20,7 @@
 #
 #
 # Copyright (c) 2001, 2010, Oracle and/or its affiliates. All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 MODULE = libc.so
@@ -33,7 +34,6 @@ MODSRCS = \
 	findstack_subr.c
 
 include ../../../../Makefile.cmd
-include ../../../../Makefile.cmd.64
 
 CPPFLAGS += -I$(SRC)/lib/libc/inc
 CPPFLAGS += -I$(MODSRCS_DIR)

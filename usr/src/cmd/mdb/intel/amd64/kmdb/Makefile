@@ -21,6 +21,7 @@
 #
 # Copyright 2009 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 #
@@ -47,13 +48,12 @@ ROOTMISC		= $(ROOT_MISC_DIR)/$(PROG)
 ROOTMISC64		= $(ROOT_MISC_DIR_64)/$(PROG)
 
 include ../../../../Makefile.cmd
-include ../../../../Makefile.cmd.64
 
 include ../../Makefile.amd64
 include ../../../Makefile.kmdb
 
-STANDLIBS += $(ROOT)/usr/lib/amd64/libstanddisasm.so
-STANDLIBS += $(ROOT)/usr/lib/amd64/libstandsaveargs.so
+STANDLIBS += $(ROOT)/usr/lib/libstanddisasm.so
+STANDLIBS += $(ROOT)/usr/lib/libstandsaveargs.so
 
 INCDIRS += $(SRC)/uts/i86pc $(SRC)/common/dis/i386
 

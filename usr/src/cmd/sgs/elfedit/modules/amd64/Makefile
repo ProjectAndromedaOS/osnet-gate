@@ -24,26 +24,18 @@
 # Use is subject to license terms.
 #
 # Copyright 2019 OmniOS Community Edition (OmniOSce) Association.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 include		../Makefile.com
 
-LDDBGLIBDIR =	$(LDDBGLIBDIR64)
-CONVLIBDIR =	$(CONVLIBDIR64)
-ELFLIBDIR =	$(ELFLIBDIR64)
-MTARG =		amd64/
-
-CFLAGS64 +=	$(C_PICFLAGS64)
-
-LLDFLAGS =	$(LLDFLAGS64)
+CFLAGS +=	$(C_PICFLAGS)
 
 .KEEP_STATE:
 
 all:		$(PICDIR) .WAIT $(ELFEDITLIBS)
 
-install:	all .WAIT $(ROOTELFEDITDIR64) .WAIT $(ROOTELFEDITLIBS)
-
+install:	all .WAIT $(ROOTELFEDITDIR) .WAIT $(ROOTELFEDITLIBS)
 
 include		../Makefile.targ
-include		$(SRC)/Makefile.master.64
 

@@ -24,6 +24,7 @@
 # Use is subject to license terms.
 #
 # Copyright 2019 OmniOS Community Edition (OmniOSce) Association.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 PROG=		lex
@@ -45,11 +46,8 @@ FORMS=		nceucform ncform nrform
 include		../../../../lib/Makefile.lib
 
 COMPATLINKS=	usr/ccs/lib/libl.so
-COMPATLINKS64=	usr/ccs/lib/$(MACH64)/libl.so
 
 $(ROOT)/usr/ccs/lib/libl.so := COMPATLINKTARGET=../../lib/libl.so.1
-$(ROOT)/usr/ccs/lib/$(MACH64)/libl.so:= \
-	COMPATLINKTARGET=../../../lib/$(MACH64)/libl.so.1
 
 SRCDIR =	../common
 
@@ -92,7 +90,6 @@ DYNLINKLIB=	$(LIBLINKS:%=$(DYNLINKLIBDIR)/%)
 
 # Need to make sure lib-make's are warning free
 $(DYNLIB) :=	CFLAGS += $(CCVERBOSE)
-$(DYNLIB) :=	CFLAGS64 += $(CCVERBOSE)
 
 LDLIBS += -lc
 

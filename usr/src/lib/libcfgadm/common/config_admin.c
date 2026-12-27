@@ -28,6 +28,7 @@
 
 /*
  * Copyright 2023 Oxide Computer Company
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <errno.h>
@@ -297,8 +298,6 @@ static void destroy_cache();
 #define	LIB_PATH_BASE2	"/usr"
 #if defined(__sparcv9)
 #define	LIB_PATH_MIDDLE	"/lib/cfgadm/sparcv9/"
-#elif defined(__amd64)
-#define	LIB_PATH_MIDDLE "/lib/cfgadm/amd64/"
 #else
 #define	LIB_PATH_MIDDLE	"/lib/cfgadm/"
 #endif

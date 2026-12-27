@@ -19,6 +19,7 @@
  * CDDL HEADER END
  *
  * Copyright (c) 2006, 2010, Oracle and/or its affiliates. All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 #ifndef _KMFAPIP_H
 #define	_KMFAPIP_H
@@ -200,10 +201,8 @@ typedef struct _kmf_handle {
 #define	KMF_PLUGIN_PATH "/lib/crypto/sparcv9/"
 #elif defined(__sparc)
 #define	KMF_PLUGIN_PATH "/lib/crypto/"
-#elif defined(__i386)
-#define	KMF_PLUGIN_PATH "/lib/crypto/"
 #elif defined(__amd64)
-#define	KMF_PLUGIN_PATH "/lib/crypto/amd64/"
+#define	KMF_PLUGIN_PATH "/lib/crypto/"
 #endif
 #endif /* !KMF_PLUGIN_PATH */
 

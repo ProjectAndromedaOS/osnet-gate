@@ -22,6 +22,7 @@
  * Copyright (c) 2004, 2010, Oracle and/or its affiliates. All rights reserved.
  * Copyright (c) 2012, Joyent, Inc.  All rights reserved.
  * Copyright 2025 Oxide Computer Company
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <mdb/mdb_param.h>
@@ -34,11 +35,7 @@
 #include <sys/zone.h>
 
 #define	ZONE_NAMELEN	20
-#ifdef _LP64
 #define	ZONE_PATHLEN	32
-#else
-#define	ZONE_PATHLEN	40
-#endif
 
 /*
  * Names corresponding to zone_status_t values in sys/zone.h

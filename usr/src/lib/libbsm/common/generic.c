@@ -21,6 +21,7 @@
 /*
  * Copyright 2010 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <netdb.h>
@@ -442,13 +443,8 @@ aug_audit(void)
 	if (aug_afunc != NULL) {
 		(*aug_afunc)(ad);
 	}
-#ifdef _LP64
 	(void) au_write(ad, au_to_return64((aug_sorf == 0) ? 0 : -1,
 	    (int64_t)aug_sorf));
-#else
-	(void) au_write(ad, au_to_return32((aug_sorf == 0) ? 0 : -1,
-	    (int32_t)aug_sorf));
-#endif
 	if (au_close(ad, 1, aug_event) < 0) {
 		(void) au_close(ad, 0, 0);
 		return (-1);

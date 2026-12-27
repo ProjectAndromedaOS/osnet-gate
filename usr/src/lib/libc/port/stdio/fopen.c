@@ -39,6 +39,7 @@
 
 /*
  * Copyright 2020 Robert Mustacchi
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include "lint.h"
@@ -152,7 +153,6 @@ _freopen_null(const char *type, FILE *iop)
 		goto errret_noclose;
 	}
 
-#ifdef	_LP64
 	iop->_flag &= ~_DEF_FLAG_MASK;	/* clear lower 8-bits */
 	if (mode == 'r') {
 		iop->_flag |= _IOREAD;
@@ -167,21 +167,6 @@ _freopen_null(const char *type, FILE *iop)
 	if (plus == '+') {
 		iop->_flag = (iop->_flag & ~(_IOREAD | _IOWRT)) | _IORW;
 	}
-#else
-	if (mode == 'r') {
-		iop->_flag = _IOREAD;
-		nflag = oflag & ~O_APPEND;
-	} else if (mode == 'w') {
-		iop->_flag = _IOWRT;
-		nflag = oflag & ~O_APPEND;
-	} else {
-		iop->_flag = _IOWRT;
-		nflag = oflag | O_APPEND;
-	}
-	if (plus == '+') {
-		iop->_flag = _IORW;
-	}
-#endif
 	/*
 	 * Change mode of underlying fd as much as possible without closing
 	 * and reopening it.  Ignore truncate failures, eg. with stdout.

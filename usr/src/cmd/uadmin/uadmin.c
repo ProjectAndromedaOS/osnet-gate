@@ -20,6 +20,7 @@
  */
 /*
  * Copyright (c) 2000, 2010, Oracle and/or its affiliates. All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*	Copyright (c) 1984, 1986, 1987, 1988, 1989 AT&T	*/
@@ -35,9 +36,9 @@
 #include <strings.h>
 #include <signal.h>
 #include <unistd.h>
-#ifdef	__i386
+#ifdef	__x86
 #include <libscf_priv.h>
-#endif /* __i386 */
+#endif /* __x86 */
 
 #include <bsm/adt.h>
 #include <bsm/adt_event.h>
@@ -150,13 +151,13 @@ main(int argc, char *argv[])
 		fcn_id = ADT_UADMIN_FCN_AD_NOSYNC;
 		break;
 	case AD_FASTREBOOT:
-#ifdef __i386
+#ifdef __x86
 		fcn_id = ADT_UADMIN_FCN_AD_FASTREBOOT;
 		mdep = (uintptr_t)NULL;	/* Ignore all arguments */
-#else /* __i386 */
+#else /* __x86 */
 		fcn = AD_BOOT;
 		fcn_id = ADT_UADMIN_FCN_AD_BOOT;
-#endif /* __i386 */
+#endif /* __x86 */
 		break;
 	case AD_FASTREBOOT_DRYRUN:
 		fcn_id = ADT_UADMIN_FCN_AD_FASTREBOOT_DRYRUN;
@@ -201,7 +202,7 @@ main(int argc, char *argv[])
 			fcn_id = ADT_UADMIN_FCN_AD_FTRACE_STOP;
 			break;
 		}
-#ifdef	__i386
+#ifdef	__x86
 	} else if (cmd == A_CONFIG) {
 		uint8_t boot_config = 0;
 		uint8_t boot_config_ovr = 0;
@@ -216,7 +217,7 @@ main(int argc, char *argv[])
 			mdep = (uintptr_t)(&boot_config);
 			break;
 		}
-#endif /* __i386 */
+#endif /* __x86 */
 	}
 
 	if (geteuid() == 0) {

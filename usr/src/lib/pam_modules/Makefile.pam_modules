@@ -21,6 +21,7 @@
 #
 # Copyright 2006 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 # ident	"%Z%%M%	%I%	%E% SMI"
 #
@@ -35,10 +36,8 @@ TEXT_DOMAIN=	SUNW_OST_SYSOSPAM
 
 LIBS=		$(DYNLIB)
 
-CFLAGS		+= $(CCVERBOSE)
 CPPFLAGS	+= -D_REENTRANT
 
 ROOTLIBDIR=	$(ROOT)/usr/lib/security
-ROOTLIBDIR64=	$(ROOT)/usr/lib/security/$(MACH64)
 
 .KEEP_STATE:

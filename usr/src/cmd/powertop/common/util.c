@@ -1,6 +1,7 @@
 /*
  * Copyright 2009, Intel Corporation
  * Copyright 2009, Sun Microsystems, Inc
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  *
  * This file is part of PowerTOP
  *
@@ -138,11 +139,7 @@ pt_get_bit_depth(void)
 	char	buf[BIT_DEPTH_BUF];
 
 	if (sysinfo(SI_ARCHITECTURE_64, buf, BIT_DEPTH_BUF) == -1)
-		if (sysinfo(SI_ARCHITECTURE_32, buf, BIT_DEPTH_BUF) == -1)
-			return (-2);
-
-	if (strcmp(buf, "sparc") == 0 || strcmp(buf, "i386") == 0)
-		return (32);
+		return (-2);
 
 	if (strcmp(buf, "sparcv9") == 0 || strcmp(buf, "amd64") == 0)
 		return (64);

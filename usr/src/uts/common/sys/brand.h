@@ -218,8 +218,7 @@ typedef struct brand_proc_data {
 } brand_proc_data_t;
 
 #define	BRAND_NATIVE_DIR	"/.SUNWnative/"
-#define	BRAND_NATIVE_LINKER32	BRAND_NATIVE_DIR "lib/ld.so.1"
-#define	BRAND_NATIVE_LINKER64	BRAND_NATIVE_DIR "lib/64/ld.so.1"
+#define	BRAND_NATIVE_LINKER	BRAND_NATIVE_DIR "lib/ld.so.1"
 
 #endif	/* _KERNEL */
 

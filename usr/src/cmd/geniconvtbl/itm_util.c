@@ -23,6 +23,7 @@
  * Copyright (c) 1999 by Sun Microsystems, Inc.
  * All rights reserved.
  * Copyright 2015 PALO, Richard.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 #include <assert.h>
 #include <stdio.h>
@@ -173,14 +174,8 @@ obj_table(itm_type_t	tbl_type,
 
 	tbl->type = tbl_type;
 	if (name) {
-#if !defined(_LP64)
-		tbl->name.itm_pad = 0;
-#endif
 		tbl->name.itm_ptr = (itm_place2_t)name;
 	} else {
-#if !defined(_LP64)
-		tbl->name.itm_pad = 0;
-#endif
 		tbl->name.itm_ptr = (uintptr_t)NULL;
 	}
 	tbl->size = (sizeof (itm_tbl_hdr_t)) + (obj_array.num	*obj_size);
@@ -310,9 +305,6 @@ obj_register(itm_type_t type, itm_data_t	*name,
 	refp = malloc_vital(sizeof (itmc_ref_t));
 	refp->name = NULL;
 	refp->referencee = obj;
-#if !defined(_LP64)
-	refp->reloc.itm_pad = 0;
-#endif
 	refp->reloc.itm_ptr = 0;
 	refp->size = size;
 	refp->referencer = ref;
@@ -1021,9 +1013,6 @@ map_table_indexed_fixed(
 	if (NULL != default_data) {
 		if ((itm_data_t *)(-1) == default_data) {
 			sub_hdr->default_error = -1;
-#if !defined(_LP64)
-			sub_hdr->pad3_num = (pad_t)(~0);
-#endif
 		} else {
 			sub_hdr->default_error = 0;
 		}
@@ -1173,9 +1162,6 @@ map_table_lookup_fixed(
 	header->number = num2;
 	if (NULL != default_data) {
 		if ((itm_data_t *)(-1) == default_data) {
-#if !defined(_LP64)
-			sub_hdr->pad3_num = (pad_t)(~0);
-#endif
 			sub_hdr->default_error = -1;
 		} else {
 			sub_hdr->default_error = 0;
@@ -1436,9 +1422,6 @@ map_table_hash(
 	if (NULL != default_data) {
 		if ((itm_data_t *)(-1) == default_data) {
 			sub_hdr->default_error = -1;
-#if !defined(_LP64)
-			sub_hdr->pad7_num = (pad_t)(~0);
-#endif
 		} else {
 			sub_hdr->default_error = 0;
 		}
@@ -1646,9 +1629,6 @@ map_table_dense_encoding(
 	if (NULL != default_data) {
 		if ((itm_data_t *)(-1) == default_data) {
 			sub_hdr->default_error = -1;
-#if !defined(_LP64)
-			sub_hdr->pad3_num = (pad_t)(~0);
-#endif
 
 		} else {
 			sub_hdr->default_error = 0;
@@ -2098,9 +2078,6 @@ op_self_num(itm_op_type_t type, itm_num_t data)
 	op = malloc_vital(sizeof (itm_op_t));
 	op->type = type;
 	op->data.itm_opnum = data;
-#if !defined(_LP64)
-	op->data.itm_oppad = (data < 0) ? (pad_t)(~0) : 0;
-#endif
 	obj = malloc_vital(sizeof (itmc_obj_t));
 	obj->type = ITMC_OBJ_OP;
 	obj->name = NULL;
@@ -2119,9 +2096,6 @@ expr_self_num(itm_expr_type_t type, itm_num_t data)
 	expr = malloc_vital(sizeof (itm_expr_t));
 	expr->type = type;
 	expr->data.itm_exnum = data;
-#if !defined(_LP64)
-	expr->data.itm_expad = (data < 0) ? (pad_t)(~0) : 0;
-#endif
 	return	(expr);
 }
 
@@ -2159,10 +2133,6 @@ expr_self(itm_expr_type_t type, itm_data_t	*data)
 		}
 		expr->type = ITM_EXPR_REG;
 		expr->data.itm_exnum = name->reg_id;
-#if !defined(_LP64)
-		expr->data.itm_expad =
-		    (expr->data.itm_exnum < 0) ? (pad_t)(~0) : 0;
-#endif
 		break;
 	case ITM_EXPR_SEQ:
 		if ((sizeof (itm_place_t)) < data->size) {
@@ -2429,9 +2399,6 @@ name_refer(itm_data_t	*name, itm_type_t type, itmc_ref_t	*refp)
 		p->reg_id = 0;
 		p->name = *name;
 		p->type = type;
-#if !defined(_LP64)
-		p->reloc.itm_pad = 0;
-#endif
 		p->reloc.itm_ptr = 0;
 		p->ref_first = rl;
 		p->ref_last = rl;
@@ -2478,9 +2445,6 @@ name_register(itm_data_t	*name, itm_type_t type, itmc_ref_t	*refp)
 		p->type = type;
 		p->object = refp;
 		p->reloc.itm_ptr = 0;
-#if !defined(_LP64)
-		p->reloc.itm_pad = 0;
-#endif
 		p->ref_first = NULL;
 		p->ref_last = NULL;
 		p->next = NULL;

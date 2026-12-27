@@ -20,6 +20,7 @@
  */
 /*
  * Copyright (c) 1992, 2010, Oracle and/or its affiliates. All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <sys/types.h>
@@ -250,11 +251,7 @@ audit_rexd_fail(msg, hostname, user, uid, gid, shell, cmd)
 		(void) free(cmdbuf);
 
 	/* add return token */
-#ifdef _LP64
 	(void) au_write(rd, au_to_return64(-1, (int64_t)0));
-#else
-	(void) au_write(rd, au_to_return32(-1, (int32_t)0));
-#endif
 
 	/* write audit record */
 	if (au_close(rd, 1, event) < 0) {
@@ -368,11 +365,7 @@ char	**cmd;		/* argv to be executed locally, may be NULL */
 		(void) free(cmdbuf);
 
 	/* add return token */
-#ifdef _LP64
 	(void) au_write(rd, au_to_return64(0, (int64_t)0));
-#else
-	(void) au_write(rd, au_to_return32(0, (int32_t)0));
-#endif
 
 	/* write audit record */
 	if (au_close(rd, 1, event) < 0) {

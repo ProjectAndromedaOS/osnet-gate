@@ -23,6 +23,7 @@
 # Copyright (c) 2006, 2010, Oracle and/or its affiliates. All rights reserved.
 #
 # Copyright (c) 2018, Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
 LIBRARY =	libshare_nfs.a
 VERS =		.1
@@ -35,7 +36,6 @@ OBJECTS =	$(LIBOBJS) $(OTHOBJS)
 include ../../../Makefile.lib
 
 ROOTLIBDIR =	$(ROOT)/usr/lib/fs/nfs
-ROOTLIBDIR64 =	$(ROOT)/usr/lib/fs/nfs/$(MACH64)
 
 LIBSRCS = $(LIBOBJS:%.o=$(SRCDIR)/%.c)
 
@@ -46,7 +46,6 @@ NATIVE_LIBS +=	libxml2.so
 CSTD =		$(CSTD_GNU99)
 
 #add nfs/lib directory as part of the include path
-CFLAGS +=	$(CCVERBOSE)
 CPPFLAGS +=	-D_REENTRANT -I$(NFSLIB_DIR) \
 		-I$(ADJUNCT_PROTO)/usr/include/libxml2 -I$(SRCDIR)/../common
 

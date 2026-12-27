@@ -11,15 +11,15 @@
 
 #
 # Copyright 2021 OmniOS Community Edition (OmniOSce) Association.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 include $(SRC)/cmd/Makefile.cmd
 include $(SRC)/test/Makefile.com
 
-PROG = definit_test.32 definit_test.64
+PROG = definit_test.64
 
 OBJS = definit.o definit_test.o
-OBJS32 = $(OBJS:.o=.32.o)
 OBJS64 = $(OBJS:.o=.64.o)
 
 DATAFILES = init.data init.expected
@@ -36,7 +36,6 @@ DATA = $(DATAFILES:%=$(TESTDIR)/%)
 $(DATA) := FILEMODE = 0444
 
 LDLIBS += -lc
-LDLIBS64 += -lc
 
 all: $(PROG)
 
@@ -46,7 +45,7 @@ clobber: clean
 	-$(RM) $(PROG)
 
 clean:
-	-$(RM) $(OBJS32) $(OBJS64)
+	-$(RM) $(OBJS64)
 
 $(CMDS): $(TESTDIR) $(PROG)
 
@@ -59,24 +58,14 @@ $(TESTDIR)/%: %
 $(TESTDIR)/%: %.ksh
 	$(INS.rename)
 
-%.32.o: %.c
-	$(COMPILE.c) $< -o $@
-
 %.64.o: %.c
-	$(COMPILE64.c) $< -o $@
-
-%.32.o: $(SRC)/common/definit/%.c
 	$(COMPILE.c) $< -o $@
 
 %.64.o: $(SRC)/common/definit/%.c
-	$(COMPILE64.c) $< -o $@
+	$(COMPILE.c) $< -o $@
 
 definit_test.64: $(OBJS64)
-	$(LINK64.c) -o $@ $(OBJS64) $(LDLIBS64)
-	$(POST_PROCESS)
-
-definit_test.32: $(OBJS32)
-	$(LINK.c) -o $@ $(OBJS32) $(LDLIBS)
+	$(LINK.c) -o $@ $(OBJS64) $(LDLIBS)
 	$(POST_PROCESS)
 
 

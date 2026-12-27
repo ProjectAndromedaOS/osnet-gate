@@ -22,6 +22,7 @@
 #
 # Copyright (c) 2010, Oracle and/or its affiliates. All rights reserved.
 # Copyright 2015 RackTop Systems.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 all: $(PROG) $(DMODPROG)
@@ -59,13 +60,7 @@ install_h:
 $(ROOTPLUGINDIR)/%: $(PROG)
 	$(RM) $@; $(LN) -s $< $@
 
-$(ROOTPLUGINDIR64)/%: $(PROG)
-	$(RM) $@; $(LN) -s $< $@
-
 $(ROOTPROG): $$(@D) $(PROG)
-	$(RM) $@; $(INS) -s -m 0755 -f $(@D) $(PROG)
-
-$(ROOTPROG64): $$(@D) $(PROG)
 	$(RM) $@; $(INS) -s -m 0755 -f $(@D) $(PROG)
 
 $(ROOTDMOD): $$(@D) $(DMODPROG)

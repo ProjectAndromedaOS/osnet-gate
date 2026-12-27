@@ -22,6 +22,7 @@
 /*
  * Copyright 2008 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -53,12 +54,6 @@ main(int argc, char **argv, char **envp)
 	uchar_t		class = ELFCLASS32;
 	ushort_t	mach = EM_NONE;
 	ObjDesc_t	odesc = { NULL, 0, 0, 0 };
-
-	/*
-	 * If we're on a 64-bit kernel, try to exec a full 64-bit version of
-	 * the binary.  If successful, conv_check_native() won't return.
-	 */
-	(void) conv_check_native(argv, envp);
 
 	/*
 	 * Establish locale.

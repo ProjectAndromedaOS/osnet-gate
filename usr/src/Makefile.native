@@ -11,24 +11,19 @@
 
 #
 # Copyright 2023 Richard Lowe
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 # Configure make to run the native tools with the native paths
-# Similar in spirit to Makefile.master.64.
 
 GNUC_ROOT=	$(NATIVE_GNUC_ROOT)
 GCCLIBDIR=	$(NATIVE_GCCLIBDIR)
-GCCLIBDIR64=	$(NATIVE_GCCLIBDIR64)
 
 CFLAGS=		$(NATIVE_CFLAGS)
 ASFLAGS=	$(NATIVE_ASFLAGS)
 CCFLAGS=	$(NATIVE_CCFLAGS)
-CFLAGS64=	$(NATIVE_CFLAGS64)
-ASFLAGS64=	$(NATIVE_ASFLAGS64)
-CCFLAGS64=	$(NATIVE_CCFLAGS64)
 
 CCNEEDED=	$(NATIVECCNEEDED)
-CCNEEDED64=	$(NATIVECCNEEDED64)
 
 BUILD_CC=	$(NATIVEBUILD_CC)
 BUILD_CCC=	$(NATIVEBUILD_CCC)
@@ -41,12 +36,6 @@ CCC=	$(NATIVECCC)
 CPP=	$(NATIVECPP)
 AS=	$(NATIVEAS)
 LD=	$(NATIVELD)
-
-CC64=	$(NATIVECC64)
-CCC64=	$(NATIVECCC64)
-CPP64=	$(NATIVECPP64)
-AS64=	$(NATIVEAS64)
-LD64=	$(NATIVELD64)
 
 # If we're building for the build machine, we should use the build-machine
 # link-editor just in case

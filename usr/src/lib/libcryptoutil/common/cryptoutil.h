@@ -24,6 +24,7 @@
  * Copyright 2010 Nexenta Systems, Inc.  All rights reserved.
  * Copyright 2014, OmniTI Computer Consulting, Inc. All rights reserved.
  * Copyright 2018, Joyent, Inc.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #ifndef _CRYPTOUTIL_H
@@ -49,11 +50,7 @@ extern "C" {
 
 /* $ISA substitution for parsing pkcs11.conf data */
 #define	PKCS11_ISA	"/$ISA/"
-#if defined(_LP64)
-#define	PKCS11_ISA_DIR	"/64/"
-#else	/* !_LP64 */
 #define	PKCS11_ISA_DIR	"/"
-#endif
 
 /* keywords and delimiters for parsing configuration files */
 #define	SEP_COLON	":"

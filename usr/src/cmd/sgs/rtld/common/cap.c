@@ -22,6 +22,7 @@
 /*
  * Copyright (c) 2004, 2010, Oracle and/or its affiliates. All rights reserved.
  * Copyright 2022 Oxide Computer Company
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include	<sys/types.h>
@@ -201,7 +202,6 @@ hwcap3_check(Syscapset *scapset, Xword val, Rej_desc *rej)
 int
 sfcap1_check(Syscapset *scapset, Xword val, Rej_desc *rej)
 {
-#if	defined(_ELF64)
 	/*
 	 * A 64-bit executable that started the process can be restricted to a
 	 * 32-bit address space.  A 64-bit dependency that is restricted to a
@@ -218,7 +218,6 @@ sfcap1_check(Syscapset *scapset, Xword val, Rej_desc *rej)
 		}
 		return (0);
 	}
-#endif
 	return (1);
 }
 

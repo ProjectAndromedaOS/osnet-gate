@@ -21,6 +21,7 @@
 
 /*
  * Copyright (c) 1989, 2010, Oracle and/or its affiliates. All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*	Copyright (c) 1984, 1986, 1987, 1988, 1989 AT&T	*/
@@ -214,7 +215,7 @@ extern int closeandsetf(int, file_t *);
 extern int ufalloc_file(int, file_t *);
 extern int ufalloc(int);
 extern int ufcanalloc(struct proc *, uint_t);
-extern int kopenat(int, char *, int, int, model_t);
+extern int kopenat(int, char *, int, int);
 extern int falloc(struct vnode *, int, file_t **, int *);
 extern void finit(void);
 extern void unfalloc(file_t *);

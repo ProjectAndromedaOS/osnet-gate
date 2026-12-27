@@ -22,6 +22,7 @@
 /*
  * Copyright 2005 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <mdb/mdb_param.h>
@@ -49,16 +50,11 @@ cpupart_cpulist_callback(uintptr_t addr, const void *arg, void *cb_data)
 
 #define	CPUPART_IDWIDTH		3
 
-#ifdef _LP64
 #define	CPUPART_CPUWIDTH	21
 #if defined(__amd64)
 #define	CPUPART_TWIDTH		16
 #else
 #define	CPUPART_TWIDTH		11
-#endif
-#else
-#define	CPUPART_CPUWIDTH	13
-#define	CPUPART_TWIDTH		8
 #endif
 
 

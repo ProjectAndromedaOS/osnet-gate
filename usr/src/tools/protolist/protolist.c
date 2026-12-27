@@ -22,6 +22,7 @@
 /*
  * Copyright 2009 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <stdio.h>
@@ -81,7 +82,7 @@ visit_dir(const char *path, const struct stat *st,
 	 */
 #if defined(sparc)
 #define	ARCH_STR "sun"
-#elif defined(i386)
+#elif defined(__x86)
 #define	ARCH_STR "i86"
 #elif defined(__ppc)
 #define	ARCH_STR "prep"

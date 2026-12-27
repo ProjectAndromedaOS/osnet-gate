@@ -21,6 +21,7 @@
 
 /*
  * Copyright (c) 1996, 2010, Oracle and/or its affiliates. All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 #include <stdio.h>
 #include <stdlib.h>
@@ -45,21 +46,12 @@ la_version(uint_t version)
 	build_env_list(&bindto_list, (const char *)"SYMBINDREP_BINDTO");
 	build_env_list(&bindfrom_list, (const char *)"SYMBINDREP_BINDFROM");
 
-#ifdef _LP64
 	(void) fprintf(output,
 	    "                            Symbol Bindings\n\n"
 	    "Referencing                  Defining\n"
 	    "Object                       Object                       Symbol\n"
 	    "---------------------------------------------------------------"
 	    "-------------------\n");
-#else
-	(void) fprintf(output,
-	    "                    Symbol Bindings\n\n"
-	    "Referencing          Defining\n"
-	    "Object               Object               Symbol\n"
-	    "---------------------------------------------------------------"
-	    "---\n");
-#endif
 	return (LAV_CURRENT);
 }
 
@@ -85,20 +77,10 @@ la_objopen(Link_map *lmp, Lmid_t lmid, uintptr_t *cookie)
 
 
 /* ARGSUSED1 */
-#if	defined(_LP64)
 uintptr_t
 la_symbind64(Elf64_Sym *symp, uint_t symndx, uintptr_t *refcook,
 	uintptr_t *defcook, uint_t *sb_flags, const char *sym_name)
-#else
-uintptr_t
-la_symbind32(Elf32_Sym *symp, uint_t symndx, uintptr_t *refcook,
-	uintptr_t *defcook, uint_t *sb_flags)
-#endif
 {
-#if	!defined(_LP64)
-	const char	*sym_name = (const char *)symp->st_name;
-#endif
-
 	(void) fprintf(output, "%-28s %-28s %s\n", (char *)(*refcook),
 		(char *)(*defcook), sym_name);
 

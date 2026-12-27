@@ -22,6 +22,7 @@
 # Copyright (c) 2003, 2010, Oracle and/or its affiliates. All rights reserved.
 # Copyright (c) 2013 RackTop Systems.
 # Copyright 2018, Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 LIBRARY=	libcmdutils.a
@@ -44,8 +45,6 @@ COMDIR= $(SRC)/common/list
 SRCS=	\
 	$(CMD_OBJS:%.o=$(SRCDIR)/%.c)   \
 	$(COM_OBJS:%.o=$(COMDIR)/%.c)
-
-CFLAGS +=	$(CCVERBOSE)
 
 # All commands using the common avltree interfaces must
 # be largefile aware.

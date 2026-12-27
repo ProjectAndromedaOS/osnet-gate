@@ -23,6 +23,7 @@
  * Copyright (c) 2001, 2010, Oracle and/or its affiliates. All rights reserved.
  * Copyright 2026 OmniOS Community Edition (OmniOSce) Association.
  * Copyright 2014 Nexenta Systems, Inc.  All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <bsm/adt.h>
@@ -614,7 +615,6 @@ adt_ports_to_at_port(in_port_t remote, in_port_t local)
 {
 	dev_t port;
 
-#ifdef _LP64
 	dev_t tmp;
 
 	/*
@@ -632,9 +632,6 @@ adt_ports_to_at_port(in_port_t remote, in_port_t local)
 	tmp = ((remote<<16) | (local));
 	port = (tmp & MAXMIN32);
 	port |= (((tmp >> NBITSMINOR32) & MAXMAJ32) << NBITSMINOR64);
-#else
-	port = ((remote<<16) | (local));
-#endif
 
 	return (port);
 }

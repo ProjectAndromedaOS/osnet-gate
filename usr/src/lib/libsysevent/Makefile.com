@@ -23,6 +23,7 @@
 # Use is subject to license terms.
 #
 # Copyright (c) 2018, Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
 LIBRARY=	libsysevent.a
 
@@ -38,7 +39,6 @@ include ../../Makefile.rootfs
 LIBS =		$(DYNLIB)
 
 CPPFLAGS +=	-D_REENTRANT -I..
-CFLAGS +=	$(CCVERBOSE)
 LDLIBS +=	-lnvpair -lc
 
 # not linted

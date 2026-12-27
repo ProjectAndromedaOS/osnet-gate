@@ -21,6 +21,7 @@
 #
 # Copyright 2006 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 LIBRARY= sata.a
@@ -33,13 +34,11 @@ include ../../../Makefile.lib
 
 SRCDIR =	../common
 ROOTLIBDIR=	$(ROOT)/usr/lib/cfgadm
-ROOTLIBDIR64=	$(ROOTLIBDIR)/$(MACH64)
 
 LIBS=	$(DYNLIB)
 
 
 CFLAGS +=	$(CCVERBOSE)
-CFLAGS64 +=	$(CCVERBOSE)
 
 CERRWARN +=	-_gcc=-Wno-parentheses
 CERRWARN +=	-_gcc=-Wno-char-subscripts
@@ -57,10 +56,7 @@ all:	$(LIBS)
 $(ROOTLIBDIR)/%: % $(ROOTLIBDIR)
 	$(INS.file)
 
-$(ROOTLIBDIR64)/%: % $(ROOTLIBDIR64)
-	$(INS.file)
-
-$(ROOTLIBDIR) $(ROOTLIBDIR64):
+$(ROOTLIBDIR):
 	$(INS.dir)
 
 # include library targets

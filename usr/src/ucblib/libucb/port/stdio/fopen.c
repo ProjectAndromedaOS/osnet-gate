@@ -22,6 +22,7 @@
 /*
  * Copyright 2009 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*	Copyright (c) 1984, 1986, 1987, 1988, 1989 AT&T	*/
@@ -48,7 +49,6 @@
 #include "stdiom.h"
 
 /* Final argument to _endopen depends on build environment */
-#define	ALWAYS_LARGE_OPEN	1
 #define	LARGE_OPEN	(_FILE_OFFSET_BITS == 64)
 
 static FILE *
@@ -81,17 +81,7 @@ _endopen(const char *file, const char *mode, FILE *iop, int largefile)
 	if (fd < 0)
 		return (NULL);
 	iop->_cnt = 0;
-#ifdef _LP64
 	iop->_file = fd;
-#else
-	if (fd <= _FILE_FD_MAX) {
-		SET_FILE(iop, fd);
-	} else if (_file_set(iop, fd, mode) != 0) {
-		/* errno set in _file_set() */
-		(void) close(fd);
-		return (NULL);
-	}
-#endif
 	iop->_flag = plus ? _IORW : (mode[0] == 'r') ? _IOREAD : _IOWRT;
 	if (mode[0] == 'a')   {
 		if ((lseek64(fd, 0L, SEEK_END)) < 0)  {
@@ -122,37 +112,12 @@ fopen(const char *file, const char *mode)
 }
 
 /*
- * For _LP64, all fopen() calls are 64-bit calls, i.e., open64() system call.
- * There should not be fopen64() calls.
- * Similar for freopen64().
+ * fopen() and freopen() always open files with large file support, so there
+ * are no fopen64() or freopen64() variants.
  */
-#if !defined(_LP64)
-FILE *
-fopen64(const char *file, const char *mode)
-{
-	FILE	*iop;
-	FILE	*rc;
-
-	iop = _findiop();
-	rc = _endopen(file, mode, iop, ALWAYS_LARGE_OPEN);
-	if (rc == NULL && iop != NULL)
-		iop->_flag = 0;	/* release iop */
-	return (rc);
-}
-#endif
-
 FILE *
 freopen(const char *file, const char *mode, FILE *iop)
 {
 	(void) fclose(iop); /* doesn't matter if this fails */
 	return (_endopen(file, mode, iop, LARGE_OPEN));
 }
-
-#if !defined(_LP64)
-FILE *
-freopen64(const char *file, const char *mode, FILE *iop)
-{
-	(void) fclose(iop); /* doesn't matter if this fails */
-	return (_endopen(file, mode, iop, ALWAYS_LARGE_OPEN));
-}
-#endif

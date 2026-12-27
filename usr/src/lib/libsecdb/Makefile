@@ -20,12 +20,12 @@
 #
 #
 # Copyright (c) 1999, 2010, Oracle and/or its affiliates. All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 include ../Makefile.lib
 
-SUBDIRS =	help $(MACH)
-$(BUILD64)SUBDIRS += $(MACH64)
+SUBDIRS =	help $(MACH64)
 
 MSGSUBDIRS=	help
 

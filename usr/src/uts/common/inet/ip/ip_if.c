@@ -7823,8 +7823,7 @@ ip_sioctl_ip6addrpolicy(queue_t *q, mblk_t *mp)
 	case SIOCSIP6ADDRPOLICY:
 		ASSERT(mp->b_prev == NULL);
 		mp->b_prev = (void *)q;
-		ip6_asp_replace(mp, table, table_size, B_FALSE, ipst,
-		    iocp->ioc_flag & IOC_MODELS);
+		ip6_asp_replace(mp, table, table_size, B_FALSE, ipst);
 		return;
 	}
 

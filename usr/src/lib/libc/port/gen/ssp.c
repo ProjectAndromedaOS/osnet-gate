@@ -11,6 +11,7 @@
 
 /*
  * Copyright 2025 Oxide Computer Company
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <upanic.h>
@@ -26,10 +27,8 @@
  * terminator canary. To make this a little more difficult, we also use a
  * portion of the data from gethrtime().
  *
- * In a 32-bit environment, we only have four bytes worth of data. We use the
- * lower two bytes of the gethrtime() value and then use pieces of the
- * terminator canary, '\n\0'. In a 64-bit environment we use the full four byte
- * terminator canary and then four bytes of gethrtime.
+ * We use the full four byte terminator canary and then four bytes of
+ * gethrtime.
  */
 
 /*
@@ -49,14 +48,9 @@ ssp_init(void)
 		 * off the ground.
 		 */
 		hrtime_t t = gethrtime();
-#ifdef	_ILP32
-		const uint16_t guard = '\n' << 8 | '\0';
-		__stack_chk_guard = guard  << 16 | (uint16_t)t;
-#else
 		const uint32_t guard = '\r' << 24 | '\n' << 16 | '\0' << 8 |
 		    '\xff';
 		__stack_chk_guard = (uint64_t)guard << 32 | (uint32_t)t;
-#endif
 	}
 }
 

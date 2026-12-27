@@ -1,5 +1,6 @@
 #
 # Copyright (c) 2001, 2010, Oracle and/or its affiliates. All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 # CDDL HEADER START
 #
@@ -43,15 +44,7 @@ SYMBOL_VERSION SUNWprivate_1.1 {
 		la_objopen;
 		la_preinit;
 
-
-$if _ELF32
-		la_symbind32;
-$elif _ELF64
 		la_symbind64;
-$else
-$error unknown ELFCLASS
-$endif
-
 
 	local:
 		*;

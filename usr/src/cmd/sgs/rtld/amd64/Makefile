@@ -22,6 +22,7 @@
 #
 # Copyright (c) 2004, 2010, Oracle and/or its affiliates. All rights reserved.
 # Copyright 2019 OmniOS Community Edition (OmniOSce) Association.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 BASEPLAT =	amd64
@@ -55,36 +56,23 @@ CRTN=		pics/crtn.o
 CRTS=		$(CRTI)		$(CRTN)
 
 include		$(SRC)/cmd/sgs/rtld/Makefile.com
-include		$(SRC)/lib/Makefile.lib.64
 
 MAPFILE-ORDER =	../common/mapfile-order-gcc
 
 # Add any machine specific flags.
 
-ASFLAGS +=	-D__amd64 -D_ELF64 $(amd64_ASFLAGS)
-ADBGENFLAGS +=	-mlp64
-ADBSUB=		$(ADBSUB64)
 CPPFLAGS +=	-D_ELF64
-SONAME=		/lib/amd64/ld.so.1
+SONAME=		/lib/ld.so.1
 
 SGSMSGTARG +=	$(SGSMSGINTEL) $(SGSMSGINTEL64) $(SGSMSG64)
 
 LDLIB =		-L ../../libld/$(MACH64)
 RTLDLIB =	-L ../../librtld/$(MACH64)
 
-CPICLIB =	$(CPICLIB64)
-LDDBGLIBDIR =	$(LDDBGLIBDIR64)
-CONVLIBDIR =	$(CONVLIBDIR64)
-
 .KEEP_STATE:
 
 all:		$(RTLD)
 
-install:	all $(ROOTDYNLIB64) $(ROOTCOMPATLINKS64)
-
-adbmacros:	adb .WAIT $(ADBSCRIPTS)
-
-adbinstall:	adbmacros .WAIT $(ROOTADB64)
+install:	all $(ROOTDYNLIB) $(ROOTCOMPATLINKS)
 
 include		$(SRC)/cmd/sgs/rtld/Makefile.targ
-include		$(SRC)/Makefile.master.64

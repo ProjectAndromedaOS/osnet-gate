@@ -20,6 +20,7 @@
  */
 /*
  * Copyright (c) 2003, 2010, Oracle and/or its affiliates. All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /* Copyright (c) 1984, 1986, 1987, 1988, 1989 AT&T */
@@ -1511,7 +1512,7 @@ extern void	nfs4_inactive_thread(mntinfo4_t *mi);
 extern void	nfs4_inactive_otw(vnode_t *, cred_t *);
 extern int	nfs4_putpages(vnode_t *, u_offset_t, size_t, int, cred_t *);
 
-extern int	nfs4_setopts(vnode_t *, model_t, struct nfs_args *);
+extern int	nfs4_setopts(vnode_t *, struct nfs_args *);
 extern void	nfs4_mnt_kstat_init(struct vfs *);
 
 extern void	rfs4call(struct mntinfo4 *, struct COMPOUND4args_clnt *,

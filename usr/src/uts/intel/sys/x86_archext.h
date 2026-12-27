@@ -1930,10 +1930,6 @@ extern int opteron_erratum_93;
 extern int opteron_erratum_91;
 #endif
 
-#if defined(OPTERON_ERRATUM_100)
-extern int opteron_erratum_100;
-#endif
-
 #if defined(OPTERON_ERRATUM_121)
 extern int opteron_erratum_121;
 #endif

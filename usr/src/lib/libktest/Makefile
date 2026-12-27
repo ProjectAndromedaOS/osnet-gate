@@ -11,6 +11,7 @@
 
 #
 # Copyright 2025 Oxide Computer Company
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 include ../Makefile.lib
@@ -20,7 +21,7 @@ HDRDIR = common
 
 # The 32-bit library is omitted for now.  This can be changed when the ktest
 # device gains 32-bit compatibility in its ioctl handlers.
-$(BUILD64)SUBDIRS += $(MACH64)
+SUBDIRS = $(MACH64)
 CHECKHDRS =
 
 all := TARGET = all

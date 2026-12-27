@@ -23,6 +23,7 @@
 # Use is subject to license terms.
 #
 # Copyright 2013 Nexenta Systems, Inc.  All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 #
@@ -38,8 +39,7 @@ ROOTHDRDIR=	$(ROOT)/usr/include/netsmb
 ROOTHDRS= $(HDRS:%=$(ROOTHDRDIR)/%)
 
 # ISA targets
-SUBDIRS = $(MACH)
-$(BUILD64)SUBDIRS += $(MACH64)
+SUBDIRS = $(MACH64)
 
 # conditional assignments
 all :=		TARGET= all

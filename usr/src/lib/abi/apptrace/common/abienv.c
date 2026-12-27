@@ -22,6 +22,7 @@
 /*
  * Copyright 2004 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <sys/types.h>
@@ -260,9 +261,7 @@ int
 build_interceptor_path(char *buf, size_t l, char const *path)
 {
 	char *p, *t, *f;
-#if defined(_LP64)
 	char *m;
-#endif
 	int ret;
 
 	/* Duplicate the path */
@@ -285,7 +284,6 @@ build_interceptor_path(char *buf, size_t l, char const *path)
 	*t = '\0';
 	f = ++t;
 
-#if defined(_LP64)
 	/*
 	 * As above except that in LP64 (for sparc) we'll get:
 	 *	/A/B/C/sparcv9/D.so.1
@@ -315,11 +313,6 @@ build_interceptor_path(char *buf, size_t l, char const *path)
 	ret = snprintf(buf, l, "%s/abi/%s/abi_%s", p, m, f);
 	if (access(buf, R_OK) != 0 && strncmp(buf, "/usr/", 5) != 0)
 		ret = snprintf(buf, l, "/usr%s/abi/%s/abi_%s", p, m, f);
-#else
-	ret = snprintf(buf, l, "%s/abi/abi_%s", p, f);
-	if (access(buf, R_OK) != 0 && strncmp(buf, "/usr/", 5) != 0)
-		ret = snprintf(buf, l, "/usr%s/abi/abi_%s", p, f);
-#endif
 
 done:
 	free(p);

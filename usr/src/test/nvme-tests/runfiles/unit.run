@@ -12,6 +12,7 @@
 #
 # Copyright 2025 Oxide Computer Company
 # Copyright 2026 Edgecast Cloud LLC.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 #
@@ -30,26 +31,17 @@ outputdir = /var/tmp/test_results
 
 [/opt/nvme-tests/tests/unit]
 tests = [
-	'feature.32',
 	'feature.64',
-	'firmware.32',
 	'firmware.64',
-	'format.32',
 	'format.64',
-	'identify.32',
 	'identify.64',
-	'logs.32',
 	'logs.64',
-	'nsmgmt.32',
 	'nsmgmt.64',
-	'version.32',
 	'version.64',
-	'vuc.32',
 	'vuc.64'
 	]
 
 [/opt/nvme-tests/tests/libnvme]
 tests = [
-	'sctostr.32',
 	'sctostr.64'
 	]

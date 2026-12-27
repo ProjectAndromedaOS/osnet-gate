@@ -25,6 +25,7 @@
 #
 # Copyright 2015 Nexenta Systems, Inc.  All rights reserved.
 # Copyright 2019 OmniOS Community Edition (OmniOSce) Association.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 %.o:		../common/%.c
@@ -62,7 +63,6 @@ check_struct_layout: gen_struct_layout gen_layout_obj.o
 
 # We need CTF data in this object.
 gen_layout_obj.o := CFLAGS += $(CTF_FLAGS)
-gen_layout_obj.o := CFLAGS64 += $(CTF_FLAGS)
 gen_layout_obj.o := POST_PROCESS_O = $(CTFCONVERT_O)
 
 gen_struct_layout:	../common/gen_struct_layout.c

@@ -22,6 +22,7 @@
 /*
  * Copyright 2004 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #ifndef	_PISADEP_H
@@ -60,10 +61,6 @@ extern int Pissyscall_text(struct ps_prochandle *, const void *buf,
 /* amd64 stack doubleword aligned, unaligned in 32-bit mode  */
 #define	PSTACK_ALIGN32(sp)	((sp) & ~(2 * sizeof (int64_t) - 1))
 #define	PSTACK_ALIGN64(sp)	(sp)
-#elif defined(__i386)
-/* i386 stack is unaligned */
-#define	PSTACK_ALIGN32(sp)	(sp)
-#define	PSTACK_ALIGN64(sp)	ALIGN32(sp)
 #elif defined(__sparc)
 /* sparc stack is doubleword aligned for 64-bit values */
 #define	PSTACK_ALIGN32(sp)	((sp) & ~(2 * sizeof (int32_t) - 1))

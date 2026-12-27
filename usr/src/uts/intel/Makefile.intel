@@ -28,6 +28,7 @@
 # Copyright 2019 Peter Tribble.
 # Copyright 2025 Oxide Computer Company
 # Copyright 2023 Racktop Systems, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 #
@@ -113,8 +114,8 @@ CFLAGS_XARCH_32		= $(i386_CFLAGS)
 CFLAGS_XARCH_64		= $(amd64_CFLAGS)
 CFLAGS_XARCH		= $(CFLAGS_XARCH_$(CLASS))
 
-COPTFLAG_32		= $(COPTFLAG)
-COPTFLAG_64		= $(COPTFLAG64)
+COPTFLAG_32		= $(i386_COPTFLAG)
+COPTFLAG_64		= $(amd64_COPTFLAG)
 COPTIMIZE		= $(COPTFLAG_$(CLASS))
 
 CFLAGS			= $(CFLAGS_XARCH)

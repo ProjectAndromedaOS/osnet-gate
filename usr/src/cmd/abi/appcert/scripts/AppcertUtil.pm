@@ -1,6 +1,7 @@
 #
 # Copyright 2005 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 # CDDL HEADER START
 #
@@ -1789,21 +1790,11 @@ sub load_misc_check_databases
 						}
 						#
 						# check for existence of sparc
-						# and x86 64 bit versions.
+						# 64 bit versions.
 						#
 						$lib64 = $lib2;
 						$lib64 =~
 						    s,/lib/,/lib/sparcv9/,;
-						if (-e $lib64) {
-							push(@libs, $lib64);
-						}
-						$lib64 = $lib2;
-						$lib64 =~ s,/lib/,/lib/amd64/,;
-						if (-e $lib64) {
-							push(@libs, $lib64);
-						}
-						$lib64 = $lib2;
-						$lib64 =~ s,/lib/,/lib/64/,;
 						if (-e $lib64) {
 							push(@libs, $lib64);
 						}

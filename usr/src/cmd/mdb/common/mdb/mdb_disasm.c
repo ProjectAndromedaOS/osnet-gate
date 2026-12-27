@@ -24,6 +24,7 @@
  */
 /*
  * Copyright 2011 Joyent, Inc.  All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <mdb/mdb_disasm_impl.h>
@@ -559,9 +560,6 @@ mdb_dis_ctor_f *const mdb_dis_builtins[] = {
 	ia16_create,
 	ia32_create,
 	amd64_create,
-#elif defined(__i386)
-	ia16_create,
-	ia32_create,
 #elif defined(__sparc)
 	sparc1_create,
 	sparc2_create,

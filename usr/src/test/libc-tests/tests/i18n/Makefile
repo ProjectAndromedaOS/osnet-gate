@@ -11,6 +11,7 @@
 
 #
 # Copyright 2020 Richard Hansen <rhansen@rhansen.org>
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 include $(SRC)/Makefile.master
@@ -21,4 +22,3 @@ PROG = bindtextdomain_test
 include ../Makefile.com
 
 LDLIBS += -lumem
-LDLIBS64 += -lumem

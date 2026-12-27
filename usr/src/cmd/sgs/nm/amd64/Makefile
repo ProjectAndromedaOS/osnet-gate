@@ -24,9 +24,11 @@
 #
 # Copyright (c) 2019, Joyent, Inc.
 # Copyright 2019 OmniOS Community Edition (OmniOSce) Association.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 PROG=		nm
+XPG4PROG=	nm
 
 ARFORMAT=	PORTAR
 
@@ -36,34 +38,45 @@ include		../../Makefile.com
 COMOBJS=	nm.o
 
 OBJS=		$(COMOBJS)
+XPG4OBJS=	objs.xpg4/nm.o
 
 SRCS=		$(COMOBJS:%.o=../common/%.c)
 
-LDFLAGS +=	'-R$$ORIGIN/../../../lib/$(MACH64)'
+LDFLAGS +=	'-R$$ORIGIN/../../lib'
 INCLIST=	-I../../include -I../../include/i386 \
 		-I$(SRC)/uts/$(ARCH)/sys
 CPPFLAGS=	$(INCLIST) $(DEFLIST) $(CPPFLAGS.master) -I$(ELFCAP)
 
-LDLIBS +=	$(CONVLIBDIR64) -lconv $(ELFLIBDIR) -lelf
+LDLIBS +=	$(CONVLIBDIR) -lconv $(ELFLIBDIR) -lelf
+
+objs.xpg4/%.o := CPPFLAGS += -DXPG4
+
+objs.xpg4/%.o:	../common/%.c
+		$(COMPILE.c) -o $@ $<
 
 %.o:		../common/%.c
 		$(COMPILE.c) $<
 
-$(ROOTCCSBIN64)/%: %
-	$(INS.file)
-
 .KEEP_STATE:
 
-all:		$(PROG)
+all:		$(PROG) $(XPG4)
 
 $(PROG):	$(OBJS)
 		$(LINK.c) $(OBJS) -o $@ $(LDLIBS)
 		$(POST_PROCESS)
 
-install:	all $(ROOTPROG64) $(ROOTCCSBINLINK64)
+$(XPG4):	$(XPG4OBJS)
+		$(LINK.c) $(XPG4OBJS) -o $@ $(LDLIBS)
+		$(POST_PROCESS)
+
+$(XPG4OBJS):	objs.xpg4
+
+objs.xpg4:
+	-@mkdir -p $@
+
+install:	all $(ROOTPROG) $(ROOTXPG4PROG) $(ROOTCCSBINLINK)
 
 clean:
-		$(RM) $(OBJS) $(CLEANFILES)
+		$(RM) $(OBJS) $(XPG4OBJS) $(CLEANFILES)
 
 include		../../../Makefile.targ
-include		$(SRC)/Makefile.master.64

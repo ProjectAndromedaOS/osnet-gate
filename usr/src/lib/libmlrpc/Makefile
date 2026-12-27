@@ -23,6 +23,7 @@
 # Use is subject to license terms.
 #
 # Copyright 2013 Nexenta Systems, Inc.  All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 include $(SRC)/lib/Makefile.lib
@@ -34,8 +35,7 @@ ROOTHDRDIR=	$(ROOT)/usr/include/libmlrpc
 ROOTHDRS= $(HDRS:%=$(ROOTHDRDIR)/%)
 
 # ISA targets
-SUBDIRS = $(MACH)
-$(BUILD64)SUBDIRS += $(MACH64)
+SUBDIRS = $(MACH64)
 
 all :=		TARGET = all
 install :=	TARGET = install

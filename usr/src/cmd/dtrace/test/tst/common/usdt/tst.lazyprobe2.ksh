@@ -27,6 +27,7 @@
 
 #
 # Copyright (c) 2012 by Delphix. All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 if [ $# != 1 ]; then
@@ -41,7 +42,7 @@ dtrace=$1
 # the DTrace audit library.
 #
 
-LD_AUDIT_32=/usr/lib/dtrace/libdtrace_forceload.so ./tst.lazyprobe.exe &
+LD_AUDIT=/usr/lib/dtrace/libdtrace_forceload.so ./tst.lazyprobe.exe &
 id=$!
 
 ret=1

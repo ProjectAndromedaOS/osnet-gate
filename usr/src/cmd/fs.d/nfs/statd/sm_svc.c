@@ -23,6 +23,7 @@
  * Copyright (c) 1989, 2010, Oracle and/or its affiliates. All rights reserved.
  * Copyright (c) 2012, 2016 by Delphix. All rights reserved.
  * Copyright 2016 Nexenta Systems, Inc.  All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*	Copyright (c) 1984, 1986, 1987, 1988, 1989 AT&T	*/
@@ -39,7 +40,6 @@
  */
 
 #include <stdio.h>
-#include <stdio_ext.h>
 #include <stdlib.h>
 #include <ftw.h>
 #include <signal.h>
@@ -665,8 +665,6 @@ main(int argc, char *argv[])
 	if (setrlimit(RLIMIT_NOFILE, &rl) != 0)
 		syslog(LOG_ERR, "statd: unable to set RLIMIT_NOFILE to %d\n",
 		    rl.rlim_cur);
-
-	(void) enable_extended_FILE_stdio(-1, -1);
 
 	if (!debug) {
 		pipe_fd = daemonize_init();

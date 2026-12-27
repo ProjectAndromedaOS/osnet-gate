@@ -21,6 +21,7 @@
 #
 # Copyright 2009 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 LIBRARY=	libipf.a
@@ -56,7 +57,6 @@ OBJECTS=	addicmp.o addipopt.o bcopywrap.o \
 		printactiveaddr.o printactivenat.o printaddr.o
 
 include $(SRC)/lib/Makefile.lib
-include $(SRC)/lib/Makefile.lib.64
 include ../Makefile.ipf
 
 LIBS=		$(LIBRARY)

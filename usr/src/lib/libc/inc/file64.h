@@ -26,6 +26,7 @@
 
 /*
  * Copyright 2020 Robert Mustacchi
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -73,8 +74,6 @@ typedef struct {
 	void *std_data;
 } stdio_ops_t;
 
-#ifdef	_LP64
-
 /*
  * This structure cannot grow beyond its current size of 128 bytes. See the file
  * lib/libc/port/stdio/README.design for more information.
@@ -91,24 +90,6 @@ struct __FILE_TAG {
 	stdio_ops_t	*_ops;	/* Alternate impl ops */
 	char		__fill[24];	/* filler to bring size to 128 bytes */
 };
-
-#else
-
-/*
- * Stuff missing from our 32-bit FILE struct.
- */
-struct xFILEdata {
-	uintptr_t	_magic;	/* Check: magic number, must be first */
-	unsigned char	*_end;	/* the end of the buffer */
-	rmutex_t	_lock;	/* lock for this structure */
-	mbstate_t	_state;	/* mbstate_t */
-	int		_altfd;	/* alternate fd if > 255 */
-	stdio_ops_t	*_ops;	/* Alternate impl ops */
-};
-
-#define	XFILEINITIALIZER	{ 0, NULL, RECURSIVEMUTEX, DEFAULTMBSTATE }
-
-#endif	/*	_LP64	*/
 
 #ifdef	__cplusplus
 }

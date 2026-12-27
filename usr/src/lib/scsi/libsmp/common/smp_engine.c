@@ -21,11 +21,11 @@
 
 /*
  * Copyright (c) 2010, Oracle and/or its affiliates. All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <sys/types.h>
 #include <sys/isa_defs.h>
-#include <sys/systeminfo.h>
 #include <sys/scsi/generic/smp_frames.h>
 
 #include <stdio.h>
@@ -185,7 +185,6 @@ smp_engine_hold(const char *name)
 	const char *pluginpath, *p, *q;
 	char pluginroot[PATH_MAX];
 	char path[PATH_MAX];
-	char isa[257];
 
 	(void) pthread_mutex_lock(&_libsmp_lock);
 	ep = smp_engine_hold_cached(name);
@@ -193,13 +192,6 @@ smp_engine_hold(const char *name)
 		(void) pthread_mutex_unlock(&_libsmp_lock);
 		return (ep);
 	}
-
-#if defined(_LP64)
-	if (sysinfo(SI_ARCHITECTURE_64, isa, sizeof (isa)) < 0)
-		isa[0] = '\0';
-#else
-	isa[0] = '\0';
-#endif
 
 	if ((pluginpath = getenv("SMP_PLUGINPATH")) == NULL)
 		pluginpath = LIBSMP_DEFAULT_PLUGINDIR;
@@ -224,9 +216,8 @@ smp_engine_hold(const char *name)
 		if (pluginroot[0] != '/')
 			continue;
 
-		(void) snprintf(path, PATH_MAX, "%s/%s/%s/%s%s",
-		    pluginroot, LIBSMP_PLUGIN_ENGINE,
-		    isa, name, LIBSMP_PLUGIN_EXT);
+		(void) snprintf(path, PATH_MAX, "%s/%s/%s%s",
+		    pluginroot, LIBSMP_PLUGIN_ENGINE, name, LIBSMP_PLUGIN_EXT);
 
 		if (smp_engine_loadone(path) == 0) {
 			ep = smp_engine_hold_cached(name);

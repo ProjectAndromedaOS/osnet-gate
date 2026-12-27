@@ -26,6 +26,7 @@
 # usr/src/lib/hal/libhal/Makefile.com
 #
 # Copyright (c) 2018, Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
 LIBRARY =	libhal.a
 VERS =		.1.0.0
@@ -41,23 +42,18 @@ NATIVE_LIBS +=	libdbus-1.so
 
 SRCDIR =	../common
 
-CFLAGS +=	$(CCVERBOSE)
 CPPFLAGS +=	$(HAL_CONFIG_CPPFLAGS)
 CPPFLAGS +=	-DGETTEXT_PACKAGE=\"$(HAL_GETTEXT_PACKAGE)\" -DENABLE_NLS
 
 SMOFF += all_func_returns,leaks
 
 ROOTMAJLINK =	$(ROOTLIBDIR)/$(LIBRARY:.a=.so)$(VERS_MAJ)
-ROOTMAJLINK64 =	$(ROOTLIBDIR64)/$(LIBRARY:.a=.so)$(VERS_MAJ)
 
 .KEEP_STATE:
 
 all:		$(LIBS)
 
 $(ROOTMAJLINK):
-	-$(RM) $@; $(SYMLINK) $(DYNLIB) $@
-
-$(ROOTMAJLINK64):
 	-$(RM) $@; $(SYMLINK) $(DYNLIB) $@
 
 include $(SRC)/lib/Makefile.targ

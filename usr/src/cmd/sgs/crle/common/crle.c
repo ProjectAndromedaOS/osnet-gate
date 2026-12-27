@@ -21,6 +21,7 @@
 /*
  * Copyright 2009 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include	<sys/types.h>
@@ -43,8 +44,6 @@
  * Two passes of the arguments are carried out; the first collects any single
  * instance options and establishes defaults that might be appropriate for
  * other arguments:
- *
- *  -64		operate on, or apply, 64-bit objects (default is 32-bit).
  *
  *  -c file	defines the output configuration file.
  *
@@ -116,7 +115,6 @@ main(int argc, char **argv, char **envp)
 	Alist		*objdirs = NULL;
 	Objdir		*objdir, *iobjdir;
 	struct stat	ostatus, nstatus;
-	int		c_class;
 
 	if ((objdir = iobjdir = alist_append(&objdirs, NULL, sizeof (Objdir),
 	    AL_CNT_CRLE)) == NULL)
@@ -135,24 +133,12 @@ main(int argc, char **argv, char **envp)
 	crle.c_flags |= CRLE_ADDID;
 	crle.c_strbkts = 503;
 	crle.c_inobkts = 251;
-	c_class = M_CLASS;
 
 	/*
 	 * First argument pass.
 	 */
 	while ((c = getopt(argc, argv, MSG_ORIG(MSG_ARG_OPTIONS))) != -1) {
 		switch (c) {
-
-		case '6':			/* operate on 64-bit objects */
-			if (optarg[0] != '4') {
-				(void) fprintf(stderr,
-				    MSG_INTL(MSG_ARG_ILLEGAL), crle.c_name,
-				    MSG_ORIG(MSG_ARG_6), optarg);
-				error = 1;
-			}
-
-			c_class = ELFCLASS64;
-			break;
 
 		case 'A':			/* create optional */
 			/* FALLTHROUGH */	/*	alternative */
@@ -260,11 +246,7 @@ main(int argc, char **argv, char **envp)
 	 */
 	if (crle.c_confil == NULL) {
 		crle.c_flags |= CRLE_CONFDEF;
-		if (c_class == ELFCLASS32) {
-			crle.c_confil = (char *)MSG_ORIG(MSG_PTH_CONFIG);
-		} else {
-			crle.c_confil = (char *)MSG_ORIG(MSG_PTH_CONFIG_64);
-		}
+		crle.c_confil = (char *)MSG_ORIG(MSG_PTH_CONFIG);
 	}
 
 	/*
@@ -298,47 +280,15 @@ main(int argc, char **argv, char **envp)
 	 */
 	if ((crle.c_flags & CRLE_UPDATE) ||
 	    ((crle.c_flags & CRLE_CREAT) == 0)) {
-		switch (inspectconfig(&crle, c_class)) {
+		switch (inspectconfig(&crle)) {
 		case INSCFG_RET_OK:
 			if ((crle.c_flags & CRLE_UPDATE) == 0)
 				return (0);
 			break;
 		case INSCFG_RET_FAIL:
 			return (1);
-		case INSCFG_RET_NEED64:
-			c_class = ELFCLASS64;
-			break;
 		}
 	}
-
-	/*
-	 * Ensure that the right version (32 or 64-bit) of this program
-	 * is running. The 32 and 64-bit compilers may align fields within
-	 * structures differently. Using the right version of crle for
-	 * the config file ensures that all linker components will see
-	 * the same layout, without the need for special code.
-	 */
-#ifdef _ELF64
-	if (c_class == ELFCLASS32) {
-		(void) fprintf(stderr, MSG_INTL(MSG_ARG_CLASS),
-		    crle.c_name, crle.c_confil);
-		return (1);
-	}
-#else
-	if (c_class == ELFCLASS64) {
-		(void) conv_check_native(argv, envp);
-
-		/*
-		 * conv_check_native() should not return, as we expect
-		 * the 64-bit version to have executed on top of us.
-		 * If it does, it means there is no 64-bit support
-		 * available on this system.
-		 */
-		(void) fprintf(stderr, MSG_INTL(MSG_ISA32_NO64SUP),
-		    crle.c_name);
-		return (1);
-	}
-#endif
 
 	if (crle.c_flags & CRLE_VERBOSE)
 		(void) printf(MSG_INTL(MSG_DIA_CONFILE), crle.c_confil);
@@ -493,9 +443,6 @@ main(int argc, char **argv, char **envp)
 		int		flag = 0;
 
 		switch (c) {
-
-		case '6':
-			break;
 
 		case 'A':			/* alternative is optional */
 			flag = RTC_OBJ_OPTINAL;

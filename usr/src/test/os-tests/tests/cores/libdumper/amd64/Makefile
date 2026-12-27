@@ -11,12 +11,12 @@
 
 #
 # Copyright 2021 Oxide Computer Company
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 include ../Makefile.com
-include $(SRC)/lib/Makefile.lib.64
 
-install: all $(ROOTLIBS64) $(ROOTLINKS64)
+install: all $(ROOTLIBS) $(ROOTLINKS)
 
-$(ROOTLIBS64): $(ROOTLIBDIR64)
-$(ROOTLINKS64): $(ROOTLIBS64)
+$(ROOTLIBS): $(ROOTLIBDIR)
+$(ROOTLINKS): $(ROOTLIBS)

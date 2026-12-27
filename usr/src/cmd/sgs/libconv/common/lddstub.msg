@@ -21,12 +21,9 @@
 #
 # Copyright 2009 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
-@ MSG_ORG_32LDD_32STUB	"/../lib/lddstub"
-@ MSG_ORG_32LDD_64STUB	"/../lib/64/lddstub"
-@ MSG_ORG_64LDD_32STUB	"/../../lib/lddstub"
-@ MSG_ORG_64LDD_64STUB	"/../../lib/64/lddstub"
+@ MSG_ORG_LDDSTUB	"/../lib/lddstub"
 
 @ MSG_PTH_LDDSTUB	"/usr/lib/lddstub"
-@ MSG_PTH_LDDSTUB_64	"/usr/lib/64/lddstub"

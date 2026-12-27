@@ -22,6 +22,7 @@
 # Use is subject to license terms.
 #
 # Copyright (c) 2018, Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
 LIBRARY= libkmfberder.a
 VERS= .1
@@ -42,8 +43,6 @@ LIBS=	$(DYNLIB)
 
 
 CPPFLAGS	+=	-I$(ADJUNCT_PROTO)/usr/include/libxml2 \
-			-I$(INCDIR) -I../../include
-CPPFLAGS64	+=	-I$(ADJUNCT_PROTO)/usr/include/libxml2 \
 			-I$(INCDIR) -I../../include
 LDLIBS		+=	-lc
 

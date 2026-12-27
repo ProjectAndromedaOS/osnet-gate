@@ -11,6 +11,7 @@
 
 #
 # Copyright 2020 Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 include $(SRC)/cmd/Makefile.cmd
@@ -23,15 +24,14 @@ CSTD = $(CSTD_GNU99)
 ROOTOPTPKG = $(ROOT)/opt/os-tests
 TESTDIR = $(ROOTOPTPKG)/tests/syscall
 
-PROGS32 = $(PROGS:%=%.32)
 PROGS64 = $(PROGS:%=%.64)
-CMDS = $(PROGS32) $(PROGS64)
+CMDS = $(PROGS64)
 $(CMDS) := FILEMODE = 0555
 
-TESTDIRPROGS = $(PROGS32:%=$(TESTDIR)/%) \
+TESTDIRPROGS = \
 	$(PROGS64:%=$(TESTDIR)/%)
 
-all: $(PROGS32) $(PROGS64)
+all: $(PROGS64)
 
 install: all $(TESTDIR) $(TESTDIRPROGS)
 
@@ -47,9 +47,5 @@ $(TESTDIR)/%: %
 	$(INS.file)
 
 %.64: %.c
-	$(LINK64.c) -o $@ $< $(LDLIBS64)
-	$(POST_PROCESS)
-
-%.32: %.c
 	$(LINK.c) -o $@ $< $(LDLIBS)
 	$(POST_PROCESS)

@@ -20,6 +20,7 @@
 #
 #
 # Copyright (c) 2006, 2010, Oracle and/or its affiliates. All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 #
@@ -61,23 +62,14 @@ SYMBOL_VERSION SUNW_1.2 {
 # set of symbols. However, the assignment of symbol to version varies
 # between platforms:
 #    amd64:  SUNW_1.1 is empty, and SUNW_0.7 contains everything.
-#    i386, sparc: SUNW_1.1 contains 5 largefile API routines, and everything
-#	 else in in SUNW_0.7.
 #    sparcv9: Everything is in SUNW_1.1, and SUNW_0.7 is empty
 
 SYMBOL_VERSION SUNW_1.1 {
     global:
-$if _ELF32		# largefile APIs
-	alphasort64;
-	fopen64;
-	freopen64;
-	readdir64;
-	scandir64;
-$endif
-$if _x86 && _ELF64
+$if _x86
 	SUNW_1.1;
 $endif
-$if !(_sparc && _ELF64)
+$if !_sparc
 } SUNW_0.7;
 
 SYMBOL_VERSION SUNW_0.7 {
@@ -155,12 +147,9 @@ $endif
 $if _sparc
 	longjmp;
 	setjmp;
-$elif _x86 && _ELF32
-	longjmp		{ TYPE = FUNCTION; FILTER = libc.so.1; };
-	setjmp		{ TYPE = FUNCTION; FILTER = libc.so.1; };
 $endif
 
-$if _sparc && _ELF64
+$if _sparc
 } SUNW_0.7;
 
 SYMBOL_VERSION SUNW_0.7 {
@@ -192,16 +181,6 @@ $if _sparc
 	_longjmp;
 	_setjmp;
 	__sigcleanup;
-$if _ELF32
-	syscall		{ TYPE = FUNCTION; FILTER = libc.so.1; };
-$endif
-$endif
-
-$if _x86 && _ELF32
-	_longjmp	{ TYPE = FUNCTION; FILTER = libc.so.1; };
-	_setjmp		{ TYPE = FUNCTION; FILTER = libc.so.1; };
-	_syscall	{ TYPE = FUNCTION; FILTER = libc.so.1; };
-	_times		{ TYPE = FUNCTION; FILTER = libc.so.1; };
 $endif
 
     local:

@@ -1,6 +1,7 @@
 #
 # Copyright (c) 1996, 2010, Oracle and/or its affiliates. All rights reserved.
 # Copyright 2022 Garrett D'Amore <garrett@damore.org>
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 # CDDL HEADER START
 #
@@ -55,8 +56,6 @@
 @ MSG_ELF_LIBELF	"%s: libelf: version not supported: %d"
 @ MSG_ELF_BADMAGIC	"%s: %s: bad magic number\n"
 @ MSG_ELF_CLASS		"%s: %s: ELF class: %s: unrecognized\n"
-@ MSG_ELF_KCLASS32	"%s: %s: ELF class: %s: is incompatible with 32-bit \
-			 system\n"
 @ MSG_ELF_MACHTYPE	"%s: %s: ELF machine type: %s: is incompatible with \
 			 system\n"
 @ MSG_ELF_DATA		"%s: %s: ELF byte order: %s: is incompatible with \
@@ -91,8 +90,6 @@
 @ MSG_PTH_USRLIB	"/usr/lib"
 @ MSG_PTH_ETCLIB	"/etc/lib"
 
-@ MSG_LD_PRELOAD_32	"LD_PRELOAD_32"
-@ MSG_LD_PRELOAD_64	"LD_PRELOAD_64"
 @ MSG_LD_PRELOAD	"LD_PRELOAD"
 
 @ MSG_SUNW_OST_SGS	"SUNW_OST_SGS"

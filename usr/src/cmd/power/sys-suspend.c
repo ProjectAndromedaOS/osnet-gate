@@ -23,6 +23,7 @@
  * Use is subject to license terms.
  * Copyright 2012 Milan Jurik. All rights reserved.
  * Copyright 2023 OmniOS Community Edition (OmniOSce) Association.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -76,7 +77,7 @@ struct utmpx	utmp;
 #define	AUTHNAME_SUSPEND_DISK	"solaris.system.power.suspend.disk"
 
 /* Platform specific definitions */
-#ifdef i386
+#ifdef __x86
 #define	AD_CHECK_SUSPEND	AD_CHECK_SUSPEND_TO_RAM
 #define	AD_SUSPEND		AD_SUSPEND_TO_RAM
 #define	ADT_FCN			ADT_UADMIN_FCN_AD_SUSPEND_TO_RAM

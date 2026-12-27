@@ -11,6 +11,7 @@
 
 #
 # Copyright 2021 Oxide Computer Company
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 SCRIPTS = core_prereqs coretests
@@ -23,7 +24,7 @@ ROOTOPTPROGS = $(SCRIPTS:%=$(ROOTOPTCORE)/%)
 
 .KEEP_STATE:
 
-all: $(PROGS32) $(PROGS64)
+all: $(PROGS64)
 
 install: $(ROOTOPTPROGS)
 

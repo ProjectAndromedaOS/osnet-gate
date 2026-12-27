@@ -24,6 +24,7 @@
  */
 /*
  * Copyright 2014 Nexenta Systems, Inc.  All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 /* Copyright (c) 1983, 1984, 1985, 1986, 1987, 1988, 1989 AT&T */
 /* All Rights Reserved */
@@ -95,7 +96,6 @@
 
 #include <dlfcn.h>
 #include <stdio.h>
-#include <stdio_ext.h>
 #include <sys/types.h>
 #include <unistd.h>
 #include <stdlib.h>
@@ -229,7 +229,6 @@ main(int argc, char *argv[])
 		if (setrlimit(RLIMIT_NOFILE, &rl) != 0)
 			syslog(LOG_ERR, "setrlimit failed");
 	}
-	(void) enable_extended_FILE_stdio(-1, -1);
 
 	openlog("rpcbind", LOG_CONS, LOG_DAEMON);
 

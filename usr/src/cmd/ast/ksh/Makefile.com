@@ -24,6 +24,7 @@
 #
 # Copyright (c) 2018, Joyent, Inc.
 # Copyright 2021 OmniOS Community Edition (OmniOSce) Association.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
 SHELL=/usr/bin/ksh93
 
@@ -54,7 +55,6 @@ CPPFLAGS= \
 	$(LIBSHELLCPPFLAGS)
 
 CFLAGS += $(ASTCFLAGS)
-CFLAGS64 += $(ASTCFLAGS64)
 
 # Workaround for CR#6628728 ("|memcntl()| prototype not available for C99/XPG6")
 pmain.o	:= CERRWARN += -_gcc=-Wno-implicit-function-declaration
@@ -91,27 +91,5 @@ clean:
 # We explicitly delete "ksh" and "ksh93" to catch changes in
 # BUILD_KSH93_AS_BINKSH (see Makefile.ksh93switch)
 CLOBBERFILES += ksh ksh93
-
-# Install rule for $(MACH)/Makefile (32bit)
-INSTALL.ksh.32bit=@ \
-	(print "$(POUND_SIGN) Installing 32bit $(PROG) aliases $(USRKSH_ALIAS_LIST)" ; \
-	set -o xtrace ; \
-	for i in $(USRKSH_ALIAS_LIST) ; do \
-		[[ "$$i" == "$(PROG)" ]] && continue ; \
-		$(RM) "$(ROOTBIN32)/$$i" ; \
-		$(LN) "$(ROOTBIN32)/$(PROG)" "$(ROOTBIN32)/$$i" ; \
-	done \
-	)
-
-# Install rule for $(MACH64)/Makefile (64bit)
-INSTALL.ksh.64bit=@ \
-	(print "$(POUND_SIGN) Installing 64bit $(PROG) aliases $(USRKSH_ALIAS_LIST)" ; \
-	set -o xtrace ; \
-	for i in $(USRKSH_ALIAS_LIST) ; do \
-		[[ "$$i" == "$(PROG)" ]] && continue ; \
-		$(RM) "$(ROOTBIN64)/$$i" ; \
-		$(SYMLINK) "../../bin/$$i" "$(ROOTBIN64)/$$i" ; \
-	done \
-	)
 
 include ../Makefile.testshell

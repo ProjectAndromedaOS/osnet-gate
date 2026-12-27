@@ -21,6 +21,7 @@
 # Copyright (c) 2006, 2010, Oracle and/or its affiliates. All rights reserved.
 # Copyright (c) 2016 by Delphix. All rights reserved.
 # Copyright (c) 2018, Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 LIBRARY =	libshare.a
 VERS =		.1
@@ -41,7 +42,6 @@ LDLIBS +=	-lc -lnsl -lscf -lzfs -luuid -lxml2 -lnvpair
 NATIVE_LIBS +=	libxml2.so
 
 #add nfs/lib directory as part of the include path
-CFLAGS +=	$(CCVERBOSE)
 CSTD +=		$(CSTD_GNU99)
 
 CPPFLAGS +=	-D_REENTRANT -I$(NFSLIB_DIR) \

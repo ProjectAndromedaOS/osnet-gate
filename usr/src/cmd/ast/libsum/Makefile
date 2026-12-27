@@ -24,14 +24,14 @@
 # Use is subject to license terms.
 #
 # Copyright 2021 OmniOS Community Edition (OmniOSce) Association.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 SHELL= /usr/bin/ksh93
 
 include		$(SRC)/lib/Makefile.lib
 
-SUBDIRS= $(MACH)
-$(BUILD64)SUBDIRS += $(MACH64)
+SUBDIRS= $(MACH64)
 
 all :=		TARGET= all
 clean :=	TARGET= clean
@@ -45,12 +45,10 @@ _feature :=	TARGET= _feature
 .PARALLEL: $(SUBDIRS)
 
 all clean clobber install _feature: $(SUBDIRS)
-_msg: $(MACH)
-
+_msg: $(MACH64)
 include Makefile.defs
 HDRS= $(HEADERINSTALL)
-HDRDIR32= $(MACH)/ast
-HDRDIR64= $(MACH64)/ast
+HDRDIR= $(MACH64)/ast
 include ../Makefile.asthdr
 
 install_h: $(SUBDIRS) .WAIT $(ROOTHDRS)

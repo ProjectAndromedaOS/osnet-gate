@@ -24,6 +24,7 @@
 # Use is subject to license terms.
 #
 # Copyright 2015 RackTop Systems.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 all: $(PROG) $(DMODPROG)
@@ -59,9 +60,6 @@ clobber: clean
 install_h:
 
 $(ROOTPROG): $$(@D) $(PROG)
-	$(RM) $@; $(INS) -s -m 0755 -f $(@D) $(PROG)
-
-$(ROOTPROG64): $$(@D) $(PROG)
 	$(RM) $@; $(INS) -s -m 0755 -f $(@D) $(PROG)
 
 $(ROOTDMOD): $$(@D) $(DMODPROG)

@@ -21,17 +21,16 @@
 #
 # Copyright 2009 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 include ../Makefile.com
-include $(SRC)/lib/Makefile.lib.64
-
 
 #
 # XX64
 #   work around the problem that gcc currently produces
 #   buggy gcc -mcmodel=small code
 #
-CFLAGS64 += $(C_PICFLAGS64)
+CFLAGS += $(C_PICFLAGS)
 
 install: all

@@ -21,6 +21,7 @@
 #
 # Copyright 2006 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 LIBRARY= libsmedia.a
@@ -41,7 +42,6 @@ CLEANFILES +=	$(DERIVED_FILES:%=../common/%)
 
 CPPFLAGS += -D_REENTRANT -I$(SRC)/cmd/smserverd/
 CFLAGS +=	$(CCVERBOSE)
-CFLAGS64 +=	$(CCVERBOSE)
 
 CERRWARN +=	-_gcc=-Wno-unused-variable
 

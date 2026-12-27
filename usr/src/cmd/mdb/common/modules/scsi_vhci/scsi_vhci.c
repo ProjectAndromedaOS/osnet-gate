@@ -23,6 +23,7 @@
  * Use is subject to license terms.
  *
  * Copyright 2019 Joyent, Inc.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <sys/kmem.h>
@@ -438,16 +439,10 @@ dump_states(uintptr_t array_vaddr, int verbose, struct i_ddi_soft_state *sp)
 		return (DCMD_OK);
 	if (verbose) {
 	/*
-	 * ss->size is of type size_t which is 4 bytes and 8 bytes
-	 * on 32-bit and 64-bit systems respectively.
+	 * ss->size is of type size_t, which is 8 bytes.
 	 */
-#ifdef _LP64
 		mdb_printf("Softstate size is %lld(0x%llx) bytes.\n\n",
 		    ss->size, ss->size);
-#else
-		mdb_printf("Softstate size is %ld(0x%lx) bytes.\n\n",
-		    ss->size, ss->size);
-#endif
 		mdb_printf("state pointer\t\t\t\t\tinstance\n");
 		mdb_printf("=============\t\t\t\t\t========\n");
 	}

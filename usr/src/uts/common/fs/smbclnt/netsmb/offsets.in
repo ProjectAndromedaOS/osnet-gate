@@ -23,13 +23,14 @@
 \ Copyright 2018 Nexenta Systems, Inc.  All rights reserved.
 \ Copyright 2009 Sun Microsystems, Inc.  All rights reserved.
 \ Use is subject to license terms.
+\ Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 \
 
 \
 \ offsets.in: input file for the ctfstabs program,
 \ used to generate ioc_check.h - which verifies
-\ invariance of our ioctl data structures across
-\ 32-bit and 64-bit ABIs.
+\ that the layout of our ioctl data structures
+\ matches ioc_check.ref.
 \
 
 #ifndef	_GENASSYM

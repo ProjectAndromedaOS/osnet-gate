@@ -27,6 +27,7 @@
 
 #
 # Copyright (c) 2012 by Delphix. All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 set name=pkg.fmri value=pkg:/developer/dtrace@$(PKGVERS)
@@ -147,18 +148,10 @@ file path=usr/include/sys/fasttrap_isa.h
 file path=usr/include/sys/lockstat.h
 file path=usr/include/sys/sdt.h
 dir  path=usr/lib
-dir  path=usr/lib/$(ARCH64)
-link path=usr/lib/$(ARCH64)/libdtrace.so target=libdtrace.so.1
-file path=usr/lib/$(ARCH64)/libdtrace.so.1
-link path=usr/lib/$(ARCH64)/libdtrace_jni.so target=libdtrace_jni.so.1
-file path=usr/lib/$(ARCH64)/libdtrace_jni.so.1
 dir  path=usr/lib/devfsadm group=sys
 dir  path=usr/lib/devfsadm/linkmod group=sys
 file path=usr/lib/devfsadm/linkmod/SUNW_dtrace_link.so group=sys
 dir  path=usr/lib/dtrace
-dir  path=usr/lib/dtrace/64
-file path=usr/lib/dtrace/64/drti.o mode=0444
-file path=usr/lib/dtrace/64/libdtrace_forceload.so mode=0555
 file path=usr/lib/dtrace/drti.o mode=0444
 file path=usr/lib/dtrace/errno.d mode=0444
 file path=usr/lib/dtrace/fc.d mode=0444
@@ -186,18 +179,10 @@ link path=usr/lib/libdtrace_jni.so target=libdtrace_jni.so.1
 file path=usr/lib/libdtrace_jni.so.1
 dir  path=usr/lib/mdb group=sys
 dir  path=usr/lib/mdb/kvm group=sys
-dir  path=usr/lib/mdb/kvm/$(ARCH64) group=sys
-file path=usr/lib/mdb/kvm/$(ARCH64)/dtrace.so group=sys mode=0555
+file path=usr/lib/mdb/kvm/dtrace.so group=sys mode=0555
 dir  path=usr/lib/mdb/raw group=sys
-dir  path=usr/lib/mdb/raw/$(ARCH64) group=sys
-file path=usr/lib/mdb/raw/$(ARCH64)/dof.so group=sys mode=0555
 file path=usr/lib/mdb/raw/dof.so group=sys mode=0555
 dir  path=usr/sbin
-dir  path=usr/sbin/$(ARCH64)
-link path=usr/sbin/$(ARCH64)/dtrace target=../../sbin/dtrace
-link path=usr/sbin/$(ARCH64)/intrstat target=../../sbin/intrstat
-link path=usr/sbin/$(ARCH64)/lockstat target=../../sbin/lockstat
-link path=usr/sbin/$(ARCH64)/plockstat target=../../sbin/plockstat
 file path=usr/sbin/dtrace mode=0555
 file path=usr/sbin/intrstat mode=0555
 file path=usr/sbin/lockstat mode=0555

@@ -23,6 +23,7 @@
 # Use is subject to license terms.
 #
 # Copyright 2019 OmniOS Community Edition (OmniOSce) Association.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 LIBRARY=	0@0.a
@@ -37,10 +38,8 @@ include		$(SRC)/lib/Makefile.lib
 
 MAPFILES=
 ASFLAGS +=	-D_ASM $(CPPFLAGS)
-ASFLAGS64 +=	-D_ASM $(CPPFLAGS)
 DYNFLAGS +=	$(BLOCAL) $(ZNOVERSION) $(ZINITFIRST)
 LDLIBS +=	-lc
-BUILD.SO=       $(LD) -o $@ $(GSHARED) $(DYNFLAGS) $(CRTI) $(PICS) $(LDLIBS) $(CRTN)
 
 SRCS=		$(OBJECTS:%.o=../common/%.c)
 

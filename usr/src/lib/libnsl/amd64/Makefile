@@ -22,12 +22,12 @@
 #
 # Copyright 2006 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 #
 
 include ../Makefile.com
-include ../../Makefile.lib.64
 
 # We do a blanket override of these here because it's simpler to compile
 # the whole 64-bit library with PIC instead of "generically" compiling
@@ -35,4 +35,4 @@ include ../../Makefile.lib.64
 
 amd64_C_PICFLAGS = $(amd64_C_BIGPICFLAGS)
 
-install: all $(ROOTLIBS64) $(ROOTLINKS64) $(ROOTCOMPATLINKS64)
+install: all $(ROOTLIBS) $(ROOTLINKS) $(ROOTCOMPATLINKS)

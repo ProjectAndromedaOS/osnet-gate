@@ -42,9 +42,9 @@ CPPFLAGS=	-I${_UNW}/include -D_LIBUNWIND_IS_NATIVE_ONLY -D_DEBUG
 CFLAGS=		-std=c99 -fexceptions -funwind-tables -Werror=return-type
 CXXFLAGS=	-std=c++17 -nostdinc++ -fstrict-aliasing -funwind-tables \
 		-fno-exceptions -fno-rtti -Werror=return-type
-LDADD=		-L=/usr/lib/${MACHINE} -lc
-LIBDIR=		/usr/lib/${MACHINE}
-SDKLIBDIR=	/usr/sdk/lib/${MACHINE}
+LDADD=		-L=/usr/lib -lc
+LIBDIR=		/usr/lib
+SDKLIBDIR=	/usr/sdk/lib
 INCSRC=		${_UNW}/include
 INCS!=		awk '/^set\(files/ { f = 1; next } f && /^[ \t]*\)/ { exit } \
 		    f && NF && $$1 !~ /^\#/ { print $$1 }' \

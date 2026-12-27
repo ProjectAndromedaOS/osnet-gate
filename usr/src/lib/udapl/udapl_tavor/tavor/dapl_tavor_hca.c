@@ -21,6 +21,7 @@
 
 /*
  * Copyright (c) 2009, 2010, Oracle and/or its affiliates. All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <sys/types.h>
@@ -176,9 +177,6 @@ dapli_process_tavor_node(char *dev_path, int *hca_idx, int try_blueflame)
 {
 	char		path_buf[MAXPATHLEN];
 	int		i, idx, fd;
-#ifndef _LP64
-	int		tmpfd;
-#endif
 	size_t		pagesize;
 	void		*mapaddr;
 	pid_t		cur_pid;
@@ -240,21 +238,6 @@ dapli_process_tavor_node(char *dev_path, int *hca_idx, int try_blueflame)
 		dapl_os_unlock(&g_tavor_state_lock);
 		return (DAT_ERROR(DAT_INSUFFICIENT_RESOURCES, 0));
 	}
-#ifndef _LP64
-	/*
-	 * libc can't handle fd's greater than 255,  in order to
-	 * ensure that these values remain available make fd > 255.
-	 * Note: not needed for LP64
-	 */
-	tmpfd = fcntl(fd, F_DUPFD, 256);
-	if (tmpfd < 0) {
-		dapl_dbg_log(DAPL_DBG_TYPE_UTIL,
-		"process_tavor: cannot F_DUPFD: %s\n", strerror(errno));
-	} else {
-		(void) close(fd);
-		fd = tmpfd;
-	}
-#endif	/* _LP64 */
 
 	if (fcntl(fd, F_SETFD, FD_CLOEXEC) < 0) {
 		dapl_dbg_log(DAPL_DBG_TYPE_ERR,
@@ -473,9 +456,6 @@ dapls_ib_open_hca(
 	DAT_RETURN			dat_status;
 	struct dapls_ib_hca_handle	*hca_p;
 	int				fd;
-#ifndef _LP64
-	int				tmpfd;
-#endif
 	int				retval;
 	struct sockaddr *s;
 	struct sockaddr_in6 *v6addr;
@@ -493,23 +473,6 @@ dapls_ib_open_hca(
 	if (fd < 0) {
 		return (DAT_INSUFFICIENT_RESOURCES);
 	}
-
-#ifndef _LP64
-	/*
-	 * libc can't handle fd's greater than 255,  in order to
-	 * ensure that these values remain available make fd > 255.
-	 * Note: not needed for LP64
-	 */
-	tmpfd = fcntl(fd, F_DUPFD, 256);
-	if (tmpfd < 0) {
-		dapl_dbg_log(DAPL_DBG_TYPE_UTIL,
-		    "dapls_ib_open_hca: cannot F_DUPFD: %s\n",
-		    strerror(errno));
-	} else {
-		(void) close(fd);
-		fd = tmpfd;
-	}
-#endif	/* _LP64 */
 
 	if (fcntl(fd, F_SETFD, FD_CLOEXEC) < 0) {
 		dapl_dbg_log(DAPL_DBG_TYPE_ERR,

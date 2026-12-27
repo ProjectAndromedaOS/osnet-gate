@@ -35,6 +35,7 @@
 
 /*
  * Copyright (c) 2018, Joyent, Inc.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 /*
  * Sun Microsystems version of fmthard:
@@ -120,7 +121,7 @@ static diskaddr_t	lastlba = 0;	/* last LBA on 64-bit VTOC */
 #if defined(sparc)
 static char	*uboot = "boot";
 
-#elif defined(i386)
+#elif defined(__x86)
 /* use installboot(8) to install boot blocks */
 static char *uboot = "";
 #else
@@ -156,21 +157,21 @@ main(int argc, char **argv)
 #if defined(sparc)
 	while ((c = getopt(argc, argv, "ed:u:in:qs:")) != EOF)
 
-#elif defined(i386)
+#elif defined(__x86)
 	while ((c = getopt(argc, argv, "ed:u:in:qb:p:s:")) != EOF)
 
 #else
 #error No platform defined.
 #endif
 		switch (c) {
-#if defined(i386)
+#if defined(__x86)
 		case 'p':
 		case 'b':
 			(void) fprintf(stderr,
 			    "fmthard: -p and -b no longer supported."
 			    " Use installboot(8) to install boot blocks\n");
 			break;
-#endif	/* defined(i386) */
+#endif	/* defined(__x86) */
 
 		case 'd':
 			delta = optarg;
@@ -684,7 +685,7 @@ usage()
 "Usage:	fmthard [ -i ] [ -n volumename ] [ -s datafile ] [ -d arguments] \
 raw-device\n");
 
-#elif defined(i386)
+#elif defined(__x86)
 	(void) fprintf(stderr,
 "Usage:	fmthard [ -i ] [ -S ] [-I geom_file]  \
 -n volumename | -s datafile  [ -d arguments] raw-device\n");

@@ -21,6 +21,7 @@
 /*
  * Copyright 2008 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <stdio.h>
@@ -1787,19 +1788,11 @@ itm_ref_inc(const char		*itm)
 	    (hdr->spec[1] != ITM_SPEC_1) ||
 	    (hdr->spec[2] != ITM_SPEC_2) ||
 #if defined(_LITTLE_ENDIAN)
-#if defined(_LP64)
 	    ((hdr->spec[3] != ITM_SPEC_3_32_LITTLE_ENDIAN) &&
 	    (hdr->spec[3] != ITM_SPEC_3_64_LITTLE_ENDIAN)) ||
 #else
-	    (hdr->spec[3] != ITM_SPEC_3_32_LITTLE_ENDIAN) ||
-#endif
-#else
-#if defined(_LP64)
 	    ((hdr->spec[3] != ITM_SPEC_3_32_BIG_ENDIAN) &&
 	    (hdr->spec[3] != ITM_SPEC_3_64_BIG_ENDIAN)) ||
-#else
-	    (hdr->spec[3] != ITM_SPEC_3_32_BIG_ENDIAN) ||
-#endif
 #endif
 	    (hdr->version[0] != ITM_VER_0) ||
 	    (hdr->version[1] != ITM_VER_1) ||

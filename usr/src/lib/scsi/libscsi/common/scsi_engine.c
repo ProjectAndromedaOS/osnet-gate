@@ -22,11 +22,11 @@
 /*
  * Copyright (c) 2008, 2010, Oracle and/or its affiliates. All rights reserved.
  * Copyright (c) 2017, Joyent, Inc.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <sys/types.h>
 #include <sys/isa_defs.h>
-#include <sys/systeminfo.h>
 #include <sys/scsi/generic/commands.h>
 #include <sys/scsi/impl/commands.h>
 #include <sys/scsi/impl/uscsi.h>
@@ -54,7 +54,6 @@ get_engine(libscsi_hdl_t *hp, const char *name)
 	libscsi_engine_init_f init;
 	boolean_t found_lib = B_FALSE, found_init = B_FALSE;
 	int dirs_tried = 0;
-	char isa[257];
 
 	for (eip = hp->lsh_engines; eip != NULL; eip = eip->lsei_next) {
 		if (strcmp(eip->lsei_engine->lse_name, name) == 0)
@@ -63,13 +62,6 @@ get_engine(libscsi_hdl_t *hp, const char *name)
 
 	if ((engine_path = getenv("LIBSCSI_ENGINE_PATH")) == NULL)
 		engine_path = LIBSCSI_DEFAULT_ENGINE_PATH;
-
-#if defined(_LP64)
-	if (sysinfo(SI_ARCHITECTURE_64, isa, sizeof (isa)) < 0)
-		isa[0] = '\0';
-#else
-	isa[0] = '\0';
-#endif
 
 	for (p = engine_path; p != NULL; p = q) {
 		if ((q = strchr(p, ':')) != NULL) {
@@ -90,8 +82,8 @@ get_engine(libscsi_hdl_t *hp, const char *name)
 
 		++dirs_tried;
 
-		(void) snprintf(engine_lib, MAXPATHLEN, "%s/%s/%s%s",
-		    engine_dir, isa, name, LIBSCSI_ENGINE_EXT);
+		(void) snprintf(engine_lib, MAXPATHLEN, "%s/%s%s",
+		    engine_dir, name, LIBSCSI_ENGINE_EXT);
 
 		dl_hdl = dlopen(engine_lib,
 		    RTLD_LOCAL | RTLD_LAZY | RTLD_PARENT);

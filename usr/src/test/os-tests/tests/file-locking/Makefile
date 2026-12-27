@@ -11,12 +11,13 @@
 
 #
 # Copyright 2016 Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 include $(SRC)/cmd/Makefile.cmd
 include $(SRC)/test/Makefile.com
 
-OBJECTS=util.o runtests.32.o runtests.64.o acquire-lock.32.o acquire-lock.64.o
+OBJECTS=util.o runtests.64.o acquire-lock.64.o
 
 PROGS = \
 	runtests \
@@ -25,23 +26,22 @@ PROGS = \
 CSTD = $(CSTD_GNU99)
 
 SRCS = $(PROGS:%=%.c) $(UTILS:%.o=%.c)
-PROGS32 = $(PROGS:%=%.32)
 PROGS64 = $(PROGS:%=%.64)
 
 ROOTOPTDIR = $(ROOT)/opt/os-tests/tests/file-locking
-ROOTOPTPROGS = $(PROGS32:%=$(ROOTOPTDIR)/%) \
+ROOTOPTPROGS = \
 	$(PROGS64:%=$(ROOTOPTDIR)/%)
 
 .KEEP_STATE:
 
 install: $(ROOTOPTPROGS)
 
-all: $(PROGS32) $(PROGS64)
+all: $(PROGS64)
 
 clean:
-	-rm $(PROGS32) $(PROGS64)
+	-rm $(PROGS64)
 
-$(ROOTOPTPROGS): $(PROGS32) $(PROGS64) $(ROOTOPTDIR)
+$(ROOTOPTPROGS): $(PROGS64) $(ROOTOPTDIR)
 
 $(ROOTOPTDIR):
 	$(INS.dir)
@@ -53,20 +53,13 @@ $(ROOTOPTDIR)/%: %.ksh
 	$(INS.rename)
 
 %.64.o: %.c
-	$(COMPILE64.c) $< -o $@
-
-%.32.o: %.c
 	$(COMPILE.c) $< -o $@
 
 %.64: %.64.o util.64.o
-	$(LINK64.c) -o $@ $< util.64.o $(LDLIBS64)
-	$(POST_PROCESS)
-
-%.32: %.32.o util.32.o
-	$(LINK.c) -o $@ $< util.32.o $(LDLIBS)
+	$(LINK.c) -o $@ $< util.64.o $(LDLIBS)
 	$(POST_PROCESS)
 
 clobber:
-	$(RM) $(PROGS32) $(PROGS64)
+	$(RM) $(PROGS64)
 
 FRC:

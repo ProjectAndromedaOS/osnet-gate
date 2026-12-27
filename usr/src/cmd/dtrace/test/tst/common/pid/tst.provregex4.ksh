@@ -23,6 +23,7 @@
 #
 # Copyright 2008 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 #
@@ -46,25 +47,25 @@ cat > Makefile <<EOF
 all: main altlib.so
 
 main: main.o provmain.o
-	gcc -m32 -o main main.o provmain.o
+	gcc -m64 -o main main.o provmain.o
 
 main.o: main.c prov.h
-	gcc -m32 -c main.c
+	gcc -m64 -c main.c
 
 prov.h: prov.d
 	$dtrace -h -s prov.d
 
 provmain.o: prov.d main.o
-	$dtrace -G -32 -o provmain.o -s prov.d main.o
+	$dtrace -G -64 -o provmain.o -s prov.d main.o
 
 altlib.so: altlib.o provalt.o
-	gcc -m32 -shared -o altlib.so altlib.o provalt.o -lc
+	gcc -m64 -shared -o altlib.so altlib.o provalt.o -lc
 
 altlib.o: altlib.c prov.h
-	gcc -m32 -c altlib.c
+	gcc -m64 -c altlib.c
 
 provalt.o: prov.d altlib.o
-	$dtrace -G -32 -o provalt.o -s prov.d altlib.o
+	$dtrace -G -64 -o provalt.o -s prov.d altlib.o
 EOF
 
 cat > prov.d <<EOF

@@ -24,22 +24,16 @@
 # Use is subject to license terms.
 #
 # Copyright 2021 OmniOS Community Edition (OmniOSce) Association.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 # Specify the MACH we currently use to build and test ksh
 LIBSHELLMACH= $(MACH64)
 
 include ../../../Makefile.cmd
-include ../../../Makefile.cmd.64
 
 include ../Makefile.com
 
-ROOTLINK=$(PROG:%=$(ROOTBIN64)/%)
-
-install: all $(ROOTPROG) $(ROOTLINK)
-	$(INSTALL.ksh.64bit)
-
-$(ROOTLINK):
-	$(RM) $@; $(SYMLINK) ../../bin/ksh $@
+install: all $(ROOTPROG)
 
 include ../../../Makefile.targ

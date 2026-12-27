@@ -1,5 +1,6 @@
 #
 # Copyright (c) 2001, 2010, Oracle and/or its affiliates. All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 # CDDL HEADER START
 #
@@ -46,23 +47,11 @@ SYMBOL_VERSION SUNWprivate_1.1 {
 		# There is a different pltenter function for every platform
 $if _sparc
 
-$if _ELF32
-		la_sparcv8_pltenter;
-$elif _ELF64
 		la_sparcv9_pltenter;
-$else
-$error unknown sparc ELFCLASS
-$endif
 
 $elif _x86
 
-$if _ELF32
-		la_i86_pltenter;
-$elif _ELF64
 		la_amd64_pltenter;
-$else
-$error unknown x86 ELFCLASS
-$endif
 
 $else
 $error unknown platform

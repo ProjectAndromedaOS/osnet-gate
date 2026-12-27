@@ -21,6 +21,7 @@
 
 /*
  * Copyright (c) 1999, 2010, Oracle and/or its affiliates. All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include	<sys/types.h>
@@ -137,20 +138,12 @@ fablib(Crle_desc * crle, int flag)
 
 	switch (flag) {
 	case CRLE_EDLIB:
-#if M_CLASS == ELFCLASS64
-		path = MSG_ORIG(MSG_PTH_NEWDLP_64);
-#else
 		path = MSG_ORIG(MSG_PTH_NEWDLP);
-#endif
 		list = &crle->c_edlibpath;
 		break;
 
 	case CRLE_ESLIB:
-#if M_CLASS == ELFCLASS64
-		path = MSG_ORIG(MSG_PTH_NEWTD_64);
-#else
 		path = MSG_ORIG(MSG_PTH_NEWTD);
-#endif
 		list = &crle->c_eslibpath;
 		break;
 
@@ -180,9 +173,8 @@ getflags(Half flags)
  * Dump a configuration files information.  This routine is very close to the
  * scanconfig() in libcrle.
  */
-/*ARGSUSED2*/
 static INSCFG_RET
-scanconfig(Crle_desc * crle, Addr addr, int c_class)
+scanconfig(Crle_desc * crle, Addr addr)
 {
 	Conv_inv_buf_t		inv_buf1, inv_buf2, inv_buf3, inv_buf4;
 	Conv_dl_flag_buf_t	dl_flag_buf;
@@ -220,35 +212,17 @@ scanconfig(Crle_desc * crle, Addr addr, int c_class)
 	/*
 	 * The rest of the configuration file can only be examined by
 	 * a program of the same ELFCLASS, byte order, and hardware
-	 * architecture as the one that created it.
+	 * architecture as the one that created it.  Only 64-bit files
+	 * are supported.
 	 */
-#ifdef _ELF64
-	/* 64-bit program with an existing 32-bit file? Abort. */
 	if (!(head->ch_cnflags & RTC_HDR_64)) {
 		(void) fprintf(stderr, MSG_INTL(MSG_ARG_CLASS),
 		    crle->c_name, crle->c_confil);
 		return (INSCFG_RET_FAIL);
 	}
-#else
-	/* 32-bit program with an existing 64-bit file? Restart. */
-	if (head->ch_cnflags & RTC_HDR_64)
-		return (INSCFG_RET_NEED64);
 
 	/*
-	 * 32-bit program with an existing 32-bit file, but the
-	 * user specified the -64 option? Abort
-	 */
-	if (c_class != ELFCLASS32) {
-		(void) fprintf(stderr, MSG_INTL(MSG_ARG_CLASS),
-		    crle->c_name, crle->c_confil);
-		return (INSCFG_RET_FAIL);
-	}
-#endif
-	/*
-	 * Now that the ELFCLASS has been settled, ensure that the
-	 * byte order and hardware match. Unlike ELFCLASS, where restarting
-	 * the other version is an option, we cannot work around a mismatch
-	 * of these attributes.
+	 * Ensure that the byte order and hardware match.
 	 */
 	if (id) {		/* Rtc_id is present */
 		/*
@@ -308,16 +282,6 @@ scanconfig(Crle_desc * crle, Addr addr, int c_class)
 	if (head->ch_version == RTC_VER_ONE) {
 		(void) printf(MSG_INTL(MSG_ARG_UPDATE), crle->c_name,
 		    crle->c_confil, (int)head->ch_version);
-	}
-
-
-	if (!(crle->c_flags & CRLE_UPDATE) && (head->ch_cnflags & RTC_HDR_64)) {
-		/*
-		 * Construct the original command line argument.
-		 */
-		cmd = strdupa(MSG_ORIG(MSG_CMD_64));
-		if (aplist_append(&cmdline, cmd, AL_CNT_CRLE) == NULL)
-			return (INSCFG_RET_FAIL);
 	}
 
 
@@ -437,16 +401,10 @@ scanconfig(Crle_desc * crle, Addr addr, int c_class)
 		if (crle->c_flags & CRLE_UPDATE) {
 
 			if ((head->ch_cnflags & RTC_HDR_UPM) == 0) {
-				if (head->ch_cnflags & RTC_HDR_64)
-					str = conv_config_upm(str,
-					    MSG_ORIG(MSG_PTH_OLDDLP_64),
-					    MSG_ORIG(MSG_PTH_UPDLP_64),
-					    MSG_PTH_UPDLP_64_SIZE);
-				else
-					str = conv_config_upm(str,
-					    MSG_ORIG(MSG_PTH_OLDDLP),
-					    MSG_ORIG(MSG_PTH_UPDLP),
-					    MSG_PTH_UPDLP_SIZE);
+				str = conv_config_upm(str,
+				    MSG_ORIG(MSG_PTH_OLDDLP),
+				    MSG_ORIG(MSG_PTH_UPDLP),
+				    MSG_PTH_UPDLP_SIZE);
 			}
 			if (addlib(crle, &crle->c_edlibpath, str) != 0)
 				return (INSCFG_RET_FAIL);
@@ -478,11 +436,7 @@ scanconfig(Crle_desc * crle, Addr addr, int c_class)
 			/*
 			 * Indicate any system default.
 			 */
-#if M_CLASS == ELFCLASS64
-			(void) printf(MSG_INTL(MSG_DEF_NEWDLP_64));
-#else
 			(void) printf(MSG_INTL(MSG_DEF_NEWDLP));
-#endif
 		}
 	}
 
@@ -494,16 +448,9 @@ scanconfig(Crle_desc * crle, Addr addr, int c_class)
 		if (crle->c_flags & CRLE_UPDATE) {
 
 			if ((head->ch_cnflags & RTC_HDR_UPM) == 0) {
-				if (head->ch_cnflags & RTC_HDR_64)
-					str = conv_config_upm(str,
-					    MSG_ORIG(MSG_PTH_OLDTD_64),
-					    MSG_ORIG(MSG_PTH_UPTD_64),
-					    MSG_PTH_UPTD_64_SIZE);
-				else
-					str = conv_config_upm(str,
-					    MSG_ORIG(MSG_PTH_OLDTD),
-					    MSG_ORIG(MSG_PTH_UPTD),
-					    MSG_PTH_UPTD_SIZE);
+				str = conv_config_upm(str,
+				    MSG_ORIG(MSG_PTH_OLDTD),
+				    MSG_ORIG(MSG_PTH_UPTD), MSG_PTH_UPTD_SIZE);
 			}
 			if (addlib(crle, &crle->c_eslibpath, str) != 0)
 				return (INSCFG_RET_FAIL);
@@ -535,11 +482,7 @@ scanconfig(Crle_desc * crle, Addr addr, int c_class)
 			/*
 			 * Indicate any system default.
 			 */
-#if M_CLASS == ELFCLASS64
-			(void) printf(MSG_INTL(MSG_DEF_NEWTD_64));
-#else
 			(void) printf(MSG_INTL(MSG_DEF_NEWTD));
-#endif
 		}
 	}
 
@@ -878,7 +821,7 @@ scanconfig(Crle_desc * crle, Addr addr, int c_class)
 
 
 INSCFG_RET
-inspectconfig(Crle_desc * crle, int c_class)
+inspectconfig(Crle_desc * crle)
 {
 	INSCFG_RET	error;
 	int		fd;
@@ -894,12 +837,6 @@ inspectconfig(Crle_desc * crle, int c_class)
 		int	err = errno;
 
 		if (err == ENOENT) {
-#ifndef _ELF64
-			/* Must restart if user requested a 64-bit file */
-			if (c_class == ELFCLASS64)
-				return (INSCFG_RET_NEED64);
-#endif
-
 			/*
 			 * To allow an update (-u) from scratch, fabricate any
 			 * default search and secure paths that the user
@@ -933,14 +870,8 @@ inspectconfig(Crle_desc * crle, int c_class)
 				    conv_ehdr_mach(M_MACH,
 				    CONV_FMT_ALT_FILE, &inv_buf3));
 
-
-#if M_CLASS == ELFCLASS64
-				fmt1 = MSG_INTL(MSG_DEF_NEWDLP_64);
-				fmt2 = MSG_INTL(MSG_DEF_NEWTD_64);
-#else
 				fmt1 = MSG_INTL(MSG_DEF_NEWDLP);
 				fmt2 = MSG_INTL(MSG_DEF_NEWTD);
-#endif
 				(void) printf(fmt1);
 				(void) printf(fmt2);
 
@@ -976,7 +907,7 @@ inspectconfig(Crle_desc * crle, int c_class)
 	/*
 	 * Print the contents of the configuration file.
 	 */
-	error = scanconfig(crle, addr, c_class);
+	error = scanconfig(crle, addr);
 
 	(void) munmap((void *)addr, status.st_size);
 	return (error);

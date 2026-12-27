@@ -21,6 +21,7 @@
 
 #
 # Copyright (c) 2010, Oracle and/or its affiliates. All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 set name=pkg.fmri value=pkg:/developer/debug/mdb/module/module-qlc@$(PKGVERS)
@@ -33,8 +34,7 @@ dir  path=usr group=sys
 dir  path=usr/lib
 dir  path=usr/lib/mdb group=sys
 dir  path=usr/lib/mdb/kvm group=sys
-dir  path=usr/lib/mdb/kvm/$(ARCH64) group=sys
-file path=usr/lib/mdb/kvm/$(ARCH64)/qlc.so group=sys mode=0555
+file path=usr/lib/mdb/kvm/qlc.so group=sys mode=0555
 legacy pkg=SUNWqlcu \
     desc="Utilties associated with the Qlogic Fibre Channel Adapter" \
     name="Qlogic Fibre Channel Adapter Utilities (usr)"

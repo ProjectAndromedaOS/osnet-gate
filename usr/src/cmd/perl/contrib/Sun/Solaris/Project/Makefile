@@ -11,12 +11,12 @@
 #
 # Copyright 2014, OmniTI Computer Consulting, Inc. All rights reserved.
 # Copyright 2016 RackTop Systems.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 include $(SRC)/Makefile.master
 
 SUBDIRS=
-$(BUILDPERL32)SUBDIRS += $(MACH)
 $(BUILDPERL64)SUBDIRS += $(MACH64)
 
 all :=		TARGET = all

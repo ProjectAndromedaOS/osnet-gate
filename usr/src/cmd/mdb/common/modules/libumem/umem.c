@@ -26,6 +26,7 @@
 /*
  * Copyright 2019 Joyent, Inc.
  * Copyright (c) 2013, 2015 by Delphix. All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include "umem.h"
@@ -3859,11 +3860,7 @@ struct malloc_data {
 	uint32_t malloc_stat; /* == UMEM_MALLOC_ENCODE(state, malloc_size) */
 };
 
-#ifdef _LP64
 #define	UMI_MAX_BUCKET		(UMEM_MAXBUF - 2*sizeof (struct malloc_data))
-#else
-#define	UMI_MAX_BUCKET		(UMEM_MAXBUF - sizeof (struct malloc_data))
-#endif
 
 typedef struct umem_malloc_info {
 	size_t um_total;	/* total allocated buffers */
@@ -3972,12 +3969,10 @@ um_umem_buffer_cb(uintptr_t addr, void *buf, umem_malloc_info_t *ump)
 
 	ump->um_total++;
 
-#ifdef _LP64
 	if (ump->um_cp->cache_bufsize > UMEM_SECOND_ALIGN) {
 		m_addr += overhead;
 		overhead += sizeof (md);
 	}
-#endif
 
 	if (mdb_vread(&md, sizeof (md), m_addr) == -1) {
 		mdb_warn("unable to read malloc header at %p", m_addr);
@@ -3986,9 +3981,7 @@ um_umem_buffer_cb(uintptr_t addr, void *buf, umem_malloc_info_t *ump)
 
 	switch (UMEM_MALLOC_DECODE(md.malloc_stat, md.malloc_size)) {
 	case MALLOC_MAGIC:
-#ifdef _LP64
 	case MALLOC_SECOND_MAGIC:
-#endif
 		mallocsz = md.malloc_size - overhead;
 
 		ump->um_malloc++;
@@ -4204,10 +4197,8 @@ umem_malloc_info(uintptr_t addr, uint_t flags, int argc, const mdb_arg_t *argv)
 		return (DCMD_OK);
 
 	maxmalloc = c.cache_bufsize - sizeof (struct malloc_data);
-#ifdef _LP64
 	if (c.cache_bufsize > UMEM_SECOND_ALIGN)
 		maxmalloc -= sizeof (struct malloc_data);
-#endif
 
 	bzero(&mi, sizeof (mi));
 	mi.um_cp = &c;
@@ -4327,10 +4318,8 @@ umem_malloc_info(uintptr_t addr, uint_t flags, int argc, const mdb_arg_t *argv)
 
 	minmalloc = (idx == 0)? 0 : alloc_sizes[idx - 1];
 	if (minmalloc > 0) {
-#ifdef _LP64
 		if (minmalloc > UMEM_SECOND_ALIGN)
 			minmalloc -= sizeof (struct malloc_data);
-#endif
 		minmalloc -= sizeof (struct malloc_data);
 		minmalloc += 1;
 	}

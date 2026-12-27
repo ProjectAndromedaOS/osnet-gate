@@ -42,8 +42,9 @@
 .\"
 .\" Portions Copyright (c) 1992, X/Open Company Limited.  All Rights Reserved.
 .\" Copyright (c) 2006, Sun Microsystems, Inc. All Rights Reserved.
+.\" Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 .\"
-.TH FDOPEN 3C "Apr 18, 2006"
+.TH FDOPEN 3C "Dec 26, 2026"
 .SH NAME
 fdopen \- associate a stream with a file descriptor
 .SH SYNOPSIS
@@ -87,8 +88,8 @@ T}
 .LP
 The meaning of these flags is exactly as specified for the \fBfopen\fR(3C)
 function, except that modes beginning with \fIw\fR do not cause truncation of
-the file. A trailing \fBF\fR character can also be included in the \fImode\fR
-argument as described in \fBfopen\fR(3C) to enable extended FILE facility.
+the file. A trailing \fBF\fR character in the \fImode\fR argument is ignored, as
+described in \fBfopen\fR(3C).
 .sp
 .LP
 The mode of the stream must be allowed by the file access mode of the open
@@ -163,11 +164,7 @@ There is insufficient space to allocate a buffer.
 .sp
 .LP
 A process is allowed to have at least {\fBFOPEN_MAX\fR} \fBstdio\fR streams
-open at a time. For 32-bit applications, however, the underlying ABIs formerly
-required that no file descriptor used to access the file underlying a
-\fBstdio\fR stream have a value greater than 255. To maintain binary
-compatibility with earlier Solaris releases, this limit still constrains 32-bit
-applications.
+open at a time.
 .sp
 .LP
 File descriptors are obtained from calls like \fBopen\fR(2), \fBdup\fR(2),

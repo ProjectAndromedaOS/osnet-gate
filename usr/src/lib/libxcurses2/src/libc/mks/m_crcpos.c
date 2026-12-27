@@ -30,6 +30,7 @@
  * crcposix -- compute posix.2 compatable 32 bit CRC
  *
  * Copyright 1986, 1992 by Mortice Kern Systems Inc.  All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  *
  * The POSIX.2 (draft 10) CRC algorithm.
  * This is a 32 bit CRC with polynomial
@@ -47,11 +48,7 @@ static char rcsID[] = "$Header: /rd/src/libc/mks/rcs/m_crcpos.c 1.11 "
 #include <mks.h>
 
 /* layout is from the POSIX.2 Rationale */
-#if	defined(_LP64)
 static const unsigned int crctab[256] = {
-#else
-static const unsigned long crctab[256] = {
-#endif
 	0x00000000U,
 	0x04C11DB7U, 0x09823B6EU, 0x0D4326D9U, 0x130476DCU, 0x17C56B6BU,
 	0x1A864DB2U, 0x1E475005U, 0x2608EDB8U, 0x22C9F00FU, 0x2F8AD6D6U,
@@ -110,11 +107,7 @@ static const unsigned long crctab[256] = {
  * crcposix -- compute posix.2 compatible 32 bit CRC
  */
 void
-#if defined(_LP64)
 m_crcposix(unsigned int *crcp, const unsigned char *bp, size_t n)
-#else
-m_crcposix(unsigned long *crcp,	const unsigned char *bp, size_t n)
-#endif
 {
 	while (n-- > 0)
 	    *crcp = (*crcp << 8) ^ crctab[(unsigned char)((*crcp>>24)^*bp++)];

@@ -9,6 +9,7 @@
 # http://www.illumos.org/license/CDDL.
 #
 # Copyright 2026 Argo Technology East
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 PROG = efibootmgr
@@ -16,9 +17,7 @@ OBJS = efibootmgr.o
 SRCS = $(OBJS:%.o=%.c)
 
 include ../Makefile.cmd
-include ../Makefile.cmd.64
 
-CFLAGS += $(CCVERBOSE)
 CPPFLAGS += -I$(SRC)/lib/libefivar/common
 LDLIBS += -lefivar -lefi
 

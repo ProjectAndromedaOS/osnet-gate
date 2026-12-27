@@ -24,6 +24,7 @@
 /*
  * Copyright 2005 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #pragma weak __j0f = j0f
@@ -35,10 +36,6 @@
 
 #include "libm.h"
 #include <float.h>
-
-#if defined(__i386) && !defined(__amd64)
-extern int __swapRP(int);
-#endif
 
 static const float
 	zerof	= 0.0f,
@@ -329,9 +326,6 @@ j0f(float fx)
 {
 	float	f;
 	int	ix;
-#if defined(__i386) && !defined(__amd64)
-	int	rp;
-#endif
 
 	ix = *(int *)&fx & ~0x80000000;
 	if (ix >= 0x7f800000) {			/* nan or inf */
@@ -340,14 +334,7 @@ j0f(float fx)
 		return (zerof);
 	}
 
-#if defined(__i386) && !defined(__amd64)
-	rp = __swapRP(fp_extended);
-#endif
 	f = (float)__k_j0f(fx);
-#if defined(__i386) && !defined(__amd64)
-	if (rp != fp_extended)
-		(void) __swapRP(rp);
-#endif
 	return (f);
 }
 
@@ -404,9 +391,6 @@ y0f(float fx)
 {
 	float	f;
 	int	ix;
-#if defined(__i386) && !defined(__amd64)
-	int	rp;
-#endif
 
 	ix = *(int *)&fx;
 	if ((ix & ~0x80000000) > 0x7f800000)	/* nan */
@@ -419,14 +403,7 @@ y0f(float fx)
 	if (ix == 0x7f800000)			/* +inf */
 		return (zerof);
 
-#if defined(__i386) && !defined(__amd64)
-	rp = __swapRP(fp_extended);
-#endif
 	f = (float)__k_y0f(fx);
-#if defined(__i386) && !defined(__amd64)
-	if (rp != fp_extended)
-		(void) __swapRP(rp);
-#endif
 	return (f);
 }
 
@@ -500,22 +477,12 @@ j1f(float fx)
 {
 	float	f;
 	int	ix;
-#if defined(__i386) && !defined(__amd64)
-	int	rp;
-#endif
 
 	ix = *(int *)&fx & ~0x80000000;
 	if (ix >= 0x7f800000)			/* nan or inf */
 		return (onef / fx);
 
-#if defined(__i386) && !defined(__amd64)
-	rp = __swapRP(fp_extended);
-#endif
 	f = (float)__k_j1f(fx);
-#if defined(__i386) && !defined(__amd64)
-	if (rp != fp_extended)
-		(void) __swapRP(rp);
-#endif
 	return (f);
 }
 
@@ -578,9 +545,6 @@ y1f(float fx)
 {
 	float	f;
 	int	ix;
-#if defined(__i386) && !defined(__amd64)
-	int	rp;
-#endif
 
 	ix = *(int *)&fx;
 	if ((ix & ~0x80000000) > 0x7f800000)	/* nan */
@@ -593,14 +557,7 @@ y1f(float fx)
 	if (ix == 0x7f800000)			/* +inf */
 		return (zerof);
 
-#if defined(__i386) && !defined(__amd64)
-	rp = __swapRP(fp_extended);
-#endif
 	f = (float)__k_y1f(fx);
-#if defined(__i386) && !defined(__amd64)
-	if (rp != fp_extended)
-		(void) __swapRP(rp);
-#endif
 	return (f);
 }
 
@@ -610,9 +567,6 @@ jnf(int n, float fx)
 	double	a, b, temp, x, z, w, t, q0, q1, h;
 	float	f;
 	int	i, ix, sgn, m, k;
-#if defined(__i386) && !defined(__amd64)
-	int	rp;
-#endif
 
 	if (n < 0) {
 		n = -n;
@@ -634,9 +588,6 @@ jnf(int n, float fx)
 	if ((ix << 1) == 0)
 		return ((sgn)? -zerof : zerof);
 
-#if defined(__i386) && !defined(__amd64)
-	rp = __swapRP(fp_extended);
-#endif
 	fx = fabsf(fx);
 	x = (double)fx;
 	if ((double)n <= x) {
@@ -649,10 +600,6 @@ jnf(int n, float fx)
 			a = temp;
 		}
 		f = (float)b;
-#if defined(__i386) && !defined(__amd64)
-		if (rp != fp_extended)
-			(void) __swapRP(rp);
-#endif
 		return ((sgn)? -f : f);
 	}
 	if (ix < 0x3089705f) {
@@ -745,10 +692,6 @@ jnf(int n, float fx)
 		b = (t * __k_j0f(fx) / b);
 	}
 	f = (float)b;
-#if defined(__i386) && !defined(__amd64)
-	if (rp != fp_extended)
-		(void) __swapRP(rp);
-#endif
 	return ((sgn)? -f : f);
 }
 
@@ -758,9 +701,6 @@ ynf(int n, float fx)
 	double	a, b, temp, x;
 	float	f;
 	int	i, sign, ix;
-#if defined(__i386) && !defined(__amd64)
-	int	rp;
-#endif
 
 	sign = 0;
 	if (n < 0) {
@@ -784,9 +724,6 @@ ynf(int n, float fx)
 	if (ix == 0x7f800000)			/* +inf */
 		return (zerof);
 
-#if defined(__i386) && !defined(__amd64)
-	rp = __swapRP(fp_extended);
-#endif
 	a = __k_y0f(fx);
 	b = __k_y1f(fx);
 	x = (double)fx;
@@ -799,9 +736,5 @@ ynf(int n, float fx)
 		a = temp;
 	}
 	f = (float)b;
-#if defined(__i386) && !defined(__amd64)
-	if (rp != fp_extended)
-		(void) __swapRP(rp);
-#endif
 	return ((sign)? -f : f);
 }

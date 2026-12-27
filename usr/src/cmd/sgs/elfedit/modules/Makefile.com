@@ -24,6 +24,7 @@
 # Use is subject to license terms.
 #
 # Copyright 2019 OmniOS Community Edition (OmniOSce) Association.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 include		../../../../../lib/Makefile.lib
@@ -94,7 +95,6 @@ MAPFILES = ../common/mapfile-vers
 CPPFLAGS +=	-I../../../include -I../../../include/$(MACH) \
 		-I$(SRC)/lib/libc/inc  -D_REENTRANT
 LLDFLAGS =	'-R$$ORIGIN/../../../lib'
-LLDFLAGS64 =	'-R$$ORIGIN/../../../../lib/$(MACH64)'
 LDFLAGS +=	$(LLDFLAGS)
 DYNFLAGS +=	$(VERSREF)
 
@@ -109,16 +109,14 @@ CLEANFILES +=	$(BLTFILES) $(PICDIR)/*
 CLOBBERFILES +=	$(ELFEDITLIBS)
 
 ROOTELFEDITDIR=		$(ROOT)/usr/lib/elfedit
-ROOTELFEDITDIR64=	$(ROOT)/usr/lib/elfedit/$(MACH64)
-ROOTELFEDITLIBS=	$(ROOTELFEDITDIR)/$(MTARG)$(CAP_LIB) \
-			$(ROOTELFEDITDIR)/$(MTARG)$(DYN_LIB) \
-			$(ROOTELFEDITDIR)/$(MTARG)$(EHDR_LIB) \
-			$(ROOTELFEDITDIR)/$(MTARG)$(PHDR_LIB) \
-			$(ROOTELFEDITDIR)/$(MTARG)$(SHDR_LIB) \
-			$(ROOTELFEDITDIR)/$(MTARG)$(STR_LIB) \
-			$(ROOTELFEDITDIR)/$(MTARG)$(SYM_LIB) \
-			$(ROOTELFEDITDIR)/$(MTARG)$(SYMINFO_LIB)
-
+ROOTELFEDITLIBS=	$(ROOTELFEDITDIR)/$(CAP_LIB) \
+			$(ROOTELFEDITDIR)/$(DYN_LIB) \
+			$(ROOTELFEDITDIR)/$(EHDR_LIB) \
+			$(ROOTELFEDITDIR)/$(PHDR_LIB) \
+			$(ROOTELFEDITDIR)/$(SHDR_LIB) \
+			$(ROOTELFEDITDIR)/$(STR_LIB) \
+			$(ROOTELFEDITDIR)/$(SYM_LIB) \
+			$(ROOTELFEDITDIR)/$(SYMINFO_LIB)
 
 FILEMODE=	0755
 

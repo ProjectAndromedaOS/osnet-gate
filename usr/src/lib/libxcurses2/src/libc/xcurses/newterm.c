@@ -32,6 +32,7 @@
  * XCurses Library
  *
  * Copyright 1990, 1995 by Mortice Kern Systems Inc.  All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  *
  */
 
@@ -301,11 +302,7 @@ newterm(char *term, FILE *out_fp, FILE *in_fp)
 	if ((sp->_newscr = newwin(lines, columns, 0, 0)) == NULL)
 		goto error2;
 
-#if defined(_LP64)
 	sp->_hash = (unsigned int *) calloc(lines, sizeof (*sp->_hash));
-#else
-	sp->_hash = (unsigned long *) calloc(lines, sizeof (*sp->_hash));
-#endif
 	if (sp->_hash == NULL)
 		goto error2;
 

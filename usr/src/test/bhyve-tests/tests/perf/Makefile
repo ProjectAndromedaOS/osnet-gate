@@ -10,9 +10,9 @@
 #
 
 # Copyright 2023 Oxide Computer Company
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
 include $(SRC)/cmd/Makefile.cmd
-include $(SRC)/cmd/Makefile.cmd.64
 include $(SRC)/test/Makefile.com
 
 PROG =	entry_exit
@@ -43,7 +43,6 @@ CPPFLAGS =	-I$(COMPAT)/bhyve -I$(CONTRIB)/bhyve \
 		-I../common
 
 ASFLAGS +=	-D_ASM
-ASFLAGS64 +=	-D_ASM
 
 $(PROG) :=	LDLIBS += -lvmmapi
 

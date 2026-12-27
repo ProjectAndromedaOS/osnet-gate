@@ -11,9 +11,9 @@
 
 #
 # Copyright 2015 Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 ROOTLIBDIR = $(ROOT)/usr/lib/varpd
-ROOTLIBDIR64 = $(ROOT)/usr/lib/varpd/$(MACH64)
 
 MAPFILES += ../../libvarpd/common/mapfile-plugin

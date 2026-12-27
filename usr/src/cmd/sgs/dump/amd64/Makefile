@@ -24,6 +24,7 @@
 # Use is subject to license terms.
 #
 # Copyright 2019 OmniOS Community Edition (OmniOSce) Association.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 include		../Makefile.com
@@ -31,10 +32,6 @@ include		../Makefile.com
 .KEEP_STATE:
 
 include		../Makefile.targ
-include		$(SRC)/Makefile.master.64
 
-install:	$(ROOTPROG) $(ROOTPROG64) \
-	$(ROOTCCSBINLINK) $(ROOTCCSBINLINK64)
-
-$(ROOTBIN64)/dump:
-	$(RM) $@; $(SYMLINK) ../../bin/dump $@
+install:	$(ROOTPROG) \
+	$(ROOTCCSBINLINK)

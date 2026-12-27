@@ -24,6 +24,7 @@
 # Copyright (c) 2015 by Delphix. All rights reserved.
 # Copyright 2020 Joyent, Inc.
 # Copyright 2025 Hans Rosenfeld
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 PROG= zpool
@@ -34,7 +35,6 @@ POFILE= zpool.po
 CLEANFILES = $(OBJS)
 
 include ../Makefile.cmd
-include ../Makefile.cmd.64
 include ../Makefile.ctf
 include ../stat/Makefile.stat
 

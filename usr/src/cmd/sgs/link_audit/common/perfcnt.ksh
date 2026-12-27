@@ -22,6 +22,7 @@
 
 #
 # Copyright (c) 1996, 2010, Oracle and/or its affiliates. All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 usage() {
@@ -40,8 +41,7 @@ usage() {
 
 bindto=""
 bindfrom=""
-perfcntlib32="/opt/SUNWonld/lib/32/perfcnt.so.1"
-perfcntlib64="/opt/SUNWonld/lib/64/perfcnt.so.1"
+perfcntlib="/opt/SUNWonld/lib/perfcnt.so.1"
 
 optlet="f:t:l:"
 
@@ -60,8 +60,7 @@ do
 		bindto="$OPTARG"
 		;;
 	l)
-		perfcntlib32="$OPTARG"
-		perfcntlib64="$OPTARG"
+		perfcntlib="$OPTARG"
 		;;
 	\?)
 		usage
@@ -77,8 +76,7 @@ shift `expr $OPTIND - 1`
 
 PERFCNT_BINDTO="$bindto" \
 PERFCNT_BINDFROM="$bindfrom" \
-LD_AUDIT_32="$perfcntlib32" \
-LD_AUDIT_64="$perfcntlib64" \
+LD_AUDIT="$perfcntlib" \
 $*
 
 exit 0

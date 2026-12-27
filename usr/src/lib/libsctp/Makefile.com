@@ -21,6 +21,7 @@
 #
 # Copyright 2006 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 LIBRARY = libsctp.a
@@ -32,8 +33,6 @@ include ../../Makefile.lib
 SRCDIR =	../common
 LIBS =		$(DYNLIB)
 LDLIBS +=	-lsocket -lc
-
-CFLAGS +=	$(CCVERBOSE)
 
 .KEEP_STATE:
 

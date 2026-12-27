@@ -22,6 +22,7 @@
 /*
  * Copyright 1997 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*	Copyright (c) 1984, 1986, 1987, 1988, 1989 AT&T	*/
@@ -65,72 +66,6 @@
 	((sizeof (struct direct) - sizeof ((dp)->d_name) + \
 	(strlen((dp)->d_name)+1) + 3) & ~3)
 
-#if !defined(_LP64)
-int
-scandir64(char *dirname, struct direct64 *(*namelist[]),
-    int (*select)(struct direct64 *),
-    int (*dcomp)(struct direct64 **, struct direct64 **))
-{
-	struct direct64 *d, *p, **names;
-	int nitems;
-	char *cp1, *cp2;
-	struct stat64 stb;
-	long arraysz;
-	DIR *dirp;
-
-	if ((dirp = opendir(dirname)) == NULL)
-		return (-1);
-	if (fstat64(dirp->dd_fd, &stb) < 0)
-		return (-1);
-
-	/*
-	 * estimate the array size by taking the size of the directory file
-	 * and dividing it by a multiple of the minimum size entry.
-	 */
-	arraysz = (stb.st_size / 24);
-	names = (struct direct64 **)malloc(arraysz *
-		sizeof (struct direct64 *));
-	if (names == NULL)
-		return (-1);
-
-	nitems = 0;
-	while ((d = readdir64(dirp)) != NULL) {
-		if (select != NULL && !(*select)(d))
-			continue;	/* just selected names */
-		/*
-		 * Make a minimum size copy of the data
-		 */
-		p = (struct direct64 *)malloc(DIRSIZ64(d));
-		if (p == NULL)
-			return (-1);
-		p->d_ino = d->d_ino;
-		p->d_reclen = d->d_reclen;
-		p->d_namlen = d->d_namlen;
-		for (cp1 = p->d_name, cp2 = d->d_name; *cp1++ = *cp2++; )
-			;
-		/*
-		 * Check to make sure the array has space left and
-		 * realloc the maximum size.
-		 */
-		if (++nitems >= arraysz) {
-			if (fstat64(dirp->dd_fd, &stb) < 0)
-				return (-1);	/* just might have grown */
-			arraysz = stb.st_size / 12;
-			names = (struct direct64 **)realloc((char *)names,
-				arraysz * sizeof (struct direct64 *));
-			if (names == NULL)
-				return (-1);
-		}
-		names[nitems-1] = p;
-	}
-	(void) closedir(dirp);
-	if (nitems && dcomp != NULL)
-		qsort(names, nitems, sizeof (struct direct64 *),
-			(int(*)(const void *, const void *)) dcomp);
-	*namelist = names;
-	return (nitems);
-}
-#endif
 
 
 int
@@ -209,11 +144,3 @@ alphasort(struct direct **d1, struct direct **d2)
 {
 	return (strcmp((*d1)->d_name, (*d2)->d_name));
 }
-
-#if !defined(_LP64)
-int
-alphasort64(struct direct64 **d1, struct direct64 **d2)
-{
-	return (strcmp((*d1)->d_name, (*d2)->d_name));
-}
-#endif

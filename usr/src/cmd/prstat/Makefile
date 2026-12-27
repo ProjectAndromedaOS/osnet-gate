@@ -22,6 +22,7 @@
 #
 # Copyright 2004 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 .KEEP_STATE:
@@ -30,18 +31,14 @@ PROG = prstat
 OBJS = prstat.o prfile.o prtable.o prsort.o prutil.o
 
 include ../Makefile.cmd
-include ../Makefile.cmd.64
 
 XGETFLAGS = -a -x prstat.xcl
 POFILE = pprstat.po
 POFILES = $(OBJS:.o=.po)
 
-ROOTLINK = $(PROG:%=$(ROOTBIN64)/%)
-
 CLOBBERFILES += $(POFILE) $(POFILES)
 
 CSTD = $(CSTD_GNU99)
-CFLAGS += $(CCVERBOSE)
 CERRWARN += -_gcc=-Wno-parentheses
 LDLIBS += -lcurses -lproject
 
@@ -64,9 +61,6 @@ $(POFILE): $(POFILES)
 	$(RM) $@
 	$(CAT) $(POFILES) > $@
 
-install: all $(ROOTPROG) $(ROOTLINK)
-
-$(ROOTLINK):
-	$(RM) $@; $(SYMLINK) ../../bin/$(@F) $@
+install: all $(ROOTPROG)
 
 include ../Makefile.targ

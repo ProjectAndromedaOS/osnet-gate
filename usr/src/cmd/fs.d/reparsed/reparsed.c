@@ -27,6 +27,7 @@
  * Copyright 2019 Joyent, Inc.
  * Copyright 2026 Oxide Computer Company
  * Copyright 2026 OmniOS Community Edition (OmniOSce) Association.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -34,7 +35,6 @@
  */
 
 #include <stdio.h>
-#include <stdio_ext.h>
 #include <stdlib.h>
 #include <unistd.h>
 #include <signal.h>
@@ -156,7 +156,6 @@ main(int argc, char *argv[])
 	openlog(MyName, LOG_PID | LOG_NDELAY, LOG_DAEMON);
 
 	(void) _create_daemon_lock(REPARSED, DAEMON_UID, DAEMON_GID);
-	(void) enable_extended_FILE_stdio(-1, -1);
 	switch (_enter_daemon_lock(REPARSED)) {
 	case 0:
 		break;

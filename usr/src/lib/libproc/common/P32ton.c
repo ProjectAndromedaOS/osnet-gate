@@ -22,6 +22,7 @@
 /*
  * Copyright 2006 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <sys/types.h>
@@ -49,7 +50,6 @@ prexpldev(dev32_t d)
 dev32_t
 prcmpldev(dev_t d)
 {
-#ifdef _LP64
 	if (d == PRNODEV) {
 		return (PRNODEV32);
 	} else {
@@ -61,12 +61,7 @@ prcmpldev(dev_t d)
 
 		return ((dev32_t)((maj << NBITSMINOR32) | min));
 	}
-#else
-	return ((dev32_t)d);
-#endif
 }
-
-#ifdef _LP64
 
 void
 timestruc_32_to_n(const timestruc32_t *src, timestruc_t *dst)
@@ -814,6 +809,3 @@ psinfo_n_to_32(const psinfo_t *src, psinfo32_t *dst)
 
 	lwpsinfo_n_to_32(&src->pr_lwp, &dst->pr_lwp);
 }
-
-
-#endif	/* _LP64 */

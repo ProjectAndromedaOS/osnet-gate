@@ -24,6 +24,7 @@
 /*
  * Copyright 2005 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #pragma weak __powf = powf
@@ -31,10 +32,6 @@
 #include "libm.h"
 #include "xpg6.h"	/* __xpg6 */
 #define	_C99SUSv3_pow	_C99SUSv3_pow_treats_Inf_as_an_even_int
-
-#if defined(__i386) && !defined(__amd64)
-extern int __swapRP(int);
-#endif
 
 /* INDENT OFF */
 static const double
@@ -231,9 +228,6 @@ powf(float x, float y) {
 	{
 		double	dx, dy, dz, ds;
 		int	*px = (int *)&dx, *pz = (int *)&dz, i, n, m;
-#if defined(__i386) && !defined(__amd64)
-		int	rp = __swapRP(fp_extended);
-#endif
 
 		fx = *(float *)&jx;
 		dx = (double)fx;
@@ -260,10 +254,6 @@ powf(float x, float y) {
 				fz *= -fz;	/* (-ve)**(odd int) */
 			else
 				fz *= fz;
-#if defined(__i386) && !defined(__amd64)
-			if (rp != fp_extended)
-				(void) __swapRP(rp);
-#endif
 			return (fz);
 		}
 
@@ -275,10 +265,6 @@ powf(float x, float y) {
 		if (m != 0)
 			px[HIWORD] += m << 20;
 		fz = (float)dx;
-#if defined(__i386) && !defined(__amd64)
-		if (rp != fp_extended)
-			(void) __swapRP(rp);
-#endif
 	}
 
 	/* end of computing exp(y*log(x)) */

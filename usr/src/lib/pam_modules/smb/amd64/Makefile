@@ -24,12 +24,12 @@
 # Use is subject to license terms.
 #
 # Copyright 2016 RackTop Systems.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 include ../Makefile.com
-include ../../../Makefile.lib.64
 
-DYNFLAGS += -R/usr/lib/smbsrv/$(MACH64)
-DYNFLAGS += $(ROOT)/usr/lib/$(MACH64)/passwdutil.so.1
+DYNFLAGS += -R/usr/lib/smbsrv
+DYNFLAGS += $(ROOT)/usr/lib/passwdutil.so.1
 
-install: all $(ROOTLIBS64) $(ROOTLINKS64)
+install: all $(ROOTLIBS) $(ROOTLINKS)

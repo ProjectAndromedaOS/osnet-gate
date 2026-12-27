@@ -31,8 +31,6 @@ include		../../../Makefile.cmd
 
 MACH:sh=	uname -p
 
-CFLAGS +=	$(DEMOCFLAGS)
-
 COMSRC=		bpt.c dis.c main.c ps.c gram.c lex.c globals.c help.c \
 		utils.c maps.c syms.c callstack.c disasm.c
 M_SRC=		regs.c m_utils.c
@@ -75,7 +73,6 @@ TESTS=		test-maps test-breaks test-steps test-plt_skip \
 # DEMO DELETE START
 ROOTONLDBIN=		$(ROOT)/opt/SUNWonld/bin
 ROOTONLDBINPROG=	$(PROG:%=$(ROOTONLDBIN)/%)
-ROOTONLDBINPROG64=	$(PROG:%=$(ROOTONLDBIN)/$(MACH64)/%)
 
 FILEMODE=	0755
 # DEMO DELETE END

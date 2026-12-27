@@ -20,6 +20,7 @@
 # CDDL HEADER END
 #
 # Copyright (c) 1996, 2010, Oracle and/or its affiliates. All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
 usage() {
 	echo "usage: sotruss [-F:-T:-o:-f] utility [utility arguments]"
@@ -45,8 +46,7 @@ bindto=""
 bindfrom=""
 outfile=""
 noindentopt=""
-trusslib32="/usr/lib/link_audit/32/truss.so.1"
-trusslib64="/usr/lib/link_audit/64/truss.so.1"
+trusslib="/usr/lib/link_audit/truss.so.1"
 pidopt=""
 noexitopt="1"
 
@@ -70,8 +70,7 @@ do
 		outfile="$OPTARG"
 		;;
 	l)
-		trusslib32="$OPTARG"
-		trusslib64="$OPTARG"
+		trusslib="$OPTARG"
 		;;
 	f)
 		pidopt="1"
@@ -100,8 +99,7 @@ TRUSS_OUTPUT="$outfile" \
 TRUSS_PID="$pidopt" \
 TRUSS_NOINDENT="$noindentopt" \
 TRUSS_NOEXIT="$noexitopt" \
-LD_AUDIT_32="$trusslib32" \
-LD_AUDIT_64="$trusslib64" \
+LD_AUDIT="$trusslib" \
 "$@"
 
 exit 0

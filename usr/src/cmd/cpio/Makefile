@@ -23,6 +23,7 @@
 #
 # Copyright (c) 2018, Joyent, Inc.
 # Copyright 2023 OmniOS Community Edition (OmniOSce) Association.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
 PROG= cpio
 
@@ -30,7 +31,6 @@ OBJS= cpio.o cpiostat.o utils.o
 SRCS= $(OBJS:%.o=%.c)
 
 include ../Makefile.cmd
-include ../Makefile.cmd.64
 include ../Makefile.ctf
 
 CSTD = $(CSTD_GNU17)

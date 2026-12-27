@@ -11,6 +11,7 @@
 
 #
 # Copyright 2021 OmniOS Community Edition (OmniOSce) Association.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 # sh (AT&T Research) 93u+ 2012-08-01
@@ -28,18 +29,8 @@ file path=etc/skel/.kshrc group=other original_name=SUNWcs:etc/skel/.kshrc \
     preserve=true
 dir  path=sbin group=sys
 link path=sbin/jsh target=../usr/bin/ksh93
-link path=sbin/sh target=../usr/bin/$(ARCH32)/ksh93
+link path=sbin/sh target=../usr/bin/ksh93
 dir  path=usr/bin
-dir  path=usr/bin/$(ARCH32)
-hardlink path=usr/bin/$(ARCH32)/ksh target=ksh93
-file path=usr/bin/$(ARCH32)/ksh93 mode=0555
-hardlink path=usr/bin/$(ARCH32)/rksh target=ksh93
-hardlink path=usr/bin/$(ARCH32)/rksh93 target=ksh93
-dir  path=usr/bin/$(ARCH64)
-link path=usr/bin/$(ARCH64)/ksh target=../../bin/ksh
-link path=usr/bin/$(ARCH64)/ksh93 target=../../bin/ksh93
-link path=usr/bin/$(ARCH64)/rksh target=../../bin/rksh
-link path=usr/bin/$(ARCH64)/rksh93 target=../../bin/rksh93
 file path=usr/bin/alias mode=0555
 hardlink path=usr/bin/bg target=alias
 hardlink path=usr/bin/cd target=alias
@@ -69,7 +60,7 @@ hardlink path=usr/bin/read target=alias
 hardlink path=usr/bin/rev target=alias
 hardlink path=usr/bin/rksh target=ksh93
 hardlink path=usr/bin/rksh93 target=ksh93
-link path=usr/bin/sh target=$(ARCH32)/ksh93
+link path=usr/bin/sh target=ksh93
 file path=usr/bin/shcomp mode=0555
 hardlink path=usr/bin/sum target=alias
 hardlink path=usr/bin/tee target=alias
@@ -82,12 +73,6 @@ hardlink path=usr/bin/uniq target=alias
 hardlink path=usr/bin/wait target=alias
 hardlink path=usr/bin/wc target=alias
 dir  path=usr/lib
-dir  path=usr/lib/$(ARCH64)
-file path=usr/lib/$(ARCH64)/libast.so.1
-file path=usr/lib/$(ARCH64)/libcmd.so.1
-file path=usr/lib/$(ARCH64)/libdll.so.1
-file path=usr/lib/$(ARCH64)/libshell.so.1
-file path=usr/lib/$(ARCH64)/libsum.so.1
 file path=usr/lib/libast.so.1
 file path=usr/lib/libcmd.so.1
 file path=usr/lib/libdll.so.1

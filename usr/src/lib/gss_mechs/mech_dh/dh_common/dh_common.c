@@ -22,6 +22,7 @@
 /*
  * Copyright 2004 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <stdlib.h>
@@ -33,36 +34,9 @@
 
 #define	MECH_LIB_PREFIX1	"/usr/lib/"
 
-/*
- * This #ifdef mess figures out if we are to be compiled into an
- * lp64 binary for the purposes of figuring the absolute location
- * of gss-api mechanism modules.
- */
-#ifdef  _LP64
-
-#ifdef __sparc
-
-#define	MECH_LIB_PREFIX2	"sparcv9/"
-
-#elif defined(__amd64)
-
-#define	MECH_LIB_PREFIX2	"amd64/"
-
-#else   /* __sparc */
-
-you need to define where under /usr the LP64 libraries live for this platform
-
-#endif  /* __sparc */
-
-#else   /* _LP64 */
-
-#define	MECH_LIB_PREFIX2	""
-
-#endif  /* _LP64 */
-
 #define	MECH_LIB_DIR		"gss/"
 
-#define	MECH_LIB_PREFIX MECH_LIB_PREFIX1 MECH_LIB_PREFIX2 MECH_LIB_DIR
+#define	MECH_LIB_PREFIX MECH_LIB_PREFIX1 MECH_LIB_DIR
 
 #define	DH_MECH_BACKEND		"mech_dh.so.1"
 

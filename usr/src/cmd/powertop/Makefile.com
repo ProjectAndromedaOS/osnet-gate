@@ -22,6 +22,7 @@
 # Use is subject to license terms.
 #
 # Copyright (c) 2018, Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
 PROG = powertop
 
@@ -40,8 +41,7 @@ SRCS		= $(COMMON_OBJS:%.o=../common/%.c)
 include ../../Makefile.cmd
 .KEEP_STATE:
 
-CFLAGS		+= $(CCVERBOSE)
-CFLAGS64	+= $(CCVERBOSE)
+CFLAGS	+= $(CCVERBOSE)
 CERRWARN	+= -_gcc=-Wno-parentheses
 CERRWARN	+= $(CNOWARN_UNINIT)
 

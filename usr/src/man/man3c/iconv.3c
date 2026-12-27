@@ -42,8 +42,9 @@
 .\"
 .\" Copyright (c) 1992, X/Open Company Limited.  All Rights Reserved .
 .\" Portions Copyright (c) 2004, Sun Microsystems, Inc.  All Rights Reserved.
+.\" Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 .\"
-.TH ICONV 3C "Oct 6, 2004"
+.TH ICONV 3C "Dec 26, 2026"
 .SH NAME
 iconv \- code conversion function
 .SH SYNOPSIS
@@ -365,27 +366,7 @@ main(int argc, char **argv)
 .ad
 .sp .6
 .RS 4n
-conversion modules for 32-bit
-.RE
-
-.sp
-.ne 2
-.na
-\fB\fB/usr/lib/iconv/sparcv9/*.so\fR\fR
-.ad
-.sp .6
-.RS 4n
-conversion modules for 64-bit sparc
-.RE
-
-.sp
-.ne 2
-.na
-\fB\fB/usr/lib/iconv/amd64/*.so\fR\fR
-.ad
-.sp .6
-.RS 4n
-conversion modules for 64-bit amd64
+conversion modules
 .RE
 
 .sp

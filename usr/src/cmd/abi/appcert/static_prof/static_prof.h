@@ -22,6 +22,7 @@
 /*
  * Copyright (c) 1998-2000 by Sun Microsystems, Inc.
  * All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #ifndef	_STATIC_PROF_H
@@ -75,11 +76,7 @@ static binding_bucket	bkts[DEFBKTS];
 typedef struct dt_list_tag
 {
 	char			*libname;
-#if	defined(_LP64)
 	Elf64_Sword		d_tag;
-#else
-	Elf32_Sword		d_tag;
-#endif
 	struct dt_list_tag	*next;
 } dt_list;
 
@@ -97,33 +94,19 @@ typedef struct obj_com
 	char		*ename;	/* name of current ELF file */
 	int		fd;	/* file descriptor for current file */
 	Elf		*elf;	/* elf descriptor for current file */
-#if	defined(_LP64)
 	Elf64_Ehdr	*ehdr;	/* 64 bit elf header for current file */
 	Elf64_Phdr	*phdr;	/* 64 bit prog header for current file */
 	Elf64_Dyn	*dynsect;	/* pointer to 64 bit dynamic section */
-#else
-	Elf32_Ehdr    	*ehdr;	/* 32 bit elf header for current file */
-	Elf32_Phdr    	*phdr;	/* 32 bit prog header for current file */
-	Elf32_Dyn	*dynsect;	/* ptr to 64 bit dynamic section */
-#endif
 	Elf_Data	*ddata;	/* ptr to dstring table data descriptor */
 	char		*dynnames; /* pointer to dynamic string table */
 	/* ---ELF file symbol table information--- */
 	/* dynamic symbol table */
-#if	defined(_LP64)
 	Elf64_Sym	*dsym_tab;
-#else
-	Elf32_Sym	*dsym_tab;
-#endif
 	Elf_Data	*dsym_data;
 	int		dsym_num;
 	char		*dsym_names;
 	/* regular symbol table */
-#if	defined(_LP64)
 	Elf64_Sym	*sym_tab;
-#else
-	Elf32_Sym	*sym_tab;
-#endif
 	Elf_Data	*sym_data;
 	int		sym_num;
 	char		*sym_names;

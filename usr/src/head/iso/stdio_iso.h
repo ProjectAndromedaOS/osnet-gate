@@ -25,6 +25,7 @@
  *
  * Copyright 2005 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*	Copyright (c) 1988 AT&T	*/
@@ -161,32 +162,6 @@ extern __FILE	__iob[_NFILE];
 #if __cplusplus >= 199711L
 namespace std {
 #endif
-
-#if !defined(_LP64) && !defined(_LONGLONG_TYPE)
-
-#ifdef __PRAGMA_REDEFINE_EXTNAME
-#pragma redefine_extname fprintf	_fprintf_c89
-#pragma redefine_extname printf		_printf_c89
-#pragma redefine_extname sprintf	_sprintf_c89
-#pragma redefine_extname vfprintf	_vfprintf_c89
-#pragma redefine_extname vprintf	_vprintf_c89
-#pragma redefine_extname vsprintf	_vsprintf_c89
-#pragma redefine_extname fscanf		_fscanf_c89
-#pragma redefine_extname scanf		_scanf_c89
-#pragma redefine_extname sscanf		_sscanf_c89
-#else
-#define	fprintf		_fprintf_c89
-#define	printf		_printf_c89
-#define	sprintf		_sprintf_c89
-#define	vfprintf	_vfprintf_c89
-#define	vprintf		_vprintf_c89
-#define	vsprintf	_vsprintf_c89
-#define	fscanf		_fscanf_c89
-#define	scanf		_scanf_c89
-#define	sscanf		_sscanf_c89
-#endif
-
-#endif /* !defined(_LP64) && !defined(_LONGLONG_TYPE) */
 
 extern int	remove(const char *);
 extern int	rename(const char *, const char *);

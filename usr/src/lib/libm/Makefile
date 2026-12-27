@@ -11,6 +11,7 @@
 
 #
 # Copyright 2011 Nexenta Systems, Inc.  All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 LIBRARY=	libm.a
@@ -19,8 +20,7 @@ VERS=		.2
 # include common library definitions
 include $(SRC)/lib/Makefile.lib
 
-SUBDIRS		= $(MACH)
-$(BUILD64)SUBDIRS += $(MACH64)
+SUBDIRS		= $(MACH64)
 
 all	:=	TARGET= all
 install	:=	TARGET= install

@@ -22,6 +22,7 @@
 /*
  * Copyright (c) 1998-2000 by Sun Microsystems, Inc.
  * All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <sys/isa_defs.h>
@@ -34,7 +35,6 @@
 #include <sys/sysmacros.h>
 #include "libproc.h"
 
-#ifdef _LP64
 static void
 statvfs_32_to_n(statvfs32_t *src, statvfs_t *dest)
 {
@@ -54,7 +54,6 @@ statvfs_32_to_n(statvfs32_t *src, statvfs_t *dest)
 	(void) memcpy(dest->f_fstr, src->f_fstr,
 		sizeof (dest->f_fstr));
 }
-#endif	/* _LP64 */
 
 /*
  * statvfs() system call -- executed by subject process
@@ -66,9 +65,7 @@ pr_statvfs(struct ps_prochandle *Pr, const char *path, statvfs_t *buf)
 	argdes_t argd[2];		/* arg descriptors for statvfs() */
 	argdes_t *adp = &argd[0];	/* first argument */
 	int error;
-#ifdef _LP64
 	statvfs32_t statvfs32;
-#endif	/* _LP64 */
 
 	if (Pr == NULL)		/* no subject process */
 		return (statvfs(path, buf));
@@ -83,7 +80,6 @@ pr_statvfs(struct ps_prochandle *Pr, const char *path, statvfs_t *buf)
 	adp->arg_value = 0;
 	adp->arg_type = AT_BYREF;
 	adp->arg_inout = AI_OUTPUT;
-#ifdef _LP64
 	if (Pstatus(Pr)->pr_dmodel == PR_MODEL_ILP32) {
 		adp->arg_object = &statvfs32;
 		adp->arg_size = sizeof (statvfs32);
@@ -91,10 +87,6 @@ pr_statvfs(struct ps_prochandle *Pr, const char *path, statvfs_t *buf)
 		adp->arg_object = buf;
 		adp->arg_size = sizeof (*buf);
 	}
-#else	/* _LP64 */
-	adp->arg_object = buf;
-	adp->arg_size = sizeof (*buf);
-#endif	/* _LP64 */
 
 	error = Psyscall(Pr, &rval, SYS_statvfs, 2, &argd[0]);
 
@@ -102,10 +94,8 @@ pr_statvfs(struct ps_prochandle *Pr, const char *path, statvfs_t *buf)
 		errno = (error > 0)? error : ENOSYS;
 		return (-1);
 	}
-#ifdef _LP64
 	if (Pstatus(Pr)->pr_dmodel == PR_MODEL_ILP32)
 		statvfs_32_to_n(&statvfs32, buf);
-#endif	/* _LP64 */
 	return (0);
 }
 
@@ -119,9 +109,7 @@ pr_fstatvfs(struct ps_prochandle *Pr, int fd, statvfs_t *buf)
 	argdes_t argd[2];		/* arg descriptors for fstatvfs() */
 	argdes_t *adp = &argd[0];	/* first argument */
 	int error;
-#ifdef _LP64
 	statvfs32_t statvfs32;
-#endif	/* _LP64 */
 
 	if (Pr == NULL)		/* no subject process */
 		return (fstatvfs(fd, buf));
@@ -136,7 +124,6 @@ pr_fstatvfs(struct ps_prochandle *Pr, int fd, statvfs_t *buf)
 	adp->arg_value = 0;
 	adp->arg_type = AT_BYREF;
 	adp->arg_inout = AI_OUTPUT;
-#ifdef _LP64
 	if (Pstatus(Pr)->pr_dmodel == PR_MODEL_ILP32) {
 		adp->arg_object = &statvfs32;
 		adp->arg_size = sizeof (statvfs32);
@@ -144,10 +131,6 @@ pr_fstatvfs(struct ps_prochandle *Pr, int fd, statvfs_t *buf)
 		adp->arg_object = buf;
 		adp->arg_size = sizeof (*buf);
 	}
-#else	/* _LP64 */
-	adp->arg_object = buf;
-	adp->arg_size = sizeof (*buf);
-#endif	/* _LP64 */
 
 	error = Psyscall(Pr, &rval, SYS_fstatvfs, 2, &argd[0]);
 
@@ -155,9 +138,7 @@ pr_fstatvfs(struct ps_prochandle *Pr, int fd, statvfs_t *buf)
 		errno = (error > 0)? error : ENOSYS;
 		return (-1);
 	}
-#ifdef _LP64
 	if (Pstatus(Pr)->pr_dmodel == PR_MODEL_ILP32)
 		statvfs_32_to_n(&statvfs32, buf);
-#endif	/* _LP64 */
 	return (0);
 }

@@ -23,6 +23,7 @@
 # Copyright (c) 1995, 2010, Oracle and/or its affiliates. All rights reserved.
 # Copyright 2020 Joyent, Inc.
 # Copyright 2019 OmniOS Community Edition (OmniOSce) Association.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 LIBRARY=	ldprof.a
@@ -46,7 +47,6 @@ CPPFLAGS=	-I. -I../common -I../../include \
 		-I$(SRC)/common/sgsrtcid \
 		-I$(SRC)/uts/$(ARCH)/sys \
 		$(CPPFLAGS.master) -I$(ELFCAP)
-CFLAGS +=	$(C_PICFLAGS)
 
 SMOFF += indenting
 

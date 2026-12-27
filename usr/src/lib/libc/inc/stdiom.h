@@ -29,6 +29,7 @@
 
 /*
  * Copyright 2020 Robert Mustacchi
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -56,13 +57,12 @@
  */
 
 /*
- * The 32-bit version of the stdio FILE has 8 bits for its flags (see
- * lib/libc/port/stdio/README.design). These 8 bits are used to determine if the
- * FILE structure is allocated. We define '_DEF_FLAG_MASK' as a means to
- * indicate this.
+ * The low 8 bits of the stdio FILE flags (see
+ * lib/libc/port/stdio/README.design) are used to determine if the FILE
+ * structure is allocated. We define '_DEF_FLAG_MASK' as a means to indicate
+ * this.
  */
 #define	_DEF_FLAG_MASK	0377
-#ifdef _LP64
 #define	_BYTE_MODE_FLAG	0400
 #define	_WC_MODE_FLAG	01000
 #define	_IONOLOCK	02000
@@ -81,31 +81,6 @@
 #define	SET_SEEKABLE(iop)	((iop)->_flag |=  _SEEKABLE)
 #define	CLEAR_SEEKABLE(iop)	((iop)->_flag &= ~_SEEKABLE)
 #define	GET_SEEKABLE(iop)	((iop)->_flag &   _SEEKABLE)
-#else
-#define	_BYTE_MODE_FLAG	0001
-#define	_WC_MODE_FLAG	0002
-#define	SET_IONOLOCK(iop)	((iop)->__ionolock = 1)
-#define	CLEAR_IONOLOCK(iop)	((iop)->__ionolock = 0)
-#define	GET_IONOLOCK(iop)	((iop)->__ionolock)
-#define	SET_BYTE_MODE(iop)	((iop)->__orientation |= _BYTE_MODE_FLAG)
-#define	CLEAR_BYTE_MODE(iop)	((iop)->__orientation &= ~_BYTE_MODE_FLAG)
-#define	GET_BYTE_MODE(iop)	((iop)->__orientation & _BYTE_MODE_FLAG)
-#define	SET_WC_MODE(iop)	((iop)->__orientation |= _WC_MODE_FLAG)
-#define	CLEAR_WC_MODE(iop)	((iop)->__orientation &= ~_WC_MODE_FLAG)
-#define	GET_WC_MODE(iop)	((iop)->__orientation & _WC_MODE_FLAG)
-#define	GET_NO_MODE(iop)	(!((iop)->__orientation & \
-					(_BYTE_MODE_FLAG | _WC_MODE_FLAG)))
-#define	SET_SEEKABLE(iop)	((iop)->__seekable = 1)
-#define	CLEAR_SEEKABLE(iop)	((iop)->__seekable = 0)
-#define	GET_SEEKABLE(iop)	((iop)->__seekable)
-
-/* Is iop a member of the _iob array? */
-#define	STDIOP(iop)		((iop) >= &_iob[0] && (iop) < &_iob[_NFILE])
-
-/* Compute the index of an _iob array member */
-#define	IOPIND(iop)		((iop) - &_iob[0])
-
-#endif
 
 typedef unsigned char	Uchar;
 
@@ -152,7 +127,6 @@ extern FILE	*_findiop(void);
 /*
  * this is to be found in <stdio.h> for 32bit mode
  */
-#ifdef	_LP64
 extern int	__filbuf(FILE *);
 extern int	__flsbuf(int, FILE *);
 
@@ -160,10 +134,6 @@ extern int	__flsbuf(int, FILE *);
  * Not needed as a function in 64 bit mode.
  */
 #define	_realbufend(iop)	((iop)->_end)
-#else
-extern Uchar	*_realbufend(FILE *iop);
-extern rmutex_t	*_reallock(FILE *iop);
-#endif	/*	_LP64	*/
 
 extern void	_setbufend(FILE *iop, Uchar *end);
 extern rmutex_t *_flockget(FILE *iop);
@@ -173,9 +143,7 @@ extern void	_bufsync(FILE *iop, Uchar *bufend);
 extern int	_fflush_u(FILE *iop);
 extern int	close_fd(FILE *iop);
 extern int	_doscan(FILE *, const char *, va_list);
-#ifdef	_LP64
 extern void	close_pid(void);
-#endif	/*	_LP64	*/
 
 /*
  * Internal routines from flush.c
@@ -183,26 +151,13 @@ extern void	close_pid(void);
 extern int _get_fd(FILE *);
 extern int _file_set(FILE *, int, const char *);
 
-/*
- * Macros to aid the extended fd FILE work.
- * This helps isolate the changes to only the 32-bit code
- * since 64-bit Solaris is not affected by this.
- */
-#ifdef  _LP64
 #define	SET_FILE(iop, fd)	((iop)->_file = (fd))
-#else
-#define	SET_FILE(iop, fd)	(iop)->_magic = (fd); (iop)->__extendedfd = 0
-#endif
 
 /*
  * Maximum size of the file descriptor stored in the FILE structure.
  */
 
-#ifdef _LP64
 #define	_FILE_FD_MAX	INT_MAX
-#else
-#define	_FILE_FD_MAX	255
-#endif
 
 /*
  * Internal routines from fileno.c
@@ -256,15 +211,7 @@ int _ungetc_unlocked(int, FILE *);
 			    !(iop->_flag & (_IONBF | _IOLBF)))) \
 			? _wrtchk(iop) : 0)
 
-#ifdef	_LP64
 #define	IOB_LCK(iop)	(&((iop)->_lock))
-#else
-#define	IOB_LCK(iop)	(STDIOP(iop) ? &_xftab[IOPIND(iop)]._lock \
-					: _reallock(iop))
-
-extern struct xFILEdata	_xftab[];
-
-#endif	/*	_LP64	*/
 
 /*
  * A set of stdio routines to allow us to have alternate read, write, lseek, and

@@ -21,6 +21,7 @@
 /*
  * Copyright 2008 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -135,7 +136,7 @@ struct	menu_item menu_partition[] = {
 		p_hpart, disp_expert_change_expert_efi },
 	{ "8      - change '8' partition",
 		p_ipart, disp_all_change_expert_efi },
-#if defined(i386)
+#if defined(__x86)
 	{ "9      - change `9' partition",
 		p_jpart, expert },
 #endif

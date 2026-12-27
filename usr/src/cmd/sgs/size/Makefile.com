@@ -24,6 +24,7 @@
 # Use is subject to license terms.
 #
 # Copyright 2019 OmniOS Community Edition (OmniOSce) Association.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 PROG=		size
@@ -40,9 +41,9 @@ CERRWARN +=	-_gcc=-Wno-unused-variable
 OBJS =		$(COMOBJS)
 .PARALLEL:	$(OBJS)
 
-RPATH =	'-R$$ORIGIN/../../lib/$(MACH64)'
+RPATH =	'-R$$ORIGIN/../../lib'
 LDFLAGS +=	$(RPATH)
 
-LDLIBS +=	$(CONVLIBDIR64) -lconv $(ELFLIBDIR64) -lelf
+LDLIBS +=	$(CONVLIBDIR) -lconv $(ELFLIBDIR) -lelf
 
 CLEANFILES +=	$(OBJS)

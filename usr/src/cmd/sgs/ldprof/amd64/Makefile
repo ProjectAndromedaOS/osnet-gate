@@ -24,20 +24,16 @@
 # Use is subject to license terms.
 #
 # Copyright 2019 OmniOS Community Edition (OmniOSce) Association.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 include ../Makefile.com
 
-ROOTLIBDIR64=	$(ROOT)/usr/lib/link_audit/$(MACH64)
-ROOTDYNLIB64=	$(DYNLIB:%=$(ROOTLIBDIR64)/%)
-
-CFLAGS64 +=	$(C_PICFLAGS64) -D_ELF64
+CFLAGS +=	$(C_PICFLAGS) -D_ELF64
 
 .KEEP_STATE:
 
 all:		$(BLTDEFS) .WAIT $(DYNLIB)
-install:	all $(ROOTDYNLIB64)
-	@echo doing make install $(ROOTDYNLIB64)
+install:	all $(ROOTDYNLIB)
 
 include ../Makefile.targ
-include		$(SRC)/Makefile.master.64

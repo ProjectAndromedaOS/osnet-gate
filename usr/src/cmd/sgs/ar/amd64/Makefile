@@ -22,23 +22,15 @@
 #
 # Copyright (c) 2010, Oracle and/or its affiliates. All rights reserved.
 # Copyright 2019 OmniOS Community Edition (OmniOSce) Association.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 include		../Makefile.com
 
 .KEEP_STATE:
 
-LLDFLAGS =	$(LLDFLAGS64)
-CONVLIBDIR =	$(CONVLIBDIR64)
-ELFLIBDIR =	$(ELFLIBDIR64)
-LDDBGLIBDIR =	$(LDDBGLIBDIR64)
+all:		$(PROG) $(XPG4)
 
-ROOTPROG =	$(ROOTPROG64)
-
-all:		$(PROG)
-
-install:	all $(ROOTPROG64) $(ROOTCCSBINLINK64)
-
+install:	all $(ROOTPROG) $(ROOTXPG4PROG) $(ROOTCCSBINLINK)
 
 include		../Makefile.targ
-include		$(SRC)/Makefile.master.64

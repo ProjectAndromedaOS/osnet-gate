@@ -11,6 +11,7 @@
 
 #
 # Copyright 2026 Oxide Computer Company
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 <include global_zone_only_component>
@@ -32,9 +33,6 @@ file path=usr/include/sys/gpio/kgpio.h mode=0644
 file path=usr/include/sys/gpio/kgpio_attr.h mode=0644
 file path=usr/include/sys/gpio/kgpio_provider.h mode=0644
 dir  path=usr/lib
-dir  path=usr/lib/$(ARCH64)
-link path=usr/lib/$(ARCH64)/libxpio.so target=./libxpio.so.1
-file path=usr/lib/$(ARCH64)/libxpio.so.1
 dir  path=usr/lib/devfsadm group=sys
 dir  path=usr/lib/devfsadm/linkmod group=sys
 file path=usr/lib/devfsadm/linkmod/SUNW_dpio_link.so group=sys

@@ -11,6 +11,7 @@
 
 #
 # Copyright 2025 Oxide Computer Company
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 #
@@ -47,29 +48,19 @@ pre = /opt/i2c-tests/tests/i2cadm/setup-full
 [/opt/i2c-tests/tests/i2cadm/mux-active-cleanup]
 pre = /opt/i2c-tests/tests/i2cadm/setup-full
 
-[/opt/i2c-tests/tests/ioctl/addresses.32]
 [/opt/i2c-tests/tests/ioctl/addresses.64]
 
-[/opt/i2c-tests/tests/ioctl/invalid-io.32]
 [/opt/i2c-tests/tests/ioctl/invalid-io.64]
 
-[/opt/i2c-tests/tests/ioctl/ioc-errnos.32]
-pre = /opt/i2c-tests/tests/i2cadm/setup-full
 [/opt/i2c-tests/tests/ioctl/ioc-errnos.64]
 pre = /opt/i2c-tests/tests/i2cadm/setup-full
 
-[/opt/i2c-tests/tests/libi2c/addr-util.32]
 [/opt/i2c-tests/tests/libi2c/addr-util.64]
 
-[/opt/i2c-tests/tests/libi2c/claimed-addrs.32]
-pre = /opt/i2c-tests/tests/i2cadm/setup-full
 [/opt/i2c-tests/tests/libi2c/claimed-addrs.64]
 pre = /opt/i2c-tests/tests/i2cadm/setup-full
 
-[/opt/i2c-tests/tests/libi2c/discovery.32]
-pre = /opt/i2c-tests/tests/i2cadm/setup-full
 [/opt/i2c-tests/tests/libi2c/discovery.64]
 pre = /opt/i2c-tests/tests/i2cadm/setup-full
 
-[/opt/i2c-tests/tests/libi2c/missing-field.32]
 [/opt/i2c-tests/tests/libi2c/missing-field.64]

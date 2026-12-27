@@ -373,7 +373,6 @@ lwpid2info(struct ps_prochandle *P, lwpid_t id)
 static int
 note_pstatus(struct ps_prochandle *P, size_t nbytes)
 {
-#ifdef _LP64
 	core_info_t *core = P->data;
 
 	if (core->core_dmodel == PR_MODEL_ILP32) {
@@ -386,7 +385,6 @@ note_pstatus(struct ps_prochandle *P, size_t nbytes)
 		pstatus_32_to_n(&ps32, &P->status);
 
 	} else
-#endif
 	if (nbytes < sizeof (pstatus_t) ||
 	    read(P->asfd, &P->status, sizeof (pstatus_t)) != sizeof (pstatus_t))
 		goto err;
@@ -407,7 +405,6 @@ note_lwpstatus(struct ps_prochandle *P, size_t nbytes)
 	lwp_info_t *lwp;
 	lwpstatus_t lps;
 
-#ifdef _LP64
 	core_info_t *core = P->data;
 
 	if (core->core_dmodel == PR_MODEL_ILP32) {
@@ -419,7 +416,6 @@ note_lwpstatus(struct ps_prochandle *P, size_t nbytes)
 
 		lwpstatus_32_to_n(&l32, &lps);
 	} else
-#endif
 	if (nbytes < sizeof (lwpstatus_t) ||
 	    read(P->asfd, &lps, sizeof (lps)) != sizeof (lps))
 		goto err;
@@ -650,7 +646,6 @@ err:
 static int
 note_psinfo(struct ps_prochandle *P, size_t nbytes)
 {
-#ifdef _LP64
 	core_info_t *core = P->data;
 
 	if (core->core_dmodel == PR_MODEL_ILP32) {
@@ -662,7 +657,6 @@ note_psinfo(struct ps_prochandle *P, size_t nbytes)
 
 		psinfo_32_to_n(&ps32, &P->psinfo);
 	} else
-#endif
 	if (nbytes < sizeof (psinfo_t) ||
 	    read(P->asfd, &P->psinfo, sizeof (psinfo_t)) != sizeof (psinfo_t))
 		goto err;
@@ -684,7 +678,6 @@ note_lwpsinfo(struct ps_prochandle *P, size_t nbytes)
 	lwp_info_t *lwp;
 	lwpsinfo_t lps;
 
-#ifdef _LP64
 	core_info_t *core = P->data;
 
 	if (core->core_dmodel == PR_MODEL_ILP32) {
@@ -696,7 +689,6 @@ note_lwpsinfo(struct ps_prochandle *P, size_t nbytes)
 
 		lwpsinfo_32_to_n(&l32, &lps);
 	} else
-#endif
 	if (nbytes < sizeof (lwpsinfo_t) ||
 	    read(P->asfd, &lps, sizeof (lps)) != sizeof (lps))
 		goto err;
@@ -984,7 +976,6 @@ note_auxv(struct ps_prochandle *P, size_t nbytes)
 {
 	size_t n, i;
 
-#ifdef _LP64
 	core_info_t *core = P->data;
 
 	if (core->core_dmodel == PR_MODEL_ILP32) {
@@ -1006,7 +997,6 @@ note_auxv(struct ps_prochandle *P, size_t nbytes)
 			auxv_32_to_n(&a32[i], &P->auxv[i]);
 
 	} else {
-#endif
 		n = nbytes / sizeof (auxv_t);
 		nbytes = n * sizeof (auxv_t);
 
@@ -1018,9 +1008,7 @@ note_auxv(struct ps_prochandle *P, size_t nbytes)
 			P->auxv = NULL;
 			return (-1);
 		}
-#ifdef _LP64
 	}
-#endif
 
 	if (_libproc_debug) {
 		for (i = 0; i < n; i++) {
@@ -1093,7 +1081,6 @@ note_gwindows(struct ps_prochandle *P, size_t nbytes)
 	 * and the size of the gwindows_t type.  It doesn't matter if the read
 	 * fails since we have to zero out gwindows first anyway.
 	 */
-#ifdef _LP64
 	if (core->core_dmodel == PR_MODEL_ILP32) {
 		gwindows32_t g32;
 
@@ -1102,13 +1089,10 @@ note_gwindows(struct ps_prochandle *P, size_t nbytes)
 		gwindows_32_to_n(&g32, lwp->lwp_gwins);
 
 	} else {
-#endif
 		(void) memset(lwp->lwp_gwins, 0, sizeof (gwindows_t));
 		(void) read(P->asfd, lwp->lwp_gwins,
 		    MIN(nbytes, sizeof (gwindows_t)));
-#ifdef _LP64
 	}
-#endif
 	return (0);
 }
 
@@ -1141,7 +1125,6 @@ note_asrs(struct ps_prochandle *P, size_t nbytes)
 static int
 note_spymaster(struct ps_prochandle *P, size_t nbytes)
 {
-#ifdef _LP64
 	core_info_t *core = P->data;
 
 	if (core->core_dmodel == PR_MODEL_ILP32) {
@@ -1153,7 +1136,6 @@ note_spymaster(struct ps_prochandle *P, size_t nbytes)
 
 		psinfo_32_to_n(&ps32, &P->spymaster);
 	} else
-#endif
 	if (nbytes < sizeof (psinfo_t) || read(P->asfd,
 	    &P->spymaster, sizeof (psinfo_t)) != sizeof (psinfo_t))
 		goto err;
@@ -1515,7 +1497,6 @@ fake_up_symtab(struct ps_prochandle *P, const elf_file_header_t *ehdr,
 		}
 
 		fp->file_symtab.sym_elfmem = b;
-#ifdef _LP64
 	} else {
 		struct {
 			Elf64_Ehdr ehdr;
@@ -1579,7 +1560,6 @@ fake_up_symtab(struct ps_prochandle *P, const elf_file_header_t *ehdr,
 		}
 
 		fp->file_symtab.sym_elfmem = b;
-#endif
 	}
 
 	if ((scn = elf_getscn(fp->file_symtab.sym_elf, 1)) == NULL ||
@@ -1679,7 +1659,6 @@ core_elf_fdopen(elf_file_t *efp, GElf_Half type, int *perr)
 	 * 32-bit, so convert e32 to a elf_file_header_t.
 	 */
 	if (e32.e_ident[EI_CLASS] == ELFCLASS64) {
-#ifdef _LP64
 		Elf64_Ehdr e64;
 
 		if (pread64(efp->e_fd, &e64, sizeof (e64), 0) != sizeof (e64)) {
@@ -1702,11 +1681,6 @@ core_elf_fdopen(elf_file_t *efp, GElf_Half type, int *perr)
 		efp->e_hdr.e_shentsize = e64.e_shentsize;
 		efp->e_hdr.e_shnum = (Elf64_Word)e64.e_shnum;
 		efp->e_hdr.e_shstrndx = (Elf64_Word)e64.e_shstrndx;
-#else	/* _LP64 */
-		if (perr != NULL)
-			*perr = G_LP64;
-		goto err;
-#endif	/* _LP64 */
 	} else {
 		(void) memcpy(efp->e_hdr.e_ident, e32.e_ident, EI_NIDENT);
 		efp->e_hdr.e_type = e32.e_type;
@@ -2721,10 +2695,7 @@ Pfgrab_core(int core_fd, const char *aout_path, int *perr)
 		interp = dp->d_buf;
 
 	} else if (base_addr != (uintptr_t)-1L) {
-		if (core_info->core_dmodel == PR_MODEL_LP64)
-			interp = "/usr/lib/64/ld.so.1";
-		else
-			interp = "/usr/lib/ld.so.1";
+		interp = "/usr/lib/ld.so.1";
 
 		Pdprintf(".interp section is missing or could not be read; "
 		    "defaulting to %s\n", interp);

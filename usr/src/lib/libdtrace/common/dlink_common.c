@@ -26,6 +26,7 @@
 
 /*
  * Copyright (c) 2012 by Delphix. All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -97,11 +98,7 @@ dtrace_link_dof(dof_hdr_t *dof, Lmid_t lmid, const char *name, uintptr_t addr)
 {
 	const char *modname;
 	const char *p;
-#ifdef _LP64
 	Elf64_Ehdr *elf;
-#else
-	Elf32_Ehdr *elf;
-#endif
 	dof_helper_t dh;
 	int fd;
 

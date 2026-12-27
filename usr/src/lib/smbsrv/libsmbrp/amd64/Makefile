@@ -21,12 +21,12 @@
 #
 # Copyright 2010 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 include ../Makefile.com
-include ../../../Makefile.lib.64
 
-$(ROOTLIBDIR64):
+$(ROOTLIBDIR):
 	$(INS.dir)
 
-install: all $(ROOTLIBDIR64) $(ROOTLIBS64) $(ROOTLINKS64)
+install: all $(ROOTLIBDIR) $(ROOTLIBS) $(ROOTLINKS)

@@ -21,6 +21,7 @@
 /*
  * Copyright 2007 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #ifndef _LIST_H
@@ -89,7 +90,7 @@ extern "C" {
 
 #if defined(sparc)
 #define	P_ISA		P_SPARC
-#elif defined(i386)
+#elif defined(__x86)
 #define	P_ISA		P_I386
 #elif defined(__ppc)
 #define	P_ISA		P_PPC

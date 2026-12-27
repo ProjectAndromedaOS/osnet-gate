@@ -21,6 +21,7 @@
 #
 # Copyright 2008 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 LIBRARY =	libshare_smbfs.a
@@ -33,7 +34,6 @@ OBJECTS =	$(LIBOBJS) $(SMBBASE_OBJ)
 include ../../../Makefile.lib
 
 ROOTLIBDIR =	$(ROOT)/usr/lib/fs/smbfs
-ROOTLIBDIR64 =	$(ROOT)/usr/lib/fs/smbfs/$(MACH64)
 
 LIBSRCS = $(LIBOBJS:%.o=$(SRCDIR)/%.c)
 
@@ -41,7 +41,6 @@ LIBS =		$(DYNLIB)
 LDLIBS +=	-lshare -lscf -lumem -luuid -lc -lxml2 -lsmbfs
 NATIVE_LIBS +=	libxml2.so
 
-CFLAGS +=	$(CCVERBOSE)
 CPPFLAGS +=	-D_REENTRANT -I$(ADJUNCT_PROTO)/usr/include/libxml2 \
 		-I$(SRCDIR)/../common -I$(SRC)/lib/libsmbfs -I$(SRC)/uts/common
 
@@ -49,12 +48,9 @@ CPPFLAGS +=	-D_REENTRANT -I$(ADJUNCT_PROTO)/usr/include/libxml2 \
 
 all: $(LIBS)
 
-install: $(ROOTLIBDIR) $(ROOTLIBDIR64) all
+install: $(ROOTLIBDIR) all
 
 $(ROOTLIBDIR):
-	$(INS.dir)
-
-$(ROOTLIBDIR64):
 	$(INS.dir)
 
 include ../../../Makefile.targ

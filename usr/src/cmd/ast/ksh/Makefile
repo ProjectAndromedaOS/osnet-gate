@@ -22,6 +22,7 @@
 #
 # Copyright (c) 2007, 2010, Oracle and/or its affiliates. All rights reserved.
 # Copyright 2021 OmniOS Community Edition (OmniOSce) Association.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 SHELL= /usr/bin/ksh93
@@ -32,14 +33,9 @@ USRKSH_ALIAS_LIST=ksh ksh93 rksh rksh93
 
 include ../../Makefile.cmd
 
-SUBDIRS= $(MACH)
-$(BUILD64)SUBDIRS += $(MACH64)
+SUBDIRS= $(MACH64)
 
 SUBDIRS += builtins
-
-ARCH32_i386= i86
-ARCH32_sparc= sparcv7
-ARCH32= $(ARCH32_$(MACH))
 
 all		:=	TARGET = all
 install		:=	TARGET = install
@@ -49,9 +45,6 @@ lint		:=	TARGET = lint
 testshell	:=	TARGET = testshell
 
 .KEEP_STATE:
-# Serialise the build to avoid running the test suite for 32-bit
-# and 64-bit in parallel
-.NO_PARALLEL: $(SUBDIRS)
 
 all clean clobber lint testshell: $(SUBDIRS)
 install_h _feature:
@@ -74,13 +67,13 @@ install: $(SUBDIRS)
 	done \
 	)
 	$(RM) $(ROOTSBIN)/sh
-	$(SYMLINK) ../usr/bin/$(ARCH32)/ksh93 $(ROOTSBIN)/sh
+	$(SYMLINK) ../usr/bin/ksh93 $(ROOTSBIN)/sh
 	$(RM) $(ROOTSBIN)/jsh
 	$(SYMLINK) ../usr/bin/ksh93 $(ROOTSBIN)/jsh
 	$(RM) $(ROOTBIN)/jsh
 	$(SYMLINK) ksh93 $(ROOTBIN)/jsh
 	$(RM) $(ROOTBIN)/sh
-	$(SYMLINK) $(ARCH32)/ksh93 $(ROOTBIN)/sh
+	$(SYMLINK) ksh93 $(ROOTBIN)/sh
 	$(RM) $(ROOTLIB)/rsh
 	$(SYMLINK) ../bin/ksh93 $(ROOTLIB)/rsh
 

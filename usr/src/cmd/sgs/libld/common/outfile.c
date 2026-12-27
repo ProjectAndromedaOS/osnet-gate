@@ -26,6 +26,7 @@
  * Copyright (c) 1989, 2010, Oracle and/or its affiliates. All rights reserved.
  *
  * Copyright 2011, Richard Lowe.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -626,34 +627,6 @@ ld_create_outfile(Ofl_desc *ofl)
 					    ld_lcm(tlsdata->d_align,
 					    isp->is_shdr->sh_addralign);
 				}
-
-#if	defined(_ELF64) && defined(_ILP32)
-				/*
-				 * 4106312, the 32-bit ELF64 version of ld
-				 * needs to be able to create large .bss
-				 * sections.  The d_size member of Elf_Data
-				 * only allows 32-bits in _ILP32, so we build
-				 * multiple data-items that each fit into 32-
-				 * bits.  libelf (4106398) can summ these up
-				 * into a 64-bit quantity.  This only works
-				 * for NOBITS sections which don't have any
-				 * real data to maintain and don't require
-				 * large file support.
-				 */
-				if (isp->is_shdr->sh_type == SHT_NOBITS) {
-					Xword sz = isp->is_shdr->sh_size;
-
-					while (sz >> 32) {
-						data->d_size = SIZE_MAX;
-						sz -= (Xword)SIZE_MAX;
-
-						data = elf_newdata(osp->os_scn);
-						if (data == NULL)
-							return (S_ERROR);
-					}
-					data->d_size = (size_t)sz;
-				}
-#endif
 
 				/*
 				 * If this segment requires rounding realign the

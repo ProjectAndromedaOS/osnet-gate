@@ -22,6 +22,7 @@
 /*
  * Copyright 2010 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*	Copyright (c) 1984, 1986, 1987, 1988, 1989 AT&T	*/
@@ -402,9 +403,6 @@ checkproc(private_t *pri)
 #elif defined(__amd64)
 		(void) Lgetareg(Lwp, R_PC, &pc);
 		(void) Lputareg(Lwp, REG_RAX, (prgreg_t)what);
-#elif defined(__i386)
-		(void) Lgetareg(Lwp, R_PC, &pc);
-		(void) Lputareg(Lwp, EAX, (prgreg_t)what);
 #else
 #error "unrecognized architecture"
 #endif

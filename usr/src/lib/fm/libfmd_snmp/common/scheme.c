@@ -22,6 +22,7 @@
 /*
  * Copyright 2007 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <sys/fm/protocol.h>
@@ -44,8 +45,6 @@
 
 #if defined(__sparcv9)
 #define	DEFAULTSCHEMEDIR	SCHEMEDIR_BASE "/sparcv9"
-#elif defined(__amd64)
-#define	DEFAULTSCHEMEDIR	SCHEMEDIR_BASE "/amd64"
 #else
 #define	DEFAULTSCHEMEDIR	SCHEMEDIR_BASE
 #endif

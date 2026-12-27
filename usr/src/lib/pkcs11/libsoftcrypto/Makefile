@@ -21,12 +21,12 @@
 
 #
 # Copyright (c) 2008, 2010, Oracle and/or its affiliates. All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 include		$(SRC)/lib/Makefile.lib
 
-CAPDIR =	capabilities
-SUBDIRS =	$(MACH) $(BUILD64) $(MACH64) $(PLATFORMS)
+SUBDIRS =	$(MACH64) $(PLATFORMS)
 
 all :=		TARGET= all
 clean :=	TARGET= clean
@@ -37,14 +37,12 @@ install :=	TARGET= install
 
 .PARALLEL:	$(SUBDIRS)
 
-all clean clobber install: \
-		$(CAPDIR) .WAIT $(SUBDIRS)
+all clean clobber install: $(SUBDIRS)
 
 install_h:	$(ROOTHDRS)
 
 check:		$(CHECKHDRS)
 
-$(CAPDIR) \
 $(SUBDIRS):	FRC
 		@cd $@; pwd; $(MAKE) $(TARGET)
 

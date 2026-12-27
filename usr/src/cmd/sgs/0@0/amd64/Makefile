@@ -22,18 +22,16 @@
 #
 # Copyright 2004 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 CRTSRCS =	$(SRC)/lib/crt/amd64
 
 include		$(SRC)/cmd/sgs/0@0/Makefile.com
 
-ASFLAGS +=	-D__amd64 $(amd64_ASFLAGS)
-
 .KEEP_STATE:
 
-install:	all $(ROOTLIBDIR64)/$(DYNLIB)
+install:	all $(ROOTLIBDIR)/$(DYNLIB)
 
 include		$(SRC)/cmd/sgs/0@0/Makefile.targ
-include		$(SRC)/Makefile.master.64
 

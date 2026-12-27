@@ -23,6 +23,7 @@
 # Use is subject to license terms.
 #
 # Copyright 2019 RackTop Systems.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 # lib/libfru/Makefile.flag
 #
@@ -32,8 +33,7 @@ CPPFLAGS +=	-I../include -I$(SRC)/lib/libpicl
 CPPFLAGS +=	-I$(SRC)/lib/libfruutils
 CPPFLAGS +=	-I$(SRC)/cmd/picl/plugins/inc
 CPPFLAGS +=	-D_REENTRANT
-CFLAGS +=	$(CCVERBOSE)
-CCFLAGS64 +=	-mt
+CCFLAGS +=	-mt
 CCFLAGS +=	-mt
 LDLIBS +=	-lc
 

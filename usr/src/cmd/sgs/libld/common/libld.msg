@@ -24,6 +24,7 @@
 # Copyright (c) 2012, Joyent, Inc.  All rights reserved.
 # Copyright 2017 RackTop Systems.
 # Copyright 2022 Oxide Computer Company
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 @ _START_
@@ -1543,16 +1544,10 @@
 # Environment variable strings
 
 @ MSG_LD_RUN_PATH	"LD_RUN_PATH"
-@ MSG_LD_LIBPATH_32	"LD_LIBRARY_PATH_32"
-@ MSG_LD_LIBPATH_64	"LD_LIBRARY_PATH_64"
 @ MSG_LD_LIBPATH	"LD_LIBRARY_PATH"
 
-@ MSG_LD_NOVERSION_32	"LD_NOVERSION_32"
-@ MSG_LD_NOVERSION_64	"LD_NOVERSION_64"
 @ MSG_LD_NOVERSION	"LD_NOVERSION"
 
-@ MSG_SGS_SUPPORT_32	"SGS_SUPPORT_32"
-@ MSG_SGS_SUPPORT_64	"SGS_SUPPORT_64"
 @ MSG_SGS_SUPPORT	"SGS_SUPPORT"
 
 

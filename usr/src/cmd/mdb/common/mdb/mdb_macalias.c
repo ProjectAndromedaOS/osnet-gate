@@ -22,6 +22,7 @@
 /*
  * Copyright 2004 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -78,8 +79,6 @@ static const mdb_macalias_t mdb_macaliases[] = {
 	{ "stacktrace",		"::stackregs" },
 #if defined(__sparc)
 	{ "systemdump",		"0>pc;0>npc;nopanicdebug/W 1;:c" },
-#elif defined(__i386)
-	{ "systemdump",		"0>eip;nopanicdebug/W 1;:c" },
 #else
 	{ "systemdump",		"0>rip;nopanicdebug/W 1;:c" },
 #endif

@@ -22,6 +22,7 @@
 #
 # Copyright 2010 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 @ _START_
@@ -45,5 +46,3 @@
 @ MSG_SPECFIL_PLTENT    "<output_file>"
 
 @ MSG_SCN_UNWINDHDR	".eh_frame_hdr"
-
-@ MSG_PTH_RTLD_AMD64	"/usr/lib/amd64/ld.so.1"

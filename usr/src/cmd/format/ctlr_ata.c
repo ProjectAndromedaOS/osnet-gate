@@ -21,6 +21,7 @@
 /*
  * Copyright 2009 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -40,7 +41,7 @@
 #include <string.h>
 #include <sys/byteorder.h>
 #include <errno.h>
-#if defined(i386)
+#if defined(__x86)
 #include <sys/dktp/altsctr.h>
 #endif
 #include <sys/dktp/dadkio.h>
@@ -63,11 +64,11 @@ int	read_altsctr();
 int	updatebadsec();
 
 static int	ata_ck_format(void);
-#ifdef i386
+#ifdef __x86
 static int	ata_ex_cur(struct defect_list *);
 static int	ata_wr_cur(struct defect_list *);
 static int	ata_repair(diskaddr_t, int);
-#endif /* i386 */
+#endif /* __x86 */
 
 struct  ctlr_ops ataops = {
 #if defined(sparc)
@@ -103,9 +104,9 @@ struct  ctlr_ops pcmcia_ataops = {
 };
 
 
-#if defined(i386)
+#if defined(__x86)
 static struct	dkl_partition	*dpart = NULL;
-#endif	/* defined(i386) */
+#endif	/* defined(__x86) */
 extern	struct	badsec_lst	*badsl_chain;
 extern	int	badsl_chain_cnt;
 extern	struct	badsec_lst	*gbadsl_chain;
@@ -213,7 +214,7 @@ ata_ck_format(void)
 }
 
 
-#if defined(i386)
+#if defined(__x86)
 
 static int
 get_alts_slice(void)
@@ -517,4 +518,4 @@ ata_wr_cur(struct defect_list *list)
 	return (status);
 }
 
-#endif	/*  defined(i386)  */
+#endif	/*  defined(__x86)  */

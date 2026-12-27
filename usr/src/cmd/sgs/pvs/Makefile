@@ -22,7 +22,6 @@
 #
 # Copyright (c) 1996 by Sun Microsystems, Inc.
 # All rights reserved.
-
-BUILD32 = $(POUND_SIGN)
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
 include		$(SRC)/cmd/sgs/Makefile.sub

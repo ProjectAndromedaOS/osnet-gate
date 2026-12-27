@@ -8,6 +8,7 @@
 # http://www.illumos.org/license/CDDL.
 
 # Copyright 2023 OmniOS Community Edition (OmniOSce) Association.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
 MODULE = vmm.so
 MDBTGT = kvm
@@ -15,7 +16,6 @@ MDBTGT = kvm
 MODSRCS = vmm.c
 
 include $(SRC)/cmd/Makefile.cmd
-include $(SRC)/cmd/Makefile.cmd.64
 include $(SRC)/cmd/mdb/intel/Makefile.amd64
 include $(SRC)/cmd/mdb/Makefile.module
 

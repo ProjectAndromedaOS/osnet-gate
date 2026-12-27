@@ -23,6 +23,7 @@
 # Use is subject to license terms.
 #
 # Copyright (c) 2015 by Delphix. All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 # cmd/Makefile.targ
 # common target definitions for command builds
@@ -47,11 +48,8 @@ lint_SRCS:	$$(SRCS)
 $(ROOTCMDDIR)/%: $(ROOTCMDDIR) %
 	$(INS.file)
 
-$(ROOTCMDDIR) $(ROOTCMDDIR64):
+$(ROOTCMDDIR):
 	$(INS.dir)
-
-$(ROOTCMDDIR64)/%: $(ROOTCMDDIR64) %
-	$(INS.file)
 
 $(ROOTMANIFEST): $(ROOTMANIFESTDIR)
 

@@ -23,6 +23,7 @@
 # Copyright (c) 2008, 2010, Oracle and/or its affiliates. All rights reserved.
 # Copyright 2017 Jason King
 # Copyright (c) 2019, Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 LIBRARY =	libsoftcrypto.a
@@ -36,7 +37,6 @@ BIGNUM_PSM_OBJS = bignum_amd64.o bignum_amd64_asm.o
 MODES_PSM_OBJS = gcm_intel.o
 
 include		$(SRC)/lib/Makefile.lib
-include		$(SRC)/lib/Makefile.lib.64
 
 CERRWARN +=	-_gcc=-Wno-type-limits
 CERRWARN +=	-_gcc=-Wno-parentheses
@@ -66,9 +66,8 @@ MAPFILEDIR =	../common
 
 CSTD = $(CSTD_GNU99)
 
-CFLAGS +=	-xO4
 CPPFLAGS +=	-I$(CRYPTODIR) -I$(UTSDIR) -D_POSIX_PTHREAD_SEMANTICS
-ASFLAGS64 +=	$(AS_PICFLAGS) -D_ASM
+ASFLAGS +=	$(AS_PICFLAGS) -D_ASM
 BIGNUM_FLAGS +=	-DPSR_MUL
 CLEANFILES +=	arcfour-x86_64.S arcfour-x86_64.s
 LDLIBS +=	-lcryptoutil -lc
@@ -77,7 +76,7 @@ LDLIBS +=	-lcryptoutil -lc
 
 all:		$(LIBS)
 
-install:	all $(ROOTLIBS64) $(ROOTLINKS64)
+install:	all $(ROOTLIBS) $(ROOTLINKS)
 
 pics/%.o: $(AES_DIR)/$(MACH64)/%.c
 		$(COMPILE.c) $(AES_FLAGS) -o $@ $<
@@ -92,11 +91,11 @@ pics/%.o: $(BIGNUM_DIR)/$(MACH64)/%.c
 		$(POST_PROCESS_O)
 
 pics/%.o: $(BIGNUM_DIR)/$(MACH64)/%.S
-		$(COMPILE64.s) $(BIGNUM_FLAGS) -o $@ $<
+		$(COMPILE.s) $(BIGNUM_FLAGS) -o $@ $<
 		$(POST_PROCESS_S_O)
 
 pics/%.o: $(MODES_DIR)/$(MACH64)/%.S
-		$(COMPILE64.s) $(MODES_FLAGS) -o $@ $<
+		$(COMPILE.s) $(MODES_FLAGS) -o $@ $<
 		$(POST_PROCESS_S_O)
 
 include		../Makefile.targ
@@ -105,5 +104,5 @@ arcfour-x86_64.S: $(ARCFOUR_DIR)/amd64/arcfour-x86_64.pl
 		$(PERL) $? $@
 
 pics/%.o: arcfour-x86_64.S
-		$(COMPILE64.s) $(ARCFOUR_FLAGS) -o $@ $<
+		$(COMPILE.s) $(ARCFOUR_FLAGS) -o $@ $<
 		$(POST_PROCESS_S_O)

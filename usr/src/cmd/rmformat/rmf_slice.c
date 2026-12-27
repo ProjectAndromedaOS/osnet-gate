@@ -21,6 +21,7 @@
 /*
  * Copyright 2009 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -1316,7 +1317,7 @@ write_default_label(smedia_handle_t handle, int32_t fd)
 }
 
 #else /* !sparc */
-#ifdef i386
+#ifdef __x86
 
 void
 write_default_label(smedia_handle_t handle, int32_t fd)
@@ -1485,11 +1486,11 @@ write_default_label(smedia_handle_t handle, int32_t fd)
 	}
 }
 
-#else	/* !i386 */
+#else	/* !__x86 */
 
-#error One of sparc or i386 must be defined!
+#error One of sparc or __x86 must be defined!
 
-#endif /* i386 */
+#endif /* __x86 */
 #endif /* sparc */
 
 /*
@@ -1515,10 +1516,10 @@ overwrite_metadata(int32_t fd, smedia_handle_t handle)
 	diskaddr_t sol_offset = 0;
 	int i, ret;
 	struct extvtoc t_vtoc;
-#ifdef i386
+#ifdef __x86
 	diskaddr_t sol_size = 0;
 	int32_t active = 0;
-#endif /* i386 */
+#endif /* __x86 */
 
 	/* Get fdisk info. */
 	if (get_fdisk(handle, fd, 0, &fdisk) >= 0) {
@@ -1530,7 +1531,7 @@ overwrite_metadata(int32_t fd, smedia_handle_t handle)
 			if ((fdisk.part[i].systid == UNUSED) ||
 			    (fdisk.part[i].systid == 0))
 				continue;
-#ifdef i386
+#ifdef __x86
 			if (fdisk.part[i].systid == SUNIXOS ||
 			    fdisk.part[i].systid == SUNIXOS2) {
 				if (!sol_offset) {
@@ -1548,7 +1549,7 @@ overwrite_metadata(int32_t fd, smedia_handle_t handle)
 					continue;
 				}
 			}
-#endif /* i386 */
+#endif /* __x86 */
 			erase(handle, (diskaddr_t)fdisk.part[i].relsect,
 			    (diskaddr_t)fdisk.part[i].numsect);
 		}

@@ -20,6 +20,7 @@
  */
 /*
  * Copyright (c) 1999, 2010, Oracle and/or its affiliates. All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -62,37 +63,9 @@
 
 #define	MECH_LIB_PREFIX1	"/usr/lib/"
 
-/*
- * This #ifdef mess figures out if we are to be compiled into
- * a sparcv9/lp64 binary for the purposes of figuring the absolute location
- * of gss-api mechanism modules.
- */
-#ifdef	_LP64
-
-#ifdef	__sparc
-
-#define	MECH_LIB_PREFIX2	"sparcv9/"
-
-#elif defined(__amd64)
-
-#define	MECH_LIB_PREFIX2	"amd64/"
-
-#else	/* __sparc */
-
-you need to define where under /usr the LP64 libraries live for this platform
-
-#endif	/* __sparc */
-
-#else	/* _LP64 */
-
-#define	MECH_LIB_PREFIX2	""
-
-#endif	/* _LP64 */
-
 #define	MECH_LIB_DIR		"gss/"
 
-#define	MECH_LIB_PREFIX	MECH_LIB_PREFIX1 MECH_LIB_PREFIX2 MECH_LIB_DIR
-
+#define	MECH_LIB_PREFIX	MECH_LIB_PREFIX1 MECH_LIB_DIR
 
 #ifndef	MECH_SYM
 #define	MECH_SYM "gss_mech_initialize"

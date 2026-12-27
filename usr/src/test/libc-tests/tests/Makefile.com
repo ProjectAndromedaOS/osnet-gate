@@ -13,6 +13,7 @@
 # Copyright (c) 2012 by Delphix. All rights reserved.
 # Copyright 2014 Garrett D'Amore <garrett@damore.org>
 # Copyright 2026 Bill Sommerfeld <sommerfeld@hamachi.org>
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 include $(SRC)/Makefile.master
@@ -20,11 +21,9 @@ include $(SRC)/cmd/Makefile.cmd
 include $(SRC)/test/Makefile.com
 
 $(OBJS_OVERRIDE)OBJS = $(PROG).o test_common.o
-OBJS32 = $(OBJS:%.o=%.$(MACH).o)
-PROG32 = $(PROG).32
 
-$(BUILD64) OBJS64 = $(OBJS:%.o=%.$(MACH64).o)
-$(BUILD64) PROG64= $(PROG).64
+OBJS64 = $(OBJS:%.o=%.$(MACH64).o)
+PROG64= $(PROG).64
 
 $(OBJS_OVERRIDE)SRCS = $(PROG).c ../common/test_common.c
 
@@ -35,19 +34,15 @@ CPPFLAGS += -I$(ROOT)/usr/include -I../common
 ROOTOPTPKG = $(ROOT)/opt/libc-tests
 TESTDIR = $(ROOTOPTPKG)/tests/$(TESTSUBDIR)
 
-CMDS = $(PROG32:%=$(TESTDIR)/%) $(PROG64:%=$(TESTDIR)/%) \
+CMDS = $(PROG64:%=$(TESTDIR)/%) \
 	$(KSHPROG:%=$(TESTDIR)/%) $(EXTRAPROG:%=$(TESTDIR)/%)
 
 $(CMDS) := FILEMODE = 0555
 
-all: $(PROG32) $(PROG64) $(KSHPROG) $(SUBDIRS)
-
-$(PROG32): $(OBJS32)
-	$(LINK.c) $(OBJS32) -o $@ $(LDLIBS)
-	$(POST_PROCESS)
+all: $(PROG64) $(KSHPROG) $(SUBDIRS)
 
 $(PROG64): $(OBJS64)
-	$(LINK64.c) $(OBJS64) -o $@ $(LDLIBS64)
+	$(LINK.c) $(OBJS64) -o $@ $(LDLIBS)
 	$(POST_PROCESS)
 
 $(KSHPROG): $(KSHPROG).ksh
@@ -55,29 +50,23 @@ $(KSHPROG): $(KSHPROG).ksh
 	$(CP) $(KSHPROG).ksh $(@)
 	$(CHMOD) +x $@
 
-%.$(MACH).o: %.c
-	$(COMPILE.c) -o $@ $(CFLAGS_$(MACH)) -DARCH=\"$(MACH)\" $<
-
-%.$(MACH).o: ../common/%.c
-	$(COMPILE.c) -o $@ $(CFLAGS_$(MACH)) -DARCH=\"$(MACH)\" $<
-
 %.$(MACH64).o: %.c
-	$(COMPILE64.c) -o $@ $(CFLAGS_$(MACH64)) -DARCH=\"$(MACH64)\" $<
+	$(COMPILE.c) -o $@ $(CFLAGS_$(MACH64)) -DARCH=\"$(MACH64)\" $<
 
 %.$(MACH64).o: ../common/%.c
-	$(COMPILE64.c) -o $@ $(CFLAGS_$(MACH64)) -DARCH=\"$(MACH64)\" $<
+	$(COMPILE.c) -o $@ $(CFLAGS_$(MACH64)) -DARCH=\"$(MACH64)\" $<
 
 install: $(SUBDIRS) $(CMDS)
 
 lint: lint_SRCS
 
 clobber: clean
-	-$(RM) $(PROG32) $(PROG64) $(KSHPROG)
+	-$(RM) $(PROG64) $(KSHPROG)
 
 clean:
-	-$(RM) $(OBJS32) $(OBJS64)
+	-$(RM) $(OBJS64)
 
-$(CMDS): $(TESTDIR) $(PROG32) $(PROG64) $(KSHPROG)
+$(CMDS): $(TESTDIR) $(PROG64) $(KSHPROG)
 
 $(TESTDIR):
 	$(INS.dir)

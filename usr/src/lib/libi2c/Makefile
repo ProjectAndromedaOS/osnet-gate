@@ -11,6 +11,7 @@
 
 #
 # Copyright 2025 Oxide Computer Company
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 include ../Makefile.lib
@@ -18,22 +19,7 @@ include ../Makefile.lib
 HDRS = libi2c.h
 HDRDIR = common
 
-#
-# Verify all major ioctl types that don't use embedded pointers.
-#
-TYPECHECK_LIB =	libi2c.so.1
-TYPELIST = \
-	ui2c_ctrl_nprops_t \
-	ui2c_prop_info_t \
-	ui2c_prop_t \
-	ui2c_dev_rem_t \
-	ui2c_port_addr_info_t \
-	ui2c_port_info_t \
-	ui2c_dev_info_t \
-	ui2c_mux_info_t
-
-SUBDIRS = $(MACH)
-$(BUILD64)SUBDIRS += $(MACH64)
+SUBDIRS = $(MACH64)
 
 all := TARGET = all
 clean := TARGET = clean
@@ -48,7 +34,7 @@ install: install_h $(SUBDIRS)
 
 install_h: $(ROOTHDRS)
 
-check: $(CHECKHDRS) $(TYPECHECK)
+check: $(CHECKHDRS)
 
 $(SUBDIRS): FRC
 	@cd $@; pwd; $(MAKE) $(TARGET)

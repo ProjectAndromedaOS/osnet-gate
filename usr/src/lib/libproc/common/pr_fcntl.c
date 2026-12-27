@@ -22,6 +22,7 @@
 /*
  * Copyright (c) 1997-2000 by Sun Microsystems, Inc.
  * All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <sys/isa_defs.h>
@@ -53,7 +54,6 @@ pr_fcntl(struct ps_prochandle *Pr, int fd, int cmd, void *argp, void *argp1)
 	adp->arg_size = 0;
 
 	adp++;			/* cmd argument */
-#ifdef _LP64
 	if (Pstatus(Pr)->pr_dmodel == PR_MODEL_ILP32) {
 		/*
 		 * Guilty knowledge of the large file compilation environment
@@ -73,7 +73,6 @@ pr_fcntl(struct ps_prochandle *Pr, int fd, int cmd, void *argp, void *argp1)
 			break;
 		}
 	}
-#endif	/* _LP64 */
 	adp->arg_value = cmd;
 	adp->arg_object = NULL;
 	adp->arg_type = AT_BYVAL;
@@ -100,19 +99,11 @@ pr_fcntl(struct ps_prochandle *Pr, int fd, int cmd, void *argp, void *argp1)
 		case F_FREESP:
 			adp->arg_size = sizeof (struct flock);
 			break;
-#ifdef _LP64
 		case 33:
 		case 34:
 		case 35:
 		case 27:
 			adp->arg_size = sizeof (struct flock64_32);
-#else	/* _LP64 */
-		case F_GETLK64:
-		case F_SETLK64:
-		case F_SETLKW64:
-		case F_FREESP64:
-			adp->arg_size = sizeof (struct flock64);
-#endif	/* _LP64 */
 			break;
 		case F_SHARE:
 		case F_UNSHARE:

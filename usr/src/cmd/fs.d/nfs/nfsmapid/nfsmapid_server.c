@@ -24,6 +24,7 @@
 
 /*
  * Copyright 2026 Oxide Computer Company
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 
@@ -958,9 +959,6 @@ xdr_knetconfig(XDR *xdrs, struct knetconfig *objp)
 	rpc_inline_t *buf;
 	int i;
 	u_longlong_t dev64;
-#if !defined(_LP64)
-	uint32_t major, minor;
-#endif
 
 	if (!xdr_u_int(xdrs, &objp->knc_semantics))
 		return (FALSE);
@@ -980,28 +978,13 @@ xdr_knetconfig(XDR *xdrs, struct knetconfig *objp)
 	 */
 
 	if (xdrs->x_op == XDR_ENCODE) {
-#if defined(_LP64)
 		dev64 = objp->knc_rdev;
-#else
-		major = (objp->knc_rdev >> NBITSMINOR32) & MAXMAJ32;
-		minor = objp->knc_rdev & MAXMIN32;
-		dev64 = (((unsigned long long)major) << NBITSMINOR64) | minor;
-#endif
 		if (!xdr_u_longlong_t(xdrs, &dev64))
 			return (FALSE);
 	}
 	if (xdrs->x_op == XDR_DECODE) {
-#if defined(_LP64)
 		if (!xdr_u_longlong_t(xdrs, (u_longlong_t *)&objp->knc_rdev))
 			return (FALSE);
-#else
-		if (!xdr_u_longlong_t(xdrs, &dev64))
-			return (FALSE);
-
-		major = (dev64 >> NBITSMINOR64) & L_MAXMAJ32;
-		minor = dev64 & L_MAXMIN32;
-		objp->knc_rdev = (major << L_BITSMINOR32) | minor;
-#endif
 	}
 
 	if (xdrs->x_op == XDR_ENCODE) {
@@ -1015,11 +998,7 @@ xdr_knetconfig(XDR *xdrs, struct knetconfig *objp)
 
 			for (i = 0, genp = objp->knc_unused;
 			    i < 8; i++) {
-#if defined(_LP64) || defined(_KERNEL)
 				IXDR_PUT_U_INT32(buf, *genp++);
-#else
-				IXDR_PUT_U_LONG(buf, *genp++);
-#endif
 			}
 		}
 		return (TRUE);
@@ -1034,11 +1013,7 @@ xdr_knetconfig(XDR *xdrs, struct knetconfig *objp)
 
 			for (i = 0, genp = objp->knc_unused;
 			    i < 8; i++) {
-#if defined(_LP64) || defined(_KERNEL)
 				*genp++ = IXDR_GET_U_INT32(buf);
-#else
-				*genp++ = IXDR_GET_U_LONG(buf);
-#endif
 			}
 		}
 		return (TRUE);

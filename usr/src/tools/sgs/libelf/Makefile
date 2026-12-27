@@ -21,6 +21,7 @@
 
 #
 # Copyright (c) 1992, 2010, Oracle and/or its affiliates. All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 include		../../Makefile.tools
@@ -28,14 +29,12 @@ include		$(SRC)/cmd/sgs/libelf/Makefile.com
 include		../Makefile.com
 
 CONVLIBDIR =	-L../libconv
-SGSMSGTARG +=	$(SGSMSG32)
 NATIVE_LIBS +=	libc.so
 
 CPPFLAGS +=	-I$(SRC)/cmd/sgs/libelf/common
 LDLIBS +=	$(CONVLIBDIR) -lconv
 
 include		$(SRC)/Makefile.native
-include		$(SRC)/Makefile.master.64
 
 # As a bootstrapping issue, we can't use the real mapfile because we build
 # early in tools and thus don't have support for assertions.
@@ -55,4 +54,3 @@ $(ROOTONBLDLIBMACH64)/$(LIBLINKS): $(ROOTONBLDLIBMACH64)/$(DYNLIB)
 		$(SYMLINK) $(DYNLIB) $(ROOTONBLDLIBMACH64)/$(LIBLINKS)
 
 include		$(SGSHOME)/libelf/Makefile.targ
-include		$(SRC)/Makefile.master.64
