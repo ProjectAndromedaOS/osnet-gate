@@ -25,6 +25,7 @@
  * Copyright (c) 2015, Syneto S.R.L. All rights reserved.
  * Copyright 2016 Toomas Soome <tsoome@me.com>
  * Copyright 2017 RackTop Systems.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -1015,7 +1016,7 @@ static int
 delete_instance_deps_cb(graph_edge_t *e, void **ptrs)
 {
 	graph_vertex_t *v = ptrs[0];
-	boolean_t delete_restarter_dep = (boolean_t)ptrs[1];
+	boolean_t delete_restarter_dep = (boolean_t)(uintptr_t)ptrs[1];
 	graph_vertex_t *dv;
 
 	dv = e->ge_vertex;
@@ -1707,7 +1708,7 @@ static void propagate_stop(graph_vertex_t *, void *);
 static void
 propagate_start(graph_vertex_t *v, void *arg)
 {
-	restarter_error_t err = (restarter_error_t)arg;
+	restarter_error_t err = (restarter_error_t)(uintptr_t)arg;
 
 	if (is_inst_bypassed(v))
 		return;
@@ -1767,7 +1768,7 @@ propagate_start(graph_vertex_t *v, void *arg)
 static void
 propagate_stop(graph_vertex_t *v, void *arg)
 {
-	restarter_error_t err = (restarter_error_t)arg;
+	restarter_error_t err = (restarter_error_t)(uintptr_t)arg;
 
 	if (is_inst_bypassed(v))
 		return;
@@ -5452,7 +5453,7 @@ mark_subgraph(graph_edge_t *e, void *arg)
 {
 	graph_vertex_t *v;
 	int r;
-	int optional = (int)arg;
+	int optional = (int)(intptr_t)arg;
 
 	v = e->ge_vertex;
 
@@ -5481,7 +5482,7 @@ mark_subgraph(graph_edge_t *e, void *arg)
 		return (UU_WALK_NEXT);
 
 	r = uu_list_walk(v->gv_dependencies, (uu_walk_fn_t *)mark_subgraph,
-	    (void *)optional, 0);
+	    (void *)(intptr_t)optional, 0);
 	assert(r == 0);
 	return (UU_WALK_NEXT);
 }
@@ -6194,9 +6195,9 @@ graph_thread(void *arg)
  *   non-zero elements, return -1.
  */
 static int
-next_action(hrtime_t *a, int num)
+next_action(int64_t *a, int num)
 {
-	hrtime_t t = 0;
+	int64_t t = 0;
 	int i = 0, smallest = -1;
 
 	for (i = 0; i < num; i++) {
@@ -6247,7 +6248,7 @@ process_actions(scf_handle_t *h, scf_propertygroup_t *pg, scf_instance_t *inst)
 	graph_vertex_t *vertex;
 	admin_action_t a;
 	int i, ret = 0, r;
-	hrtime_t action_ts[NACTIONS];
+	int64_t action_ts[NACTIONS];
 	char *inst_name;
 
 	r = libscf_instance_get_fmri(inst, &inst_name);

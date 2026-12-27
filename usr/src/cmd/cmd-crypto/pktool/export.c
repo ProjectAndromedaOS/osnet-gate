@@ -20,6 +20,7 @@
  *
  * Copyright (c) 2009, 2010, Oracle and/or its affiliates. All rights reserved.
  * Copyright 2012 Milan Jurik. All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -39,6 +40,7 @@
 #include "common.h"
 
 #include <kmfapi.h>
+#include <unistd.h>
 
 static KMF_RETURN
 pk_find_export_cert(KMF_HANDLE_T kmfhandle, KMF_ATTRIBUTE *attrlist,

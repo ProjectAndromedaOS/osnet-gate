@@ -26,6 +26,7 @@
  * Copyright 2017 RackTop Systems.
  * Copyright 2018 OmniOS Community Edition (OmniOSce) Association.
  * Copyright 2023 Oxide Computer Company
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 
@@ -12618,7 +12619,7 @@ lscf_service_delete(scf_service_t *svc, int force)
 static int
 delete_callback(void *data, scf_walkinfo_t *wip)
 {
-	int force = (int)data;
+	int force = (int)(intptr_t)data;
 
 	if (wip->inst != NULL)
 		(void) lscf_instance_delete(wip->inst, force);
@@ -12698,7 +12699,7 @@ lscf_delete(const char *fmri, int force)
 	 * Match FMRI to entity.
 	 */
 	if ((ret = scf_walk_fmri(g_hndl, 1, (char **)&fmri, SCF_WALK_SERVICE,
-	    delete_callback, (void *)force, NULL, semerr)) != 0) {
+	    delete_callback, (void *)(intptr_t)force, NULL, semerr)) != 0) {
 		semerr(gettext("Failed to walk instances: %s\n"),
 		    scf_strerror(ret));
 	}
@@ -16973,7 +16974,7 @@ lscf_service_cleanup(void *act, scf_walkinfo_t *wip)
 	scf_instance_t		*instance;
 	uu_list_walk_t		*insts;
 	uu_list_t		*instances = NULL;
-	boolean_t		activity = (boolean_t)act;
+	boolean_t		activity = (boolean_t)(uintptr_t)act;
 	char			*mpnbuf = NULL;
 	char			*mpvbuf = NULL;
 	char			*pgpropbuf;

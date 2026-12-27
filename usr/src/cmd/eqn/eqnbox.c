@@ -8,6 +8,7 @@
 
 /*
  * Copyright (c) 1980 Regents of the University of California.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  * All rights reserved. The Berkeley software License Agreement
  * specifies the terms and conditions for redistribution.
  */
@@ -26,7 +27,7 @@ eqnbox(int p1, int p2, int lu)
 	ebase[yyval] = b;
 	if (dbg)
 		printf(".\te:eb: S%d <- S%d S%d; b=%d, h=%d\n",
-		    yyval, p1, p2, b, h);
+		    (int)yyval, p1, p2, b, h);
 	if (rfont[p1] == ITAL && lfont[p2] == ROM)
 		sh = "\\|";
 	else
@@ -35,7 +36,7 @@ eqnbox(int p1, int p2, int lu)
 		printf(".nr %d \\w'\\s%d\\*(%d%s'\n", p1, ps, p1, sh);
 		printf(".ds %d \\h'|\\n(97u-\\n(%du'\\*(%d\n", p1, p1, p1);
 	}
-	printf(".as %d \"%s\\*(%d\n", yyval, sh, p2);
+	printf(".as %d \"%s\\*(%d\n", (int)yyval, sh, p2);
 	rfont[p1] = rfont[p2];
 	ofree(p2);
 }

@@ -23,6 +23,7 @@
  * Use is subject to license terms.
  *
  * Copyright 2023 OmniOS Community Edition (OmniOSce) Association.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*	Copyright (c) 1983-1989 AT&T	*/
@@ -57,6 +58,7 @@
 #include <nss_dbdefs.h>
 #include <security/pam_appl.h>
 #include <deflt.h>
+#include <strings.h>
 
 #ifdef SYSV
 #include <shadow.h>

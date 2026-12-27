@@ -5,6 +5,7 @@
 
 /*
  * Copyright (c) 1983 Regents of the University of California.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  * All rights reserved. The Berkeley software License Agreement
  * specifies the terms and conditions for redistribution.
  */
@@ -72,10 +73,10 @@ hunt(char *name)
 			t.c_cflag |= XCLUDE|HUPCL;
 			(void) ioctl(FD, TCSETSF, &t);
 			(void) signal(SIGALRM, f);
-			return ((int)cp);
+			return (cp != NULL);
 		}
 		delock(uucplock);
 	}
 	(void) signal(SIGALRM, f);
-	return (deadfl ? -1 : (int)cp);
+	return (deadfl ? -1 : (cp != NULL));
 }

@@ -20,6 +20,7 @@
  */
 /*
  * Copyright (c) 1998, 2010, Oracle and/or its affiliates. All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <stdio.h>
@@ -1881,8 +1882,8 @@ ipsec_read_dump(int pfd)
 	if (offset > buf + len) {
 		warnx(gettext("dump read: message corruption,"
 		    " %d len exceeds %d boundary."),
-		    SADB_64TO8((uintptr_t)(offset - buf)),
-		    SADB_64TO8((uintptr_t)(len)));
+		    (int)SADB_64TO8((uintptr_t)(offset - buf)),
+		    (int)SADB_64TO8((uintptr_t)(len)));
 		return (NULL);
 	}
 

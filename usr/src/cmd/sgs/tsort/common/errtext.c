@@ -23,6 +23,7 @@
 /*
  * Copyright 2005 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*	Copyright (c) 1988 AT&T	*/
@@ -83,7 +84,7 @@ __errtext(int severity, char *format, va_list ap)
 	}
 
 	if (Err.vtext) {
-		if (Err.vsyserr && ((int)format == EERRNO)) {
+		if (Err.vsyserr && (format == (char *)EERRNO)) {
 			(void) fflush(stderr);
 			perror("");
 			puterrno = 1;
@@ -93,7 +94,7 @@ __errtext(int severity, char *format, va_list ap)
 		}
 	}
 
-	if ((errno && ((int)format != EERRNO)) &&
+	if ((errno && (format != (char *)EERRNO)) &&
 	    (Err.vsyserr == EYES || (Err.vsyserr ==  EDEF &&
 	    (Err.severity == EHALT || Err.severity == EERROR)))) {
 		(void) fputc('\t', stderr);

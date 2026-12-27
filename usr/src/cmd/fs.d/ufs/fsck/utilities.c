@@ -9,6 +9,7 @@
 /*
  * Copyright (c) 1980, 1986, 1990 The Regents of the University of California.
  * All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  *
  * Redistribution and use in source and binary forms are permitted
  * provided that: (1) source distributions retain this entire copyright
@@ -2297,8 +2298,8 @@ init_inodesc(struct inodesc *idesc)
 int
 ino_t_cmp(const void *left, const void *right)
 {
-	const fsck_ino_t lino = (const fsck_ino_t)left;
-	const fsck_ino_t rino = (const fsck_ino_t)right;
+	const fsck_ino_t lino = (const fsck_ino_t)(uintptr_t)left;
+	const fsck_ino_t rino = (const fsck_ino_t)(uintptr_t)right;
 
 	return (lino - rino);
 }
@@ -2635,7 +2636,7 @@ fileerror(fsck_ino_t cwd, fsck_ino_t ino, caddr_t fmt, ...)
 void
 add_orphan_dir(fsck_ino_t ino)
 {
-	if (tsearch((void *)ino, &limbo_dirs, ino_t_cmp) == NULL)
+	if (tsearch((void *)(uintptr_t)ino, &limbo_dirs, ino_t_cmp) == NULL)
 		errexit("add_orphan_dir: out of memory");
 }
 
@@ -2646,7 +2647,7 @@ add_orphan_dir(fsck_ino_t ino)
 void
 remove_orphan_dir(fsck_ino_t ino)
 {
-	(void) tdelete((void *)ino, &limbo_dirs, ino_t_cmp);
+	(void) tdelete((void *)(uintptr_t)ino, &limbo_dirs, ino_t_cmp);
 }
 
 /*

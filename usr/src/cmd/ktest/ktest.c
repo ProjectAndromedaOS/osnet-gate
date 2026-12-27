@@ -12,6 +12,7 @@
 /*
  * Copyright 2025 Oxide Computer Company
  * Copyright 2024 Ryan Zezeski
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 #include <sys/debug.h>
 #include <sys/ktest.h>
@@ -636,7 +637,7 @@ ktest_read_file(const char *path, uchar_t **bytes, size_t *len, char **err)
 	if (target_sz > max_sz) {
 		(void) fclose(fp);
 		(void) asprintf(err,
-		    "input size greater than max of %u bytes", max_sz);
+		    "input size greater than max of %zu bytes", max_sz);
 		return (B_FALSE);
 	} else if (target_sz == 0) {
 		(void) fclose(fp);
@@ -654,7 +655,7 @@ ktest_read_file(const char *path, uchar_t **bytes, size_t *len, char **err)
 	if (fread(buf, 1, target_sz, fp) != target_sz) {
 		(void) fclose(fp);
 		(void) asprintf(err,
-		    "failed to read %u bytes from input file", target_sz);
+		    "failed to read %zu bytes from input file", target_sz);
 		return (B_FALSE);
 	}
 

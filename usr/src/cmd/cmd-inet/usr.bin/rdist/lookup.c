@@ -13,9 +13,11 @@
  *
  * Copyright 2005 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include "defs.h"
+#include <stdlib.h>
 
 	/* symbol types */
 #define VAR	1

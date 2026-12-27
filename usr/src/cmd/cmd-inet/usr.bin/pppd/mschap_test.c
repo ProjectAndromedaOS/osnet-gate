@@ -3,6 +3,7 @@
  *
  * Copyright 2007 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  *
  * Originally from the README.MSCHAP80 file written by:
  *	Eric Rosenquist          rosenqui@strataware.com
@@ -12,6 +13,7 @@
  */
 
 #include <stdio.h>
+#include <string.h>
 
 #include "pppd.h"
 #include "chap.h"

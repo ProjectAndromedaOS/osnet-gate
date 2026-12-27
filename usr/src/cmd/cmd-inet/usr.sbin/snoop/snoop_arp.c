@@ -21,6 +21,7 @@
 /*
  * Copyright 2007 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <sys/types.h>
@@ -33,8 +34,10 @@
 #include <netinet/in.h>
 #include <netinet/ip.h>
 #include <netinet/if_ether.h>
+#include <arpa/inet.h>
 #include <netdb.h>
 #include <net/if_types.h>
+#include <string.h>
 
 #include "snoop.h"
 
@@ -191,7 +194,7 @@ printip(unsigned char *p)
 	struct in_addr a;
 
 	memcpy(&a, p, 4);
-	ap = (char *)inet_ntoa(a);
+	ap = inet_ntoa(a);
 	np = (char *)addrtoname(AF_INET, &a);
 	(void) snprintf(buff, MAXHOSTNAMELEN, "%s, %s", ap, np);
 	return (buff);

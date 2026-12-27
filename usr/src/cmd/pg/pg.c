@@ -23,6 +23,7 @@
  * Copyright (c) 1989, 2010, Oracle and/or its affiliates. All rights reserved.
  * Copyright (c) 2016 by Delphix. All rights reserved.
  * Copyright (c) 2018, Joyent, Inc.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*	Copyright (c) 1984, 1986, 1987, 1988, 1989 AT&T	*/
@@ -40,6 +41,7 @@
 #include <curses.h>
 #include <term.h>
 #include <errno.h>
+#include <stddef.h>
 #include <stdlib.h>
 #include <regexpr.h>
 #include <limits.h>
@@ -1559,10 +1561,11 @@ lineset(int how)
 static void
 newdol(FILE *f)
 {
-	int diff;
-
 	if ((dol - zero) + 1 >= nlall) {
 		LINE *ozero = zero;
+		ptrdiff_t dotoff = dot - zero;
+		ptrdiff_t doloff = dol - zero;
+		ptrdiff_t contigoff = contig - zero;
 
 		nlall += 512;
 		if ((zero = (LINE *)realloc((char *)zero,
@@ -1570,10 +1573,9 @@ newdol(FILE *f)
 			zero = ozero;
 			compact();
 		}
-		diff = (int)((int)zero - (int)ozero);
-		dot = (LINE *)((int)dot + diff);
-		dol = (LINE *)((int)dol + diff);
-		contig = (LINE *)((int)contig + diff);
+		dot = zero + dotoff;
+		dol = zero + doloff;
+		contig = zero + contigoff;
 	}
 	dol++;
 	if (!pipe_in)

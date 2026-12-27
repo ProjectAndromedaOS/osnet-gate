@@ -23,6 +23,7 @@
  * Use is subject to license terms.
  *
  * Copyright 2011 Nexenta Systems, Inc.  All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <stdio.h>
@@ -75,7 +76,7 @@ void
 process_pkt(struct sb_hdr *hdrp, char *pktp, int num, int flags)
 {
 	int drops, pktlen;
-	struct timeval *tvp;
+	struct timeval tv, *tvp;
 	struct tm *tm;
 	extern int x_offset;
 	extern int x_length;
@@ -85,7 +86,9 @@ process_pkt(struct sb_hdr *hdrp, char *pktp, int num, int flags)
 	if (hdrp == NULL)
 		return;
 
-	tvp = &hdrp->sbh_timestamp;
+	tv.tv_sec = hdrp->sbh_timestamp.tv_sec;
+	tv.tv_usec = hdrp->sbh_timestamp.tv_usec;
+	tvp = &tv;
 	if (ptv.tv_sec == 0)
 		ptv = *tvp;
 	drops  = hdrp->sbh_drops;

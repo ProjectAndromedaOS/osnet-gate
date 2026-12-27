@@ -23,6 +23,7 @@
 /*
  * Copyright 1996 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 %}
 %{
@@ -38,7 +39,7 @@
 #include	"awk.h"
 #include	"awk.def"
 #undef	input	/* defeat lex */
-extern int	yylval;
+extern YYSTYPE	yylval;
 extern int	mustfld;
 
 long long	lineno	= 1;
@@ -83,40 +84,40 @@ WS	[ \t]
 <A>PROGEND	RETURN(EOF);
 <A>"&&"		RETURN(AND);
 <A>"!"		RETURN(NOT);
-<A>"!="		{ yylval = NE; RETURN(RELOP); }
-<A>"~"		{ yylval = MATCH; RETURN(MATCHOP); }
-<A>"!~"		{ yylval = NOTMATCH; RETURN(MATCHOP); }
-<A>"<"		{ yylval = LT; RETURN(RELOP); }
-<A>"<="		{ yylval = LE; RETURN(RELOP); }
-<A>"=="		{ yylval = EQ; RETURN(RELOP); }
-<A>">="		{ yylval = GE; RETURN(RELOP); }
-<A>">"		{ yylval = GT; RETURN(RELOP); }
-<A>">>"		{ yylval = APPEND; RETURN(RELOP); }
-<A>"++"		{ yylval = INCR; RETURN(INCR); }
-<A>"--"		{ yylval = DECR; RETURN(DECR); }
-<A>"+="		{ yylval = ADDEQ; RETURN(ASGNOP); }
-<A>"-="		{ yylval = SUBEQ; RETURN(ASGNOP); }
-<A>"*="		{ yylval = MULTEQ; RETURN(ASGNOP); }
-<A>"/="		{ yylval = DIVEQ; RETURN(ASGNOP); }
-<A>"%="		{ yylval = MODEQ; RETURN(ASGNOP); }
-<A>"="		{ yylval = ASSIGN; RETURN(ASGNOP); }
+<A>"!="		{ yylval = (NODE *)(intptr_t)NE; RETURN(RELOP); }
+<A>"~"		{ yylval = (NODE *)(intptr_t)MATCH; RETURN(MATCHOP); }
+<A>"!~"		{ yylval = (NODE *)(intptr_t)NOTMATCH; RETURN(MATCHOP); }
+<A>"<"		{ yylval = (NODE *)(intptr_t)LT; RETURN(RELOP); }
+<A>"<="		{ yylval = (NODE *)(intptr_t)LE; RETURN(RELOP); }
+<A>"=="		{ yylval = (NODE *)(intptr_t)EQ; RETURN(RELOP); }
+<A>">="		{ yylval = (NODE *)(intptr_t)GE; RETURN(RELOP); }
+<A>">"		{ yylval = (NODE *)(intptr_t)GT; RETURN(RELOP); }
+<A>">>"		{ yylval = (NODE *)(intptr_t)APPEND; RETURN(RELOP); }
+<A>"++"		{ yylval = (NODE *)(intptr_t)INCR; RETURN(INCR); }
+<A>"--"		{ yylval = (NODE *)(intptr_t)DECR; RETURN(DECR); }
+<A>"+="		{ yylval = (NODE *)(intptr_t)ADDEQ; RETURN(ASGNOP); }
+<A>"-="		{ yylval = (NODE *)(intptr_t)SUBEQ; RETURN(ASGNOP); }
+<A>"*="		{ yylval = (NODE *)(intptr_t)MULTEQ; RETURN(ASGNOP); }
+<A>"/="		{ yylval = (NODE *)(intptr_t)DIVEQ; RETURN(ASGNOP); }
+<A>"%="		{ yylval = (NODE *)(intptr_t)MODEQ; RETURN(ASGNOP); }
+<A>"="		{ yylval = (NODE *)(intptr_t)ASSIGN; RETURN(ASGNOP); }
 
 <A>"$"{D}+	{
 		static wchar_t L_record[] = L"$record";
 		if (watoi(yytext+1)==0) {
-				yylval = (int)lookup(L_record, symtab, 0);
+				yylval = (NODE *)lookup(L_record, symtab, 0);
 				RETURN(STRING);
 			} else {
-				yylval = fieldadr(watoi(yytext+1));
+				yylval = (NODE *)fieldadr(watoi(yytext+1));
 				RETURN(FIELD);
 			}
 		}
 <A>"$"{WS}*	{ RETURN(INDIRECT); }
 <A>NF		{ mustfld=1;
-		yylval = (int)setsymtab(yytext, NULL, 0.0, NUM, symtab);
+		yylval = (NODE *)setsymtab(yytext, NULL, 0.0, NUM, symtab);
 		RETURN(VAR); }
 <A>({D}+("."?){D}*|"."{D}+)((e|E)("+"|-)?{D}+)?	{
-		yylval = (int)setsymtab(yytext, NULL, watof(yytext),
+		yylval = (NODE *)setsymtab(yytext, NULL, watof(yytext),
 			CON|NUM, symtab); RETURN(NUMBER); }
 <A>"}"{WS}*\n	{ BEGIN sc; lineno++; RETURN(';'); }
 <A>"}"		{ BEGIN sc; RETURN(';'); }
@@ -130,22 +131,22 @@ WS	[ \t]
 <A>exit		RETURN(EXIT);
 <A>break	RETURN(BREAK);
 <A>continue	RETURN(CONTINUE);
-<A>print	{ yylval = PRINT; RETURN(PRINT); }
-<A>printf	{ yylval = PRINTF; RETURN(PRINTF); }
-<A>sprintf	{ yylval = SPRINTF; RETURN(SPRINTF); }
-<A>split	{ yylval = SPLIT; RETURN(SPLIT); }
+<A>print	{ yylval = (NODE *)(intptr_t)PRINT; RETURN(PRINT); }
+<A>printf	{ yylval = (NODE *)(intptr_t)PRINTF; RETURN(PRINTF); }
+<A>sprintf	{ yylval = (NODE *)(intptr_t)SPRINTF; RETURN(SPRINTF); }
+<A>split	{ yylval = (NODE *)(intptr_t)SPLIT; RETURN(SPLIT); }
 <A>substr	RETURN(SUBSTR);
 <A>index	RETURN(INDEX);
 <A>in		RETURN(IN);
 <A>getline	RETURN(GETLINE);
-<A>length	{ yylval = FLENGTH; RETURN(FNCN); }
-<A>log		{ yylval = FLOG; RETURN(FNCN); }
-<A>int		{ yylval = FINT; RETURN(FNCN); }
-<A>exp		{ yylval = FEXP; RETURN(FNCN); }
-<A>sqrt		{ yylval = FSQRT; RETURN(FNCN); }
+<A>length	{ yylval = (NODE *)(intptr_t)FLENGTH; RETURN(FNCN); }
+<A>log		{ yylval = (NODE *)(intptr_t)FLOG; RETURN(FNCN); }
+<A>int		{ yylval = (NODE *)(intptr_t)FINT; RETURN(FNCN); }
+<A>exp		{ yylval = (NODE *)(intptr_t)FEXP; RETURN(FNCN); }
+<A>sqrt		{ yylval = (NODE *)(intptr_t)FSQRT; RETURN(FNCN); }
 <A>{A}{B}*	{
 		static wchar_t L_0[] = { 0 };
-		yylval = (int)setsymtab(yytext, tostring(L_0), 0.0, STR|NUM,
+		yylval = (NODE *)setsymtab(yytext, tostring(L_0), 0.0, STR|NUM,
 			symtab);
 		RETURN(VAR);
 		}
@@ -155,7 +156,7 @@ WS	[ \t]
 <comment>\n	{ BEGIN A; lineno++; RETURN(NL); }
 <comment>.	/* dummy */;
 
-<A>.		{ yylval = yytext[0]; RETURN(yytext[0]); }
+<A>.		{ yylval = (NODE *)(intptr_t)yytext[0]; RETURN(yytext[0]); }
 
 <reg>"["	{ BEGIN chc; clen=0; cflag=0; }
 <reg>"[^"	{ BEGIN chc; clen=0; cflag=1; }
@@ -169,22 +170,24 @@ WS	[ \t]
 <reg>")"	RETURN(')');
 <reg>"^"	RETURN('^');
 <reg>"$"	RETURN('$');
-<reg>\\{D}{D}{D}	{ wsscanf(yytext+1, "%o", &yylval); RETURN(CHAR); }
-<reg>\\.	{	if (yytext[1]=='n') yylval = '\n';
-			else if (yytext[1] == 't') yylval = '\t';
-			else if (yytext[1] == 'b') yylval = '\b';
-			else if (yytext[1] == 'r') yylval = '\r';
-			else if (yytext[1] == 'f') yylval = '\f';
-			else yylval = yytext[1];
+<reg>\\{D}{D}{D}	{ int c; (void) wsscanf(yytext+1, "%o", &c);
+			yylval = (NODE *)(intptr_t)c; RETURN(CHAR); }
+<reg>\\.	{	int c = yytext[1];
+			if (c == 'n') c = '\n';
+			else if (c == 't') c = '\t';
+			else if (c == 'b') c = '\b';
+			else if (c == 'r') c = '\r';
+			else if (c == 'f') c = '\f';
+			yylval = (NODE *)(intptr_t)c;
 			RETURN(CHAR);
 		}
 <reg>"/"	{ BEGIN A; unput('/'); }
 <reg>\n		{ yyerror("newline in regular expression"); lineno++; BEGIN A; }
-<reg>.		{ yylval = yytext[0]; RETURN(CHAR); }
+<reg>.		{ yylval = (NODE *)(intptr_t)yytext[0]; RETURN(CHAR); }
 
 <str>\"		{ wchar_t *s; BEGIN A; cbuf[clen]=0; s = tostring(cbuf);
 		cbuf[clen] = ' '; cbuf[++clen] = 0;
-		yylval = (int)setsymtab(cbuf, s, 0.0, CON|STR, symtab);
+		yylval = (NODE *)setsymtab(cbuf, s, 0.0, CON|STR, symtab);
 		RETURN(STRING); }
 <str>\n		{ yyerror("newline in string"); lineno++; BEGIN A; }
 <str>"\\\""	{ cbuf[clen++]='"'; }
@@ -203,7 +206,7 @@ WS	[ \t]
 <str>.		{ CADD; }
 
 <chc>"\\""]"	{ cbuf[clen++]=']'; }
-<chc>"]"	{ BEGIN reg; cbuf[clen]=0; yylval = (int)tostring(cbuf);
+<chc>"]"	{ BEGIN reg; cbuf[clen]=0; yylval = (NODE *)tostring(cbuf);
 		if (cflag==0) { RETURN(CCL); }
 		else { RETURN(NCCL); } }
 <chc>\n		{ yyerror("newline in character class"); lineno++; BEGIN A; }

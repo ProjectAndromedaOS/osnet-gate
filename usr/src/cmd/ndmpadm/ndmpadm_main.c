@@ -8,6 +8,7 @@
  * BSD 3 Clause License
  *
  * Copyright (c) 2007, The Storage Networking Industry Association.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -397,8 +398,8 @@ ndmp_show_sessions(int argc, char **argv, ndmp_command_t *cur_cmd)
 {
 	ndmp_session_info_t *sinfo = NULL;
 	ndmp_session_info_t *sp = NULL;
-	uint_t num;
-	int c, ret, i, j;
+	size_t num, j;
+	int c, ret, i;
 	int statarg = 0;
 	char *value;
 	char *type_subopts[] = { "tape", "scsi", "data", "mover", NULL };

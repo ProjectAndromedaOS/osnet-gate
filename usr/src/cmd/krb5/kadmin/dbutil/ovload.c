@@ -15,6 +15,10 @@
  *
  */
 
+/*
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
+ */
+
 
 #include    <unistd.h>
 #include    <string.h>
@@ -31,6 +35,9 @@
 #include    "import_err.h"
 #include    "kdb5_util.h"
 #include    "nstrtok.h"
+
+extern caddr_t xdralloc_getdata(XDR *xdrs);
+extern void xdralloc_create(XDR *xdrs, enum xdr_op op);
 
 #define LINESIZE	32768 /* XXX */
 #define PLURAL(count)	(((count) == 1) ? error_message(IMPORT_SINGLE_RECORD) : error_message(IMPORT_PLURAL_RECORDS))

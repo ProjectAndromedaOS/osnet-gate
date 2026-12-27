@@ -21,6 +21,7 @@
 /*
  * Copyright 2007 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -28,6 +29,7 @@
  */
 
 #include <stdio.h>
+#include <stddef.h>
 #include <ctype.h>
 #include <string.h>
 #include <syslog.h>
@@ -214,7 +216,7 @@ do_readdir(autofs_rddirargs *rda, autofs_rddirres *rd)
 
 #define	roundtoint(x)	(((x) + sizeof (int) - 1) & ~(sizeof (int) - 1))
 #define	DIRENT64_RECLEN(namelen)	\
-	(((int)(((dirent64_t *)0)->d_name) + 1 + (namelen) + 7) & ~ 7)
+	((offsetof(dirent64_t, d_name[0]) + 1 + (namelen) + 7) & ~ 7)
 
 static int
 create_dirents(
@@ -304,7 +306,7 @@ create_dirents(
 		(void) strcpy(dp->d_name, l->name);
 		dp->d_reclen = (ushort_t)this_reclen;
 		outcount += dp->d_reclen;
-		dp = (struct dirent64 *)((int)dp + dp->d_reclen);
+		dp = (struct dirent64 *)((char *)dp + dp->d_reclen);
 		assert(outcount <= total_bytes_wanted);
 		l = l->next;
 	}

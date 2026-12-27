@@ -21,6 +21,7 @@
 
 /*
  * Copyright (c) 1989, 2010, Oracle and/or its affiliates. All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*	Copyright (c) 1984, 1986, 1987, 1988, 1989 AT&T	*/
@@ -31,6 +32,8 @@
 
 #include "ex.h"
 #include "ex_tty.h"
+#include <string.h>
+#include <unistd.h>
 
 /*
  * Input routines for command mode.

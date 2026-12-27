@@ -21,6 +21,7 @@
 /*
  * Copyright 2008 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -49,6 +50,7 @@
 #include <strings.h>
 #include <security/cryptoki.h>
 #include <cryptoutil.h>
+#include <stdlib.h>
 #include "cryptoadm.h"
 
 #define	METASLOT_ID	0

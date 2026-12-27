@@ -22,6 +22,7 @@
 /*
  * Copyright 2008 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <stdio.h>
@@ -1434,7 +1435,7 @@ dd_reg(conn_arg_t *conn)
 	/* message key */
 	if (key != NULL &&
 	    (ec = rsp_add_tlv(conn, ISNS_DD_ID_ATTR_ID, 4,
-	    (void *)dd_id, 0)) != 0) {
+	    (void *)(uintptr_t)dd_id, 0)) != 0) {
 		goto dd_reg_done;
 	}
 
@@ -1485,7 +1486,7 @@ dd_reg(conn_arg_t *conn)
 				} else {
 					ec = rsp_add_tlv(conn,
 					    ISNS_DD_ID_ATTR_ID, 4,
-					    (void *)dd_id, 0);
+					    (void *)(uintptr_t)dd_id, 0);
 				}
 			}
 			break;
@@ -1536,7 +1537,7 @@ dd_reg(conn_arg_t *conn)
 			if (ec == 0) {
 				ec = rsp_add_tlv(conn,
 				    ISNS_DD_ISCSI_INDEX_ATTR_ID,
-				    4, (void *)attr->value.ui, 0);
+				    4, (void *)(uintptr_t)attr->value.ui, 0);
 			}
 			break;
 		case ISNS_DD_ISCSI_NAME_ATTR_ID:
@@ -1582,7 +1583,7 @@ dd_reg(conn_arg_t *conn)
 				if (ec == 0) {
 					ec = rsp_add_tlv(conn,
 					    ISNS_DD_FEATURES_ATTR_ID,
-					    4, (void *)features, 0);
+					    4, (void *)(uintptr_t)features, 0);
 				}
 			}
 			break;
@@ -1670,7 +1671,7 @@ dds_reg(conn_arg_t *conn)
 	/* message key */
 	if (key != NULL &&
 	    (ec = rsp_add_tlv(conn, ISNS_DD_SET_ID_ATTR_ID, 4,
-	    (void *)dds_id, 0)) != 0) {
+	    (void *)(uintptr_t)dds_id, 0)) != 0) {
 		goto dds_reg_done;
 	}
 
@@ -1721,7 +1722,7 @@ dds_reg(conn_arg_t *conn)
 				} else {
 					ec = rsp_add_tlv(conn,
 					    ISNS_DD_SET_ID_ATTR_ID,
-					    4, (void *)dds_id, 0);
+					    4, (void *)(uintptr_t)dds_id, 0);
 				}
 			}
 			break;
@@ -1759,7 +1760,7 @@ dds_reg(conn_arg_t *conn)
 				if (ec == 0) {
 					ec = rsp_add_tlv(conn,
 					    ISNS_DD_SET_STATUS_ATTR_ID,
-					    4, (void *)code, 0);
+					    4, (void *)(uintptr_t)code, 0);
 				}
 			}
 			break;
@@ -1782,7 +1783,7 @@ dds_reg(conn_arg_t *conn)
 			if (ec == 0) {
 				ec = rsp_add_tlv(conn,
 				    ISNS_DD_ID_ATTR_ID, 4,
-				    (void *)attr->value.ui, 0);
+				    (void *)(uintptr_t)attr->value.ui, 0);
 			}
 			break;
 		default:

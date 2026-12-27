@@ -22,6 +22,7 @@
 /*
  * Copyright 2009 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /* Copyright (c) 1984, 1986, 1987, 1988, 1989 AT&T */
@@ -278,7 +279,7 @@ follow(char *path)
 
 	if (pt = strchr(path, '=')) {
 		*pt++ = '\0';
-		n = ((unsigned int)pt - (unsigned int)path - 1);
+		n = (pt - path - 1);
 		if (n >= PATH_MAX) {
 			progerr(gettext(ERR_PATHLONG));
 			errflg++;

@@ -22,6 +22,7 @@
 /*
  * Copyright 2008 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <stdio.h>
@@ -108,7 +109,7 @@ load_data(
 			}
 			if (ec == 0) {
 				ec = buff_child_obj(ptype, type,
-				    (void *)uid, child);
+				    (void *)(uintptr_t)uid, child);
 			}
 			if (ec == 0 && scn_bitmap != NULL) {
 				/* register scn */

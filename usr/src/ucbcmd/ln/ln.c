@@ -8,6 +8,7 @@
 
 /*
  * Copyright (c) 1980 Regents of the University of California.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  * All rights reserved. The Berkeley software License Agreement
  * specifies the terms and conditions for redistribution.
  */
@@ -21,6 +22,7 @@
 #include <sys/stat.h>
 #include <errno.h>
 #include <unistd.h>
+#include <string.h>
 
 struct	stat stb;
 int	fflag;		/* force flag set? */

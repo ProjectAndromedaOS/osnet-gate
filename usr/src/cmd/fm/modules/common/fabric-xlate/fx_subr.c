@@ -23,6 +23,7 @@
  * Copyright (c) 2010, Oracle and/or its affiliates. All rights reserved.
  * Copyright 2019 Joyent, Inc.
  * Copyright 2025 Andreas Wacknitz
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 #include <strings.h>
 #include <fm/topo_hc.h>
@@ -192,9 +193,9 @@ fab_send_erpt(fmd_hdl_t *hdl, fab_data_t *data, fab_err_tbl_t *tbl)
 	erpt_tbl = tbl->erpt_tbl;
 	if (tbl->reg_size == 16) {
 		reg = (uint32_t)*((uint16_t *)
-		    ((uint32_t)data + tbl->reg_offset));
+		    ((uintptr_t)data + tbl->reg_offset));
 	} else {
-		reg = *((uint32_t *)((uint32_t)data + tbl->reg_offset));
+		reg = *((uint32_t *)((uintptr_t)data + tbl->reg_offset));
 	}
 
 	for (entry = erpt_tbl; entry->err_class; entry++) {

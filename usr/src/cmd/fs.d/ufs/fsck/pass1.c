@@ -9,6 +9,7 @@
 /*
  * Copyright (c) 1980, 1986, 1990 The Regents of the University of California.
  * All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  *
  * Redistribution and use in source and binary forms are permitted
  * provided that: (1) source distributions retain this entire copyright
@@ -481,7 +482,8 @@ bogus:
 		statemap[inumber] = FCLEAR;
 	}
 	if (reply("CLEAR") == 1) {
-		(void) tdelete((void *)inumber, &limbo_dirs, ino_t_cmp);
+		(void) tdelete((void *)(uintptr_t)inumber, &limbo_dirs,
+		    ino_t_cmp);
 		freeino(inumber, TI_PARENT);
 		inodirty();
 	} else {

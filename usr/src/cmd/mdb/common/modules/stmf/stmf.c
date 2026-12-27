@@ -21,6 +21,7 @@
 /*
  * Copyright 2009 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <sys/dditypes.h>
@@ -36,6 +37,7 @@
 
 #include <sys/fct.h>
 #include <fct_impl.h>
+#include <string.h>
 
 #include "cmd_options.h"
 

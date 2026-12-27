@@ -8,6 +8,7 @@
 
 /*
  * Copyright (c) 1980 Regents of the University of California.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  * All rights reserved. The Berkeley software License Agreement
  * specifies the terms and conditions for redistribution.
  */
@@ -26,7 +27,7 @@ move(int dir, int amt, int p)
 #else	/* NEQN */
 	a = VERT((amt+49)/50);	/* nearest number of half-lines */
 #endif	/* NEQN */
-	printf(".ds %d ", yyval);
+	printf(".ds %d ", (int)yyval);
 	if (dir == FWD || dir == BACK)	/* fwd, back */
 		printf("\\h'%s%du'\\*(%d\n", (dir == BACK) ? "-" : "", a, p);
 	else if (dir == UP)

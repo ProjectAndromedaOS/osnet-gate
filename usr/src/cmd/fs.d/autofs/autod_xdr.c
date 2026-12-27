@@ -23,6 +23,7 @@
  *
  * Copyright 2009 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -31,6 +32,7 @@
  * support, and my own implementation of xdr_autofs_netbuf().
  */
 
+#include <stddef.h>
 #include <sys/vfs.h>
 #include <sys/sysmacros.h>		/* includes roundup() */
 #include <string.h>
@@ -439,7 +441,7 @@ xdr_autofs_putrddirres(xdrs, rddir, reqsize)
 }
 
 #define	DIRENT64_RECLEN(namelen)	\
-	(((int)(((dirent64_t *)0)->d_name) + 1 + (namelen) + 7) & ~ 7)
+	((offsetof(dirent64_t, d_name[0]) + 1 + (namelen) + 7) & ~ 7)
 #define	reclen(namlen)	DIRENT64_RECLEN((namlen))
 
 /*

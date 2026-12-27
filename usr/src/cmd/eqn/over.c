@@ -8,6 +8,7 @@
 
 /*
  * Copyright (c) 1980 Regents of the University of California.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  * All rights reserved. The Berkeley software License Agreement
  * specifies the terms and conditions for redistribution.
  */
@@ -31,7 +32,7 @@ boverb(int p1, int p2)
 	b = eht[p2] - d;
 	if (dbg)
 		printf(".\tb:bob: S%d <- S%d over S%d; b=%d, h=%d\n",
-		    yyval, p1, p2, b, h);
+		    (int)yyval, p1, p2, b, h);
 	nrwid(p1, ps, p1);
 	nrwid(p2, ps, p2);
 	printf(".nr %d \\n(%d\n", treg, p1);
@@ -40,7 +41,7 @@ boverb(int p1, int p2)
 	printf(".nr %d \\n(%d+\\s%d.5m\\s0\n", treg, treg, EFFPS(ps));
 #endif	/* NEQN */
 	printf(".ds %d \\v'%du'\\h'\\n(%du-\\n(%du/2u'\\*(%d\\\n",
-	    yyval, eht[p2]-ebase[p2]-d, treg, p2, p2);
+	    (int)yyval, eht[p2]-ebase[p2]-d, treg, p2, p2);
 #ifndef	NEQN
 	printf("\\h'-\\n(%du-\\n(%du/2u'\\v'%du'\\*(%d\\\n",
 	    p2, p1, -(eht[p2]-ebase[p2]+d+ebase[p1]), p1);

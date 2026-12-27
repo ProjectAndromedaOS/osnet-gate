@@ -21,11 +21,15 @@
  */
 /*	Copyright (c) 1984, 1986, 1987, 1988, 1989 AT&T	*/
 /*	  All Rights Reserved  	*/
+/*
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
+ */
 
 #include "awk.def"
 #include "awk.h"
 #include "stdio.h"
 #include "stdint.h"
+#include <stdlib.h>
 
 NODE *nodealloc(int n)
 {
@@ -48,7 +52,7 @@ NODE *exptostat(NODE *a)
 
 
 
-NODE *node0(int a)
+NODE *node0(intptr_t a)
 {
 	NODE *x;
 	x = nodealloc(0);	/* No space for narg */
@@ -210,7 +214,7 @@ NODE *valtonode(CELL *a, int b)
 NODE *pa2stat(NODE *a, NODE *b, NODE *c)
 {
 	NODE *x;
-	x = node4(PASTAT2, a, b, c, (NODE *) paircnt);
+	x = node4(PASTAT2, a, b, c, (NODE *)(intptr_t)paircnt);
 	paircnt++;
 	x->ntype = NSTAT;
 	return (x);

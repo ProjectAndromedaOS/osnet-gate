@@ -23,6 +23,7 @@
 /*
  * Copyright 2005 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*	Copyright (c) 1984, 1986, 1987, 1988, 1989 AT&T	*/
@@ -32,6 +33,7 @@
 #include <unistd.h>
 #include <libintl.h>
 #include <locale.h>
+#include <string.h>
 
 int
 main(int argc, char **argv)

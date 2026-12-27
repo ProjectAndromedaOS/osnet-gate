@@ -21,6 +21,7 @@
 
 /*
  * Copyright (c) 2006, 2010, Oracle and/or its affiliates. All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <sys/types.h>
@@ -36,6 +37,7 @@
 #endif /* PS_FAULTED */
 #include "lp.h"
 #include <sys/tsol/label_macro.h>
+#include <zone.h>
 
 /*
  * get_labeled_zonename - gets the the zonename with the same label.

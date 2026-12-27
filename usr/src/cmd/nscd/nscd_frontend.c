@@ -25,6 +25,7 @@
  * Copyright 2018 Joyent, Inc.
  * Copyright 2019 Nexenta Systems, Inc.
  * Copyright 2026 Oxide Computer Company
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <stdlib.h>
@@ -44,6 +45,7 @@
 #include <net/if.h>
 #include <sys/stat.h>
 #include <fcntl.h>
+#include <priv.h>
 #include "nscd_common.h"
 #include "nscd_door.h"
 #include "nscd_config.h"

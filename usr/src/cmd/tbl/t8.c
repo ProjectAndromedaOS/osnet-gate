@@ -8,6 +8,7 @@
 
 /*
  * Copyright (c) 1980 Regents of the University of California.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  * All rights reserved. The Berkeley software License Agreement
  * specifies the terms and conditions for redistribution.
  */
@@ -95,7 +96,7 @@ for(c=0; c<ncol; c++)
 	{
 	s = table[nl][c].col;
 	if (s==0) continue;
-	chfont |= (int)(font[stynum[nl]][c]);
+	chfont = 1;
 	if (point(s) ) continue;
 	lf=prev(nl);
 	if (lf>=0 && vspen(table[lf][c].col))
@@ -287,8 +288,8 @@ fprintf(tabout, ".mk ##\n"); /* rmember current vertical position */
 fprintf(tabout, ".nr %d \\n(##\n", S1); /* bottom position */
 for(c=0; c<ncol; c++)
 	{
-	s = (int)table[lin][c].col;
-	if (point(s)) continue;
+	if (point(table[lin][c].col)) continue;
+	s = (int)(intptr_t)table[lin][c].col;
 	if (s==0) continue;
 	fprintf(tabout, ".sp |\\n(##u-1v\n");
 	fprintf(tabout, ".nr %d ", SIND);

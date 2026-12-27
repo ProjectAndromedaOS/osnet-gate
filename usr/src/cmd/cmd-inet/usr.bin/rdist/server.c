@@ -6,6 +6,7 @@
 /*
  * Copyright (c) 1983 Regents of the University of California.
  * All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  *
  * Redistribution and use in source and binary forms are permitted
  * provided that the above copyright notice and this paragraph are
@@ -25,6 +26,7 @@
 #include <ctype.h>
 #include <krb5defs.h>
 #include <stdarg.h>
+#include <unistd.h>
 
 /*
  * If we want to write *to* the client rdist program, *from* the server

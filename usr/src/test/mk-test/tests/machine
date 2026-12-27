@@ -259,6 +259,66 @@ mt_check "the native userland has no ILP32 branches" \
     "$MT_SRC"/lib/libproc/common/*.c "$MT_SRC"/cmd/mdb/common/mdb/*.c \
     "$MT_SRC"/cmd/sgs/rtld/common/*.c "$MT_SRC"/lib/libc/port/threads/*.c
 
+# LP64 correctness of the components that were built only as ILP32: no
+# pointer-wide value is kept in an int, sizes passed by reference have the
+# width of the interface and on-disk words keep their width.
+mt_lines() {
+	ml_f=$1
+	shift
+	grep -Fx "$@" "$MT_SRC/$ml_f" | wc -l | tr -d ' '
+}
+mt_check "the old awk parser carries node pointers" \
+    test "$(mt_lines cmd/oawk/awk.def -e '#define	YYSTYPE	node_ptr' \
+    -e 'extern NODE	*op1(int, NODE *), *op2(int, NODE *, NODE *);')" = 2 -a \
+    "$(mt_lines cmd/oawk/awk.lx.l -e 'extern YYSTYPE	yylval;')" = 1
+mt_check "the eqn parser carries pointer-wide values" \
+    test "$(mt_lines cmd/eqn/e.y -e '#define	YYSTYPE	intptr_t')" = 1
+mt_check "csh restores the interrupted context with native register indices" \
+    mt_rejects_pattern 'gregs\[(UESP|EIP|EFL|EAX|EDX)\]|\(int\) *(ucp|sc)[.-]' \
+    "$MT_SRC/cmd/csh/i386/signal.c"
+mt_check "the BSD signal context of csh holds whole registers" \
+    test "$(grep -Ec '^	greg_t	sc_(sp|pc|ps|eax|edx);' \
+    "$MT_SRC/cmd/csh/i386/signal.h")" = 5
+mt_check "sbrk, shmat and mmap results are not compared as int" \
+    mt_rejects_pattern \
+    '\(int\) *(sbrk|shmat|mmap|malloc)\(|return \(\(int\)addr\)' \
+    "$MT_SRC/cmd/ed/ed.c" "$MT_SRC"/cmd/vi/port/*.c \
+    "$MT_SRC/cmd/fs.d/ufs/volcopy/volcopy.c" "$MT_SRC/cmd/srchtxt/srchtxt.c"
+mt_check "the Bourne shell tags and rounds addresses at pointer width" \
+    test "$(mt_lines cmd/sh/mode.h \
+    -e '#define	Rcheat(a)	((intptr_t)(a))')" = 1 -a "$(mt_lines \
+    cmd/sh/defs.h -e \
+    '#define		round(a, b)		((((intptr_t)(a)+(b))-1)&~((b)-1))')" = 1
+ml_t='(int|unsigned( int)?)[[:space:]]*\*?[[:space:]]*'
+ml_p='(read|write|strlen|malloc|calloc|realloc|sbrk)\(\);'
+mt_check "the C library is not redeclared with ILP32 types" \
+    mt_rejects_pattern "^[[:space:]]*(extern[[:space:]]+)?$ml_t$ml_p" \
+    "$MT_SRC/cmd/vi/port/ex_temp.c" "$MT_SRC/cmd/vi/port/exrecover.c" \
+    "$MT_SRC"/cmd/ypcmd/*.c "$MT_SRC/cmd/ypcmd/shared/ancil.c" \
+    "$MT_SRC/cmd/listen/lsdbf.c" "$MT_SRC/cmd/refer/refer7.c" \
+    "$MT_SRC/cmd/lp/filter/postscript/common/ext.h" "$MT_SRC/cmd/troff/n3.c"
+mt_check "counts returned by reference have the width of the interface" \
+    test "$(mt_lines cmd/halt/halt.c -e '	uint_t nz = 0, old_nz;' \
+    -e '	uint_t nz = 0, last_nz;')" = 2 -a \
+    "$(mt_lines cmd/zoneadm/zoneadm.c -e 'static uint_t nzents;')" = 1 -a \
+    "$(mt_lines cmd/stat/common/acquire.c -e '	uint_t pids_nr;')" = 1 -a \
+    "$(mt_lines cmd/ndmpadm/ndmpadm_main.c -e '	size_t num, j;')" = 1 -a \
+    "$(mt_lines cmd/rcm_daemon/common/rcm_event.c \
+    -e '	uint_t buflen = 0;')" = 1 -a \
+    "$(mt_lines cmd/dladm/dladm.c -e '	size_t			sho_size;')" = 1
+mt_check "rpcbind encodes RPC numbers with their XDR types" \
+    mt_rejects_pattern 'xdr_u_long\([^,]*, &(objp->|arg\.)(prog|vers|proc)\)' \
+    "$MT_SRC/cmd/rpcbind/rpcb_svc_com.c"
+mt_check "iostat names the width of 32-bit kstat values" \
+    mt_rejects_pattern 'KSTAT_DATA_ULONG:' "$MT_SRC/cmd/stat/iostat/iostat.c"
+mt_check "tbl tells text from diversion registers at pointer width" \
+    test "$(mt_lines cmd/tbl/tc.c -e 'point(char *s)')" = 1
+mt_check "mailx aligns its string space for the pointers kept in it" \
+    test "$(mt_lines cmd/mailx/stralloc.c -e '	s += _MAX_ALIGNMENT - 1;' \
+    -e '	s &= ~(_MAX_ALIGNMENT - 1);')" = 2
+mt_check "fsdb accesses UFS words as 32 bits" \
+    test "$(mt_lines cmd/fs.d/ufs/fsdb/fsdb.c \
+    -e '#define	LONG		(sizeof (int32_t))	/* UFS on-disk word */')" = 1
 # The host.
 hm=
 ! mt_needmake ||

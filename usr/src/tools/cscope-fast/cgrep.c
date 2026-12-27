@@ -25,6 +25,7 @@
 /*
  * Copyright 2004 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -1061,7 +1062,7 @@ d3(re_re *r, PATTERN *pat)
 			    (Expr *)NULL);
 		} else {
 			e = newexpr(Charclass, '[', (Expr *)NULL, (Expr *)NULL);
-			e->l = (Expr *)count;	/* number of chars */
+			e->l = (Expr *)(intptr_t)count;	/* number of chars */
 			e->r = (Expr *)tab;	/* bitmap of chars */
 		}
 		lex(r, pat);

@@ -1,5 +1,6 @@
 /*
  * Copyright (c) 1980 Regents of the University of California.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  * All rights reserved.  The Berkeley software License Agreement
  * specifies the terms and conditions for redistribution.
  */
@@ -10,6 +11,7 @@
 #include <ctype.h>
 #include <locale.h>
 #include <string.h>
+#include <unistd.h>
 /*
  * grindcap - routines for dealing with the language definitions data base
  *	(code stolen almost totally from termcap)

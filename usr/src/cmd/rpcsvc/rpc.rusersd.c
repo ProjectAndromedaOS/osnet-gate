@@ -21,6 +21,7 @@
  *
  * Copyright 2005 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 /* Copyright (c) 1983, 1984, 1985, 1986, 1987, 1988, 1989 AT&T */
 /* All Rights Reserved */
@@ -46,6 +47,8 @@
 #include <rpcsvc/rusers.h>
 #include <sys/resource.h>
 #include <limits.h>
+#include <stdlib.h>
+#include <string.h>
 
 #ifdef	DEBUG
 #define	RPC_SVC_FG

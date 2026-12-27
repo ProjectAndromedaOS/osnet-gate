@@ -23,6 +23,7 @@
  * Copyright 2017 Gary Mills
  * Copyright 2003 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -41,6 +42,7 @@
 
 #define	_KERNEL
 #include <gssapi/gssapi.h>
+#include <libintl.h>
 #undef	_KERNEL
 
 int gss_major_code;

@@ -36,6 +36,7 @@
 #include "ex_tty.h"
 #include "ex_vis.h"
 #include <unistd.h>
+#include <string.h>
 
 extern bool	pflag, nflag;		/* extern; also in ex_cmds.c */
 extern int	poffset;		/* extern; also in ex_cmds.c */

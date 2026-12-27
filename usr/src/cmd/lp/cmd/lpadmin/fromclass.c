@@ -21,6 +21,9 @@
  */
 /*	Copyright (c) 1984, 1986, 1987, 1988, 1989 AT&T	*/
 /*	  All Rights Reserved  	*/
+/*
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
+ */
 
 
 #ident	"%Z%%M%	%I%	%E% SMI"	/* SVr4.0 1.5	*/
@@ -36,6 +39,7 @@
 #include "oam.h"
 
 #include "lpadmin.h"
+#include <string.h>
 
 
 static void		_fromclass();

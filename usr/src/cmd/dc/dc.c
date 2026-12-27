@@ -22,6 +22,7 @@
 /*
  * Copyright 2003 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*	Copyright (c) 1984, 1986, 1987, 1988, 1989 AT&T	*/
@@ -2306,7 +2307,7 @@ garbage(char *s)
 			if (i < ARRAYST) {
 				do {
 					p = tmps->val;
-					if (((int)p->beg & 01) != 0) {
+					if (((uintptr_t)p->beg & 01) != 0) {
 						printf(gettext(
 						    "string %o\n"), i);
 						sdump("odd beg", p);
@@ -2323,8 +2324,8 @@ garbage(char *s)
 					while ((q = getwd(p)) != NULL) {
 						ct++;
 						if (q != 0) {
-							if (((int)q->beg & 01)
-							    != 0) {
+							if (((uintptr_t)q->beg &
+							    01) != 0) {
 								printf(G1,
 								    i - ARRAYST,
 								    ct);
@@ -2349,8 +2350,9 @@ redef(struct blk *p)
 	char *newp;
 	char *dcmalloc();
 
-	if ((int)p->beg & 01) {
-		printf(gettext("odd ptr %o hdr %o\n"), p->beg, p);
+	if ((uintptr_t)p->beg & 01) {
+		printf(gettext("odd ptr %p hdr %p\n"), (void *)p->beg,
+		    (void *)p);
 		ospace("redef-bad");
 	}
 	free(dummy);

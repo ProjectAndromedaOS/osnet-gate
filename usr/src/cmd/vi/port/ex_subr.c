@@ -21,6 +21,7 @@
 
 /*
  * Copyright (c) 1989, 2010, Oracle and/or its affiliates. All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*	Copyright (c) 1984, 1986, 1987, 1988, 1989 AT&T	*/
@@ -31,6 +32,8 @@
 
 #include <sys/stropts.h>
 #include <sys/eucioctl.h>
+#include <string.h>
+#include <unistd.h>
 #ifndef PRESUNEUC
 #include <locale.h>
 /* Undef putchar/getchar if they're defined. */
@@ -431,7 +434,7 @@ morelines(void)
 {
 	unsigned char *end;
 
-	if ((int) sbrk(1024 * sizeof (line)) == -1) {
+	if (sbrk(1024 * sizeof (line)) == (void *)-1) {
 		if (endcore >= (line *) MAXDATA)
 			return -1;
 		end = (unsigned char *) MAXDATA;

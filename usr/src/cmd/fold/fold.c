@@ -22,6 +22,7 @@
 /*
  * Copyright 2004 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*	Copyright (c) 1984, 1986, 1987, 1988, 1989 AT&T	*/
@@ -254,7 +255,7 @@ putch(int c)
 			 * sp position.
 			 */
 			(void) wscpy(tline, line);
-			*lastsp = (wchar_t)NULL;
+			*lastsp = L'\0';
 			(void) fputws(lastout, stdout);
 			(void) putwchar('\n');
 			/*
@@ -277,7 +278,7 @@ putch(int c)
 	if ((curc + 1) >= (line + LINE_MAX)) {
 		/* Reach buffer limit */
 		if (col > 0) {
-			*curc = (wchar_t)NULL;
+			*curc = L'\0';
 			(void) fputws(lastout, stdout);
 			lastsp = NULL;
 		}
@@ -341,7 +342,7 @@ static
 void
 newline_init()
 {
-	*curc = (wchar_t)NULL;
+	*curc = L'\0';
 	(void) fputws(lastout, stdout);
 	ncol = col = spcol = 0;
 	lastsp = NULL;

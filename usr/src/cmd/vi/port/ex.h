@@ -21,6 +21,7 @@
 
 /*
  * Copyright (c) 1989, 2010, Oracle and/or its affiliates. All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*	Copyright (c) 1984, 1986, 1987, 1988, 1989 AT&T	*/
@@ -514,7 +515,7 @@ void putmk1(line *, int);
 int nqcolumn(unsigned char *, unsigned char *);
 void syserror(int);
 void cleanup(bool);
-void blkio(short, unsigned char *, int (*)());
+void blkio(short, unsigned char *, ssize_t (*)());
 void tflush(void);
 short partreg(unsigned char);
 void kshift(void);

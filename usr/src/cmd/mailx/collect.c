@@ -21,6 +21,7 @@
 
 /*
  * Copyright (c) 1985, 2010, Oracle and/or its affiliates. All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*	Copyright (c) 1984, 1986, 1987, 1988, 1989 AT&T	*/
@@ -121,7 +122,7 @@ collect(struct header *hp)
 	newi = ibuf;
 	removefile(tempMail);
 
-	ignintr = (int)value("ignore");
+	ignintr = (value("ignore") != NULL);
 	hadintr = 1;
 	inhead = 1;
 	savehp = hp;
@@ -326,7 +327,7 @@ collect(struct header *hp)
 			continue;
 		}
 		if ((linebuf[0] != escape) || (rflag != NOSTR) ||
-		    (!intty && !(int)value("escapeok"))) {
+		    (!intty && value("escapeok") == NULL)) {
 			if (write(fileno(obuf),linebuf,nread) != nread)
 				goto werr;
 			continue;
@@ -438,7 +439,7 @@ collect(struct header *hp)
 				printf(gettext("~h: no can do!?\n"));
 				break;
 			}
-			grabh(hp, GMASK, (int)value("bsdcompat"));
+			grabh(hp, GMASK, (value("bsdcompat") != NULL));
 			printf(gettext("(continue)\n"));
 			break;
 

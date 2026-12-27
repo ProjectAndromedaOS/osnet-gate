@@ -22,6 +22,7 @@
 /*
  * Copyright 2008 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*	Copyright (c) 1984, 1986, 1987, 1988, 1989 AT&T	*/
@@ -280,7 +281,8 @@ savemsglist(char *file, int *msgvec, int flag)
 	lc = cc = 0;
 	bnry = 0;
 	if (flag & S_SAVING)
-		mflag = (int)value("alwaysignore")?(M_IGNORE|M_SAVING):M_SAVING;
+		mflag = value("alwaysignore") != NULL ?
+		    (M_IGNORE|M_SAVING) : M_SAVING;
 	else if (flag & S_NOIGNORE)
 		mflag = 0;
 	else

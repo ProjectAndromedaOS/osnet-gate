@@ -23,12 +23,16 @@
 %}
 /*	Copyright (c) 1984, 1986, 1987, 1988, 1989 AT&T	*/
 /*	  All Rights Reserved  	*/
+/*
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
+ */
 
 
 %{#
 # ident	"%Z%%M%	%I%	%E% SMI"	/* "@(#)ucbeqn:e.y 1.1" */
 #include "e.h"
 #include <locale.h>
+#define	YYSTYPE	intptr_t
 #
 int	fromflg;
 %}

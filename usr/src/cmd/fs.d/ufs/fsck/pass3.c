@@ -9,6 +9,7 @@
 /*
  * Copyright (c) 1980, 1986, 1990 The Regents of the University of California.
  * All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  *
  * Redistribution and use in source and binary forms are permitted
  * provided that: (1) source distributions retain this entire copyright
@@ -227,7 +228,7 @@ pass3a(void)
 			 * != orphan, since there's no dynamic memory
 			 * to free here.
 			 */
-			if (tsearch((void *)orphan, &limbo_dirs,
+			if (tsearch((void *)(uintptr_t)orphan, &limbo_dirs,
 				    ino_t_cmp) == NULL)
 				errexit("out of memory");
 			statemap[orphan] |= INORPHAN;

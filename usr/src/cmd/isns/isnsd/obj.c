@@ -22,6 +22,7 @@
 /*
  * Copyright 2009 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <stdio.h>
@@ -2770,7 +2771,7 @@ buff_child_obj(
 	p = *pp;
 	/* get an empty slot from the uid array for this child */
 	if (p != NULL) {
-		num = (uint32_t)*p;
+		num = (uint32_t)(uintptr_t)*p;
 		i = 0;
 		while (i < num) {
 			if (p[++i] == NULL) {
@@ -2790,7 +2791,7 @@ buff_child_obj(
 	p = (void const **)realloc(p, (new_num + 1) * sizeof (void *));
 	if (p != NULL) {
 		*pp = p;
-		*p = (void *)new_num;
+		*p = (void *)(uintptr_t)new_num;
 		p[new_num] = c;
 	} else {
 		ec = ISNS_RSP_INTERNAL_ERROR;
@@ -3279,7 +3280,7 @@ cb_add_child(
 	while (i < NUM_OF_CHILD[obj->type]) {
 		vpp = child[i];
 		if (vpp != NULL &&
-		    (vnum = (uint32_t)*vpp) > 0 &&
+		    (vnum = (uint32_t)(uintptr_t)*vpp) > 0 &&
 		    *(vpp + 1) != NULL) {
 			upp = get_child_np(obj, i);
 			if (*upp == NULL) {
@@ -3309,7 +3310,7 @@ cb_add_child(
 					if (*vpp == NULL) {
 						*up = 0;
 					} else if (child_flag == 0) {
-						*up = (uint32_t)*vpp;
+						*up = (uint32_t)(uintptr_t)*vpp;
 						*vpp = NULL;
 					} else {
 						o = (isns_obj_t *)*vpp;
@@ -3442,7 +3443,7 @@ cb_verify_ref(
 		et = TYPE_OF_REF[ct][1];
 		vpp = child[i];
 		if (vpp != NULL) {
-			vnum = (uint32_t)*vpp;
+			vnum = (uint32_t)(uintptr_t)*vpp;
 			up = get_child_t(parent, et);
 			if (up != NULL) {
 				unum = *up;
@@ -3484,7 +3485,7 @@ cb_verify_ref(
 			if (TYPE_OF_CHILD[pt][j] == et) {
 				evpp = child[j];
 				if (evpp != NULL) {
-					evnum = (uint32_t)*evpp;
+					evnum = (uint32_t)(uintptr_t)*evpp;
 				}
 				break;
 			}

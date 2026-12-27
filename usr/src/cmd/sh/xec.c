@@ -23,6 +23,7 @@
  * Copyright 2017 Gary Mills
  * Copyright 2009 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*	Copyright (c) 1984, 1986, 1987, 1988, 1989 AT&T	*/
@@ -195,7 +196,7 @@ int *pf1, *pf2;
 						if (f == NULL)
 							break;
 					/* save current positional parameters */
-						olddolh = (struct dolnod *)savargs(funcnt);
+						olddolh = savargs(funcnt);
 						f->fndref++;
 						funcnt++;
 						index = initio(io, 1);
@@ -433,7 +434,7 @@ int *pf1, *pf2;
 
 				loopcnt--;
 				if(argsav)
-					argfor = (struct dolnod *)freeargs(argsav);
+					argfor = freeargs(argsav);
 			}
 			break;
 
@@ -505,8 +506,12 @@ int *pf1, *pf2;
 	return(exitval);
 }
 
+/*
+ * f is the input file descriptor when s is NULL; otherwise it holds the
+ * unsigned char ** list of further arguments to evaluate after s.
+ */
 void
-execexp(unsigned char *s, int f)
+execexp(unsigned char *s, intptr_t f)
 {
 	struct fileblk	fb;
 
@@ -517,7 +522,7 @@ execexp(unsigned char *s, int f)
 		fb.feval = (unsigned char **)(f);
 	}
 	else if (f >= 0)
-		initf(f);
+		initf((int)f);
 	execute(cmd(NL, NLFLG | MTFLG), 0, (int)(flags & errflg));
 	pop();
 }

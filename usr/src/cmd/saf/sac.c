@@ -25,6 +25,7 @@
 /*
  * Copyright 2005 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <stdio.h>
@@ -48,6 +49,7 @@
 #include "structs.h"
 
 #include <security/pam_appl.h>
+#include <ulimit.h>
 
 #define	RESP	1		/* pollfail via no response to sanity poll */
 #define	DEATH	2		/* pollfail via child death */

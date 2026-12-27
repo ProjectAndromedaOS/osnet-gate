@@ -22,6 +22,7 @@
 /*
  * Copyright 2005 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*	Copyright (c) 1984 AT&T	*/
@@ -34,6 +35,7 @@
 #include <fcntl.h>
 #include "sed.h"
 #include <regexp.h>
+#include <unistd.h>
 
 union reptr     *abuf[ABUFSIZE+1];
 union reptr **aptr;

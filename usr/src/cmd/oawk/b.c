@@ -23,6 +23,7 @@
 /*
  * Copyright 2004 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*	Copyright (c) 1984, 1986, 1987, 1988, 1989 AT&T	*/
@@ -131,7 +132,7 @@ penter(NODE *p)	/* set up parent pointers and leaf indices */
 {
 	switch (type(p)) {
 		LEAF
-			left(p) = (NODE *)line;
+			left(p) = (NODE *)(intptr_t)line;
 			point[line++] = p;
 			break;
 		UNARY
@@ -146,7 +147,8 @@ penter(NODE *p)	/* set up parent pointers and leaf indices */
 			parent(right(p)) = p;
 			break;
 		default:
-			error(FATAL, "unknown type %d in penter\n", type(p));
+			error(FATAL, "unknown type %d in penter\n",
+			    (int)type(p));
 			break;
 	}
 }
@@ -156,7 +158,7 @@ freetr(NODE *p)	/* free parse tree and follow sets */
 {
 	switch (type(p)) {
 		LEAF
-			xfree(foll[(int)left(p)]);
+			xfree(foll[(int)(intptr_t)left(p)]);
 			xfree(p);
 			break;
 		UNARY
@@ -170,7 +172,7 @@ freetr(NODE *p)	/* free parse tree and follow sets */
 			xfree(p);
 			break;
 		default:
-			error(FATAL, "unknown type %d in freetr", type(p));
+			error(FATAL, "unknown type %d in freetr", (int)type(p));
 			break;
 	}
 }
@@ -240,7 +242,7 @@ cfoll(NODE *v)	/* enter follow set of each leaf of vertex v into foll[leaf] */
 			for (i = 1; i <= line; i++)
 				setvec[i] = 0;
 			follow(v);
-			foll[(int)left(v)] = add(setcnt);
+			foll[(int)(intptr_t)left(v)] = add(setcnt);
 			break;
 		UNARY
 			cfoll(left(v));
@@ -251,7 +253,7 @@ cfoll(NODE *v)	/* enter follow set of each leaf of vertex v into foll[leaf] */
 			cfoll(right(v));
 			break;
 		default:
-			error(FATAL, "unknown type %d in cfoll", type(v));
+			error(FATAL, "unknown type %d in cfoll", (int)type(v));
 	}
 }
 
@@ -264,8 +266,8 @@ first(NODE *p)		/* collects initially active leaves of p into setvec */
 
 	switch (type(p)) {
 		LEAF
-			if (setvec[(int)left(p)] != 1) {
-				setvec[(int)left(p)] = 1;
+			if (setvec[(int)(intptr_t)left(p)] != 1) {
+				setvec[(int)(intptr_t)left(p)] = 1;
 				setcnt++;
 			}
 			if (type(p) == CCL &&
@@ -291,7 +293,7 @@ first(NODE *p)		/* collects initially active leaves of p into setvec */
 				return (0);
 			return (1);
 	}
-	error(FATAL, "unknown type %d in first\n", type(p));
+	error(FATAL, "unknown type %d in first\n", (int)type(p));
 	return (-1);
 }
 
@@ -480,7 +482,7 @@ cgotofn()
 		dprintf("i= %d, spinit = %d, curpos = %d\n", i, spinit, curpos);
 		switch (type(cp)) {
 			case CHAR:
-				k = (int)right(cp);
+				k = (int)(intptr_t)right(cp);
 				ns = wcsetno(k);
 				if (! ccln_member(ns, k, ns, k,
 							isyms, ismax)) {
@@ -603,7 +605,7 @@ cgotofn()
 			cp = point[curpos];
 			switch (type(cp)) {
 				case CHAR:
-					k = (int)right(cp);
+					k = (int)(intptr_t)right(cp);
 					ns = wcsetno(k);
 					if (! ccln_member(ns, k, ns, k,
 							isyms, ismax) &&
@@ -730,7 +732,7 @@ dprintf("j = %d, cs = %o, ce = %o\n", j, cs, ce);
 				cp = point[sposns[i]];
 				if ((k = type(cp)) != FINAL) {
 					if (k == CHAR && ns == ne && cs == ce &&
-						cs == (int)right(cp) ||
+						cs == (intptr_t)right(cp) ||
 						k == DOT || k == CCL &&
 						ccl_member(ns, cs, ne, ce,
 						(ccl_chars_t *)right(cp)) ||
@@ -791,7 +793,7 @@ dprintf("j = %d, cs = %o, ce = %o\n", j, cs, ce);
 		pfa->st = 0;
 		for (i = 1, pfa += 1; i <= numtrans; i++, pfa++) {
 			pfa->cc.s = fatab[i].cc;
-			pfa->st = (struct fa *)fatab[i].n;
+			pfa->st = (struct fa *)(intptr_t)fatab[i].n;
 		}
 	}
 	for (i = 0; i <= n; i++) {
@@ -803,7 +805,7 @@ dprintf("j = %d, cs = %o, ce = %o\n", j, cs, ce);
 		dprintf("	numtrans = %d,	default = %o\n",
 			pfa->cc.h, pfa->st, NULL);
 		for (k = 1; k <= pfa->cc.h; k++) {
-			(pfa+k)->st = where[(int)(pfa+k)->st];
+			(pfa+k)->st = where[(intptr_t)(pfa+k)->st];
 			dprintf("	char = [%o,%o],	nextstate = %o\n",
 				(pfa+k)->cc.s.cc_cs, (pfa+k)->cc.s.cc_ce,
 				(pfa+k)->st);

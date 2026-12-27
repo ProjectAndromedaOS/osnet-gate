@@ -8,11 +8,14 @@
 
 /*
  * Copyright (c) 1980 Regents of the University of California.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  * All rights reserved. The Berkeley software License Agreement
  * specifies the terms and conditions for redistribution.
  */
 
 #include "refer..c"
+#include <libintl.h>
+#include <string.h>
 #define	SAME 0
 #define	NFLAB 3000		/* number of bytes to record all labels */
 #define	NLABC 1000		/* max number of labels */

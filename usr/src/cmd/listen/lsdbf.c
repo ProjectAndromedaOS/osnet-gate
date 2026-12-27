@@ -23,6 +23,7 @@
 /*
  * Copyright 2005 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*	Copyright (c) 1984, 1986, 1987, 1988, 1989 AT&T	*/
@@ -43,6 +44,7 @@
 #include <sys/types.h>
 #include <sys/tiuser.h>
 #include <sys/stropts.h>
+#include <stdlib.h>
 
 /* listener include files */
 
@@ -97,7 +99,6 @@ int	re_read;	/* zero means first time	*/
 	unsigned scan_dbf();
 	extern dbf_t *Dbfhead;		/* Dbfentries (when allocated)	*/
 	extern dbf_t *Newdbf;		/* Dbfentries (on re-read)	*/
-	extern char *calloc();
 
 	DEBUG((9,"in read_dbf"));
 

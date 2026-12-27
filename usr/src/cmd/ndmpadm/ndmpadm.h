@@ -7,6 +7,7 @@
  * BSD 3 Clause License
  *
  * Copyright (c) 2007, The Storage Networking Industry Association.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -47,7 +48,7 @@
 #define	NDMP_CAT_ALL	(NDMP_CAT_TAPE|NDMP_CAT_SCSI|NDMP_CAT_DATA|\
 			NDMP_CAT_MOVER)
 
-extern void ndmp_session_all_print(int, ndmp_session_info_t *, uint_t);
+extern void ndmp_session_all_print(int, ndmp_session_info_t *, size_t);
 extern void ndmp_session_print(int,  ndmp_session_info_t *);
 extern void ndmp_devinfo_print(ndmp_devinfo_t *, size_t);
 

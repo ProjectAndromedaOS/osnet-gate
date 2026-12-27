@@ -8,11 +8,14 @@
 
 /*
  * Copyright (c) 1980 Regents of the University of California.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  * All rights reserved. The Berkeley software License Agreement
  * specifies the terms and conditions for redistribution.
  */
 
 #include "refer..c"
+#include <string.h>
+#include <unistd.h>
 #define	move(x, y) close(y); dup(x); close(x);
 
 extern void err();

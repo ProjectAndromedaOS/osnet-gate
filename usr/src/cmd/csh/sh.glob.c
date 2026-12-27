@@ -8,6 +8,7 @@
 
 /*
  * Copyright (c) 1980 Regents of the University of California.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  * All rights reserved.  The Berkeley Software License Agreement
  * specifies the terms and conditions for redistribution.
  */
@@ -16,6 +17,7 @@
 #include "sh.tconst.h"
 #include <dirent.h>
 #include <strings.h>
+#include <libintl.h>
 #ifdef MBCHAR
 #include <widec.h>	/* wcsetno() */
 #include <fnmatch.h>	/* fnmatch() */

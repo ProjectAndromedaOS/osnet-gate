@@ -22,6 +22,7 @@
  * Copyright (c) 2004, 2010, Oracle and/or its affiliates. All rights reserved.
  * Copyright (c) 2012 by Delphix. All rights reserved.
  * Copyright 2026 Oxide Computer Company
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include "statcommon.h"
@@ -129,7 +130,7 @@ acquire_psets(struct snapshot *ss)
 {
 	psetid_t *pids = NULL;
 	struct pset_snapshot *ps;
-	size_t pids_nr;
+	uint_t pids_nr;
 	size_t i, j;
 
 	/*

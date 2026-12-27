@@ -8,12 +8,16 @@
 
 /*
  * Copyright (c) 1980 Regents of the University of California.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  * All rights reserved. The Berkeley software License Agreement
  * specifies the terms and conditions for redistribution.
  */
 
 #include "refer..c"
+#include <stdint.h>
 #include <string.h>
+#include <libintl.h>
+#include <unistd.h>
 #define	move(x, y) close(y); dup(x); close(x);
 
 extern void err();
@@ -81,12 +85,12 @@ callhunt(char *in, char *out, char *arg, int outlen)
 	argv[2] = in;
 	argv[3] = "-t";
 	argv[4] = out;
-	argv[5] = (char *)outlen;
+	argv[5] = (char *)(intptr_t)outlen;
 	argv[6] = "-T";
 	argv[7] = "-F1";
 	argv[8] = "-o";
 	argv[9] = one;
-	argv[10] = (char *)onelen;
+	argv[10] = (char *)(intptr_t)onelen;
 	argv[11] = abuff;
 	strcpy(abuff, arg);
 	if (strlen(abuff) > ALEN)

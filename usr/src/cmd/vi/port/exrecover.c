@@ -21,6 +21,7 @@
 
 /*
  * Copyright (c) 1989, 2010, Oracle and/or its affiliates. All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*	Copyright (c) 1984, 1986, 1987, 1988, 1989 AT&T	*/
@@ -43,6 +44,7 @@
 #include <dirent.h>
 #include <unistd.h>
 #include <errno.h>
+#include <string.h>
 
 #define DIRSIZ	MAXNAMLEN
 
@@ -197,7 +199,7 @@ main(int argc, char *argv[])
 	/*
 	 * Allocate space for the line pointers from the temp file.
 	 */
-	if ((int) sbrk((int) (H.Flines * sizeof (line))) == -1)
+	if (sbrk((intptr_t)(H.Flines * sizeof (line))) == (void *)-1)
 		error(gettext(" Not enough core for lines"), 0);
 #ifdef DEBUG
 	fprintf(stderr, "%d lines\n", H.Flines);
@@ -771,9 +773,6 @@ getaline(line tl)
 		}
 }
 
-int	read();
-int	write();
-
 unsigned char *
 getblock(atl)
 	line atl;
@@ -804,7 +803,7 @@ getblock(atl)
 }
 
 void
-blkio(short b, unsigned char *buf, int (*iofcn)())
+blkio(short b, unsigned char *buf, ssize_t (*iofcn)())
 {
 
 	int rc;

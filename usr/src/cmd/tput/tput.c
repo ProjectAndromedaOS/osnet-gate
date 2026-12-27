@@ -23,6 +23,7 @@
  * Copyright 2009 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
  * Copyright (c) 2012 Gary Mills
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*	Copyright (c) 1988 AT&T	*/
@@ -232,7 +233,7 @@ outputcap(char *cap, int argc, char **argv)
 			if (allnumeric(argv[optind]))
 				parm[parmset] = atoi(argv[optind]);
 			else
-				parm[parmset] = (int)argv[optind];
+				parm[parmset] = (long)argv[optind];
 
 		if (parmset)
 			putp(tparm(thisstr,

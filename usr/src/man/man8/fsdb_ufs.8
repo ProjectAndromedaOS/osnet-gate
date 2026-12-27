@@ -2,7 +2,8 @@
 .\"  Copyright (c) 1988 Regents of the University
 .\" of California.  All rights reserved.  Copyright (c) 2003 Sun Microsystems,
 .\" Inc.  All Rights Reserved.
-.TH FSDB_UFS 8 "Apr 14, 2003"
+.\" Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
+.TH FSDB_UFS 8 "Dec 27, 2026"
 .SH NAME
 fsdb_ufs \- ufs file system debugger
 .SH SYNOPSIS
@@ -154,7 +155,7 @@ default). So, if
 .sp
 .LP
 is typed, 400 hex longs are listed from 2000, and when completed, the value of
-\fBdot\fR will be \fB2000 + 400 * sizeof (long)\fR. If a  \fBRETURN\fR is then
+\fBdot\fR will be \fB2000 + 400 * 4\fR. If a  \fBRETURN\fR is then
 typed, the output routine will use the current values of \fBdot\fR,
 \fBcount\fR, and \fBtype\fR and display 400 more hex longs. A '*' will cause
 the entire block to be displayed.

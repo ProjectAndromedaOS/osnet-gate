@@ -8,6 +8,7 @@
 
 /*
  * Copyright (c) 1980 Regents of the University of California.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  * All rights reserved. The Berkeley software License Agreement
  * specifies the terms and conditions for redistribution.
  */
@@ -15,6 +16,7 @@
  /* tb.c: check which entries exist, also storage allocation */
 # include "t..c"
 #include <stdlib.h>
+#include <libintl.h>
 
 void
 checkuse(void)

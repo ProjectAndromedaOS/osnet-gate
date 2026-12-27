@@ -21,6 +21,7 @@
 /*
  * Copyright (c) 1991, 2010, Oracle and/or its affiliates. All rights reserved.
  * Copyright (c) 2016 by Delphix. All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -3222,7 +3223,7 @@ scsi_print_descr_sense(struct scsi_descr_sense_hdr *rq, int rqlen)
 			    ((uint64_t)isd->isd_information[6] << 8)  |
 			    ((uint64_t)isd->isd_information[7]));
 			fmt_print("Information field:               "
-			    "%0llx\n", information);
+			    "%0llx\n", (u_longlong_t)information);
 			break;
 		}
 		case DESCR_COMMAND_SPECIFIC: {
@@ -3240,7 +3241,7 @@ scsi_print_descr_sense(struct scsi_descr_sense_hdr *rq, int rqlen)
 			    ((uint64_t)c->css_cmd_specific_info[6] << 8)  |
 			    ((uint64_t)c->css_cmd_specific_info[7]));
 			fmt_print("Command-specific information:    "
-			    "%0llx\n", cmd_specific);
+			    "%0llx\n", (u_longlong_t)cmd_specific);
 			break;
 		}
 		case DESCR_SENSE_KEY_SPECIFIC: {

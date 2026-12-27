@@ -836,7 +836,8 @@ auto_sense(
 	}
 	if (option_msg && diag_msg) {
 		err_print("blocks:  %llu (0x%llx)\n",
-		    capacity.sc_capacity, capacity.sc_capacity);
+		    (u_longlong_t)capacity.sc_capacity,
+		    (u_longlong_t)capacity.sc_capacity);
 		err_print("blksize: %u\n", capacity.sc_lbasize);
 	}
 

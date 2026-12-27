@@ -23,6 +23,7 @@
  * Use is subject to license terms.
  *
  * Copyright 2023 OmniOS Community Edition (OmniOSce) Association.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -40,6 +41,7 @@
 #include <errno.h>
 #include <sys/socket.h>
 #include <netinet/in.h>
+#include <arpa/inet.h>
 #include <sys/wait.h>
 #ifdef ATTSVTTY
 #include <sys/termio.h>
@@ -437,7 +439,7 @@ struct sockaddr_in *sin;
 		strncpy(remotehost, hp->h_name, sizeof (remotehost));
 		endhostent();
 	} else
-		strncpy(remotehost, (char *)inet_ntoa(sin->sin_addr),
+		strncpy(remotehost, inet_ntoa(sin->sin_addr),
 		    sizeof (remotehost));
 #ifdef ATTSVR4
 	/* clear wtmpx entry */

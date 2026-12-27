@@ -23,6 +23,7 @@
  * Copyright 2015 Gary Mills
  * Copyright (c) 2001 by Sun Microsystems, Inc.
  * All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <stdio.h>
@@ -32,6 +33,7 @@
 #include <rpc/types.h>
 #include <rpc/xdr.h>
 #include <rpcsvc/nis.h>
+#include <stdlib.h>
 
 #include "db_mindex_c.h"
 

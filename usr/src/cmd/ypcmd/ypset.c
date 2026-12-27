@@ -21,6 +21,7 @@
  *
  * Copyright 2005 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*	Copyright (c) 1983, 1984, 1985, 1986, 1987, 1988, 1989 AT&T */
@@ -42,6 +43,7 @@
  */
 #include <stdio.h>
 #include <ctype.h>
+#include <string.h>
 #include <rpc/rpc.h>
 #include <rpcsvc/ypclnt.h>
 #include <rpcsvc/yp_prot.h>
@@ -93,7 +95,6 @@ extern void exit();
 extern int getdomainname();
 extern int gethostname();
 extern struct netconfig *getnetconfigent();
-extern unsigned int strlen();
 
 /*
  * This is the mainline for the ypset process.  It pulls whatever arguments

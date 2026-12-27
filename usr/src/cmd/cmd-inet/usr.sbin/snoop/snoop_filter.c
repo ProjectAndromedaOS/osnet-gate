@@ -22,6 +22,7 @@
  * Copyright 2009 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
  * Copyright 2012 Milan Jurik. All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <stdio.h>
@@ -595,7 +596,7 @@ want_packet(uchar_t *pkt, int len, int origlen)
 			/*
 			 * Handle 3 possible alignments
 			 */
-			switch ((((unsigned)base) + off) % sizeof (uint_t)) {
+			switch ((((uintptr_t)base) + off) % sizeof (uint_t)) {
 			case 0:
 				*sp = *(uint_t *)(base + off);
 				break;

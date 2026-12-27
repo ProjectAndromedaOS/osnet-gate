@@ -24,6 +24,7 @@
  * Copyright (c) 2011, 2018 by Delphix. All rights reserved.
  * Copyright 2020 Joyent, Inc.
  * Copyright 2026 Oxide Computer Company
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /* Portions Copyright 2010 Robert Milkowski */
@@ -3327,7 +3328,7 @@ reference_cb(uintptr_t addr, const void *ignored, void *arg)
 	mdb_reference_t ref;
 	boolean_t holder_is_str = B_FALSE;
 	char holder_str[128];
-	boolean_t removed = (boolean_t)arg;
+	boolean_t removed = (boolean_t)(uintptr_t)arg;
 
 	if (mdb_ctf_vread(&ref, "reference_t", "mdb_reference_t", addr,
 	    0) == -1)

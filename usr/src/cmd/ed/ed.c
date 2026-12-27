@@ -28,6 +28,7 @@
 
 /*
  * Copyright 2025 OmniOS Community Edition (OmniOSce) Association.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -1504,7 +1505,7 @@ append(int (*f)(void), LINE a)
 	dot = a;
 	while ((*f)() == 0) {
 		if (dol >= endcore) {
-			if ((int)sbrk(512 * sizeof (struct lin)) == -1) {
+			if (sbrk(512 * sizeof (struct lin)) == (void *)-1) {
 				lastc = '\n';
 				(void) error(30);
 			}

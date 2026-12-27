@@ -8,6 +8,7 @@
 
 /*
  * Copyright (c) 1980 Regents of the University of California.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  * All rights reserved. The Berkeley Software License Agreement
  * specifies the terms and conditions for redistribution.
  */
@@ -15,6 +16,8 @@
 
 #ifndef CSH_SIGNAL_H
 #define CSH_SIGNAL_H
+
+#include <sys/regset.h>
 
 /*
  * 4.3BSD signal compatibility header
@@ -43,11 +46,11 @@ struct  sigvec {
 struct  sigcontext {
         int     sc_onstack;             /* sigstack state to restore */
         int     sc_mask;                /* signal mask to restore */
-	int	sc_sp;			/* sp to restore */
-	int	sc_pc;			/* pc to retore */
-	int	sc_ps;			/* psl to restore */
-	int	sc_eax;			/* eax to restore */
-	int	sc_edx;			/* edx to restore */
+	greg_t	sc_sp;			/* sp to restore */
+	greg_t	sc_pc;			/* pc to retore */
+	greg_t	sc_ps;			/* psl to restore */
+	greg_t	sc_eax;			/* eax (rax) to restore */
+	greg_t	sc_edx;			/* edx (rdx) to restore */
 };
 
 #define SI_DFLCODE	1

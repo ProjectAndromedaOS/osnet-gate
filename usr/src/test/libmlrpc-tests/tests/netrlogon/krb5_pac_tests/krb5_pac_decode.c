@@ -11,6 +11,7 @@
 
 /*
  * Copyright 2020 Tintri by DDN, Inc. All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -36,7 +37,7 @@ main(int argc, char *argv[])
 {
 	char *pac_file;
 	uchar_t *pac_buf;
-	size_t buflen;
+	uint32_t buflen;
 	smb_token_t *token;
 	uint32_t status;
 

@@ -21,6 +21,7 @@
 /*
  * Copyright 2006 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 
@@ -33,16 +34,14 @@
  */
 
 #include <dirent.h>
+#include <string.h>
 #include "../ypsym.h"
 #include "../ypdefs.h"
 USE_YPDBPATH
 USE_DBM
 
 bool onmaplist();
-extern unsigned int strlen();
-extern int strcmp();
 extern int isvar_sysv();
-extern char *strncpy();
 extern bool ypcheck_domain_yptol();
 
 /*

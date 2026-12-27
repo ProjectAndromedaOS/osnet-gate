@@ -11,6 +11,7 @@
 
 /*
  * Copyright 2022 Tintri by DDN, Inc. All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -162,8 +163,8 @@ smbd_krb5ssp_work(authsvc_context_t *ctx)
 
 	if (GSS_ERROR(major)) {
 		smbd_report("krb5ssp: gss_accept_sec_context, "
-		    "mech=0x%x, major=0x%x, minor=0x%x",
-		    (int)mech_type, major, minor);
+		    "mech=%p, major=0x%x, minor=0x%x",
+		    (void *)mech_type, major, minor);
 		smbd_report(" krb5: %s",
 		    krb5_get_error_message(be->be_kctx, minor));
 		status = NT_STATUS_WRONG_PASSWORD;

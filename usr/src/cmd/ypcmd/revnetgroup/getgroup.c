@@ -23,6 +23,7 @@
 /*
  * Copyright (c) 1996, by Sun Microsystems, Inc.
  * All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #ident	"%Z%%M%	%I%	%E% SMI"	/* SMI4.1 1.5 */
@@ -30,6 +31,7 @@
 #include <stdio.h>
 #include <ctype.h>
 #include <string.h>
+#include <stdlib.h>
 #include "table.h"
 #include "util.h"
 #include "getgroup.h"

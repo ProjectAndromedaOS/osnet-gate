@@ -25,6 +25,7 @@
 
 /*
  * Copyright 1986, 1994 by Mortice Kern Systems Inc.  All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -846,7 +847,7 @@ xprintf(NODE *np, FILE *fp, wchar_t **cp)
 
 		default:
 			if (c == '\0') {
-				*ofmtp = (wchar_t)NULL;
+				*ofmtp = '\0';
 				(void) fprintf(fp, "%s", fmtbuf);
 				continue;
 			} else {

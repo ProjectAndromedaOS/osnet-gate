@@ -8,6 +8,7 @@
 
 /*
  * Copyright (c) 1980 Regents of the University of California.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  * All rights reserved. The Berkeley software License Agreement
  * specifies the terms and conditions for redistribution.
  */
@@ -29,7 +30,7 @@ lineup(int p1)
 	markline = 1;
 	if (p1 == 0) {
 		yyval = oalloc();
-		printf(".ds %d \\h'|\\n(97u'\n", yyval);
+		printf(".ds %d \\h'|\\n(97u'\n", (int)yyval);
 	}
 	if (dbg) printf(".\tlineup %d\n", p1);
 }

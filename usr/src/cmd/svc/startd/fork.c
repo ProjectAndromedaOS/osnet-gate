@@ -26,6 +26,7 @@
 
 /*
  * Copyright (c) 2013, Joyent, Inc. All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -494,7 +495,7 @@ void *
 fork_configd_thread(void *vctid)
 {
 	int fd, err;
-	ctid_t configd_ctid = (ctid_t)vctid;
+	ctid_t configd_ctid = (ctid_t)(intptr_t)vctid;
 
 	if (configd_ctid == -1) {
 		log_framework(LOG_DEBUG,

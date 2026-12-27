@@ -23,6 +23,7 @@
  * Copyright 2005 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
  * Copyright (c) 2016 by Delphix. All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*	Copyright (c) 1984, 1986, 1987, 1988, 1989 AT&T	*/
@@ -41,6 +42,7 @@
 #include <locale.h>
 #include <limits.h>
 #include <unistd.h>
+#include <string.h>
 
 #define	BUFSIZE	(LINE_MAX*2)	/* This should agree with what's in ex.h */
 
@@ -322,7 +324,7 @@ format:
 		if (i == 0) {
 			if (name)
 				(void) unlink((char *)name);
-			notify(H.Uid, H.Savedfile, (int) name, H.encrypted);
+			notify(H.Uid, H.Savedfile, name != NULL, H.encrypted);
 			return (0);
 		}
 		if (write(savfild, buf, i) != i) {

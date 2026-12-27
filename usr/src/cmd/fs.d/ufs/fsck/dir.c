@@ -9,6 +9,7 @@
 /*
  * Copyright (c) 1980, 1986, 1990 The Regents of the University of California.
  * All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  *
  * Redistribution and use in source and binary forms are permitted
  * provided that: (1) source distributions retain this entire copyright
@@ -627,7 +628,7 @@ linkup(fsck_ino_t orphan, fsck_ino_t parentdir, caddr_t name)
 	 */
 noconnect:
 	if (lostdir) {
-		intree = tsearch((void *)orphan, &limbo_dirs,
+		intree = tsearch((void *)(uintptr_t)orphan, &limbo_dirs,
 		    ino_t_cmp);
 		if (intree == NULL)
 			errexit("linkup: out of memory");
@@ -737,7 +738,7 @@ do_reconnect(fsck_ino_t orphan, fsck_ino_t parentdir, caddr_t name)
 	 */
 noconnect:
 	if (lostdir) {
-		intree = tsearch((void *)orphan, &limbo_dirs,
+		intree = tsearch((void *)(uintptr_t)orphan, &limbo_dirs,
 		    ino_t_cmp);
 		if (intree == NULL)
 		errexit("linkup: out of memory");

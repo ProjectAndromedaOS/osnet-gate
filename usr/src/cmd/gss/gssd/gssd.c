@@ -21,6 +21,7 @@
 /*
  * Copyright 2007 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -44,6 +45,7 @@
 #include <strings.h>
 #include <signal.h>
 #include <syslog.h>
+#include <libintl.h>
 #include "gssd.h"
 
 int gssd_debug = 0;		/* enable debugging printfs */

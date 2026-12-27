@@ -21,6 +21,7 @@
 /*
  * Copyright 2009 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <ctype.h>
@@ -30,6 +31,7 @@
 #include <sys/stat.h>
 #include "cryptoadm.h"
 #include <cryptoutil.h>
+#include <stdlib.h>
 
 /*
  * Create one item of type mechlist_t with the mechanism name.  A null is

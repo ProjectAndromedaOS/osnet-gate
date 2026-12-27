@@ -10,6 +10,7 @@
 /*
  * Copyright (c) 1980, 1986, 1990 The Regents of the University of California.
  * All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  *
  * Redistribution and use in source and binary forms are permitted
  * provided that: (1) source distributions retain this entire copyright
@@ -524,9 +525,10 @@ recount:
 		twalk(limbo_dirs, report_limbo);
 
 		while (limbo_dirs != NULL) {
-			limbo_victim = *(fsck_ino_t *)limbo_dirs;
+			limbo_victim =
+			    (fsck_ino_t)(uintptr_t)*(void **)limbo_dirs;
 			if (limbo_victim != 0) {
-				(void) tdelete((void *)limbo_victim,
+				(void) tdelete((void *)(uintptr_t)limbo_victim,
 				    &limbo_dirs,
 				    ino_t_cmp);
 			}
@@ -852,7 +854,7 @@ usage(void)
 static void
 report_limbo(const void *node, VISIT order, int level)
 {
-	fsck_ino_t ino = *(fsck_ino_t *)node;
+	fsck_ino_t ino = (fsck_ino_t)(uintptr_t)*(void **)node;
 
 	if ((order == postorder) || (order == leaf)) {
 		(void) printf("    Inode %d\n", ino);

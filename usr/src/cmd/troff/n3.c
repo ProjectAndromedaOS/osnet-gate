@@ -22,6 +22,7 @@
 /*
  * Copyright 2004 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*	Copyright (c) 1984, 1986, 1987, 1988, 1989 AT&T	*/
@@ -49,6 +50,8 @@
 #include "tw.h"
 #endif
 #include "ext.h"
+#include <libintl.h>
+#include <unistd.h>
 
 #define	MHASH(x)	((x>>6)^x)&0177
 struct	contab *mhash[128];	/* 128 == the 0177 on line above */
@@ -687,13 +690,12 @@ int	x;
 {
 	char	*i, *k;
 	int	j;
-	char	*sbrk();
 
 	if ((i = sbrk(x)) == (char *) -1) {
 		errprint(gettext("Core limit reached"));
 		edone(0100);
 	}
-	if (j = (unsigned)i % sizeof(int)) {	/*check alignment for 3B*/
+	if (j = (uintptr_t)i % sizeof(int)) {	/*check alignment for 3B*/
 		j = sizeof(int) - j;		/*only init calls should need this*/
 		if ((k = sbrk(j)) == (char *) -1) {
 			errprint("Core limit reached");

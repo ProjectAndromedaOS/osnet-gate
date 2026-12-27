@@ -29,6 +29,7 @@
  * Copyright 2024, 2026 H. William Welliver <william@welliver.org>
  * Copyright 2024 Oxide Computer Company
  * Copyright 2026 Hans Rosenfeld
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <stdio.h>
@@ -10056,7 +10057,7 @@ typedef struct showoverlay_state {
 	const char		*sho_linkname;
 	dladm_overlay_propinfo_handle_t sho_info;
 	uint8_t			sho_value[DLADM_OVERLAY_PROP_SIZEMAX];
-	uint32_t		sho_size;
+	size_t			sho_size;
 } showoverlay_state_t;
 
 typedef struct showoverlay_fma_state {

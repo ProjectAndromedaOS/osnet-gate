@@ -22,6 +22,7 @@
 /*
  * Copyright 2005 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*	Copyright (c) 1984, 1986, 1987, 1988, 1989 AT&T	*/
@@ -63,7 +64,7 @@ extern	int	optind;
 
 static	void	usage();
 static	void	prnt_str();
-static	int	attach();
+static	caddr_t	attach();
 static	void	find_msgs();
 static	char	*syserr();
 
@@ -88,7 +89,7 @@ main(int argc, char **argv)
 {
 	int	ch;
 	char	*end;
-	int	addr;
+	caddr_t	addr;
 	int	len;
 	int	len1;
 	int	fd;
@@ -161,7 +162,8 @@ main(int argc, char **argv)
 				len1 = len;
 			}
 			msgfile = msgfile + strlen(fname) + 1;
-			if ((addr = attach(cp, len1, &fd, &size)) == -1) {
+			if ((addr = attach(cp, len1, &fd, &size)) ==
+			    MAP_FAILED) {
 				(void) fprintf(stderr,
 	"%s: ERROR: failed to access message file '%s'\n", cmdname, cp);
 				if (end != msgfile)
@@ -170,7 +172,7 @@ main(int argc, char **argv)
 					break;
 			}
 			find_msgs(addr, ebuf);
-			(void) munmap((caddr_t)addr, size);
+			(void) munmap(addr, size);
 			(void) close(fd);
 			if (end == msgfile)
 				break;
@@ -185,13 +187,14 @@ main(int argc, char **argv)
 			if (dp->d_name[0] == '.')
 				continue;
 			fname = dp->d_name;
-			if ((addr = attach(pathname, len, &fd, &size)) == -1) {
+			if ((addr = attach(pathname, len, &fd, &size)) ==
+			    MAP_FAILED) {
 				(void) fprintf(stderr,
 	"%s: ERROR: failed to access message file '%s'\n", cmdname, pathname);
 				continue;
 			}
 			find_msgs(addr, ebuf);
-			(void) munmap((caddr_t)addr, size);
+			(void) munmap(addr, size);
 			(void) close(fd);
 		}
 		(void) closedir(dirp);
@@ -228,7 +231,7 @@ char	*instring;
 }
 
 /* mmap a message file to the address space */
-static int
+static caddr_t
 attach(path, len, fdescr, size)
 char	*path;
 int	len;
@@ -244,14 +247,14 @@ size_t	*size;
 	    fstat(fd, &sb) != -1 &&
 	    (addr = mmap(0, sb.st_size,
 		PROT_READ, MAP_SHARED,
-		fd, 0)) != (caddr_t)-1) {
+		fd, 0)) != MAP_FAILED) {
 		*fdescr = fd;
 		*size = sb.st_size;
-		return ((int)addr);
+		return (addr);
 	} else {
 		if (fd == -1)
 			(void) close(fd);
-		return (-1);
+		return (MAP_FAILED);
 	}
 }
 
@@ -259,7 +262,7 @@ size_t	*size;
 /* find messages in message files */
 static void
 find_msgs(addr, regexpr)
-int	addr;
+caddr_t	addr;
 char	*regexpr;
 {
 	int	num_msgs;

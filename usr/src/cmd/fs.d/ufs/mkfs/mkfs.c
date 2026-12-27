@@ -1077,7 +1077,8 @@ main(int argc, char *argv[])
 	if (max_fssize > ((diskaddr_t)bsize/DEV_BSIZE) * INT_MAX)
 		max_fssize = ((diskaddr_t)bsize/DEV_BSIZE) * INT_MAX;
 
-	range_check_64(&fssize_db, "size", 1024LL, max_fssize, max_fssize, 1);
+	range_check_64((uint64_t *)&fssize_db, "size", 1024LL, max_fssize,
+	    max_fssize, 1);
 
 	if (fssize_db >= SECTORS_PER_TERABYTE) {
 		mtb = 'y';

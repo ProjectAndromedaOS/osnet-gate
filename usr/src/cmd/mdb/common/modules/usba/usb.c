@@ -23,6 +23,7 @@
  * Use is subject to license terms.
  *
  * Copyright 2016 Joyent, Inc.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <stddef.h>
@@ -39,6 +40,7 @@
 #include <sys/file.h>
 #include <sys/sunndi.h>
 #include <unistd.h>
+#include <string.h>
 
 
 /*

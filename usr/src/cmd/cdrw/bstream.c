@@ -24,6 +24,7 @@
  */
 /*
  * Copyright 2012 Marcel Telka <marcel@telka.sk>
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <fcntl.h>
@@ -450,7 +451,7 @@ open_au_read_stream(char *fname)
 	h->bstr_close = file_stream_close;
 	h->bstr_size = audio_stream_size;
 	h->bstr_rewind = au_stream_rewind;
-	h->bstr_private = (void *)data_size;
+	h->bstr_private = (void *)(uintptr_t)data_size;
 
 	return (h);
 
@@ -519,7 +520,7 @@ open_wav_read_stream(char *fname)
 	h->bstr_close = file_stream_close;
 	h->bstr_size = audio_stream_size;
 	h->bstr_rewind = wav_stream_rewind;
-	h->bstr_private = (void *)data_size;
+	h->bstr_private = (void *)(uintptr_t)data_size;
 
 	return (h);
 

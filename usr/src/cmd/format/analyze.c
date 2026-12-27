@@ -21,6 +21,7 @@
 /*
  * Copyright 2009 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -428,7 +429,7 @@ out:
 		log_print("\n");
 	}
 	fmt_print("Total of %lld defective blocks repaired.\n",
-	    scan_blocks_fixed);
+	    (longlong_t)scan_blocks_fixed);
 	/*
 	 * Reinitialize the logging variables so they don't get used
 	 * when they are not really valid.
@@ -755,7 +756,7 @@ verify_blocks(int flags, diskaddr_t blkno, uint_t blkcnt, unsigned data,
 					    "(expecting 0x%x, got 0x%x) at ",
 					    data, *ptr);
 					pr_dblock(err_print, blkno);
-					err_print(", offset = 0x%x.\n",
+					err_print(", offset = 0x%lx.\n",
 					    (ptr - (uint_t *)pattern_buf) *
 					    sizeof (int));
 					goto bad;

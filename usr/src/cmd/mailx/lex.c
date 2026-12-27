@@ -23,6 +23,7 @@
  * Copyright 2006 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
  * Copyright (c) 2016 by Delphix. All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*	Copyright (c) 1984, 1986, 1987, 1988, 1989 AT&T */
@@ -320,7 +321,7 @@ commands(void)
 top:
 		if ((shudprompt = (intty && !sourcing)) != 0) {
 			if (prompt == NOSTR) {
-				if ((int)value("bsdcompat"))
+				if (value("bsdcompat") != NULL)
 					prompt = "& ";
 				else
 					prompt = "";

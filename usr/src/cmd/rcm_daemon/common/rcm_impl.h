@@ -33,6 +33,7 @@ extern "C" {
 
 #include <assert.h>
 #include <stdarg.h>
+#include <stddef.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <dirent.h>
@@ -101,7 +102,7 @@ typedef struct rcm_queue {
 
 #define	RCM_STRUCT_BASE_ADDR(struct_type, x, y)		\
 	((struct_type *) ((void *)(((char *)(x)) -	\
-			(int)(&((struct_type *)0)->y))))
+			offsetof(struct_type, y))))
 
 /*
  * Struct for client loadable module

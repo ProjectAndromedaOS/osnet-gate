@@ -22,11 +22,13 @@
 /*
  * Copyright (c) 1996, by Sun Microsystems, Inc.
  * All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include	<locale.h>
 #include	<euc.h>
 #include	<widec.h>
+#include	<stdint.h>
 #define	xfree(a)	{ if (a!=NULL) { yfree(a); a=NULL; } }
 #define	yfree free
 #ifdef	DEBUG
@@ -99,11 +101,29 @@ typedef struct nd {
 	char	ntype;
 	char	subtype;
 	struct nd *nnext;
-	int	nobj;
+	intptr_t nobj;		/* token, or CELL * for NVALUE nodes */
 	struct nd *narg[];
 } NODE;
 
 extern NODE	*winner;
+
+/*
+ * Parser values are node pointers.  The lexer also passes token codes,
+ * characters and CELL and string pointers in them.
+ */
+typedef NODE	*node_ptr;
+#define	YYSTYPE	node_ptr
+
+extern NODE	*op1(int, NODE *), *op2(int, NODE *, NODE *);
+extern NODE	*op3(int, NODE *, NODE *, NODE *);
+extern NODE	*stat1(int, NODE *), *stat2(int, NODE *, NODE *);
+extern NODE	*stat3(int, NODE *, NODE *, NODE *);
+extern NODE	*stat4(int, NODE *, NODE *, NODE *, NODE *);
+extern NODE	*valtonode(CELL *, int), *pa2stat(NODE *, NODE *, NODE *);
+extern NODE	*linkum(NODE *, NODE *), *exptostat(NODE *), *genprint(void);
+extern struct fa *makedfa(NODE *);
+extern CELL	*fieldadr(int);
+extern void	startreg(void);
 
 /* ctypes */
 #define	OCELL	1

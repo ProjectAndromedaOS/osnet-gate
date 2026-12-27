@@ -21,14 +21,19 @@
 
 /*
  * Copyright (c) 1989, 2010, Oracle and/or its affiliates. All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*	Copyright (c) 1984, 1986, 1987, 1988, 1989 AT&T	*/
 /*	  All Rights Reserved  	*/
 
+#include <stdio.h>
+#include <string.h>
 #include "awk.h"
 /* tmaino #define NULL 0 */
 #define	XNULL	"(null)"
+
+extern char *tokname(int);
 
 
 struct xx

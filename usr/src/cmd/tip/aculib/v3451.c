@@ -5,6 +5,7 @@
 
 /*
  * Copyright (c) 1983 Regents of the University of California.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  * All rights reserved. The Berkeley software License Agreement
  * specifies the terms and conditions for redistribution.
  */
@@ -13,6 +14,7 @@
  * Routines for calling up on a Vadic 3451 Modem
  */
 #include "tip.h"
+#include <unistd.h>
 
 static int	expect(char *);
 static int	notin(char *, char *);

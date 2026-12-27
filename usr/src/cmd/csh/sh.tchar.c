@@ -8,6 +8,7 @@
 
 /*
  * Copyright (c) 1980 Regents of the University of California.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  * All rights reserved. The Berkeley Software License Agreement
  * specifies the terms and conditions for redistribution.
  */
@@ -766,7 +767,7 @@ getwd_(tchar *path)
 	char chbuf[MAXPATHLEN * MB_LEN_MAX]; /* General use buffer. */
 	int	rc;
 
-	rc = (int)getwd((char *)chbuf);
+	rc = (getwd((char *)chbuf) != NULL);
 	if (rc == 0) {
 		return (0);
 	} else {

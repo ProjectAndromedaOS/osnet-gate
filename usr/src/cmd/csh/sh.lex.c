@@ -8,6 +8,7 @@
 
 /*
  * Copyright (c) 1980 Regents of the University of California.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  * All rights reserved.  The Berkeley Software License Agreement
  * specifies the terms and conditions for redistribution.
  */
@@ -17,6 +18,7 @@
 #include "sh.tconst.h"
 #include <sys/filio.h>
 #include <sys/ttold.h>
+#include <libintl.h>
 #define	RAW 	O_RAW
 /*
  * C shell

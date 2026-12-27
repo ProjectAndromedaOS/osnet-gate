@@ -21,6 +21,7 @@
 /*
  * Copyright 2008 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  *
  * copyright (c) 1990, 1991 UNIX System Laboratories, Inc.
  * copyright (c) 1984, 1986, 1987, 1988, 1989, 1990 AT&T
@@ -412,7 +413,7 @@ get_badsec(void)
 	} else {
 		ap->ap_gbadp = malloc(cnt * ALTS_ENT_SIZE);
 		if (ap->ap_gbadp == NULL) {
-			err_print("get_badsec: unable to malloc %d bytes\n",
+			err_print("get_badsec: unable to malloc %zu bytes\n",
 			    cnt * ALTS_ENT_SIZE);
 			fullabort();
 		}

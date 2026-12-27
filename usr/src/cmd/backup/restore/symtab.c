@@ -10,6 +10,7 @@
 /*
  * Copyright (c) 1996,1998,2001 by Sun Microsystems, Inc.
  * All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -592,7 +593,7 @@ dumpsymtable(char *filename, int checkpt)
 		    ep = ep->e_links) {
 			bcopy((char *)ep, (char *)tep, sizeof (*tep));
 			/* LINTED: type pun ok */
-			tep->e_name = (char *)stroff;
+			tep->e_name = (char *)(uintptr_t)stroff;
 			stroff += allocsize(ep->e_namlen);
 			tep->e_parent = (struct entry *)ep->e_parent->e_index;
 			if (ep->e_links != NIL)

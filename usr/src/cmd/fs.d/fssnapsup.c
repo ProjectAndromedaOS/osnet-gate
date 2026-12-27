@@ -22,6 +22,7 @@
 /*
  * Copyright (c) 2000-2001 by Sun Microsystems, Inc.
  * All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -30,6 +31,7 @@
  */
 
 #include <stdio.h>
+#include <stdlib.h>
 #include <kstat.h>
 #include <libintl.h>
 #include <sys/fssnap_if.h>

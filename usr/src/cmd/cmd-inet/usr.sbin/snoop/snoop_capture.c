@@ -25,6 +25,7 @@
  * Copyright 2021 Joyent, Inc.
  * Copyright 2023 RackTop Systems, Inc.
  * Copyright 2026 Oxide Computer Company
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <stdio.h>
@@ -63,7 +64,7 @@ struct ohdr {
 	int	o_msglen;
 	int	o_totlen;
 	/* nit_head */
-	struct timeval o_time;
+	struct timeval32 o_time;
 	int	o_drops;
 	int	o_len;
 };
@@ -379,7 +380,7 @@ scan(char *buf, int len, int filter, int cap, int old, void (*proc)(),
 	volatile struct sb_hdr *hdrp;
 	volatile struct sb_hdr nhdr, *nhdrp;
 	volatile char *pktp;
-	volatile struct timeval last_timestamp;
+	volatile struct timeval32 last_timestamp;
 	volatile int header_okay;
 	extern int count, maxcount;
 	extern int snoop_nrecover;
@@ -685,7 +686,7 @@ cap_open_wr_multi(const char *prefix, size_t nfiles, off_t limit)
 
 	/* Open all files. */
 	for (i = 0; i < nfiles; i++) {
-		if (asprintf(&name, "%s-%02d.snoop", prefix, i) < 0) {
+		if (asprintf(&name, "%s-%02zu.snoop", prefix, i) < 0) {
 			pr_err("out of memory\n");
 			exit(1);
 		}
@@ -759,7 +760,7 @@ cap_open_read(const char *name)
 
 	cap_buffp = mmap(0, cap_len, PROT_READ, MAP_PRIVATE, capfile_in, 0);
 	(void) close(capfile_in);
-	if ((int)cap_buffp == -1)
+	if (cap_buffp == MAP_FAILED)
 		pr_err("couldn't mmap %s: %m", name);
 
 	/* Check if new snoop capture file format */

@@ -21,6 +21,7 @@
 
 /*
  * Copyright (c) 1989, 2010, Oracle and/or its affiliates. All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*	Copyright (c) 1984, 1986, 1987, 1988, 1989 AT&T	*/
@@ -34,6 +35,7 @@
 #include "ex_vis.h"
 #include "ex_tty.h"
 #include <unistd.h>
+#include <string.h>
 
 /*
  * Editor temporary file routines.
@@ -205,9 +207,6 @@ putline(void)
 	return (tl);
 }
 
-int	read();
-int	write();
-
 unsigned char *
 getblock(line atl, int iof)
 {
@@ -309,7 +308,7 @@ int	stilinc;	/* up to here not written yet */
 #endif
 
 void
-blkio(short b, unsigned char *buf, int (*iofcn)())
+blkio(short b, unsigned char *buf, ssize_t (*iofcn)())
 {
 
 #ifdef VMUNIX
@@ -491,7 +490,7 @@ short	rnext;
 unsigned char	*rbufcp;
 
 void
-regio(short b, int (*iofcn)())
+regio(short b, ssize_t (*iofcn)())
 {
 
 	if (rfile == -1) {
@@ -540,7 +539,7 @@ mapreg(int c)
 	return (isdigit(c) ? &strregs[('z'-'a'+1)+(c-'0')] : &strregs[c-'a']);
 }
 
-int	shread();
+ssize_t	shread();
 
 void
 KILLreg(int c)
@@ -563,7 +562,7 @@ KILLreg(int c)
 }
 
 /*VARARGS*/
-int
+ssize_t
 shread(void)
 {
 	struct front { short a; short b; };

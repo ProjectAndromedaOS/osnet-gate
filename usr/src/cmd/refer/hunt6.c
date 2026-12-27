@@ -8,11 +8,13 @@
 
 /*
  * Copyright (c) 1980 Regents of the University of California.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  * All rights reserved. The Berkeley software License Agreement
  * specifies the terms and conditions for redistribution.
  */
 
 #include <stdio.h>
+#include <stdint.h>
 #include <assert.h>
 #include <string.h>
 #define	TXTLEN 1000
@@ -108,10 +110,10 @@ baddrop(unsigned *mptr, int nf, FILE *fc, int nitem,
 		ar[na++] = "fgrep";
 		ar[na++] = "-r";
 		ar[na++] = "-n";
-		ar[na++] = (char *)need;
+		ar[na++] = (char *)(intptr_t)need;
 		ar[na++] = "-i";
 		ar[na++] = output;
-		ar[na++] = (char *)len;
+		ar[na++] = (char *)(intptr_t)len;
 		for (j = 0; j < nitem; j++)
 			ar[na++] = qitem[j];
 #ifdef D1

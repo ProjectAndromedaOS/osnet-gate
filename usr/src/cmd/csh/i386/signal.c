@@ -8,6 +8,7 @@
 
 /*
  * Copyright (c) 1980 Regents of the University of California.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  * All rights reserved. The Berkeley Software License Agreement
  * specifies the terms and conditions for redistribution.
  */
@@ -76,11 +77,11 @@ sigvechandler(int sig, siginfo_t *sip, ucontext_t *ucp)
 	/*
 	 * Machine dependent code begins
 	 */
-	sc.sc_sp = (int) ucp->uc_mcontext.gregs[UESP];
-	sc.sc_pc = (int) ucp->uc_mcontext.gregs[EIP];
-	sc.sc_ps = (int) ucp->uc_mcontext.gregs[EFL];
-	sc.sc_eax = (int) ucp->uc_mcontext.gregs[EAX];
-	sc.sc_edx = (int) ucp->uc_mcontext.gregs[EDX];
+	sc.sc_sp = ucp->uc_mcontext.gregs[REG_SP];
+	sc.sc_pc = ucp->uc_mcontext.gregs[REG_PC];
+	sc.sc_ps = ucp->uc_mcontext.gregs[REG_PS];
+	sc.sc_eax = ucp->uc_mcontext.gregs[REG_R0];
+	sc.sc_edx = ucp->uc_mcontext.gregs[REG_R1];
 
 	/*
 	 * Machine dependent code ends
@@ -107,11 +108,11 @@ sigvechandler(int sig, siginfo_t *sip, ucontext_t *ucp)
 	/*
 	 * Machine dependent code begins
 	 */
-	ucp->uc_mcontext.gregs[UESP] = (int) sc.sc_sp;
-	ucp->uc_mcontext.gregs[EIP] = (int) sc.sc_pc;
-	ucp->uc_mcontext.gregs[EFL] = (int) sc.sc_ps;
-	ucp->uc_mcontext.gregs[EAX] = (int) sc.sc_eax;
-	ucp->uc_mcontext.gregs[EDX] = (int) sc.sc_edx;
+	ucp->uc_mcontext.gregs[REG_SP] = sc.sc_sp;
+	ucp->uc_mcontext.gregs[REG_PC] = sc.sc_pc;
+	ucp->uc_mcontext.gregs[REG_PS] = sc.sc_ps;
+	ucp->uc_mcontext.gregs[REG_R0] = sc.sc_eax;
+	ucp->uc_mcontext.gregs[REG_R1] = sc.sc_edx;
 	/*
 	 * Machine dependent code ends
 	 */

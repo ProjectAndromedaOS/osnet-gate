@@ -912,7 +912,8 @@ startup(void)
 	 */
 	utmpx_init();
 
-	(void) startd_thread_create(fork_configd_thread, (void *)configd_ctid);
+	(void) startd_thread_create(fork_configd_thread,
+	    (void *)(intptr_t)configd_ctid);
 
 	/*
 	 * Await, if necessary, configd's initial arrival.

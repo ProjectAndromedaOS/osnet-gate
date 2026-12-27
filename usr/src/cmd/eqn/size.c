@@ -8,6 +8,7 @@
 
 /*
  * Copyright (c) 1980 Regents of the University of California.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  * All rights reserved. The Berkeley software License Agreement
  * specifies the terms and conditions for redistribution.
  */
@@ -36,10 +37,10 @@ size(int p1, int p2)
 	yyval = p2;
 	if (dbg)
 		printf(".\tb:sb: S%d <- \\s%d S%d \\s%d; b=%d, h=%d\n",
-		    yyval, ps, p2, p1, ebase[yyval], eht[yyval]);
+		    (int)yyval, ps, p2, p1, ebase[yyval], eht[yyval]);
 	effps = EFFPS(ps);
 	effp1 = EFFPS(p1);
-	printf(".ds %d \\s%d\\*(%d\\s%d\n", yyval, effps, p2, effp1);
+	printf(".ds %d \\s%d\\*(%d\\s%d\n", (int)yyval, effps, p2, effp1);
 	ps = p1;
 }
 

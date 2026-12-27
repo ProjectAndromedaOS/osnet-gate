@@ -23,6 +23,9 @@
 %}
 /*	Copyright (c) 1984, 1986, 1987, 1988, 1989 AT&T	*/
 /*	  All Rights Reserved  	*/
+/*
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
+ */
 
 
 
@@ -80,7 +83,7 @@ static wchar_t L_zeronull[] = L"$zero&null";
 program:
 		begin pa_stats end	{
 			if (errorflag==0)
-				winner = (NODE *)stat3(PROGRAM, $1, $2, $3); }
+				winner = stat3(PROGRAM, $1, $2, $3); }
 	| error			{ yyclearin; yyerror("bailing out"); }
 	;
 
@@ -88,14 +91,14 @@ program:
 begin:
 		XBEGIN '{' stat_list '}'	{ $$ = $3; }
 	| begin NL
-	| 	{ $$ = (int) 0; }
+	| 	{ $$ = NULL; }
 	;
 
 
 end:
 		XEND '{' stat_list '}'	{ $$ = $3; }
 	| end NL
-	|	{ $$ = (int) 0; }
+	|	{ $$ = NULL; }
 	;
 
 
@@ -132,7 +135,7 @@ else:
 
 
 field:
-		FIELD		{ $$ = valtonode($1, CFLD); }
+		FIELD		{ $$ = valtonode((CELL *)$1, CFLD); }
 	| INDIRECT term { $$ = op1(INDIRECT, $2); }
 	;
 
@@ -144,15 +147,16 @@ if:
 
 lex_expr:
 		expr MATCHOP regular_expr	{
-			$$ = op2($2, $1, makedfa($3)); }
+			$$ = op2((int)(intptr_t)$2, $1,
+			    (NODE *)makedfa($3)); }
 	| '(' lex_expr ')'		{ $$ = $2; }
 	;
 
 
 var:
-		NUMBER	{ $$ = valtonode($1, CCON); }
-	| STRING 	{ $$ = valtonode($1, CCON); }
-	| VAR		{ $$ = valtonode($1, CVAR); }
+		NUMBER	{ $$ = valtonode((CELL *)$1, CCON); }
+	| STRING 	{ $$ = valtonode((CELL *)$1, CCON); }
+	| VAR		{ $$ = valtonode((CELL *)$1, CVAR); }
 	| VAR '[' expr ']'	{ $$ = op2(ARRAY, $1, $3); }
 	| field
 	;
@@ -168,7 +172,7 @@ term:
 				valtonode(lookup(L_record, symtab, 0), CFLD));
 			}
 	| FNCN '(' expr ')'	{ $$ = op2(FNCN, $1, $3); }
-	| SPRINTF print_list	{ $$ = op1($1, $2); }
+	| SPRINTF print_list	{ $$ = op1((int)(intptr_t)$1, $2); }
 	| SUBSTR '(' expr ',' expr ',' expr ')'
 			{ $$ = op3(SUBSTR, $3, $5, $7); }
 	| SUBSTR '(' expr ',' expr ')'
@@ -197,7 +201,7 @@ term:
 expr:
 		term
 	| expr term	{ $$ = op2(CAT, $1, $2); }
-	| var ASGNOP expr	{ $$ = op2($2, $1, $3); }
+	| var ASGNOP expr	{ $$ = op2((int)(intptr_t)$2, $1, $3); }
 	;
 
 
@@ -219,7 +223,7 @@ pa_stat:
 
 pa_stats:
 		pa_stats pa_stat st	{ $$ = linkum($1, $2); }
-	|	{ $$ = (int)0; }
+	|	{ $$ = NULL; }
 	| pa_stats pa_stat	{ $$ = linkum($1, $2); }
 	;
 
@@ -227,7 +231,8 @@ pa_stats:
 pattern:
 		regular_expr	{
 		$$ = op2(MATCH,
-		valtonode(lookup(L_record, symtab, 0), CFLD), makedfa($1));
+		valtonode(lookup(L_record, symtab, 0), CFLD),
+		(NODE *)makedfa($1));
 		}
 	| rel_expr
 	| lex_expr
@@ -267,9 +272,13 @@ regular_expr:
 r:
 		CHAR		{ $$ = op2(CHAR, (NODE *) 0, $1); }
 	| DOT		{ $$ = op2(DOT, (NODE *) 0, (NODE *) 0); }
-	| CCL		{ $$ = op2(CCL, (NODE *) 0, cclenter($1)); }
-	| NCCL		{ $$ = op2(NCCL, (NODE *) 0, cclenter($1)); }
-	| '^'		{ $$ = op2(CHAR, (NODE *) 0, HAT); }
+	| CCL		{
+		$$ = op2(CCL, (NODE *) 0, (NODE *)cclenter((wchar_t *)$1));
+		}
+	| NCCL		{
+		$$ = op2(NCCL, (NODE *) 0, (NODE *)cclenter((wchar_t *)$1));
+		}
+	| '^'		{ $$ = op2(CHAR, (NODE *) 0, (NODE *)HAT); }
 	| '$'		{ $$ = op2(CHAR, (NODE *) 0, (NODE *) 0); }
 	| r OR r	{ $$ = op2(OR, $1, $3); }
 	| r r   %prec CAT
@@ -283,7 +292,7 @@ r:
 
 rel_expr:
 		expr RELOP expr
-		{ $$ = op2($2, $1, $3); }
+		{ $$ = op2((int)(intptr_t)$2, $1, $3); }
 	| '(' rel_expr ')'
 		{ $$ = $2; }
 	;
@@ -297,16 +306,16 @@ st:
 
 simple_stat:
 		PRINT print_list redir expr
-		{ $$ = stat3($1, $2, $3, $4); }
+		{ $$ = stat3((int)(intptr_t)$1, $2, $3, $4); }
 	| PRINT print_list
-		{ $$ = stat3($1, $2, 0, 0); }
+		{ $$ = stat3((int)(intptr_t)$1, $2, NULL, NULL); }
 	| PRINTF print_list redir expr
-		{ $$ = stat3($1, $2, $3, $4); }
+		{ $$ = stat3((int)(intptr_t)$1, $2, $3, $4); }
 	| PRINTF print_list
-		{ $$ = stat3($1, $2, 0, 0); }
+		{ $$ = stat3((int)(intptr_t)$1, $2, NULL, NULL); }
 	| expr	{ $$ = exptostat($1); }
-	|		{ $$ = (int)0; }
-	| error		{ yyclearin; yyerror("illegal statement"); $$ = (int)0; }
+	|		{ $$ = NULL; }
+	| error		{ yyclearin; yyerror("illegal statement"); $$ = NULL; }
 	;
 
 
@@ -328,7 +337,7 @@ statement:
 
 stat_list:
 		stat_list statement	{ $$ = linkum($1, $2); }
-	|			{ $$ = (int)0; }
+	|			{ $$ = NULL; }
 	;
 
 

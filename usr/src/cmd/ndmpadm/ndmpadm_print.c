@@ -6,6 +6,7 @@
  * BSD 3 Clause License
  *
  * Copyright (c) 2007, The Storage Networking Industry Association.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -751,7 +752,8 @@ ndmp_session_all_print(int cat, ndmp_session_info_t *si, size_t num)
 	if (num == 0) {
 		(void) fprintf(stdout, gettext("No active session.\n"));
 	} else {
-		(void) fprintf(stdout, gettext("%d active sessions.\n"), num);
+		(void) fprintf(stdout, gettext("%zu active sessions.\n"),
+		    num);
 	}
 }
 

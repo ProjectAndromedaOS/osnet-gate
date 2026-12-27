@@ -11,6 +11,7 @@
 
 /*
  * Copyright 2015 Joyent, Inc.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <stdio.h>
@@ -723,7 +724,7 @@ store_value(state_t *s)
 
 	case JSON_TYPE_BOOLEAN:
 		if (nvlist_add_boolean_value(targ, key,
-		    (boolean_t)s->s_top->pf_value) != 0) {
+		    (boolean_t)(uintptr_t)s->s_top->pf_value) != 0) {
 			posterror(s, errno, "nvlist_add_boolean_value "
 			    "failure");
 			ret = -1;

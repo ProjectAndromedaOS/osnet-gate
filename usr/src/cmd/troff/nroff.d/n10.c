@@ -22,6 +22,7 @@
 /*
  * Copyright 2003 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*	Copyright (c) 1984, 1986, 1987, 1988, 1989 AT&T	*/
@@ -47,6 +48,9 @@ Device interfaces
 #include <ctype.h>
 #include <sys/types.h>
 #include <sys/stat.h>
+#include <libintl.h>
+#include <string.h>
+#include <unistd.h>
 #ifdef EUC
 #ifdef NROFF
 #include <stdlib.h>

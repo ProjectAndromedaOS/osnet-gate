@@ -25,6 +25,7 @@
  * Copyright (c) 1998, 2010, Oracle and/or its affiliates. All rights reserved.
  * Copyright 2019, Joyent, Inc.
  * Copyright 2026 Oxide Computer Company
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -8428,8 +8429,8 @@ build_and_enq_event(char *class, char *subclass, char *node_path,
 {
 	nvlist_t *nvl;
 
-	vprint(CHATTY_MID, "build_and_enq_event(%s, %s, %s, 0x%8.8x)\n",
-	    class, subclass, node_path, (int)node);
+	vprint(CHATTY_MID, "build_and_enq_event(%s, %s, %s, %p)\n",
+	    class, subclass, node_path, (void *)node);
 
 	if (node != DI_NODE_NIL)
 		nvl = build_event_attributes(class, subclass, node_path, node,

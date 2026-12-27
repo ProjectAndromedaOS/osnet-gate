@@ -22,11 +22,13 @@
 /*
  * Copyright (c) 1994, by Sun Microsystems, Inc.
  * All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #ident	"%Z%%M%	%I%	%E% SMI"	/* SMI4.1 1.4 */
 
 #include <ctype.h>
+#include <stdlib.h>
 #include "util.h"
 #include "table.h"
 

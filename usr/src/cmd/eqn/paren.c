@@ -8,6 +8,7 @@
 
 /*
  * Copyright (c) 1980 Regents of the University of California.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  * All rights reserved. The Berkeley software License Agreement
  * specifies the terms and conditions for redistribution.
  */
@@ -50,7 +51,7 @@ paren(int leftc, int p1, int rightc)
 		ebase[yyval] -= VERT(1);
 	v = b1 - h1/2 + VERT(1);
 #endif	/* NEQN */
-	printf(".ds %d \\|\\v'%du'", yyval, v);
+	printf(".ds %d \\|\\v'%du'", (int)yyval, v);
 	switch (leftc) {
 		case 'n':	/* nothing */
 		case '\0':

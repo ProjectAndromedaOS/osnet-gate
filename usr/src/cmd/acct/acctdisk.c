@@ -25,6 +25,7 @@
 /*
  * Copyright 2005 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -38,6 +39,7 @@
 #include "acctdef.h"
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
 struct	tacct	tb;
 char	ntmp[NSZ+1];

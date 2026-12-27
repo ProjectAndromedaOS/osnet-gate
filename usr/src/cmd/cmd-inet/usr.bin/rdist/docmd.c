@@ -6,6 +6,7 @@
 /*
  * Copyright (c) 1983 Regents of the University of California.
  * All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  *
  * Redistribution and use in source and binary forms are permitted
  * provided that the above copyright notice and this paragraph are
@@ -23,6 +24,7 @@
 #include <netdb.h>
 #include <signal.h>
 #include <krb5defs.h>
+#include <unistd.h>
 
 #ifndef RDIST
 #ifdef SYSV

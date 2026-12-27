@@ -13,6 +13,7 @@
  * Copyright 2015 Nexenta Systems, Inc.  All rights reserved.
  * Copyright 2019 Joyent, Inc.
  * Copyright 2023 RackTop Systems, Inc.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <errno.h>
@@ -23,6 +24,7 @@
 #include <sys/ccompile.h>
 #include <sys/debug.h>
 #include <modes/modes.h>
+#include <stdlib.h>
 
 #include "cryptotest.h"
 

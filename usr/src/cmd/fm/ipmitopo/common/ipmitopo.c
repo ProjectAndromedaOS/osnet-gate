@@ -21,6 +21,7 @@
 /*
  * Copyright 2010 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <libipmi.h>
@@ -119,11 +120,11 @@ entity_print(ipmi_handle_t *ihp, ipmi_entity_t *ep, void *data)
 		    24 - indentation, name, present ? "present" : "absent");
 	}
 	(void) ipmi_entity_iter_sdr(ihp, ep, sdr_print,
-	    (void *)(indentation + 2));
+	    (void *)(intptr_t)(indentation + 2));
 
 	if (ep->ie_children != 0)
 		(void) ipmi_entity_iter_children(ihp, ep, entity_print,
-		    (void *)(indentation + 2));
+		    (void *)(intptr_t)(indentation + 2));
 	return (0);
 }
 

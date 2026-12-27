@@ -8,6 +8,7 @@
 
 /*
  * Copyright (c) 1980 Regents of the University of California.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  * All rights reserved. The Berkeley software License Agreement
  * specifies the terms and conditions for redistribution.
  */
@@ -20,6 +21,7 @@ extern "C" {
 #endif
 
 #include <stdio.h>
+#include <stdint.h>
 
 #define	FATAL	1
 #define	ROM	'1'
@@ -60,9 +62,9 @@ extern int	eht[];
 extern int	ebase[];
 extern int	lfont[];
 extern int	rfont[];
-extern int	yyval;
-extern int	*yypv;
-extern int	yylval;
+extern intptr_t	yyval;
+extern intptr_t	*yypv;
+extern intptr_t	yylval;
 extern int	eqnreg, eqnht;
 extern int	lefteq, righteq;
 extern int	lastchar;	/* last character read by lex */

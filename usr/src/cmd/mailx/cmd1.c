@@ -27,6 +27,7 @@
 /*
  * Copyright 2001 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*	Copyright (c) 1984, 1986, 1987, 1988, 1989 AT&T	*/
@@ -238,19 +239,19 @@ printhead(int mesg)
 	showto = 0;
 	if ((mp->m_flag & (MREAD|MNEW)) == (MREAD|MNEW))
 		dispc = 'R';
-	if (!(int)value("bsdcompat") && (mp->m_flag & (MREAD|MNEW)) == MREAD)
+	if (value("bsdcompat") == NULL && (mp->m_flag & (MREAD|MNEW)) == MREAD)
 		dispc = 'O';
 	if ((mp->m_flag & (MREAD|MNEW)) == MNEW)
 		dispc = 'N';
 	if ((mp->m_flag & (MREAD|MNEW)) == 0)
 		dispc = 'U';
 	if (mp->m_flag & MSAVED)
-		if ((int)value("bsdcompat"))
+		if (value("bsdcompat") != NULL)
 			dispc = '*';
 		else
 			dispc = 'S';
 	if (mp->m_flag & MPRESERVE)
-		if ((int)value("bsdcompat"))
+		if (value("bsdcompat") != NULL)
 			dispc = 'P';
 		else
 			dispc = 'H';
@@ -299,7 +300,7 @@ printhead(int mesg)
 			fromline = skin(fromline);
 	}
 	printf("%c%c%3d ", curind, dispc, mesg);
-	if ((int)value("showfull")) {
+	if (value("showfull") != NULL) {
 		if (showto)
 			printf("To %-15s ", fromline);
 		else

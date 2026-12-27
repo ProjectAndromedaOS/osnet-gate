@@ -8,6 +8,7 @@
 
 /*
  * Copyright (c) 1980 Regents of the University of California.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  * All rights reserved. The Berkeley software License Agreement
  * specifies the terms and conditions for redistribution.
  */
@@ -43,9 +44,9 @@ font(int p1, int p2)
 	lfont[yyval] = rfont[yyval] = ft == ITAL ? ITAL : ROM;
 	if (dbg)
 		printf(".\tb:fb: S%d <- \\f%c S%d \\f%c b=%d,h=%d,lf=%c,"
-		    "rf=%c\n", yyval, ft, p2, p1, ebase[yyval], eht[yyval],
+		    "rf=%c\n", (int)yyval, ft, p2, p1, ebase[yyval], eht[yyval],
 		    lfont[yyval], rfont[yyval]);
-	printf(".ds %d \\f%c\\*(%d\\f%c\n", yyval, ft, p2, p1);
+	printf(".ds %d \\f%c\\*(%d\\f%c\n", (int)yyval, ft, p2, p1);
 	ft = p1;
 	printf(".ft %c\n", ft);
 }

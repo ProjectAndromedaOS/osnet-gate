@@ -25,6 +25,7 @@
 
 /*
  * Copyright 2019 Joyent, Inc.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <sys/mdb_modapi.h>
@@ -36,6 +37,7 @@
 #include <sys/fibre-channel/impl/fc_ulpif.h>
 #include <sys/fibre-channel/impl/fc_portif.h>
 #include <sys/fibre-channel/impl/fc_fcaif.h>
+#include <string.h>
 
 
 /*

@@ -21,6 +21,7 @@
 /*
  * Copyright 2009 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  *
  * transport layer for audit_remote (handles connection establishment, gss
  * context initialization, message encryption and verification)
@@ -142,7 +143,7 @@ report_gss_err(char *msg, OM_uint32 maj_stat, OM_uint32 min_stat)
 		    *current_mech_oid, &msg_ctx, &msg_buf);
 		(void) asprintf(&err_msg,
 		    gettext("GSS API error - %s(%u): %.*s\n"), msg, maj_stat,
-		    msg_buf.length, (char *)msg_buf.value);
+		    (int)msg_buf.length, (char *)msg_buf.value);
 		if (err_msg != NULL) {
 			report_err(err_msg);
 			free(err_msg);
@@ -157,7 +158,7 @@ report_gss_err(char *msg, OM_uint32 maj_stat, OM_uint32 min_stat)
 		    *current_mech_oid, &msg_ctx, &msg_buf);
 		(void) asprintf(&err_msg,
 		    gettext("GSS mech error - %s(%u): %.*s\n"), msg, min_stat,
-		    msg_buf.length, (char *)msg_buf.value);
+		    (int)msg_buf.length, (char *)msg_buf.value);
 		if (err_msg != NULL) {
 			report_err(err_msg);
 			free(err_msg);

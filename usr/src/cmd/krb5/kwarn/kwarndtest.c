@@ -3,6 +3,7 @@
  * Use is subject to license terms.
  *
  * Copyright 2013 Nexenta Systems. All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -16,6 +17,7 @@
 #include <stdlib.h>
 #include "kwarnd.h"
 #include <rpc/rpc.h>
+#include <libintl.h>
 
 #define	LOOP_COUNTER  100
 

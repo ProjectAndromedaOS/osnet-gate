@@ -11,6 +11,7 @@
 
 /*
  * Copyright 2019 Joyent, Inc.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -227,7 +228,8 @@ flock_copyfil(lockinfo_t *src, lockinfo_t *dst)
 static int
 flock_mkfil(lockinfo_t *lf)
 {
-	if (asprintf(&lf->lf_path, LOCKFILE_FMT, lf->lf_name, getpid()) < 0) {
+	if (asprintf(&lf->lf_path, LOCKFILE_FMT, lf->lf_name,
+	    (long)getpid()) < 0) {
 		warnx("Failed to generate lockfile name");
 		return (-1);
 	}
@@ -244,7 +246,8 @@ flock_mkfil(lockinfo_t *lf)
 static int
 flock_mkdir(lockinfo_t *lf)
 {
-	if (asprintf(&lf->lf_path, LOCKDIR_FMT, lf->lf_name, getpid()) < 0) {
+	if (asprintf(&lf->lf_path, LOCKDIR_FMT, lf->lf_name,
+	    (long)getpid()) < 0) {
 		warnx("Failed to generate lockfile name");
 		return (-1);
 	}

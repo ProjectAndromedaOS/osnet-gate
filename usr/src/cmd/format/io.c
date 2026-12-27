@@ -22,6 +22,7 @@
  * Copyright 2009 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
  * Copyright 2015 Nexenta Systems, Inc. All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -333,7 +334,7 @@ getbn(char *str, diskaddr_t *iptr)
 	 */
 	if (*str == '\0') {
 		wild64 = physsects() - 1;
-		if (geti64(cptr, iptr, &wild64))
+		if (geti64(cptr, (uint64_t *)iptr, (uint64_t *)&wild64))
 			return (-1);
 		return (0);
 	}
@@ -477,7 +478,8 @@ reprompt:
 			fmt_print("[%d]", *deflt);
 			break;
 		case FIO_INT64:
-			fmt_print("[%llu]", efi_deflt->start_sector);
+			fmt_print("[%llu]",
+			    (u_longlong_t)efi_deflt->start_sector);
 			break;
 		case FIO_CSTR:
 		case FIO_MSTR:
@@ -509,8 +511,9 @@ reprompt:
 			 * modify complete partition tables
 			 */
 			blokno = *(blkaddr32_t *)deflt;
-			fmt_print("[%llub, %uc, %1.2fmb, %1.2fgb]", blokno,
-			    bn2c(blokno), bn2mb(blokno), bn2gb(blokno));
+			fmt_print("[%llub, %uc, %1.2fmb, %1.2fgb]",
+			    (u_longlong_t)blokno, bn2c(blokno), bn2mb(blokno),
+			    bn2gb(blokno));
 			break;
 		case FIO_ECYL:
 			/*
@@ -553,14 +556,15 @@ reprompt:
 			break;
 		case FIO_EFI:
 			fmt_print("[%llub, %llue, %llumb, %llugb, %llutb]",
-			    efi_deflt->end_sector,
-			    efi_deflt->start_sector + efi_deflt->end_sector - 1,
-			    (efi_deflt->end_sector * cur_blksz) /
-			    (1024 * 1024),
-			    (efi_deflt->end_sector * cur_blksz) /
-			    (1024 * 1024 * 1024),
-			    (efi_deflt->end_sector * cur_blksz) /
-			    ((uint64_t)1024 * 1024 * 1024 * 1024));
+			    (u_longlong_t)efi_deflt->end_sector,
+			    (u_longlong_t)(efi_deflt->start_sector +
+			    efi_deflt->end_sector - 1),
+			    (u_longlong_t)((efi_deflt->end_sector * cur_blksz) /
+			    (1024 * 1024)),
+			    (u_longlong_t)((efi_deflt->end_sector * cur_blksz) /
+			    (1024 * 1024 * 1024)),
+			    (u_longlong_t)((efi_deflt->end_sector * cur_blksz) /
+			    ((uint64_t)1024 * 1024 * 1024 * 1024)));
 			break;
 		case FIO_OPINT:
 			/* no default value for optional input type */
@@ -677,7 +681,8 @@ reprompt:
 				/*
 				 * Duplicate and return the default string
 				 */
-				return ((int)alloc_string((char *)deflt));
+				return ((uint64_t)(uintptr_t)
+				    alloc_string((char *)deflt));
 			} else if (type == FIO_SLIST) {
 				/*
 				 * If we can find a match for the default
@@ -988,7 +993,7 @@ reprompt:
 		/*
 		 * alloc a copy of the string and return it
 		 */
-		return ((int)alloc_string(token));
+		return ((uint64_t)(uintptr_t)alloc_string(token));
 
 	/*
 	 * Expecting a blank line.
@@ -1104,7 +1109,8 @@ reprompt:
 			/*
 			 * Convert token to a disk block number.
 			 */
-			if (geti64(cleantoken, &bn64, &bounds->upper))
+			if (geti64(cleantoken, (uint64_t *)&bn64,
+			    (uint64_t *)&bounds->upper))
 				break;
 			/*
 			 * Check to be sure it is within the legal bounds.
@@ -1292,7 +1298,8 @@ or g(gigabytes)\n");
 			/*
 			 * Convert token to a disk block number.
 			 */
-			if (geti64(cleantoken, &bn64, &bounds->upper))
+			if (geti64(cleantoken, (uint64_t *)&bn64,
+			    (uint64_t *)&bounds->upper))
 				break;
 			/*
 			 * Check to be sure it is within the
@@ -1571,7 +1578,7 @@ or g(gigabytes)\n");
 			if (blokno < efi_deflt->start_sector) {
 				err_print("End Sector must fall on or after "
 				    "start sector %llu\n",
-				    efi_deflt->start_sector);
+				    (u_longlong_t)efi_deflt->start_sector);
 				break;
 			}
 
@@ -1580,8 +1587,9 @@ or g(gigabytes)\n");
 			 */
 			if (blokno > cur_parts->etoc->efi_last_u_lba) {
 				err_print("End Sector %llu is beyond max "
-				    "Sector %llu\n",
-				    blokno, cur_parts->etoc->efi_last_u_lba);
+				    "Sector %llu\n", (u_longlong_t)blokno,
+				    (u_longlong_t)
+				    cur_parts->etoc->efi_last_u_lba);
 				break;
 			}
 

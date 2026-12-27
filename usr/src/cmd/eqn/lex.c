@@ -8,6 +8,7 @@
 
 /*
  * Copyright (c) 1980 Regents of the University of California.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  * All rights reserved. The Berkeley software License Agreement
  * specifies the terms and conditions for redistribution.
  */
@@ -15,6 +16,7 @@
 #include "e.h"
 #include "e.def"
 #include <locale.h>
+#include <string.h>
 
 #define	SSIZE	400
 char	token[SSIZE];
@@ -121,7 +123,7 @@ beg:
 				    "quoted string %.20s... too long"), token);
 		}
 		token[sp] = '\0';
-		yylval = (int)&token[0];
+		yylval = (intptr_t)&token[0];
 		if (c == '\n')
 			error(!FATAL, gettext("missing \" in %.20s"), token);
 		return (QTEXT);
@@ -143,7 +145,7 @@ beg:
 		return (CONTIG);
 	} else if (tp->defn == (char *)DEFINE ||
 	    tp->defn == (char *)NDEFINE || tp->defn == (char *)TDEFINE)
-		define((int)tp->defn);
+		define((int)(intptr_t)tp->defn);
 	else if (tp->defn == (char *)DELIM)
 		delim();
 	else if (tp->defn == (char *)GSIZE)
@@ -155,7 +157,7 @@ beg:
 	else if (tp->defn == (char *)SPACE)
 		space();
 	else {
-		return ((int)tp->defn);
+		return ((int)(intptr_t)tp->defn);
 	}
 	goto beg;
 }
@@ -187,7 +189,7 @@ getstr(char *s, int n)
 	    c == '\t' || c == righteq)
 		putbak(c);
 	*p = '\0';
-	yylval = (int)s;
+	yylval = (intptr_t)s;
 }
 
 int

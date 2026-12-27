@@ -22,6 +22,7 @@
 /*
  * Copyright 2009 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*	Copyright (c) 1984, 1986, 1987, 1988, 1989 AT&T	*/
@@ -206,11 +207,14 @@ extern void trim(unsigned char *);
 extern void preacct(unsigned char *);
 extern void addblok(unsigned int);
 extern void freetree(struct trenod *);
+extern void execexp(unsigned char *, intptr_t);
+extern struct dolnod *savargs(int);
+extern struct dolnod *freeargs();
 
 
 
 #define		attrib(n, f)		(n->namflg |= f)
-#define		round(a, b)		(((int)(((char *)(a)+b)-1))&~((b)-1))
+#define		round(a, b)		((((intptr_t)(a)+(b))-1)&~((b)-1))
 #define		closepipe(x)		(close(x[INPIPE]), close(x[OTPIPE]))
 #define		eq(a, b)		(cf(a, b) == 0)
 #define		max(a, b)		((a) > (b)?(a):(b))

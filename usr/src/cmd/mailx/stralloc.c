@@ -76,8 +76,9 @@ salloc(unsigned size)
 	s += 3;		/* needs alignment on quad boundary */
 	s &= ~03;
 #elif defined(__x86)
-	s++;
-	s &= ~01;
+	/* callers store pointers and structures as well as strings */
+	s += _MAX_ALIGNMENT - 1;
+	s &= ~(_MAX_ALIGNMENT - 1);
 #else
 #error Unknown architecture!
 #endif

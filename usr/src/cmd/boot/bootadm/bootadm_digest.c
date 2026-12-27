@@ -12,6 +12,7 @@
 /*
  * Copyright 2016 Toomas Soome <tsoome@me.com>
  * Copyright 2017 OmniTI Computer Consulting, Inc. All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -29,6 +30,8 @@
 #include <locale.h>
 #include <sha1.h>
 #include <cryptoutil.h>
+#include <stdlib.h>
+#include <unistd.h>
 #include "bootadm.h"
 
 #define	BUFFERSIZE (64 * 1024)

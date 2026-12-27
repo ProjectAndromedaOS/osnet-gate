@@ -8,6 +8,7 @@
 
 /*
  * Copyright (c) 1980 Regents of the University of California.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  * All rights reserved. The Berkeley Software License Agreement
  * specifies the terms and conditions for redistribution.
  */
@@ -32,6 +33,7 @@
 
 #include <stdarg.h>
 #include <values.h>
+#include <libintl.h>
 #include "sh.h" /* For tchar. */
 
 #define	HIBITLL		(1ULL << 63)
@@ -45,7 +47,7 @@ printf(const char *format, ...)
 {
 	va_list stupid;
 
-	p = (char *)gettext(format);
+	p = gettext(format);
 	va_start(stupid, format);
 	_print(p, &stupid);
 	va_end(stupid);

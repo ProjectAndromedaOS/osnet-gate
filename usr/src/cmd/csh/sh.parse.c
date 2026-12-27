@@ -8,12 +8,14 @@
 
 /*
  * Copyright (c) 1980 Regents of the University of California.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  * All rights reserved. The Berkeley Software License Agreement
  * specifies the terms and conditions for redistribution.
  */
 
 #include "sh.h"
 #include "sh.tconst.h"
+#include <libintl.h>
 
 /*
  * C shell

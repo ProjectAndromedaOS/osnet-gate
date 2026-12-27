@@ -21,6 +21,7 @@
 
 /*
  * Copyright (c) 1989, 2010, Oracle and/or its affiliates. All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*	Copyright (c) 1984, 1986, 1987, 1988, 1989 AT&T	*/
@@ -33,6 +34,7 @@
 #include "ex_tune.h"
 #include "ex_tty.h"
 #include "ex_vis.h"
+#include <string.h>
 
 /*
  * Routines to deal with management of logical versus physical

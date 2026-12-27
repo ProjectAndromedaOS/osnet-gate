@@ -29,12 +29,14 @@
 
 /*
  * Copyright (c) 1981 Regents of the University of California
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include "ex.h"
 #include "ex_tty.h"
 #include "ex_vis.h"
 #include <regexpr.h>
+#include <string.h>
 #ifndef PRESUNEUC
 #include <wctype.h>
 /* Undef putchar/getchar if they're defined. */

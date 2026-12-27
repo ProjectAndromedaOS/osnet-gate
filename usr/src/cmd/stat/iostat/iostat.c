@@ -30,6 +30,7 @@
  * Copyright (c) 2012 by Delphix. All rights reserved.
  * Copyright 2015 Nexenta Systems, Inc. All rights reserved.
  * Copyright 2016 James S. Blachly, MD. All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <stdio.h>
@@ -801,7 +802,7 @@ show_disk(void *v1, void *v2, void *data)
 		knp = KSTAT_NAMED_PTR(&new->is_errors);
 		for (i = 0; i < NUMBER_OF_ERR_COUNTERS; i++) {
 			switch (knp[i].data_type) {
-				case KSTAT_DATA_ULONG:
+				case KSTAT_DATA_UINT32:
 				case KSTAT_DATA_ULONGLONG:
 					err_counters[i] = knp[i].value.ui32;
 					toterrs += knp[i].value.ui32;
@@ -1042,7 +1043,7 @@ show_disk_errors(void *v1, void *v2, void *d)
 					    KSTAT_NAMED_STR_BUFLEN(&knp[i]) - 1;
 				}
 				break;
-			case KSTAT_DATA_ULONG:
+			case KSTAT_DATA_UINT32:
 				push_out("%s: %u ", knp[i].name,
 				    knp[i].value.ui32);
 				col += 4;

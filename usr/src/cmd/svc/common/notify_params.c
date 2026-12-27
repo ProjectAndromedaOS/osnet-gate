@@ -21,6 +21,7 @@
 
 /*
  * Copyright (c) 2010, Oracle and/or its affiliates. All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <libintl.h>
@@ -289,7 +290,7 @@ listnotify_print(nvlist_t *nvl, const char *event)
 {
 	char *fmri;
 	nvlist_t **params;
-	size_t n;
+	uint_t n;
 	int32_t tset;
 	int i;
 

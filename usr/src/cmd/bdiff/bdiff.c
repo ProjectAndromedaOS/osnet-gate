@@ -26,6 +26,7 @@
 /*
  * Copyright 2004 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <fatal.h>
@@ -554,7 +555,7 @@ readline(char **bufferp, size_t *bufsizp, FILE *filep)
 		(*bufferp)[*bufsizp - 2] = ' ';
 		bufp = fgets(*bufferp + oldsize -1, oldsize + 1, filep);
 		if (bufp == NULL) {
-			if (filep->_flag & _IOEOF) {
+			if (feof(filep)) {
 				bufp = *bufferp;
 				break;
 			} else

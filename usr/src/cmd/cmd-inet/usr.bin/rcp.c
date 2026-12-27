@@ -6,6 +6,7 @@
 /*
  * Copyright (c) 1983 The Regents of the University of California.
  * All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  *
  * Redistribution and use in source and binary forms are permitted
  * provided that the above copyright notice and this paragraph are
@@ -1827,7 +1828,7 @@ notzero(char *p, int n)
 {
 	register int result = 0;
 
-	while ((int)p & 3 && --n >= 0)
+	while ((uintptr_t)p & 3 && --n >= 0)
 		result |= *p++;
 
 	while ((n -= 4 * sizeof (int)) >= 0) {

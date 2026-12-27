@@ -11,6 +11,7 @@
 /*
  * Copyright (c) 1980 Regents of the University of California.
  * All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  *
  * Redistribution and use in source and binary forms are permitted provided
  * that: (1) source distributions retain this entire copyright notice and
@@ -39,6 +40,7 @@
 #include <netinet/in.h>
 
 #include <stdio.h>
+#include <stdlib.h>
 #include <sys/ttold.h>
 #include <utmpx.h>
 #include <signal.h>
@@ -48,6 +50,7 @@
 #include <syslog.h>
 #include <sys/ioctl.h>
 #include <pwd.h>
+#include <unistd.h>
 
 /*
  * comsat

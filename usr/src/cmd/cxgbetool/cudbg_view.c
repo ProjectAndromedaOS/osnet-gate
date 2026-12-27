@@ -11,6 +11,7 @@
 
 /*
  * Copyright (c) 2019 by Chelsio Communications, Inc.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <stdio.h>
@@ -21,6 +22,7 @@
 #include <fcntl.h>
 #include <unistd.h>
 #include <assert.h>
+#include <sys/byteorder.h>
 
 #include "t4_regs.h"
 #include "t4_chip_type.h"

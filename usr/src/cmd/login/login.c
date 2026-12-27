@@ -2460,7 +2460,9 @@ static void
 display_last_login_time(void)
 {
 	if (lastlogok) {
-		(void) printf("Last login: %.*s ", 24-5, ctime(&ll.ll_time));
+		time_t t = ll.ll_time;
+
+		(void) printf("Last login: %.*s ", 24-5, ctime(&t));
 
 		if (*ll.ll_host != '\0')
 			(void) printf("from %.*s\n", sizeof (ll.ll_host),

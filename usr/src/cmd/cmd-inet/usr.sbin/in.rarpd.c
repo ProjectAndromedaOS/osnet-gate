@@ -403,7 +403,7 @@ init_rarpdev(struct rarpdev *rdev)
 	struct ifdev 	*ifdev;
 	int		retval;
 	char		*str = NULL;
-	uint_t		physaddrlen = DLPI_PHYSADDR_MAX;
+	size_t		physaddrlen = DLPI_PHYSADDR_MAX;
 	char		linkname[DLPI_LINKNAME_MAX];
 	dlpi_handle_t	dh;
 
@@ -481,7 +481,7 @@ do_rarp(void *buf)
 	char	*cause;
 	struct arphdr *ans;
 	uchar_t *shost;
-	uint_t	saddrlen;
+	size_t	saddrlen;
 	size_t	anslen = rdev->ifrarplen;
 	char	*str = NULL;
 	int	retval;

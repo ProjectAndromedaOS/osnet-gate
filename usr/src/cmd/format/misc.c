@@ -348,7 +348,7 @@ cleanup(int sig)
 	}
 	if (scan_blocks_fixed >= 0)
 		fmt_print("Total of %lld defective blocks repaired.\n",
-		    scan_blocks_fixed);
+		    (longlong_t)scan_blocks_fixed);
 	if (sig != SIGSTOP) { /* Don't reset on suspend (converted to stop) */
 		scan_cur_block = scan_blocks_fixed = -1;
 	}
