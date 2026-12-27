@@ -26,6 +26,7 @@
  * Copyright (c) 1989, 2010, Oracle and/or its affiliates. All rights reserved.
  *
  * Copyright 2020 Joyent, Inc.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -59,10 +60,11 @@ Target		ld_targ;
  * line.  Note: these strings can not use MSG_ORIG() since they are modified as
  * part of the path processing.
  */
-#if	defined(_ELF64)
-static char	def_Plibpath[] = "/lib/64:/usr/lib/64";
+#if defined(_ELF64)
+static char	def_amd64_Plibpath[] = "/usr/sdk/lib/amd64:/lib/64:/usr/lib/64";
+static char	def_sparcv9_Plibpath[] = "/usr/sdk/lib/sparcv9:/lib/64:/usr/lib/64";
 #else
-static char	def_Plibpath[] = "/usr/ccs/lib:/lib:/usr/lib";
+static char	def_Plibpath[] = "/usr/sdk/lib:/lib:/usr/lib";
 #endif
 
 /*
@@ -280,8 +282,14 @@ ld_main(int argc, char **argv, Half mach)
 	 * no run-path has been specified (-R), see if the environment variable
 	 * is in use (historic).
 	 */
-	if (Plibpath == NULL)
+	if (Plibpath == NULL) {
+#if defined(_ELF64)
+		Plibpath = ld_targ.t_m.m_mach == EM_SPARCV9 ?
+		    def_sparcv9_Plibpath : def_amd64_Plibpath;
+#else
 		Plibpath = def_Plibpath;
+#endif
+	}
 
 	if (ofl->ofl_rpath == NULL) {
 		char	*rpath;

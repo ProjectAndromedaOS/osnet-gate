@@ -48,6 +48,9 @@ TARGET_CXX=	${_TARGET_BINDIR}/clang++
 TARGET_AR=	${_TARGET_BINDIR}/llvm-ar
 TARGET_RANLIB=	${_TARGET_BINDIR}/llvm-ranlib
 TARGET_FLAGS=	--target=${TARGET_TRIPLE}
+.if ${NATIVE_BUILD} != "yes"
+TARGET_FLAGS+=	--sysroot=${DESTDIR:Q}
+.endif
 TARGET_OPTFLAGS=	-O2
 .if ${MKDEBUG} == "yes"
 TARGET_DBGFLAGS=	-g
@@ -57,11 +60,11 @@ TARGET_DBGFLAGS=
 
 .if ${NATIVE_BUILD} == "yes"
 TARGET_UNAVAILABLE=
-.for t in TARGET_CC TARGET_CXX TARGET_AR TARGET_RANLIB
-.if empty(TARGET_UNAVAILABLE) && !exists(${${t}})
-TARGET_UNAVAILABLE=	${${t}} is not installed: a native build needs\
+.for t in ${TARGET_CC} ${TARGET_CXX} ${TARGET_AR} ${TARGET_RANLIB} ${_SDK_BINDIR_}/ld
+.if empty(TARGET_UNAVAILABLE) && !exists(${t})
+TARGET_UNAVAILABLE=	${t} is not installed: a native build needs\
     the toolchain of the Andromeda SDK (developer/llvm,\
-    developer/llvm/clang, developer/llvm/lld)
+    developer/llvm/clang, sdk/linker)
 .endif
 .endfor
 .else

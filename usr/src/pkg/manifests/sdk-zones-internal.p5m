@@ -26,8 +26,9 @@
 #
 
 set name=pkg.fmri value=pkg:/sdk/zones/internal@$(PKGVERS)
-set name=pkg.summary value="Andromeda Zones Internal Files"
-set name=pkg.description value="Andromeda Zones internal files"
+set name=pkg.summary value="Zones development files"
+set name=pkg.description \
+    value="Internal headers and shared library development links for zones"
 set name=info.classification \
     value=org.opensolaris.category.2008:Development/System
 set name=org.opensolaris.noincorp value=true

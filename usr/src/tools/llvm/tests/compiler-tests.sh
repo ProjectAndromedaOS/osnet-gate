@@ -295,12 +295,9 @@ check "ct-static-analyzer-reports-the-null-dereference" \
     "static analyzer reports the null dereference" test $? -eq 0
 
 # -- the Andromeda target ------------------------------------------------------
-# The Andromeda driver (clang/lib/Driver/ToolChains/Andromeda.cpp): its
-# definitions, search paths and jobs (-###, with the SDK root S as
-# --sysroot, whose startup objects are empty files: the driver only
-# locates them), and real links by LLD of objects that need no target
-# file (-nostdlib).  No target library or startup object exists on the
-# host.
+# Inspect the Andromeda driver jobs with a staged SDK containing empty
+# startup objects. Real links exercise the explicit LLD selection on the
+# host with inputs that need no target files.
 S=$X/sdkroot
 for d in amd64 aarch64; do
 	mkdir -p "$S/usr/sdk/lib/$d" &&
@@ -370,35 +367,35 @@ for t in x86_64 aarch64; do
 		cxx) "$A/bin/clang++" --target=$tr --sysroot="$S" -### \
 		    "$X/f.o" -o "$X/a.out" > "$X/$t-ld-$k" 2>&1 ;;
 		esac
-		job "$X/$t-ld-$k" ld.lld | sed -e '1d' -e "s,^$rd/,RES/," |
+		job "$X/$t-ld-$k" ld | sed -e '1d' -e "s,^$rd/,RES/," |
 		    tr '\n' ' ' > "$X/$t-ld-$k.args"
 	done
 	crt="$L/crti.o $L/values-Xa.o $L/values-xpg6.o"
 	rt="RES/lib/$tr/clang_rt.crtbegin.o"
 	re="RES/lib/$tr/clang_rt.crtend.o"
 	b="RES/lib/$tr/libclang_rt.builtins.a"
-	sys="--push-state -Bstatic $b -lc --pop-state"
-	xx="--push-state -Bstatic -lc++ -lc++abi -lunwind -lm $b -lc"
-	xx="$xx --pop-state"
-	same "$(cat "$X/$t-ld-exe.args")" "--sysroot=$S --hash-style=sysv\
- --eh-frame-hdr -dynamic-linker /usr/lib/$ad/ld.so.1 -o $X/a.out $L/crt1.o\
+	yp="-YP,$L:$S/lib/$ad:$S/usr/lib/$ad"
+	sys="-Bdynamic $b -lc"
+	xx="-Bstatic -lc++ -lc++abi -lunwind -Bdynamic -lm $b -lc"
+	check "ct-andromeda-$t-sdk-linker" "$tr: staged SDK link editor" \
+	    grep -F "\"$S/usr/sdk/bin/ld\"" "$X/$t-ld-exe"
+	same "$(cat "$X/$t-ld-exe.args")" "$yp -I /usr/lib/$ad/ld.so.1 -o $X/a.out $L/crt1.o\
  $crt $rt -L$L $X/f.o $sys $re $L/crtn.o "
 	check "ct-andromeda-$t-link-executable" \
-	    "$tr: LLD, ld.so.1, startup objects, static system libraries" \
+	    "$tr: runtime interpreter, startup objects and shared libc" \
 	    test $? -eq 0
-	same "$(cat "$X/$t-ld-shared.args")" "--sysroot=$S --hash-style=sysv\
- --eh-frame-hdr -shared -o $X/a.so $crt $rt -L$L $X/f.o $sys $re $L/crtn.o "
-	check "ct-andromeda-$t-link-shared" "$tr: -shared, no crt1.o" \
+	same "$(cat "$X/$t-ld-shared.args")" "$yp -G -o $X/a.so $crt $rt -L$L\
+ $X/f.o $sys $re $L/crtn.o "
+	check "ct-andromeda-$t-link-shared" "$tr: -G and shared libc" \
 	    test $? -eq 0
-	same "$(cat "$X/$t-ld-static.args")" "--sysroot=$S --hash-style=sysv\
- --eh-frame-hdr -static -o $X/a.out $L/crt1.o $crt $rt -L$L $X/f.o $sys\
- $re $L/crtn.o "
-	check "ct-andromeda-$t-link-static" "$tr: -static" test $? -eq 0
-	same "$(cat "$X/$t-ld-cxx.args")" "--sysroot=$S --hash-style=sysv\
- --eh-frame-hdr -dynamic-linker /usr/lib/$ad/ld.so.1 -o $X/a.out $L/crt1.o\
+	same "$(cat "$X/$t-ld-static.args")" "$yp -dn -o $X/a.out $L/crt1.o\
+ $crt $rt -L$L $X/f.o -Bstatic $b -lc $re $L/crtn.o "
+	check "ct-andromeda-$t-link-static" "$tr: -dn with -Bstatic" \
+	    test $? -eq 0
+	same "$(cat "$X/$t-ld-cxx.args")" "$yp -I /usr/lib/$ad/ld.so.1 -o $X/a.out $L/crt1.o\
  $crt $rt -L$L $X/f.o $xx $re $L/crtn.o "
 	check "ct-andromeda-$t-link-cxx" \
-	    "$tr: C++: libc++, libc++abi, libunwind, libm, statically" \
+	    "$tr: static C++ libraries and shared C and math libraries" \
 	    test $? -eq 0
 	bad=$(for f in cc cxx ld-exe ld-cxx; do
 		sed -e "s,\"$S/[^\"]*\",,g" -e "s,\"/usr/lib/$ad/ld.so.1\",," \
@@ -413,9 +410,9 @@ printf 'int x = 1;\nint f(void) { return x; }\nvoid _start(void) { f(); }\n' \
     > "$X/n.c"
 T=x86_64-unknown-andromeda
 "$A/bin/clang" --target=$T -fPIC -c "$X/n.c" -o "$X/n.o" > "$X/n.log" 2>&1 &&
-    "$A/bin/clang" --target=$T -nostdlib "$X/n.o" -o "$X/n.exe" \
+    "$A/bin/clang" --target=$T -fuse-ld=lld -nostdlib "$X/n.o" -o "$X/n.exe" \
     >> "$X/n.log" 2>&1 &&
-    "$A/bin/clang" --target=$T -nostdlib -shared -Wl,-soname,libn.so.1 \
+    "$A/bin/clang" --target=$T -fuse-ld=lld -nostdlib -shared -Wl,-soname,libn.so.1 \
     "$X/n.o" -o "$X/libn.so.1" >> "$X/n.log" 2>&1 &&
     "$A/bin/llvm-readelf" -h -l -S -d "$X/n.exe" > "$X/n.exe.elf" 2>&1 &&
     "$A/bin/llvm-readelf" -h -S -d "$X/libn.so.1" > "$X/n.so.elf" 2>&1

@@ -225,6 +225,43 @@ mt_check() {
 	fi
 }
 
+# mt_no_dependency FMRIS MANIFEST...: return 0 for no dependencies, 1
+# for matches and 2 for a search error.
+mt_no_dependency() {
+	td_fmris=$1
+	shift
+	td_matches=$(awk -v fmris="$td_fmris" '
+	BEGIN {
+		n = split(fmris, names, /[[:space:]]+/)
+		for (i = 1; i <= n; i++)
+			wanted[names[i]] = 1
+	}
+	{ line = line $0 }
+	/\\$/ { sub(/\\$/, " ", line); next }
+	{
+		sub(/^(\$\([A-Za-z0-9_]+\))+/, "", line)
+		n = split(line, field, /[[:space:]]+/)
+		if (field[1] == "depend") {
+			for (i = 2; i <= n; i++) {
+				if (field[i] !~ /^fmri=/)
+					continue
+				name = substr(field[i], 6)
+				sub(/^"/, "", name)
+				sub(/"$/, "", name)
+				sub(/^pkg:(\/\/[^\/]+)?\//, "", name)
+				sub(/@.*/, "", name)
+				if (name in wanted)
+					print FILENAME ": " line
+			}
+		}
+		line = ""
+	}' "$@") || return 2
+	if [ -n "$td_matches" ]; then
+		printf '%s\n' "$td_matches"
+		return 1
+	fi
+}
+
 # mt_status DESC STATUS [TEXT]: the last command exited with STATUS and
 # its output contains TEXT.
 mt_status() {

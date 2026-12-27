@@ -54,7 +54,7 @@ for f in "$M"/*.p5m; do
 		l = ""
 	}
 	END { for (i = 1; i <= n; i++) print m, fmri, act[i] }
-	' "$f"
+	' "$f" || mt_abort "cannot read $f"
 done > "$W/actions"
 mt_check "the manifests have path actions" test -s "$W/actions"
 
@@ -289,16 +289,22 @@ mt_check "no development link is delivered twice" \
     test -z "$(awk '$3 == "link" && $4 ~ /^usr\/sdk\/lib\// { print $4 }' \
     "$W/actions" | sort | uniq -d)"
 mt_sdkpkgs() {
-	awk '$3 == "link" && $4 ~ /^usr\/sdk\/lib\/.*\.so$/ { print $1 }' \
-	    "$W/actions" | sort -u
+	awk '$3 == "link" && $4 ~ /^usr\/sdk\/lib\/.*\.so$/ &&
+	    !seen[$1]++ { print $1 }' "$W/actions"
 }
 mt_check "the packages of the development links are outside the incorporation" \
     test -z "$(for f in $(mt_sdkpkgs); do grep -Fqx \
     'set name=org.opensolaris.noincorp value=true' "$M/$f" || echo $f; done)"
-mt_check "no package depends on a package of development links" \
-    test -z "$(for f in $(mt_sdkpkgs); do fm=$(awk -v m=$f \
-    '$1 == m { print $2; exit }' "$W/actions"); grep -l -E \
-    "^depend .*fmri=(pkg:/)?$fm([@ ]|\$)" "$M"/*.p5m; done)"
+mt_link_dependencies() {
+	# sdk/linker also delivers the SDK compiler's link editor.
+	fmris=$(awk '$2 != "sdk/linker" && $3 == "link" &&
+	    $4 ~ /^usr\/sdk\/lib\/.*\.so$/ && !seen[$2]++ { printf "%s ", $2 }' \
+	    "$W/actions") || return 2
+	[ -n "$fmris" ] || return 2
+	mt_no_dependency "$fmris" "$M"/*.p5m
+}
+mt_check "no package depends on an SDK package for its development links" \
+    mt_link_dependencies
 
 # Resolution and ABI.
 mt_check "every development link resolves to a delivered shared object outside the SDK" \
@@ -514,8 +520,11 @@ mt_check "the proto-only development links are not delivered" \
     comm -12 - "$(awk '{ print $4 }' "$W/actions" | sort -u > "$W/paths"; \
     echo "$W/paths")")"
 
-mt_check "the packaging exceptions name no library without a source" \
-    test -z "$(grep -n raidcfg "$EX")" -a ! -d "$L/libraidcfg"
+mt_check "the retired raidcfg compiler inputs and install rules are absent" \
+    test ! -d "$L/libraidcfg"
+mt_check "the retired raidcfg headers are absent from manifests and exceptions" \
+    awk '$0 ~ /(^|[\/ ])raidcfg(_spi)?\.h([[:space:]]|$)/ { bad = 1 }
+    END { exit bad }' "$EX" "$W/actions"
 
 # The SCCS-era /usr/ccs/lib names are not installed.
 mt_check "no package delivers a shared object name in usr/ccs/lib" \
@@ -528,6 +537,104 @@ mt_check "no makefile installs a compatibility link in usr/ccs/lib" \
     -z "$(grep -l COMPATLINKS "$MT_SRC"/cmd/sgs/lex/Makefile* \
     "$MT_SRC"/cmd/sgs/yacc/Makefile* "$MT_SRC"/cmd/sgs/lex/*/Makefile \
     "$MT_SRC"/cmd/sgs/yacc/*/Makefile)"
+
+# The installed link editor and the runtime interpreter.
+mt_check "only sdk/linker delivers ld, as an executable in usr/sdk/bin" \
+    awk '$3 != "dir" && $4 ~ /^usr\/(sdk\/|ccs\/)?bin\/(.*\/)?ld$/ {
+        if ($2 != "sdk/linker" || $3 != "file" ||
+            $4 != "usr/sdk/bin/ld" || $0 !~ / mode=0755([[:space:]]|$)/)
+            bad = 1
+        n++
+    }
+    END { exit (bad || n != 1) }' "$W/actions"
+
+mt_check "sdk/linker delivers the mapfiles, support libraries and ld manual" \
+    awk '$3 != "dir" && ($4 ~ /^usr\/lib\/ld\// ||
+        $4 ~ /^usr\/lib\/(.*\/)?libldstab\.so\.1$/ ||
+        $4 == "usr/share/man/man1/ld.1") {
+        if ($2 != "sdk/linker" || seen[$4]++)
+            bad = 1
+        n++
+    }
+    END { exit (bad || n != 16) }' "$W/actions"
+mt_check "the link editor mapfile links resolve" \
+    awk '$1 ~ /^usr\/lib\/ld\// {
+        if ($3 == "-")
+            bad = 1
+        n++
+    }
+    END { exit (bad || n != 3) }' "$W/links"
+
+mt_check "system/linker owns both runtime interpreters and support ABIs" \
+    awk '$4 ~ /^lib\/(\$\(ARCH64\)\/)?(ld\.so\.1|libdl\.so\.1|libld\.so\.4|liblddbg\.so\.4|librtld\.so\.1)$/ {
+        if ($2 != "system/linker" || $3 != "file" || seen[$4]++)
+            bad = 1
+        n++
+    }
+    END { exit (bad || n != 10) }' "$W/actions"
+
+S=$MT_SRC/cmd/sgs
+mt_check "the proto area creates the SDK bin directory" \
+    grep -Fqx '	/usr/sdk/bin \' "$MT_SRC/Targetdirs"
+mt_check "ld installs through the SDK bin rule" \
+    sh -c 'grep -Fqx "ROOTBIN =	\$(ROOT)/usr/sdk/bin" "$1" &&
+    grep -Fqx "\$(ROOTBIN)/%: %" "$1" &&
+    grep -Fqx "$2" "$1"' sh "$S/ld/Makefile.com" \
+    "RPATH =		'-R\$\$ORIGIN/../../../lib/\$(MACH64)'"
+for t in "$S/ld/amd64/Makefile" "$S/ld/sparcv9/Makefile"; do
+    mt_check "${t#$S/} installs only the SDK link editor" \
+        awk '/^install:/ {
+            if ($0 != "install:	all $(ROOTPROG)")
+                bad = 1
+            n++
+        }
+        END { exit (bad || n != 1) }' "$t"
+done
+mt_check "ld searches the SDK library directory for each ABI" \
+    awk '/^static char.*Plibpath/ {
+        if ($0 ~ /"\/usr\/sdk\/lib\/amd64:\/lib\/64:\/usr\/lib\/64";$/ ||
+            $0 ~ /"\/usr\/sdk\/lib\/sparcv9:\/lib\/64:\/usr\/lib\/64";$/ ||
+            $0 ~ /"\/usr\/sdk\/lib:\/lib:\/usr\/lib";$/)
+            n++
+        else
+            bad = 1
+    }
+    END { exit (bad || n != 3) }' "$S/libld/common/ldmain.c"
+mt_check "runtime default and secure library paths exclude the SDK" \
+    awk '/^@ MSG_PTH_(LIB|USRLIB)(SE)?(_64)?[[:space:]]/ {
+        if ($2 in paths && $3 != paths[$2])
+            bad = 1
+        if (!($2 in paths) || seen[$2]++)
+            bad = 1
+        n++
+    }
+    BEGIN {
+        paths["MSG_PTH_LIB"] = "\"/lib\""
+        paths["MSG_PTH_USRLIB"] = "\"/usr/lib\""
+        paths["MSG_PTH_LIBSE"] = "\"/lib/secure\""
+        paths["MSG_PTH_USRLIBSE"] = "\"/usr/lib/secure\""
+        paths["MSG_PTH_LIB_64"] = "\"/lib/64\""
+        paths["MSG_PTH_USRLIB_64"] = "\"/usr/lib/64\""
+        paths["MSG_PTH_LIBSE_64"] = "\"/lib/secure/64\""
+        paths["MSG_PTH_USRLIBSE_64"] = "\"/usr/lib/secure/64\""
+    }
+    END { exit (bad || n != 8) }' \
+    "$S/rtld/common/rtld.msg" "$S/rtld/common/rtld.64.msg"
+
+D=$MT_SRC/contrib/llvm/clang/lib/Driver/ToolChains/Andromeda.cpp
+mt_check "Clang selects the SDK link editor and builds sysrooted link paths" \
+    sh -c 'grep -Fq "LinkerPath(concat(D.SysRoot, \"/usr/sdk/bin/ld\"))" "$1" &&
+    grep -Fq "TC.GetLinkerPath()" "$1" &&
+    grep -Fq "llvm::Twine(\"-YP,\") + D.SysRoot + \"/usr/sdk/lib/\"" "$1" &&
+    grep -Fq "concat(\"/usr/lib/\", getArchDir(getTriple()), \"/ld.so.1\")" "$1"' \
+    sh "$D"
+mt_check "Clang requires sdk/linker for its default link editor" \
+    grep -Fqx 'depend type=require fmri=sdk/linker' "$M/developer-llvm-clang.p5m"
+mt_check "DTrace defaults to the SDK link editor" \
+    grep -Fq '_dtrace_defld = "/usr/sdk/bin/ld";' "$L/libdtrace/common/dt_open.c"
+mt_check "DTrace and the runtime linker have no SDK package dependency" \
+    awk '/^depend / && /fmri=(pkg:\/)?(sdk\/|developer\/llvm)/ { bad = 1 }
+    END { exit bad }' "$M/developer-dtrace.p5m" "$M/system-linker.p5m"
 
 # Package metadata: MANIFEST FMRI NAME TEXT, for pkg.summary and
 # pkg.description.
@@ -550,12 +657,19 @@ for f in "$M"/*.p5m; do
 		l = ""
 	}
 	END { for (i = 1; i <= k; i++) print m "\t" fmri "\t" txt[i] }
-	' "$f"
+	' "$f" || mt_abort "cannot read $f"
 done > "$W/meta"
 mt_check "the SDK packages have no summary or description derived from a runtime package" \
     test -z "$(awk -F '\t' '$2 ~ /^sdk\// && ($4 ~ /^(Development files|Header files) for / ||
     $4 ~ /^(C header files (and development links )?|Shared library development links )for [a-z0-9-]+\//)' \
     "$W/meta")"
+mt_check "PICL, libdiskmgt, libinstzones and zones describe both SDK payloads" \
+    awk -F '\t' '$2 ~ /^(sdk\/header\/header-picl|sdk\/library\/libdiskmgt\/header-libdiskmgt|sdk\/library\/install\/libinstzones|sdk\/zones\/internal)$/ {
+        if (($3 == "summary" && $4 ~ /development files$/) ||
+            ($3 == "description" && tolower($4) ~ /headers? and shared library development links/))
+            n++
+    }
+    END { exit (n != 8) }' "$W/meta"
 # Names of the development links of each SDK package: MANIFEST NAME.
 awk '$2 ~ /^sdk\// && $3 == "link" && $4 ~ /^usr\/sdk\/lib\/.*\.so$/ {
 	n = $4; sub(/^.*\//, "", n); sub(/\.so$/, "", n); print $1, n
@@ -585,7 +699,7 @@ mt_counts() {
 	}
 	$2 ~ /^sdk\// {
 		t = $4
-		if (t ~ /[Dd]evelopment link([^s]|$)/ && nl[$1] != 1) print $1, $3
+		if (t ~ /[Dd]evelopment link([^[:alpha:]]|$)/ && nl[$1] != 1) print $1, $3
 		if (t ~ /[Dd]evelopment links/ && nl[$1] < 2) print $1, $3
 		if (t ~ /[Hh]eader file([^s]|$)/ && nh[$1] != 1) print $1, $3
 		if (t ~ /[Hh]eader files/ && nh[$1] < 2) print $1, $3

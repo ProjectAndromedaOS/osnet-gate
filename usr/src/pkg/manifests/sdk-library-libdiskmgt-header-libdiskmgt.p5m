@@ -25,8 +25,9 @@
 #
 
 set name=pkg.fmri value=pkg:/sdk/library/libdiskmgt/header-libdiskmgt@$(PKGVERS)
-set name=pkg.summary value="libdiskmgt private header file pkg"
-set name=pkg.description value="libdiskmgt private header file pkg"
+set name=pkg.summary value="Disk management library development files"
+set name=pkg.description \
+    value="Private header and shared library development links for libdiskmgt"
 set name=info.classification \
     value=org.opensolaris.category.2008:Development/System
 set name=org.opensolaris.noincorp value=true

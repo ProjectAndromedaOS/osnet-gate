@@ -23,6 +23,7 @@
 # Copyright (c) 1994, 2010, Oracle and/or its affiliates. All rights reserved.
 # Copyright 2016 RackTop Systems.
 # Copyright 2019 OmniOS Community Edition (OmniOSce) Association.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 PROG =		ld
@@ -41,7 +42,9 @@ SRCDIR =	$(SGSHOME)/ld
 MAPFILES =	$(SRCDIR)/common/mapfile-intf $(MAPFILE.NGB)
 MAPOPTS =	$(MAPFILES:%=-Wl,-M%)
 
-RPATH =		'-R$$ORIGIN/../../lib/$(MACH64)'
+ROOTBIN =	$(ROOT)/usr/sdk/bin
+
+RPATH =		'-R$$ORIGIN/../../../lib/$(MACH64)'
 
 LDFLAGS +=	$(VERSREF) $(MAPOPTS) $(RPATH)
 LDLIBS +=	-lumem $(LDLIBDIR64) -lld $(ELFLIBDIR64) -lelf \
@@ -66,3 +69,6 @@ SRCS=		$(MACHOBJS:%.o=%.c)  $(COMOBJS:%.o=$(SRCDIR)/common/%.c)  $(BLTDATA)
 CLEANFILES +=	$(BLTFILES)
 
 FILEMODE=	0755
+
+$(ROOTBIN)/%: %
+	$(INS.file)

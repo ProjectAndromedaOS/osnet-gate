@@ -349,3 +349,4 @@ link path=usr/sdk/share/man/man1/clang-cpp.1 target=clang.1
 file path=usr/sdk/share/man/man1/clang.1
 license usr/src/contrib/llvm/clang/LICENSE.TXT \
     license=usr/src/contrib/llvm/clang/LICENSE.TXT
+depend type=require fmri=sdk/linker

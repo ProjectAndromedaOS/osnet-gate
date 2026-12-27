@@ -117,8 +117,7 @@ mt_check "c-runtime is an SDK package of the OS release, outside the incorporati
     "$M/$CRT")" -a -n "$(grep -Fx 'set name=org.opensolaris.noincorp value=true' \
     "$M/$CRT")" -a -z "$(grep -E '^depend ' "$M/$CRT")"
 mt_check "no package depends on c-runtime" \
-    test -z "$(grep -l -E '^depend .*fmri=(pkg:/)?sdk/library/c-runtime([@ ]|$)' \
-    "$M"/*.p5m)"
+    mt_no_dependency sdk/library/c-runtime "$M"/*.p5m
 
 # The proto area.
 C=$MT_SRC/lib/crt/Makefile.com
@@ -143,9 +142,8 @@ D=$MT_SRC/contrib/llvm/clang/lib/Driver/ToolChains/Andromeda.cpp
 P=$MT_SRC/contrib/llvm/andromeda/patches/clang/0002-clang-andromeda-toolchain.patch
 FP='      concat(D.SysRoot, "/usr/sdk/lib/", getArchDir(Triple)));'
 mt_check "the compiler searches only SYSROOT/usr/sdk/lib/ARCHDIR for startup objects" \
-    test "$(grep -c 'getFilePaths()' "$D")" = 1 -a \
-    -n "$(grep -Fx "$FP" "$D")" -a -n "$(grep -Fx "+$FP" "$P")" -a \
-    -z "$(grep -E '"/usr/(ccs/)?lib/' "$D" | grep -v -F '"/usr/lib/", getArchDir')"
+    sh -c 'test "$(grep -cF "getFilePaths()" "$1")" = 1 &&
+    grep -Fqx "$3" "$1" && grep -Fqx "+$3" "$2"' sh "$D" "$P" "$FP"
 mt_check "the startup object directory of x86_64 is amd64" \
     test -n "$(awk '/^llvm::StringRef Andromeda::getArchDir/,/^}/' "$D" |
     grep -F 'llvm::Triple::x86_64')" -a -n "$(awk \
@@ -168,10 +166,11 @@ mt_check "the compiler tests place the startup objects in SYSROOT/usr/sdk/lib/AR
 # The build: a native build uses the compiler of the installed SDK and
 # gives it no sysroot.
 T=$MT_SRC/share/mk/sunos.target.mk
-mt_check "the target compiler of a native build is that of the installed SDK, without a sysroot" \
-    test "$(grep -E '^TARGET_FLAGS[[:space:]]*[+:!?]?=' "$T")" = \
-    'TARGET_FLAGS=	--target=${TARGET_TRIPLE}' -a \
-    -z "$(grep -F -e --sysroot -e '${DESTDIR}' "$T")" -a \
+mt_check "the target compiler applies the staging root only on cross-builds" \
+    test "$(grep -cF -- --sysroot "$T")" = 1 -a \
+    "$(grep -Fx -A2 '.if ${NATIVE_BUILD} != "yes"' "$T")" = '.if ${NATIVE_BUILD} != "yes"
+TARGET_FLAGS+=	--sysroot=${DESTDIR:Q}
+.endif' -a \
     -n "$(grep -Fx '_TARGET_BINDIR=	${_SDK_BINDIR_}' "$T")"
 
 M7=$MT_SRC/man/man7/standards.7

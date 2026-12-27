@@ -9,15 +9,13 @@
 //===----------------------------------------------------------------------===//
 //
 // The Andromeda SDK (SYSROOT is empty natively, or --sysroot):
+//   SYSROOT/usr/sdk/bin/ld           development linker
 //   SYSROOT/usr/sdk/include          system headers
 //   SYSROOT/usr/sdk/include/c++/v1   libc++ headers
 //   SYSROOT/usr/sdk/lib/ARCHDIR      startup objects and link-time libraries
 // The program interpreter is the runtime linker, /usr/lib/ARCHDIR/ld.so.1.
 //
-// Application model: the libraries of the system interfaces (libc, libm,
-// libc++, libc++abi, libunwind) are linked statically; the libraries an
-// application names keep the linkage its command line gives them, so
-// that it may use shared libraries of its own.
+// The SDK provides static C++ runtimes and shared C and math libraries.
 //
 //===----------------------------------------------------------------------===//
 
@@ -26,6 +24,7 @@
 #include "clang/Driver/CommonArgs.h"
 #include "clang/Driver/Compilation.h"
 #include "clang/Driver/Driver.h"
+#include "clang/Driver/DriverDiagnostic.h"
 #include "clang/Options/Options.h"
 #include "llvm/Option/ArgList.h"
 
@@ -47,29 +46,51 @@ void tools::andromeda::Linker::ConstructJob(Compilation &C, const JobAction &JA,
   const bool IsPIE = !IsShared && !IsStatic && !IsRelocatable &&
                      Args.hasFlag(options::OPT_pie, options::OPT_no_pie,
                                   TC.isPIEDefault(Args));
+  const std::string Exec = TC.GetLinkerPath();
+  const bool UseSDKLinker = Exec == TC.getDefaultLinker();
+  const auto LTO = TC.getLTOMode(Args);
   ArgStringList CmdArgs;
 
-  if (!D.SysRoot.empty())
+  if (UseSDKLinker) {
+    if (IsPIE)
+      D.Diag(diag::err_drv_unsupported_opt_for_target)
+          << "-pie" << TC.getTripleString();
+    if (LTO != LTOK_None)
+      D.Diag(diag::err_drv_unsupported_opt_for_target)
+          << "-flto" << TC.getTripleString();
+
+    // -YP replaces the link editor's host defaults when using a sysroot.
+    if (!D.SysRoot.empty()) {
+      const auto ArchDir = TC.getArchDir(TC.getTriple());
+      CmdArgs.push_back(Args.MakeArgString(
+          llvm::Twine("-YP,") + D.SysRoot + "/usr/sdk/lib/" + ArchDir + ":" +
+          D.SysRoot + "/lib/" + ArchDir + ":" + D.SysRoot + "/usr/lib/" +
+          ArchDir));
+    }
+  } else if (!D.SysRoot.empty()) {
     CmdArgs.push_back(Args.MakeArgString("--sysroot=" + D.SysRoot));
+  }
 
   if (IsRelocatable) {
     CmdArgs.push_back("-r");
   } else {
-    // The runtime linker looks symbols up through the SysV hash table.
-    CmdArgs.push_back("--hash-style=sysv");
-    CmdArgs.push_back("--eh-frame-hdr");
+    if (!UseSDKLinker) {
+      // The runtime linker looks symbols up through the SysV hash table.
+      CmdArgs.push_back("--hash-style=sysv");
+      CmdArgs.push_back("--eh-frame-hdr");
+    }
     if (IsStatic) {
-      CmdArgs.push_back("-static");
+      CmdArgs.push_back(UseSDKLinker ? "-dn" : "-static");
     } else {
       if (IsShared) {
-        CmdArgs.push_back("-shared");
+        CmdArgs.push_back(UseSDKLinker ? "-G" : "-shared");
       } else {
-        if (IsPIE)
+        if (IsPIE && !UseSDKLinker)
           CmdArgs.push_back("-pie");
-        CmdArgs.push_back("-dynamic-linker");
+        CmdArgs.push_back(UseSDKLinker ? "-I" : "-dynamic-linker");
         CmdArgs.push_back(Args.MakeArgString(TC.getDynamicLinker(Args)));
       }
-      if (Args.hasArg(options::OPT_rdynamic))
+      if (Args.hasArg(options::OPT_rdynamic) && !UseSDKLinker)
         CmdArgs.push_back("-export-dynamic");
     }
   }
@@ -120,7 +141,7 @@ void tools::andromeda::Linker::ConstructJob(Compilation &C, const JobAction &JA,
   Args.addAllArgs(CmdArgs, {options::OPT_L, options::OPT_u});
   TC.AddFilePathLibArgs(Args, CmdArgs);
 
-  if (auto LTO = TC.getLTOMode(Args); LTO != LTOK_None)
+  if (LTO != LTOK_None && !UseSDKLinker)
     addLTOOptions(TC, Args, CmdArgs, Output, Inputs, LTO == LTOK_Thin);
 
   Args.addAllArgs(CmdArgs, {options::OPT_T_Group, options::OPT_s,
@@ -129,20 +150,21 @@ void tools::andromeda::Linker::ConstructJob(Compilation &C, const JobAction &JA,
   AddLinkerInputs(TC, Inputs, Args, CmdArgs, JA);
 
   if (DefaultLibs) {
-    // The libraries of the system interfaces, statically.
-    CmdArgs.push_back("--push-state");
-    CmdArgs.push_back("-Bstatic");
-    if (D.CCCIsCXX()) {
-      if (TC.ShouldLinkCXXStdlib(Args))
-        TC.AddCXXStdlibLibArgs(Args, CmdArgs);
-      CmdArgs.push_back("-lm");
+    if (D.CCCIsCXX() && TC.ShouldLinkCXXStdlib(Args)) {
+      CmdArgs.push_back("-Bstatic");
+      TC.AddCXXStdlibLibArgs(Args, CmdArgs);
     }
     // Silence warnings when linking C code with a C++ '-stdlib' argument.
     Args.ClaimAllArgs(options::OPT_stdlib_EQ);
+    if (IsStatic)
+      CmdArgs.push_back("-Bstatic");
+    else
+      CmdArgs.push_back("-Bdynamic");
+    if (D.CCCIsCXX())
+      CmdArgs.push_back("-lm");
     AddRunTimeLibs(TC, D, CmdArgs, Args);
     if (!Args.hasArg(options::OPT_nolibc))
       CmdArgs.push_back("-lc");
-    CmdArgs.push_back("--pop-state");
   }
 
   if (StartFiles) {
@@ -151,15 +173,17 @@ void tools::andromeda::Linker::ConstructJob(Compilation &C, const JobAction &JA,
     CmdArgs.push_back(Args.MakeArgString(TC.GetFilePath("crtn.o")));
   }
 
-  const char *Exec = Args.MakeArgString(TC.GetLinkerPath());
-  C.addCommand(std::make_unique<Command>(JA, *this,
-                                         ResponseFileSupport::AtFileCurCP(),
-                                         Exec, CmdArgs, Inputs, Output));
+  C.addCommand(std::make_unique<Command>(
+      JA, *this,
+      UseSDKLinker ? ResponseFileSupport::None()
+                   : ResponseFileSupport::AtFileCurCP(),
+      Args.MakeArgString(Exec), CmdArgs, Inputs, Output));
 }
 
 Andromeda::Andromeda(const Driver &D, const llvm::Triple &Triple,
                      const ArgList &Args)
-    : Generic_ELF(D, Triple, Args) {
+    : Generic_ELF(D, Triple, Args),
+      LinkerPath(concat(D.SysRoot, "/usr/sdk/bin/ld")) {
   getFilePaths().push_back(
       concat(D.SysRoot, "/usr/sdk/lib/", getArchDir(Triple)));
 }

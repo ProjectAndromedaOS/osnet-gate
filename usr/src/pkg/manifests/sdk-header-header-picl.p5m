@@ -25,8 +25,9 @@
 #
 
 set name=pkg.fmri value=pkg:/sdk/header/header-picl@$(PKGVERS)
-set name=pkg.summary value="PICL Header Files"
-set name=pkg.description value="PICL Header Files"
+set name=pkg.summary value="PICL development files"
+set name=pkg.description \
+    value="Headers and shared library development links for PICL"
 set name=info.classification value=org.opensolaris.category.2008:System/Core
 set name=org.opensolaris.noincorp value=true
 set name=variant.arch value=$(ARCH)

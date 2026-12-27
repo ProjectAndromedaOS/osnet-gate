@@ -23,6 +23,7 @@
 .\"
 .\" Copyright 2018 Joyent, Inc.
 .\" Copyright 2025 Edgecast Cloud LLC.
+.\" Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 .\"
 .Dd November 12, 2025
 .Dt CW 1ONBLD
@@ -82,10 +83,12 @@ and pre-processing, and whos objects we deliver).
 Specify a shadow compiler, which builds sources for the sake of checking code
 quality and compatibility, but has its output discarded.
 .It Fl -linker Ar linker
-Specify a link-editor to use in place of
-.Pa /usr/bin/ld .
-.Xr ld 1
-itself arranges for this to be executed by any subprocesses.
+Specify an alternate link-editor.
+When the compiler invokes
+.Xr ld 1 ,
+the link-editor uses
+.Ev LD_ALTEXEC
+to execute the specified linker.
 .It Fl -tag Ar tag
 Do nothing.
 Used simply to tag differences in the purpose of this invocation,

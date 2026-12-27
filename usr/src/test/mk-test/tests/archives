@@ -54,7 +54,7 @@ for f in "$M"/*.p5m; do
 		l = ""
 	}
 	END { for (i = 1; i <= n; i++) print m, fmri, act[i] }
-	' "$f"
+	' "$f" || mt_abort "cannot read $f"
 done > "$W/actions"
 mt_check "the manifests have path actions" test -s "$W/actions"
 
@@ -82,15 +82,41 @@ mt_check "no static library is delivered twice" \
 mt_check "only sdk/ packages deliver static libraries" \
     test -z "$(mt_archives | awk '$1 !~ /^sdk\//')"
 mt_arpkgs() {
-	awk '$3 != "dir" && $4 ~ /\.a$/ { print $1 }' "$W/actions" | sort -u
+	awk '$3 != "dir" && $4 ~ /\.a$/ && !seen[$1]++ { print $1 }' "$W/actions"
 }
 mt_check "the packages of the static libraries are outside the incorporation" \
     test -z "$(for f in $(mt_arpkgs); do grep -Fqx \
     'set name=org.opensolaris.noincorp value=true' "$M/$f" || echo $f; done)"
+cat > "$W/dependency" <<'EOT'
+depend type=require fmri=sdk/library/c-runtime
+depend type=require fmri=pkg:/sdk/library/c++-runtime-extra@1
+EOT
+mt_check "a dependency search ignores similar but distinct FMRIs" \
+    mt_no_dependency 'sdk/library/c++-runtime' "$W/dependency"
+cat >> "$W/dependency" <<'EOT'
+$(i386_ONLY)depend type=require-any fmri=sdk/library/c-runtime \
+    fmri=pkg:/sdk/library/c++-runtime@1
+EOT
+mt_no_dependency 'sdk/library/c++-runtime' "$W/dependency" \
+    > "$MT_LOG/out" 2> "$MT_LOG/err"
+rc=$?
+mt_status "a dependency search matches c++-runtime literally" 1 \
+    'fmri=pkg:/sdk/library/c++-runtime@1'
+mt_no_dependency 'sdk/library/c++-runtime' "$W/missing" \
+    > "$MT_LOG/out" 2> "$MT_LOG/err"
+rc=$?
+mt_status "a dependency search reports an unreadable input as an error" 2 missing
+
+mt_check_archive_dependencies() {
+	fmris=$(awk '$3 != "dir" && $4 ~ /\.a$/ && !seen[$2]++ { printf "%s ", $2 }' \
+	    "$W/actions") || return 2
+	[ -n "$fmris" ] || return 2
+	mt_no_dependency "$fmris" "$M"/*.p5m
+}
+mt_check_archive_dependencies > "$MT_LOG/out" 2> "$MT_LOG/err"
+rc=$?
 mt_check "no package depends on a package of static libraries" \
-    test -z "$(for f in $(mt_arpkgs); do fm=$(awk -v m=$f \
-    '$1 == m { print $2; exit }' "$W/actions"); grep -l -E \
-    "^depend .*fmri=(pkg:/)?$fm([@ ]|\$)" "$M"/*.p5m; done)"
+    test "$rc" = 0 -a ! -s "$MT_LOG/err"
 mt_check "the packaging exceptions name no static library" \
     test -z "$(awk '!/^#/ && $1 ~ /\.a$/' "$MT_GATE/exception_lists/packaging")"
 

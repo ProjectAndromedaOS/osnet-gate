@@ -36,6 +36,11 @@ mt_mk "$W/cwd" "$MT_NB" -f "$W/empty.mk" -V '${.SUFFIXES}' \
 mt_value "sys.mk defines no suffix and no tool variable" "
 - - - - - -"
 
+mt_mk "$W/cwd" "$MT_NB" -f "$SDK/sys.mk" -V LD
+mt_value "SDK make defaults to the SDK link editor" /usr/sdk/bin/ld
+mt_check "evaluating SDK make's linker emits no diagnostics" \
+    test ! -s "$MT_LOG/err"
+
 # sunos.own.mk: the configuration.
 for v in VERSION BUILD MKRELEASE MAKEOBJDIR TOOLDIR DESTDIR PKGARCHIVE \
     MKDIAGNOSTIC MKDEBUG MKSMBPRINTING MKTESTS HOST_CC HOST_CXX \
@@ -136,12 +141,38 @@ mt_mk "$W/cwd" "$MT_NB" -f "$W/target.mk" \
     -V '${TARGET_UNAVAILABLE}'
 mt_value "the target toolchain is in TOOLDIR; target code is unavailable" \
     "$W/tools/bin/clang $W/tools/bin/clang++ $W/tools/bin/llvm-ar $W/tools/bin/llvm-ranlib
---target=x86_64-unknown-andromeda -O2 -g
+--target=x86_64-unknown-andromeda --sysroot=$W/dest -O2 -g
 a cross-build for x86_64-unknown-andromeda needs the target sysroot and runtime, which do not exist yet"
+mt_check "evaluating the cross-build paths emits no diagnostics" \
+    test ! -s "$MT_LOG/err"
 mt_mk "$W/cwd" MKDEBUG=no "$MT_NB" -f "$W/target.mk" -V '${TARGET_DBGFLAGS}'
 mt_value "MKDEBUG=no: no -g" ""
 mt_mk "$W/cwd" "$MT_NB" -f "$W/target.mk" target-check
 mt_status "target-check fails while target code is unavailable" 1 \
     "target construction is not available"
+
+# Model an installed SDK with empty tool paths. Evaluate make variables only.
+mkdir "$W/sdk" || mt_abort "cannot create an SDK fixture"
+for t in clang clang++ llvm-ar llvm-ranlib; do
+	: > "$W/sdk/$t" || mt_abort "cannot create $t fixture"
+done
+cat > "$W/native-target.mk" <<'EOT'
+.include <sunos.own.mk>
+NATIVE_BUILD=	yes
+_SDK_BINDIR_=	${TOOLDIR:H}/sdk
+.include <sunos.target.mk>
+EOT
+mt_mk "$W/cwd" "$MT_NB" -f "$W/native-target.mk" -V '${TARGET_UNAVAILABLE}'
+mt_value "native target construction requires the installed SDK link editor" \
+    "$W/sdk/ld is not installed: a native build needs the toolchain of the Andromeda SDK (developer/llvm, developer/llvm/clang, sdk/linker)"
+: > "$W/sdk/ld" || mt_abort "cannot create the linker fixture"
+mt_mk "$W/cwd" "$MT_NB" -f "$W/native-target.mk" \
+    -V '${TARGET_CC} ${TARGET_CXX} ${TARGET_AR} ${TARGET_RANLIB}' \
+    -V '${TARGET_FLAGS}' -V '${TARGET_UNAVAILABLE}'
+mt_value "native target paths use the installed SDK without a sysroot" \
+    "$W/sdk/clang $W/sdk/clang++ $W/sdk/llvm-ar $W/sdk/llvm-ranlib
+--target=x86_64-unknown-andromeda"
+mt_check "evaluating native target paths emits no diagnostics" \
+    test ! -s "$MT_LOG/err"
 
 mt_done

@@ -19,6 +19,7 @@
 .\" Copyright 2019 Joyent, Inc.
 .\" Copyright 2023 Oxide Computer Company
 .\" Copyright 2024 OmniOS Community Edition (OmniOSce) Association.
+.\" Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 .\"
 .Dd January 15, 2024
 .Dt LD 1
@@ -1808,14 +1809,20 @@ archive libraries.
 default output file.
 .It Ev LIBPATH
 For 32-bit libraries, the default search path is
-.Pa /usr/ccs/lib ,
+.Pa /usr/sdk/lib ,
 followed by
-.Pa /lib ,
-and finally
+.Pa /lib
+and
 .Pa /usr/lib .
-For 64-bit libraries, the default search path is
-.Pa /lib/64 ,
+For 64-bit libraries, the default search path is the architecture directory
+under
+.Pa /usr/sdk/lib
+.Po Pa amd64
+or
+.Pa sparcv9 Pc ,
 followed by
+.Pa /lib/64
+and
 .Pa /usr/lib/64 .
 .It Pa /usr/lib/ld
 A directory containing several mapfiles that can be used during link-editing.

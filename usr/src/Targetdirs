@@ -307,6 +307,7 @@ DIRS= \
 	/usr/sbin \
 	/usr/sbin/$(MACH32) \
 	/usr/sdk \
+	/usr/sdk/bin \
 	/usr/sdk/include \
 	/usr/sdk/include/ads \
 	/usr/sdk/include/ast \

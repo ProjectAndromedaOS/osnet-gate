@@ -39,11 +39,13 @@ public:
 
 namespace toolchains {
 
-/// Andromeda: the compiler, the integrated assembler and LLD of the SDK,
-/// with the headers, the startup objects and the static system libraries
+/// Andromeda: the compiler, integrated assembler and linker of the SDK,
+/// with the headers, startup objects and link-time libraries
 /// of the SDK (SYSROOT/usr/sdk/include, SYSROOT/usr/sdk/lib/ARCHDIR).
 /// No GCC installation is used.
 class LLVM_LIBRARY_VISIBILITY Andromeda final : public Generic_ELF {
+  const std::string LinkerPath;
+
 public:
   Andromeda(const Driver &D, const llvm::Triple &Triple,
             const llvm::opt::ArgList &Args);
@@ -51,6 +53,8 @@ public:
   /// The library directory of the target: amd64 for x86_64 (the LP64
   /// library directory of the system), the architecture name otherwise.
   static llvm::StringRef getArchDir(const llvm::Triple &Triple);
+
+  const char *getDefaultLinker() const override { return LinkerPath.c_str(); }
 
   bool HasNativeLLVMSupport() const override { return true; }
   bool IsIntegratedAssemblerDefault() const override { return true; }
