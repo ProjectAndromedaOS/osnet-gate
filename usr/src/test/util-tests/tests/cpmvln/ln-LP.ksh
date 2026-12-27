@@ -12,6 +12,7 @@
 
 #
 # Copyright 2026 Oxide Computer Company
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 #
@@ -22,8 +23,7 @@
 # 2. -L should cause us to dereference a symlink when making a hardlink. That is
 #    we should get a hardlink to the underlying object (if allowed).
 # 3. -P should cause us to get a hardlink to the symlink itself.
-# 4. /usr/bin/ln defaults to -P behavior. /usr/xpg4/bin/ln defaults to -L
-#    behavior.
+# 4. ln defaults to -L behavior.
 #
 # Finally, we want to see how this works across a variety of symlinks to the
 # following file types: regular files, directories, doors, fifos, unix domain
@@ -36,7 +36,6 @@ set -o pipefail
 export LANG=C.UTF-8
 
 LN=${LN:-"/usr/bin/ln"}
-XLN=${XLN:-"/usr/xpg4/bin/ln"}
 
 lnlp_exit=0
 lnlp_arg0=$(basename $0)
@@ -234,13 +233,12 @@ trap cleanup EXIT
 setup
 
 #
-# First test the defaults of each command.
+# First test the default.
 #
-test_series "$LN defaults" soft $LN
-test_series "$XLN defaults" hard $XLN
+test_series "$LN defaults" hard $LN
 
 #
-# Now verify that they do identical thing with a single -L and -P.
+# Now verify the behavior with a single -L and -P.
 #
 test_series "$LN -P" soft $LN -P
 test_series "$LN -L" hard $LN -L
@@ -252,13 +250,6 @@ test_series "$LN -L wins (-PL)" hard $LN -PL
 test_series "$LN -L wins (-LPLPL)" hard $LN -LPLPL
 test_series "$LN -L wins (-PPPL)" hard $LN -PPPL
 
-test_series "$XLN -P wins (-LP)" soft $XLN -LP
-test_series "$XLN -P wins (-PLPLP)" soft $XLN -PLPLP
-test_series "$XLN -P wins (-LLLP)" soft $XLN -LLLP
-test_series "$XLN -L wins (-PL)" hard $XLN -PL
-test_series "$XLN -L wins (-LPLPL)" hard $XLN -LPLPL
-test_series "$XLN -L wins (-PPPL)" hard $XLN -PPPL
-
 #
 # Go through and manually do a few symlink related tests.
 #
@@ -267,12 +258,6 @@ test_symlink "$LN -s -L" $LN -s -L
 test_symlink "$LN -s -P" $LN -s -P
 test_symlink "$LN -s -LP" $LN -s -LP
 test_symlink "$LN -s -PL" $LN -s -PL
-
-test_symlink "$XLN -s" $XLN -s
-test_symlink "$XLN -s -L" $XLN -s -L
-test_symlink "$XLN -s -P" $XLN -s -P
-test_symlink "$XLN -s -LP" $XLN -s -LP
-test_symlink "$XLN -s -PL" $XLN -s -PL
 
 if (( lnlp_exit == 0 )); then
 	printf "All tests passed successfully\n"

@@ -12,6 +12,7 @@
 
 # Copyright 2009 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 # Steps in translation:
@@ -32,7 +33,7 @@ use POSIX qw(tmpnam ENOSYS);
 use Sys::Hostname;
 
 # Secure the path if we're running under RBAC.
-$ENV{PATH} = ( "/bin", "/sbin", "/usr/bin", "/usr/sbin", "/usr/ucb" )
+$ENV{PATH} = ( "/bin", "/sbin", "/usr/bin", "/usr/sbin" )
     if $< != $>;
 
 # General path names that can be configured.

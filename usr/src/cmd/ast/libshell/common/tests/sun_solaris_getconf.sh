@@ -21,6 +21,7 @@
 
 #
 # Copyright (c) 2008, 2010, Oracle and/or its affiliates. All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 #
@@ -107,9 +108,6 @@ EOF
 
 print -r -- "$getconf_test_functions" | source /dev/stdin
 
-# future versions of this test should test the following ${PATH}s, too:
-# "/usr/xpg6/bin:/usr/xpg4/bin:/bin:/usr/bin" \
-#"/usr/xpg4/bin:/bin:/usr/bin" \
 for i in \
     "/usr/bin:/bin" \
     "/bin:/usr/bin"
@@ -140,9 +138,8 @@ do
     (( mismatch     >  0 )) && err_exit "getconf/normal test found ${mismatch} differences (PATH=${PATH})."
 
     # run the same test in a seperate shell
-    # (we explicitly test this because ast-ksh.2007-01-11 picks up /usr/xpg6/bin/getconf
-    # if /usr/xpg6/bin/ comes in ${PATH} before /usr/bin (this happens only of ${PATH}
-    # contains /usr/xpg6/bin before ksh93 is started)).
+    # (we explicitly test this because the builtin lookup depends on the
+    # ${PATH} in effect when ksh93 is started).
     ${SHELL} -c "integer mismatch ; \
         integer getconf_keys ; \
         ${getconf_test_functions} ; \

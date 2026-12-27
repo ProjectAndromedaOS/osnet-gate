@@ -43,6 +43,7 @@
 .\" Copyright 1989 AT&T
 .\" Copyright (c) 1992, X/Open Company Limited.  All Rights Reserved.
 .\" Portions Copyright (c) 2006, Sun Microsystems, Inc. All Rights Reserved.
+.\" Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 .\"
 .TH FILE 1HAS "Apr 11, 2014"
 .SH NAME
@@ -70,31 +71,6 @@ file \- determine file type
 .LP
 .nf
 \fB/usr/bin/file\fR \fB-c\fR [\fB-d\fR] [\fB-m\fR \fImfile\fR] [\fB-M\fR \fIMfile\fR]
-.fi
-
-.LP
-.nf
-\fB/usr/xpg4/bin/file\fR [\fB-bdh\fR] [\fB-m\fR \fImfile\fR] [\fB-M\fR \fIMfile\fR] [\fB-f\fR \fIffile\fR] \fIfile\fR...
-.fi
-
-.LP
-.nf
-\fB/usr/xpg4/bin/file\fR [\fB-bdh\fR] [\fB-m\fR \fImfile\fR] [\fB-M\fR \fIMfile\fR] \fB-f\fR \fIffile\fR
-.fi
-
-.LP
-.nf
-\fB/usr/xpg4/bin/file\fR \fB-i\fR [\fB-bh\fR] [\fB-f\fR \fIffile\fR] \fIfile\fR...
-.fi
-
-.LP
-.nf
-\fB/usr/xpg4/bin/file\fR \fB-i\fR [\fB-bh\fR] \fB-f\fR \fIffile\fR
-.fi
-
-.LP
-.nf
-\fB/usr/xpg4/bin/file\fR \fB-c\fR [\fB-d\fR] [\fB-m\fR \fImfile\fR] [\fB-M\fR \fIMfile\fR]
 .fi
 
 .SH DESCRIPTION
@@ -197,28 +173,11 @@ of file further, but identifies the file as a "regular file".
 \fB\fB-m\fR \fImfile\fR\fR
 .ad
 .RS 12n
-.sp
-.ne 2
-.na
-\fB\fB/usr/bin/file\fR\fR
-.ad
-.RS 22n
-Uses \fImfile\fR as an alternate magic file, instead of \fB/etc/magic\fR.
-.RE
-
-.sp
-.ne 2
-.na
-\fB\fB/usr/xpg4/bin/file\fR\fR
-.ad
-.RS 22n
 Specifies the name of a file containing position-sensitive tests that are
 applied to a file in order to classify it (see \fBmagic\fR(5)). If the \fB-m\fR
 option is specified without specifying the \fB-d\fR option or the \fB-M\fR
 option, position-sensitive default system tests are applied after the
 position-sensitive tests specified by the \fB-m\fR option.
-.RE
-
 .RE
 
 .sp

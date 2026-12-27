@@ -7,6 +7,7 @@
 
 /*
  * Copyright (c) 1980 Regents of the University of California.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  * All rights reserved.  The Berkeley software License Agreement
  * specifies the terms and conditions for redistribution.
  */
@@ -129,10 +130,6 @@ static char	*oprtk	= " =-+%*/&|^~!<>[]()";	/* overloadable operators */
 static int	file_num;	/* current file number			*/
 static int	aflag;		/* -a: append to tags */
 
-#ifndef XPG4			/* XPG4: handle typedefs by default	*/
-static int	tflag;		/* -t: create tags for typedefs		*/
-#endif /*  !XPG4 */
-
 static int	uflag;		/* -u: update tags			*/
 static int	wflag;		/* -w: suppress warnings		*/
 static int	vflag;		/* -v: create vgrind style index output */
@@ -212,9 +209,6 @@ main(int ac, char *av[])
 
 		case 't':	/* -t: Create tags for typedefs.	*/
 				/* for XPG4 , we silently ignore "-t".	*/
-#ifndef XPG4
-			tflag++;
-#endif /*  !XPG4 */
 			break;
 
 		case 'u':	/* -u: Update the specified tags file	*/
@@ -727,11 +721,7 @@ badone:			bad = TRUE;
 		}
 	}
 	/* check for the typedef cases		*/
-#ifdef XPG4
 	if (strncmp(token, "typedef", 7) == 0) {
-#else /*  !XPG4 */
-	if (tflag && (strncmp(token, "typedef", 7) == 0)) {
-#endif /*  XPG4 */
 		tydef = begin;
 		goto badone;
 	}
@@ -1006,7 +996,6 @@ put_entries(NODE *node)
 	 * while the code in the following #ifdef section could be combined,
 	 * it's explicitly separated here to make maintainance easier.
 	 */
-#ifdef XPG4
 	/*
 	 * POSIX 2003: we no longer have a "-t" flag; the logic is
 	 * automatically assumed to be "turned on" here.
@@ -1028,33 +1017,6 @@ put_entries(NODE *node)
 	else
 		(void) fprintf(stdout, "%-16s %4d %-16s %s\n",
 			node->entry, node->lno, node->file, node->pat);
-#else /* XPG4 */
-	/*
-	 * original way of doing things. "-t" logic is only turned on
-	 * when the user has specified it via a command-line argument.
-	 */
-	if (xflag == 0)
-		if (node->f) {		/* a function */
-			(void) fprintf(outf, "%s\t%s\t%c^",
-				node->entry, node->file, searchar);
-			for (sp = node->pat; *sp; sp++)
-				if (*sp == '\\')
-					(void) fprintf(outf, "\\\\");
-				else if (*sp == searchar)
-					(void) fprintf(outf, "\\%c", searchar);
-				else
-					(void) putc(*sp, outf);
-			(void) fprintf(outf, "%c\n", searchar);
-		} else {		/* a typedef; text pattern inadequate */
-			(void) fprintf(outf, "%s\t%s\t%d\n",
-				node->entry, node->file, node->lno);
-		} else if (vflag)
-		(void) fprintf(stdout, "%s %s %d\n",
-				node->entry, node->file, (node->lno+63)/64);
-	else
-		(void) fprintf(stdout, "%-16s %4d %-16s %s\n",
-			node->entry, node->lno, node->file, node->pat);
-#endif /* XPG4 */
 	put_entries(node->right);
 }
 
@@ -1337,11 +1299,7 @@ toss_yysec(void)
 static void
 Usage(void)
 {
-#ifdef XPG4
 	(void) fprintf(stderr, gettext("Usage:\tctags [-aBFuvw] "
-#else /*  !XPG4 */
-	(void) fprintf(stderr, gettext("Usage:\tctags [-aBFtuvw] "
-#endif /*  XPG4 */
 		    "[-f tagsfile] file ...\n"));
 	(void) fprintf(stderr, gettext("OR:\tctags [-x] file ...\n"));
 	exit(1);

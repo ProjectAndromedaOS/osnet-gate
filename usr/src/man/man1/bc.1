@@ -43,6 +43,7 @@
 .\" Copyright 1989 AT&T
 .\" Portions Copyright (c) 1992, X/Open Company Limited.  All Rights Reserved.
 .\" Copyright (c) 2003, Sun Microsystems, Inc.  All Rights Reserved.
+.\" Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 .\"
 .TH BC 1 "Aug 29, 2003"
 .SH NAME
@@ -50,11 +51,6 @@ bc \- arbitrary precision arithmetic language
 .SH SYNOPSIS
 .nf
 \fB/usr/bin/bc\fR [\fB-c\fR] [\fB-l\fR] [\fIfile\fR]...
-.fi
-
-.LP
-.nf
-\fB/usr/xpg6/bin/bc\fR [\fB-c\fR] [\fB-l\fR] [\fIfile\fR]...
 .fi
 
 .SH DESCRIPTION
@@ -329,17 +325,7 @@ Compiles only. The output is \fBdc\fR commands that are sent to the standard
 output.
 .RE
 
-.SS "/usr/bin/bc"
-.ne 2
-.na
-\fB\fB-l\fR\fR
-.ad
-.RS 6n
-Defines the math functions and initializes \fBscale\fR to \fB20\fR, instead of
-the default zero.
-.RE
-
-.SS "/usr/xpg6/bin/bc"
+.sp
 .ne 2
 .na
 \fB\fB-l\fR\fR

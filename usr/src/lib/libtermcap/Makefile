@@ -21,12 +21,6 @@ HDRS =		termcap.h
 HDRDIR=		common
 SUBDIRS=	$(MACH64)
 
-# Install XPG4v2 header variants so that libtermcap can be used to
-# filter over libcurses(3xcurses).
-XHDRS =		termcap.h
-XROOTHDRDIR=	$(ROOT)/usr/xpg4/include
-XROOTHDRS=	$(XHDRS:%=$(XROOTHDRDIR)/%)
-
 all :=		TARGET= all
 clean :=	TARGET= clean
 clobber :=	TARGET= clobber
@@ -36,15 +30,12 @@ install :=	TARGET= install
 
 all clean clobber install: $(SUBDIRS)
 
-install_h: $(ROOTHDRS) $(XROOTHDRS)
+install_h: $(ROOTHDRS)
 
 check: $(CHECKHDRS)
 
 $(SUBDIRS): FRC
 	@cd $@; pwd; $(MAKE) $(TARGET)
-
-$(XROOTHDRDIR)/%: $(HDRDIR)/x%
-	$(INS.rename)
 
 FRC:
 

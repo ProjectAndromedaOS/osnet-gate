@@ -29,6 +29,7 @@
 
 /*	Copyright (c) 1988 AT&T	*/
 /*	  All Rights Reserved	*/
+/*	Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>	*/
 
 %{
 extern long	evalval;
@@ -38,14 +39,16 @@ extern long	evalval;
 %term DIGITS
 %left OROR
 %left ANDAND
-%left '|' '^'
+%left '|'
+%left '^'
 %left '&'
-%right '!' '~'
-%nonassoc GT GE LT LE NE EQ
+%nonassoc EQ NE
+%nonassoc LE GE LT GT
+%left LSHIFT RSHIFT
 %left '+' '-'
 %left '*' '/' '%'
 %right POWER
-%right UMINUS
+%right '!' '~' UMINUS
 %%
 
 s	: e	{ evalval = $1; }
@@ -62,6 +65,8 @@ e	: e OROR e	{ $$ = ($1 != 0 || $3 != 0) ? 1 : 0; }
 	| e GE e	{ $$ = $1 >= $3; }
 	| e LT e	{ $$ = $1 < $3; }
 	| e LE e	{ $$ = $1 <= $3; }
+	| e LSHIFT e	{ $$ = $1 << $3; }
+	| e RSHIFT e	{ $$ = $1 >> $3; }
 	| e '|' e	{ $$ = ($1 | $3); }
 	| e '&' e	{ $$ = ($1 & $3); }
 	| e '^' e	{ $$ = ($1 ^ $3); }
@@ -81,7 +86,9 @@ e	: e OROR e	{ $$ = ($1 != 0 || $3 != 0) ? 1 : 0; }
 
 #include "m4.h"
 extern wchar_t *pe;
-static int peek(int c, int r1, int r2);
+
+static int peek(char c, int r1, int r2);
+static int peek3(char c1, int rc1, char c2, int rc2, int rc3);
 
 int
 yylex(void)
@@ -102,9 +109,9 @@ yylex(void)
 	case '*':
 		return (peek('*', POWER, '*'));
 	case '>':
-		return (peek('=', GE, GT));
+		return (peek3('=', GE, '>', RSHIFT, GT));
 	case '<':
-		return (peek('=', LE, LT));
+		return (peek3('=', LE, '<', LSHIFT, LT));
 	case '=':
 		return (peek('=', EQ, EQ));
 	case '|':
@@ -150,12 +157,27 @@ yylex(void)
 }
 
 static int
-peek(int c, int r1, int r2)
+peek(char c, int r1, int r2)
 {
 	if (*++pe != c)
 		return (r2);
 	++pe;
 	return (r1);
+}
+
+static int
+peek3(char c1, int rc1, char c2, int rc2, int rc3)
+{
+	++pe;
+	if (*pe == c1) {
+		++pe;
+		return (rc1);
+	}
+	if (*pe == c2) {
+		++pe;
+		return (rc2);
+	}
+	return (rc3);
 }
 
 static int

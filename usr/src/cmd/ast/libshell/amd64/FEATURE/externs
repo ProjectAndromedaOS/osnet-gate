@@ -65,7 +65,6 @@
 #define _sys_types	1	/* #include <sys/types.h> ok */
 #define _hdr_exec_attr	1	/* #include <exec_attr.h> ok */
 #define _hdr_math	1	/* #include <math.h> ok */
-#define _mem_name_exception	1	/* name is a member of struct exception */
 #define _lib_setreuid	1	/* setreuid() in default lib(s) */
 #define _lib_setregid	1	/* setregid() in default lib(s) */
 #define _lib_nice	1	/* nice() in default lib(s) */

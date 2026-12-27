@@ -1,5 +1,6 @@
 '\" te
 .\" Copyright (c) 2009 Sun Microsystems, Inc. All Rights Reserved.
+.\" Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 .\" The contents of this file are subject to the terms of the Common Development and Distribution License (the "License").  You may not use this file except in compliance with the License.
 .\" You can obtain a copy of the license at usr/src/OPENSOLARIS.LICENSE or http://www.opensolaris.org/os/licensing.  See the License for the specific language governing permissions and limitations under the License.
 .\" When distributing Covered Code, include this CDDL HEADER in each file and include the License file at usr/src/OPENSOLARIS.LICENSE.  If applicable, add the following below this CDDL HEADER, with the fields enclosed by brackets "[]" replaced with your own identifying information: Portions Copyright [yyyy] [name of copyright owner]
@@ -421,7 +422,7 @@ specific to particular applications.
 .RS 4n
 Forces the application to attempt automatic login by presenting Kerberos
 credentials. This is valid for the following applications: \fBrlogin\fR,
-\fBrsh\fR, \fBrcp\fR, \fBrdist\fR, and \fBtelnet\fR.
+\fBrsh\fR, \fBrcp\fR, and \fBtelnet\fR.
 .RE
 
 .sp
@@ -433,8 +434,7 @@ credentials. This is valid for the following applications: \fBrlogin\fR,
 .RS 4n
 Forces applications to use encryption by default (after authentication) to
 protect the privacy of the sessions. This is valid for the following
-applications: \fBrlogin\fR, \fBrsh\fR, \fBrcp\fR, \fBrdist\fR, and
-\fBtelnet\fR.
+applications: \fBrlogin\fR, \fBrsh\fR, \fBrcp\fR, and \fBtelnet\fR.
 .RE
 
 .sp
@@ -446,7 +446,7 @@ applications: \fBrlogin\fR, \fBrsh\fR, \fBrcp\fR, \fBrdist\fR, and
 .RS 4n
 Forces applications to forward the user'ss credentials (after authentication)
 to the remote server. This is valid for the following applications:
-\fBrlogin\fR, \fBrsh\fR, \fBrcp\fR, \fBrdist\fR, and \fBtelnet\fR.
+\fBrlogin\fR, \fBrsh\fR, \fBrcp\fR, and \fBtelnet\fR.
 .RE
 
 .sp
@@ -529,13 +529,13 @@ the Solaris operating system.
 .sp .6
 .RS 4n
 Specifies which Kerberized "\fBrcmd\fR" protocol to use when using the
-Kerberized \fBrlogin\fR(1), \fBrsh\fR(1), \fBrcp\fR(1), or \fBrdist\fR(1)
+Kerberized \fBrlogin\fR(1), \fBrsh\fR(1), or \fBrcp\fR(1)
 programs. The default is to use \fBrcmdv2\fR by default, as this is the more
 secure and more recent update of the protocol. However, when talking to older
 \fBMIT\fR or \fBSEAM\fR-based "\fBrcmd\fR" servers, it can be necessary to
 force the new clients to use the older \fBrcmdv1\fR protocol. This option is
-valid only for the following applications: \fBrlogin\fR, \fBrcp\fR, \fBrsh\fR,
-and \fBrdist\fR.
+valid only for the following applications: \fBrlogin\fR, \fBrcp\fR, and
+\fBrsh\fR.
 .RE
 
 .sp
@@ -1849,7 +1849,6 @@ are Volatile.
 .SH SEE ALSO
 .BR kinit (1),
 .BR rcp (1),
-.BR rdist (1),
 .BR rlogin (1),
 .BR rsh (1),
 .BR telnet (1),

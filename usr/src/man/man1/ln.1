@@ -44,6 +44,7 @@
 .\" Portions Copyright (c) 1992, X/Open Company Limited  All Rights Reserved
 .\" Copyright (c) 2004, Sun Microsystems, Inc.  All Rights Reserved
 .\" Copyright 2026 Oxide Computer Company
+.\" Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 .\"
 .Dd "March 22, 2026"
 .Dt LN 1
@@ -53,33 +54,16 @@
 .Nd make hard or symbolic links to files
 .Sh SYNOPSIS
 .Nm /usr/bin/ln
-.Op Fl fins
-.Op Fl L | P
-.Ar source_file
-.Op Ar target
-.Nm /usr/bin/ln
-.Op Fl fins
-.Op Fl L | P
-.Ar source_file Ns ...
-.Ar target
-.Nm /usr/bin/ln
-.Op Fl fins
-.Op Fl L | P
-.Fl T
-.Ar source_file
-.Ar target
-.Pp
-.Nm /usr/xpg4/bin/ln
 .Op Fl fis
 .Op Fl L | P
 .Ar source_file
 .Op Ar target
-.Nm /usr/xpg4/bin/ln
+.Nm /usr/bin/ln
 .Op Fl fis
 .Op Fl L | P
 .Ar source_file Ns ...
 .Ar target
-.Nm /usr/xpg4/bin/ln
+.Nm /usr/bin/ln
 .Op Fl fis
 .Op Fl L | P
 .Fl T
@@ -170,9 +154,9 @@ use
 See
 .Xr stat 2
 for more information.
-.Ss "/usr/bin/ln"
+.Pp
 If
-.Pa /usr/bin/ln
+.Nm
 determines that the mode of
 .Ar target
 forbids writing, it prints the mode
@@ -184,18 +168,6 @@ asks for a response, and reads the standard input for one line.
 If the response is affirmative, the link occurs, if permissible.
 Otherwise, the command exits.
 .Pp
-When creating a hard link and the source file is itself a symbolic link, the
-target will be a hard link to the symbolic link itself, not the referenced file.
-In other words, when neither
-.Fl L
-or
-.Fl P
-are specified
-.Pa /usr/bin/ln
-acts as though
-.Fl P
-was specified.
-.Ss "/usr/xpg4/bin/ln"
 When creating a hard link, and the source file is itself a symbolic link, the
 target will be a hard link to the file referenced by the symbolic link, not to
 the symbolic link object itself
@@ -205,15 +177,12 @@ In other words, when neither
 or
 .Fl P
 are specified,
-.Pa /usr/xpg4/bin/ln
+.Nm
 acts as though
 .Fl L
 was specified.
 .Sh OPTIONS
-The following options are supported for both
-.Pa /usr/bin/ln
-and
-.Pa /usr/xpg4/bin/ln :
+The following options are supported:
 .Bl -tag -width Ds
 .It Fl f
 Links files without questioning the user, even if the mode of
@@ -344,12 +313,6 @@ to target the top-level 64 symlink.
 Without
 .Fl T
 this would result in the creation of a symlink amd64/amd64.
-.El
-.Ss "/usr/bin/ln"
-The following option is supported for
-.Pa /usr/bin/ln
-only:
-.Bl -tag -width Ds
 .It Fl n
 If
 .Ar target
@@ -361,11 +324,7 @@ The
 and
 .Fl i
 options override this option.
-This is the default behavior for
-.Pa /usr/bin/ln
-and
-.Pa /usr/xpg4/bin/ln
-and is silently ignored.
+This is the default behavior and the option is silently ignored.
 .El
 .Sh OPERANDS
 The following operands are supported:
@@ -455,9 +414,7 @@ This will also happen when using
 with the
 .Fl P
 option from
-.Pa /usr/bin/ksh
-or
-.Pa /usr/xpg4/bin/sh .
+.Pa /usr/bin/ksh .
 For instance, in the following case, the final working directory is
 .Pa /usr
 and

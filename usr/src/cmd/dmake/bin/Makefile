@@ -11,6 +11,7 @@
 
 # Copyright 2015, Richard Lowe.
 # Copyright 2019 RackTop Systems.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
 PROG=	make
 POFILE=	make.po
@@ -48,7 +49,7 @@ CCERRWARN += -_gcc=-Wno-unused-function
 CCERRWARN += -_gcc=-Wno-clobbered
 CCERRWARN += -_gcc=-Wno-uninitialized
 
-ROOTLINKS = $(ROOTCCSBIN)/make $(ROOTXPG4BIN)/make $(ROOTBIN)/dmake $(ROOTCCSLIB)/svr4.make \
+ROOTLINKS = $(ROOTCCSBIN)/make $(ROOTBIN)/dmake $(ROOTCCSLIB)/svr4.make \
 	$(ROOTLIB)/svr4.make
 
 ROOTRULES = $(ROOTSHLIB)/make/make.rules $(ROOTSHLIB)/make/svr4.make.rules
@@ -69,9 +70,6 @@ $(ROOTCCSLIB)/svr4.make:
 
 $(ROOTLIB)/svr4.make:
 	-$(RM) $@; $(SYMLINK) ../bin/make $@
-
-$(ROOTXPG4BIN)/make:
-	-$(RM) $@; $(SYMLINK) ../../bin/make $@
 
 $(ROOTBIN)/dmake:
 	-$(RM) $@; $(SYMLINK) ./make $@

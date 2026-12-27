@@ -39,6 +39,7 @@
 
 /*
  * Copyright 1985, 1990 by Mortice Kern Systems Inc.  All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <stdio.h>
@@ -1156,19 +1157,9 @@ execute(const char *name, const struct stat *statb, int type, struct FTW *state)
 				exit(2);
 			}
 			/*
-			 * XPG4 find should not treat a leading '.' in a
-			 * filename specially for pattern matching.
-			 * /usr/bin/find  will not pattern match a leading
-			 * '.' in a filename, unless '.' is explicitly
-			 * specified.
-			 *
-			 * The legacy behavior makes no sense for PATH.
+			 * A leading '.' in a filename is not treated
+			 * specially for pattern matching.
 			 */
-#ifndef XPG4
-			if (np->action == NAME || np->action == INAME)
-				fnmflags |= FNM_PERIOD;
-#endif
-
 			val = !fnmatch(np->first.cp,
 			    (np->action == NAME || np->action == INAME) ?
 			    basename(path) : path, fnmflags);

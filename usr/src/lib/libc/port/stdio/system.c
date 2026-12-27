@@ -22,6 +22,7 @@
 /*
  * Copyright 2008 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*	Copyright (c) 1988 AT&T	*/
@@ -47,7 +48,6 @@
 
 extern const char **_environ;
 
-extern int __xpg4;	/* defined in _xpg4.c; 0 if not xpg4-compiled program */
 extern const sigset_t maskset;		/* all maskable signals */
 
 static mutex_t sys_lock = DEFAULTMUTEX;	/* protects the following */

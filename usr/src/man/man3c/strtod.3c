@@ -44,6 +44,7 @@
 .\" Copyright (c) 1992, X/Open Company Limited.  All Rights Reserved.
 .\" Portions Copyright (c) 2006, Sun Microsystems, Inc.  All Rights Reserved.
 .\" Copyright 2025 Bill Sommerfeld
+.\" Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 .\"
 .TH STRTOD 3C "May 10, 2025"
 .SH NAME
@@ -162,19 +163,10 @@ n-char-sequence:
 .RE
 .sp
 .LP
-In default mode for \fBstrtod()\fR, only decimal, INF/INFINITY, and
-NAN/NAN(\fIn-char-sequence\fR) forms are recognized. In C99/SUSv3 mode,
-hexadecimal strings are also recognized.
-.sp
-.LP
-In default mode for \fBstrtod()\fR, the \fIn-char-sequence\fR in the
-NAN(\fIn-char-sequence\fR) form can contain any character except ')' (right
-parenthesis) or '\e0' (null).  In C99/SUSv3 mode, the \fIn-char-sequence\fR can
-contain only upper and lower case letters, digits, and '_' (underscore).
-.sp
-.LP
-The \fBstrtof()\fR and \fBstrtold()\fR functions always function in
-C99/SUSv3-conformant mode.
+The decimal, hexadecimal, INF/INFINITY, and NAN/NAN(\fIn-char-sequence\fR)
+forms are recognized. The \fIn-char-sequence\fR in the NAN(\fIn-char-sequence\fR)
+form can contain only upper and lower case letters, digits, and '_'
+(underscore).
 .sp
 .LP
 The subject sequence is defined as the longest initial subsequence of the input

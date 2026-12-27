@@ -310,13 +310,6 @@ $endif
 	__trunc;
 	__truncf;
 	__truncl;
-	__xpg6		{
-			  FLAGS = NODIRECT;
-			  ASSERT = {
-				  TYPE = OBJECT;
-				  SIZE = 4;
-				};
-			};	#private contract with libc group
 	__y0f;	#LSARC/2003/279
 	__y0l;	#LSARC/2003/279
 	__y1f;	#LSARC/2003/279
@@ -721,7 +714,6 @@ SYMBOL_VERSION SUNW_1.1 {
 	log10;
 	log1p;
 	logb;
-	matherr		{ FLAGS = NODIRECT; };
 	nextafter;
 	pow;
 	remainder;

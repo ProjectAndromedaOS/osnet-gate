@@ -26,6 +26,7 @@
 # Copyright 2016 Toomas Soome <tsoome@me.com>
 # Copyright (c) 2018, Joyent, Inc.
 # Copyright 2022 Garrett D'Amore
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 PROG=		finger rdate ruptime rwho whois
@@ -35,7 +36,7 @@ SRCS=		$(ALL:%=%.c)
 KCMDPROGS=	rcp rlogin rsh
 
 SUBDIRS=	chat dns-sd ftp nc netstat \
-		pppd pppdump pppstats rdist talk telnet tftp
+		pppd pppdump pppstats talk telnet tftp
 SUBDIR1=	talk
 MSGSUBDIRS=	talk
 
@@ -104,7 +105,6 @@ $(KCMDPROGS) :=	CPPFLAGS += -DKERBEROS \
 			-I$(SRC)/lib/gss_mechs/mech_krb5/include/krb5
 
 ROOTSUNWRCP=	$(ROOT)/usr/lib/sunw,rcp
-ROOTRSHSYMLINK=	$(ROOT)/usr/ucb/rsh
 ROOTREMSHSYMLINK=$(ROOT)/usr/bin/remsh
 
 .KEEP_STATE:
@@ -112,7 +112,7 @@ ROOTREMSHSYMLINK=$(ROOT)/usr/bin/remsh
 all: $(ALL) $(SUBDIRS)
 
 install: all .WAIT $(ROOTPROG) $(ROOTSUIDPROG) \
-	$(SUBDIRS) $(ROOTSUNWRCP) $(ROOTRSHSYMLINK) $(ROOTREMSHSYMLINK)
+	$(SUBDIRS) $(ROOTSUNWRCP) $(ROOTREMSHSYMLINK)
 
 # Messaging - copy $POFILES to $POFILE to work with the parent directory
 # Makefile's '_msg' target.
@@ -145,9 +145,6 @@ rsh: rsh.o $(COMMONOBJS)
 
 $(ROOTSUNWRCP):
 	$(RM) $@; $(SYMLINK) ../bin/rcp $@
-
-$(ROOTRSHSYMLINK):
-	$(RM) $@; $(SYMLINK) ../bin/rsh $@
 
 $(ROOTREMSHSYMLINK):
 	$(RM) $@; $(SYMLINK) rsh $@

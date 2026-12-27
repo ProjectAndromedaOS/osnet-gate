@@ -390,11 +390,7 @@ ein:
 	case ']':
 		if (!vglobp)
 			forbid(getkey() != c);
-#ifndef XPG4
-		forbid(Xhadcnt);
-#endif
 		vsave();
-#ifdef XPG4
 		if (cnt > 1) {
 			while (cnt-- > 1) {
 				i = lbrack(c, opf);
@@ -406,7 +402,6 @@ ein:
 				(*opf)(c);
 			}
 		}
-#endif /* XPG4 */
 		i = lbrack(c, opf);
 		getDOT();
 		forbid(!i);
@@ -1065,11 +1060,9 @@ word(int (*op)(), int cnt)
 				wcursor = nextchr(wcursor);
 		if (op == vmove && margin()) {
 			wcursor = lastchr(linebuf, wcursor);
-#ifdef XPG4
 			if (wcursor < linebuf) {
 				wcursor = linebuf;
 			}
-#endif /* XPG4 */
 		}
 	} else {
 		if (!lnext())

@@ -26,7 +26,6 @@
 #
 
 PROG=		ar
-XPG4PROG=	ar
 
 include		$(SRC)/cmd/Makefile.cmd
 include		$(SRC)/cmd/sgs/Makefile.com
@@ -36,7 +35,6 @@ COMOBJ=		main.o		file.o		cmd.o
 BLTOBJ =	msg.o
 
 OBJS=		$(BLTOBJ:%=objs/%) $(COMOBJ:%=objs/%)
-XPG4OBJS=	$(BLTOBJ:%=objs.xpg4/%) $(COMOBJ:%=objs.xpg4/%)
 
 LLDFLAGS =	'-R$$ORIGIN/../../lib'
 CPPFLAGS=	-I. -I../../include $(CPPFLAGS.master) -I$(ELFCAP)
@@ -47,8 +45,6 @@ CERRWARN +=	$(CNOWARN_UNINIT)
 SMOFF += signed
 
 LDLIBS +=	-lelf $(CONVLIBDIR) -lconv -lsendfile
-
-$(XPG4) :=	CPPFLAGS += -DXPG4
 
 BLTDEFS =	msg.h
 BLTDATA =	msg.c

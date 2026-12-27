@@ -239,22 +239,16 @@ printhead(int mesg)
 	showto = 0;
 	if ((mp->m_flag & (MREAD|MNEW)) == (MREAD|MNEW))
 		dispc = 'R';
-	if (value("bsdcompat") == NULL && (mp->m_flag & (MREAD|MNEW)) == MREAD)
+	if ((mp->m_flag & (MREAD|MNEW)) == MREAD)
 		dispc = 'O';
 	if ((mp->m_flag & (MREAD|MNEW)) == MNEW)
 		dispc = 'N';
 	if ((mp->m_flag & (MREAD|MNEW)) == 0)
 		dispc = 'U';
 	if (mp->m_flag & MSAVED)
-		if (value("bsdcompat") != NULL)
-			dispc = '*';
-		else
-			dispc = 'S';
+		dispc = 'S';
 	if (mp->m_flag & MPRESERVE)
-		if (value("bsdcompat") != NULL)
-			dispc = 'P';
-		else
-			dispc = 'H';
+		dispc = 'H';
 	if (mp->m_flag & MBOX)
 		dispc = 'M';
 	if (parse_headline(headline, hl) == -1) {

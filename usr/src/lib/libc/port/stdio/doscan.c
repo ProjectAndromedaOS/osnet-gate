@@ -51,7 +51,6 @@
 #include <unistd.h>
 #include "libc.h"
 #include "stdiom.h"
-#include "xpg6.h"
 
 #define	NCHARS	(1 << BITSPERBYTE)
 
@@ -603,23 +602,14 @@ number(int *chcount, int *flag_eof, int stow, int type, int len, int size,
 	long long	lcval = 0LL;
 
 	switch (type) {
+	case 'a':
 	case 'e':
 	case 'f':
 	case 'g':
 		/*
-		 * lc = 0 corresponds to c90 mode: do not recognize
-		 *	hexadecimal fp strings; attempt to push back
-		 *	all unused characters read
-		 *
-		 * lc = -1 corresponds to c99 mode: recognize hexa-
-		 *	decimal fp strings; push back at most one
-		 *	unused character
+		 * lc = -1: recognize hexadecimal fp strings; push back
+		 *	at most one unused character
 		 */
-		lc = (__xpg6 & _C99SUSv3_recognize_hexfp)? -1 : 0;
-		floater = 1;
-		break;
-
-	case 'a':
 		lc = -1;
 		floater = 1;
 		break;

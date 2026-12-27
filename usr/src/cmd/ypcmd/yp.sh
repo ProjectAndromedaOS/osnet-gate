@@ -22,6 +22,7 @@
 #
 # Copyright (c) 2004, 2010, Oracle and/or its affiliates. All rights reserved.
 # Copyright 2016 Hans Rosenfeld <rosenfeld@grumpf.hope-2000.org>
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 . /lib/svc/share/smf_include.sh
@@ -67,9 +68,9 @@ create_client_ipf_rules()
 			# Get corresponding IPv4/IPv6 addresses
 			#
 			servers=`getent ipnodes $ypsvr | \
-			    /usr/xpg4/bin/awk '$1 ~ !/:/{ print $1 }'`
+			    /usr/bin/awk '$1 ~ !/:/{ print $1 }'`
 			servers_6=`getent ipnodes $ypsvr | \
-			    /usr/xpg4/bin/awk '$1 ~ /:/{ print $1 }'`
+			    /usr/bin/awk '$1 ~ /:/{ print $1 }'`
 
 			if [ -n "$servers" ]; then
 				server_addrs="$server_addrs $servers"

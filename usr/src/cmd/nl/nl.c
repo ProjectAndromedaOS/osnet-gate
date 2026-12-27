@@ -26,6 +26,7 @@
 
 /*	Copyright (c) 1984, 1986, 1987, 1988, 1989 AT&T	*/
 /*	  All Rights Reserved	*/
+/*	Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>	*/
 
 
 #include <locale.h>
@@ -40,15 +41,9 @@
 
 #define	EXPSIZ		512
 
-#ifdef XPG4
 #define	USAGE "usage: nl [-p] [-b type] [-d delim] [ -f type] " \
 	"[-h type] [-i incr] [-l num] [-n format]\n" \
 	"[-s sep] [-v startnum] [-w width] [file]\n"
-#else
-#define	USAGE "usage: nl [-p] [-btype] [-ddelim] [ -ftype] " \
-	"[-htype] [-iincr] [-lnum] [-nformat] [-ssep] " \
-	"[-vstartnum] [-wwidth] [file]\n"
-#endif
 
 #ifdef u370
 	int nbra, sed;	/* u370 - not used in nl.c, but extern in regexp.h */
@@ -68,18 +63,10 @@ static int q = 2;	/* Initialize arg pointer to drop 1st 2 chars */
 static int k;	/* Declare var for return of convert */
 static int r;	/* Declare the arg array ptr for string args */
 
-#ifdef XPG4
 static int convert(int, char *);
-#else
-static int convert(char *);
-#endif
 static void num(int, int);
 static void npad(int, char *);
-#ifdef XPG4
 static void optmsg(int, char *);
-#else
-static void optmsg(char *);
-#endif
 static void pnum(int, char *);
 static void regerr(int);
 static void usage();
@@ -114,9 +101,6 @@ main(int argc, char *argv[])
 	char last;
 	FILE *iptr = stdin;
 	FILE *optr = stdout;
-#ifndef XPG4
-	int option_end = 0;
-#endif
 
 	sep[0] = '\t';
 	sep[1] = '\0';
@@ -127,10 +111,9 @@ main(int argc, char *argv[])
 #endif
 	(void) textdomain(TEXT_DOMAIN);
 
-#ifdef XPG4
 	/*
-	 * XPG4:  Allow either a space or no space between the
-	 *	  options and their required arguments.
+	 * Allow either a space or no space between the
+	 * options and their required arguments.
 	 */
 
 	while (argc > 0) {
@@ -300,226 +283,7 @@ main(int argc, char *argv[])
 			--argc;
 		}
 	} /* end while argc > 0 */
-/* end XPG4 version of argument parsing */
-#else
-/*
- * Solaris:  For backward compatibility, do not allow a space between the
- *	     options and their arguments.  Option arguments are optional,
- *	     not required as in the XPG4 version of nl.
- */
-for (j = 1; j < argc; j++) {
-	if (argv[j][i] == '-' && (c = argv[j][i + 1])) {
-		if (!option_end) {
-			switch (c) {
-			case 'h':
-				switch (argv[j][i + 2]) {
-					case 'n':
-						header = 'n';
-						break;
-					case 't':
-						header = 't';
-						break;
-					case 'a':
-						header = 'a';
-						break;
-					case 'p':
-						s = argv[j];
-						q = 3;
-						r = 0;
-						while (s[q] != '\0') {
-							pat[r] = s[q];
-							r++;
-							q++;
-						}
-						pat[r] = '\0';
-						header = 'h';
-						hexpbuf =
-						    compile(pat, NULL, NULL);
-						if (regerrno)
-							regerr(regerrno);
-						break;
-					case '\0':
-						header = 'n';
-						break;
-					default:
-						optmsg(argv[j]);
-				}
-				break;
-			case 'b':
-				switch (argv[j][i + 2]) {
-					case 't':
-						body = 't';
-						break;
-					case 'a':
-						body = 'a';
-						break;
-					case 'n':
-						body = 'n';
-						break;
-					case 'p':
-						s = argv[j];
-						q = 3;
-						r = 0;
-						while (s[q] != '\0') {
-							pat[r] = s[q];
-							r++;
-							q++;
-						}
-						pat[r] = '\0';
-						body = 'b';
-						bexpbuf =
-						    compile(pat, NULL, NULL);
-						if (regerrno)
-							regerr(regerrno);
-						break;
-					case '\0':
-						body = 't';
-						break;
-					default:
-						optmsg(argv[j]);
-				}
-				break;
-			case 'f':
-				switch (argv[j][i + 2]) {
-					case 'n':
-						footer = 'n';
-						break;
-					case 't':
-						footer = 't';
-						break;
-					case 'a':
-						footer = 'a';
-						break;
-					case 'p':
-						s = argv[j];
-						q = 3;
-						r = 0;
-						while (s[q] != '\0') {
-							pat[r] = s[q];
-							r++;
-							q++;
-						}
-						pat[r] = '\0';
-						footer = 'f';
-						fexpbuf =
-						    compile(pat, NULL, NULL);
-						if (regerrno)
-							regerr(regerrno);
-						break;
-					case '\0':
-						footer = 'n';
-						break;
-					default:
-						optmsg(argv[j]);
-				}
-				break;
-			case 'p':
-				if (argv[j][i+2] == '\0')
-				cntck = 'y';
-				else
-				{
-				optmsg(argv[j]);
-				}
-				break;
-			case 'v':
-				if (argv[j][i+2] == '\0')
-				startcnt = 1;
-				else
-				startcnt = convert(argv[j]);
-				break;
-			case 'i':
-				if (argv[j][i+2] == '\0')
-				increment = 1;
-				else
-				increment = convert(argv[j]);
-				break;
-			case 'w':
-				if (argv[j][i+2] == '\0')
-				width = 6;
-				else
-				width = convert(argv[j]);
-				break;
-			case 'l':
-				if (argv[j][i+2] == '\0')
-				blank = 1;
-				else
-				blank = convert(argv[j]);
-				break;
-			case 'n':
-				switch (argv[j][i+2]) {
-					case 'l':
-						if (argv[j][i+3] == 'n')
-						format = 'l';
-						else
-				{
-				optmsg(argv[j]);
-				}
-						break;
-					case 'r':
-						if ((argv[j][i+3] == 'n') ||
-						    (argv[j][i+3] == 'z'))
-						format = argv[j][i+3];
-						else
-				{
-				optmsg(argv[j]);
-				}
-						break;
-					case '\0':
-						format = 'n';
-						break;
-					default:
-				optmsg(argv[j]);
-					break;
-				}
-				break;
-			case 's':
-				if (argv[j][i + 2] != '\0') {
-					s = argv[j];
-					q = 2;
-					r = 0;
-					while (s[q] != '\0') {
-						sep[r] = s[q];
-						r++;
-						q++;
-					}
-					sep[r] = '\0';
-				}
-				/* else default sep is tab (set above) */
-				break;
-			case 'd':
-				tempchr = argv[j][i+2];
-				if (tempchr == '\0')break;
-				delim1 = tempchr;
-
-				tempchr = argv[j][i+3];
-				if (tempchr == '\0')break;
-				delim2 = tempchr;
-				if (argv[j][i+4] != '\0')optmsg(argv[j]);
-				break;
-			case '-':
-				if (argv[j][i + 2] == '\0') {
-					option_end = 1;
-					break;
-				}
-				/* FALLTHROUGH */
-			default:
-				optmsg(argv[j]);
-			}
-		} else if ((iptr = fopen(argv[j], "r")) == NULL)  {
-			/* end of options, filename starting with '-' */
-			(void) fprintf(stderr, "nl: %s: ", argv[j]);
-			perror("");
-			return (1);
-		}
-	} else if ((iptr = fopen(argv[j], "r")) == NULL)  {
-		/* filename starting with char other than '-' */
-		(void) fprintf(stderr, "nl: %s: ", argv[j]);
-		perror("");
-		return (1);
-	}
-} /* closing brace of for loop */
-/* end Solaris version of argument parsing */
-#endif
+/* end of argument parsing */
 
 	/* ON FIRST PASS ONLY, SET LINE COUNTER (cnt) = startcnt & */
 	/* SET DEFAULT BODY TYPE TO NUMBER ALL LINES.	*/
@@ -696,7 +460,6 @@ num(int v, int p)
 
 /*		CONVERT ARG STRINGS TO STRING ARRAYS	*/
 
-#ifdef XPG4
 static int
 convert(int c, char *option_arg)
 {
@@ -714,28 +477,6 @@ convert(int c, char *option_arg)
 	k = atoi(s1);
 	return (k);
 }
-#else
-/* Solaris version */
-static int
-convert(char *argv)
-{
-	s = (char *)argv;
-	q = 2;
-	r = 0;
-	while (s[q] != '\0') {
-		if (s[q] >= '0' && s[q] <= '9') {
-			s1[r] = s[q];
-			r++;
-			q++;
-		} else {
-			optmsg(argv);
-		}
-	}
-	s1[r] = '\0';
-	k = atoi(s1);
-	return (k);
-}
-#endif
 
 /*		CALCULATE NUM/TEXT SEPRATOR		*/
 
@@ -753,7 +494,6 @@ npad(int width, char *sep)
 		(void) printf(" ");
 }
 
-#ifdef XPG4
 static void
 optmsg(int option, char *option_arg)
 {
@@ -764,15 +504,6 @@ optmsg(int option, char *option_arg)
 	/* else getopt() will print illegal option message */
 	usage();
 }
-#else
-/* Solaris version */
-static void
-optmsg(char *option)
-{
-	(void) fprintf(stderr, gettext("nl: invalid option (%s)\n"), option);
-	usage();
-}
-#endif
 
 void
 usage()

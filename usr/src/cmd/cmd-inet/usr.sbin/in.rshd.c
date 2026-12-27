@@ -26,6 +26,7 @@
 
 /*	Copyright (c) 1983-1989 AT&T	*/
 /*	  All Rights Reserved  	*/
+/*	Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>	*/
 
 /*
  * Portions of this source code were derived from Berkeley 4.3 BSD
@@ -437,7 +438,6 @@ doit(int f, struct sockaddr_storage *fromp, char **renvp)
 	char *path;
 	char *tzenv;
 	struct spwd *shpwd;
-	struct stat statb;
 	char **lenvp;
 
 	krb5_error_code status;
@@ -1246,21 +1246,6 @@ get_port:
 		cp++;
 	else
 		cp = pwd->pw_shell;
-	/*
-	 * rdist has been moved to /usr/bin, so /usr/ucb/rdist might not
-	 * be present on a system.  So if it doesn't exist we fall back
-	 * and try for it in /usr/bin.  We take care to match the space
-	 * after the name because the only purpose of this is to protect
-	 * the internal call from old rdist's, not humans who type
-	 * "rsh foo /usr/ucb/rdist".
-	 */
-#define	RDIST_PROG_NAME	"/usr/ucb/rdist -Server"
-	if (strncmp(cmdbuf, RDIST_PROG_NAME, strlen(RDIST_PROG_NAME)) == 0) {
-		if (stat("/usr/ucb/rdist", &statb) != 0) {
-			(void) strncpy(cmdbuf + 5, "bin", 3);
-		}
-	}
-
 #ifdef DEBUG
 	syslog(LOG_NOTICE, "rshd: cmdbuf = %s", cmdbuf);
 	if (do_encrypt)

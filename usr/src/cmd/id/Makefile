@@ -22,10 +22,10 @@
 #
 # Copyright 2004 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 PROG= id
-XPG4PROG= id
 
 include ../Makefile.cmd
 
@@ -36,11 +36,10 @@ CERRWARN += $(CNOWARN_UNINIT)
 
 CFLAGS +=	$(CCVERBOSE)
 LDLIBS += -lproject
-$(XPG4) := CFLAGS += -DXPG4
 
-all: $(PROG) $(XPG4)
+all: $(PROG)
 
-install: all $(ROOTPROG) $(ROOTXPG4PROG)
+install: all $(ROOTPROG)
 
 clean:
 

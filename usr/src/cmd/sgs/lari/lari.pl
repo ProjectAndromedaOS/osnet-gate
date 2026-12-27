@@ -69,9 +69,7 @@ $MultSyms = qr{ ^(?:
 	 _end |
 	 _init |
 	 _fini |
-	 _lib_version |			# Defined in values
-	 __xpg4 |			# Defined in values
-	 __xpg6				# Defined in values
+	 _lib_version			# Defined in values
 	)$
 }x;
 

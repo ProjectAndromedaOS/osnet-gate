@@ -29,5 +29,4 @@
 
 include ../Makefile.com
 
-# doesn't install ROOTXPG4PROG yet, no such place
-install: all $(ROOTPROG) $(ROOTXPG4PROG) $(ROOTXPG6PROG)
+install: all $(ROOTPROG)

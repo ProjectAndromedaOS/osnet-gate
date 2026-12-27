@@ -55,17 +55,13 @@ extern size_t strlcpy(char *, const char *, size_t);
 extern unsigned char	*vUA1, *vUA2;		/* extern; also in ex_vops.c */
 extern unsigned char	*vUD1, *vUD2;		/* extern; also in ex_vops.c */
 
-#ifdef XPG6
 /* XPG6 assertion 313 & 254 [count]r\n :  Also used in ex_vmain.c */
 extern int redisplay;
-#endif
 
 int vmaxrep(unsigned char, int);
 static void imultlinerep(int, line *, int, int);
 static void omultlinerep(int, line *, int);
-#ifdef XPG6
 static void rmultlinerep(int, int);
-#endif
 void fixdisplay(void);
 
 /*
@@ -201,10 +197,8 @@ vappend(int ch, int cnt, int indent)
 	if ((savecnt > 1) && (ch == 'o' || ch == 'O')) {
 		omultlinecnt = 1;
 	}
-#ifdef XPG6
 	if ((savecnt > 1) && (ch == 'a' || ch == 'A' || ch == 'i' || ch == 'I'))
 		imultlinecnt = 1;
-#endif /* XPG6 */
 
 	/*
 	 * Before a move in hardopen when the line is dirty
@@ -429,7 +423,6 @@ vappend(int ch, int cnt, int indent)
 			gcursor = vgetline(repcnt, gcursor, &escape, ch);
 			if (escape == '\n') {
 				gotNL = 1;
-#ifdef XPG6
 				if (ch == 'r') {
 					/*
 					 * XPG6 assertion 313 [count]r\n :
@@ -437,7 +430,6 @@ vappend(int ch, int cnt, int indent)
 					 */
 					endsrccol = gcursor - genbuf - 1;
 				}
-#endif /* XPG6 */
 			} else {
 				/*
 				 * Upon escape, gcursor is pointing to '\0'
@@ -694,7 +686,6 @@ vappend(int ch, int cnt, int indent)
 		imultlinerep(savecnt, startsrcline, startsrccol, endsrccol);
 	} else if (omultlinecnt) {
 		omultlinerep(savecnt, startsrcline, endsrccol);
-#ifdef XPG6
 	} else if (savecnt > 1 && ch == 'r' && gotNL) {
 		/*
 		 * XPG6 assertion 313 & 254 : Position cursor for [count]r\n
@@ -702,7 +693,6 @@ vappend(int ch, int cnt, int indent)
 		 */
 		endsrccol = gcursor - genbuf - 1;
 		rmultlinerep(savecnt, endsrccol);
-#endif /* XPG6 */
 	}
 
 	/*
@@ -712,7 +702,6 @@ vappend(int ch, int cnt, int indent)
 	hold = oldhold;
 	if ((imultlinecnt && gotNL) || omultlinecnt) {
 		fixdisplay();
-#ifdef XPG6
 	} else if (savecnt > 1 && ch == 'r' && gotNL) {
 		fixdisplay();
 		/*
@@ -723,10 +712,8 @@ vappend(int ch, int cnt, int indent)
 		 * the next command.
 		 */
 		redisplay = 1;
-#endif /* XPG6 */
 	} else if (cursor > linebuf) {
 		cursor = lastchr(linebuf, cursor);
-#ifdef XPG6
 		/*
 		 * XPG6 assertion 313 & 254 [count]r\n :
 		 * For 'r' command, when the replacement char causes new
@@ -737,7 +724,6 @@ vappend(int ch, int cnt, int indent)
 		 */
 		if (ch == 'r' && gotNL && isblank((int)*cursor))
 			++cursor;
-#endif /* XPG6 */
 	}
 	if (state != HARDOPEN)
 		vsyncCL();
@@ -850,7 +836,6 @@ omultlinerep(int savecnt, line *startsrcline, int endsrccol)
 	cursor = linebuf + endsrccol;
 }
 
-#ifdef XPG6
 /*
  * XPG6 assertion 313 & 254 : To repeat '\n' for [count]r\n
  * insert '\n' savecnt-1 more times before the already added '\n'.
@@ -891,7 +876,6 @@ rmultlinerep(int savecnt, int endsrccol)
 	/* point cursor after (linebuf + endsrccol) */
 	vcursaft(linebuf + endsrccol);
 }
-#endif /* XPG6 */
 
 /*
  * Similiar to a ctrl-l, however always vrepaint() in case the last line

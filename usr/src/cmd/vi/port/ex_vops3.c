@@ -28,6 +28,7 @@
 
 
 /* Copyright (c) 1981 Regents of the University of California */
+/* Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me> */
 
 #include "ex.h"
 #include "ex_tty.h"
@@ -141,7 +142,6 @@ lfind(pastatom, cnt, f, limit)
 				rc = -1;
 				goto ret;
 			}
-#ifdef XPG4
 		} else {
 			if (!lnext()) {
 				rc = -1;
@@ -149,10 +149,6 @@ lfind(pastatom, cnt, f, limit)
 			}
 			(void) ltosol1("");
 		}
-#else /* ! XPG4 */
-		} else
-			(void)lskipa1("");
-#endif /* XPG4 */
 
 		/*
 		 * Count times find end of sentence/paragraph.
@@ -284,11 +280,7 @@ endsent(bool pastatom)
 		cp += len;
 		if ((d = *cp) == 0)
 			return (1);
-#ifdef XPG4
 	} while (any(d, ")]'\""));
-#else /* ! XPG4 */
-	} while (any(d, ")]'"));
-#endif /* XPG4 */
 	if (*cp == 0 || *cp++ == ' ' && *cp == ' ')
 		return (1);
 tryps:
@@ -306,11 +298,9 @@ endPS(void)
 {
 
 	return (linebuf[0] == 0 ||
-#ifdef XPG4
 		/* POSIX 1003.2 Section 5.35.7.1: control-L, "{"	*/
 		linebuf[0] == '{' ||
 		linebuf[0] == CTRL('L') ||
-#endif /* XPG4 */
 		isa(svalue(vi_PARAGRAPHS)) || isa(svalue(vi_SECTIONS)));
 
 }
@@ -584,10 +574,8 @@ lbrack(int c, int (*f)())
 		}
 		getaline(*addr);
 		if (linebuf[0] == '{' ||
-#ifdef XPG4
 		    /* POSIX 1003.2 Section 5.35.7.1: control-L		*/
 		    linebuf[0] == CTRL('L') ||
-#endif /* XPG4 */
 		    value(vi_LISP) && linebuf[0] == '(' ||
 		    isa(svalue(vi_SECTIONS))) {
 			if (c == ']' && f != vmove) {

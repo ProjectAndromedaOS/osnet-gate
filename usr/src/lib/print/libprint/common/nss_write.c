@@ -21,6 +21,7 @@
 /*
  * Copyright 2009 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <stdio.h>
@@ -315,7 +316,7 @@ nis_put_printer(const ns_printer_t *printer)
 
 	/* run the make */
 	if (snprintf(cmd, sizeof (cmd),
-	    "/bin/sh -c 'PATH=/usr/ccs/bin:/bin:/usr/bin:$PATH "
+	    "/bin/sh -c 'PATH=/usr/sdk/bin:/bin:/usr/bin:$PATH "
 	    "make -f %s -f %s.print printers.conf >/dev/null 2>&1'",
 	    NIS_MAKEFILE, NIS_MAKEFILE) >= sizeof (cmd)) {
 		syslog(LOG_ERR,

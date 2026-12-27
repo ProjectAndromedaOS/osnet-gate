@@ -480,21 +480,7 @@ each_file(char *filename)
 		print_ar_files(fd, elf_file, filename);
 	} else {
 		if (file_type == ELF_K_ELF) {
-#ifndef XPG4
-			if (u_flag && !h_flag) {
-				/*
-				 * u_flag is specified.
-				 */
-				if (p_flag)
-					(void) printf("\n\n%s:\n\n", filename);
-				else
-					(void) printf(gettext(
-				"\n\nUndefined symbols from %s:\n\n"),
-					    filename);
-			} else if ((h_flag == 0) && (P_flag == 0)) {
-#else
 			if ((h_flag == 0) && (P_flag == 0)) {
-#endif
 				if (p_flag) {
 					(void) printf("\n\n%s:\n", filename);
 				} else {
@@ -688,9 +674,6 @@ print_ar_files(int fd, Elf * elf_file, char *filename)
 }
 
 static void print_header(int);
-#ifndef XPG4
-static void print_with_uflag(SYM *, char *);
-#endif
 static void print_with_pflag(int, Elf *, unsigned int, SYM *, char *);
 static void print_with_Pflag(int, Elf *, unsigned int, SYM *);
 static void print_with_otherflags(int, Elf *, unsigned int,
@@ -761,16 +744,7 @@ print_symtab(Elf *elf_file, unsigned int shstrndx,
 	}
 	s = sym_data;
 	while (count > 1) {
-#ifndef XPG4
-		if (u_flag) {
-			/*
-			 * U_flag specified
-			 */
-			print_with_uflag(sym_data, filename);
-		} else if (p_flag) {
-#else
 		if (p_flag) {
-#endif
 			print_with_pflag(ndigits, elf_file, shstrndx,
 			    sym_data, filename);
 		} else if (P_flag) {
@@ -959,9 +933,6 @@ print_header(int ndigits)
 		2,		/* FMT_T_OCT: '|0' */
 	};
 	if (
-#ifndef XPG4
-	    !u_flag &&
-#endif
 	    !h_flag && !p_flag && !P_flag) {
 		(void) printf("\n");
 		if (!s_flag) {
@@ -1052,33 +1023,6 @@ is_sym_print(SYM *sym_data)
 	 */
 	return (1);
 }
-
-#ifndef XPG4
-/*
- * -u flag specified
- */
-static void
-print_with_uflag(SYM *sym_data, char *filename)
-{
-	if ((sym_data->shndx == SHN_UNDEF) && (strlen(sym_data->name))) {
-		if (!r_flag) {
-			if (R_flag) {
-				if (archive_name != (char *)0)
-					(void) printf("   %s:%s:%s\n",
-					    archive_name, filename,
-					    sym_data->name);
-				else
-					(void) printf("    %s:%s\n",
-					    filename, sym_data->name);
-			}
-			else
-				(void) printf("    %s\n", sym_data->name);
-		}
-		else
-			(void) printf("    %s:%s\n", filename, sym_data->name);
-	}
-}
-#endif
 
 /*
  * Print a symbol type representation suitable for the -p or -P formats.

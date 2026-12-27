@@ -43,6 +43,7 @@
 .\" Copyright (c) 1992, X/Open Company Limited. All Rights Reserved.
 .\" Portions Copyright (c) 2003, Sun Microsystems, Inc. All Rights Reserved.
 .\" Copyright 2026 Edgecast Cloud LLC.
+.\" Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 .\"
 .TH FWPRINTF 3C "Nov 08, 2026"
 .SH NAME
@@ -472,8 +473,8 @@ exact, an inexact exception is raised.
 .sp
 For the \fBf\fR specifier, a double argument representing an infinity or NaN is
 converted in the style of the \fBe\fR conversion specifier, except that for an
-infinite argument, "infinity" or "Infinity" is printed when the precision is at
-least 8 and "inf" or "Inf" is printed otherwise.
+infinite argument, "infinity" is printed when the precision is at least 8 and
+"inf" is printed otherwise.
 .sp
 For the F specifier, a double argument representing an infinity or NaN is
 converted in the SUSv3 style of the E conversion specifier, except that for an
@@ -499,13 +500,6 @@ conversion wide-character will produce a number with \fBE\fR instead of \fBe\fR
 introducing the exponent. The exponent always contains at least two digits. If
 the value is 0, the exponent is 0.
 .sp
-Infinity and NaN values are handled in one of the following ways:
-.sp
-.ne 2
-.na
-\fBSUSv3\fR
-.ad
-.RS 11n
 For the \fBe\fR specifier, a \fBdouble\fR argument representing an infinity is
 printed as "[\(mi]\fBinfinity\fR", when the precision for the conversion is at
 least 7 and as "[\(mi]\fBinf\fR" otherwise. A \fBdouble\fR argument
@@ -513,19 +507,6 @@ representing a NaN is printed as "[\(mi]\fBnan\fR". For the \fBE\fR specifier,
 "\fBINF\fR", "\fBINFINITY\fR", and "\fBNAN\fR" are printed instead of
 "\fBinf\fR", "\fBinfinity\fR", and "\fBnan\fR", respectively. Printing of the
 sign follows the rules described above.
-.RE
-
-.sp
-.ne 2
-.na
-\fBDefault\fR
-.ad
-.RS 11n
-A \fBdouble\fR argument representing an infinity is printed as
-"[\(mi]\fBInfinity\fR", when the precision for the conversion is at least 7 and
-as "[\(mi]\fBInf\fR" otherwise. A double argument representing a NaN is printed
-as "[\(mi]\fBNaN\fR". Printing of the sign follows the rules described above.
-.RE
 
 .RE
 
@@ -546,8 +527,8 @@ character appears only if it is followed by a digit.
 .sp
 A \fBdouble\fR argument representing an infinity or NaN is converted in the
 style of the \fBe\fR or \fBE\fR conversion specifier, except that for an
-infinite argument, "infinity", "INFINITY", or "Infinity" is printed when the
-precision is at least 8 and "inf", "INF", or "Inf" is printed otherwise.
+infinite argument, "infinity" or "INFINITY" is printed when the precision is at
+least 8 and "inf" or "INF" is printed otherwise.
 .RE
 
 .sp

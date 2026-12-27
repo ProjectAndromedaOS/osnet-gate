@@ -24,27 +24,23 @@
 #
 # Copyright 2005 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 PROG= basename
-XPG4PROG= basename
 
 include ../Makefile.cmd
 
-$(XPG4) := CFLAGS += -DXPG4 $(CCVERBOSE)
-lint_PROG_XPG4 := CPPFLAGS += -DXPG4
+CFLAGS += $(CCVERBOSE)
 
 .KEEP_STATE:
 
-all: $(PROG) $(XPG4)
+all: $(PROG)
 
-install: all $(ROOTPROG) $(ROOTXPG4PROG)
+install: all $(ROOTPROG)
 
 clean:
 
-lint: lint_PROG lint_PROG_XPG4
-
-lint_PROG_XPG4:	$(PROG).c
-	$(LINT.c) $(PROG).c $(LDLIBS)
+lint: lint_PROG
 
 include ../Makefile.targ

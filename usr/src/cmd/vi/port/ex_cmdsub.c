@@ -460,9 +460,7 @@ void
 pragged(bool kill)
 {
 	extern unsigned char *cursor;
-#ifdef XPG4
 	extern int P_cursor_offset;
-#endif
 	unsigned char *gp = &genbuf[cursor - linebuf];
 
 	/*
@@ -504,9 +502,7 @@ pragged(bool kill)
 	 */
 
 	strcat(linebuf, gp);
-#ifdef XPG4
 	P_cursor_offset = strlen(linebuf) - strlen(gp) - 1;
-#endif
 
 	/*
 	 * Replace the last line with what is now in linebuf.

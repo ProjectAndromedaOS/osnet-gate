@@ -22,54 +22,10 @@
 /*
  * Copyright 1998-2003 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include "check.h"
-
-#ifndef DEBUG
-#define	MSG_DISORDER		gettext("sort: disorder: ")
-#define	MSG_NONUNIQUE		gettext("sort: non-unique: ")
-#else /* DEBUG */
-#define	MSG_DISORDER		gettext("sort: disorder (%llu): ")
-#define	MSG_NONUNIQUE		gettext("sort: non-unique (%llu): ")
-#endif /* DEBUG */
-
-#define	CHECK_FAILURE_DISORDER	0x1
-#define	CHECK_FAILURE_NONUNIQUE	0x2
-#define	CHECK_WIDE		0x4
-
-static void
-fail_check(line_rec_t *L, int flags, u_longlong_t lineno)
-{
-	char *line;
-	ssize_t length;
-
-	if (flags & CHECK_WIDE) {
-		if ((length = (ssize_t)wcstombs(NULL, L->l_data.wp, 0)) < 0)
-			die(EMSG_ILLEGAL_CHAR);
-
-		/*
-		 * +1 for null character
-		 */
-		line = alloca(length + 1);
-		(void) wcstombs(line, L->l_data.wp, L->l_data_length);
-		line[length] = '\0';
-	} else {
-		line = L->l_data.sp;
-		length = L->l_data_length;
-	}
-
-	if (flags & CHECK_FAILURE_DISORDER) {
-		(void) fprintf(stderr, MSG_DISORDER, lineno);
-		(void) write(fileno(stderr), line, length);
-		(void) fprintf(stderr, "\n");
-		return;
-	}
-
-	(void) fprintf(stderr, MSG_NONUNIQUE);
-	(void) write(fileno(stderr), line, length);
-	(void) fprintf(stderr, "\n");
-}
 
 static void
 swap_coll_bufs(line_rec_t *A, line_rec_t *B)
@@ -105,7 +61,6 @@ check_if_sorted(sort_t *S)
 	char *data_buffer = NULL;
 	size_t data_bufsize = 0;
 	line_rec_t last_line;
-	u_longlong_t lineno = 0;
 	int r;
 	int swap_required;
 	flag_t coll_flags;
@@ -181,7 +136,6 @@ check_if_sorted(sort_t *S)
 
 	while (!SOP_EOS(cur_streamp)) {
 		(void) SOP_FETCH(cur_streamp);
-		lineno++;
 
 		(void) conversion_fcn(S->m_fields_head, &cur_streamp->s_current,
 		    FCV_REALLOC, S->m_field_separator);
@@ -198,22 +152,10 @@ check_if_sorted(sort_t *S)
 		}
 
 		if (r > 0) {
-#ifndef	XPG4
-			fail_check(&cur_streamp->s_current,
-			    CHECK_FAILURE_DISORDER |
-			    (S->m_single_byte_locale ? 0 : CHECK_WIDE),
-			    lineno);
-#endif /* XPG4 */
 			exit(E_FAILED_CHECK);
 		}
 
 		if (r == 0 && S->m_unique_lines != 0) {
-#ifndef	XPG4
-			fail_check(&cur_streamp->s_current,
-			    CHECK_FAILURE_NONUNIQUE |
-			    (S->m_single_byte_locale ? 0 : CHECK_WIDE),
-			    lineno);
-#endif /* XPG4 */
 			exit(E_FAILED_CHECK);
 		}
 	}

@@ -235,8 +235,6 @@ SUBDIRS +=				\
 	libvscan	\
 	libw		\
 	libwrap		\
-	libxcurses	\
-	libxcurses2	\
 	libxnet		\
 	libxpio		\
 	libzfs		\
@@ -459,7 +457,6 @@ HDRSUBDIRS=				\
 	libvrrpadm	\
 	libvscan	\
 	libwrap		\
-	libxcurses2	\
 	libxpio		\
 	libzfs		\
 	libzfs_core	\

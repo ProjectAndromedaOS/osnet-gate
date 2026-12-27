@@ -512,27 +512,23 @@ commands(void)
 	if ((c = getchr()) == ',') {
 		addr1 = zero + 1;
 		addr2 = dol;
-#ifdef XPG6
 	/* XPG4 - it was an error if the second address was */
 	/* input and the first address was ommitted	*/
 	/* Parse second address	*/
 		if ((a1 = address()) != 0) {
 			addr2 = a1;
 		}
-#endif
 		c = getchr();
 		goto swch;
 	} else if (c == ';') {
 		addr1 = dot;
 		addr2 = dol;
-#ifdef XPG6
 	/* XPG4 - it was an error if the second address was */
 	/* input and the first address was ommitted	*/
 	/* Parse second address	*/
 		if ((a1 = address()) != 0) {
 			addr2 = a1;
 		}
-#endif
 		c = getchr();
 		goto swch;
 	} else
@@ -562,9 +558,7 @@ swch:
 		continue;
 
 	case 'c':
-#ifdef XPG6
 		setzeroasone();
-#endif
 		delete();
 		append(gettty, addr1-1);
 
@@ -632,9 +626,7 @@ swch:
 		continue;
 
 	case 'i':
-#ifdef XPG6
 		setzeroasone();
-#endif
 		setdot();
 		nonzero();
 		newline();
@@ -2372,10 +2364,6 @@ puts(const char *sp)
 			putchr((unsigned char)*sp++);
 		}
 	}
-#ifndef XPG6
-	if (listf)
-		putchr('$');    /* end of line is marked with a $ */
-#else
 	if (listf) {
 	/* xpg6 - ensure that the end of line $ is not preceeded with a "\" */
 	/* by doing a putchr() with listf=0, thereby avoiding the $ case */
@@ -2384,7 +2372,6 @@ puts(const char *sp)
 		putchr('$');    /* end of line is marked with a $ */
 		listf++;
 	}
-#endif
 	putchr('\n');
 	return (1);
 }
@@ -2494,14 +2481,12 @@ putchr(unsigned char c)
 				*lp++ = 'v';
 				col += 2;
 				break;
-#ifdef XPG6
 		/* if $ characters are within the line preceed with \ */
 			case '$' :
 				*lp++ = '\\';
 				*lp++ = '$';
 				col += 2;
 				break;
-#endif
 			default:
 				if (isprint(c)) {
 					*lp++ = c;

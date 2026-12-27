@@ -39,10 +39,6 @@ application to link with an alternate curses library.
 .LP
 The \fBlibtermlib\fR library is identical to \fBlibcurses\fR and
 is maintained for backward compatibility.
-.sp
-.LP
-See \fBlibcurses\fR(3XCURSES) for information about the curses library that
-conforms to X/Open Curses, Issue 4, Version 2.
 .SH INTERFACES
 .LP
 The shared objects \fBlibcurses.so.1\fR and
@@ -292,5 +288,4 @@ MT-Level	Unsafe
 .LP
 .BR Intro (3),
 .BR curses (3CURSES),
-.BR libcurses (3XCURSES),
 .BR attributes (7)

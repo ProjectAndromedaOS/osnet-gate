@@ -439,7 +439,7 @@ collect(struct header *hp)
 				printf(gettext("~h: no can do!?\n"));
 				break;
 			}
-			grabh(hp, GMASK, (value("bsdcompat") != NULL));
+			grabh(hp, GMASK, 0);
 			printf(gettext("(continue)\n"));
 			break;
 

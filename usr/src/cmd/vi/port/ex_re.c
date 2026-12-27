@@ -35,33 +35,20 @@
 #include <string.h>
 
 /* from libgen */
-char *_compile(const char *, char *, char *, int);
-
 /*
  * The compiled-regular-expression storage areas (re, scanre, and subre)
- * have been changed into dynamically allocated memory areas, in both the
- * Solaris and XPG4 versions.
+ * are dynamically allocated memory areas.
  *
- * In the Solaris version, which uses the original libgen(3g) compile()
- * and step() calls, these areas are allocated once, and then data are
- * copied between them subsequently, as they were in the original
- * implementation.  This is possible because the compiled information is
- * a self-contained block of bits.
- *
- * In the XPG4 version, the expr:compile.o object is linked in as a
- * simulation of these functions using the new regcomp() and regexec()
- * functions.  The problem here is that the resulting
- * compiled-regular-expression data contain pointers to other data, which
- * need to be freed, but only when we are quite sure that we are done
- * with them - and certainly not before.  There was an earlier attempt to
- * handle these differences, but that effort was flawed.
+ * The expr:compile.o object is linked in as a simulation of the libgen(3g)
+ * compile() and step() functions using regcomp() and regexec().  The
+ * resulting compiled-regular-expression data contain pointers to other
+ * data, which need to be freed, but only when we are quite sure that we
+ * are done with them - and certainly not before.
  */
 
 extern int	getchar();
-#ifdef XPG4
 void regex_comp_free(void *);
 extern size_t regexc_size;	/* compile.c: size of regex_comp structure */
-#endif /* XPG4 */
 
 /*
  * Global, substitute and regular expressions.
@@ -734,11 +721,9 @@ snote(int total, int nlines)
 	flush();
 }
 
-#ifdef XPG4
 #include <regex.h>
 
 extern int regcomp_flags;	/* use to specify cflags for regcomp() */
-#endif /* XPG4 */
 
 int
 vi_compile(int eof, int oknl)
@@ -751,12 +736,10 @@ vi_compile(int eof, int oknl)
 	int	len;
 	wchar_t	wc;
 
-#ifdef XPG4
 	/*
 	 * reset cflags to plain BRE
 	 */
 	regcomp_flags = 0;
-#endif /* XPG4 */
 
 	gp = genbuf;
 	if (isalpha(eof) || isdigit(eof))
@@ -1003,7 +986,6 @@ cerror(value(vi_TERSE) ? (unsigned char *)gettext("Badly formed re") :
 out:
 	*gp++ = '\0';
 
-#ifdef XPG4
 	/* see if our compiled RE's will fit in the re structure:	*/
 	if (regexc_size > EXPSIZ) {
 		/*
@@ -1032,10 +1014,6 @@ out:
 
 	compile((char *) genbuf, (char *) re->Expbuf, (char *) re->Expbuf
 	    + regexc_size);
-#else /* !XPG4 */
-	(void) _compile((const char *)genbuf, (char *)re->Expbuf,
-		(char *)(re->Expbuf + sizeof (re->Expbuf)), 1);
-#endif /* XPG4 */
 
 	if(regerrno)
 		switch(regerrno) {
@@ -1146,24 +1124,7 @@ execute(int gf, line *addr)
 
 void init_re (void)
 {
-#ifdef XPG4
 	re = scanre = subre = NULL;
-#else /* !XPG4 */
-	if ((re = calloc(1, sizeof(struct regexp))) == NULL) {
-		error(gettext("out of memory"));
-		exit(errcnt);
-	}
-
-	if ((scanre = calloc(1, sizeof(struct regexp))) == NULL) {
-		error(gettext("out of memory"));
-		exit(errcnt);
-	}
-
-	if ((subre = calloc(1, sizeof(struct regexp))) == NULL) {
-		error(gettext("out of memory"));
-		exit(errcnt);
-	}
-#endif /* XPG4 */
 }
 
 /*
@@ -1174,7 +1135,6 @@ void init_re (void)
 
 void savere(struct regexp ** a)
 {
-#ifdef XPG4
 	if (a == NULL || re == NULL) {
 		return;
 	}
@@ -1191,9 +1151,6 @@ void savere(struct regexp ** a)
 		}
 		*a = re;
 	}
-#else /* !XPG4 */
-	memcpy(*a, re, sizeof(struct regexp));
-#endif /* XPG4 */
 }
 
 
@@ -1204,7 +1161,6 @@ void savere(struct regexp ** a)
 
 void resre(struct regexp * a)
 {
-#ifdef XPG4
 	if (a == NULL) {
 		return;
 	}
@@ -1222,7 +1178,4 @@ void resre(struct regexp * a)
 
 		re = a;
 	}
-#else /* !XPG4 */
-	memcpy(re, a, sizeof(struct regexp));
-#endif /* XPG4 */
 }

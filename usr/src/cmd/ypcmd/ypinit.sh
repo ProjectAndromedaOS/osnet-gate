@@ -26,13 +26,14 @@
 
 #	Copyright (c) 1984, 1986, 1987, 1988, 1989 AT&T
 #	  All Rights Reserved
+#	Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
 # Portions of this source code were derived from Berkeley 4.3 BSD
 # under license from the Regents of the University of California.
 
 # set -xv
 YPXFR=/usr/lib/netsvc/yp/ypxfr
-MAKEPATH=/usr/ccs/bin
+MAKEPATH=/usr/sdk/bin
 maps="publickey publickey.byname"
 yproot_dir=/var/yp
 yproot_exe=/usr/sbin/yp

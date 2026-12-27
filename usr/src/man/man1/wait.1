@@ -44,6 +44,7 @@
 .\" Copyright 1992 X/Open Company Limited
 .\" Portions Copyright (c) 1982-2007 AT&T Knowledge Ventures
 .\" Copyright (c) 2008, Sun Microsystems, Inc. All Rights Reserved
+.\" Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 .\"
 .TH WAIT 1 "May 17, 2020"
 .SH NAME
@@ -58,7 +59,7 @@ wait \- await process completion
 \fBwait\fR [\fIpid\fR]...
 .fi
 
-.SS "/bin/jsh /bin/ksh /usr/xpg4/bin/sh"
+.SS "/bin/jsh /bin/ksh"
 .nf
 \fBwait\fR [\fIpid\fR]...
 .fi
@@ -249,7 +250,7 @@ in those environments.
 Although the exact value used when a process is terminated by a signal is
 unspecified, if it is known that a signal terminated a process, a script can
 still reliably figure out which signal is using \fBkill\fR, as shown by the
-following (\fB/bin/ksh\fR and \fB/usr/xpg4/bin/sh\fR):
+following (\fB/bin/ksh\fR):
 
 .sp
 .in +2
@@ -268,7 +269,7 @@ echo $pid was terminated by a SIG$(kill -l $(($?\(mi128))) signal.
 .sp
 .LP
 If the following sequence of commands is run in less than 31 seconds
-(\fB/bin/ksh\fR and \fB/usr/xpg4/bin/sh\fR):
+(\fB/bin/ksh\fR):
 
 .sp
 .in +2

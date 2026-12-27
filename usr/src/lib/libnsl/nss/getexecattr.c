@@ -24,6 +24,7 @@
  */
 /*
  * Copyright 2014 Nexenta Systems, Inc.  All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include "mt.h"
@@ -307,7 +308,7 @@ _doexeclist(nss_XbyY_args_t *argp)
 
 /*
  * Converts id to a wildcard string. e.g.:
- *   For type = KV_COMMAND: /usr/ccs/bin/what ---> /usr/ccs/bin/\* ---> \*
+ *   For type = KV_COMMAND: /usr/bin/ls ---> /usr/bin/\* ---> \*
  *   For type = KV_ACTION: Dtfile;*;*;*;0 ---> *;*;*;*;*
  *
  * Returns NULL if id is already a wild-card.
@@ -332,11 +333,11 @@ _exec_wild_id(char *id, const char *type)
 			return (NULL);
 		else if (*(++pchar) == KV_WILDCHAR)
 			/*
-			 * id = /usr/ccs/bin/\*
+			 * id = /usr/bin/\*
 			 */
 			return (pchar);
 		/*
-		 * id = /usr/ccs/bin/what
+		 * id = /usr/bin/ls
 		 */
 		(void) strcpy(pchar, KV_WILDCARD);
 		return (id);

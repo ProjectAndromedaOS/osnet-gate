@@ -1792,6 +1792,9 @@ The default search path is
 .Pa /lib ,
 followed by
 .Pa /usr/lib .
+When producing a 32-bit object,
+.Pa /usr/sdk/lib
+is searched first.
 .It Pa /usr/lib/ld
 A directory containing several mapfiles that can be used during link-editing.
 These mapfiles provide various capabilities, such as defining memory layouts,

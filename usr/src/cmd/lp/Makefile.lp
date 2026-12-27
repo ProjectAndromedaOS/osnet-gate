@@ -24,6 +24,7 @@
 # Use is subject to license terms.
 #
 # Copyright (c) 2018, Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
 #
 # cmd/lp/Makefile.lp
@@ -41,9 +42,6 @@ ROOTLIBLP=	$(ROOTLIB)/lp
 ROOTBINLP=	$(ROOTBIN)/lp
 ROOTLIBLPPOST =	$(ROOTLIBLP)/postscript
 ROOTLIBLPLOCL =	$(ROOTLIBLP)/local
-
-ROOTUSRUCB=	$(ROOT)/usr/ucb
-
 
 #
 # $(EMODES): Modes for executables
@@ -99,13 +97,11 @@ _msg:=		TARGET= catalog
 ROOTLIBLPPROG=	$(PROG:%=$(ROOTLIBLP)/%)
 ROOTBINLPPROG=	$(PROG:%=$(ROOTBINLP)/%)
 ROOTETCLPPROG=	$(PROG:%=$(ROOTETCLP)/%)
-ROOTUSRUCBPROG=	$(PROG:%=$(ROOTUSRUCB)/%)
 ROOTLIBLPPOSTPROG=	$(PROG:%=$(ROOTLIBLPPOST)/%)
 ROOTLIBLPLOCLPROG=	$(PROG:%=$(ROOTLIBLPLOCL)/%)
 
 $(ROOTLIBLP)/%	\
 $(ROOTBINLP)/%	\
 $(ROOTETCLP)/%	\
-$(ROOTUSRUCB)/%	\
 $(ROOTLIBLPPOST)/% $(ROOTLIBLPLOCL)/%:	%
 		$(INS.file)

@@ -44,6 +44,7 @@
 .\" Copyright 1989 AT&T
 .\" Portions Copyright (c) 1992, X/Open Company Limited  All Rights Reserved
 .\" Copyright (c) 2001, Sun Microsystems, Inc.  All Rights Reserved.
+.\" Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 .\"
 .TH CTAGS 1HAS "Mar 18, 1997"
 .SH NAME
@@ -51,11 +52,6 @@ ctags \- create a tags file for use with ex and vi
 .SH SYNOPSIS
 .nf
 \fB/usr/bin/ctags\fR [\fB-aBFtuvwx\fR] [\fB-f\fR \fItagsfile\fR] \fIfile\fR...
-.fi
-
-.LP
-.nf
-\fB/usr/xpg4/bin/ctags\fR [\fB-aBFuvwx\fR] [\fB-f\fR \fItagsfile\fR] \fIfile\fR...
 .fi
 
 .SH DESCRIPTION
@@ -132,8 +128,8 @@ Uses forward searching patterns (\fB/\fR.\|.\|.\|\fB/\fR) (default).
 \fB\fB-t\fR\fR
 .ad
 .RS 15n
-Creates tags for typedefs. \fB/usr/xpg4/bin/ctags\fR creates tags for typedefs
-by default.
+Creates tags for typedefs. \fBctags\fR creates tags for typedefs by default;
+this option is accepted for compatibility.
 .RE
 
 .sp
@@ -283,7 +279,8 @@ output tags file
 .RE
 
 .SH ATTRIBUTES
-.SS "/usr/xpg4/bin/ctags"
+See \fBattributes\fR(7) for descriptions of the following attributes:
+.sp
 .TS
 box;
 c | c

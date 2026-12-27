@@ -43,6 +43,7 @@
 .\" Copyright 1989 AT&T
 .\" Portions Copyright (c) 1992, X/Open Company Limited All Rights Reserved
 .\" Copyright (c) 2008, Sun Microsystems, Inc. All Rights Reserved.
+.\" Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 .\"
 .TH SH 1HAS "April 9, 2016"
 .SH NAME
@@ -55,12 +56,6 @@ sh, jsh \- standard and job control shell and command interpreter
 
 .LP
 .nf
-\fB/usr/xpg4/bin/sh\fR  [\(+- abCefhikmnoprstuvx]
-     [\(+- o \fIoption\fR]... [\fB-c\fR \fIstring\fR] [\fIarg\fR]...
-.fi
-
-.LP
-.nf
 \fB/usr/bin/jsh\fR  [\fB-acefhiknprstuvx\fR] [\fIargument\fR]...
 .fi
 
@@ -68,11 +63,6 @@ sh, jsh \- standard and job control shell and command interpreter
 .LP
 The \fB/usr/bin/sh\fR utility is a command programming language that executes
 commands read from a terminal or a file.
-.sp
-.LP
-The \fB/usr/xpg4/bin/sh\fR utility is a standards compliant shell. This utility
-provides all the functionality of \fBksh\fR(1), except in cases discussed in
-\fBksh\fR(1) where differences in behavior exist.
 .sp
 .LP
 The \fBjsh\fR utility is an interface to the shell that provides all of the
@@ -1862,17 +1852,7 @@ is exited.
 .SH ATTRIBUTES
 .LP
 See \fBattributes\fR(7) for descriptions of the following attributes:
-.SS "/usr/bin/sh, /usr/bin/jsh"
-.TS
-box;
-c | c
-l | l .
-ATTRIBUTE TYPE	ATTRIBUTE VALUE
-_
-CSI	Enabled
-.TE
-
-.SS "/usr/xpg4/bin/sh"
+.sp
 .TS
 box;
 c | c

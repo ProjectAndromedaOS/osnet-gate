@@ -60,7 +60,6 @@
 #include <sys/types.h>
 #include <libw.h>
 #include "mse.h"
-#include "xpg6.h"
 
 static const char nullstr[] = "(null)";
 static const wchar_t widenullstr[] = L"(null)";
@@ -206,8 +205,6 @@ static const wchar_t widenullstr[] = L"(null)";
 
 static CHAR_T *insert_decimal_point(CHAR_T *ep);
 static CHAR_T *insert_thousands_sep(CHAR_T *bp, CHAR_T *ep);
-
-static int	_rec_scrswidth(wchar_t *, ssize_t);
 
 /*
  *	Positional Parameter information
@@ -517,7 +514,6 @@ _ndoprnt(const CHAR_T *format, va_list in_args, FILE *iop, int prflag)
 	ssize_t	k, lradix, mradix;
 
 	int	inf_nan = 0;
-	int	inf_nan_mixed_case = 0;
 
 	/*
 	 * variables for positional parameters
@@ -1339,8 +1335,6 @@ _ndoprnt(const CHAR_T *format, va_list in_args, FILE *iop, int prflag)
 			bp = cvtbuf;
 			if (*bp > '9') {
 				inf_nan = 1;
-				inf_nan_mixed_case = (__xpg6 &
-				    _C99SUSv3_mixed_case_Inf_and_NaN);
 				break;
 			}
 
@@ -1451,9 +1445,6 @@ _ndoprnt(const CHAR_T *format, va_list in_args, FILE *iop, int prflag)
 			bp = cvtbuf;
 			if (*bp > '9') {
 				inf_nan = 1;
-				if (fcode == 'f')
-					inf_nan_mixed_case = (__xpg6 &
-					    _C99SUSv3_mixed_case_Inf_and_NaN);
 				break;
 			}
 
@@ -1532,8 +1523,6 @@ _ndoprnt(const CHAR_T *format, va_list in_args, FILE *iop, int prflag)
 			bp = cvtbuf;
 			if (*bp > '9') {
 				inf_nan = 1;
-				inf_nan_mixed_case = (__xpg6 &
-				    _C99SUSv3_mixed_case_Inf_and_NaN);
 				break;
 			}
 			if (*bp == '0')	/* the value converted is zero */
@@ -1757,67 +1746,6 @@ wide_S:
 
 
 				p = bp + strlen(bp);
-
-				/*
-				 * sec_display only needed if width
-				 * is specified (ie, "%<width>s")
-				 * Solaris behavior counts <width> in
-				 * screen column width.  (If XPG4 behavior,
-				 * <width> is counted in bytes.)
-				 */
-				if (width > 0 && __xpg4 == 0 &&
-				    MB_CUR_MAX > 1) {
-#define	NW	256
-					wchar_t wbuff[NW];
-					wchar_t *wp, *wptr;
-					size_t wpsize;
-					size_t nwc;
-
-					wp = NULL;
-					if ((nwc = mbstowcs(wbuff, bp,
-					    NW)) == (size_t)-1) {
-						/* Estimate width */
-						sec_display = strlen(bp);
-						goto mbs_err;
-					}
-					if (nwc < NW) {
-						wptr = wbuff;
-					} else {
-						/*
-						 * If widechar does not fit into
-						 * wbuff, allocate larger buffer
-						 */
-						if ((nwc =
-						    mbstowcs(NULL, bp, 0)) ==
-						    (size_t)-1) {
-							sec_display =
-							    strlen(bp);
-							goto mbs_err;
-						}
-						wpsize = (nwc + 1) *
-						    sizeof (wchar_t);
-						if ((wp = lmalloc(wpsize))
-						    == NULL) {
-							errno = ENOMEM;
-							return (EOF);
-						}
-						if ((nwc = mbstowcs(wp,
-						    bp, nwc)) == (size_t)-1) {
-							sec_display = \
-							    strlen(bp);
-							goto mbs_err;
-						}
-						wptr = wp;
-					}
-					sec_display = wcswidth(wptr, nwc);
-					if (sec_display == -1) {
-						sec_display =
-						    _rec_scrswidth(wptr, nwc);
-					}
-				mbs_err:
-					if (wp)
-						lfree(wp, wpsize);
-				}
 			} else { /* a strnlen function would be useful here! */
 				/*
 				 * If we've seen a dot, and count has been set
@@ -1850,52 +1778,9 @@ wide_S:
 						prec += _scrwidth(*wp);
 					p = (char *)wp;
 					sec_display = preco - prec;
-				} else if (__xpg4 == 0 && MB_CUR_MAX > 1) {
-					/*
-					 * Solaris behavior - count
-					 * precision as screen column width
-					 */
-					char *qp = bp;
-					int ncol, nbytes;
-					wchar_t wc;
-
-					ncol = 0;
-					preco = prec;
-					while (*qp) {
-						if (isascii(*qp)) {
-							qp++;
-							if (--prec == 0)
-								break;
-							continue;
-						}
-						if ((nbytes = mbtowc(&wc, qp,
-						    MB_LEN_MAX)) == -1) {
-							/* print illegal char */
-							nbytes = 1;
-							ncol = 1;
-						} else {
-							ncol = _scrwidth(wc);
-							if (ncol == 0) {
-								ncol = 1;
-							}
-						}
-
-						if ((prec -= ncol) >= 0) {
-							qp += nbytes;
-							if (prec == 0)
-								break;
-						} else {
-							break;
-						}
-					}
-					if (prec < 0)
-						prec += ncol;
-					p = qp;
-					sec_display = preco - prec;
 				} else {
 					/*
-					 * XPG4 behavior - count
-					 * precision as bytes.
+					 * Count precision as bytes.
 					 * We don't use strlen() because
 					 * the given char string may not
 					 * be null-terminated.
@@ -1946,18 +1831,12 @@ wide_S:
 		}
 
 		if (inf_nan) {
-			if (inf_nan_mixed_case) {
-				/* advance p */
-				for (p = bp + 1; *p != '\0'; p++)
-					;
-			} else {
-				int upper;
+			int upper;
 
-				/* advance p and make output all one case */
-				upper = _M_ISUPPER(fcode);
-				for (p = bp; *p != '\0'; p++)
-					*p = upper? toupper(*p) : tolower(*p);
-			}
+			/* advance p and make output all one case */
+			upper = _M_ISUPPER(fcode);
+			for (p = bp; *p != '\0'; p++)
+				*p = upper? toupper(*p) : tolower(*p);
 			if (sign) {
 				prefix = _P_HYPHEN;
 				prefixlength = 1;
@@ -1969,7 +1848,6 @@ wide_S:
 				prefixlength = 1;
 			}
 			inf_nan = 0;
-			inf_nan_mixed_case = 0;
 			flagword &= ~PADZERO; /* ignore 0 flag */
 		}
 
@@ -2482,25 +2360,4 @@ insert_decimal_point(CHAR_T *ep)
 	(void) memcpy(ep, dp, strlen(dp));
 	return (ep + strlen(dp));
 #endif
-}
-
-
-/*
- *  Recovery scrswidth function -
- *  this variant of wcswidth() accepts non-printable or illegal
- *  widechar characters.
- */
-static int
-_rec_scrswidth(wchar_t *wp, ssize_t n)
-{
-	int col;
-	int i;
-
-	col = 0;
-	while (*wp && (n-- > 0)) {
-		if ((i = _scrwidth(*wp++)) == 0)
-			i = 1;
-		col += i;
-	}
-	return (col);
 }

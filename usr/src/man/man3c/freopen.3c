@@ -42,6 +42,7 @@
 .\"
 .\" Portions Copyright (c) 1992, X/Open Company Limited  All Rights Reserved
 .\" Copyright (c) 2002, Sun Microsystems, Inc. All Rights Reserved.
+.\" Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 .\"
 .TH FREOPEN 3C "March 25, 2020"
 .SH NAME
@@ -66,8 +67,8 @@ pointed to by \fIfilename\fR and associates the stream pointed to by
 \fBfopen\fR(3C).
 .sp
 .LP
-If \fIfilename\fR is a null pointer and the application conforms to SUSv3 (see
-\fBstandards\fR(7)), the \fBfreopen()\fR function attempts to change the mode
+If \fIfilename\fR is a null pointer, the \fBfreopen()\fR function attempts to
+change the mode
 of the stream to that specified by \fImode\fR, as though the name of the file
 currently associated with the \fIstream\fR had been used. This behavior
 is not supported by streams that are backed by memory, such as
@@ -93,10 +94,6 @@ When \fBr\fR is specified, the file descriptor mode must be \fBO_RDONLY\fR or
 When \fBa\fR or \fBw\fR is specified, the file descriptor mode must be
 \fBO_WRONLY\fR or \fBO_RDWR\fR.
 .RE
-.sp
-.LP
-If the filename is a null pointer and the application does not conform to
-SUSv3, \fBfreopen()\fR returns a null pointer.
 .sp
 .LP
 The original stream is closed regardless of whether the subsequent open
@@ -135,20 +132,10 @@ to be created.
 \fB\fBEBADF\fR\fR
 .ad
 .RS 16n
-The application conforms to SUSv3, the \fIfilename\fR argument is a null
-pointer, and either the underlying file descriptor is not valid or the mode
+The \fIfilename\fR argument is a null pointer, and either the underlying file
+descriptor is not valid or the mode
 specified when the underlying file descriptor was opened does not support the
 file access modes requested by the \fImode\fR argument.
-.RE
-
-.sp
-.ne 2
-.na
-\fB\fBEFAULT\fR\fR
-.ad
-.RS 16n
-The application does not conform to SUSv3 and the \fIfilename\fR argument is a
-null pointer.
 .RE
 
 .sp

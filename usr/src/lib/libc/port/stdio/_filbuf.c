@@ -38,15 +38,6 @@
 #include <unistd.h>
 #include "stdiom.h"
 
-
-static int
-_xpg4_check(void)
-{
-	extern int	__xpg4;
-
-	return (__xpg4);
-}
-
 /* fill buffer, return first character or EOF */
 int
 _filbuf(FILE *iop)
@@ -91,17 +82,15 @@ _filbuf(FILE *iop)
 	 * indicator.
 	 */
 	if ((flag = iop->_flag) & _IOEOF) {
-		if (_xpg4_check()) {
-			/*
-			 * A previous read() has returned 0 (below),
-			 * therefore iop->_cnt was set to 0, and the EOF
-			 * indicator was set before returning EOF.  Reset
-			 * iop->_cnt to 0; it has likely been changed by
-			 * a function such as getc().
-			 */
-			iop->_cnt = 0;
-			return (EOF);
-		}
+		/*
+		 * A previous read() has returned 0 (below),
+		 * therefore iop->_cnt was set to 0, and the EOF
+		 * indicator was set before returning EOF.  Reset
+		 * iop->_cnt to 0; it has likely been changed by
+		 * a function such as getc().
+		 */
+		iop->_cnt = 0;
+		return (EOF);
 	}
 
 	/*

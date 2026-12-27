@@ -42,6 +42,7 @@
 .\"
 .\" Copyright (c) 1992, X/Open Company Limited. All Rights Reserved.
 .\" Portions Copyright (c) 2008, Sun Microsystems, Inc.  All Rights Reserved.
+.\" Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 .\"
 .TH FWSCANF 3C "Feb 17, 2023"
 .SH NAME
@@ -206,17 +207,13 @@ skipped, unless the conversion specification includes a \fB[\fR, \fBc\fR, or
 .LP
 An item is read from the input unless the conversion specification includes an
 \fBn\fR conversion wide-character. The length of the item read is limited to
-any specified maximum field width. In Solaris default mode, the input item is
-defined as the longest sequence of input wide-characters that forms a matching
-sequence. In some cases, \fBfwscanf()\fR might need to read several extra
-wide-characters beyond the end of the input item to find the end of a matching
-sequence. In C99/SUSv3 mode, the input item is defined as the longest sequence
-of input wide-characters that is, or is a prefix of, a matching sequence. With
-this definition, \fBfwscanf()\fR need only read at most one wide-character
-beyond the end of the input item. Therefore, in C99/SUSv3 mode, some sequences
-that are acceptable to \fBwcstod\fR(3C), \fBwcstol\fR(3C), and similar
-functions are unacceptable to \fBfwscanf()\fR. In either mode, \fBfwscanf()\fR
-attempts to push back any excess bytes read using \fBungetc\fR(3C). Assuming
+any specified maximum field width. The input item is defined as the longest
+sequence of input wide-characters that is, or is a prefix of, a matching
+sequence. With this definition, \fBfwscanf()\fR need only read at most one
+wide-character beyond the end of the input item. Therefore, some sequences that
+are acceptable to \fBwcstod\fR(3C), \fBwcstol\fR(3C), and similar functions are
+unacceptable to \fBfwscanf()\fR. \fBfwscanf()\fR attempts to push back any
+excess bytes read using \fBungetc\fR(3C). Assuming
 all such attempts succeed, the first wide-character, if any, after the input
 item remains unread. If the length of the input item is 0, the conversion
 fails. This condition is a matching failure unless end-of-file, an encoding

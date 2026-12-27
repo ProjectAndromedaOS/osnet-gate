@@ -45,6 +45,7 @@
 .\" Copyright (c) 2008, Sun Microsystems, Inc.  All Rights Reserved
 .\" Copyright 2019, Joyent, Inc.
 .\" Copyright 2023, Bill Sommerfeld
+.\" Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 .\"
 .TH MAKE 1 "March 8, 2019"
 .SH NAME
@@ -64,14 +65,6 @@ make \- maintain, update, and regenerate related programs and files
      [\fB-n\fR] [\fB-p\fR] [\fB-P\fR] [\fB-q\fR] [\fB-r\fR] [\fB-s\fR] [\fB-S\fR] [\fB-t\fR] [\fB-V\fR] [\fB-w\fR]
      [\fB-f\fR \fImakefile\fR]... [\fB-K\fR \fIstatefile\fR]... [\fItarget\fR]...
      [\fImacro\fR = \fIvalue\fR...]
-.fi
-
-.LP
-.nf
-\fB/usr/xpg4/bin/make\fR [\fB-d\fR] [\fB-dd\fR] [\fB-D\fR] [\fB-DD\fR]
-     [\fB-e\fR] [\fB-i\fR]  [\fB-j\fR \fImaxjobs\fR] [\fB-k\fR] [\fB-m\fR \fI{serial | parallel}\fR]
-     [\fB-n\fR] [\fB-p\fR] [\fB-P\fR] [\fB-q\fR] [\fB-r\fR] [\fB-s\fR] [\fB-S\fR] [\fB-t\fR] [\fB-V\fR] [\fB-w\fR]
-     [\fB-f\fR \fImakefile\fR]... [\fItarget\fR]... [\fImacro\fR = \fIvalue\fR...]
 .fi
 
 .SH DESCRIPTION
@@ -239,8 +232,8 @@ in the working directory, \fBmake\fR attempts to use it.  If there is an
 \fBSCCS\fR history file (\fBSCCS/s.Makefile\fR) that is newer, \fBmake\fR
 attempts to retrieve and use the most recent version.
 .RE
-When no \fImakefile\fR is specified, \fB/usr/bin/make\fR in POSIX mode and
-\fB/usr/xpg4/bin/make\fR try the following files in sequence:
+When no \fImakefile\fR is specified, \fBmake\fR in POSIX mode tries the
+following files in sequence:
 .RS +4
 .TP
 .ie t \(bu
@@ -2594,7 +2587,7 @@ state file in the local directory
 
 .SH ATTRIBUTES
 See \fBattributes\fR(7) for descriptions of the following attributes:
-.SS "/usr/xpg4/bin/make"
+.sp
 .TS
 box;
 cw(2.75i) |cw(2.75i)

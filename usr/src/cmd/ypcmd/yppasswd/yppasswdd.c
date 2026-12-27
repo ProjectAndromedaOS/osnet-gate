@@ -22,6 +22,7 @@
 /*
  * Copyright 2005 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <stdio.h>
@@ -156,9 +157,9 @@ main(int argc, char **argv)
 
 	for (i = 1, errorflag = 0, dfexcl = 0; i < argc; i++) {
 		if (argv[i][0] == '-' && argv[i][1] == 'm') {
-		    if (access("/usr/ccs/bin/make", X_OK) < 0)
+		    if (access("/usr/sdk/bin/make", X_OK) < 0)
 			fprintf(stderr,
-				"%s: /usr/ccs/bin/make is not available, "
+				"%s: /usr/sdk/bin/make is not available, "
 				"ignoring -m option",
 				argv[0]);
 		    else {

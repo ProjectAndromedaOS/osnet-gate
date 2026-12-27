@@ -55,7 +55,6 @@
 #include <stdlib.h>
 #include <errno.h>
 #include "stdiom.h"
-#include "xpg6.h"
 
 /* Final argument to _endopen depends on build environment */
 #define	LARGE_OPEN		(_FILE_OFFSET_BITS == 64)
@@ -197,7 +196,7 @@ freopen(const char *name, const char *type, FILE *iop)
 	FILE *rc;
 	rmutex_t *lk;
 
-	if (name == NULL && __xpg6 & _C99SUSv3_freopen_NULL_filename) {
+	if (name == NULL) {
 		/*
 		 * XPG6:  If name is a null pointer, freopen will attempt to
 		 * change the mode of the stream to that specified by type.

@@ -21,6 +21,7 @@
 #
 # Copyright 2010 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 #
 # This is a clean script for removable disks
@@ -151,7 +152,7 @@ find_fs()
 			    sed -n '/^gen_volume_label: .\(.*\).$/s//\1/p'`"
 			if [ "$gen_volume_label" != "" ]; then
 				FSNAME="`echo $gen_volume_label | \
-				    /usr/xpg4/bin/tr '[:upper:] ' '[:lower:]_'`"
+				    /usr/bin/tr '[:upper:] ' '[:lower:]_'`"
 			fi
 			# For consistency, hsfs filesystems detected at
 			# /dev/dsk/*p0 are mounted as /dev/dsk/*s2
@@ -460,7 +461,7 @@ if [ "$MODE" = "allocate" ]; then
 	if [ -n "$3" ]; then			# e.g., "joeuser"
 		VOLUME_USER=$3
 	else
-		VOLUME_USER=`/usr/xpg4/bin/id -u -nr`
+		VOLUME_USER=`/usr/bin/id -u -nr`
 	fi
 else
 	# If there's a directory for the device under /<mediatype>, get the 
@@ -472,7 +473,7 @@ else
 		if [ -n "$3" ]; then
 			VOLUME_USER=$3
 		else
-			VOLUME_USER=`/usr/xpg4/bin/id -u -nr`
+			VOLUME_USER=`/usr/bin/id -u -nr`
 		fi
 	fi
 fi    

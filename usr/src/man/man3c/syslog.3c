@@ -32,6 +32,7 @@
 .\" All rights reserved.
 .\" Portions Copyright (c) 1992, X/Open Company Limited  All Rights Reserved
 .\" Copyright (c) 2009, Sun Microsystems, Inc.  All Rights Reserved.
+.\" Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 .\"
 .TH SYSLOG 3C "May 13, 2017"
 .SH NAME
@@ -221,7 +222,7 @@ The authentication / security / authorization system: \fBlogin\fR(1),
 \fB\fBLOG_LPR\fR\fR
 .ad
 .RS 14n
-The line printer spooling system: \fBlpr\fR(1B), \fBlpc\fR(1B).
+The line printer spooling system.
 .RE
 
 .sp
@@ -522,8 +523,6 @@ Standard	See \fBstandards\fR(7).
 .BR crontab (1),
 .BR logger (1),
 .BR login (1),
-.BR lpc (1B),
-.BR lpr (1B),
 .BR printf (3C),
 .BR syslog.conf (5),
 .BR attributes (7),

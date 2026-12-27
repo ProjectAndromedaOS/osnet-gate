@@ -70,8 +70,6 @@ export CODEMGR_WS="${CODEMGR_WS:-`git rev-parse --show-toplevel`}"
 # for example:
 # export PRIMARY_CC=gcc10,/opt/gcc-10/bin/gcc,gnu
 # export PRIMARY_CCC=gcc10,/opt/gcc-10/bin/g++,gnu
-# export SHADOW_CCS=studio12,/opt/SUNWspro/bin/cc,sun
-# export SHADOW_CCCS=studio12,/opt/SUNWspro/bin/CC,sun
 #
 # There can be several space-separated entries in SHADOW_* to run multiple
 # shadow compilers.

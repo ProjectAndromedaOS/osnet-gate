@@ -43,6 +43,7 @@
 .\" Copyright 1989 AT&T
 .\" Copyright (c) 1992, X/Open Company Limited.  All Rights Reserved.
 .\" Portions Copyright (c) 2005, Sun Microsystems, Inc.  All Rights Reserved.
+.\" Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 .\"
 .TH OD 1 "May 20, 2005"
 .SH NAME
@@ -61,13 +62,7 @@ od \- octal dump
 
 .LP
 .nf
-\fB/usr/xpg4/bin/od\fR [\fB-bcCDdFfOoSsvXx\fR] [\fIfile\fR] [\fIoffset_string\fR]
-.fi
-
-.LP
-.nf
-\fB/usr/xpg4/bin/od\fR [\fB-bcCDdFfOoSsvXx\fR] [\fB-A\fR \fIaddress_base\fR]
-     [\fB-j\fR \fIskip\fR] [\fB-N\fR \fIcount\fR] [\fB-t\fR \fItype_string\fR]... [\fIfile\fR]...
+\fB/usr/bin/od\fR [\fB-bcCDdFfOoSsvXx\fR] [\fIfile\fR] [\fIoffset_string\fR]
 .fi
 
 .SH DESCRIPTION
@@ -141,42 +136,6 @@ offset base is displayed in octal.
 Interprets bytes in octal.  This is equivalent to \fB-t\fR \fBo1\fR.
 .RE
 
-.SS "/usr/bin/od"
-.sp
-.ne 2
-.na
-\fB\fB-c\fR \fR
-.ad
-.RS 7n
-Displays single-byte characters. Certain non-graphic characters appear as
-C-language escapes:
-.sp
-.in +2
-.nf
-null	        \fB\e0\fR
-backspace	   \fB\eb\fR
-form-feed	   \fB\ef\fR
-new-line	   \fB\en\fR
-return	   \fB\er\fR
-tab	        \fB\et\fR
-.fi
-.in -2
-.sp
-
-Others appear as 3-digit octal numbers. For example:
-.sp
-.in +2
-.nf
-\fBecho "hello world" | od \(mic\fR
-0000000   h   e   l   l   o       w   o   r   l   d  \en
-0000014
-.fi
-.in -2
-.sp
-
-.RE
-
-.SS "/usr/xpg4/bin/od"
 .sp
 .ne 2
 .na
@@ -484,10 +443,9 @@ Interprets long words in hex. This is equivalent to \fB-t\fR \fBx4\fR.
 .RE
 
 .SH OPERANDS
-.SS "/usr/bin/od"
 .sp
 .LP
-The following operands are supported for \fB/usr/bin/od\fR only:
+The following operands are supported:
 .sp
 .ne 2
 .na
@@ -575,49 +533,6 @@ overrides octal, and it is an error to specify both hexadecimal and decimal
 conversions in the same offset operand.
 .RE
 
-.SS "/usr/xpg4/bin/od"
-.sp
-.LP
-The following operands are supported for \fB/usr/xpg4/bin/od\fR only:
-.sp
-.ne 2
-.na
-\fB\fIfile\fR \fR
-.ad
-.RS 29n
-Same as \fB/usr/bin/od\fR, except only one of the first two conditions must be
-true.
-.RE
-
-.sp
-.ne 2
-.na
-\fB\fB[+] [0] \fR\fIoffset\fR \fB[.]\|[b|B]\fR\fR
-.ad
-.br
-.na
-\fB\fB+ [\fR\fIoffset\fR] \fB[.]\fR\fR
-.ad
-.br
-.na
-\fB\fB[+][0x]\fR[\fIoffset\fR]\fR
-.ad
-.br
-.na
-\fB\fB[+][0x]\fR \fIoffset\fR\fB\|[B]\fR\fR
-.ad
-.br
-.na
-\fB\fB+x [\fR\fIoffset\fR\fB]\fR\fR
-.ad
-.br
-.na
-\fB\fB+x\fR\fIoffset \fR\fB[B]\fR\fR
-.ad
-.RS 29n
-Description of \fIoffset_string\fR is the same as for \fB/usr/bin/od\fR.
-.RE
-
 .SH ENVIRONMENT VARIABLES
 .sp
 .LP
@@ -650,22 +565,6 @@ An error occurred.
 .sp
 .LP
 See \fBattributes\fR(7) for descriptions of the following attributes:
-.SS "/usr/bin/od"
-.sp
-
-.sp
-.TS
-box;
-c | c
-l | l .
-ATTRIBUTE TYPE	ATTRIBUTE VALUE
-_
-CSI	enabled
-.TE
-
-.SS "/usr/xpg4/bin/od"
-.sp
-
 .sp
 .TS
 box;

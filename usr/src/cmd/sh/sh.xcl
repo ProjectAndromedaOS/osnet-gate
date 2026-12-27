@@ -21,6 +21,7 @@
 #
 # Copyright 2006 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 #
 # ident	"%Z%%M%	%I%	%E% SMI"
@@ -118,7 +119,6 @@ msgid  "unset"
 msgid  "wait"
 msgid  "SHELL"
 msgid  ""
-msgid  "/usr/ucb"
 msgid  "/usr/bin"
 msgid  "(){\n"
 msgid  "\n}\n"
@@ -203,7 +203,6 @@ msgid  "/tmp/sh%u"
 msgid  "# "
 msgid  "/usr/lib/locale"
 msgid  "/bin"
-msgid  "/usr/5bin"
 msgid  "LC_ALL"
 msgid  "LC_MESSAGES"
 msgid  "/usr/bin/pfexec"

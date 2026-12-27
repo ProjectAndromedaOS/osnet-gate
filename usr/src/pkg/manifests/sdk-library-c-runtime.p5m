@@ -21,8 +21,6 @@ link path=usr/ccs/lib/values-Xa.o target=../../lib/values-Xa.o
 link path=usr/ccs/lib/values-Xc.o target=../../lib/values-Xc.o
 link path=usr/ccs/lib/values-Xs.o target=../../lib/values-Xs.o
 link path=usr/ccs/lib/values-Xt.o target=../../lib/values-Xt.o
-link path=usr/ccs/lib/values-xpg4.o target=../../lib/values-xpg4.o
-link path=usr/ccs/lib/values-xpg6.o target=../../lib/values-xpg6.o
 file path=usr/lib/crt1.o
 file path=usr/lib/crti.o
 file path=usr/lib/crtn.o
@@ -32,7 +30,5 @@ file path=usr/lib/values-Xa.o
 file path=usr/lib/values-Xc.o
 file path=usr/lib/values-Xs.o
 file path=usr/lib/values-Xt.o
-file path=usr/lib/values-xpg4.o
-file path=usr/lib/values-xpg6.o
 license cr_Sun license=cr_Sun
 license lic_CDDL license=lic_CDDL

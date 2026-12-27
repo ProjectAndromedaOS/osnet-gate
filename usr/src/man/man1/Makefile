@@ -299,7 +299,6 @@ MANFILES=	acctcom.1			\
 		ranlib.1			\
 		rcapstat.1			\
 		rcp.1				\
-		rdist.1				\
 		read.1				\
 		readonly.1			\
 		refer.1				\

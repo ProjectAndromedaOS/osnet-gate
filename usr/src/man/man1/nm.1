@@ -44,6 +44,7 @@
 .\" Portions Copyright (c) 1992, X/Open Company Limited  All Rights Reserved
 .\" Copyright (c) 2007, Sun Microsystems, Inc.  All Rights Reserved
 .\" Copyright 2019, Joyent, Inc.
+.\" Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 .\"
 .TH NM 1 "March 26, 2019"
 .SH NAME
@@ -52,12 +53,6 @@ nm \- print name list of an object file
 .LP
 .nf
 \fB/usr/bin/nm\fR [\fB-ACDhilnPprRsTuVv\fR] [\fB-efox\fR] [\fB-g\fR | \fB-u\fR]
-     [\fB-t\fR \fIformat\fR] \fIfile\fR...
-.fi
-
-.LP
-.nf
-\fB/usr/xpg4/bin/nm\fR [\fB-ACDhilnPprRsTuVv\fR] [\fB-efox\fR] [\fB-g\fR | \fB-u\fR]
      [\fB-t\fR \fIformat\fR] \fIfile\fR...
 .fi
 
@@ -403,16 +398,7 @@ The offset is written in hexadecimal.
 This option has been deprecated. For more information, see \fBNOTES\fR below.
 .RE
 
-.SS "/usr/bin/nm"
-.ne 2
-.na
-\fB\fB-u\fR\fR
-.ad
-.RS 6n
-Prints undefined symbols only.
-.RE
-
-.SS "/usr/xpg4/bin/nm"
+.sp
 .ne 2
 .na
 \fB\fB-u\fR\fR

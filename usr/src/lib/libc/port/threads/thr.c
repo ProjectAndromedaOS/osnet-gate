@@ -1491,13 +1491,6 @@ libc_init(void)
 	if (setmask)
 		(void) restore_signals(self);
 
-	/*
-	 * Make private copies of __xpg4 and __xpg6 so libc can test
-	 * them after this point without invoking the dynamic linker.
-	 */
-	libc__xpg4 = __xpg4;
-	libc__xpg6 = __xpg6;
-
 	init_sigev_thread();
 	init_aio();
 

@@ -6,6 +6,7 @@
 ## Copyright 2018 Nexenta Systems, Inc.  All rights reserved.
 ## Copyright 2019 Joyent, Inc.
 ## Copyright 2026 Oxide Computer Company
+## Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 ##
 ## CDDL HEADER START
 ##
@@ -2397,10 +2398,8 @@ label=AUE_rshd
 # See audit_rshd.c
 
 label=AUE_shutdown_solaris
-  title=shutdown
-  program=/usr/ucb/shutdown
-  format=user
-# See audit_shutdown.c
+# obsolete
+  skip=Not used
 
 label=AUE_smserverd
   program=/usr/lib/smedia/rpc.smserverd

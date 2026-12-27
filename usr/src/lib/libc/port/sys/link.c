@@ -21,14 +21,13 @@
 
 /*
  * Copyright (c) 2010, Oracle and/or its affiliates. All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include "lint.h"
 #include <unistd.h>
 #include <fcntl.h>
 #include <sys/syscall.h>
-
-extern	int __xpg4; /* defined in port/gen/xpg4.c; 0 if not xpg4/xpg4v2 */
 
 int
 linkat(int fd1, const char *path1, int fd2, const char *path2, int flag)
@@ -42,23 +41,7 @@ link(const char *path1, const char *path2)
 {
 	/*
 	 * XPG4v2 link() requires that the link count of a symbolic
-	 * link target be updated rather than the link itself.  This
-	 * matches SunOS 4.x and other BSD based implementations.
-	 * However, the SVR4 merge apparently introduced the change
-	 * that allowed link(src, dest) when "src" was a symbolic link,
-	 * to create "dest" as a hard link to "src".  Hence, the link
-	 * count of the symbolic link is updated rather than the target
-	 * of the symbolic link. This latter behavior remains for
-	 * non-XPG4 based environments. For a more detailed discussion,
-	 * see bug 1256170.
+	 * link target be updated rather than the link itself.
 	 */
-	if (__xpg4 != 0)
-		return (linkat(AT_FDCWD, path1, AT_FDCWD, path2,
-		    AT_SYMLINK_FOLLOW));
-
-#if defined(_RETAIN_OLD_SYSCALLS)
-	return (syscall(SYS_link, path1, path2));
-#else
-	return (linkat(AT_FDCWD, path1, AT_FDCWD, path2, 0));
-#endif
+	return (linkat(AT_FDCWD, path1, AT_FDCWD, path2, AT_SYMLINK_FOLLOW));
 }

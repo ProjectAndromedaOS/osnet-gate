@@ -28,6 +28,7 @@
  * Copyright (c) 2011 by Delphix. All rights reserved.
  * Copyright 2026 Oxide Computer Company
  * Copyright 2026 RackTop Systems, Inc.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include "lint.h"
@@ -40,7 +41,6 @@
 #include <paths.h>
 
 extern const char **_environ;
-extern int libc__xpg4;
 
 extern pid_t __spawn(const char *, const void *, uint32_t, const void *,
     uint32_t);
@@ -376,7 +376,7 @@ posix_spawnp(pid_t *pidp, const char *file,
 
 	if (pathstr == NULL) {
 		/*
-		 * XPG4:  pathstr is equivalent to _CS_PATH, except that
+		 * pathstr is equivalent to _CS_PATH, except that
 		 * :/usr/sbin is appended when root, and pathstr must end
 		 * with a colon when not root.  Keep these paths in sync
 		 * with _CS_PATH in confstr.c.  Note that pathstr must end
@@ -385,19 +385,9 @@ posix_spawnp(pid_t *pidp, const char *file,
 		 * from the current directory.
 		 */
 		if (geteuid() == 0 || getuid() == 0) {
-			if (!libc__xpg4) {
-				pathstr = "/usr/sbin:/usr/ccs/bin:/usr/bin";
-			} else {
-				pathstr = "/usr/xpg4/bin:/usr/ccs/bin:"
-				    "/usr/bin:/opt/SUNWspro/bin:/usr/sbin";
-			}
+			pathstr = "/usr/bin:/usr/sbin";
 		} else {
-			if (!libc__xpg4) {
-				pathstr = "/usr/ccs/bin:/usr/bin:";
-			} else {
-				pathstr = "/usr/xpg4/bin:/usr/ccs/bin:"
-				    "/usr/bin:/opt/SUNWspro/bin:";
-			}
+			pathstr = "/usr/bin:";
 		}
 	}
 

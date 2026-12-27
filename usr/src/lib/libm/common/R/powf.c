@@ -30,8 +30,6 @@
 #pragma weak __powf = powf
 
 #include "libm.h"
-#include "xpg6.h"	/* __xpg6 */
-#define	_C99SUSv3_pow	_C99SUSv3_pow_treats_Inf_as_an_even_int
 
 /* INDENT OFF */
 static const double
@@ -133,11 +131,10 @@ powf(float x, float y) {
 
 	if (jy == 0)
 		return (one);	/* x**+-0 = 1 */
-	else if (ix == 0x3f800000 && (__xpg6 & _C99SUSv3_pow) != 0)
+	else if (ix == 0x3f800000)
 		return (one);	/* C99: 1**anything = 1 */
 	else if (((0x7f800000 - jx) | (0x7f800000 - jy)) < 0)
 		return (fx * fy);	/* at least one of x or y is NaN */
-					/* includes Sun: 1**NaN = NaN */
 	/* INDENT OFF */
 	/*
 	 * determine if y is an odd int
@@ -162,12 +159,7 @@ powf(float x, float y) {
 	if ((jy & ~0x7f800000) == 0) {
 		if (jy == 0x7f800000) {		/* y is +-inf */
 			if (jx == 0x3f800000) {
-				if ((__xpg6 & _C99SUSv3_pow) != 0)
-					fz = one;
-						/* C99: (-1)**+-inf is 1 */
-				else
-					fz = fy - fy;
-						/* Sun: (+-1)**+-inf = NaN */
+				fz = one;	/* C99: (-1)**+-inf is 1 */
 			} else if (jx > 0x3f800000) {
 						/* (|x|>1)**+,-inf = inf,0 */
 				if (iy > 0)

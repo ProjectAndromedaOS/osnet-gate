@@ -24,6 +24,7 @@
  * Use is subject to license terms.
  *
  * Copyright 2021 OmniOS Community Edition (OmniOSce) Association.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -159,9 +160,9 @@ static const char *script = "\n"
  * "special shell built-ins" which cannot be bound to a specific
  * PATH element) - otherwise we may execute the wrong command
  * if an executable with the same name sits in a PATH element
- * before /usr/bin (e.g. /usr/xpg4/bin/ls would be executed
+ * before /usr/bin (e.g. /usr/local/bin/ls would be executed
  * before /usr/bin/ls if the path was something like
- * PATH=/usr/xpg4/bin:/usr/bin).
+ * PATH=/usr/local/bin:/usr/bin).
  */
 "if [[ \"${cmd}\" != ~(Elr)(alias|unalias|command) ]] && "
 	"! alias \"${cmd}\" >/dev/null 2>&1 ; then\n"

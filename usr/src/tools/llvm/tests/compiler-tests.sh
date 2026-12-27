@@ -304,8 +304,7 @@ check "ct-static-analyzer-reports-the-null-dereference" \
 S=$X/sdkroot
 mkdir -p "$S/usr/sdk/lib" &&
     (cd "$S/usr/sdk/lib" &&
-    : > crt1.o && : > crti.o && : > crtn.o && : > values-Xa.o &&
-    : > values-xpg6.o)
+    : > crt1.o && : > crti.o && : > crtn.o && : > values-Xa.o)
 job() {	# FILE PROG: the arguments of the job of PROG in -### FILE, one a line
 	grep -E "^ *\"[^\"]*/$2\" " "$1" | head -1 | tr ' ' '\n' |
 	    sed -e 's/^"//' -e 's/"$//' | sed '/^$/d'
@@ -369,7 +368,7 @@ for t in x86_64 aarch64; do
 		job "$X/$t-ld-$k" ld.lld | sed -e '1d' -e "s,^$rd/,RES/," |
 		    tr '\n' ' ' > "$X/$t-ld-$k.args"
 	done
-	crt="$L/crti.o $L/values-Xa.o $L/values-xpg6.o"
+	crt="$L/crti.o $L/values-Xa.o"
 	rt="RES/lib/$tr/clang_rt.crtbegin.o"
 	re="RES/lib/$tr/clang_rt.crtend.o"
 	b="RES/lib/$tr/libclang_rt.builtins.a"

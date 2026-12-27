@@ -23,6 +23,7 @@
  * Copyright 2008 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
  * Copyright 2024 Oxide Computer Company
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*	Copyright (c) 1988 AT&T	*/
@@ -49,8 +50,6 @@
 #include <paths.h>
 
 static const char *execat(const char *, const char *, char *);
-
-extern  int __xpg4;	/* defined in xpg4.c; 0 if not xpg4-compiled program */
 
 /*VARARGS1*/
 int
@@ -123,28 +122,18 @@ execvpe_int(const char *name, char *const *argv, char *const *envp,
 	}
 	if ((pathstr = getenv("PATH")) == NULL) {
 		/*
-		 * XPG4:  pathstr is equivalent to CSPATH, except that
+		 * pathstr is equivalent to _CS_PATH, except that
 		 * :/usr/sbin is appended when root, and pathstr must end
 		 * with a colon when not root.  Keep these paths in sync
-		 * with CSPATH in confstr.c.  Note that pathstr must end
+		 * with _CS_PATH in confstr.c.  Note that pathstr must end
 		 * with a colon when not root so that when name doesn't
 		 * contain '/', the last call to execat() will result in an
 		 * attempt to execv name from the current directory.
 		 */
 		if (geteuid() == 0 || getuid() == 0) {
-			if (__xpg4 == 0) {	/* not XPG4 */
-				pathstr = "/usr/sbin:/usr/ccs/bin:/usr/bin";
-			} else {		/* XPG4 (CSPATH + /usr/sbin) */
-				pathstr = "/usr/xpg4/bin:/usr/ccs/bin:/usr/bin:"
-				    "/opt/SUNWspro/bin:/usr/sbin";
-			}
+			pathstr = "/usr/bin:/usr/sbin";
 		} else {
-			if (__xpg4 == 0) {	/* not XPG4 */
-				pathstr = "/usr/ccs/bin:/usr/bin:";
-			} else {		/* XPG4 (CSPATH) */
-				pathstr = "/usr/xpg4/bin:/usr/ccs/bin:"
-				    "/usr/bin:/opt/SUNWspro/bin:";
-			}
+			pathstr = "/usr/bin:";
 		}
 	}
 	cp = strchr(name, '/')? (const char *)"": pathstr;

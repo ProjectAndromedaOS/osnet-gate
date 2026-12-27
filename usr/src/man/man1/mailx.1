@@ -43,6 +43,7 @@
 .\" Copyright 1989 AT&T
 .\" Portions Copyright (c) 1992, X/Open Company Limited  All Rights Reserved
 .\" Copyright (c) 2001, Sun Microsystems, Inc.  All Rights Reserved
+.\" Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 .\"
 .TH MAILX 1 "Dec 18, 2014"
 .SH NAME
@@ -58,16 +59,6 @@ mailx \- interactive message processing system
 .nf
 \fBmailx\fR [\fB-BdFintUv~\fR] [\fB-b\fR \fIbcc\fR] [\fB-c\fR \fIcc\fR] [\fB-h\fR \fInumber\fR]
      [\fB-r\fR \fIaddress\fR] [\fB-s\fR \fIsubject\fR] \fIrecipient\fR...
-.fi
-
-.LP
-.nf
-\fB/usr/ucb/mail\fR ...
-.fi
-
-.LP
-.nf
-\fB/usr/ucb/Mail\fR ...
 .fi
 
 .SH DESCRIPTION
@@ -234,7 +225,7 @@ Do not print initial header summary.
 \fB\fB-n\fR\fR
 .ad
 .RS 17n
-Do not initialize from the system default \fBmailx.rc\fR or \fBMail.rc\fR file.
+Do not initialize from the system default \fBmailx.rc\fR file.
 See USAGE.
 .RE
 
@@ -342,8 +333,7 @@ Addressee of message.
 .SS "Starting Mail"
 .LP
 At startup time, \fBmailx\fR executes the system startup file
-\fB/etc/mail/mailx.rc\fR. If invoked as \fBmail\fR or \fBMail\fR, the system
-startup file \fB/etc/mail/Mail.rc\fR is used instead.
+\fB/etc/mail/mailx.rc\fR.
 .sp
 .LP
 The system startup file sets  up initial display options and alias lists and
@@ -1143,8 +1133,7 @@ commands.
 Print the specified messages. If \fBcrt\fR is set, the messages longer than the
 number of lines specified by the \fBcrt\fR variable are paged through the
 command specified by the \fBPAGER\fR variable. The default command is
-\fBpg\fR(1) or if the \fBbsdcompat\fR variable is set, the default is
-\fBmore\fR(1). See ENVIRONMENT VARIABLES. Same as the \fBp\fRrint and
+\fBpg\fR(1). See ENVIRONMENT VARIABLES. Same as the \fBp\fRrint and
 \fBt\fRype commands.
 .RE
 
@@ -1249,8 +1238,7 @@ Preserve the specified messages in the \fBmailbox\fR.
 Print the specified messages. If \fBcrt\fR is set, the messages longer than the
 number of lines specified by the \fBcrt\fR variable are paged through the
 command specified by the \fBPAGER\fR variable. The default command is
-\fBpg\fR(1) or if the \fBbsdcompat\fR variable is set, the default is
-\fBmore\fR(1). See ENVIRONMENT VARIABLES. Same as the \fBmo\fRre and \fBpa\fRge
+\fBpg\fR(1). See ENVIRONMENT VARIABLES. Same as the \fBmo\fRre and \fBpa\fRge
 commands.
 .RE
 
@@ -2038,8 +2026,7 @@ option. Enabled by default.
 Automatically incorporate new messages into the current session as they arrive.
 This has an affect similar to issuing the \fBinc\fR command every time the
 command prompt is displayed. Disabled by default, but \fBautoinc\fR is set in
-the default system startup file for \fBmailx\fR; it is not set for
-\fB/usr/ucb/mail\fR or \fB/usr/ucb/Mail\fR.
+the default system startup file for \fBmailx\fR.
 .RE
 
 .sp
@@ -2060,17 +2047,6 @@ commands. Disabled by default.
 .RS 26n
 Enable the special-casing of exclamation points (!) in shell escape command
 lines as in \fBvi\fR(1). Disabled by default.
-.RE
-
-.sp
-.ne 2
-.na
-\fB\fBbsdcompat\fR\fR
-.ad
-.RS 26n
-Set automatically if \fBmailx\fR is invoked as \fBmail\fR or \fBMail\fR. Causes
-\fBmailx\fR to use \fB/etc/mail/Mail.rc\fR as the system startup file. Changes
-the default pager to \fBmore\fR(1).
 .RE
 
 .sp
@@ -2389,8 +2365,7 @@ entry.
 \fB\fBprompt=\fR\fIstring\fR\fR
 .ad
 .RS 26n
-Set the \fIcommand mode\fR prompt to \fIstring\fR. Default is "\fB? \fR",
-unless the \fBbsdcompat\fR variable is set, then the default is "\fB&\fR".
+Set the \fIcommand mode\fR prompt to \fIstring\fR. Default is "\fB? \fR".
 .RE
 
 .sp
@@ -2677,8 +2652,7 @@ another file.  Default is \fB$HOME/mbox\fR.
 .ad
 .RS 14n
 The command to use as a filter for paginating output. This can also be used to
-specify the options to be used.  Default is \fBpg\fR(1), or if the
-\fBbsdcompat\fR variable is set, the default is \fBmore\fR(1). See \fBInternal
+specify the options to be used.  Default is \fBpg\fR(1). See \fBInternal
 Variables\fR.
 .RE
 
@@ -2787,17 +2761,6 @@ optional system startup file for \fBmailx\fR only
 .sp
 .ne 2
 .na
-\fB\fB/etc/mail/Mail.rc\fR\fR
-.ad
-.sp .6
-.RS 4n
-BSD compatibility system-wide startup file for \fB/usr/ucb/mail\fR and
-\fB/usr/ucb/Mail\fR
-.RE
-
-.sp
-.ne 2
-.na
 \fB\fB/tmp/R[emqsx]*\fR\fR
 .ad
 .sp .6
@@ -2855,8 +2818,6 @@ Interface Stability	Standard
 .BR sh (1),
 .BR vacation (1),
 .BR vi (1),
-.BR biff (1B),
-.BR mail (1B),
 .BR uucp (1C),
 .BR aliases (5),
 .BR passwd (5),

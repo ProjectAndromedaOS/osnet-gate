@@ -1,5 +1,6 @@
 #
 # Copyright (c) 2000, 2005 Oracle and/or its affiliates. All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 #
@@ -756,7 +757,7 @@ close($fh1);
 
 
 start("Test getprojid");
-($s) = `/usr/xpg4/bin/id -p` =~ /projid=(\d+)/;
+($s) = `/usr/bin/id -p` =~ /projid=(\d+)/;
 defined($s) && $s == getprojid() ? pass() : fail();
 
 start("Test fgetprojent");

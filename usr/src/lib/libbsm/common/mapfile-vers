@@ -20,6 +20,7 @@
 #
 #
 # Copyright (c) 2006, 2010, Oracle and/or its affiliates. All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 #
@@ -224,9 +225,6 @@ SYMBOL_VERSION SUNWprivate_1.1 {
 	audit_rshd_setup;
 	audit_rshd_success;
 	audit_settid;
-	audit_shutdown_fail;
-	audit_shutdown_setup;
-	audit_shutdown_success;
 	__audit_syslog;
 	aug_audit;
 	aug_get_machine;

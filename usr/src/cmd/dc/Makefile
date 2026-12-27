@@ -23,12 +23,10 @@
 # Use is subject to license terms.
 #
 # Copyright (c) 2018, Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
 PROG= dc
-XPG6PROG= dc
-XD= exobjs.xpg6
 EXOBJS= dc.o
-XPG6EXOBJS= exobjs.xpg6/dc.o
 
 include ../Makefile.cmd
 
@@ -43,32 +41,15 @@ SMATCH=off
 
 .KEEP_STATE:
 
-all: $(MAPFILE.NGB) $(PROG) $(XPG6)
+all: $(MAPFILE.NGB) $(PROG)
 
 $(PROG): $(EXOBJS)
 	$(LINK.c) -o $@ $(EXOBJS) $(LDLIBS)
 	$(POST_PROCESS)
 
-
-$(XPG6): $(XD) $(XPG6EXOBJS)
-	$(LINK.c) -o $@ $(XPG6EXOBJS) $(LDLIBS)
-	$(POST_PROCESS)
-
-
-install: all $(ROOTPROG) $(ROOTXPG6PROG)
+install: all $(ROOTPROG)
 
 clean:
-	-@rm -rf $(EXOBJS) $(XD) $(PROG) $(XPG6)
-
-$(XPG6EXOBJS): $(XD)
-
-$(XD)/%.o:	%.c
-	$(COMPILE.c) -o $@ $<
-
-$(XD):
-	-@mkdir -p $@
-
+	-@rm -rf $(EXOBJS) $(PROG)
 
 include ../Makefile.targ
-
-$(XPG6) := CFLAGS += -DXPG6

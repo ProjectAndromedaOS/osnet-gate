@@ -43,6 +43,7 @@
 .\" Copyright 1989 AT&T
 .\" Copyright (c) 2001, The IEEE and The Open Group.  All Rights Reserved.
 .\" Copyright (c) 2008, Sun Microsystems, Inc. All Rights Reserved.
+.\" Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 .\"
 .TH SCANF 3C "Jul 10, 2008"
 .SH NAME
@@ -221,17 +222,13 @@ unless the conversion specification includes a \fB[\fR, \fBc\fR, \fBC\fR, or
 An item is read from the input unless the conversion specification includes an
 \fBn\fR conversion character. The length of the item read is limited to any
 specified maximum field width, which is interpreted in either characters or
-bytes depending on the conversion character. In Solaris default mode, the input
-item is defined as the longest sequence of input bytes that forms a matching
-sequence. In some cases, \fBscanf()\fR might need to read several extra
-characters beyond the end of the input item to find the end of a matching
-sequence. In C99/SUSv3 mode, the input item is defined as the longest sequence
-of input bytes that is, or is a prefix of, a matching sequence. With this
-definition, \fBscanf()\fR need only read at most one character beyond the end
-of the input item. Therefore, in C99/SUSv3 mode, some sequences that are
+bytes depending on the conversion character. The input item is defined as the
+longest sequence of input bytes that is, or is a prefix of, a matching
+sequence. With this definition, \fBscanf()\fR need only read at most one
+character beyond the end of the input item. Therefore, some sequences that are
 acceptable to \fBstrtod\fR(3C), \fBstrtol\fR(3C), and similar functions are
-unacceptable to \fBscanf()\fR. In either mode, \fBscanf()\fR attempts to push
-back any excess bytes read using \fBungetc\fR(3C). Assuming all such attempts
+unacceptable to \fBscanf()\fR. \fBscanf()\fR attempts to push back any excess
+bytes read using \fBungetc\fR(3C). Assuming all such attempts
 succeed, the first byte, if any, after the input item remains unread. If the
 length of the input item is 0, the conversion fails. This condition is a
 matching failure unless end-of-file, an encoding error, or a read error

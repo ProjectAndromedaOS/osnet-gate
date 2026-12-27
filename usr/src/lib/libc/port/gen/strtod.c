@@ -22,6 +22,7 @@
 /*
  * Copyright 2008 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*	Copyright (c) 1988 AT&T	*/
@@ -40,7 +41,6 @@
 #include <sys/types.h>
 #include <xlocale.h>
 #include "libc.h"
-#include "xpg6.h"
 #include "thr_uberdata.h"
 
 double
@@ -60,7 +60,7 @@ strtod_l(const char *cp, char **ptr, locale_t loc)
 	char		*pechar;
 	int		lc;
 
-	lc = (__xpg6 & _C99SUSv3_recognize_hexfp)? -1 : 0;
+	lc = -1;
 	string_to_decimal_l((char **)&cp, MAXINT, lc, &dr, &form, &pechar, loc);
 	if (ptr != NULL)
 		*ptr = (char *)cp;

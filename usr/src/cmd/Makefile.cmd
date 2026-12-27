@@ -32,8 +32,6 @@ include $(SRC)/Makefile.master
 
 FILEMODE=	0555
 LIBFILEMODE=	0444
-XPG4=		$(XPG4PROG:%=%.xpg4)
-XPG6=		$(XPG6PROG:%=%.xpg6)
 
 KRB5DIR=	$(ROOT)/usr
 KRB5BIN=	$(KRB5DIR)/bin
@@ -73,10 +71,6 @@ ROOTUSRKVM=	$(ROOT)/usr/kvm
 ROOTHAS=	$(ROOT)/usr/has
 ROOTHASBIN=	$(ROOT)/usr/has/bin
 ROOTHASLIB=	$(ROOT)/usr/has/lib
-ROOTXPG4=	$(ROOT)/usr/xpg4
-ROOTXPG4BIN=	$(ROOT)/usr/xpg4/bin
-ROOTXPG6=	$(ROOT)/usr/xpg6
-ROOTXPG6BIN=	$(ROOT)/usr/xpg6/bin
 ROOTLOCALEDEF=	$(ROOT)/usr/lib/localedef
 ROOTCHARMAP=	$(ROOTLOCALEDEF)/charmap
 ROOTI18NEXT=	$(ROOTLOCALEDEF)/extensions
@@ -132,8 +126,6 @@ ROOTHASLIBPROG= $(PROG:%=$(ROOTHASLIB)/%)
 ROOTCCSBINPROG=	$(PROG:%=$(ROOTCCSBIN)/%)
 ROOTCCSBINLINK=$(PROG:%=  $(ROOTCCSBINLINKDIR)/%)
 ROOTUSRKVMPROG=	$(PROG:%=$(ROOTUSRKVM)/%)
-ROOTXPG4PROG=	$(XPG4PROG:%=$(ROOTXPG4BIN)/%)
-ROOTXPG6PROG=	$(XPG6PROG:%=$(ROOTXPG6BIN)/%)
 ROOTLOCALEPROG=	$(PROG:%=$(ROOTLOCALEDEF)/%)
 ROOTLIBSVCBINPROG=	$(PROG:%=$(ROOTLIBSVCBIN)/%)
 
@@ -301,12 +293,6 @@ $(ROOTHASLIB)/%: %
 $(ROOTUSRKVM)/%: %
 	$(INS.file)
 
-$(ROOTXPG4BIN)/%: %.xpg4
-	$(INS.rename)
-
-$(ROOTXPG6BIN)/%: %.xpg6
-	$(INS.rename)
-
 $(ROOTLOCALEDEF)/%: %
 	$(INS.file)
 
@@ -400,18 +386,10 @@ $(ROOTVARSMB)/%: %
 	$(LINK.c) -o $@ $< $(LDLIBS)
 	$(POST_PROCESS)
 
-%.xpg4: %.c
-	$(LINK.c) -o $@ $< $(LDLIBS)
-	$(POST_PROCESS)
-
-%.xpg6: %.c
-	$(LINK.c) -o $@ $< $(LDLIBS)
-	$(POST_PROCESS)
-
 # Define the majority text domain in this directory.
 TEXT_DOMAIN= SUNW_OST_OSCMD
 
-CLOBBERFILES += $(XPG4) $(XPG6) $(DCFILE)
+CLOBBERFILES += $(DCFILE)
 
 # For programs that are installed in the root filesystem,
 # build $(ROOTFS_PROG) rather than $(PROG)

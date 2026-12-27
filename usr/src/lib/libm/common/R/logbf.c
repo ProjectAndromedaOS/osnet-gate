@@ -25,13 +25,12 @@
 /*
  * Copyright 2006 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #pragma weak __logbf = logbf
 
 #include "libm.h"
-#include "xpg6.h"	/* __xpg6 */
-#define	_C99SUSv3_logb	_C99SUSv3_logb_subnormal_is_like_ilogb
 
 #if defined(__x86)
 static const float two25 = 33554432.0F;
@@ -70,7 +69,7 @@ logbf(float x)
 	if (k < 0x00800000) {
 		if (k == 0)
 			return (raise_division(-1.0F));
-		else if ((__xpg6 & _C99SUSv3_logb) != 0) {
+		else {
 #if defined(__x86)
 			x *= two25;
 			return ((float)(((*((int *)&x) & 0x7f800000) >> 23) -
@@ -78,8 +77,7 @@ logbf(float x)
 #else
 			return ((float)ilogbf_subnormal(k));
 #endif
-		} else
-			return (-126.F);
+		}
 	} else if (k < 0x7f800000)
 		return ((float)((k >> 23) - 127));
 	else

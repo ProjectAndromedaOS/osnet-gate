@@ -21,6 +21,7 @@
 #
 # Copyright (c) 1999, 2010, Oracle and/or its affiliates. All rights reserved.
 # Copyright 2023 OmniOS Community Edition (OmniOSce) Association.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 PROG= pfexec
@@ -39,21 +40,19 @@ FILEMODE =	0555
 
 ROOTBINPFEXEC = $(PFEXEC:%=$(ROOTBIN)/%)
 
-ROOTXPG4BINPFSH = $(PFSH:%=$(ROOTXPG4BIN)/%)
 ROOTSBINPFSH = $(PFSH:%=$(ROOTSBIN)/%)
 ROOTHASBINPFSH = $(PFSH:%=$(ROOTHASBIN)/%)
 
 ROOTBINSHELLS = $(BINSHELLS:%=$(ROOTBIN)/pf%)
 
 HARDLINKS = $(ROOTHASBINPFSH) $(ROOTBINSHELLS)
-SYMLINKS = $(ROOTXPG4BINPFSH) $(ROOTSBINPFSH)
+SYMLINKS = $(ROOTSBINPFSH)
 
 .KEEP_STATE:
 
 all: $(PROG)
 
 $(HARDLINKS) := INSLINKTARGET = $(ROOTBINPFEXEC)
-$(ROOTXPG4BINPFSH) := INSLINKTARGET = ../../bin/$(PFEXEC)
 $(ROOTSBINPFSH) := INSLINKTARGET = ../usr/bin/$(PFEXEC)
 
 $(HARDLINKS): $(ROOTBINPFEXEC)

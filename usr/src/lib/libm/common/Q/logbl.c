@@ -25,13 +25,12 @@
 /*
  * Copyright 2006 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #pragma weak __logbl = logbl
 
 #include "libm.h"
-#include "xpg6.h"	/* __xpg6 */
-#define	_C99SUSv3_logb	_C99SUSv3_logb_subnormal_is_like_ilogb
 
 #if defined(__sparc)
 #define	ISNORMALL(k, x)	(k != 0x7fff)			/* assuming k != 0 */
@@ -70,11 +69,10 @@ logbl(long double x)
 	if (k == 0) {
 		if (ISZEROL(x))
 			return (raise_division(-1.0L));
-		else if ((__xpg6 & _C99SUSv3_logb) != 0) {
+		else {
 			x *= xscale;		/* scale up by 2^112 or 2^63 */
 			return (long double) (XBIASED_EXP(x) - XSCALE_OFFSET);
-		} else
-			return (-16382.L);
+		}
 	} else if (ISNORMALL(k, x))
 		return ((long double) (k - 0x3fff));
 	else

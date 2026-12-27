@@ -44,6 +44,7 @@
 .\" Copyright (c) 2001, The IEEE and The Open Group.  All Rights Reserved.
 .\" Portions Copyright (c) 2006, Sun Microsystems, Inc. All Rights Reserved.
 .\" Portions Copyright 2019 Garrett D'Amore <garrett@damore.org>
+.\" Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 .Dd Jul 05, 2019
 .Dt SCALB 3M
 .Os
@@ -163,14 +164,6 @@ If the result would cause an overflow, a range error occurs and
 (according to the sign of
 .Fa x )
 is returned.
-.Lp
-For exceptional cases,
-.Xr matherr 3M
-tabulates the values to be returned by
-.Fn scalb
-as specified by SVID3 and XPG3.
-See
-.Xr standards 7 .
 .
 .Sh ERRORS
 .
@@ -252,7 +245,6 @@ functions are
 .Xr ilogb 3M ,
 .Xr ldexp 3M ,
 .Xr logb 3M ,
-.Xr matherr 3M ,
 .Xr scalbln 3M ,
 .Xr attributes 7 ,
 .Xr standards 7

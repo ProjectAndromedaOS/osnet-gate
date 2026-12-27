@@ -43,6 +43,7 @@
 .\" Copyright (c) 1992, X/Open Company Limited.  All Rights Reserved.
 .\" Copyright (c) 2001, The IEEE and The Open Group.  All Rights Reserved.
 .\" Portions Copyright (c) 2006, Sun Microsystems, Inc. All Rights Reserved.
+.\" Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 .\"
 .TH ILOGB 3M "Jul 12, 2006" "SunOS 5.11" "Mathematical Library Functions"
 .SH NAME
@@ -100,19 +101,16 @@ as a signed integer value. They are equivalent to calling the corresponding
 \fBlogb\fR(3M) function and casting the returned value to type \fBint\fR.
 .sp
 .LP
-If \fIx\fR is 0, the value \fBFP_ILOGB0\fR is returned. For SUSv3-conforming
-applications compiled with the \fBc99\fR compiler driver (see
-\fBstandards\fR(7)), a domain error occurs.
+If \fIx\fR is 0, the value \fBFP_ILOGB0\fR is returned and a domain error
+occurs.
 .sp
 .LP
-If \fIx\fR is \(+-Inf, the value \fBINT_MAX\fR is returned. For
-SUSv3-conforming applications compiled with the \fBc99\fR compiler driver, a
-domain error occurs.
+If \fIx\fR is \(+-Inf, the value \fBINT_MAX\fR is returned and a domain error
+occurs.
 .sp
 .LP
-If \fIx\fR is NaN, the value \fBFP_ILOGBNAN\fR is returned. For
-SUSv3-conforming applications compiled with the \fBc99\fR compiler driver, a
-domain error occurs.
+If \fIx\fR is NaN, the value \fBFP_ILOGBNAN\fR is returned and a domain error
+occurs.
 .SH ERRORS
 .sp
 .LP

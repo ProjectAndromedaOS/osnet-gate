@@ -25,12 +25,12 @@
 /*
  * Copyright 2006 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #pragma weak __ilogbl = ilogbl
 
 #include "libm.h"
-#include "xpg6.h"	/* __xpg6 */
 
 #if defined(__sparc)
 #define	ISNORMALL(k, x)	(k != 0x7fff)			/* assuming k != 0 */
@@ -56,12 +56,10 @@ static const long double xscale = 9223372036854775808.0L;	/* 2^63 */
 static int
 raise_invalid(int v) {	/* SUSv3 requires ilogbl(0,+/-Inf,NaN) raise invalid */
 #ifndef lint
-	if ((__xpg6 & _C99SUSv3_ilogb_0InfNaN_raises_invalid) != 0) {
-		static const double zero = 0.0;
-		volatile double dummy;
+	static const double zero = 0.0;
+	volatile double dummy;
 
-		dummy = zero / zero;
-	}
+	dummy = zero / zero;
 #endif
 	return (v);
 }

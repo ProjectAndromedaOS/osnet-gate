@@ -43,6 +43,7 @@
 .\" Copyright 1989 AT&T
 .\" Portions Copyright (c) 1992, X/Open Company Limited.  All Rights Reserved.
 .\" Copyright (c) 2003, Sun Microsystems, Inc.  All Rights Reserved
+.\" Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 .\"
 .TH EXPR 1 "Aug 29, 2003"
 .SH NAME
@@ -53,24 +54,7 @@ expr \- evaluate arguments as an expression
 \fB/usr/bin/expr\fR \fIargument\fR...
 .fi
 
-.LP
-.nf
-\fB/usr/xpg4/bin/expr\fR \fIargument\fR...
-.fi
-
-.LP
-.nf
-\fB/usr/xpg6/bin/expr\fR \fIargument\fR...
-.fi
-
 .SH DESCRIPTION
-.SS "/usr/bin/expr, /usr/xpg4/bin/expr"
-.sp
-.LP
-The \fBexpr\fR utility evaluates the expression and writes the result to
-standard output. The character \fB0\fR is written to indicate a zero value and
-nothing is written to indicate a null string.
-.SS "/usr/xpg6/bin/expr"
 .sp
 .LP
 The \fBexpr\fR utility evaluates the expression and writes the result to
@@ -159,9 +143,8 @@ second argument, which must be an internationalized basic regular expression
 (BRE), except that all patterns are anchored to the beginning of the string.
 That is, only sequences starting at the first character of a string are matched
 by the regular expression. See \fBregex\fR(7) and NOTES. Normally, the
-\fB/usr/bin/expr\fR matching operator returns the number of bytes matched and
-the \fB/usr/xpg4/bin/expr\fR matching operator returns the number of characters
-matched (\fB0\fR on failure). If the second argument contains at least one BRE
+matching operator returns the number of characters matched (\fB0\fR on
+failure). If the second argument contains at least one BRE
 sub-expression [\e(...\e)], the matching operator returns the string
 corresponding to \e1.
 .RE
@@ -277,20 +260,8 @@ example$ \fBexpr //$a : '.*/\e(.*\e)'\fR
 .in -2
 .sp
 
-.SS "/usr/bin/expr"
 .LP
-\fBExample 4 \fRReturning the number of bytes in a variable
-.sp
-.in +2
-.nf
-example$ \fBexpr "$VAR" : '.*'\fR
-.fi
-.in -2
-.sp
-
-.SS "/usr/xpg4/bin/expr"
-.LP
-\fBExample 5 \fRReturning the number of characters in a variable
+\fBExample 4 \fRReturning the number of characters in a variable
 .sp
 .in +2
 .nf

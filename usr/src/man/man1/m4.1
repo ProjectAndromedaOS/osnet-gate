@@ -43,6 +43,7 @@
 .\" Copyright 1989 AT&T
 .\" Portions Copyright (c) 1992, X/Open Company Limited All Rights Reserved
 .\" Copyright (c) 2007, Sun Microsystems, Inc. All Rights Reserved.
+.\" Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 .\"
 .TH M4 1 "Jul 3, 2007"
 .SH NAME
@@ -52,12 +53,6 @@ m4 \- macro processor
 .nf
 \fB/usr/bin/m4\fR [\fB-e\fR] [\fB-s\fR] [\fB-B\fR \fIint\fR] [\fB-H\fR \fIint\fR] [\fB-S\fR \fIint\fR]
      [\fB-T\fR \fIint\fR] [\fB-D\fR\fIname\fR [\fI=val\fR]] ... [\fB-U\fR \fIname\fR] ... [\fIfile\fR]...
-.fi
-
-.LP
-.nf
-\fB/usr/xpg4/bin/m4\fR [\fB-e\fR] [\fB-s\fR] [\fB-B\fR \fIint\fR] [\fB-H\fR \fIint\fR] [\fB-S\fR \fIint\fR]
-     [\fB-T\fR \fIint\fR] [\fB-D\fR\fIname\fR [...\fI=val\fR]] [\fB-U\fR \fIname\fR] ... [\fIfile\fR]...
 .fi
 
 .SH DESCRIPTION
@@ -527,22 +522,6 @@ or all diversions if no argument. Text can be undiverted into another
 diversion. Undiverting discards the diverted text.
 .RE
 
-.SS "/usr/bin/m4"
-.sp
-.ne 2
-.na
-\fB\fBeval\fR\fR
-.ad
-.RS 8n
-Evaluates its argument as an arithmetic expression, using 32-bit signed-integer
-arithmetic. The following operators are supported: parentheses, unary -, unary
-+, !, ~, *, /, %, +, -, relationals, bitwise &, |, &&, and ||. Octal and hex
-numbers can be specified as in C. The second argument specifies the radix for
-the result; the default is 10. The third argument  can be used to specify the
-minimum number of digits in the result.
-.RE
-
-.SS "/usr/xpg4/bin/m4"
 .sp
 .ne 2
 .na
@@ -738,9 +717,6 @@ file.
 .sp
 .LP
 See \fBattributes\fR(7) for descriptions of the following attributes:
-.SS "\fB/usr/xpg4/bin/m4\fR"
-.sp
-
 .sp
 .TS
 box;

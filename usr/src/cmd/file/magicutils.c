@@ -28,6 +28,7 @@
 
 /*	Copyright (c) 1987, 1988 Microsoft Corporation	*/
 /*	  All Rights Reserved	*/
+/*	Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>	*/
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -844,51 +845,43 @@ f_ckmtab(char *buf, int bufsize, int first)
 		if (ep->e_opcode & SUB) {
 			switch (ep->e_type) {
 			case LLONG:
-#ifdef XPG4
 				if (ep->e_mask == 0) {
 					(void) printf(ep->e_str,
 					    (int64_t)u64_val);
 					break;
 				}
-#endif	/* XPG4 */
 				/*FALLTHROUGH*/
 			case ULLONG:
 				(void) printf(ep->e_str, u64_val);
 				break;
 			case LONG:
-#ifdef XPG4
 				if (ep->e_mask == 0) {
 					(void) printf(ep->e_str,
 					    (int32_t)u64_val);
 					break;
 				}
-#endif	/* XPG4 */
 				/*FALLTHROUGH*/
 			case ULONG:
 				(void) printf(ep->e_str,
 				    (uint32_t)u64_val);
 				break;
 			case SHORT:
-#ifdef XPG4
 				if (ep->e_mask == 0) {
 					(void) printf(ep->e_str,
 					    (int16_t)u64_val);
 					break;
 				}
-#endif	/* XPG4 */
 				/*FALLTHROUGH*/
 			case USHORT:
 				(void) printf(ep->e_str,
 				    (uint16_t)u64_val);
 				break;
 			case BYTE:
-#ifdef XPG4
 				if (ep->e_mask == 0) {
 					(void) printf(ep->e_str,
 					    (int8_t)u64_val);
 					break;
 				}
-#endif	/* XPG4 */
 				/*FALLTHROUGH*/
 			case UBYTE:
 				(void) printf(ep->e_str,

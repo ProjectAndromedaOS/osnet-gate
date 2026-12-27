@@ -25,14 +25,13 @@
 /*
  * Copyright 2006 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #pragma weak __logb = logb
 #pragma weak _logb = logb
 
 #include "libm.h"
-#include "xpg6.h"	/* __xpg6 */
-#define	_C99SUSv3_logb	_C99SUSv3_logb_subnormal_is_like_ilogb
 
 #if defined(__x86)
 static const double two52 = 4503599627370496.0;
@@ -66,7 +65,7 @@ logb(double x) {
 	if (k < 0x00100000) {
 		if ((px[LOWORD] | k) == 0)
 			return (_SVID_libm_err(x, x, 45));
-		else if ((__xpg6 & _C99SUSv3_logb) != 0) {
+		else {
 #if defined(__x86)
 			x *= two52;
 			return ((double) (((px[HIWORD] & 0x7ff00000) >> 20)
@@ -74,8 +73,7 @@ logb(double x) {
 #else
 			return ((double) ilogb_subnormal(k, px[LOWORD]));
 #endif
-		} else
-			return (-1022.0);
+		}
 	} else if (k < 0x7ff00000)
 		return ((double) ((k >> 20) - 1023));
 	else

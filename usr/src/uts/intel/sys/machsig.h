@@ -22,6 +22,7 @@
 /*
  * Copyright 2003 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*	Copyright (c) 1988 AT&T	*/
@@ -108,9 +109,7 @@ extern "C" {
 
 #define	BUS_ADRALN	1	/* invalid address alignment */
 #define	BUS_ADRERR	2	/* non-existent physical address */
-#ifndef	BUS_OBJERR		/* also defined in ucbinclude/sys/signal.h */
 #define	BUS_OBJERR	3	/* object specific hardware error */
-#endif
 #if !defined(_XPG4_2) || defined(__EXTENSIONS__)
 #define	NSIGBUS		3
 #endif

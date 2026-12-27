@@ -12,6 +12,7 @@
 
 #
 # Copyright 2026 Oxide Computer Company
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 #
@@ -23,7 +24,6 @@ set -o pipefail
 export LANG=C.UTF-8
 
 RM=${RM:-"/usr/bin/rm"}
-XRM=${XRM:-"/usr/xpg4/bin/rm"}
 
 rm_exit=0
 rm_arg0=$(basename $0)
@@ -275,7 +275,7 @@ fi
 #
 # First test various failure scenarios.
 #
-for f in "$RM" "$XRM"; do
+for f in "$RM"; do
 	test_fail "$f with no arguments" "usage: rm" $f
 	test_fail "$f with bad arg -@" "illegal option -- @" $f -@
 	test_fail "$f on non-existent file fails" "No such file or directory" \
@@ -285,7 +285,7 @@ done
 #
 # Verify basic rm activity
 #
-for f in "$RM" "$XRM"; do
+for f in "$RM"; do
 	cleanup; setup
 	test_rm "$f basic file" $f "$rm_work/file0"
 	test_rm "$f multiple files" $f "$rm_work/file1" "$rm_work/file2"
@@ -298,7 +298,7 @@ done
 #
 # Verify rm removes other operands even if one fails. Similarly, no error on -f.
 #
-for f in "$RM" "$XRM"; do
+for f in "$RM"; do
 	cleanup; setup
 	test_fail "$f fails with present/missing files" \
 	    "No such file or directory" $f "$rm_work/file0" "$rm_work/ENOENT" \
@@ -316,7 +316,7 @@ done
 # directory with files. Next, rm -d should work on an empty directory; however,
 # it should fail on a non-empty directory.
 #
-for f in "$RM" "$XRM"; do
+for f in "$RM"; do
 	cleanup; setup
 	test_fail "$f fails on empty directory" "is a directory" $f \
 	    "$rm_work/dir"
@@ -332,7 +332,7 @@ done
 #
 # rm -i doesn't remove files when told no.
 #
-for f in "$RM" "$XRM"; do
+for f in "$RM"; do
 	cleanup; setup
 	test_remain "$f -i answer no 1 file" $f -i "$rm_work/file0"
 	test_remain "$f -i answer no multi file" $f -i "$rm_work/file0" \
@@ -342,17 +342,16 @@ for f in "$RM" "$XRM"; do
 done
 
 #
-# xpg4 rm has -i and -f as the last one wins. /usr/bin/rm has -i trump.
+# The last of -i and -f wins.
 #
 cleanup; setup
-test_remain "$RM -i overrides all -f" $RM -fif "$rm_work/file0"
-test_remain "$XRM last -if wins (-i)" $XRM -fifi "$rm_work/file0"
-test_rm "$XRM last -if wins (-f)" $XRM -fif "$rm_work/file0"
+test_remain "$RM last -if wins (-i)" $RM -fifi "$rm_work/file0"
+test_rm "$RM last -if wins (-f)" $RM -fif "$rm_work/file0"
 
 #
 # Now, test cases where we say yes to -i and verify that everything is gone.
 #
-for f in "$RM" "$XRM"; do
+for f in "$RM"; do
 	cleanup; setup
 	test_yes "$f -i answer yes 1 file" $f -i "$rm_work/file0"
 	test_yes "$f -i answer yes two file" $f -i "$rm_work/file1" \
@@ -367,7 +366,7 @@ done
 # will prompt for this if we're on a tty, but not otherwise. -i will prompt. -f
 # will never prompt. Do the same with an empty dir.
 #
-for f in "$RM" "$XRM"; do
+for f in "$RM"; do
 	cleanup; setup
 	test_remain "$f -i no perms" $f -i "$rm_work/noperm"
 	test_rm "$f no perms (!tty)" $f "$rm_work/noperm"
@@ -389,7 +388,7 @@ done
 # Finally, rm says it will fail and always print a message if it encounters a
 # directory without write permission in rm -rf.
 #
-for f in "$RM" "$XRM"; do
+for f in "$RM"; do
 	cleanup; setup
 	chmod 0000 "$rm_work/a/b" || fatal "failed to make chmod $rm_work/a/b"
 	test_fail "$f -rf non-empty non-writable dir" "Permission denied" \
@@ -400,7 +399,7 @@ done
 #
 # Different tests for -v.
 #
-for f in "$RM" "$XRM"; do
+for f in "$RM"; do
 	cleanup; setup
 	test_verbose "$f -v single file" "$rm_work/file0" $f -v "$rm_work/file0"
 	exp=$(find $rm_work/file1 $rm_work/file2 | sort)

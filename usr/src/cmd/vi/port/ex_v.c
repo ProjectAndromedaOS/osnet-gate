@@ -29,6 +29,7 @@
 
 
 /* Copyright (c) 1981 Regents of the University of California */
+/* Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me> */
 
 #include "ex.h"
 #include "ex_re.h"
@@ -132,10 +133,8 @@ int sig;
 	int l;
 
 	if(ioctl(0, TIOCGWINSZ, &jwin) != -1) {
-#ifdef XPG4
 		oldlines = jwin.ws_row;
 		oldcolumns = jwin.ws_col;
-#endif /* XPG4 */
 		if (sigok) {
 			if (columns != jwin.ws_col || lines != jwin.ws_row)
 			    redraw();
@@ -159,7 +158,6 @@ setsize()
 			lines = jwin.ws_row;
 	}
 
-#ifdef XPG4
 	if (envlines != -1) {
 		lines = envlines;
 	}
@@ -179,7 +177,6 @@ setsize()
 			ioctl(0, TIOCSWINSZ, &jwin);
 		}
 	}
-#endif /* XPG4 */
 
 	if (lines <= 1)
 		lines = 24;

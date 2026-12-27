@@ -43,6 +43,7 @@
 .\" Copyright 1989 AT&T
 .\" Copyright (c) 1992, X/Open Company Limited  All Rights Reserved
 .\" Portions Copyright (c) 2009, Sun Microsystems, Inc. All Rights Reserved.
+.\" Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 .\"
 .TH SUM 1 "May 23, 2021"
 .SH NAME
@@ -720,7 +721,6 @@ CSI	Enabled
 .BR ksh93 (1),
 .BR wc (1),
 .BR zip (1),
-.BR sum (1B),
 .BR libmd (3LIB),
 .BR attributes (7),
 .BR environ (7),
@@ -731,6 +731,3 @@ the block count.
 .SH NOTES
 Portable applications should use \fBcksum\fR(1). The default algorithm for this
 command is defined in the POSIX standard and is identical across platforms.
-.sp
-.LP
-\fBsum\fR and \fB/usr/ucb/sum\fR (see \fBsum\fR(1B)) return different checksums.

@@ -54,7 +54,6 @@ OBJECTS=	adr.o \
 		audit_rshd.o \
 		audit_scf.o \
 		audit_settid.o \
-		audit_shutdown.o \
 		bsm.o \
 		generic.o \
 		getauditflags.o \

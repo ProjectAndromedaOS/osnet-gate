@@ -398,8 +398,8 @@ usr/src/test/os-tests/tests/mac/data/*
 usr/src/test/os-tests/tests/xsave/data/*
 usr/src/test/util-tests/tests/cpio/files/*
 usr/src/test/util-tests/tests/dis/*/*.out
-usr/src/test/util-tests/tests/grep_xpg4/files/gout*
-usr/src/test/util-tests/tests/grep_xpg4/files/test*
+usr/src/test/util-tests/tests/grep/files/gout*
+usr/src/test/util-tests/tests/grep/files/test*
 usr/src/test/util-tests/tests/head/*.in
 usr/src/test/util-tests/tests/head/*.out
 usr/src/test/util-tests/tests/libjedec/hex2spd/data/*/*.spd

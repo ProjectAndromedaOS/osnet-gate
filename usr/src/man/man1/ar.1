@@ -44,6 +44,7 @@
 .\" Portions Copyright (c) 1992, X/Open Company Limited  All Rights Reserved
 .\" Copyright (c) 2009, Sun Microsystems, Inc.  All Rights Reserved.
 .\" Copyright 2022 Oxide Computer Company
+.\" Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 .\"
 .TH AR 1 "January 23, 2022"
 .SH NAME
@@ -86,41 +87,6 @@ ar \- maintain portable archive or library
 .LP
 .nf
 \fB/usr/bin/ar\fR \fB-x\fR [\fB-CsTVv\fR] \fIarchive\fR [\fIfile\fR]...
-.fi
-
-.LP
-.nf
-\fB/usr/xpg4/bin/ar\fR \fB-d\fR [\fB-Vv\fR] \fIarchive\fR \fIfile\fR...
-.fi
-
-.LP
-.nf
-\fB/usr/xpg4/bin/ar\fR \fB-m\fR [\fB-abiVv\fR] [\fIposname\fR] \fIarchive\fR \fIfile\fR...
-.fi
-
-.LP
-.nf
-\fB/usr/xpg4/bin/ar\fR \fB-p\fR [\fB-sVv\fR] \fIarchive\fR [\fIfile\fR]...
-.fi
-
-.LP
-.nf
-\fB/usr/xpg4/bin/ar\fR \fB-q\fR [\fB-cVv\fR] \fIarchive\fR \fIfile\fR...
-.fi
-
-.LP
-.nf
-\fB/usr/xpg4/bin/ar\fR \fB-r\fR [\fB-abciuVv\fR] [\fIposname\fR] \fIarchive\fR \fIfile\fR...
-.fi
-
-.LP
-.nf
-\fB/usr/xpg4/bin/ar\fR \fB-t\fR [\fB-sVv\fR] \fIarchive\fR [\fIfile\fR]...
-.fi
-
-.LP
-.nf
-\fB/usr/xpg4/bin/ar\fR \fB-x\fR [\fB-CsTVv\fR] \fIarchive\fR [\fIfile\fR]...
 .fi
 
 .SH DESCRIPTION
@@ -318,8 +284,7 @@ with \fB-p\fR, \fB-v\fR writes the name of the file to the standard output
 before writing the file itself to the standard output. When used with \fB-t\fR,
 \fB-v\fR includes a long listing of information about the files within the
 archive. When used with \fB-x\fR, \fB-v\fR prints the filename preceding each
-extraction. When writing to an archive, \fB-v\fR writes a message to the
-standard error.
+extraction.
 .RE
 
 .sp
@@ -329,18 +294,6 @@ standard error.
 .ad
 .RS 6n
 Prints its version number on standard error.
-.RE
-
-.SS "\fB/usr/xpg4/bin/ar\fR"
-The following options are supported for \fB/usr/xpg4/bin/ar\fR:
-.sp
-.ne 2
-.na
-\fB\fB-v\fR\fR
-.ad
-.RS 6n
-Same as the \fB/usr/bin/ar\fR version, except when writing to an archive, no
-message is written to the standard error.
 .RE
 
 .sp
@@ -439,17 +392,7 @@ An error occurred.
 
 .SH ATTRIBUTES
 See \fBattributes\fR(7) for descriptions of the following attributes:
-.SS "\fB/usr/bin/ar\fR"
-.TS
-box;
-c | c
-l | l .
-ATTRIBUTE TYPE	ATTRIBUTE VALUE
-_
-Interface Stability	Committed
-.TE
-
-.SS "\fB/usr/xpg4/bin/ar\fR"
+.sp
 .TS
 box;
 c | c

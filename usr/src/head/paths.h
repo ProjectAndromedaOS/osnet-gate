@@ -3,6 +3,7 @@
 /*
  * Copyright (c) 1989, 1993
  *	The Regents of the University of California.  All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -38,7 +39,7 @@
 extern "C" {
 #endif
 
-#define	_PATH_DEFPATH	"/usr/ccs/bin:/usr/bin:/bin"
+#define	_PATH_DEFPATH	"/usr/bin:/bin"
 #define	_PATH_STDPATH   _PATH_DEFPATH ":/usr/sbin:/sbin"
 
 #define	_PATH_BPF	"/dev/bpf"

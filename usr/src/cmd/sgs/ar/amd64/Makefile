@@ -29,8 +29,8 @@ include		../Makefile.com
 
 .KEEP_STATE:
 
-all:		$(PROG) $(XPG4)
+all:		$(PROG)
 
-install:	all $(ROOTPROG) $(ROOTXPG4PROG) $(ROOTCCSBINLINK)
+install:	all $(ROOTPROG) $(ROOTCCSBINLINK)
 
 include		../Makefile.targ

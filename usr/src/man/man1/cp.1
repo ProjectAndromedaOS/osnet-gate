@@ -45,6 +45,7 @@
 .\" Portions Copyright (c) 2007, Sun Microsystems, Inc. All Rights Reserved
 .\" Copyright 2013 Nexenta Systems, Inc. All rights reserved.
 .\" Copyright 2026 Oxide Computer Company
+.\" Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 .\"
 .Dd "March 22, 2026"
 .Dt CP 1
@@ -67,28 +68,6 @@
 .Ar source_file
 .Ar target
 .Nm /usr/bin/cp
-.Oo
-.Fl r | R
-.Op Fl H | L | P
-.Oc
-.Op Fl afinp@/
-.Ar source_dir Ns ...
-.Ar target
-.Pp
-.Nm /usr/xpg4/bin/cp
-.Op Fl afinp@/
-.Ar source_file
-.Ar target_file
-.Nm /usr/xpg4/bin/cp
-.Op Fl afinp@/
-.Ar source_file Ns ...
-.Ar target
-.Nm /usr/xpg4/bin/cp
-.Op Fl afinp@/
-.Fl T
-.Ar source_file
-.Ar target
-.Nm /usr/xpg4/bin/cp
 .Oo
 .Fl r | R
 .Op Fl H | L | P
@@ -181,10 +160,7 @@ For each
 .Nm
 copies all files and subdirectories.
 .Sh OPTIONS
-The following options are supported for both
-.Pa /usr/bin/cp
-and
-.Pa /usr/xpg4/bin/cp :
+The following options are supported:
 .Bl -tag -width Ds
 .It Fl a
 Archive mode.
@@ -351,7 +327,7 @@ and
 .Fl P
 is not considered an error.
 The last option specified determines the behavior of the utility.
-.Ss "/usr/bin/cp"
+.Pp
 If the
 .Fl p
 option is specified with either the
@@ -359,33 +335,7 @@ option is specified with either the
 option or the
 .Fl /
 option,
-.Pa /usr/bin/cp
-behaves as follows:
-.Bl -bullet -offset indent
-.It
-When both
-.Fl p
-and
-.Fl @
-are specified in any order, the copy fails if extended attributes cannot be
-copied.
-.It
-When both
-.Fl p
-and
-.Fl /
-are specified in any order, the copy fails if extended system attributes cannot
-be copied.
-.El
-.Ss "/usr/xpg4/bin/cp"
-If the
-.Fl p
-option is specified with either the
-.Fl @
-option or the
-.Fl /
-option,
-.Pa /usr/xpg4/bin/cp
+.Nm
 behaves as follows:
 .Bl -bullet -offset indent
 .It

@@ -72,7 +72,6 @@ COMMON_SUBDIRS=		\
 	auths		\
 	autopush	\
 	awk		\
-	awk_xpg4	\
 	backup		\
 	banner		\
 	bart		\
@@ -521,7 +520,6 @@ MSGSUBDIRS=		\
 	auths		\
 	autopush	\
 	awk		\
-	awk_xpg4	\
 	backup		\
 	banner		\
 	bart		\

@@ -24,6 +24,7 @@
 #
 # Copyright (c) 2018, Joyent, Inc.
 # Copyright 2021 OmniOS Community Edition (OmniOSce) Association.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
 SHELL= /usr/bin/ksh93
 
@@ -70,7 +71,7 @@ msgcc:	$(ASTSRC)/msgcc.sh
 	rm -f msgcc ; \
 	{ \
 		print "#!/usr/bin/ksh93" ; \
-		print "export PATH=/usr/ast/bin:/usr/xpg6/bin:/usr/xpg4/bin:/usr/bin:\$${PATH}" ; \
+		print "export PATH=/usr/ast/bin:/usr/bin:\$${PATH}" ; \
 		print "builtin date" ; \
 		cat "$(ASTSRC)/msgcc.sh" ; \
 	} >msgcc ; \

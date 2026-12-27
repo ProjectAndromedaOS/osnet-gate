@@ -24,15 +24,12 @@
 # Use is subject to license terms.
 #
 # Copyright (c) 2018, Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
 # cmd/vi/port/Makefile
 
 PROG= ex
-XPG4PROG= ex
-XPG6PROG= ex
 LIBPROGS= expreserve exrecover
-XD4= exobjs.xpg4
-XD6= exobjs.xpg6
 
 EXOBJS=	bcopy.o ex.o ex_addr.o ex_cmds.o ex_cmds2.o \
 	ex_cmdsub.o ex_data.o ex_extern.o ex_get.o \
@@ -41,12 +38,9 @@ EXOBJS=	bcopy.o ex.o ex_addr.o ex_cmds.o ex_cmds2.o \
 	ex_vget.o ex_vmain.o ex_voper.o ex_vops.o \
 	ex_vops2.o ex_vops3.o ex_vput.o ex_vwind.o \
 	printf.o
-EXOBJS_XPG4= $(EXOBJS) compile.o values-xpg4.o
-EXOBJS_XPG6= $(EXOBJS) compile.o values-xpg6.o
-XPG4EXOBJS= ${EXOBJS_XPG4:%=$(XD4)/%}
-XPG6EXOBJS= ${EXOBJS_XPG6:%=$(XD6)/%}
+VIOBJS=	$(EXOBJS) compile.o
 EXRECOVEROBJS=	exrecover.o ex_extern.o
-OBJS= $(EXOBJS) $(XPG4EXOBJS) $(XPG6EXOBJS) expreserve.o exrecover.o
+OBJS= $(VIOBJS) expreserve.o exrecover.o
 SRCS= $(EXOBJS:%.o=%.c) expreserve.c exrecover.c
 TXTS = READ_ME makeoptions ex.news
 
@@ -69,12 +63,6 @@ SMATCH=off
 POFILES= $(EXOBJS:%.o=%.po) expreserve.po exrecover.po
 POFILE= port.po
 
-# Include all XPG4 and XPG4ONLY changes in the XPG4 version
-$(XPG4) := CFLAGS += -DXPG4 -DXPG4ONLY
-
-# Include all XPG4 changes, but don't include XPG4ONLY in the XPG6 version
-$(XPG6) := CFLAGS += -DXPG4 -DXPG6 -I$(SRC)/lib/libc/inc
-
 CPPFLAGS +=  -DUSG -DSTDIO -DVMUNIX -DTABS=8 -DSINGLE -DTAG_STACK
 
 # vi maintains its own versions of various routines from libc and libcurses,
@@ -83,8 +71,6 @@ LDFLAGS +=	$(MAPFILE.NGB:%=-Wl,-M%)
 
 CLOBBERFILES += $(LIBPROGS)
 ex :=		LDLIBS += -lmapmalloc -lcurses -lgen -lcrypt_i
-$(XPG4) :=	LDLIBS += -lmapmalloc -lcurses -lgen -lcrypt_i
-$(XPG6) :=	LDLIBS += -lmapmalloc -lcurses -lgen -lcrypt_i
 exrecover :=	LDLIBS += -lmapmalloc -lcrypt_i
 
 ROOTLIBPROGS= $(LIBPROGS:%=$(ROOTLIB)/%)
@@ -93,52 +79,18 @@ ROOTLIBPROGS= $(LIBPROGS:%=$(ROOTLIB)/%)
 ROOTLINKS= $(ROOTBIN)/edit $(ROOTHASBIN)/edit $(ROOTBIN)/vedit \
 	$(ROOTHASBIN)/vedit $(ROOTHASBIN)/vi $(ROOTHASBIN)/view \
 
-ROOTXPG4LINKS= $(ROOTXPG4BIN)/vi $(ROOTXPG4BIN)/view $(ROOTXPG4BIN)/edit \
-	$(ROOTXPG4BIN)/vedit
-ROOTXPG6LINKS= $(ROOTXPG6BIN)/vi $(ROOTXPG6BIN)/view $(ROOTXPG6BIN)/edit \
-	$(ROOTXPG6BIN)/vedit
 .KEEP_STATE:
 
 .PARALLEL: $(OBJS)
 
-all: $(PROG) $(XPG4) $(XPG6) $(LIBPROGS)
+all: $(PROG) $(LIBPROGS)
 
-$(PROG): $(EXOBJS)
-	$(LINK.c) $(EXOBJS) -o $@ $(LDLIBS)
+$(PROG): $(VIOBJS)
+	$(LINK.c) $(VIOBJS) -o $@ $(LDLIBS)
 	$(POST_PROCESS)
 
-ex.xpg4: $(XD4) $(XPG4EXOBJS)
-	$(LINK.c) $(XPG4EXOBJS) -o $@ $(LDLIBS)
-	$(POST_PROCESS)
-
-ex.xpg6: $(XD6) $(XPG6EXOBJS)
-	$(LINK.c) $(XPG6EXOBJS) -o $@ $(LDLIBS)
-	$(POST_PROCESS)
-
-$(XD4)/compile.o $(XD6)/compile.o: ../../expr/compile.c
+compile.o: ../../expr/compile.c
 	$(COMPILE.c) -o $@ ../../expr/compile.c
-
-%values-xpg4.o: ../../../lib/crt/common/values-xpg4.c
-	$(COMPILE.c) -o $@ ../../../lib/crt/common/values-xpg4.c
-
-%values-xpg6.o: ../../../lib/crt/common/values-xpg6.c
-	$(COMPILE.c) -o $@ ../../../lib/crt/common/values-xpg6.c
-
-$(XPG4EXOBJS): $(XD4)
-
-$(XPG6EXOBJS): $(XD6)
-
-$(XD4)/%.o:	%.c
-	$(COMPILE.c) -o $@ $<
-
-$(XD6)/%.o:	%.c
-	$(COMPILE.c) -o $@ $<
-
-$(XD4):
-	-@mkdir -p $@
-
-$(XD6):
-	-@mkdir -p $@
 
 exrecover:	$(EXRECOVEROBJS)
 	$(LINK.c) $(EXRECOVEROBJS) -o $@ $(LDLIBS)
@@ -150,21 +102,11 @@ $(POFILE): $(POFILES)
 	$(RM) $@
 	cat $(POFILES) > $@
 
-
-install: all $(ROOTHASBINPROG) $(ROOTLIBPROGS) $(ROOTLINKS) \
-	$(ROOTXPG4PROG) $(ROOTXPG4LINKS) $(ROOTXPG6PROG) $(ROOTXPG6LINKS)
+install: all $(ROOTHASBINPROG) $(ROOTLIBPROGS) $(ROOTLINKS)
 
 $(ROOTLINKS): $(ROOTHASBINPROG)
 	-$(RM) $@
 	-$(LN) -f $(ROOTHASBINPROG) $@
-
-$(ROOTXPG4LINKS): $(ROOTXPG4PROG)
-	-$(RM) $@
-	-$(LN) -f $(ROOTXPG4PROG) $@
-
-$(ROOTXPG6LINKS): $(ROOTXPG6PROG)
-	-$(RM) $@
-	-$(LN) -f $(ROOTXPG6PROG) $@
 
 clean:
 	$(RM) $(OBJS)

@@ -2,6 +2,7 @@
 .\"  Copyright (c) 2007 Sun Microsystems, Inc. All Rights Reserved
 .\" Portions Copyright (c) 1982-2007 AT&T Knowledge Ventures
 .\" Copyright 2015 Nexenta Systems, Inc. All rights reserved.
+.\" Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 .\" The contents of this file are subject to the terms of the Common Development and Distribution License (the "License").  You may not use this file except in compliance with the License. You can obtain a copy of the license at usr/src/OPENSOLARIS.LICENSE
 .\" or http://www.opensolaris.org/os/licensing.  See the License for the specific language governing permissions and limitations under the License. When distributing Covered Code, include this CDDL HEADER in each file and include the License file at usr/src/OPENSOLARIS.LICENSE.  If applicable, add
 .\" the following below this CDDL HEADER, with the fields enclosed by brackets "[]" replaced with your own identifying information: Portions Copyright [yyyy] [name of copyright owner]
@@ -52,30 +53,6 @@ l l l l l .
 .TE
 
 .LP
-The following \fB/usr/xpg4/bin\fR utilities are large file aware:
-.sp
-
-.sp
-.TS
-l l l l l
-l l l l l .
-\fBawk\fR	\fBcp\fR	\fBchgrp\fR	\fBchown\fR	\fBdu\fR
-\fBegrep\fR	\fBfgrep\fR	\fBfile\fR	\fBgrep\fR	\fBln\fR
-\fBls\fR	\fBmore\fR	\fBmv\fR	\fBrm\fR	\fBsed\fR
-\fBsh\fR	sort	tail	tr	
-.TE
-
-.LP
-The following \fB/usr/xpg6/bin\fR utilities are large file aware:
-.sp
-
-.sp
-.TS
-l l l l l .
-\fBgetconf\fR	\fBls\fR	\fBtr\fR		
-.TE
-
-.LP
 The following \fB/usr/sbin\fR utilities are large file aware:
 .sp
 
@@ -101,18 +78,6 @@ l l l l l .
 See the USAGE section of the \fBswap\fR(8) manual page for limitations of
 \fBswap\fR on block devices greater than 2 Gbyte on a 32-bit operating system.
 .sp
-.LP
-The following \fB/usr/ucb\fR utilities are large file aware:
-.sp
-
-.sp
-.TS
-l l l l l
-l l l l l .
-\fBchown\fR	\fBfrom\fR	\fBln\fR	\fBls\fR	\fBsed\fR
-\fBsum\fR	\fBtouch\fR			
-.TE
-
 .LP
 The \fB/usr/bin/cpio\fR and \fB/usr/bin/pax\fR utilities are large file aware,
 but cannot archive a file whose size exceeds 8 Gbyte - 1 byte.
@@ -143,11 +108,6 @@ The following \fB/usr/lib/nfs\fR utility is large file aware for \fBufs\fR file
 systems:
 .LP
 \fBrquotad\fR
-.LP
-The following \fB/usr/xpg4/bin\fR utility is large file aware for \fBufs\fR
-file systems:
-.LP
-\fBdf\fR
 .LP
 The following \fB/usr/sbin\fR utilities are large file aware for \fBufs\fR file
 systems:
@@ -185,26 +145,6 @@ l l l l l .
 .TE
 
 .LP
-The following \fB/usr/xpg4/bin\fR utilities are large file safe:
-.sp
-
-.sp
-.TS
-l l l l l .
-\fBed\fR	\fBvi\fR	\fBview\fR		
-.TE
-
-.LP
-The following \fB/usr/xpg6/bin\fR utility is large file safe:
-.sp
-
-.sp
-.TS
-l l l l l .
-\fBed\fR				
-.TE
-
-.LP
 The following \fB/usr/sbin\fR utilities are large file safe:
 .sp
 
@@ -212,16 +152,6 @@ The following \fB/usr/sbin\fR utilities are large file safe:
 .TS
 l l l l l .
 lpfilter		lpforms			
-.TE
-
-.LP
-The following \fB/usr/ucb\fR utilities are large file safe:
-.sp
-
-.sp
-.TS
-l l l l l .
-\fBMail\fR	\fBlpr\fR			
 .TE
 
 .SH SEE ALSO

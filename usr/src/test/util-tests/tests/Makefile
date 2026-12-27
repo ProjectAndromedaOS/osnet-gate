@@ -18,6 +18,7 @@
 # Copyright 2022 OmniOS Community Edition (OmniOSce) Association.
 # Copyright 2025 Edgecast Cloud LLC
 # Copyright 2026 Oxide Computer Company
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 SUBDIRS =		\
@@ -34,7 +35,7 @@ SUBDIRS =		\
 	du		\
 	find		\
 	flowadm		\
-	grep_xpg4	\
+	grep		\
 	head		\
 	iconv		\
 	libcustr	\

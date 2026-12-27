@@ -24,6 +24,7 @@
 
 /*
  * Copyright (c) 1988, 2010, Oracle and/or its affiliates. All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <stdlib.h>
@@ -176,10 +177,8 @@ rel(int oper, char *r1, char *r2)
 		l1 = strtoll(r1, (char **)NULL, 10);
 		l2 = strtoll(r2, (char **)NULL, 10);
 		if (errno) {
-#ifdef XPG6
 		/* XPG6: stdout will always contain newline even on error */
 			(void) write(1, "\n", 1);
-#endif
 			if (errno == ERANGE) {
 				(void) fprintf(stderr, gettext(
 				    "expr: Integer argument too large\n"));
@@ -250,10 +249,8 @@ arith(int oper, char *r1, char *r2)
 	i1 = strtoll(r1, (char **)NULL, 10);
 	i2 = strtoll(r2, (char **)NULL, 10);
 	if (errno) {
-#ifdef XPG6
 	/* XPG6: stdout will always contain newline even on error */
 		(void) write(1, "\n", 1);
-#endif
 		if (errno == ERANGE) {
 			(void) fprintf(stderr, gettext(
 			    "expr: Integer argument too large\n"));
@@ -391,13 +388,11 @@ ematch(char *s, char *p)
 	static char *expbuf;
 	char *nexpbuf;
 	int num;
-#ifdef XPG4
 	int nmatch;		/* number of matched bytes */
 	char tempbuf[256];
 	char *tmptr1 = 0;	/* If tempbuf is not large enough */
 	char *tmptr;
 	int nmbchars;		/* number characters in multibyte string */
-#endif
 
 	nexpbuf = compile(p, (char *)0, (char *)0);	/* XCU4 regex mod */
 	if (0 /* XXX nbra > 1*/)
@@ -419,7 +414,6 @@ ematch(char *s, char *p)
 			(void) strncpy(Mstring[0], p, num);
 			Mstring[0][num] = '\0';
 		}
-#ifdef XPG4
 		/*
 		 *  Use mbstowcs to find the number of multibyte characters
 		 *  in the multibyte string beginning at s, and
@@ -444,9 +438,6 @@ ematch(char *s, char *p)
 		if (tmptr1 != NULL)
 			free(tmptr1);
 		return (nmbchars);
-#else
-		return (loc2-s);
-#endif
 	}
 	return (0);
 }
@@ -460,10 +451,8 @@ errxx()
 static void
 yyerror(char *s)
 {
-#ifdef XPG6
 	/* XPG6: stdout will always contain newline even on error */
 	(void) write(1, "\n", 1);
-#endif
 	(void) write(2, "expr: ", 6);
 	(void) write(2, gettext(s), (unsigned)strlen(gettext(s)));
 	(void) write(2, "\n", 1);
@@ -668,10 +657,8 @@ main(int argc, char **argv)
 	 * XCU4 - print usage message when invoked without args
 	 */
 	if (argc < 2) {
-#ifdef XPG6
 	/* XPG6: stdout will always contain newline even on error */
 		(void) write(1, "\n", 1);
-#endif
 		(void) fprintf(stderr, gettext("Usage: expr expression\n"));
 		exit(3);
 	}

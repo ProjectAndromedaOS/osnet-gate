@@ -69,8 +69,8 @@ excluded_entries=168183
 # Identity of the maintained tree (scripts/inventory.py tree, which skips
 # this directory).
 tree_inventory_entries=12497
-tree_inventory_bytes=227069710
-tree_inventory_sha256=5eba9fbe670325030e543c1d9a45a7d6629c04fad8313310fa1f03d8d53228f9
+tree_inventory_bytes=227069417
+tree_inventory_sha256=9980a4fad6d3e0c8eaee82b13e1f52fcc637c89596486de6ccda110cebfa3268
 #
 # Test policy: upstream regression and unit test suites (llvm/test,
 # clang/test, lld/test, */unittests, lit, FileCheck, GoogleTest) are not
@@ -92,4 +92,4 @@ modified clang/lib/Lex/InitHeaderSearch.cpp c6f5f971e40568a27e04e90cad8403c4b51c
 modified clang/lib/Driver/Driver.cpp ac4f7456ec2da4e699a6a75f87c15cf34c941e920c0acaa85981796a47a28c8c 02fa7eb9be1cad36f22127ef5b40dfc22b02f157dc7543e7aefef4b7da1ca807 clang/0002-clang-andromeda-toolchain.patch
 modified clang/lib/Driver/CMakeLists.txt f19063f4f99d3dc5f6c4f968f96c3e41921b0e73cd6e75b052bd31fe388fbbcb 66a6bb5e5bbfd5ae8e566304f03f53cca85a52caf518775a4687f1c99d68770c clang/0002-clang-andromeda-toolchain.patch
 added clang/lib/Driver/ToolChains/Andromeda.h - acc2fe9f2f921ce9438df74b4a0ffb215cee7563862bd97340bd4770b97a3d7c clang/0002-clang-andromeda-toolchain.patch
-added clang/lib/Driver/ToolChains/Andromeda.cpp - 2d9450373145ad016f59ac2fd346f3f03b879bddf56fad8de200d0b4495f2342 clang/0002-clang-andromeda-toolchain.patch
+added clang/lib/Driver/ToolChains/Andromeda.cpp - e7819b21c38e18c38c7d0b032635c3801b84bb041bbfb8f5787c7173200eaa72 clang/0002-clang-andromeda-toolchain.patch

@@ -21,6 +21,7 @@
 #
 # Copyright (c) 2010, Oracle and/or its affiliates. All rights reserved.
 # Copyright 2021 OmniOS Community Edition (OmniOSce) Association.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 #
@@ -101,7 +102,6 @@ keep_processing = True
 
 # Default search path for wsdiff
 wsdiff_path = [ "/usr/bin",
-		"/usr/ccs/bin",
 		"/lib/svc/bin",
 		"/opt/onbld/bin" ]
 
@@ -1105,9 +1105,9 @@ def compareArchives(base, ptch, fileType) :
 		ptchCmd = ("cd " + ArchTmpDir2 + "; " + "jar xf " + bname +
 			  "; rm -f " + bname + " META-INF/MANIFEST.MF")
 	elif fileType == "ELF Object Archive" :
-		baseCmd = ("cd " + ArchTmpDir1 + "; " + "/usr/ccs/bin/ar x " +
+		baseCmd = ("cd " + ArchTmpDir1 + "; " + "/usr/bin/ar x " +
 			  bname + "; rm -f " + bname)
-		ptchCmd = ("cd " + ArchTmpDir2 + "; " + "/usr/ccs/bin/ar x " +
+		ptchCmd = ("cd " + ArchTmpDir2 + "; " + "/usr/bin/ar x " +
 			  bname + "; rm -f " + bname)
 	else :
 		error("unexpected file type: " + fileType)

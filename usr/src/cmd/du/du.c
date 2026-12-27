@@ -29,6 +29,7 @@
 
 /*	Copyright (c) 1984, 1986, 1987, 1988, 1989 AT&T	*/
 /*	  All Rights Reserved	*/
+/*	Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>	*/
 
 /*
  * du -- summarize disk usage
@@ -73,15 +74,10 @@ static size_t		base_len = PATH_MAX + 1;    /* # of chars for base */
 static size_t		name_len = PATH_MAX + 1;    /* # of chars for name */
 
 /*
- * Output formats. illumos uses a tab as separator, XPG4 a space.
+ * Output formats; fields are separated by a space.
  */
-#ifdef XPG4
 #define	FORMAT1	"%s %s\n"
 #define	FORMAT2	"%llu %s\n"
-#else
-#define	FORMAT1	"%s\t%s\n"
-#define	FORMAT2	"%llu\t%s\n"
-#endif
 
 /*
  * convert bytes to blocks
@@ -113,9 +109,7 @@ main(int argc, char **argv)
 #endif
 	(void) textdomain(TEXT_DOMAIN);
 
-#ifdef XPG4
 	rflg++;		/* "-r" is not an option but ON always */
-#endif
 
 	while ((c = getopt(argc, argv, "aAbdhHkLmorsx")) != EOF)
 		switch (c) {

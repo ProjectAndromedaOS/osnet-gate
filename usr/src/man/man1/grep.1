@@ -45,6 +45,7 @@
 .\" Copyright (c) 2008, Sun Microsystems, Inc.  All Rights Reserved
 .\" Copyright 2018 Nexenta Systems, Inc.
 .\" Copyright 2020 Oxide Computer Company
+.\" Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 .\"
 .Dd November 11, 2026
 .Dt GREP 1
@@ -525,15 +526,5 @@ In the past
 .Pa /usr/bin/egrep ,
 and
 .Pa /usr/bin/fgrep
-were separate implementations, and were not standard conforming, with standard
-conforming ones installed as
-.Pa /usr/xpg4/bin/grep ,
-.Pa /usr/xpg4/bin/egrep ,
-and
-.Pa /usr/xpg4/bin/fgrep ,
-respectively.
-Now all non-conforming implementations are removed, and the ones previously
-found in
-.Pa /usr/xpg4/bin
-are installed in
-.Pa /usr/bin .
+were separate implementations, and were not standard conforming.
+They have been replaced by the standard conforming implementations.

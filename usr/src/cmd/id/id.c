@@ -25,6 +25,7 @@
 
 /*	Copyright (c) 1984, 1986, 1987, 1988, 1989 AT&T	*/
 /*	  All Rights Reserved  	*/
+/*	Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>	*/
 
 
 #include <locale.h>
@@ -211,7 +212,6 @@ main(int argc, char *argv[])
 				}
 			}
 		}
-#ifdef XPG4
 		/*
 		 * POSIX requires us to show all supplementary groups
 		 * groups other than the effective group already listed.
@@ -249,7 +249,6 @@ main(int argc, char *argv[])
 				}
 			}
 		}
-#endif
 		if (project_flag) {
 			struct project proj;
 			void *projbuf;

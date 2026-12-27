@@ -43,48 +43,29 @@
 .\" Copyright 1989 AT&T
 .\" Copyright (c) 1992, X/Open Company Limited.  All Rights Reserved.
 .\" Portions Copyright (c) 2009, Sun Microsystems, Inc. All Rights Reserved.
+.\" Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 .\"
 .TH TR 1 "June 13, 2021"
 .SH NAME
 tr \- translate characters
 .SH SYNOPSIS
 .nf
-\fB/usr/bin/tr\fR [\fB-cds\fR] [\fIstring1\fR [\fIstring2\fR]]
+\fB/usr/bin/tr\fR [\fB-c\fR | \fB-C\fR] [\fB-s\fR] \fIstring1\fR \fIstring2\fR
 .fi
 
 .LP
 .nf
-\fB/usr/xpg4/bin/tr\fR [\fB-cs\fR] \fIstring1\fR \fIstring2\fR
+\fB/usr/bin/tr\fR \fB-s\fR [\fB-c\fR | \fB-C\fR] \fIstring1\fR
 .fi
 
 .LP
 .nf
-\fB/usr/xpg4/bin/tr\fR \fB-s\fR | \fB-d\fR [\fB-c\fR] \fIstring1\fR
+\fB/usr/bin/tr\fR \fB-d\fR [\fB-c\fR | \fB-C\fR] \fIstring1\fR
 .fi
 
 .LP
 .nf
-\fB/usr/xpg4/bin/tr\fR \fB-ds\fR [\fB-c\fR] \fIstring1\fR \fIstring2\fR
-.fi
-
-.LP
-.nf
-\fB/usr/xpg6/bin/tr\fR [\fB-c\fR | \fB-C\fR] [\fB-s\fR] \fIstring1\fR \fIstring2\fR
-.fi
-
-.LP
-.nf
-\fB/usr/xpg6/bin/tr\fR \fB-s\fR [\fB-c\fR | \fB-C\fR] \fIstring1\fR
-.fi
-
-.LP
-.nf
-\fB/usr/xpg6/bin/tr\fR \fB-d\fR [\fB-c\fR | \fB-C\fR] \fIstring1\fR
-.fi
-
-.LP
-.nf
-\fB/usr/xpg6/bin/tr\fR \fB-ds\fR [\fB-c\fR | \fB-C\fR] \fIstring1\fR \fIstring2\fR
+\fB/usr/bin/tr\fR \fB-ds\fR [\fB-c\fR | \fB-C\fR] \fIstring1\fR \fIstring2\fR
 .fi
 
 .SH DESCRIPTION
@@ -297,19 +278,10 @@ other character, other than an octal digit, following the backslash are
 unspecified.
 .RE
 
-.SS "/usr/xpg4/bin/tr"
+.sp
 .ne 2
 .na
 \fB\fIc-c\fR\fR
-.ad
-.RS 7n
-
-.RE
-
-.SS "/usr/bin/tr"
-.ne 2
-.na
-\fB[\fIc-c\fR]\fR
 .ad
 .RS 13n
 In the POSIX locale, this construct represents the range of collating elements
@@ -396,8 +368,7 @@ expression is used to map multiple characters to one, it is only valid when it
 occurs in \fIstring2\fR. If \fIn\fR has a leading \fB0\fR, it is interpreted
 as an octal value. Otherwise, it is interpreted as a decimal value.
 .sp
-If \fIn\fR is omitted or is \fB0\fR, \fB/usr/bin/tr\fR interprets this as huge;
-\fB/usr/xpg4/bin/tr\fR and \fB/usr/xpg6/bin/tr\fR interprets this as large
+If \fIn\fR is omitted or is \fB0\fR, \fBtr\fR interprets this as large
 enough to extend the \fIstring2\fR-based sequence to the length of the
 \fIstring1\fR-based sequence.
 .RE
@@ -484,31 +455,7 @@ An error occurred.
 
 .SH ATTRIBUTES
 See \fBattributes\fR(7) for descriptions of the following attributes:
-.SS "/usr/bin/tr"
-.TS
-box;
-c | c
-l | l .
-ATTRIBUTE TYPE	ATTRIBUTE VALUE
-_
-CSI	Enabled
-.TE
-
-.SS "/usr/xpg4/bin/tr"
-.TS
-box;
-c | c
-l | l .
-ATTRIBUTE TYPE	ATTRIBUTE VALUE
-_
-CSI	Enabled
-_
-Interface Stability	Committed
-_
-Standard	See \fBstandards\fR(7).
-.TE
-
-.SS "/usr/xpg6/bin/tr"
+.sp
 .TS
 box;
 c | c
@@ -535,6 +482,6 @@ Standard	See \fBstandards\fR(7).
 .BR regex (7),
 .BR standards (7)
 .SH NOTES
-Unlike some previous versions, \fB/usr/xpg4/bin/tr\fR correctly processes
+Unlike some previous versions, \fBtr\fR correctly processes
 \fBNUL\fR characters in its input stream. \fBNUL\fR characters can be stripped
 by using \fBtr\fR \fB-d\fR \fB\&'\e000'\fR.

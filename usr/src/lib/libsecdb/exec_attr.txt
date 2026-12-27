@@ -109,7 +109,6 @@ File System Management:suser:cmd:::/usr/sbin/unshareall:uid=0;gid=root
 Forced Privilege:solaris:cmd:::/usr/bin/newtask:\
 	privs=proc_taskid,sys_resource,sys_res_config,proc_priocntl
 Forced Privilege:solaris:cmd:::/usr/bin/rcp:privs=net_privaddr
-Forced Privilege:solaris:cmd:::/usr/bin/rdist:privs=net_privaddr
 Forced Privilege:solaris:cmd:::/usr/bin/rlogin:privs=net_privaddr
 Forced Privilege:solaris:cmd:::/usr/bin/rmformat:\
 	privs=file_dac_read,file_dac_write,proc_fork,proc_exec,sys_mount,sys_devices

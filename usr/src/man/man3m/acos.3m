@@ -43,6 +43,7 @@
 .\" Copyright (c) 1992, X/Open Company Limited.  All Rights Reserved.
 .\" Copyright (c) 2001, The IEEE and The Open Group.  All Rights Reserved.
 .\" Portions Copyright (c) 2006, Sun Microsystems, Inc. All Rights Reserved.
+.\" Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 .\"
 .TH ACOS 3M "Jul 12, 2006" "SunOS 5.11" "Mathematical Library Functions"
 .SH NAME
@@ -93,10 +94,6 @@ If \fIx\fR is +1, +0 is returned.
 .sp
 .LP
 If \fIx\fR is \(+-Inf, a domain error occurs and NaN is returned.
-.sp
-.LP
-For exceptional cases, \fBmatherr\fR(3M) tabulates the values to be returned by
-\fBacos()\fR as specified by SVID3 and XPG3.
 .SH ERRORS
 .sp
 .LP
@@ -159,6 +156,5 @@ MT-Level	MT-Safe
 .BR feclearexcept (3M),
 .BR fetestexcept (3M),
 .BR isnan (3M),
-.BR matherr (3M),
 .BR attributes (7),
 .BR standards (7)

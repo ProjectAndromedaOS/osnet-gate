@@ -23,9 +23,9 @@
 # Copyright (c) 1989 by Sun Microsystems, Inc.
 #
 # Copyright (c) 2018, Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
 PROG= pr
-XPG4PROG= pr
 
 include ../Makefile.cmd
 
@@ -35,14 +35,13 @@ CERRWARN += -_gcc=-Wno-parentheses
 
 SMOFF += indenting
 
-$(XPG4):= CPPFLAGS += -DXPG4
 $(POFILE) := XGETFLAGS += -a -x pr.xcl
 
 .KEEP_STATE:
 
-all: $(PROG) $(XPG4)
+all: $(PROG)
 
-install: all $(ROOTPROG) $(ROOTXPG4PROG)
+install: all $(ROOTPROG)
 
 clean:
 

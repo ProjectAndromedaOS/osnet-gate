@@ -26,6 +26,7 @@
 
 /*	Copyright (c) 1984, 1986, 1987, 1988, 1989 AT&T	*/
 /*	  All Rights Reserved  	*/
+/*	Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>	*/
 
 
 /*
@@ -57,8 +58,7 @@
 					/* Name of classy mail deliverer */
 #define	EDITOR		"ed"		/* Name of text editor */
 #define	VISUAL		"vi"		/* Name of display editor */
-#define	PG		(value("PAGER") ? value("PAGER") : \
-			    (value("bsdcompat") ? "more" : "pg -e"))
+#define	PG		(value("PAGER") ? value("PAGER") : "pg -e")
 					/* Standard output pager */
 #define	MORE		PG
 #define	LS		(value("LISTER") ? value("LISTER") : "ls")
@@ -73,11 +73,9 @@
 #define	THELPFILE	helppath("mailx.help.~")
 					/* Name of casual tilde help */
 #ifdef preSVr4
-# define	MASTER	(value("bsdcompat") ? libpath("Mail.rc") : \
-			    libpath("mailx.rc")
+# define	MASTER	libpath("mailx.rc")
 #else
-# define	MASTER	(value("bsdcompat") ? "/etc/mail/Mail.rc" : \
-			    "/etc/mail/mailx.rc")
+# define	MASTER	"/etc/mail/mailx.rc"
 #endif
 #define	APPEND				/* New mail goes to end of mailbox */
 #define CANLOCK				/* Locking protocol actually works */

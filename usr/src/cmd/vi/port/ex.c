@@ -114,9 +114,7 @@ unsigned char *Version = (unsigned char *)"Version SVR4.0, Solaris 2.5.0";
  *			  port/ex.news
  *
  */
-#ifdef XPG4
 unsigned char *savepat = (unsigned char *) NULL; /* firstpat storage	*/
-#endif /* XPG4 */
 
 /*
  * Main procedure.  Process arguments and then
@@ -200,7 +198,6 @@ main(int ac, char *av[])
 		value(vi_SHOWMODE) = 1;
 	}
 
-#ifdef	XPG4
 	{
 		struct winsize jwin;
 		char *envptr;
@@ -227,7 +224,6 @@ main(int ac, char *av[])
 			}
 		}
 	}
-#endif /* XPG4 */
 
 	draino();
 	pstop();
@@ -611,7 +607,6 @@ main(int ac, char *av[])
 		else if (itag) {
 			globp = ivis ? (unsigned char *)"tag" :
 			    (unsigned char *)"tag|p";
-#ifdef	XPG4
 			if (firstpat != NULL) {
 				/*
 				 * if the user specified the -t and -c
@@ -636,7 +631,6 @@ main(int ac, char *av[])
 					plines(addr1, addr2, 1);
 				}
 			}
-#endif /* XPG4 */
 		} else if (argc)
 			globp = (unsigned char *)"next";
 		if (ivis)
@@ -656,11 +650,7 @@ main(int ac, char *av[])
 		 * Don't have to be upward compatible
 		 * by starting editing at line $.
 		 */
-#ifdef	XPG4
 		if (!itag && (dol > zero))
-#else /* XPG4 */
-		if (dol > zero)
-#endif /* XPG4 */
 			dot = one;
 		globp = (unsigned char *)"visual";
 		if (setexit() == 0)

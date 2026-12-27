@@ -40,16 +40,13 @@ include Makefile.master
 # it defines TARGETDIRS and ROOTDIRS.
 include Targetdirs
 
-COMMON_SUBDIRS=	data uts lib cmd ucblib ucbcmd man test
+COMMON_SUBDIRS=	data uts lib cmd man test
 i386_SUBDIRS= grub boot
 
 SUBDIRS= $(COMMON_SUBDIRS) $($(MACH)_SUBDIRS)
 
 HDRSUBDIRS=	uts head lib cmd
 
-# UCB headers are bug-for-bug compatible and not checkable against the header
-# standards.
-#
 CHKHDRSUBDIRS=	head uts lib
 
 #
@@ -71,7 +68,7 @@ CHKMANSUBDIRS = man
 # And test runfiles
 CHKTESTSUBDIRS = test
 
-MSGSUBDIRS=	cmd ucbcmd lib data
+MSGSUBDIRS=	cmd lib data
 
 all :=			TARGET= all
 install :=		TARGET= install
@@ -198,7 +195,7 @@ check:	$(CHKHDRSUBDIRS) $(CHKMFSTSUBDIRS) $(CHKMANSUBDIRS) $(CHKTESTSUBDIRS)
 # don't contain actual source code.
 #
 XRPRUNE = pkg prototypes
-XRINCDIRS = uts/common head ucbhead
+XRINCDIRS = uts/common head
 
 include Makefile.xref
 

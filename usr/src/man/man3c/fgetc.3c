@@ -42,6 +42,7 @@
 .\"
 .\" Portions Copyright (c) 1992, X/Open Company Limited.  All Rights Reserved.
 .\" Copyright (c) 2003, Sun Microsystems, Inc. All Rights Reserved.
+.\" Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 .\"
 .TH FGETC 3C "Oct 15, 2003"
 .SH NAME
@@ -89,9 +90,8 @@ char\fR converted to an \fBint\fR, from the input stream pointed to by
 stream (if defined).
 .sp
 .LP
-For standard-conforming (see \fBstandards\fR(7)) applications, if the
-end-of-file indicator for the stream is set, \fBfgetc()\fR returns \fBEOF\fR
-whether or not a next byte is present.
+If the end-of-file indicator for the stream is set, \fBfgetc()\fR returns
+\fBEOF\fR whether or not a next byte is present.
 .sp
 .LP
 The \fBfgetc()\fR function may mark the \fBst_atime\fR field of the file
@@ -139,9 +139,9 @@ Upon successful completion, \fBfgetc()\fR, \fBgetc()\fR, \fBgetc_unlocked()\fR,
 \fBgetchar()\fR, \fBgetchar_unlocked()\fR, and \fBgetw()\fR return the next
 byte from the input stream pointed to by \fIstream\fR. If the stream is at
 end-of-file, the end-of-file indicator for the stream is set and these
-functions return \fBEOF\fR. For standard-conforming (see \fBstandards\fR(7))
-applications, if the end-of-file indicator for the stream is set, these
-functions return \fBEOF\fR whether or not the stream is at end-of-file. If a
+functions return \fBEOF\fR. If the end-of-file indicator for the stream is
+set, these functions return \fBEOF\fR whether or not the stream is at
+end-of-file. If a
 read error occurs, the error indicator for the stream is set, \fBEOF\fR is
 returned, and \fBerrno\fR is set to indicate the error.
 .SH ERRORS

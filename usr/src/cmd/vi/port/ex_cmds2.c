@@ -55,18 +55,12 @@ cmdreg(void)
 	int c = 0;
 	int wh = skipwh();
 
-#ifdef XPG4
 	if (wh && isalpha(c = peekchar()) && isascii(c) && !isdigit(c))
-#else /* XPG4 */
-	if (wh && isalpha(c = peekchar()) && isascii(c))
-#endif /* XPG4 */
 		c = getchar();
 
-#ifdef XPG4
 	if (isdigit(c)) {
 		c = 0;
 	}
-#endif /* XPG4 */
 	return (c);
 }
 
@@ -104,7 +98,6 @@ eol(void)
 	ignnEOF();
 }
 
-#ifdef XPG4
 /*
  * Print out the message in the error message file at str,
  * with i an integer argument to printf.
@@ -143,30 +136,6 @@ noerror(str, i)
 	}
 	error1(str);
 }
-
-#else /* !XPG4 */
-/*
- * Print out the message in the error message file at str,
- * with i an integer argument to printf.
- */
-/*VARARGS2*/
-void
-error(str, i)
-	unsigned char *str;
-	int i;
-{
-	tagflg = 0;
-	errcnt++;
-	error0();
-	merror(str, i);
-	if (writing) {
-		serror((unsigned char *)
-		    gettext(" [Warning - %s is incomplete]"), file);
-		writing = 0;
-	}
-	error1(str);
-}
-#endif /* XPG4 */
 
 /*
  * Rewind the argument list.

@@ -143,7 +143,6 @@ COBJS		= \
 		__rem_pio2m.o \
 		__sin.o \
 		__sincos.o \
-		__xpg6.o \
 		_lib_version.o \
 		_SVID_error.o \
 		_TBL_ipio2.o \
@@ -178,7 +177,6 @@ COBJS		= \
 		log1p.o \
 		log2.o \
 		logb.o \
-		matherr.o \
 		pow.o \
 		scalb.o \
 		signgam.o \
@@ -836,7 +834,6 @@ SRCS_C = \
 	../common/C/__rem_pio2m.c \
 	../common/C/__sin.c \
 	../common/C/__sincos.c \
-	../common/C/__xpg6.c \
 	../common/C/_lib_version.c \
 	../common/C/_SVID_error.c \
 	../common/C/_TBL_ipio2.c \
@@ -857,7 +854,6 @@ SRCS_C = \
 	../common/C/lgamma_r.c \
 	../common/C/log1p.c \
 	../common/C/logb.c \
-	../common/C/matherr.c \
 	../common/C/scalb.c \
 	../common/C/signgam.c \
 	../common/C/significand.c \

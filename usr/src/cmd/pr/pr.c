@@ -27,6 +27,7 @@
 /*
  *	Copyright (c) 1984, 1986, 1987, 1988, 1989 AT&T
  *	All Rights Reserved
+ *	Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -506,11 +507,7 @@ findopt(int argc, char **argv)
 			break;
 
 		case 'F':
-#ifdef	XPG4
 			++Formfeed;
-#else
-			fold++;
-#endif
 			break;
 
 		case '?':
@@ -1273,15 +1270,9 @@ putspace(void)
 	int nc = 0;
 
 	for (; Nspace > 0; Outpos += nc, Nspace -= nc) {
-#ifdef XPG4
 		/* XPG4:  -i:  replace multiple SPACE chars with tab chars */
 		if ((Nspace >= 2 && Itabn > 0 &&
 			Nspace >= (nc = Itabn - Outpos % Itabn)) && !fold) {
-#else
-		/* Solaris:  -i:  replace white space with tab chars */
-		if ((Itabn > 0 && Nspace >= (nc = Itabn - Outpos % Itabn)) &&
-			!fold) {
-#endif
 			(void) fputwc(Itabc, stdout);
 		} else {
 			nc = 1;

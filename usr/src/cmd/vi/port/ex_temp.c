@@ -119,26 +119,22 @@ cleanup(bool all)
 		flush();
 		if (ioctl(2, TIOCGPGRP, &pgrp) == 0) {
 			if (pgrp == getpgid(0)) {
-#ifdef XPG4
 				if (envlines != -1 || envcolumns != -1) {
 					struct winsize jwin;
 					jwin.ws_row = oldlines;
 					jwin.ws_col = oldcolumns;
 					ioctl(0, TIOCSWINSZ, &jwin);
 				}
-#endif /* XPG4 */
 				resetterm();
 				normtty--;
 			}
 		} else {
-#ifdef XPG4
 			if (envlines != -1 || envcolumns != -1) {
 				struct winsize jwin;
 				jwin.ws_row = oldlines;
 				jwin.ws_col = oldcolumns;
 				ioctl(0, TIOCSWINSZ, &jwin);
 			}
-#endif /* XPG4 */
 			resetterm();
 			normtty--;
 		}

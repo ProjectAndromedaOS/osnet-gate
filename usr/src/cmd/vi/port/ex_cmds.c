@@ -28,6 +28,7 @@
 
 
 /* Copyright (c) 1981 Regents of the University of California */
+/* Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me> */
 
 #include "ex.h"
 #include "ex_argv.h"
@@ -62,9 +63,7 @@ commands(noprompt, exitoneof)
 	int cnt;
 	bool hadpr;
 	bool gotfile;
-#ifdef XPG4
 	int d;
-#endif /* XPG4 */
 	unsigned char *vgetpass();
 
 	resetflav();
@@ -306,18 +305,12 @@ changdir:
 			}
 /* change */
 			aiflag = exclam();
-#ifdef XPG4ONLY
-			setcount2();
-			donewline();
-#else /* XPG6 and Solaris */
 			setCNL();
-#endif /* XPG4ONLY */
 			vmacchng(0);
 			setin(addr1);
 			(void) delete(0);
 			inappend = 1;
 			if (append(gettty, addr1 - 1) == 0) {
-#ifdef XPG4
 				/*
 				 * P2003.2/D9:5.10.7.2.4, p. 646,
 				 * assertion 214(A). If nothing changed,
@@ -325,9 +318,6 @@ changdir:
 				 * to be changed.
 				 */
 				dot = addr1 - 1;
-#else /* XPG4 */
-				dot = addr1;
-#endif /* XPG4 */
 				if (dot > dol)
 					dot = dol;
 			}
@@ -342,12 +332,7 @@ changdir:
 			 */
 			tail("delete");
 			c = cmdreg();
-#ifdef XPG4ONLY
-			setcount2();
-			donewline();
-#else /* XPG6 and Solaris */
 			setCNL();
-#endif /* XPG4ONLY */
 			vmacchng(0);
 			if (c)
 				(void) YANKreg(c);
@@ -443,19 +428,8 @@ doecmd:
 			nonzero();
 			donewline();
 			vmacchng(0);
-#ifdef XPG4ONLY
-			/*
-			 * if no count was specified, addr1 == addr2. if only
-			 * 1 range arg was specified, inc addr2 to allow
-			 * joining of the next line.
-			 */
-			if (given < 2 && (addr1 == addr2) && (addr2 != dol))
-				addr2++;
-
-#else /* XPG6 and Solaris */
 			if (given < 2 && addr2 != dol)
 				addr2++;
-#endif /* XPG4ONLY */
 			(void) join(c);
 			continue;
 
@@ -483,12 +457,7 @@ casek:
 /* list */
 		case 'l':
 			tail("list");
-#ifdef XPG4ONLY
-			setcount2();
-			donewline();
-#else /* XPG6 and Solaris */
 			setCNL();
-#endif /* XPG4ONLY */
 			(void) setlist(1);
 			pflag = 0;
 			goto print;
@@ -586,7 +555,6 @@ casek:
 						error(gettext(
 						    "Preserve failed!"));
 					else {
-#ifdef XPG4
 						/*
 						 * error() incs errcnt. this is
 						 * misleading here; and a
@@ -597,10 +565,6 @@ casek:
 						noerror(
 						    gettext("File preserved."));
 
-#else /* XPG4 */
-						error(
-						    gettext("File preserved."));
-#endif /* XPG4 */
 					}
 				}
 				tail2of("print");
@@ -778,7 +742,6 @@ quit:
 				tail("stop");
 				goto suspend;
 			case 'u':
-#ifdef XPG4
 				/*
 				 * for POSIX, "su" with no other distinguishing
 				 * characteristics, maps to "s". Re. P1003.D11,
@@ -790,7 +753,6 @@ quit:
 				switch (d = peekchar()) {
 				case 's':
 				case '!':
-#endif /* XPG4 */
 					tail("suspend");
 suspend:
 					c = exclam();
@@ -799,9 +761,7 @@ suspend:
 						ckaw();
 					onsusp(0);
 					continue;
-#ifdef XPG4
 				}
-#endif /* XPG4 */
 #endif
 
 			}
@@ -940,11 +900,7 @@ wq:
 		case 'y':
 			tail("yank");
 			c = cmdreg();
-#ifdef XPG4ONLY
-			setcount2();
-#else /* XPG6 and Solaris */
 			setcount();
-#endif /* XPG4ONLY */
 			eol();
 			vmacchng(0);
 			if (c)

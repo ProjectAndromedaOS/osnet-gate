@@ -26,7 +26,7 @@
 #
 
 PROG= ps
-OBJS=ps.o ucbps.o
+OBJS=ps.o
 SRCS=$(OBJS:%.o=%.c)
 
 include ../Makefile.cmd
@@ -38,8 +38,6 @@ XGETFLAGS += -a -x ps.xcl
 
 DCFILE= $(PROG).dc
 
-ROOTUCBPROG = $(ROOT)/usr/ucb/$(PROG)
-
 .KEEP_STATE:
 
 all:	$(PROG)
@@ -49,8 +47,6 @@ $(PROG): $(OBJS)
 	$(POST_PROCESS)
 
 install:	$(PROG) $(ROOTPROG)
-	-$(RM) $(ROOTUCBPROG)
-	-$(LN) $(ROOTPROG) $(ROOTUCBPROG)
 
 clean:
 	$(RM) $(OBJS)

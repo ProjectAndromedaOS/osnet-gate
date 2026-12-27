@@ -34,6 +34,7 @@
 /*
  * Copyright (c) 2018, Joyent, Inc.
  * Copyright 2026 Oxide Computer Company
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -100,16 +101,9 @@
  * symlinks and the single file a. When -P is specified, b is followed and a/c
  * are hardlinks to one another. This implies that the directory now contains
  * two files and the single symlink b. The default behavior of ln is to act like
- * -P is specified. To summarize the default behavior and -P is to use lstat(2)
- * when looking for information. When using -L we need to use stat and
- * AT_SYMLINK_FOLLOW.
- *
- * There is one wrinkle, because nothing can ever be quite so simple. The
- * behavior of link(2) changed with the SVR4 merge, but was left specific to an
- * xpg4 environment. See the implementation of link(2) in libc for more
- * information. This means the default for normal ln and xpg4 ln are different
- * and xpg4 ln acts like -L is the default actually. This is addressed by
- * pre-seeding the options when performing xpg4 ln.
+ * -L is specified, matching link(2), which follows symbolic links. When using
+ * -L we need to use stat and AT_SYMLINK_FOLLOW. -P uses lstat(2) when looking
+ * for information.
  *
  * Finally we have cp. cp is the most complicated of these. There are two
  * different general modes for cp:
@@ -134,8 +128,7 @@
  *
  * COMMAND		DEFAULT		-L	-P	-H	FLAG
  * mv			lstat (-P)	-	-	-	-
- * ln			lstat (-P)	stat	lstat	-	Lflg
- * xpg4 ln		stat (-L)	stat	lstat	-	Lflg
+ * ln			stat (-L)	stat	lstat	-	Lflg
  * ln -s		lstat (-P)	ign	ign	-	-
  * cp			stat (-L)	-	-	-	-
  * cp -r | -R		stat (-L)	stat	lstat	both	Pflg
@@ -281,10 +274,7 @@ static struct stat	attrdir;
  *
  * The last wrinkle with these is how they are processed on the command line. In
  * general, we treat these as the last one wins. That is, if you specified -i -n
- * then we would use the -n behavior. The only wrinkle for this is with mv. The
- * non-POSIX form of mv any -f trump all -i options, but the xpg4 behavior was
- * the last one wins. In this case -n takes the last one wins behavior with mv
- * to try to make it as similar to everything else as we can.
+ * then we would use the -n behavior. This includes -f and -i with mv.
  */
 typedef enum {
 	/*
@@ -389,14 +379,9 @@ main(int argc, char *argv[])
 				break;
 			case 'p':
 				pflg++;
-#ifdef XPG4
 				attrsilent = 1;
 				atflg = 0;
 				saflg = 0;
-#else
-				if (atflg == 0)
-					attrsilent = 1;
-#endif
 				break;
 			case 'H':
 				/*
@@ -439,16 +424,12 @@ main(int argc, char *argv[])
 			case '@':
 				atflg++;
 				attrsilent = 0;
-#ifdef XPG4
 				pflg = 0;
-#endif
 				break;
 			case '/':
 				saflg++;
 				attrsilent = 0;
-#ifdef XPG4
 				pflg = 0;
-#endif
 				break;
 			default:
 				errflg++;
@@ -466,13 +447,7 @@ main(int argc, char *argv[])
 				targact = TA_OVERWRITE;
 				break;
 			case 'i':
-#ifdef XPG4
 				targact = TA_PROMPT;
-#else
-				if (targact != TA_OVERWRITE) {
-					targact = TA_PROMPT;
-				}
-#endif
 				break;
 			case 'n':
 				targact = TA_SKIP;
@@ -485,15 +460,9 @@ main(int argc, char *argv[])
 			}
 	} else { /* ln */
 		/*
-		 * The XPG4 merge caused the default behavior of link(2) to
-		 * change unfortunately. See the comment in libc for more
-		 * information. This means that xpg4 ln and normal ln have
-		 * different default behaviors. If we're in xpg4 mode, pre-set
-		 * some options that may be overriden.
+		 * ln follows symbolic links by default, like link(2).
 		 */
-#ifdef	XPG4
 		Lflg = 1;
-#endif
 		while ((c = getopt(argc, argv, "fiLnPsT")) != EOF)
 			switch (c) {
 			case 'f':
@@ -882,7 +851,6 @@ cpymve(const char *source, char *target)
 			return (1);
 		}
 		if (ISDIR(s1)) {
-#ifdef XPG4
 			if (targetexists && ISDIR(s2)) {
 				/* existing target dir must be empty */
 				if (rmdir(target) < 0) {
@@ -895,7 +863,6 @@ cpymve(const char *source, char *target)
 					return (1);
 				}
 			}
-#endif
 			if ((n =  copydir(source, target)) == 0)
 				(void) rmdir(source);
 			return (n);
@@ -949,14 +916,12 @@ cpymve(const char *source, char *target)
 			}
 			(void) umask(md);
 			m = lchown(target, UID(s1), GID(s1));
-#ifdef XPG4
 			if (m < 0) {
 				(void) fprintf(stderr, gettext("%s: cannot"
 				    " change owner and group of"
 				    " %s: "), cmd, target);
 				perror("");
 			}
-#endif
 			goto cleanup;
 		}
 		if (ISDEV(s1)) {
@@ -1160,7 +1125,7 @@ copy:
 			}
 
 			/*
-			 * XPG4: the write system call will clear setgid
+			 * The write system call will clear setgid
 			 * and setuid bits, so set them again.
 			 */
 			if (pflg || mve) {
@@ -1389,16 +1354,14 @@ chkfiles(const char *source, char **to)
 			 *
 			 * mv: overwriting is allowed by default, overriding
 			 * requires prompting if on stdin, otherwise it
-			 * proceeds. Note, "on stdin" varies based on XPG4 or
-			 * not.
+			 * proceeds.
 			 *
 			 * The history here is messy. Logically speaking the way
 			 * that overwriting and overriding was checked in the
 			 * past was the following rough logic:
 			 *
 			 * 1) Overwriting is considered if -i is set, -f (mv
-			 * only) wasn't set, and use_stdin() was true (always
-			 * true for XPG4, otherwise only if it was a tty).
+			 * only) wasn't set, and use_stdin() was true.
 			 *
 			 * 2) Overriding is considered if it was mv, the file
 			 * was not write accessible, -f wasn't specified and the
@@ -1634,17 +1597,10 @@ usage(void)
 		    "       mv [-fin] source... target_dir\n"
 		    "       mv [-fin] -T source target\n"));
 	} else if (lnk) {
-#ifdef XPG4
 		(void) fprintf(stderr, gettext(
 		    "Usage: ln [-fis] [-L|-P] source_file [target]\n"
 		    "       ln [-fis] [-L|-P] source_file... target\n"
 		    "       ln [-fis] [-L|-P] -T source_file target\n"));
-#else
-		(void) fprintf(stderr, gettext(
-		    "Usage: ln [-fins] [-L|-P] source_file [target]\n"
-		    "       ln [-fins] [-L|-P] source_file... target\n"
-		    "       ln [-fins] [-L|-P] -T source_file target\n"));
-#endif
 	} else if (cpy) {
 		(void) fprintf(stderr, gettext(
 		    "Usage: cp [-afinpT@/] source_file target_file\n"
@@ -1660,11 +1616,9 @@ usage(void)
  * chg_time()
  *
  * Try to preserve modification and access time.
- * If 1) pflg is not set, or 2) pflg is set and this is the Solaris version,
- * don't report a utimensat() failure.
- * If this is the XPG4 version and utimensat fails, if 1) pflg is set (cp -p)
- * or 2) we are doing a mv, print a diagnostic message; arrange for a non-zero
- * exit status only if pflg is set.
+ * If utimensat fails, if 1) pflg is set (cp -p) or 2) we are doing a mv,
+ * print a diagnostic message; arrange for a non-zero exit status only if
+ * pflg is set.
  * utimensat(2) is being used to achieve granularity in nanoseconds
  * (if supported by the underlying file system) while setting file times.
  */
@@ -1672,14 +1626,11 @@ static int
 chg_time(const char *to, struct stat ss)
 {
 	struct timespec times[2];
-#ifdef XPG4
 	int rc;
-#endif
 
 	times[0] = ss.st_atim;
 	times[1] = ss.st_mtim;
 
-#ifdef XPG4
 	rc = utimensat(AT_FDCWD, to, times,
 	    ISLNK(s1) ? AT_SYMLINK_NOFOLLOW : 0);
 	if ((pflg || mve) && rc != 0) {
@@ -1689,10 +1640,6 @@ chg_time(const char *to, struct stat ss)
 		if (pflg)
 			return (1);
 	}
-#else
-	(void) utimensat(AT_FDCWD, to, times,
-	    ISLNK(s1) ? AT_SYMLINK_NOFOLLOW : 0);
-#endif
 
 	return (0);
 
@@ -1704,15 +1651,13 @@ chg_time(const char *to, struct stat ss)
  * This function is called upon "cp -p" or mv across filesystems.
  *
  * Try to preserve the owner and group id.  If chown() fails,
- * only print a diagnostic message if doing a mv in the XPG4 version;
+ * only print a diagnostic message if doing a mv;
  * try to clear S_ISUID and S_ISGID bits in the target.  If unable to clear
  * S_ISUID and S_ISGID bits, print a diagnostic message and arrange for a
  * non-zero exit status because this is a security violation.
  * Try to preserve permissions.
- * If this is the XPG4 version and chmod() fails, print a diagnostic message
- * and arrange for a non-zero exit status.
- * If this is the Solaris version and chmod() fails, do not print a
- * diagnostic message or exit with a non-zero value.
+ * If chmod() fails, print a diagnostic message and arrange for a non-zero
+ * exit status.
  */
 static int
 chg_mode(const char *target, uid_t uid, gid_t gid, mode_t mode)
@@ -1725,13 +1670,11 @@ chg_mode(const char *target, uid_t uid, gid_t gid, mode_t mode)
 		return (0);
 
 	if (chown(target, uid, gid) != 0) {
-#ifdef XPG4
 		if (mve) {
 			(void) fprintf(stderr, gettext("%s: cannot change"
 			    " owner and group of %s: "), cmd, target);
 			perror("");
 		}
-#endif
 		if (mode & (S_ISUID | S_ISGID)) {
 			/* try to clear S_ISUID and S_ISGID */
 			mode &= ~S_ISUID & ~S_ISGID;
@@ -1747,9 +1690,7 @@ chg_mode(const char *target, uid_t uid, gid_t gid, mode_t mode)
 			/* cp -p should get non-zero exit; mv should not */
 			if (pflg)
 				return (1);
-		}
-#ifdef XPG4
-		else {
+		} else {
 			(void) fprintf(stderr, gettext(
 			"%s: cannot set permissions for %s: "), cmd, target);
 			perror("");
@@ -1757,7 +1698,6 @@ chg_mode(const char *target, uid_t uid, gid_t gid, mode_t mode)
 			if (pflg)
 				return (1);
 		}
-#endif
 	}
 	return (0);
 
@@ -1838,16 +1778,13 @@ copydir(const char *source, char *target)
 				if (pflg)
 					return (1);
 
-			}
-#ifdef XPG4
-			else {
+			} else {
 				(void) fprintf(stderr, gettext("%s: "
 				    "Insufficient memory to save acl"
 				    " entry\n"), cmd);
 				if (pflg)
 					return (1);
 			}
-#endif
 		}
 	}
 
@@ -1869,11 +1806,7 @@ copydir(const char *source, char *target)
 		if (s1acl_save != NULL) {
 			if (acl_set(target, s1acl_save) < 0) {
 				error++;
-#ifdef XPG4
 				if (pflg || mve) {
-#else
-				if (pflg) {
-#endif
 					(void) fprintf(stderr, gettext(
 					    "%s: failed to set acl entries "
 					    "on %s\n"), cmd, target);
@@ -1942,11 +1875,7 @@ copyspecial(const char *target)
 static int
 use_stdin(void)
 {
-#ifdef XPG4
 	return (1);
-#else
-	return (isatty(fileno(stdin)));
-#endif
 }
 
 /* Copy non-system extended attributes */

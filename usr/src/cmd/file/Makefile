@@ -23,9 +23,9 @@
 # Use is subject to license terms.
 #
 # Copyright (c) 2018, Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
 PROG= file
-XPG4PROG= file
 MAGIC= magic
 
 ELFCAP=	$(SRC)/common/elfcap
@@ -33,7 +33,6 @@ SGSRTCID=	$(SRC)/common/sgsrtcid
 
 LOBJS=	file.o elf_read32.o elf_read64.o magicutils.o
 OBJS=	$(LOBJS) elfcap.o
-XPG4OBJS= $(OBJS:%.o=xpg4_%.o)
 SRCS=	file.c elf_read.c magicutils.c $(ELFCAP)/elfcap.c
 
 include ../Makefile.cmd
@@ -48,24 +47,19 @@ POFILES= $(SRCS:%.c=%.po)
 
 LDLIBS += -lelf
 CPPFLAGS += -I$(ELFCAP) -I$(SGSRTCID)
-$(XPG4) := CFLAGS += -DXPG4
 
 ROOTETCMAGIC= $(MAGIC:%=$(ROOTETC)/%)
 
 $(ROOTETCMAGIC) :=	FILEMODE =	$(LIBFILEMODE)
 
-.PARALLEL:	$(OBJS) $(XPG4OBJS) $(POFILES)
+.PARALLEL:	$(OBJS) $(POFILES)
 
 .KEEP_STATE:
 
-all: $(PROG) $(XPG4) $(MAGIC)
+all: $(PROG) $(MAGIC)
 
 $(PROG) : $(OBJS)
 	$(LINK.c) $(OBJS) -o $@ $(LDLIBS)
-	$(POST_PROCESS)
-
-$(XPG4) : $(XPG4OBJS)
-	$(LINK.c) $(XPG4OBJS) -o $@ $(LDLIBS)
 	$(POST_PROCESS)
 
 %.o:	%.c
@@ -77,19 +71,7 @@ $(XPG4) : $(XPG4OBJS)
 %64.o:	%.c
 	$(COMPILE.c) -D_ELF64 -o $@ $<
 
-xpg4_%.o:	%.c
-	$(COMPILE.c) -o $@ $<
-
-xpg4_%32.o:	%.c
-	$(COMPILE.c) -o $@ $<
-
-xpg4_%64.o:	%.c
-	$(COMPILE.c) -D_ELF64 -o $@ $<
-
 elfcap.o:	$(ELFCAP)/elfcap.c
-	$(COMPILE.c) -o $@ $(ELFCAP)/elfcap.c
-
-xpg4_elfcap.o:	$(ELFCAP)/elfcap.c
 	$(COMPILE.c) -o $@ $(ELFCAP)/elfcap.c
 
 $(POFILE):	$(POFILES)
@@ -101,9 +83,9 @@ $(ROOTPROG) := INSLINKTARGET=../has/bin/$(PROG)
 $(ROOTPROG):
 	$(INS.symlink)
 
-install: all $(ROOTPROG) $(ROOTHASBINPROG) $(ROOTXPG4PROG) $(ROOTETCMAGIC)
+install: all $(ROOTPROG) $(ROOTHASBINPROG) $(ROOTETCMAGIC)
 
 clean:
-	$(RM) $(OBJS) $(XPG4OBJS)
+	$(RM) $(OBJS)
 
 include ../Makefile.targ

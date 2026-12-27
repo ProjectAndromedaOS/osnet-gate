@@ -596,9 +596,7 @@ PORTGEN=			\
 	waitpid.o		\
 	walkstack.o		\
 	wdata.o			\
-	xgetwidth.o		\
-	xpg4.o			\
-	xpg6.o
+	xgetwidth.o
 
 PORTINET=			\
 	inet_lnaof.o		\

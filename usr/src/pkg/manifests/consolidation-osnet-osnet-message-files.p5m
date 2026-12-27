@@ -22,6 +22,7 @@
 # Copyright (c) 2010, Oracle and/or its affiliates. All rights reserved.
 # Copyright 2022 Garrett D'Amore
 # Copyright 2024 Oxide Computer Company
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
 set name=pkg.fmri value=pkg:/consolidation/osnet/osnet-message-files@$(PKGVERS)
 set name=pkg.summary value="Localizable ON message files"
@@ -290,7 +291,6 @@ file path=usr/lib/locale/C/LC_MESSAGES/SUNW_OST_OSCMD.po group=sys
 file path=usr/lib/locale/C/LC_MESSAGES/SUNW_OST_OSLIB.po group=sys
 file path=usr/lib/locale/C/LC_MESSAGES/SUNW_OST_SGS.po group=sys
 file path=usr/lib/locale/C/LC_MESSAGES/SUNW_OST_SYSOSPAM.po group=sys
-file path=usr/lib/locale/C/LC_MESSAGES/SUNW_OST_UCBCMD.po group=sys
 file path=usr/lib/locale/C/LC_MESSAGES/SUNW_OST_ZONEINFO.po group=sys
 file path=usr/lib/locale/C/LC_MESSAGES/ZFS.po
 file path=usr/lib/locale/C/LC_MESSAGES/libast group=sys

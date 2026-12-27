@@ -25,9 +25,9 @@
 #
 # Copyright (c) 2019, Joyent, Inc.
 # Copyright 2024 Oxide Computer Company
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
 PROG=		ipcs
-XPG4PROG=	$(PROG)
 OBJS=		ipcs.o $(HEXDUMP_OBJS)
 
 include ../Makefile.cmd
@@ -43,7 +43,7 @@ SMATCH =	off
 
 all: $(PROG)
 
-install: all $(ROOTXPG4PROG)
+install: all $(ROOTPROG)
 
 clean:
 	$(RM) $(OBJS)
@@ -51,10 +51,6 @@ clean:
 $(PROG): $(OBJS)
 	$(LINK.c) -o $@ $(OBJS) $(LDLIBS)
 	$(POST_PROCESS)
-
-$(ROOTXPG4PROG):	$(ROOTPROG)
-	-$(RM) $(ROOTXPG4PROG)
-	-$(LN) -s ../../bin/$(PROG) $(ROOTXPG4PROG)
 
 clean:
 

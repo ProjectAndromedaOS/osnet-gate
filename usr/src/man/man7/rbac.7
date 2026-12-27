@@ -15,6 +15,7 @@
 .\"
 .\" Copyright (c) 2002, Sun Microsystems, Inc.  All Rights Reserved
 .\" Copyright 2026 OmniOS Community Edition (OmniOSce) Association.
+.\" Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 .\"
 .Dd August 8, 2026
 .Dt RBAC 7
@@ -206,7 +207,7 @@ fi
 .Pp
 should be changed to
 .Bd -literal -offset 4n
-WHO=`/usr/xpg4/bin/id -n -u`
+WHO=`/usr/bin/id -n -u`
 if [ ! "$WHO" = "root" ]; then
     echo "$PROG: ERROR: you are not authorized to run this script."
     exit 1

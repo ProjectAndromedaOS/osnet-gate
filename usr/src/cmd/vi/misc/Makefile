@@ -23,11 +23,11 @@
 # Copyright (c) 1989 by Sun Microsystems, Inc.
 #
 # Copyright (c) 2018, Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
 CFLAGS += v
 
 PROG= ctags
-XPG4PROG= ctags
 SRCS= $(PROG).c
 TXTS= READ_ME
 #
@@ -36,7 +36,6 @@ TXTS= READ_ME
 POFILES= $(SRCS:%.c=%.po)
 
 include ../../Makefile.cmd
-$(XPG4) := CFLAGS += -DXPG4
 
 CERRWARN += -_gcc=-Wno-char-subscripts
 CERRWARN += -_gcc=-Wno-parentheses
@@ -51,7 +50,7 @@ POFILE= misc.po
 
 .KEEP_STATE:
 
-all: $(PROG) $(XPG4)
+all: $(PROG)
 
 catalog: $(POFILE)
 
@@ -62,7 +61,7 @@ $(POFILE): $(POFILES)
 $(ROOTPROG):
 	$(RM) $@; $(SYMLINK) ../has/bin/ctags $@
 
-install: all $(ROOTPROG) $(ROOTHASBINPROG) $(ROOTXPG4PROG)
+install: all $(ROOTPROG) $(ROOTHASBINPROG)
 
 clean:
 

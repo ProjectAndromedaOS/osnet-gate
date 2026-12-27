@@ -29,6 +29,7 @@
 
 /*	Copyright (c) 1983, 1984, 1985, 1986, 1987, 1988, 1989  AT&T.	*/
 /*		All rights reserved.					*/
+/*	Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>	*/
 
 /*
  * University Copyright- Copyright (c) 1982, 1986, 1988
@@ -75,7 +76,6 @@ static const struct map_entry {
 	char	*new_name;
 } map[] = {
 	{ "1m",		"8"		},
-	{ "3b",		"3ucb"		},
 	{ "3e",		"3elf"		},
 	{ "3g",		"3gen"		},
 	{ "3k",		"3kstat"	},
@@ -84,7 +84,6 @@ static const struct map_entry {
 	{ "3s",		"3c"		},
 	{ "3t",		"3thr"		},
 	{ "3x",		"3curses"	},
-	{ "3xc",	"3xcurses"	},
 	{ "3xn",	"3xnet"		},
 	{ "4",		"5"		},
 	{ "5",		"7"		},
@@ -148,10 +147,7 @@ static struct pathmap {
 } bintoman[] = {
 	{ "/sbin",		"/usr/share/man,8,1m",			0, 0 },
 	{ "/usr/sbin",		"/usr/share/man,8,1m",			0, 0 },
-	{ "/usr/ucb",		"/usr/share/man,1b",			0, 0 },
 	{ "/usr/bin",		"/usr/share/man,1,8,1m,1s,1t,1c",	0, 0 },
-	{ "/usr/xpg4/bin",	"/usr/share/man,1",			0, 0 },
-	{ "/usr/xpg6/bin",	"/usr/share/man,1",			0, 0 },
 	{ NULL,			NULL,					0, 0 }
 };
 

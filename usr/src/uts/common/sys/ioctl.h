@@ -22,6 +22,7 @@
 /*
  * Copyright 1991 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*	Copyright (c) 1984, 1986, 1987, 1988, 1989 AT&T	*/
@@ -40,16 +41,11 @@ extern "C" {
  *	BSD flags into this file creates compilation problems
  *	with flags such as ECHO, NL1 etc., if termio.h and ioctl.h
  *	are included by the same file. Since these two files can
- *	be only included by System V applications, /usr/inclule/sys/ioctl.h
- *	will be System V mode and all the BSD flags will be turned off
- *	using #ifdef BSD_COMP. This file will also exist in
- *	/usr/ucbinclude/sys/ioctl.h for BSD applications but without the
- *	BSD flags turned off. System V appliactions can use ioctl.h without
- *	any changes, System V applications requiring BSD flags should
+ *	be only included by System V applications, /usr/include/sys/ioctl.h
+ *	is in System V mode and all the BSD flags are turned off
+ *	using #ifdef BSD_COMP. Applications requiring BSD flags should
  *	-D BSD_COMP when compiling (and be warned about the common
- *	flags between System V and BSD) and BSD applications should
- *	use /usr/ucbinclude/sys/ioctl.h.
- *
+ *	flags between System V and BSD).
  */
 
 #define	IOCTYPE	0xff00

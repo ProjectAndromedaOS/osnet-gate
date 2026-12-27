@@ -28,6 +28,7 @@
 /*
  * Copyright 2003 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include "ex.h"
@@ -44,39 +45,20 @@
 unsigned char	direct[ONMSZ] =
 	{'/', 'v', 'a', 'r', '/', 't', 'm', 'p'};
 unsigned char	paragraphs[ONMSZ] = {
-#ifdef XPG4
 	'I', 'P', 'L', 'P', 'P', 'P', 'Q', 'P',		/* -ms macros */
 	'P', ' ', 'L', 'I',				/* -mm macros */
 	'p', 'p', 'l', 'p', 'i', 'p',			/* -me macros */
 	'b', 'p'					/* bare nroff */
-#else /* ! XPG4 */
-	'I', 'P', 'L', 'P', 'P', 'P', 'Q', 'P',		/* -ms macros */
-	'P', ' ', 'L', 'I',				/* -mm macros */
-	'p', 'p', 'l', 'p', 'i', 'p', 'n', 'p',		/* -me macros */
-	'p', 'p', 'l', 'p', 'i', 'p',			/* -me macros */
-	'b', 'p'					/* bare nroff */
-#endif
 };
 unsigned char	sections[ONMSZ] = {
-#ifdef XPG4
 	'N', 'H', 'S', 'H',				/* -ms macros */
 	'H', ' ', 'H', 'U',				/* -mm macros */
 	'u', 'h', 's', 'h'				/* -me macros */
-#else /* ! XPG4 */
-	'N', 'H', 'S', 'H',				/* -ms macros */
-	'H', ' ', 'H', 'U',				/* -mm macros */
-	'u', 'h', 's', 'h', '+', 'c'			/* -me macros */
-#endif
 };
 unsigned char	shell[ONMSZ] = {
-#ifdef XPG4
 	'/', 'u', 's', 'r', '/', 'x', 'p', 'g', '4', '/',
 	'b', 'i', 'n', '/', 's', 'h'
 };
-#else /* ! XPG4 */
-	'/', 'b', 'i', 'n', '/', 's', 'h'
-};
-#endif /* XPG4 */
 unsigned char	tags[ONMSZ] = {
 	't', 'a', 'g', 's', ' ',
 	'/', 'u', 's', 'r', '/', 'l', 'i', 'b', '/', 't', 'a', 'g', 's'

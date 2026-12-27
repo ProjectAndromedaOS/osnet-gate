@@ -43,6 +43,7 @@
 .\" Copyright 1989 AT&T
 .\" Portions Copyright (c) 1992, X/Open Company Limited.  All Rights Reserved.
 .\" Copyright (c) 2003, Sun Microsystems, Inc.
+.\" Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 .\"
 .TH ED 1 "August 13, 2023"
 .SH NAME
@@ -50,16 +51,6 @@ ed, red \- text editor
 .SH SYNOPSIS
 .nf
 \fB/usr/bin/ed\fR [\fB-s\fR | \fB-\fR] [\fB-p\fR \fIstring\fR] [\fB-x\fR] [\fB-C\fR] [\fIfile\fR]
-.fi
-
-.LP
-.nf
-\fB/usr/xpg4/bin/ed\fR [\fB-s\fR | \fB-\fR] [\fB-p\fR \fIstring\fR] [\fB-x\fR] [\fB-C\fR] [\fIfile\fR]
-.fi
-
-.LP
-.nf
-\fB/usr/xpg6/bin/ed\fR [\fB-s\fR | \fB-\fR] [\fB-p\fR \fIstring\fR] [\fB-x\fR] [\fB-C\fR] [\fIfile\fR]
 .fi
 
 .LP
@@ -148,7 +139,7 @@ The second address of any two-address sequence must correspond to a line in the
 buffer that follows the line corresponding to the first address.
 .sp
 .LP
-For \fB/usr/xpg6/bin/ed\fR, the address can be omitted on either side of the
+The address can be omitted on either side of the
 comma or semicolon separator, in which case the resulting address pairs are as
 follows:
 .sp
@@ -268,24 +259,8 @@ originally at the end of the buffer, the current line number will be set to the
 address of the new last line. If no lines remain in the buffer, the current
 line number will be set to 0.
 .sp
-.ne 2
-.na
-\fB\fB/usr/xpg4/bin/ed\fR\fR
-.ad
-.RS 20n
-Address 0 is not legal for this command.
-.RE
-
-.sp
-.ne 2
-.na
-\fB\fB/usr/xpg6/bin/ed\fR\fR
-.ad
-.RS 20n
 Address 0 is valid for this command. It is interpreted as if the address 1 were
 specified.
-.RE
-
 .RE
 
 .sp
@@ -459,24 +434,8 @@ command differs from the \fBa\fR command only in the placement of the input
 text. The maximum number of characters that may be entered from a terminal is
 256 per line (including the new-line character).
 .sp
-.ne 2
-.na
-\fB\fB/usr/xpg4/bin/ed\fR\fR
-.ad
-.RS 20n
-Address 0 is not legal for this command.
-.RE
-
-.sp
-.ne 2
-.na
-\fB\fB/usr/xpg6/bin/ed\fR\fR
-.ad
-.RS 20n
 Address 0 is valid for this command. It is interpreted as if the address 1 were
 specified.
-.RE
-
 .RE
 
 .sp
@@ -519,7 +478,7 @@ significant byte first.
 Long lines are folded, with the point of folding indicated by writing
 backslash/newline character. The length at which folding occurs is unspecified,
 but should be appropriate for the output device. The end of each line is marked
-with a \fB$\fR. When using the \fB/usr/xpg6/bin/ed\fR command, the end of each
+with a \fB$\fR, the end of each
 line is marked with a \fB$\fR due to folding, and \fB$\fR characters within the
 text are written with a preceding backslash. An \fBl\fR command can be appended
 to any other command other than \fBe\fR, \fBE\fR, \fBf\fR, \fBq\fR, \fBQ\fR,
@@ -1131,29 +1090,7 @@ Work is saved here if the terminal is hung up.
 
 .SH ATTRIBUTES
 See \fBattributes\fR(7) for descriptions of the following attributes:
-.SS "/usr/bin/ed, /usr/bin/red"
-.TS
-box;
-c | c
-l | l .
-ATTRIBUTE TYPE	ATTRIBUTE VALUE
-_
-CSI	Enabled
-.TE
-
-.SS "/usr/xpg4/bin/ed"
-.TS
-box;
-c | c
-l | l .
-ATTRIBUTE TYPE	ATTRIBUTE VALUE
-_
-CSI	Enabled
-_
-Interface Stability	Standard
-.TE
-
-.SS "/usr/xpg6/bin/ed"
+.sp
 .TS
 box;
 c | c

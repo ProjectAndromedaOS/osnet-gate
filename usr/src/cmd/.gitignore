@@ -198,8 +198,6 @@ awk/awk.g.c
 awk/maketab
 awk/nawk
 awk/proctab.c
-awk_xpg4/awk.c
-awk_xpg4/awk.xpg4
 
 backup/dump/dumpdates
 backup/dump/ufsdump
@@ -211,10 +209,8 @@ banner/banner
 bart/bart
 
 basename/basename
-basename/basename.xpg4
 
 bc/bc
-bc/bc.xpg6
 bc/lib.b
 
 bdiff/bdiff
@@ -322,7 +318,6 @@ cmd-inet/usr.bin/pppdump/pppdump
 cmd-inet/usr.bin/pppstats/pppstats
 cmd-inet/usr.bin/rcp
 cmd-inet/usr.bin/rdate
-cmd-inet/usr.bin/rdist/rdist
 cmd-inet/usr.bin/rlogin
 cmd-inet/usr.bin/rsh
 cmd-inet/usr.bin/ruptime
@@ -417,18 +412,14 @@ cpc/cputrack/cputrack
 cpio/cpio
 
 cron/at
-cron/at.xpg4
 cron/atq
 cron/atrm
 cron/att1.c
 cron/att1.h
 cron/att2.c
 cron/batch
-cron/batch.xpg4
 cron/cron
 cron/crontab
-cron/crontab.xpg4
-cron/crontab.xpg6
 cron/parsetest
 
 crypt/crypt
@@ -455,10 +446,8 @@ cxgbetool/cxgbetool
 datadm/datadm
 
 date/date
-date/date.xpg4
 
 dc/dc
-dc/dc.xpg6
 
 dd/dd
 
@@ -595,8 +584,6 @@ dtrace/test/tst/i386/ustack/tst.circstack.exe
 dtrace/test/tst/i386/ustack/tst.helper.exe
 
 du/du
-du/du.po.xpg4
-du/du.xpg4
 
 dumpadm/dumpadm
 
@@ -605,8 +592,6 @@ dumpcs/dumpcs
 echo/echo
 
 ed/ed
-ed/ed.xpg4
-ed/ed.xpg6
 
 eeprom/i386/eeprom
 
@@ -619,7 +604,6 @@ emul64ioctl/emul64ioctl
 enhance/enhance
 
 env/env
-env/env.xpg4
 
 eqn/eqn.d/e.c
 eqn/eqn.d/e.def
@@ -635,8 +619,6 @@ expand/expand_cmd.c
 expand/unexpand
 
 expr/expr
-expr/expr.xpg4
-expr/expr.xpg6
 
 exstr/exstr
 
@@ -659,12 +641,10 @@ ficl/amd64/ficl-sys
 ficl/i386/ficl-sys
 
 file/file
-file/file.xpg4
 
 filesync/filesync
 
 find/find
-find/find.xpg4
 
 flowadm/flowadm
 
@@ -851,8 +831,6 @@ genmsg/genmsg
 genmsg/genmsg.c
 
 getconf/getconf
-getconf/getconf.xpg4
-getconf/getconf.xpg6
 
 getdevpolicy/getdevpolicy
 
@@ -956,7 +934,6 @@ iconv/parser.tab.c
 iconv/parser.tab.h
 
 id/id
-id/id.xpg4
 
 idmap/idmap/idmap
 idmap/idmapd/adspriv_srv.c
@@ -1118,7 +1095,6 @@ lgrpinfo/lgrpinfo
 line/line
 
 link/link
-link/link.xpg4
 
 listen/listen
 listen/nlps_server
@@ -1199,11 +1175,7 @@ lp/model/lp.tell
 lp/model/netpr/netpr
 
 ls/amd64/ls
-ls/amd64/ls.xpg4
-ls/amd64/ls.xpg6
 ls/i386/ls
-ls/i386/ls.xpg4
-ls/i386/ls.xpg6
 ls/ls.dc
 
 luxadm/luxadm
@@ -1295,8 +1267,6 @@ mv/ln
 
 mv/mv
 
-mv/mv.xpg4
-
 mvdir/mvdir
 
 ndmpadm/ndmpadm
@@ -1325,16 +1295,11 @@ newtask/newtask
 
 nice/nice
 
-nice/nice.xpg4
-
 nl/nl
-
-nl/nl.xpg4
 
 nlsadmin/nlsadmin
 
 nohup/nohup
-nohup/nohup.xpg4
 
 nsadmin/.bashrc
 nsadmin/.kshrc
@@ -1437,7 +1402,6 @@ pptadm/pptadm
 
 pr/pr
 pr/pr.dc
-pr/pr.xpg4
 
 praudit/praudit
 
@@ -1539,7 +1503,6 @@ regcmp/regcmp
 renice/renice
 
 rm/rm
-rm/rm.xpg4
 
 rmdir/rmdir
 
@@ -1642,7 +1605,6 @@ sgs/ar/amd64/ar
 sgs/ar/amd64/msg.c
 sgs/ar/amd64/msg.h
 sgs/ar/i386/ar
-sgs/ar/i386/ar.xpg4
 sgs/ar/i386/msg.c
 sgs/ar/i386/msg.h
 sgs/crle/amd64/crle
@@ -1897,9 +1859,7 @@ sgs/link_audit/i386/symbindrep
 sgs/link_audit/i386/whocalls
 sgs/lorder/lorder
 sgs/m4/common/m4y.c
-sgs/m4/common/m4y_xpg4.c
 sgs/m4/i386/m4
-sgs/m4/i386/m4.xpg4
 sgs/mcs/amd64/mcs
 sgs/mcs/i386/mcs
 sgs/messages/i386/ar
@@ -1935,7 +1895,6 @@ sgs/moe/i386/msg.c
 sgs/moe/i386/msg.h
 sgs/nm/amd64/nm
 sgs/nm/i386/nm
-sgs/nm/i386/nm.xpg4
 sgs/pvs/amd64/msg.c
 sgs/pvs/amd64/msg.h
 sgs/pvs/amd64/pvs
@@ -1978,7 +1937,6 @@ smserverd/smed_xdr.c
 soelim/soelim
 
 sort/sort
-sort/sort.xpg4
 
 spd/spd
 
@@ -2203,7 +2161,6 @@ truss/truss
 tty/tty
 
 ttymon/stty
-ttymon/stty.xpg4
 ttymon/sttydefs
 ttymon/ttyadm
 ttymon/ttymon
@@ -2254,10 +2211,7 @@ vgrind/vgrind
 vgrind/vgrindefs
 
 vi/misc/ctags
-vi/misc/ctags.xpg4
 vi/port/ex
-vi/port/ex.xpg4
-vi/port/ex.xpg6
 vi/port/expreserve
 vi/port/exrecover
 
@@ -2286,7 +2240,6 @@ which/which
 who/utmpx
 who/who
 who/who.dc
-who/who.xpg4
 
 whodo/amd64/whodo
 whodo/whodo.dc

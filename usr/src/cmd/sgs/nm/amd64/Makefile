@@ -28,7 +28,6 @@
 #
 
 PROG=		nm
-XPG4PROG=	nm
 
 ARFORMAT=	PORTAR
 
@@ -38,7 +37,6 @@ include		../../Makefile.com
 COMOBJS=	nm.o
 
 OBJS=		$(COMOBJS)
-XPG4OBJS=	objs.xpg4/nm.o
 
 SRCS=		$(COMOBJS:%.o=../common/%.c)
 
@@ -49,34 +47,20 @@ CPPFLAGS=	$(INCLIST) $(DEFLIST) $(CPPFLAGS.master) -I$(ELFCAP)
 
 LDLIBS +=	$(CONVLIBDIR) -lconv $(ELFLIBDIR) -lelf
 
-objs.xpg4/%.o := CPPFLAGS += -DXPG4
-
-objs.xpg4/%.o:	../common/%.c
-		$(COMPILE.c) -o $@ $<
-
 %.o:		../common/%.c
 		$(COMPILE.c) $<
 
 .KEEP_STATE:
 
-all:		$(PROG) $(XPG4)
+all:		$(PROG)
 
 $(PROG):	$(OBJS)
 		$(LINK.c) $(OBJS) -o $@ $(LDLIBS)
 		$(POST_PROCESS)
 
-$(XPG4):	$(XPG4OBJS)
-		$(LINK.c) $(XPG4OBJS) -o $@ $(LDLIBS)
-		$(POST_PROCESS)
-
-$(XPG4OBJS):	objs.xpg4
-
-objs.xpg4:
-	-@mkdir -p $@
-
-install:	all $(ROOTPROG) $(ROOTXPG4PROG) $(ROOTCCSBINLINK)
+install:	all $(ROOTPROG) $(ROOTCCSBINLINK)
 
 clean:
-		$(RM) $(OBJS) $(XPG4OBJS) $(CLEANFILES)
+		$(RM) $(OBJS) $(CLEANFILES)
 
 include		../../../Makefile.targ

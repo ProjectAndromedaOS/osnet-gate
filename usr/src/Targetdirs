@@ -335,14 +335,6 @@ DIRS= \
 	/usr/share/lib/xml/dtd \
 	/usr/share/man \
 	/usr/share/src \
-	/usr/ucb \
-	/usr/ucblib \
-	/usr/xpg4 \
-	/usr/xpg4/bin \
-	/usr/xpg4/include \
-	/usr/xpg4/lib \
-	/usr/xpg6 \
-	/usr/xpg6/bin \
 	/var  \
 	/var/adm  \
 	/var/adm/exacct \

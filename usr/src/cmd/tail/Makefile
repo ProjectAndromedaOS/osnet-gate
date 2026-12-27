@@ -12,11 +12,11 @@
 #
 # Copyright 2010 Chris Love.  All rights reserved.
 # Copyright (c) 2018, Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 
 PROG=		tail
-XPG4PROG=	$(PROG)
 
 OBJS=		forward.o misc.o read.o reverse.o tail.o
 SRCS=	 	$(OBJS:%.o=%.c)
@@ -44,11 +44,7 @@ $(PROG):	$(OBJS)
 	$(LINK.c) $(OBJS) -o $@ $(LDLIBS)
 	$(POST_PROCESS)
 
-install: all .WAIT $(ROOTPROG) $(ROOTXPG4PROG)
-
-$(ROOTXPG4PROG):
-	-$(RM) $@
-	-$(LN) -s ../../bin/$(PROG) $@
+install: all .WAIT $(ROOTPROG)
 
 clean:
 	$(RM) $(OBJS)

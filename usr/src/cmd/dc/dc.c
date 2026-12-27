@@ -952,11 +952,7 @@ dscale(void)
 		return (1);
 	}
 	if (sfbeg(dd) == 1 || (sfbeg(dd) == 0 && sbackc(dd) == 0)) {
-#ifdef XPG6
 		sputc(dd, k);
-#else
-		sputc(dd, skd);
-#endif
 		pushp(dd);
 		return (1);
 	}

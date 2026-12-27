@@ -44,6 +44,7 @@
 .\" Copyright 1992, X/Open Company Limited  All Rights Reserved
 .\" Portions Copyright (c) 2005, 2006 Sun Microsystems, Inc. All Rights Reserved
 .\" Copyright 2020 Joyent, Inc.
+.\" Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 .\"
 .TH AWK 1 "June 13, 2021"
 .SH NAME
@@ -60,16 +61,10 @@ awk \- pattern scanning and processing language
      [\fIargument\fR]...
 .fi
 
-.LP
-.nf
-\fB/usr/xpg4/bin/awk\fR [\fB-F\fR \fIERE\fR] [\fB-v\fR \fIassignment\fR]... \fI\&'program'\fR | \fB-f\fR \fIprogfile\fR...
-     [\fIargument\fR]...
-.fi
-
 .SH DESCRIPTION
 NOTE: The \fBnawk\fR command is now the system default awk for illumos.
 .LP
-The \fB/usr/bin/awk\fR and \fB/usr/xpg4/bin/awk\fR utilities execute
+The \fB/usr/bin/awk\fR utility executes
 \fIprogram\fRs written in the \fBawk\fR programming language, which is
 specialized for textual data manipulation. A \fBawk\fR \fIprogram\fR is a
 sequence of patterns and corresponding actions. The string specifying
@@ -513,9 +508,8 @@ period character, is considered a \fInumeric string\fR (see \fBExpressions in
 awk\fR above), the field variable also has the numeric value of the \fInumeric
 string\fR.
 
-.SS "/usr/bin/awk, /usr/xpg4/bin/awk"
-\fBawk\fR sets the following special variables that are supported by both
-\fB/usr/bin/awk\fR and \fB/usr/xpg4/bin/awk\fR:
+.LP
+\fBawk\fR sets the following special variables:
 .sp
 .ne 2
 .na
@@ -703,8 +697,6 @@ The subscript separator string for multi-dimensional arrays. The default value
 is \fB\e034\fR\&.
 .RE
 
-.SS "/usr/bin/awk"
-The following variable is supported for \fB/usr/bin/awk\fR only:
 .sp
 .ne 2
 .na
@@ -914,8 +906,7 @@ appears or is invoked in a \fBBEGIN\fR or \fBEND\fR action.
 .LP
 The \fBnextfile\fR statement is similar to \fBnext\fR, but also skips all other
 records in the current file, and moves on to processing the next input file if
-available (or exits the program if there are none). (Note that this keyword is
-not supported by \fB/usr/xpg4/bin/awk\fR.)
+available (or exits the program if there are none).
 .sp
 .LP
 The \fBexit\fR statement invokes all \fBEND\fR actions in the order in which

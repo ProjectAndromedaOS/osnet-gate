@@ -21,6 +21,7 @@
 /*
  * Copyright 2010 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -771,7 +772,7 @@ cleanup:
 		if (retval < 0) {
 			syslog(LOG_ERR, "yppasswdd: Fork failed %m");
 		} else if (retval == 0) {
-			strcpy(cmdbuf, "/usr/ccs/bin/make");
+			strcpy(cmdbuf, "/usr/sdk/bin/make");
 			for (i = Mstart + 1; i < Argc; i++) {
 				strcat(cmdbuf, " ");
 				strcat(cmdbuf, Argv[i]);

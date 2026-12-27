@@ -42,6 +42,7 @@
 .\"
 .\" Copyright (c) 1992, X/Open Company Limited.  All Rights Reserved.
 .\" Portions Copyright (c) 2006, Sun Microsystems, Inc.  All Rights Reserved.
+.\" Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 .\"
 .TH ID 8 "Sep 10, 2013"
 .SH NAME
@@ -72,31 +73,6 @@ id \- return user identity
 \fB/usr/bin/id\fR \fB-u\fR [\fB-nr\fR] [\fIuser\fR]
 .fi
 
-.LP
-.nf
-\fB/usr/xpg4/bin/id\fR [\fB-p\fR] [\fIuser\fR]
-.fi
-
-.LP
-.nf
-\fB/usr/xpg4/bin/id\fR \fB-a\fR [\fB-p\fR] [\fIuser\fR]
-.fi
-
-.LP
-.nf
-\fB/usr/xpg4/bin/id\fR \fB-G\fR [\fB-n\fR] [\fIuser\fR]
-.fi
-
-.LP
-.nf
-\fB/usr/xpg4/bin/id\fR \fB-g\fR [\fB-nr\fR] [\fIuser\fR]
-.fi
-
-.LP
-.nf
-\fB/usr/xpg4/bin/id\fR \fB-u\fR [\fB-nr\fR] [\fIuser\fR]
-.fi
-
 .SH DESCRIPTION
 .sp
 .LP
@@ -104,7 +80,7 @@ If no \fIuser\fR operand is provided, the \fBid\fR utility writes the user and
 group \fBID\fRs and the corresponding user and group names of the invoking
 process to standard output. If the effective and real \fBID\fRs do not match,
 both are written. If multiple groups are supported by the underlying system,
-\fB/usr/xpg4/bin/id\fR also writes the supplementary group affiliations of the
+\fBid\fR also writes the supplementary group affiliations of the
 invoking process.
 .sp
 .LP
@@ -112,7 +88,7 @@ If a \fIuser\fR operand is provided and the process has the appropriate
 privileges, the user and group \fBID\fRs of the selected user are written. In
 this case, effective \fBID\fRs are assumed to be identical to real \fBID\fRs.
 If the selected user has more than one allowable group membership listed in the
-group database, \fB/usr/xpg4/bin/id\fR writes them in the same manner as the
+group database, \fBid\fR writes them in the same manner as the
 supplementary groups described in the preceding paragraph.
 .SS "Formats"
 .sp
@@ -239,8 +215,7 @@ OPTIONS.
 .SH OPTIONS
 .sp
 .LP
-The following options are supported by both \fB/usr/bin/id\fR and
-\fB/usr/xpg4/bin/id\fR. The \fB-p\fR and \fB-a\fR options are invalid if
+The following options are supported. The \fB-p\fR and \fB-a\fR options are invalid if
 specified with any of the \fB-G\fR, \fB-g\fR, or \fB-u\fR options.
 .sp
 .ne 2
@@ -376,22 +351,6 @@ An error occurred.
 .sp
 .LP
 See \fBattributes\fR(7) for descriptions of the following attributes:
-.SS "/usr/bin/id"
-.sp
-
-.sp
-.TS
-box;
-c | c
-l | l .
-ATTRIBUTE TYPE	ATTRIBUTE VALUE
-_
-Interface Stability	Stable
-.TE
-
-.SS "/usr/xpg4/bin/id"
-.sp
-
 .sp
 .TS
 box;

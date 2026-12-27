@@ -26,6 +26,7 @@
 
 /*	Copyright (c) 1984, 1986, 1987, 1988, 1989 AT&T	*/
 /*	  All Rights Reserved  	*/
+/*	Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>	*/
 
 /*
  * UNIX shell
@@ -39,8 +40,6 @@ extern unsigned char	*simple();
 extern int	mailchk;
 
 static void	setname(unsigned char *, int);
-static void	set_builtins_path();
-static int	patheq();
 static void	namwalk(struct namnod *);
 static void	dolocale();
 
@@ -181,8 +180,6 @@ setname(unsigned char *argi, int xp)	/* does parameter assignments */
 			if (xp & N_ENVNAM)
 			{
 				n->namenv = n->namval = argscan;
-				if (n == &pathnod)
-					set_builtins_path();
 			}
 			else
 				assign(n, argscan);
@@ -243,7 +240,6 @@ assign(struct namnod *n, unsigned char *v)
 	{
 		zaphash();
 		set_dotpath();
-		set_builtins_path();
 		return;
 	}
 
@@ -252,47 +248,6 @@ assign(struct namnod *n, unsigned char *v)
 		if ((n == &mailpnod) || (n == &mailnod && mailpnod.namflg == N_DEFAULT))
 			setmail(n->namval);
 	}
-}
-
-static void
-set_builtins_path()
-{
-	unsigned char *path;
-
-        ucb_builtins = 0;
-        path = getpath("");
-        while (path && *path)
-        {
-                if (patheq(path, "/usr/ucb"))
-                {
-                        ucb_builtins++;
-                        break;
-                }
-                else if (patheq(path, "/usr/bin"))
-                        break;
-                else if (patheq(path, "/bin"))
-                        break;
-                else if (patheq(path, "/usr/5bin"))
-                        break;
-                path = nextpath(path);
-        }
-}
-
-static int
-patheq(unsigned char *component, char *dir)
-{
-	unsigned char   c;
-
-        for (;;)
-        {
-                c = *component++;
-                if (c == COLON)
-                        c = '\0';       /* end of component of path */
-		if (c != *dir++)
-			return (0);
-                if (c == '\0')
-                        return(1);
-        }
 }
 
 int

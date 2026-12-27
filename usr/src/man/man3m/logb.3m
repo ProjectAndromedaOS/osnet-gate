@@ -43,6 +43,7 @@
 .\" Copyright (c) 1992, X/Open Company Limited. All Rights Reserved.
 .\" Copyright (c) 2001, The IEEE and The Open Group.  All Rights Reserved.
 .\" Portions Copyright (c) 2006, Sun Microsystems, Inc.  All Rights Reserved.
+.\" Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 .\"
 .TH LOGB 3M "Jul 12, 2006" "SunOS 5.11" "Mathematical Library Functions"
 .SH NAME
@@ -97,23 +98,8 @@ the value of \fBFLT_RADIX\fR defined in the <\fBfloat.h\fR> header.
 Upon successful completion, these functions return the exponent of \fIx\fR.
 .sp
 .LP
-If \fIx\fR is subnormal:
-.RS +4
-.TP
-.ie t \(bu
-.el o
-For SUSv3-conforming applications compiled with the \fBc99\fR compiler driver
-(see \fBstandards\fR(7)), the exponent of \fIx\fR as if \fIx\fR were normalized
+If \fIx\fR is subnormal, the exponent of \fIx\fR as if \fIx\fR were normalized
 is returned.
-.RE
-.RS +4
-.TP
-.ie t \(bu
-.el o
-Otherwise, if compiled with the \fBcc\fR compiler driver, \(mi1022, \(mi126,
-and \(mi16382 are returned for \fBlogb()\fR, \fBlogbf()\fR, and \fBlogbl()\fR,
-respectively.
-.RE
 .sp
 .LP
 If \fIx\fR is \(+-0, a pole error occurs and \fBlogb()\fR, \fBlogbf()\fR, and
@@ -186,7 +172,6 @@ MT-Level	MT-Safe
 .BR feclearexcept (3M),
 .BR fetestexcept (3M),
 .BR ilogb (3M),
-.BR matherr (3M),
 .BR scalb (3M),
 .BR attributes (7),
 .BR standards (7)

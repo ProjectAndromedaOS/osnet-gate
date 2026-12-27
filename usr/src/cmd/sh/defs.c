@@ -25,6 +25,7 @@
  */
 /*	Copyright (c) 1984, 1986, 1987, 1988, 1989 AT&T	*/
 /*	  All Rights Reserved	*/
+/*	Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>	*/
 
 /*
  *	UNIX shell
@@ -96,12 +97,6 @@ int				eflag;
  * On the second try the exit will succeed.
  */
 int			tried_to_exit;
-/*
- * The following flag is set to true if /usr/ucb is found in the path
- * before /usr/bin. This value is checked when executing the echo and test
- * built-in commands. If true, the command behaves as in BSD systems.
- */
-int				ucb_builtins;
 
 /* The following stuff is from stak.h	*/
 

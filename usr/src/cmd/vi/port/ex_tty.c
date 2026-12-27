@@ -29,6 +29,7 @@
 
 
 /* Copyright (c) 1981 Regents of the University of California */
+/* Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me> */
 
 #include "ex.h"
 #include "ex_tty.h"
@@ -94,9 +95,7 @@ setterm(unsigned char *type)
 	cur_term = 0;
 	strcpy(termtype, type);
 
-#ifdef XPG4
 	use_env(1);		/* $LINES and $COLUMNS override terminfo */
-#endif /* XPG4 */
 
 	setupterm(type, 2, &errret);
 	if (errret != 1) {

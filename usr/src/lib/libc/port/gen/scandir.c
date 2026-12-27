@@ -39,7 +39,7 @@
  */
 
 /*
- * Based on usr/src/ucblib/libucb/port/gen/scandir.c
+ * Derived from the BSD compatibility library implementation of scandir().
  */
 
 /*

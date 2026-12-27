@@ -801,7 +801,7 @@ done
 if [ $ISUSER -ne 0 ]; then
 	# Set default value for STAFFER, if needed.
 	if [ -z "$STAFFER" -o "$STAFFER" = "nobody" ]; then
-		STAFFER=`/usr/xpg4/bin/id -un`
+		STAFFER=`/usr/bin/id -un`
 		export STAFFER
 	fi
 fi
@@ -811,8 +811,8 @@ if [ -z "$MAILTO" -o "$MAILTO" = "nobody" ]; then
 	export MAILTO
 fi
 
-PATH="$OPTHOME/onbld/bin:$OPTHOME/onbld/bin/${MACH}:/usr/ccs/bin"
-PATH="$PATH:$OPTHOME/SUNWspro/bin:/usr/bin:/usr/sbin:/usr/ucb"
+PATH="$OPTHOME/onbld/bin:$OPTHOME/onbld/bin/${MACH}"
+PATH="$PATH:/usr/bin:/usr/sbin"
 PATH="$PATH:/usr/openwin/bin:/usr/sfw/bin:/opt/sfw/bin:."
 export PATH
 

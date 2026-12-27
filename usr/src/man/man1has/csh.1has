@@ -1,6 +1,7 @@
 '\" te
 .\" Copyright 1989 AT&T
 .\" Copyright (c) 2007 Sun Microsystems, Inc. All Rights Reserved.
+.\" Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 .\" The contents of this file are subject to the terms of the Common Development and Distribution License (the "License").  You may not use this file except in compliance with the License.
 .\" You can obtain a copy of the license at usr/src/OPENSOLARIS.LICENSE or http://www.opensolaris.org/os/licensing.  See the License for the specific language governing permissions and limitations under the License.
 .\" When distributing Covered Code, include this CDDL HEADER in each file and include the License file at usr/src/OPENSOLARIS.LICENSE.  If applicable, add the following below this CDDL HEADER, with the fields enclosed by brackets "[]" replaced with your own identifying information: Portions Copyright [yyyy] [name of copyright owner]
@@ -1446,8 +1447,7 @@ command, regardless of the configuration of your \fBPATH\fR (see
 .RS 26n
 Reads the arguments as input to the shell and executes the resulting
 command(s). This is usually used to execute commands generated as the result of
-command or variable substitution. See \fBtset\fR(1B) for an example of how to
-use \fBeval\fR.
+command or variable substitution.
 .RE
 
 .sp
@@ -2930,7 +2930,6 @@ CSI	Enabled
 .BR sh (1),
 .BR shell_builtins (1),
 .BR which (1),
-.BR tset (1B),
 .BR access (2),
 .BR exec (2),
 .BR fork (2),

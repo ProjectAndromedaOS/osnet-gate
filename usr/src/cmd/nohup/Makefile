@@ -25,41 +25,26 @@
 # Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
-XPG4PROG = nohup
 PROG = nohup
 OBJS = nohup.o
-XPG4OBJS = $(OBJS:%.o=xpg4_%.o)
 
 include ../Makefile.cmd
 
-CLEANFILES += $(OBJS) $(XPG4OBJS)
+CLEANFILES += $(OBJS)
 
-$(XPG4) := CPPFLAGS += -DXPG4
-
-# not needed for xpg4/nohup
-EXTRALIBS = -lproc
+LDLIBS += -lproc
 
 .KEEP_STATE:
 
-.PARALLEL: $(OBJS) $(XPG4OBJS)
+all: $(PROG)
 
-all: $(PROG) $(XPG4)
-
-install: all $(ROOTPROG) $(ROOTXPG4PROG)
+install: all $(ROOTPROG)
 
 clean:
 	$(RM) $(CLEANFILES)
 
 $(PROG): $(OBJS)
-	$(LINK.c) -o $@ $(OBJS) $(LDLIBS) $(EXTRALIBS)
+	$(LINK.c) -o $@ $(OBJS) $(LDLIBS)
 	$(POST_PROCESS)
-
-$(XPG4): $(XPG4OBJS)
-	$(LINK.c) -o $@ $(XPG4OBJS) $(LDLIBS)
-	$(POST_PROCESS)
-
-xpg4_%.o: %.c
-	$(COMPILE.c) -o $@ $<
-	$(POST_PROCESS_O)
 
 include ../Makefile.targ

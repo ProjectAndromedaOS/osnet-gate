@@ -18,6 +18,7 @@
 .\" Copyright 1989 AT&T
 .\" Copyright (c) 2009 Sun Microsystems, Inc. All Rights Reserved
 .\" Copyright 2017 Nexenta Systems, Inc.
+.\" Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 .\"
 .Dd March 12, 2016
 .Dt MOUNT_NFS 8
@@ -573,8 +574,6 @@ See
 can list multiple read-only file systems to be used to provide data.
 These file systems should contain equivalent directory structures and identical
 files.
-It is also recommended that they be created by a utility such as
-.Xr rdist 1 .
 The file systems can be specified either with a comma-separated list of
 .Pa host:/pathname
 entries and/or NFS URL entries, or with a comma-separated list of hosts, if all
@@ -747,7 +746,6 @@ example# mount serv-x:/usr/man,serv-y:/var/man,nfs://serv-z/man /usr/man
 .Ed
 .El
 .Sh SEE ALSO
-.Xr rdist 1 ,
 .Xr mkdir 2 ,
 .Xr mmap 2 ,
 .Xr mount 2 ,

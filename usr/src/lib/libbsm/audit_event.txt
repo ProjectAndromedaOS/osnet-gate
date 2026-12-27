@@ -2,6 +2,7 @@
 # Copyright (c) 1992, 2010, Oracle and/or its affiliates. All rights reserved.
 # Copyright 2018 Nexenta Systems, Inc.  All rights reserved.
 # Copyright 2026 Oxide Computer Company
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 #
 # CDDL HEADER START
@@ -401,7 +402,8 @@
 6165:AUE_ftpd:ftp access:lo
 6166:AUE_init_solaris:init(8):ss
 6167:AUE_uadmin_solaris:uadmin(8):no
-6168:AUE_shutdown_solaris:shutdown(1b):ss
+# AUE_shutdown_solaris is obsolete and will not be generated
+6168:AUE_shutdown_solaris:shutdown(1b):no
 6169:AUE_poweroff_solaris:poweroff(8):ss
 6170:AUE_crontab_mod:crontab-modify:ua
 6171:AUE_ftpd_logout:ftp logout:lo

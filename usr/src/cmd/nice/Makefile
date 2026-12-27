@@ -22,29 +22,24 @@
 #
 # Copyright 2004 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 PROG= nice
-XPG4PROG= nice
 OBJS= nice.o
 
 include ../Makefile.cmd
 CFLAGS += $(CCVERBOSE)
 
-clean $(XPG4) := OBJS += values-xpg4.o
-
 .KEEP_STATE:
 
-all: $(PROG) $(XPG4)
+all: $(PROG)
 
-$(PROG) $(XPG4): $$(OBJS)
+$(PROG): $(OBJS)
 	$(LINK.c) -o $@ $(OBJS) $(LDLIBS)
 	$(POST_PROCESS)
 
-install: all $(ROOTPROG) $(ROOTXPG4PROG)
-
-values-xpg4.o: ../../lib/crt/common/values-xpg4.c
-	$(COMPILE.c) -o $@ ../../lib/crt/common/values-xpg4.c
+install: all $(ROOTPROG)
 
 clean:
 	$(RM) $(OBJS)

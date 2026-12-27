@@ -22,37 +22,31 @@
 #
 # Copyright 2004 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 PROG= date
-XPG4PROG= date
 OBJS= date.o
 
 include ../Makefile.cmd
 
 CFLAGS += $(CCVERBOSE)
 
-clean $(XPG4) := OBJS += values-xpg4.o
 XGETFLAGS += -a -x $(PROG).xcl
 
 .KEEP_STATE:
 
-all: $(PROG) $(XPG4)
+all: $(PROG)
 
-$(PROG) $(XPG4): $$(OBJS)
+$(PROG): $(OBJS)
 	$(LINK.c) -o $@ $(OBJS) $(LDLIBS)
 	$(POST_PROCESS)
 
-
-install: all $(ROOTPROG) $(ROOTXPG4PROG)
-
-values-xpg4.o: ../../lib/crt/common/values-xpg4.c
-	$(COMPILE.c) -o $@ ../../lib/crt/common/values-xpg4.c
+install: all $(ROOTPROG)
 
 clean:
 	$(RM) $(OBJS)
 
-# do not lint date.xpg4
 lint:	lint_PROG
 
 include ../Makefile.targ

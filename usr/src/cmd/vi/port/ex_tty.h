@@ -29,6 +29,7 @@
 
 
 /* Copyright (c) 1981 Regents of the University of California */
+/* Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me> */
 
 #ifndef _EX_TTY_H
 #define	_EX_TTY_H
@@ -157,7 +158,6 @@ var	bool	anyabbrs;	/* true if abbr or unabbr has been done */
 var	unsigned char	ttynbuf[20];	/* result of ttyname() */
 var	int	ttymesg;	/* original mode of users tty */
 
-#ifdef XPG4
 /*
  * For POSIX.2, we need to make $LINES and $COLUMNS override whatever the
  * system thinks are the appropriate real values.  The points of support
@@ -169,7 +169,6 @@ var int envlines;
 var int envcolumns;
 var int oldlines;
 var int oldcolumns;
-#endif /* XPG4 */
 
 #ifdef __cplusplus
 }

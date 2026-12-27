@@ -44,6 +44,7 @@
 .\" Portions Copyright (c) 1992, X/Open Company Limited All Rights Reserved
 .\" Portions Copyright (c) 1982-2007 AT&T Knowledge Ventures
 .\" Copyright (c) 2007, Sun Microsystems, Inc. All Rights Reserved
+.\" Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 .\"
 .Dd March 28, 2026
 .Dt RM 1
@@ -58,10 +59,6 @@
 .Nm /usr/bin/rm
 .Fl rR
 .Op Fl dfiv
-.Ar target ...
-.Pp
-.Nm /usr/xpg4/bin/rm
-.Op Fl fiRr
 .Ar target ...
 .Sh DESCRIPTION
 The
@@ -112,13 +109,22 @@ If the standard input is not a terminal, the utility operates as if the
 .Fl f
 option is in effect.
 .Sh OPTIONS
-The following options are supported for both
-.Nm /usr/bin/rm
-and
-.Nm /usr/xpg4/bin/rm :
+The following options are supported:
 .Bl -tag -width Fl
 .It Fl d
 Allow empty directories to be removed.
+.It Fl f
+Does not prompt for confirmation.
+Does not write diagnostic messages or modify the exit status in the case of
+non-existent operands.
+Any previous occurrences of the
+.Fl i
+option is ignored.
+.It Fl i
+Prompts for confirmation.
+Any previous occurrences of the
+.Fl f
+option is ignored.
 .It Fl r
 Recursively removes directories and subdirectories in the argument list.
 The directory is emptied of files and removed.
@@ -143,46 +149,6 @@ option.
 .It Fl v
 Print the path of each file or directory successfully removed to
 standard output.
-.El
-.Ss "/usr/bin/rm"
-The following options are supported for
-.Nm /usr/bin/rm
-only:
-.Bl -tag -width Fl
-.It Fl f
-Removes all files (whether write-protected or not) in a directory without
-prompting the user.
-In a write-protected directory, however, files are never removed (whatever
-their permissions are), but no messages are displayed.
-If the removal of a write-protected directory is attempted, this option does
-not suppress an error message.
-.It Fl i
-Interactive.
-With this option,
-.Nm rm
-prompts for confirmation before
-removing any files.
-It overrides the
-.Fl f
-option and remains in effect even if the standard input is not a terminal.
-.El
-.Ss "/usr/xpg4/bin/rm"
-The following options are supported for
-.Nm /usr/xpg4/bin/rm
-only:
-.Bl -tag -width Fl
-.It Fl f
-Does not prompt for confirmation.
-Does not write diagnostic messages or modify the exit status in the case of
-non-existent operands.
-Any previous occurrences of the
-.Fl i
-option is ignored.
-.It Fl i
-Prompts for confirmation.
-Any occurrences of the
-.Fl f
-option is ignored.
 .El
 .Sh OPERANDS
 The following operands are supported:
@@ -312,8 +278,8 @@ expression defined for the
 See
 .Xr locale 7 .
 .Sh INTERFACE STABILITY
-.Ss "/usr/xpg4/bin/rm"
-Committed
+.Nm rm
+is Committed.
 .Ss "ksh93"
 The
 .Nm ksh93

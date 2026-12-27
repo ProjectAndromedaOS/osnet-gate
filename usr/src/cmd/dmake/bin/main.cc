@@ -276,20 +276,14 @@ main(int argc, char *argv[])
 	/* Sun OS make standard */
 	svr4 = false;
 	posix = false;
-	if(!strcmp(argv_zero_string, "/usr/xpg4/bin/make")) {
-		svr4 = false;
-		posix = true;
+	prognameptr = strrchr(argv[0], '/');
+	if(prognameptr) {
+		prognameptr++;
 	} else {
-		prognameptr = strrchr(argv[0], '/');
-		if(prognameptr) {
-			prognameptr++;
-		} else {
-			prognameptr = argv[0];
-		}
-		if(!strcmp(prognameptr, "svr4.make")) {
-			svr4 = true;
-			posix = false;
-		}
+		prognameptr = argv[0];
+	}
+	if(!strcmp(prognameptr, "svr4.make")) {
+		svr4 = true;
 	}
 	if (getenv(USE_SVR4_MAKE) || getenv("USE_SVID")){
 	   svr4 = true;
@@ -1784,13 +1778,13 @@ read_files_and_state(int argc, char **argv)
 	wchar_t			*tmp_wcs_buffer;
 	Name		value;
 	ASCII_Dyn_Array		makeflags_and_macro;
-	Boolean			is_xpg4;
+	Boolean			was_posix;
 
 /*
  *	Remember current mode. It may be changed after reading makefile
  *	and we will have to correct MAKEFLAGS variable.
  */
-	is_xpg4 = posix;
+	was_posix = posix;
 
 	MBSTOWCS(wcs_buffer, "KEEP_STATE");
 	keep_state_name = GETNAME(wcs_buffer, FIND_LENGTH);
@@ -2259,7 +2253,7 @@ read_files_and_state(int argc, char **argv)
  *	to correct MAKEFLAGS value.
  */
 	Name mf_val = getvar(makeflags);
-	if( (posix != is_xpg4)
+	if( (posix != was_posix)
 	 && (!strcmp(mf_val->string_mb, makeflags_value_saved->string_mb)))
 	{
 		if (makeflags_string_posix.buffer.start[1] == (int) nul_char) {

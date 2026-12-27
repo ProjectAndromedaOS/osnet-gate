@@ -22,6 +22,7 @@
 /*
  * Copyright 2007 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <stdio.h>
@@ -31,7 +32,7 @@
 #include <errno.h>
 #include <pwd.h>
 
-#define	EXECSHELL	"/usr/xpg4/bin/sh"
+#define	EXECSHELL	"/usr/bin/sh"
 
 int
 main(int argc, char *argv[])

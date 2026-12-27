@@ -42,6 +42,7 @@
 .\"
 .\" Copyright 1989 AT&T.
 .\" Copyright (c) 2004, Sun Microsystems, Inc.  All Rights Reserved.
+.\" Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 .\"
 .TH MATH.H 3HEAD "May 19, 2022"
 .SH NAME
@@ -377,11 +378,6 @@ The <\fBmath.h\fR> header defines the following external variable:
 extern int signgam;
 .fi
 .in -2
-
-.sp
-.LP
-The <\fBmath.h\fR> header defines the structure and constants used by the
-\fBmatherr\fR(3M) error-handling mechanisms.
 .SH ATTRIBUTES
 See \fBattributes\fR(7) for descriptions of the following attributes:
 .sp
@@ -401,6 +397,5 @@ Interface Stability	Standard
 .BR fenv.h (3HEAD),
 .BR limits.h (3HEAD),
 .BR libm (3LIB),
-.BR matherr (3M),
 .BR attributes (7),
 .BR standards (7)

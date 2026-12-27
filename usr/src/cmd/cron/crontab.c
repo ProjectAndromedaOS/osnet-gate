@@ -28,6 +28,7 @@
 /*
  * Copyright 2020 OmniOS Community Edition (OmniOSce) Association.
  * Copyright 2022 Sebastian Wiedenroth
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include <sys/types.h>
@@ -53,14 +54,7 @@
 #include "cron.h"
 #include "getresponse.h"
 
-#if defined(XPG4)
-#define	VIPATH	"/usr/xpg4/bin/vi"
-#elif defined(XPG6)
-#define	VIPATH	"/usr/xpg6/bin/vi"
-#else
-#define	_XPG_NOTDEFINED
 #define	VIPATH	"vi"
-#endif
 
 #define	TMPFILE		"_cron"		/* prefix for tmp file */
 #define	CRMODE		0600	/* mode for creating crontabs */
@@ -310,16 +304,9 @@ main(int argc, char **argv)
 			if (stat(edtemp, &stbuf) < 0)
 				crabort("can't stat temporary file");
 			omodtime = stbuf.st_mtime;
-#ifdef _XPG_NOTDEFINED
-			editor = getenv("VISUAL");
-			if (editor == NULL) {
-#endif
-				editor = getenv("EDITOR");
-				if (editor == NULL)
-					editor = VIPATH;
-#ifdef _XPG_NOTDEFINED
-			}
-#endif
+			editor = getenv("EDITOR");
+			if (editor == NULL)
+				editor = VIPATH;
 			buflen = strlen(editor) + strlen(edtemp) + 2;
 			buf = xmalloc(buflen);
 			(void) snprintf(buf, buflen, "%s %s", editor, edtemp);

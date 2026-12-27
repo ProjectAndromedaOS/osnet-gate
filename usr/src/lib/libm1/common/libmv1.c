@@ -25,6 +25,7 @@
 /*
  * Copyright 2006 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #pragma weak _lib_version = __libm_lib_version
@@ -389,12 +390,6 @@ __y1(double x) {
 double
 __yn(int n, double x) {
 	return (0.0);
-}
-
-/* ARGSUSED */
-int
-matherr(struct exception *excep) {
-	return (0);
 }
 
 /* ARGSUSED */

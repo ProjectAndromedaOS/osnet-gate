@@ -17,7 +17,6 @@
 #
 
 SUBDIRS=	man1		\
-		man1b		\
 		man1c		\
 		man1has		\
 		man2		\
@@ -85,7 +84,6 @@ SUBDIRS=	man1		\
 		man3utempter	\
 		man3uuid	\
 		man3volmgt	\
-		man3xcurses	\
 		man3xnet	\
 		man4		\
 		man4d		\

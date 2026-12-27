@@ -25,13 +25,12 @@
 /*
  * Copyright 2006 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #pragma weak __powl = powl
 
 #include "libm.h"
-#include "xpg6.h"	/* __xpg6 */
-#define	_C99SUSv3_pow	_C99SUSv3_pow_treats_Inf_as_an_even_int
 
 #if defined(__sparc)
 #define	i0	0
@@ -149,13 +148,11 @@ powl(long double x, long double y) {
 
 	if ((ahy | ly) == 0)
 		return (one);		/* x**+-0 = 1 */
-	else if (hx == 0x3fff0000 && lx == 0 &&
-		(__xpg6 & _C99SUSv3_pow) != 0)
+	else if (hx == 0x3fff0000 && lx == 0)
 		return (one);		/* C99: 1**anything = 1 */
 	else if (ahx > 0x7fff0000 || (ahx == 0x7fff0000 && lx != 0) ||
 		ahy > 0x7fff0000 || (ahy == 0x7fff0000 && ly != 0))
 		return (x + y);		/* +-NaN return x+y */
-					/* includes Sun: 1**NaN = NaN */
 	sbx = (unsigned) hx >> 31;
 	sby = (unsigned) hy >> 31;
 	ax = fabsl(x);
@@ -194,14 +191,9 @@ powl(long double x, long double y) {
 	/* special value of y */
 	if (ly == 0) {
 		if (ahy == 0x7fff0000) {	/* y is +-inf */
-			if (((ahx - 0x3fff0000) | lx) == 0) {
-				if ((__xpg6 & _C99SUSv3_pow) != 0)
-					return (one);
-						/* C99: (-1)**+-inf = 1 */
-				else
-					return (y - y);
-						/* Sun: (+-1)**+-inf = NaN */
-			} else if (ahx >= 0x3fff0000)
+			if (((ahx - 0x3fff0000) | lx) == 0)
+				return (one);	/* C99: (-1)**+-inf = 1 */
+			else if (ahx >= 0x3fff0000)
 						/* (|x|>1)**+,-inf = inf,0 */
 				return (sby == 0 ? y : zero);
 			else			/* (|x|<1)**-,+inf = inf,0 */

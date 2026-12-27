@@ -28,7 +28,6 @@
 #
 
 PROG = sort
-XPG4PROG = sort
 
 BASE_OBJS =		\
 	check.o		\
@@ -49,8 +48,7 @@ INVOKE_OBJS = invoke.o $(BASE_OBJS)
 CONVERT_OBJS = convert.o $(BASE_OBJS)
 STATS_OBJS = main.o statistics.o $(BASE_OBJS)
 
-XPG4OBJS = $(OBJS:%.o=xpg4_%.o)
-CLEANFILES = $(OBJS) $(XPG4OBJS)
+CLEANFILES = $(OBJS)
 
 include ../Makefile.cmd
 
@@ -65,8 +63,6 @@ CERRWARN +=	-_gcc=-Wno-unused-function
 # not linted
 SMATCH=off
 
-$(XPG4)	:=	CFLAGS += -DXPG4
-
 debug :=	SORT_DEBUG = $(CCGDEBUG) -DDEBUG
 debug :=	COPTFLAG =
 stats	:=	SORT_DEBUG = $(CCGDEBUG) -DSTATS -DDEBUG
@@ -74,9 +70,9 @@ stats	:=	COPTFLAG =
 
 .KEEP_STATE :
 
-.PARALLEL : $(OBJS) $(XPG4OBJS) $(LNTS)
+.PARALLEL : $(OBJS) $(LNTS)
 
-all : $(PROG) $(XPG4)
+all : $(PROG)
 
 debug : $(PROG) convert invoke
 
@@ -85,10 +81,6 @@ clean :
 
 $(PROG) : $(OBJS)
 	$(LINK.c) -o $@ $(OBJS) $(LDLIBS)
-	$(POST_PROCESS)
-
-$(XPG4) : $(XPG4OBJS)
-	$(LINK.c) -o $@ $(XPG4OBJS) $(LDLIBS)
 	$(POST_PROCESS)
 
 invoke: $(INVOKE_OBJS)
@@ -104,10 +96,6 @@ stats: $(STATS_OBJS)
 	$(COMPILE.c) -o $@ $<
 	$(POST_PROCESS_O)
 
-xpg4_%.o : %.c
-	$(COMPILE.c) -o $@ $<
-	$(POST_PROCESS_O)
-
 SRCS =	check.c fields.c initialize.c internal.c \
 	main.c merge.c options.c streams.c \
 	streams_array.c streams_mmap.c streams_stdio.c \
@@ -119,7 +107,7 @@ CLOBBERFILES = $(DCFILE) $(POFILE) $(POFILES)
 
 .KEEP_STATE:
 
-install : $(ROOTPROG) $(ROOTXPG4PROG)
+install : $(ROOTPROG)
 
 $(POFILE) : $(POFILES)
 	echo $(SRCS)

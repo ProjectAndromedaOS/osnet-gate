@@ -23,6 +23,7 @@
  * Use is subject to license terms.
  *
  * Copyright 2019, Joyent, Inc.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -684,11 +685,7 @@ load_cached_names(void)
 	dollar->dollar = false;
 
 	/* Set the value of $(SHELL) */
-	if (posix) {
-	  MBSTOWCS(wcs_buffer, "/usr/xpg4/bin/sh");
-	} else {
-	  MBSTOWCS(wcs_buffer, "/bin/sh");
-	}
+	MBSTOWCS(wcs_buffer, "/bin/sh");
 	(void) SETVAR(shell_name, GETNAME(wcs_buffer, FIND_LENGTH), false);
 
 	/*

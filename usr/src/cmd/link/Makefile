@@ -24,34 +24,33 @@
 # Use is subject to license terms.
 #
 # Copyright 2015 RackTop Systems.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 PROG= link
-XPG4PROG= link
 OBJS= link.o
 
 include ../Makefile.cmd
 
-clean $(XPG4) := OBJS += values-xpg4.o
-
 FILEMODE= 0555
+ROOTSYMLINK= $(ROOTPROG)
 
 CERRWARN += -_gcc=-Wno-parentheses
 
 .KEEP_STATE:
 
-all: $(PROG) $(XPG4)
+all: $(PROG)
 
-$(PROG) $(XPG4): $$(OBJS)
+$(PROG): $(OBJS)
 	$(LINK.c) -o $@ $(OBJS) $(LDLIBS)
 	$(POST_PROCESS)
 
-install: all $(ROOTUSRSBINPROG) $(ROOTXPG4PROG)
+$(ROOTSYMLINK):
+	$(RM) $@; $(SYMLINK) ../sbin/$(PROG) $@
+
+install: all $(ROOTUSRSBINPROG) $(ROOTSYMLINK)
 	-$(RM) $(ROOTETCPROG)
 	-$(SYMLINK) ../usr/sbin/$(PROG) $(ROOTETCPROG)
-
-values-xpg4.o: ../../lib/crt/common/values-xpg4.c
-	$(COMPILE.c) -o $@ ../../lib/crt/common/values-xpg4.c
 
 clean:
 	$(RM) $(OBJS)

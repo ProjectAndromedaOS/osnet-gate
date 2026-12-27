@@ -25,6 +25,7 @@
 # Use is subject to license terms.
 #
 # Copyright 2013 Nexenta Systems, Inc.  All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 # This is a wrapper script around the ndrgen compiler (ndrgen1).
@@ -32,7 +33,7 @@
 NDRPROG="${0}1"
 
 # Note: most *.ndl files require an ANSI-compatible cpp,
-# so we can NOT use /usr/lib/cpp or /usr/ccs/lib/cpp
+# so we can NOT use /usr/lib/cpp
 # Wish there was an easier way to get an ANSI cpp.
 CPP="${CC} -E"
 CPPFLAGS="-DNDRGEN"

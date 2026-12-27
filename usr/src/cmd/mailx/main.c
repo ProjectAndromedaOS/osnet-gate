@@ -27,6 +27,7 @@
 
 /*	Copyright (c) 1984, 1986, 1987, 1988, 1989 AT&T	*/
 /*	  All Rights Reserved  	*/
+/*	Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>	*/
 
 /*
  * University Copyright- Copyright (c) 1982, 1986, 1988
@@ -101,9 +102,6 @@ main(int argc, char **argv)
 #endif
 	rpterr = 0;	/* initialize; set when we output to stderr */
 	progname = argv[0];
-	if (progname[strlen(progname) - 1] != 'x') {
-		assign("bsdcompat", "");
-	}
 	myegid = getegid();
 	myrgid = getgid();
 	myeuid = geteuid();

@@ -12,6 +12,7 @@
 
 #
 # Copyright 2026 Oxide Computer Company
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 #
@@ -28,12 +29,8 @@ export LANG=C.UTF-8
 # Program paths for interposing while testing.
 #
 MV=${MV:-"/usr/bin/mv"}
-XMV=${XMV:-"/usr/xpg4/bin/mv"}
 CP=${CP:-"/usr/bin/cp"}
-XCP=${XCP:-"/usr/xpg4/bin/cp"}
 LN=${LN:-"/usr/bin/ln"}
-XLN=${XLN:-"/usr/xpg4/bin/ln"}
-
 
 nt_exit=0
 nt_arg0=$(basename $0)
@@ -128,7 +125,7 @@ trap cleanup EXIT
 # have more than one argument. Normally only ln works with only a single file.
 #
 setup
-for f in "$LN" "$XLN" "$LN -s" "$XLN -s" "$MV" "$XMV" "$CP" "$XCP"; do
+for f in "$LN" "$LN -s" "$MV" "$CP"; do
 	exp_fail "$f -T one arg" $f -T "$nt_work/file1"
 	exp_fail "$f -T three args" $f -T "$nt_work/file1" "$nt_work/file2" \
 	    "$nt_work/dir1"
@@ -140,7 +137,7 @@ done
 # have a pristine environment. We also do an override pass here using -f to make
 # sure that we can clobber as expected.
 #
-for f in "$LN" "$XLN" "$LN -s" "$XLN -s" "$MV" "$XMV" "$CP" "$XCP"; do
+for f in "$LN" "$LN -s" "$MV" "$CP"; do
 	cleanup; setup
 	exp_pass "$f file to file" "$nt_work/targ" "file1" $f "$nt_work/file1" \
 	    "$nt_work/targ"
@@ -152,7 +149,7 @@ done
 # Now do the same, but moving contents into directories. Both with and without
 # -n. -n shouldn't care because the target doesn't exist.
 #
-for f in "$LN" "$XLN" "$LN -s" "$XLN -s" "$MV" "$XMV" "$CP" "$XCP"; do
+for f in "$LN" "$LN -s" "$MV" "$CP"; do
 	cleanup; setup
 	exp_pass "$f file to dir" "$nt_work/dir1/file1" "file1" $f \
 	    "$nt_work/file1" "$nt_work/dir1"
@@ -165,7 +162,7 @@ done
 # Now use -T for file to file, which basically should be the same as before for
 # both overwrite or not.
 #
-for f in "$LN" "$XLN" "$LN -s" "$XLN -s" "$MV" "$XMV" "$CP" "$XCP"; do
+for f in "$LN" "$LN -s" "$MV" "$CP"; do
 	cleanup; setup
 	exp_pass "$f -T file to file" "$nt_work/targ" "file1" $f -T \
 	    "$nt_work/file1" "$nt_work/targ"
@@ -178,7 +175,7 @@ done
 # same with -T. The tools are inconsistent about exiting zero or not, so we
 # check file contents instead.
 #
-for f in "$LN" "$XLN" "$LN -s" "$XLN -s" "$MV" "$XMV" "$CP" "$XCP"; do
+for f in "$LN" "$LN -s" "$MV" "$CP"; do
 	cleanup; setup
 	$f -n "$nt_work/file1" "$nt_work/file2" >/dev/null 2>/dev/null
 	check_one "$f file to file -n source intact" "$nt_work/file1" "file1"
@@ -193,7 +190,7 @@ done
 # directory, nothing should happen, there shouldn't be a file inside of the
 # directory, and our original file should still exist.
 #
-for f in "$LN" "$XLN" "$LN -s" "$XLN -s" "$MV" "$XMV" "$CP" "$XCP"; do
+for f in "$LN" "$LN -s" "$MV" "$CP"; do
 	cleanup; setup
 	$f -Tn "$nt_work/file1" "$nt_work/dir1" >/dev/null 2>/dev/null
 	check_one "$f -Tn file to dir source intact" "$nt_work/file1" "file1"
@@ -214,7 +211,7 @@ done
 # Verify that if our target is an empty directory, we don't overwrite it when
 # using -T. This should be true regardless of -f.
 #
-for f in "$LN" "$XLN" "$LN -s" "$XLN -s" "$MV" "$XMV" "$CP" "$XCP"; do
+for f in "$LN" "$LN -s" "$MV" "$CP"; do
 	cleanup; setup
 	$f -Tf "$nt_work/file1" "$nt_work/empty" 2>/dev/null
 	check_one "$f -Tf file to dir source intact" "$nt_work/file1" "file1"
@@ -244,7 +241,7 @@ done
 #    failure.
 #
 cleanup; setup
-for f in "$LN -s" "$XLN -s" "$MV" "$XMV" "$CP" "$XCP"; do
+for f in "$LN -s" "$MV" "$CP"; do
 	exp_fail "$f dir to file" $f "$nt_work/empty" "$nt_work/file1"
 done
 
@@ -258,12 +255,12 @@ done
 #  - cp does not allow this.
 #  - ln -s does not allow it regardless of -f or not.
 #
-for f in "$LN -s" "$XLN -s" "$CP" "$XCP"; do
+for f in "$LN -s" "$CP"; do
 	cleanup; setup
 	exp_fail "$f -T dir to dir" $f -T "$nt_work/dir1" "$nt_work/empty"
 done
 
-for f in "$MV" "$XMV"; do
+for f in "$MV"; do
 	cleanup; setup
 	exp_pass "$f -T dir to dir (empty)" "$nt_work/empty/foo/bar/nested" \
 	    "nested" $f -T "$nt_work/dir1" "$nt_work/empty"
@@ -282,7 +279,7 @@ done
 # anyone. While we are using absolute paths in the test, the same behavior
 # holds.
 #
-for f in "$LN -s" "$XLN -s"; do
+for f in "$LN -s"; do
 	cleanup; setup
 	ln -s "$nt_work/empty" "$nt_work/64" || fatal "failed to create 64"
 	exp_fail "$f -T existing dir symlink" $f -T "$nt_work/empty" \

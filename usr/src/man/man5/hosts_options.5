@@ -1,4 +1,5 @@
 '\" t
+.\" Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 .\"
 .\" Modified for Solaris to to add the Solaris stability classification,
 .\" and to add a note about source availability.
@@ -62,7 +63,7 @@ connected to the null device, so that it won\'t mess up the
 conversation with the client host. Example:
 .sp
 .nf
-spawn (/some/where/safe_finger -l @%h | /usr/ucb/mail root) &
+spawn (/some/where/safe_finger -l @%h | /usr/bin/mailx root) &
 .fi
 .sp
 executes, in a background child process, the shell command "safe_finger

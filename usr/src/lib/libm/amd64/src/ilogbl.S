@@ -24,13 +24,13 @@
 /*
  * Copyright 2005 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
         .file "ilogbl.s"
 
 #include "libm.h"
 LIBM_ANSI_PRAGMA_WEAK(ilogbl,function)
-#include "xpg6.h"
 
 	.data
 	.align	16
@@ -58,15 +58,8 @@ two63:	.4byte	0x0,0x43d00000		/ 2**63
 	jnz	.ilogbl_subnorm		/ jump iff x is subnormal
 	movq	$-2147483647,%rax 	/ x is +/-0, so return 1-2^31
 0:
-	PIC_SETUP(0)
-	PIC_G_LOAD(movzwq,__xpg6,rcx)
-	PIC_WRAPUP
-	andl	$_C99SUSv3_ilogb_0InfNaN_raises_invalid,%ecx
-	cmpl	$0,%ecx
-	je	1f
 	fldz
 	fdivp	%st,%st(0)		/ raise invalid as per SUSv3
-1:
 	ret
 
 

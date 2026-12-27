@@ -1876,14 +1876,6 @@ SYMBOL_VERSION SUNW_0.9 {	# SunOS 5.5 (Solaris 2.5)
 } SUNW_0.8;
 
 SYMBOL_VERSION SUNW_0.8 {	# SunOS 5.4 (Solaris 2.4)
-    global:
-	__xpg4		{
-			  ASSERT = {
-				  TYPE = OBJECT;
-				  SIZE = 4;
-				};
-			  FLAGS = NODIRECT;
-			};
     protected:
 	addsev;
 	cond_broadcast	{ FLAGS = NODYNSORT; };
@@ -3273,13 +3265,6 @@ SYMBOL_VERSION SUNWprivate_1.1 {
 					  BINDING = WEAK;
 					  ALIAS = __uberdata;
 					};
-				};
-	__xpg6			{
-				  ASSERT = {
-					  TYPE = OBJECT;
-					  SIZE = 4;
-					};
-				  FLAGS = NODIRECT;
 				};
 
 $if sparcv9

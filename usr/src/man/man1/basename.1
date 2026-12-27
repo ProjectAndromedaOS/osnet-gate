@@ -43,6 +43,7 @@
 .\" Copyright 1989 AT&T
 .\" Portions Copyright (c) 1992, X/Open Company Limited  All Rights Reserved
 .\" Copyright (c) 2001, Sun Microsystems, Inc.  All Rights Reserved.
+.\" Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 .\"
 .TH BASENAME 1 "Mar 18, 1997"
 .SH NAME
@@ -51,11 +52,6 @@ basename, dirname \- deliver portions of path names
 .LP
 .nf
 \fB/usr/bin/basename\fR \fIstring\fR [\fIsuffix\fR]
-.fi
-
-.LP
-.nf
-\fB/usr/xpg4/bin/basename\fR \fIstring\fR [\fIsuffix\fR]
 .fi
 
 .LP
@@ -70,11 +66,6 @@ The \fBbasename\fR utility deletes any prefix ending in \fB/\fR and the
 \fIsuffix\fR (if present in \fIstring\fR) from \fIstring\fR, and prints the
 result on the standard output. It is normally used inside substitution marks
 (\fB`\|`\fR) within shell procedures.
-.SS "/usr/bin"
-.sp
-.LP
-The \fIsuffix\fR is a pattern defined on the \fBexpr\fR(1) manual page.
-.SS "/usr/xpg4/bin"
 .sp
 .LP
 The \fIsuffix\fR is a string with no special significance attached to  any of

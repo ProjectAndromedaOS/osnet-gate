@@ -188,12 +188,8 @@ static int is_rtld_config(void);
 int elf_read32(int elffd, Elf_Info *EInfo);
 int elf_read64(int elffd, Elf_Info *EInfo);
 
-#ifdef XPG4
 	/* SUSv3 requires a single <space> after the colon */
 #define	prf(x)	(void) printf("%s: ", x);
-#else	/* !XPG4 */
-#define	prf(x)	(void) printf("%s:%s", x, (int)strlen(x) > 6 ? "\t" : "\t\t");
-#endif	/* XPG4 */
 
 /*
  * Static program identifier - used to prevent localization of the name "file"
@@ -310,8 +306,6 @@ main(int argc, char **argv)
 	else if (mflg && !M_flg && !dflg) {
 	/* -m specified without -d nor -M */
 
-#ifdef XPG4	/* For SUSv3 only */
-
 		/*
 		 * The default position-dependent magic file tests
 		 * in /etc/magic will follow all the -m magic tests.
@@ -326,30 +320,6 @@ main(int argc, char **argv)
 		if (f_mkmtab(dfile, cflg, 0) == -1) {
 			exit(2);
 		}
-#else	/* !XPG4 */
-		/*
-		 * Retain Solaris file behavior for -m before SUSv3,
-		 * when the new -d and -M options are not specified.
-		 * Use the -m file specified in place of the default
-		 * /etc/magic file.  Solaris file will
-		 * now allow more than one magic file to be specified
-		 * with multiple -m options, for consistency with
-		 * other behavior.
-		 *
-		 * Put the magic table(s) specified by -m into
-		 * the second magic table instead of the first
-		 * (as indicated by the last argument to f_mkmtab()),
-		 * since they replace the /etc/magic tests and
-		 * must be executed alongside the default
-		 * position-sensitive tests.
-		 */
-
-		for (filep = mlist1; filep < mlist1p; filep++) {
-			if (f_mkmtab(*filep, cflg, 0) == -1) {
-				exit(2);
-			}
-		}
-#endif /* XPG4 */
 	} else {
 		/*
 		 * For any other combination of -d, -m, and -M,

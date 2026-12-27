@@ -14,6 +14,7 @@
 # Copyright 2020 Joyent, Inc.
 # Copyright 2024 Bill Sommerfeld <sommerfeld@hamachi.org>
 # Copyright 2026 Oxide Computer Company
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 #
@@ -35,10 +36,8 @@ testfind "$find_dir/.2/1,$find_dir/1," \
 
 cd $find_dir
 
-testfind "" $find_prog . -name \"*2\"
-testfind "./.2," $find_prog_xpg4 . -name \"*2\"
+testfind "./.2," $find_prog . -name \"*2\"
 testfind "./.2," $find_prog . -name \".*2\"
-testfind "./.2," $find_prog_xpg4 . -name \".*2\"
 testfind "./.2/1,./1," $find_prog . -path \"*1\"
 testfind "./.2," $find_prog . -path \"*2\"
 testfind "./.2,./.2/1,./.2/c," $find_prog . -path \"*2*\"

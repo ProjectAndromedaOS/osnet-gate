@@ -27,19 +27,12 @@
 #
 
 PROG=		ls
-XPG4PROG=	ls
-XPG6PROG=	ls
 OBJS=           $(PROG).o
 SRCS=           $(OBJS:%.o=../%.c)
 
 include ../../Makefile.cmd
 
 LDLIBS += -lsec -lnvpair -lcmdutils -lcurses
-$(XPG4) := CFLAGS += -DXPG4
-
-# Include all XPG4 changes in the XPG6 version
-$(XPG6) := CFLAGS += -DXPG4 -DXPG6
-
 CFLAGS +=	$(CCVERBOSE)
 CPPFLAGS += -D_FILE_OFFSET_BITS=64
 
@@ -48,20 +41,12 @@ SMATCH=off
 
 .KEEP_STATE:
 
-all:	$(PROG) $(XPG4) $(XPG6)
+all:	$(PROG)
 
 clean:
 	$(RM) $(CLEANFILES)
 
 include ../../Makefile.targ
-
-%.xpg4: ../%.c
-	$(LINK.c) -o $@ $< $(LDLIBS)
-	$(POST_PROCESS)
-
-%.xpg6: ../%.c
-	$(LINK.c) -o $@ $< $(LDLIBS)
-	$(POST_PROCESS)
 
 %: ../%.c
 	$(LINK.c) -o $@ $< $(LDLIBS)

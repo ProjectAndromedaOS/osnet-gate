@@ -22,6 +22,7 @@
 # Copyright (c) 1999, 2010, Oracle and/or its affiliates. All rights reserved.
 #
 # Copyright 2019 Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 
@@ -83,7 +84,7 @@ check_rtime
 	the -o option to simplify the output for diffing with previous
 	build results.  It also uses the -i option to obtain NEEDED and RUNPATH
 	entries, which help detect changes in software dependencies and makes
-	sure objects don't have any strange runpaths like /opt/SUNWspro/lib.
+	sure objects don't have any unexpected runpaths.
 
 codesign
 	Tools for signing cryptographic modules using the official

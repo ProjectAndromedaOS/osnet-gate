@@ -509,7 +509,6 @@ extern address			end[];
 #include	<locale.h>
 
 extern int				eflag;
-extern int				ucb_builtins;
 
 /*
  * Find out if it is time to go away.

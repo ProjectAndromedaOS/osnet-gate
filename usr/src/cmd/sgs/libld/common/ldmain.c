@@ -63,7 +63,7 @@ Target		ld_targ;
 #if	defined(_ELF64)
 static char	def_Plibpath[] = "/lib:/usr/lib";
 #else
-static char	def_Plibpath[] = "/usr/ccs/lib:/lib:/usr/lib";
+static char	def_Plibpath[] = "/usr/sdk/lib:/lib:/usr/lib";
 #endif
 
 /*

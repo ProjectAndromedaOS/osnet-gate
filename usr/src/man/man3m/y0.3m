@@ -43,6 +43,7 @@
 .\" Copyright (c) 1992, X/Open Company Limited.  All Rights Reserved.
 .\" Copyright (c) 2001, The IEEE and The Open Group.  All Rights Reserved.
 .\" Portions Copyright (c) 2006, Sun Microsystems, Inc. All Rights Reserved.
+.\" Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 .\"
 .TH Y0 3M "Jul 12, 2006" "SunOS 5.11" "Mathematical Library Functions"
 .SH NAME
@@ -118,10 +119,6 @@ If \fIx\fR is 0.0, \(mi\fBHUGE_VAL\fR is returned.
 .sp
 .LP
 If the correct result would cause overflow, \(mi\fBHUGE_VAL\fR is returned.
-.sp
-.LP
-For exceptional cases, \fBmatherr\fR(3M) tabulates the values to be returned as
-specified by SVID3 and XPG3.
 .SH ERRORS
 .sp
 .LP
@@ -167,6 +164,5 @@ The \fBy0()\fR, \fBy1()\fR, and \fByn()\fR functions are Standard. The
 .BR fetestexcept (3M),
 .BR isnan (3M),
 .BR j0 (3M),
-.BR matherr (3M),
 .BR attributes (7),
 .BR standards (7)

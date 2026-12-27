@@ -20,10 +20,10 @@
 #
 # Copyright 2009 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 PROG= who
-XPG4PROG= who
 DCFILE=$(PROG).dc
 UTMPS= utmpx
 ROOTADM= $(ROOT)/var/adm
@@ -41,14 +41,13 @@ $(ROOTADM)/%: %
 .KEEP_STATE:
 
 CFLAGS += $(CCVERBOSE)
-$(XPG4):= CPPFLAGS += -DXPG4
 
-all: $(PROG) $(UTMPS) $(XPG4)
+all: $(PROG) $(UTMPS)
 
 $(UTMPS):
 	$(TOUCH) $@
 
-install: all $(ROOTPROG) $(ROOTUTMPS) $(SYMSETC) $(ROOTXPG4PROG)
+install: all $(ROOTPROG) $(ROOTUTMPS) $(SYMSETC)
 
 $(SYMSETC):
 	-$(RM) $@; $(SYMLINK) ../var/adm/$(@F) $@

@@ -43,6 +43,7 @@
 .\" Copyright 1989 AT&T
 .\" Portions Copyright (c) 1992, X/Open Company Limited  All Rights Reserved
 .\" Copyright (c) 2004, Sun Microsystems, Inc.  All Rights Reserved.
+.\" Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 .\"
 .TH NICE 1 "Jan 23, 2004"
 .SH NAME
@@ -51,12 +52,6 @@ nice \- invoke a command with an altered scheduling priority
 .LP
 .nf
 \fB/usr/bin/nice\fR [\fB-\fIincrement\fR\fR | \fB-n\fR \fIincrement\fR] \fIcommand\fR
-     [\fIargument\fR]...
-.fi
-
-.LP
-.nf
-\fB/usr/xpg4/bin/nice\fR [\fB-\fIincrement\fR\fR | \fB-n\fR \fIincrement\fR] \fIcommand\fR
      [\fIargument\fR]...
 .fi
 
@@ -179,22 +174,6 @@ An error occurred.
 .sp
 .LP
 See \fBattributes\fR(7) for descriptions of the following attributes:
-.SS "/usr/bin/nice"
-.sp
-
-.sp
-.TS
-box;
-c | c
-l | l .
-ATTRIBUTE TYPE	ATTRIBUTE VALUE
-_
-CSI	Enabled
-.TE
-
-.SS "/usr/xpg4/bin/nice"
-.sp
-
 .sp
 .TS
 box;

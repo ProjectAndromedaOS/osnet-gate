@@ -43,6 +43,7 @@
 .\" Copyright 1989 AT&T
 .\" Portions Copyright (c) 1992, X/Open Company Limited.  All Rights Reserved.
 .\" Copyright (c) 2004, Sun Microsystems, Inc. All Rights Reserved.
+.\" Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 .\"
 .TH EX 1HAS "Jun 15, 2004"
 .SH NAME
@@ -52,20 +53,6 @@ ex \- text editor
 .nf
 \fB/usr/bin/ex\fR [\fB-|\fR \fB-s\fR] [\fB-l\fR] [\fB-L\fR] [\fB-R\fR] [\fB-r\fR [\fIfile\fR]] [\fB-t\fR \fItag\fR]
      [\fB-v\fR] [\fB-V\fR] [\fB-x\fR] [\fB-w\fR\fIn\fR] [\fB-C\fR] [+\fIcommand\fR | \fB-c\fR \fIcommand\fR] \fIfile\fR...
-.fi
-
-.LP
-.nf
-\fB/usr/xpg4/bin/ex\fR [\fB-|\fR \fB-s\fR] [\fB-l\fR] [\fB-L\fR] [\fB-R\fR] [\fB-r\fR [\fIfile\fR]]
-     [\fB-t\fR \fItag\fR] [\fB-v\fR] [\fB-V\fR] [\fB-x\fR] [\fB-w\fR\fIn\fR] [\fB-C\fR]
-     [+\fIcommand\fR | \fB-c\fR \fIcommand\fR] \fIfile\fR...
-.fi
-
-.LP
-.nf
-\fB/usr/xpg6/bin/ex\fR [\fB-|\fR \fB-s\fR] [\fB-l\fR] [\fB-L\fR] [\fB-R\fR] [\fB-r\fR [\fIfile\fR]]
-     [\fB-t\fR \fItag\fR] [\fB-v\fR] [\fB-V\fR] [\fB-x\fR] [\fB-w\fR\fIn\fR] [\fB-C\fR]
-     [+\fIcommand\fR | \fB-c\fR \fIcommand\fR] \fIfile\fR...
 .fi
 
 .SH DESCRIPTION
@@ -285,16 +272,10 @@ search or positioning command).
 .RE
 
 .sp
-.ne 2
-.na
-\fB\fB/usr/xpg4/bin/ex\fR, \fB/usr/xpg6/bin/ex\fR\fR
-.ad
-.sp .6
-.RS 4n
+.LP
 If both the \fB-t\fR\fI tag\fR and the \fB-c\fR\fI command\fR options are
 given, the \fB-t\fR\fI tag\fR is processed first. That is, the file containing
 the tag is selected by \fB-t\fR and then the command is executed.
-.RE
 
 .SH OPERANDS
 .sp
@@ -393,93 +374,41 @@ Join     [\fIrange\fR] j[\fIoin\fR][!] [\fIcount\fR] [\fIflags\fR]
 .LP
 If count is specified:
 .sp
-.ne 2
-.na
-\fB\fB/usr/bin/ex\fR, \fB/usr/xpg6/bin/ex\fR\fR
-.ad
-.sp .6
-.RS 4n
+.LP
 If no address is specified, the\fB join\fR command behaves as if \fI2addr\fR
 were the current line and the current line plus \fIcount\fR (\fB\&.,. +\fR\fI
 count\fR). If one address is specified, the \fBjoin\fR command behaves as if
 \fI2addr\fR were the specified address and the specified address plus
 \fIcount\fR ( \fIaddr\fR\fB,\fR \fIaddr\fR \fB+\fR \fIcount\fR).
-.RE
 
 .sp
-.ne 2
-.na
-\fB\fB/usr/xpg4/bin/ex\fR\fR
-.ad
-.sp .6
-.RS 4n
-If no address is specified, the \fBjoin\fR command behaves as if \fI2addr
-\fRwere the current line and the current line plus \fIcount \fR\fB-1\fR
-(\fB\&.,. +\fR \fIcount\fR \fB-1\fR). If one address is specified, the
-\fBjoin\fR command behaves as if \fI2addr\fR were the specified address and the
-specified address plus \fIcount\fR \fB-1\fR ( \fIaddr\fR\fB,\fR \fIaddr\fR
-\fB+\fR \fIcount\fR \fB-1\fR).
-.RE
-
-.sp
-.ne 2
-.na
-\fB\fB/usr/bin/ex\fR, \fB/usr/xpg4/bin/ex\fR, \fB/usr/xpg6/bin/ex\fR\fR
-.ad
-.sp .6
-.RS 4n
+.LP
 If two or more addresses are specified, the \fBjoin\fR command behaves as if an
 additional address, equal to the last address plus \fIcount\fR \fB-1\fR
 (\fIaddr1\fR\fB, ...,\fR \fIlastaddr\fR\fB,\fR \fIlastaddr\fR + \fIcount\fR
 \fB-1\fR), was specified.  If this results in a second address greater than the
 last line of the edit buffer, it is corrected to be equal to the last line of
 the edit buffer.
-.RE
 
 .sp
 .LP
 If no count is specified:
 .sp
-.ne 2
-.na
-\fB\fB/usr/bin/ex\fR, \fB/usr/xpg4/bin/ex\fR, \fB/usr/xpg6/bin/ex\fR\fR
-.ad
-.sp .6
-.RS 4n
+.LP
 If no address is specified, the \fBjoin\fR command behaves as if \fI2addr\fR
 were the current line and the next line (\fB\&.,. +1\fR). If one address is
 specified, the \fBjoin\fR command behaves as if \fI2addr\fR were the specified
 address and the next line ( \fIaddr\fR\fB,\fR \fIaddr\fR \fB+1\fR).
-.RE
 
 .SS "Additional ex Command Arguments"
 .sp
-.ne 2
-.na
-\fB\fB/usr/bin/ex\fR, \fB/usr/xpg6/bin/ex\fR\fR
-.ad
-.sp .6
-.RS 4n
+.LP
 For the following \fBex\fR commands, if \fIcount\fR is specified, it is
 equivalent to specifying an additional address to the command. The additional
 address is equal to the last address specified to the command (either
 explicitly or by default) plus \fIcount\fR\fB-1\fR. If this results in an
 address greater than the last line of the edit buffer, it is corrected to equal
 the last line of the edit buffer.
-.RE
-
-.sp
-.ne 2
-.na
-\fB\fB/usr/xpg4/bin/ex\fR\fR
-.ad
-.sp .6
-.RS 4n
-For the following \fBex\fR commands, if both a count and a range are specified
-for a command that uses them, the number of lines affected is taken from the
-count value rather than the range. The starting line for the command is taken
-to be the first line addressed by the range.
-.RE
 
 .sp
 
@@ -544,19 +473,13 @@ Execute	@ buffer; * buffer
 .TE
 
 .sp
-.ne 2
-.na
-\fB\fB/usr/bin/ex\fR, \fB/usr/xpg4/bin/ex\fR, \fB/usr/xpg6/bin/ex\fR\fR
-.ad
-.sp .6
-.RS 4n
+.LP
 For the following \fBex\fR commands, if \fIcount\fR is specified, it is
 equivalent to specifying an additional address to the command. The additional
 address is equal to the last address specified to the command (either
 explicitly or by default) plus \fIcount\fR\fB-1\fR. If this results in an
 address greater than the last line of the edit buffer, it is corrected to equal
 the last line of the edit buffer.
-.RE
 
 .sp
 
@@ -842,36 +765,6 @@ editor startup file
 .sp
 .LP
 See \fBattributes\fR(7) for descriptions of the following attributes:
-.SS "/usr/bin/ex"
-.sp
-
-.sp
-.TS
-box;
-c | c
-l | l .
-ATTRIBUTE TYPE	ATTRIBUTE VALUE
-CSI	Enabled
-.TE
-
-.SS "\fB/usr/xpg4/bin/ex\fR"
-.sp
-
-.sp
-.TS
-box;
-c | c
-l | l .
-ATTRIBUTE TYPE	ATTRIBUTE VALUE
-_
-CSI	Enabled
-_
-Interface Stability	Standard
-.TE
-
-.SS "\fB/usr/xpg6/bin/ex\fR"
-.sp
-
 .sp
 .TS
 box;

@@ -22,6 +22,7 @@
 /*
  * Copyright 2004 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*	Copyright (c) 1984, 1986, 1987, 1988, 1989 AT&T	*/
@@ -48,9 +49,6 @@
 #define	NOHUP_NOEXEC	126
 #define	NOHUP_ERROR	127
 
-#ifdef XPG4
-#define	OPTSTR	""
-#else
 #define	OPTSTR	"pFag"
 
 static int pnohup(int, char **);
@@ -61,7 +59,6 @@ static int g_rdfd;
 
 static int g_dirty;
 static volatile int g_interrupt = 0;
-#endif
 
 static int opt_p = 0;
 static int opt_g = 0;
@@ -141,7 +138,6 @@ main(int argc, char **argv)
 	if (argc == 0)
 		goto usage;			/* need at least one argument */
 
-#ifndef XPG4
 	if (opt_p && opt_g)
 		goto usage;
 
@@ -150,14 +146,10 @@ main(int argc, char **argv)
 
 	if (opt_a || opt_F)
 		goto usage;			/* only valid with -p or -g */
-#endif
 
 	argv[argc] = NULL;
 
 	(void) signal(SIGHUP, SIG_IGN);		/* POSIX.2 only SIGHUP */
-#ifndef XPG4
-	(void) signal(SIGQUIT, SIG_IGN);	/* Solaris compatibility */
-#endif
 
 	if (isatty(STDOUT_FILENO)) {
 		if ((fd = open_file()) < 0)
@@ -191,19 +183,12 @@ err:
 	return (NOHUP_ERROR);
 
 usage:
-#ifdef XPG4
-	(void) fprintf(stderr,
-	    gettext("usage: nohup command [argument ...]\n"));
-#else
 	(void) fprintf(stderr, gettext("usage:\n"
 	    "\tnohup command [argument ...]\n"
 	    "\tnohup -p [-Fa] pid [pid ...]\n"
 	    "\tnohup -g [-Fa] pgid [pgid ...]\n"));
-#endif
 	return (NOHUP_ERROR);
 }
-
-#ifndef XPG4
 
 /*
  * File descriptor iteration interface.
@@ -827,5 +812,3 @@ pgid_ok:
 
 	return (0);
 }
-
-#endif /* !XPG4 */

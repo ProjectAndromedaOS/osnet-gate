@@ -43,6 +43,7 @@
 .\" Copyright (c) 1992, X/Open Company Limited.  All Rights Reserved.
 .\" Copyright (c) 2001, The IEEE and The Open Group.  All Rights Reserved.
 .\" Portions Copyright (c) 2006, Sun Microsystems, Inc. All Rights Reserved.
+.\" Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 .\"
 .TH ATANH 3M "Jul 12, 2006" "SunOS 5.11" "Mathematical Library Functions"
 .SH NAME
@@ -94,10 +95,6 @@ If \fIx\fR is +0, \fIx\fR is returned.
 .sp
 .LP
 If \fIx\fR is +Inf, a domain error occurs and a NaN is returned.
-.sp
-.LP
-For exceptional cases, \fBmatherr\fR(3M) tabulates the values to be returned by
-\fBatanh()\fR as specified by SVID3 and XPG3.
 .SH ERRORS
 .sp
 .LP
@@ -175,7 +172,6 @@ MT-Level	MT-Safe
 .BR math.h (3HEAD),
 .BR feclearexcept (3M),
 .BR fetestexcept (3M),
-.BR matherr (3M),
 .BR tanh (3M),
 .BR attributes (7),
 .BR standards (7)

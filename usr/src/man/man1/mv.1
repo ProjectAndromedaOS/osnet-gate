@@ -44,6 +44,7 @@
 .\" Copyright (c) 1992, X/Open Company Limited  All Rights Reserved
 .\" Portions Copyright (c) 2007, Sun Microsystems, Inc.  All Rights Reserved
 .\" Copyright 2026 Oxide Computer Company
+.\" Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 .\"
 .Dd "March 22, 2026"
 .Dt MV 1
@@ -61,20 +62,6 @@
 .Ar source Ns ...
 .Ar target_dir
 .Nm /usr/bin/mv
-.Op Fl fin
-.Fl T
-.Ar source
-.Ar target
-.Pp
-.Nm /usr/xpg4/bin/mv
-.Op Fl fin
-.Ar source
-.Ar target_file
-.Nm /usr/xpg4/bin/mv
-.Op Fl fin
-.Ar source Ns ...
-.Ar target_dir
-.Nm /usr/xpg4/bin/mv
 .Op Fl fin
 .Fl T
 .Ar source
@@ -198,7 +185,7 @@ exit code is not affected.
 .Nm
 might be unable to preserve extended attributes if the target file system does
 not have extended attribute support.
-.Pa /usr/xpg4/bin/mv
+.Nm
 prints a diagnostic message to stderr for all other failed attempts to duplicate
 file characteristics.
 The exit code is not affected.
@@ -229,13 +216,10 @@ Any other answer prevents
 from overwriting the
 .Ar target .
 This overrides any
+.Fl f
+and
 .Fl n
 options already specified on the command line.
-See the discussion of binary-specific behavior below for how
-.Fl i
-and
-.Fl f
-interact.
 .It Fl n
 .Nm
 will not overwrite
@@ -262,22 +246,7 @@ This is only usable with exactly one
 and
 .Ar target .
 .El
-.Ss "/usr/bin/mv"
-Specifying the
-.Fl f ,
-the
-.Fl i ,
-and the
-.Fl n
-options is not considered an error.
-The last option specified determines the behavior of
-.Nm
-with one exception: the
-.Fl f
-option overrides all
-.Fl i
-options, regardless of where they appear in the command line.
-.Ss "/usr/xpg4/bin/mv"
+.Pp
 Specifying the
 .Fl f ,
 the

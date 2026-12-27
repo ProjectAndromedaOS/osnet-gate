@@ -21,10 +21,11 @@
 #
 # Copyright 2009 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
 DEFAULT_FILE="/etc/default/sendmail"
 SENDMAIL="/usr/lib/smtp/sendmail/sendmail"
-PATH="/usr/bin:/usr/sbin:/usr/ccs/bin"
+PATH="/usr/bin:/usr/sbin"
 export PATH
 
 check_queue_interval_syntax()

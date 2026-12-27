@@ -26,6 +26,7 @@
 .\"
 .\" Copyright (c) 1983, 1984, 1985, 1986, 1987, 1988, 1989 AT&T
 .\" All Rights Reserved
+.\" Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 .\"
 .\" Portions of this source code were derived from Berkeley 4.3 BSD
 .\" under license from the Regents of the University of California.
@@ -136,8 +137,6 @@
 .ds ]H \\$1\|(\|\\$2\|)
 .ds ]D Misc. Reference Manual Pages
 .if '\\$2'1' .ds ]D User Commands
-.if '\\$2'1B' .ds ]D SunOS/BSD Compatibility Package Commands
-.if '\\$2'1b' .ds ]D SunOS/BSD Compatibility Package Commands
 .if '\\$2'1C' .ds ]D Communication Commands
 .if '\\$2'1c' .ds ]D Communication Commands
 .if '\\$2'1F' .ds ]D FMLI Commands
@@ -214,8 +213,6 @@
 .if '\\$2'3lgrp' .ds ]D Locality Group Library Functions
 .if '\\$2'3LIB' .ds ]D Interface Libraries
 .if '\\$2'3lib' .ds ]D Interface Libraries
-.if '\\$2'3LIBUCB' .ds ]D SunOS/BSD Compatibility Interface Libraries
-.if '\\$2'3libucb' .ds ]D SunOS/BSD Compatibility Interface Libraries
 .if '\\$2'3M' .ds ]D Mathematical Library Functions
 .if '\\$2'3m' .ds ]D Mathematical Library Functions
 .if '\\$2'3MAIL' .ds ]D User Mailbox Library Functions
@@ -286,14 +283,10 @@
 .if '\\$2'3thr' .ds ]D Threads Library Functions
 .if '\\$2'3TSOL' .ds ]D Trusted Extensions Library Functions
 .if '\\$2'3tsol' .ds ]D Trusted Extensions Library Functions
-.if '\\$2'3UCB' .ds ]D SunOS/BSD Compatibility Library Functions
-.if '\\$2'3ucb' .ds ]D SunOS/BSD Compatibility Library Functions
 .if '\\$2'3UUID' .ds ]D Universally Unique Identifier Library Functions
 .if '\\$2'3uuid' .ds ]D Universally Unique Identifier Library Functions
 .if '\\$2'3VOLMGT' .ds ]D Volume Management Library Functions
 .if '\\$2'3volmgt' .ds ]D Volume Management Library Functions
-.if '\\$2'3XCURSES' .ds ]D X/Open Curses Library Functions
-.if '\\$2'3xcurses' .ds ]D X/Open Curses Library Functions
 .if '\\$2'3XFN' .ds ]D XFN Interface Library Functions
 .if '\\$2'3xfn' .ds ]D XFN Interface Library Functions
 .if '\\$2'3XNET' .ds ]D X/Open Networking Services Library Functions

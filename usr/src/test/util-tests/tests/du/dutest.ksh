@@ -12,6 +12,7 @@
 
 #
 # Copyright 2025 Edgecast Cloud LLC
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 . "$(dirname $0)/du.kshlib"
@@ -58,7 +59,7 @@ function H_flag
 {
 	typeset paths1='testdir/A/B testdir/A testdir/C testdir'
         typeset paths2='testdir/C/B testdir/C'
-	typeset lineprefix=$'^[0-9]+\t'
+	typeset lineprefix='^[0-9]+ '
 	typeset sep="\$\n${lineprefix}"
 	typeset fn="$0"
 	typeset errors=$fail
@@ -109,10 +110,10 @@ function L_flag
 	truncate -s 8192 testdir/A
 	ln -s A testdir/B
 
-	if [[ $($du -A testdir) != $(printf "17\ttestdir\n") ]]; then
+	if [[ $($du -A testdir) != $(printf "17 testdir\n") ]]; then
 		fail "$fn unexpected size"
 	fi
-	if [[ $($du -AL testdir) != $(printf "17\ttestdir\n") ]]; then
+	if [[ $($du -AL testdir) != $(printf "17 testdir\n") ]]; then
 		fail "$fn unexpected size"
 	fi
 	rm -rf testdir
@@ -127,10 +128,10 @@ function a_flag
 	mkdir testdir
 	truncate -s 0 testdir/A
 
-	if [[ $($du -A testdir) != $(printf "1\ttestdir\n") ]]; then
+	if [[ $($du -A testdir) != $(printf "1 testdir\n") ]]; then
 		fail "$fn unexpected size"
 	fi
-	if [[ $($du -Aa testdir) != $(printf "0\ttestdir/A\n1\ttestdir\n") ]]
+	if [[ $($du -Aa testdir) != $(printf "0 testdir/A\n1 testdir\n") ]]
 	then
 		fail "$fn unexpected size"
 	fi
@@ -151,7 +152,7 @@ function h_flag
 	truncate -s 1g C
 	truncate -s 1t D
 
-	if [[ $($du -Ah A B C D) != $(printf "1K\tA\n1M\tB\n1G\tC\n1T\tD\n") ]]
+	if [[ $($du -Ah A B C D) != $(printf "1K A\n1M B\n1G C\n1T D\n") ]]
 	then
 		fail "$fn unexpected size"
 	fi
@@ -170,7 +171,7 @@ function k_flag
 	truncate -s 1k A
 	truncate -s 1m B
 
-	if [[ $($du -Ak A B) != $(printf "1\tA\n1024\tB\n") ]]; then
+	if [[ $($du -Ak A B) != $(printf "1 A\n1024 B\n") ]]; then
 		fail "$fn unexpected size"
 	fi
 
@@ -189,7 +190,7 @@ function m_flag
 	truncate -s 1m B
 	truncate -s 1g C
 
-	if [[ $($du -Am A B C) != $(printf "1\tA\n1\tB\n1024\tC\n") ]]; then
+	if [[ $($du -Am A B C) != $(printf "1 A\n1 B\n1024 C\n") ]]; then
 		fail "$fn unexpected size"
 	fi
 
@@ -207,18 +208,18 @@ function s_flag
 	mkdir -p testdir/testdir1
 	truncate -s 0 testdir/testdir1/A testdir/testdir1/B
 
-	if [[ $($du -As testdir) != $(printf "1\ttestdir\n") ]]; then
+	if [[ $($du -As testdir) != $(printf "1 testdir\n") ]]; then
 		fail "$fn unexpected size"
 	fi
-	if [[ $($du -As testdir/A) != $(printf "0\ttestdir/A\n") ]]; then
+	if [[ $($du -As testdir/A) != $(printf "0 testdir/A\n") ]]; then
 		fail "$fn unexpected size"
 	fi
 	if [[ $($du -As testdir/testdir1) != \
-	    $(printf "1\ttestdir/testdir1\n") ]]; then
+	    $(printf "1 testdir/testdir1\n") ]]; then
 		fail "$fn unexpected size"
 	fi
 	if [[ $($du -As testdir/testdir1/B) != \
-	    $(printf "0\ttestdir/testdir1/B\n") ]]; then
+	    $(printf "0 testdir/testdir1/B\n") ]]; then
 		fail "$fn unexpected size"
 	fi
 

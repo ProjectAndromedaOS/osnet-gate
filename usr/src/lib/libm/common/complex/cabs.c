@@ -24,6 +24,7 @@
 /*
  * Copyright 2005 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #pragma weak __cabs = cabs
@@ -34,7 +35,7 @@
 /*
  * If C were the only standard we cared about, cabs could just call
  * hypot.  Unfortunately, various other standards say that hypot must
- * call matherr and/or set errno to ERANGE when the result overflows.
+ * set errno to ERANGE when the result overflows.
  * Since cabs should do neither of these things, we have to either
  * make hypot a wrapper on another internal function or duplicate
  * the hypot implementation here.  I've chosen to do the latter.

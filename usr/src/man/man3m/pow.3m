@@ -43,6 +43,7 @@
 .\" Copyright (c) 1992, X/Open Company Limited. All Rights Reserved.
 .\" Copyright (c) 2001, The IEEE and The Open Group.  All Rights Reserved.
 .\" Portions Copyright (c) 2006, Sun Microsystems, Inc.  All Rights Reserved.
+.\" Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 .\"
 .TH POW 3M "Jul 12, 2006" "SunOS 5.11" "Mathematical Library Functions"
 .SH NAME
@@ -111,9 +112,7 @@ If \fIx\fR or \fIy\fR is a NaN, a NaN is returned unless:
 .TP
 .ie t \(bu
 .el o
-If \fIx\fR is +1 and \fIy\fR is NaN and the application was compiled with the
-\fBc99\fR compiler driver and is therefore SUSv3-conforming (see
-\fBstandards\fR(7)), 1.0 is returned.
+If \fIx\fR is +1 and \fIy\fR is NaN, 1.0 is returned.
 .RE
 .RS +4
 .TP
@@ -130,10 +129,7 @@ returned.
 For \fIy\fR > 0 and not an odd integer, if \fIx\fR is \(+-0, +0 is returned.
 .sp
 .LP
-If \fIx\fR is \(+-1 and \fIy\fR is \(+-Inf, and the application was compiled
-with the \fBcc\fR compiler driver, NaN is returned. If, however, the
-application was compiled with the \fBc99\fR compiler driver and is therefore
-SUSv3-conforming (see \fBstandards\fR(7)), 1.0 is returned.
+If \fIx\fR is \(+-1 and \fIy\fR is \(+-Inf, 1.0 is returned.
 .sp
 .LP
 For |\fIx\fR| < 1, if \fIy\fR is \(miInf, +Inf is returned.
@@ -175,10 +171,6 @@ for \fBpow()\fR, \fBpowf()\fR, and \fBpowl()\fR, respectively.
 For \fIy\fR < 0 and not an odd integer, if \fIx\fR is \(+-0, a pole error
 occurs and \fBHUGE_VAL\fR, \fBHUGE_VALF\fR, and \fBHUGE_VALL\fR are returned
 for \fBpow()\fR, \fBpowf()\fR, and \fBpowl()\fR, respectively.
-.sp
-.LP
-For exceptional cases, \fBmatherr\fR(3M) tabulates the values to be returned by
-\fBpow()\fR as specified by SVID3 and XPG3.
 .SH ERRORS
 .sp
 .LP
@@ -272,7 +264,6 @@ MT-Level	MT-Safe
 .BR feclearexcept (3M),
 .BR fetestexcept (3M),
 .BR isnan (3M),
-.BR matherr (3M),
 .BR attributes (7),
 .BR standards (7)
 .SH NOTES

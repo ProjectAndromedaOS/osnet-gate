@@ -29,6 +29,7 @@
 
 
 /* Copyright (c) 1981 Regents of the University of California */
+/* Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me> */
 
 #include "ex.h"
 #include "ex_re.h"
@@ -109,7 +110,6 @@ setcount(void)
 	nonzero();
 }
 
-#ifdef XPG4
 /*
  * setcount2():	a version of setcount() which sets addr2 based on addr1 + cnt.
  * description:
@@ -149,8 +149,6 @@ setcount2(void)
 	}
 	nonzero();
 }
-
-#endif /* XPG4 */
 
 /*
  * Parse a number out of the command input stream.

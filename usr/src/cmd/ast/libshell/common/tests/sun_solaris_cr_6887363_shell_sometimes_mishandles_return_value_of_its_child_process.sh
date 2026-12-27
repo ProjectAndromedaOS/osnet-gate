@@ -21,6 +21,7 @@
 
 #
 # Copyright (c) 2009, 2010, Oracle and/or its affiliates. All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 #
@@ -84,7 +85,7 @@ cat <<EOF
 # Test derived from Sun's SnapShots Functional Suite
 #
 
-export PATH=/usr/xpg6/bin:/usr/xpg4/bin:/bin:/usr/bin
+export PATH=/bin:/usr/bin
 
 # WARNING: make sure "expr" and "grep" are _external_ commands in this test
 

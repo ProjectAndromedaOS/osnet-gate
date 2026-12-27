@@ -42,6 +42,7 @@
 .\"
 .\" Copyright (c) 1992, X/Open Company Limited.  All Rights Reserved.
 .\" Portions Copyright (c) 2003, Sun Microsystems, Inc.  All Rights Reserved
+.\" Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 .\"
 .TH WCSTOD 3C "Apr 21, 2021"
 .SH NAME
@@ -149,19 +150,10 @@ n-wchar-sequence:
 .RE
 .sp
 .LP
-In default mode for \fBwcstod()\fR, only decimal, INF/INFINITY, and
-NAN/NAN(\fIn-wchar-sequence\fR) forms are recognized. In C99/SUSv3 mode,
-hexadecimal strings are also recognized.
-.sp
-.LP
-In default mode for \fBwcstod()\fR, the \fIn-wchar-sequence\fR in the
-NAN(\fIn-wchar-sequence\fR) form can contain any character except ')' (right
-parenthesis) or '\e0' (null).  In C99/SUSv3 mode, the \fIn-wchar-sequence\fR can
-contain only upper and lower case letters, digits, and '_' (underscore).
-.sp
-.LP
-The \fBwcstof()\fR and \fBwcstold()\fR functions always function in
-C99/SUSv3-conformant mode.
+The decimal, hexadecimal, INF/INFINITY, and NAN/NAN(\fIn-wchar-sequence\fR)
+forms are recognized. The \fIn-wchar-sequence\fR in the NAN(\fIn-wchar-sequence\fR)
+form can contain only upper and lower case letters, digits, and '_'
+(underscore).
 .sp
 .LP
 The subject sequence is defined as the longest initial subsequence of the input

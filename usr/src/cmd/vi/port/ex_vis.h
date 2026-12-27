@@ -28,6 +28,7 @@
 
 
 /* Copyright (c) 1981 Regents of the University of California */
+/* Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me> */
 
 #ifndef _EX_VIS_H
 #define	_EX_VIS_H
@@ -275,9 +276,7 @@ var	short	vreg;		/* Reg for this command */   /* mjm: was char */
 var	short	wdkind;		/* Liberal/conservative words? */
 var	unsigned char	workcmd[5];	/* Temporary for lastcmd */
 var	bool rewrite;
-#ifdef XPG4
 var	int	P_cursor_offset;	/* cursor adjust for Put */
-#endif
 #ifndef PRESUNEUC
 var	unsigned char	wcharfiller;	/* Right margin filler for wide char */
 #endif /* PRESUNEUC */

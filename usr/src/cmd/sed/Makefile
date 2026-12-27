@@ -11,11 +11,11 @@
 
 #
 # Copyright 2010 Nexenta Systems, Inc.  All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 
 PROG=		sed
-XPG4PROG=	sed
 OBJS=		main.o compile.o misc.o process.o
 SRCS=		$(OBJS:%.o=%.c)
 POFILES=	$(OBJS:%.o=%.po)
@@ -39,11 +39,7 @@ $(POFILE):	$(POFILES)
 	$(RM) $@
 	$(CAT) $(POFILES) > $@
 
-$(ROOTXPG4PROG):
-	$(RM) $@
-	$(LN) -s ../../bin/$(PROG) $@
-
-install: all $(DIRS) $(ROOTPROG) $(ROOTXPG4PROG)
+install: all $(DIRS) $(ROOTPROG)
 
 clean:
 	$(RM) $(OBJS) $(POFILES)

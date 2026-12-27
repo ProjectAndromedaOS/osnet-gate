@@ -4,6 +4,7 @@
 .\" You can obtain a copy of the license at usr/src/OPENSOLARIS.LICENSE or http://www.opensolaris.org/os/licensing.  See the License for the specific language governing permissions and limitations under the License.
 .\" When distributing Covered Code, include this CDDL HEADER in each file and include the License file at usr/src/OPENSOLARIS.LICENSE.  If applicable, add the following below this CDDL HEADER, with the fields enclosed by brackets "[]" replaced with your own identifying information: Portions Copyright [yyyy] [name of copyright owner]
 .\" Copyright (c) 2015, Joyent, Inc.  All rights reserved.
+.\" Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 .TH LF64 7 "May 17, 2020"
 .SH NAME
 lf64 \- transitional interfaces for 64-bit file offsets
@@ -303,29 +304,6 @@ int \fBstatvfs\fR(...,	int \fBstatvfs64\fR(...,
    struct \fBstatvfs\fR *);	   struct \fBstatvfs64\fR *);
 int \fBfstatvfs\fR(...,	int \fBfstatvfs64\fR(...,
    struct \fBstatvfs\fR *);	  struct \fBstatvfs64\fR *);
-.TE
-
-.SS "<\fBucbinclude/stdio.h\fR>"
-
-.TS
-l l
-l l .
-FILE *\fBfopen()\fR	FILE *\fBfopen64()\fR
-FILE *\fBfreopen()\fR	FILE *\fBfreopen64()\fR
-.TE
-
-.SS "<\fBucbinclude/sys/dir.h\fR>"
-
-.TS
-l l
-l l .
-int \fBalphasort\fR(	int \fBalphasort64\fR(
-   struct \fBdirect\fR **,	   struct \fBdirect64\fR **,
-   struct \fBdirect\fR **);	   struct \fBdirect64\fR **);
-struct \fBdirect *\fR\fBreaddir()\fR;	struct \fBdirect64 *\fR\fBreaddir64()\fR;
-int \fBscandir\fR(...,	int \fBscandir64\fR(...,
-   struct \fBdirect\fR *(*[]);,  ...);	   struct \fBdirect64\fR *(*[]);,  ...);
-
 .TE
 
 .SS "<\fBunistd.h\fR>"

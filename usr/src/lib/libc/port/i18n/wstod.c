@@ -22,6 +22,7 @@
 /*
  * Copyright 2008 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*	Copyright (c) 1988 AT&T	*/
@@ -45,7 +46,6 @@
 #include "base_conversion.h"	/* from usr/src/lib/libc/inc */
 #include <locale.h>
 #include "libc.h"
-#include "xpg6.h"
 
 static void wstring_to_decimal(const wchar_t **, int, decimal_record *, int *);
 
@@ -58,7 +58,7 @@ wcstod(const wchar_t *cp, wchar_t **ptr)
 	fp_exception_field_type fs;
 	int 		form;
 
-	wstring_to_decimal(&cp, __xpg6 & _C99SUSv3_recognize_hexfp, &dr, &form);
+	wstring_to_decimal(&cp, 1, &dr, &form);
 	if (ptr != NULL)
 		*ptr = (wchar_t *)cp;
 	if (form == 0)

@@ -24,6 +24,7 @@
 #
 # Copyright 2007 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 # Server program for code signing server
@@ -63,7 +64,7 @@ open(AUDIT, ">>$Base/audit/log");
 $| = 1;	# Flush output on every write
 
 # Record user and client system
-my $user = `/usr/ucb/whoami`;
+my $user = `/usr/bin/id -un`;
 chomp($user);
 my ($client) = split(/\s/, $ENV{SSH_CLIENT});
 audit("START User=$user Client=$client");

@@ -27,6 +27,7 @@
 /*
  * Copyright (c) 1984, 1986, 1987, 1988, 1989 AT&T
  * All Rights Reserved
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  *
  */
 
@@ -151,13 +152,8 @@ const struct mds imodes[] = {
 	"-igncr", 0, IGNCR,
 	"icrnl", ICRNL, 0,
 	"-icrnl", 0, ICRNL,
-#ifdef XPG4
-	"-nl", 0, (ICRNL|INLCR|IGNCR),
-	"nl", ICRNL, 0,
-#else
 	"-nl", ICRNL, (INLCR|IGNCR),
 	"nl", 0, ICRNL,
-#endif
 	"iuclc", IUCLC, 0,
 	"-iuclc", 0, IUCLC,
 	"lcase", IUCLC, 0,

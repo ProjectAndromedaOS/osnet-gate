@@ -96,8 +96,7 @@ void tools::andromeda::Linker::ConstructJob(Compilation &C, const JobAction &JA,
     CmdArgs.push_back(Args.MakeArgString(TC.GetFilePath("crti.o")));
 
     // The compilation environment of libc: values-Xc.o for a strict C
-    // standard (-ansi, -std=cNN), values-Xa.o otherwise; values-xpg4.o
-    // for C before C99, values-xpg6.o otherwise.
+    // standard (-ansi, -std=cNN), values-Xa.o otherwise.
     const Arg *Std = Args.getLastArg(options::OPT_std_EQ, options::OPT_ansi);
     bool HaveAnsi = false;
     const LangStandard *LangStd = nullptr;
@@ -110,10 +109,6 @@ void tools::andromeda::Linker::ConstructJob(Compilation &C, const JobAction &JA,
     if (HaveAnsi || (LangStd && !LangStd->isGNUMode()))
       ValuesX = "values-Xc.o";
     CmdArgs.push_back(Args.MakeArgString(TC.GetFilePath(ValuesX)));
-    const char *ValuesXpg = "values-xpg6.o";
-    if (LangStd && LangStd->getLanguage() == Language::C && !LangStd->isC99())
-      ValuesXpg = "values-xpg4.o";
-    CmdArgs.push_back(Args.MakeArgString(TC.GetFilePath(ValuesXpg)));
 
     CmdArgs.push_back(Args.MakeArgString(
         TC.getCompilerRT(Args, "crtbegin", ToolChain::FT_Object)));

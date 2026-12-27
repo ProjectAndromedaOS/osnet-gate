@@ -319,6 +319,142 @@ mt_check "mailx aligns its string space for the pointers kept in it" \
 mt_check "fsdb accesses UFS words as 32 bits" \
     test "$(mt_lines cmd/fs.d/ufs/fsdb/fsdb.c \
     -e '#define	LONG		(sizeof (int32_t))	/* UFS on-disk word */')" = 1
+# The UCB, XPG4 and XPG6 compatibility environments are retired: the
+# canonical userland provides the POSIX behavior, and nothing selects or
+# delivers another environment.
+mt_rejects_tree() {
+	mr_p=$1
+	shift
+	grep -rEq -- "$mr_p" "$@"
+	test "$?" = 1
+}
+mt_check "the proto area and packages have no compatibility environment paths" \
+    mt_rejects_pattern '\<usr/(ucb|ucblib|ucbinclude|xpg4|xpg6)([[:space:]/\\]|$)' \
+    "$MT_SRC/Targetdirs" "$MT_SRC"/pkg/manifests/*.p5m \
+    "$MT_GATE/exception_lists/packaging"
+for dir in ucbcmd ucbhead ucblib lib/libxcurses lib/libxcurses2 \
+    cmd/awk_xpg4 man/man1b man/man3ucb man/man3xcurses; do
+	mt_check "the $dir sources are absent" test ! -e "$MT_SRC/$dir"
+done
+mt_check "the build defines no compatibility environment programs" \
+    mt_rejects_pattern '\<(ROOT)?(XPG4|XPG6|UCB)(PROG|BIN|LIB)[A-Z]*\>' \
+    "$MT_SRC/Makefile.master" "$MT_SRC/cmd/Makefile.cmd" \
+    "$MT_SRC/lib/Makefile.lib" "$MT_SRC/Makefile"
+mt_check "the C and math libraries select no environment at run time" \
+    mt_rejects_tree '\<__xpg[46]\>|_C99SUSv3_|values-xpg[46]' \
+    "$MT_SRC/lib/libc" "$MT_SRC/lib/libm" "$MT_SRC/lib/crt" "$MT_SRC/head"
+mt_check "the compiler driver links no environment selection objects" \
+    mt_rejects_tree 'values-xpg[46]' "$MT_SRC/contrib/llvm/andromeda"
+mt_check "du separates its fields with a space" \
+    test "$(mt_lines cmd/du/du.c -e '#define	FORMAT1	"%s %s\n"' \
+    -e '#define	FORMAT2	"%llu %s\n"')" = 2
+mt_check "link(1) is delivered in /usr/bin" \
+    grep -Fxq 'link path=usr/bin/link target=../sbin/link' \
+    "$MT_SRC/pkg/manifests/system-core-os.p5m"
+mt_check "the system and build scripts run no compatibility environment commands" \
+    mt_rejects_pattern '/usr/(ucb|xpg4|xpg6)([/:[:space:]"]|$)' \
+    "$MT_SRC/cmd/allocate/disk_clean.sh" "$MT_SRC/cmd/ypcmd/yp.sh" \
+    "$MT_SRC/cmd/svc/shell/net_include.sh" "$MT_SRC/cmd/cron/batch.sh" \
+    "$MT_SRC/cmd/cmd-inet/usr.bin/pppd/asppp2pppd" \
+    "$MT_SRC/tools/scripts/nightly" "$MT_SRC/tools/scripts/bldenv" \
+    "$MT_SRC/tools/codesign/codesign_server.pl"
+mt_check "batch submits its jobs to queue b with mail notification" \
+    grep -Fxq 'exec /usr/bin/at -qb -m $*' "$MT_SRC/cmd/cron/batch.sh"
+
+# The address validators of the network service methods.
+mt_net_addrs() {
+	(
+		. "$MT_SRC/cmd/svc/shell/net_include.sh"
+		for a in 0.0.0.0 10.1.2.3 192.168.001.010 255.255.255.255; do
+			is_valid_v4addr "$a" || exit 1
+		done
+		for a in '' 256.1.1.1 1.2.3 1.2.3.4.5 '1.2.3.4 5' a.b.c.d \
+		    1.2.3.4/24 ::1; do
+			! is_valid_v4addr "$a" || exit 1
+		done
+		for a in 1:2:3:4:5:6:7:8 1:2:3::6:7:8 1:2:3:: ::7:8 ::1 \
+		    ::f:1.2.3.4 a:b:c:d:e:f:1.2.3.4 FE80::aBcD; do
+			is_valid_v6addr "$a" || exit 1
+		done
+		for a in '' 1:2:3:4:5:6:7:8:9 12345::1 g::1 1.2.3.4 \
+		    ::f:1.2.3.256 '::1 ::2' 1:2:3:4:5:6:1.2.3.4:5; do
+			! is_valid_v6addr "$a" || exit 1
+		done
+	)
+}
+if [ -x /usr/bin/grep ]; then
+	mt_check "the network address validators accept addresses and only addresses" \
+	    mt_net_addrs
+else
+	mt_skip "the network address validators accept addresses and only addresses" \
+	    "/usr/bin/grep is missing"
+fi
+
+# The SVID matherr(3M) interface is removed: libm reports exceptional
+# arguments only through the IEEE exception flags and errno.
+mt_check "libm defines and exports no matherr" \
+    mt_rejects_tree '\<matherr\>' "$MT_SRC/lib/libm" "$MT_SRC/lib/libm1" \
+    "$MT_SRC/head"
+mt_check "math.h defines no SVID exception record" \
+    mt_rejects_pattern '^struct exception|^#define[[:space:]]+(DOMAIN|SING|OVERFLOW|UNDERFLOW|TLOSS|PLOSS)\>' \
+    "$MT_SRC/head/math.h"
+mt_check "the libm error handler builds no exception record" \
+    mt_rejects_pattern '\<exc\.|\<lib_version\>|\<write\(' \
+    "$MT_SRC/lib/libm/common/C/_SVID_error.c"
+mt_check "ksh93 installs no matherr handler" \
+    mt_rejects_pattern '_mem_name_exception' \
+    "$MT_SRC/cmd/ast/libshell/amd64/FEATURE/externs"
+mt_check "the matherr sources and manual are absent" \
+    test ! -e "$MT_SRC/lib/libm/common/C/matherr.c" -a \
+    ! -e "$MT_SRC/man/man3m/matherr.3m"
+
+# /usr/ccs holds only compatibility links and /opt/SUNWspro is not part of
+# the system: neither is searched, and tools are run from their delivered
+# locations.
+mt_check "the default command search paths are /usr/bin" \
+    test "$(mt_lines lib/libc/port/gen/confstr.c \
+    -e '		path = "/usr/bin";')" = 1 -a \
+    "$(mt_lines lib/libc/port/gen/execvp.c \
+    -e '			pathstr = "/usr/bin:/usr/sbin";' \
+    -e '			pathstr = "/usr/bin:";')" = 2 -a \
+    "$(mt_lines lib/libc/port/threads/spawn.c \
+    -e '			pathstr = "/usr/bin:/usr/sbin";' \
+    -e '			pathstr = "/usr/bin:";')" = 2 -a \
+    "$(mt_lines head/paths.h \
+    -e '#define	_PATH_DEFPATH	"/usr/bin:/bin"')" = 1
+mt_check "the system and build scripts search no /usr/ccs or /opt/SUNWspro" \
+    mt_rejects_pattern '/usr/ccs|SUNWspro' \
+    "$MT_SRC/cmd/fm/scripts/fmsim.ksh" \
+    "$MT_SRC/cmd/svc/shell/sendmail_include.sh" \
+    "$MT_SRC/cmd/mdb/tools/scripts/mkmodules.sh" \
+    "$MT_SRC/cmd/ypcmd/ypinit.sh" \
+    "$MT_SRC/tools/scripts/nightly" "$MT_SRC/tools/scripts/bldenv" \
+    "$MT_SRC/tools/scripts/wsdiff.py" "$MT_SRC/tools/env/illumos.sh"
+mt_check "programs run their tools from the delivered locations" \
+    mt_rejects_pattern '/usr/ccs/' \
+    "$MT_SRC/cmd/syslogd/syslogd.c" "$MT_SRC/lib/libdtrace/common/dt_open.c" \
+    "$MT_SRC/cmd/abi/appcert/scripts/AppcertUtil.pm" \
+    "$MT_SRC/cmd/keyserv/update.c" \
+    "$MT_SRC/cmd/ypcmd/yppasswd/changepasswd.c" \
+    "$MT_SRC/cmd/ypcmd/yppasswd/yppasswdd.c" \
+    "$MT_SRC/lib/print/libprint/common/nss_write.c"
+mt_check "the link-editor searches /usr/sdk/lib for 32-bit objects" \
+    test "$(mt_lines cmd/sgs/libld/common/ldmain.c \
+    -e 'static char	def_Plibpath[] = "/usr/sdk/lib:/lib:/usr/lib";' \
+    -e 'static char	def_Plibpath[] = "/lib:/usr/lib";')" = 2
+
+# rdist(1) is removed.
+mt_check "the rdist sources and manual are absent" \
+    test ! -e "$MT_SRC/cmd/cmd-inet/usr.bin/rdist" -a \
+    ! -e "$MT_SRC/man/man1/rdist.1"
+mt_check "nothing builds, delivers or authorizes rdist" \
+    mt_rejects_pattern '\<(rdist|RDIST)\>' \
+    "$MT_SRC/cmd/cmd-inet/usr.bin/Makefile" "$MT_SRC/man/man1/Makefile" \
+    "$MT_SRC/cmd/cmd-inet/usr.sbin/in.rshd.c" \
+    "$MT_SRC/lib/libsecdb/exec_attr.txt" \
+    "$MT_SRC/cmd/cmd-inet/THIRDPARTYLICENSE.kcmd.descrip" \
+    "$MT_SRC"/pkg/manifests/*.p5m
+
 # The host.
 hm=
 ! mt_needmake ||

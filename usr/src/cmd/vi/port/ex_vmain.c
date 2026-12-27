@@ -57,14 +57,10 @@
 
 extern int windowchg;
 extern int sigok;
-#ifdef XPG6
 int redisplay;	/* XPG6 assertion 313 [count]r\n :  Also used in ex_vops2.c */
-#endif
 void redraw(), windowinit();
 
-#ifdef XPG4
 extern int P_cursor_offset;
-#endif
 
 void
 vmain(void)
@@ -151,13 +147,11 @@ vmain(void)
 		} else if(windowchg)
 			redraw();
 
-#ifdef XPG6
 		if (redisplay) {
 			/* XPG6 assertion 313 & 254 : after [count]r\n */
 			fixdisplay();
 		}
 		redisplay = 0;
-#endif
 		/*
 		 * Gobble up counts and named buffer specifications.
 		 */
@@ -871,9 +865,7 @@ insrt:
 		case 'P':
 		case 'p':
 			vmoving = 0;
-#ifdef XPG4
 			P_cursor_offset = 0;
-#endif
 #ifdef notdef
 			forbid (!vreg && value(vi_UNDOMACRO) && inopen < 0);
 #endif
@@ -973,13 +965,11 @@ insrt:
 				fprintf(trace, "vreplace(%d, %d, %d), undap1=%d, undap2=%d, dot=%d\n", vcline, i, nlput, lineno(undap1), lineno(undap2), lineno(dot));
 #endif
 			vreplace(vcline, i, nlput);
-#ifdef XPG4
 			if (op == 'P' && i > 0) {
 				dot += nlput - 1;
 				vcline += nlput - 1;
 				cursor += P_cursor_offset;
 			}
-#endif
 			if (state != VISUAL) {
 				/*
 				 * Special case in open mode.

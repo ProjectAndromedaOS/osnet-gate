@@ -22,12 +22,12 @@
 /*
  * Copyright 2008 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #pragma	weak _confstr = confstr
 
 #include "lint.h"
-#include "xpg6.h"
 #include <sys/types.h>
 #include <unistd.h>
 #include <errno.h>
@@ -96,15 +96,10 @@ confstr(int name, char *buf, size_t length)
 	int			i;
 	char			*path;
 
-	/* Keep _CS_PATH in sync with execvp.c */
+	/* Keep _CS_PATH in sync with execvp.c and spawn.c */
 
 	if (name == _CS_PATH) {
-		if (__xpg6 & _C99SUSv3_XPG6_sysconf_version)
-			path = "/usr/xpg6/bin:/usr/xpg4/bin:/usr/ccs/bin:"
-			    "/usr/bin:/opt/SUNWspro/bin";
-		else
-			path = "/usr/xpg4/bin:/usr/ccs/bin:/usr/bin:"
-			    "/opt/SUNWspro/bin";
+		path = "/usr/bin";
 
 		conf_length = strlen(path) + 1;
 		if (length != 0) {

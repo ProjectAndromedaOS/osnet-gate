@@ -37,6 +37,7 @@
 
 /*	Copyright (c) 1987, 1988 Microsoft Corporation	*/
 /*	  All Rights Reserved	*/
+/*	Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>	*/
 
 /*
  * List files or directories
@@ -709,9 +710,7 @@ main(int argc, char *argv[])
 		case 'C':
 			Cflg = 1;
 			mflg = 0;
-#ifdef XPG4
 			lflg = 0;
-#endif
 			continue;
 		case 'd':
 			dflg++;
@@ -774,9 +773,7 @@ main(int argc, char *argv[])
 		case 'm':
 			Cflg = 0;
 			mflg = 1;
-#ifdef XPG4
 			lflg = 0;
-#endif
 			continue;
 		case 'n':
 			nflg++;
@@ -841,10 +838,6 @@ main(int argc, char *argv[])
 			/*FALLTHROUGH*/
 		case 'v':
 			vflg++;
-#if !defined(XPG4)
-			if (lflg)
-				continue;
-#endif
 			lflg++;
 			statreq++;
 			Cflg = 0;
@@ -859,21 +852,12 @@ main(int argc, char *argv[])
 			xflg = 1;
 			Cflg = 1;
 			mflg = 0;
-#ifdef XPG4
 			lflg = 0;
-#endif
 			continue;
 		case '1':
 			Cflg = 0;
 			continue;
 		case '@':
-#if !defined(XPG4)
-			/*
-			 * -l has precedence over -@
-			 */
-			if (lflg)
-				continue;
-#endif
 			atflg++;
 			lflg++;
 			statreq++;
@@ -1476,11 +1460,7 @@ pmode(mode_t aflag)
 	static int	m4[] = { 1, S_IWGRP, 'w', '-' };
 	static int	m5[] = { 4, S_ISGID|S_IXGRP, 's', S_IXGRP,
 				'x', S_ISGID|LS_NOTREG, 'S',
-#ifdef XPG4
 		S_ISGID, 'L', '-'};
-#else
-		S_ISGID, 'l', '-'};
-#endif
 	static int	m6[] = { 1, S_IROTH, 'r', '-' };
 	static int	m7[] = { 1, S_IWOTH, 'w', '-' };
 	static int	m8[] = { 3, S_ISVTX|S_IXOTH, 't', S_IXOTH,
@@ -1982,14 +1962,9 @@ gstat(char *file, int argfl, struct ditem *myparent)
 			 * when explicit arguments are specified.
 			 */
 
-#ifdef XPG6
 			/* Do not follow a symlink when -F is specified */
 			if ((!argfl) || (argfl && Fflg) ||
 			    (stat(file, &statb1) < 0))
-#else
-			/* Follow a symlink when -F is specified */
-			if (!argfl || stat(file, &statb1) < 0)
-#endif /* XPG6 */
 				break;
 			if ((statb1.st_mode & S_IFMT) == S_IFDIR) {
 				statb = statb1;

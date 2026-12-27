@@ -44,6 +44,7 @@
 .\" Portions Copyright (c) 2007, Sun Microsystems, Inc. All Rights Reserved.
 .\" Copyright 2017 OmniTI Computer Consulting, Inc. All rights reserved.
 .\" Copyright 2026 Oxide Computer Company
+.\" Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 .\"
 .Dd March 18, 2026
 .Dt DU 1
@@ -53,12 +54,6 @@
 .Nd summarize disk usage
 .Sh SYNOPSIS
 .Nm
-.Op Fl Adorx
-.Op Fl a | s
-.Op Fl b | h | k | m
-.Op Fl H | L
-.Op Ar file No \&...
-.Nm /usr/xpg4/bin/du
 .Op Fl Adorx
 .Op Fl a | s
 .Op Fl b | h | k | m
@@ -79,7 +74,7 @@ Files with multiple links will be counted and written for only one entry.
 The directory entry that is selected in the report is unspecified.
 By default, file sizes are written in 512-byte units, rounded up to the next
 512-byte unit.
-.Ss /usr/xpg4/bin/du
+.Pp
 When
 .Nm
 cannot obtain file attributes or read directories
@@ -89,10 +84,7 @@ see
 .Pc ,
 it will report an error condition and the final exit status will be affected.
 .Sh OPTIONS
-The following options are supported for
-.Nm /usr/bin/du
-and
-.Nm /usr/xpg4/bin/du :
+The following options are supported:
 .Bl -tag -width Ds
 .It Fl a
 In addition to the default output, report the size of each file not of type
@@ -151,11 +143,7 @@ is used.
 .It Fl r
 Generate diagnostic messages about unreadable directories and files whose
 status cannot be obtained.
-.Nm /usr/bin/du
-is silent if these conditions arise and
-.Fl r
-is not specified.
-.Nm /usr/xpg4/bin/du
+.Nm
 acts as though
 .Fl r
 is always specified.
@@ -203,11 +191,7 @@ is specified, the current directory is used.
 The output from
 .Nm
 consists of the amount of the space allocated to a file and the name of the
-file.
-.Nm /usr/bin/du
-uses a TAB character to separate the fields, whereas
-.Nm /usr/xpg4/bin/du
-uses a SPACE.
+file, separated by a SPACE character.
 .Sh USAGE
 See
 .Xr largefile 7

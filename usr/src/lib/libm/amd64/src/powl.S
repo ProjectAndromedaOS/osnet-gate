@@ -24,6 +24,7 @@
 /*
  * Copyright 2005 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
         .file "powl.s"
@@ -55,7 +56,6 @@
 
 #include "libm.h"
 LIBM_ANSI_PRAGMA_WEAK(powl,function)
-#include "xpg6.h"
 
 	.data
 	.align	16
@@ -69,8 +69,6 @@ negone:
 	.float	-1.0
 two:
 	.float	2.0
-Snan:
-	.4byte	0x7f800001
 pinfinity:
 	.4byte	0x7f800000
 ninfinity:
@@ -109,11 +107,6 @@ ninfinity:
 	ret
 
 1:	/ y is not zero
-	PIC_G_LOAD(movzwq,__xpg6,rax)
-	andl	$_C99SUSv3_pow_treats_Inf_as_an_even_int,%eax
-	cmpl	$0,%eax
-	je	1f
-
 	/ C99: 1 ** anything is 1
 	fld1				/ 1, y, x
 	fucomip	%st(2),%st		/ y, x
@@ -289,7 +282,7 @@ ninfinity:
 	flds	PIC_L(one)		/ 1 , |x| , y , x
 	fcomip	%st(1),%st		/ |x| , y , x
 	fstp	%st(0)			/ y , x
-	je	.retponeorinvalid	/ x == -1	C99
+	je	.retpone		/ x == -1	C99
 	jb	.retpinf		/ 1 < |x|
 	jmp	.retpzero		/ |x| < 1
 
@@ -299,7 +292,7 @@ ninfinity:
 	flds	PIC_L(one)		/ 1 , |x| , y , x
 	fcomip	%st(1),%st		/ |x| , y , x
 	fstp	%st(0)			/ y , x
-	je	.retponeorinvalid	/ x == -1	C99
+	je	.retpone		/ x == -1	C99
 	jb	.retpzero		/ 1 < |x|
 	jmp	.retpinf		/ |x| < 1
 
@@ -357,21 +350,10 @@ ninfinity:
 	flds	PIC_L(negzero)		/ -0
 	ret
 
-.retponeorinvalid:
-	PIC_G_LOAD(movzwq,__xpg6,rax)
-	andl	$_C99SUSv3_pow_treats_Inf_as_an_even_int,%eax
-	cmpl	$0,%eax
-	je	1f
+.retpone:
 	fstp	%st(0)			/ x
 	fstp	%st(0)			/ stack empty
 	fld1				/ 1
-	ret
-
-1:
-	fstp	%st(0)			/ x
-	fstp	%st(0)			/ stack empty
-	flds	PIC_L(Snan)		/ Q NaN (i flag)
-	fwait
 	ret
 
 .retpinf:

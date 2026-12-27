@@ -26,6 +26,7 @@
 #
 # Copyright 2005 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
 #ident	"%Z%%M%	%I%	%E% SMI"
 
@@ -37,4 +38,4 @@ if [ $? != 0 ]; then
     exit 2
 fi
 
-exec /usr/bin/at -qb $*
+exec /usr/bin/at -qb -m $*

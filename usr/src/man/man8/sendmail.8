@@ -3,6 +3,7 @@
 .\" Copyright (c) 1983, 1997 Eric P. Allman. All rights reserved.
 .\" Copyright (c) 1988, 1991, 1993 The Regents of the University of California. All rights reserved.
 .\" Portions Copyright (c) 2009, Sun Microsystems, Inc. All Rights Reserved.
+.\" Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 .\" The contents of this file are subject to the terms of the Common Development and Distribution License (the "License"). You may not use this file except in compliance with the License. You can obtain a copy of the license at usr/src/OPENSOLARIS.LICENSE or http://www.opensolaris.org/os/licensing.
 .\"  See the License for the specific language governing permissions and limitations under the License. When distributing Covered Code, include this CDDL HEADER in each file and include the License file at usr/src/OPENSOLARIS.LICENSE. If applicable, add the following below this CDDL HEADER, with the
 .\" fields enclosed by brackets "[]" replaced with your own identifying information: Portions Copyright [yyyy] [name of copyright owner]
@@ -2345,7 +2346,7 @@ Restricts \fB-q\fR command line flag.
 .ad
 .sp .6
 .RS 4n
-Prefixes the process title shown on "\fB/usr/ucb/ps auxww\fR" listings with
+Prefixes the process title shown on "\fB/usr/bin/ps -ef\fR" listings with
 \fIstring\fR. The string is macro processed.
 .RE
 
@@ -3437,7 +3438,6 @@ Describes the steps needed to compile and run a filter
 .BR mailx (1),
 .BR nice (1),
 .BR svcs (1),
-.BR biff (1B),
 .BR fork (2),
 .BR getpwnam (3C),
 .BR getusershell (3C),

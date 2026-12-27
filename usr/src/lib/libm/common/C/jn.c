@@ -25,6 +25,7 @@
 /*
  * Copyright 2006 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #pragma weak __jn = jn
@@ -57,8 +58,6 @@
 
 #include "libm.h"
 #include <float.h>	/* DBL_MIN */
-#include <values.h>	/* X_TLOSS */
-#include "xpg6.h"	/* __xpg6 */
 
 #define	GENERIC double
 
@@ -73,26 +72,18 @@ jn(int n, GENERIC x)
 {
 	int i, sgn;
 	GENERIC a, b, temp = 0;
-	GENERIC z, w, ox, on;
+	GENERIC z, w;
 
 	/*
 	 * J(-n,x) = (-1)^n * J(n, x), J(n, -x) = (-1)^n * J(n, x)
 	 * Thus, J(-n,x) = J(n,-x)
 	 */
-	ox = x;
-	on = (GENERIC)n;
-
 	if (n < 0) {
 		n = -n;
 		x = -x;
 	}
 	if (isnan(x))
 		return (x*x);	/* + -> * for Cheetah */
-	if (!((int)_lib_version == libm_ieee ||
-	    (__xpg6 & _C99SUSv3_math_errexcept) != 0)) {
-		if (fabs(x) > X_TLOSS)
-			return (_SVID_libm_err(on, ox, 38));
-	}
 	if (n == 0)
 		return (j0(x));
 	if (n == 1)
@@ -256,10 +247,8 @@ yn(int n, GENERIC x)
 {
 	int i;
 	int sign;
-	GENERIC a, b, temp = 0, ox, on;
+	GENERIC a, b, temp = 0;
 
-	ox = x;
-	on = (GENERIC)n;
 	if (isnan(x))
 		return (x*x);	/* + -> * for Cheetah */
 	if (x <= zero) {
@@ -270,11 +259,6 @@ yn(int n, GENERIC x)
 			/* return zero/zero; */
 			return (_SVID_libm_err((GENERIC)n, x, 13));
 		}
-	}
-	if (!((int)_lib_version == libm_ieee ||
-	    (__xpg6 & _C99SUSv3_math_errexcept) != 0)) {
-		if (x > X_TLOSS)
-			return (_SVID_libm_err(on, ox, 39));
 	}
 	sign = 1;
 	if (n < 0) {

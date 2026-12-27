@@ -12,6 +12,7 @@
 
 #
 # Copyright 2024 Oxide Computer Company
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 #
@@ -31,11 +32,8 @@ export LANG=C.UTF-8
 # Program paths for interposing while testing.
 #
 MV=${MV:-"/usr/bin/mv"}
-XMV=${XMV:-"/usr/xpg4/bin/mv"}
 CP=${CP:-"/usr/bin/cp"}
-XCP=${XCP:-"/usr/xpg4/bin/cp"}
 LN=${LN:-"/usr/bin/ln"}
-XLN=${XLN:-"/usr/xpg4/bin/ln"}
 
 ovr_exit=0
 ovr_arg0=$(basename $0)
@@ -393,9 +391,7 @@ exp_fail "ln -s doesn't clobber a dangling symlink (ln -s a dangle)" "$LN -s" \
 # will basically just cause us to block.
 #
 exp_pass "cp works on a file (cp a b)" "$CP" "a b" "a"
-exp_pass "XPG cp works on a file (cp a b)" "$XCP" "a b" "a"
 exp_fail "cp fails on a file without perms (cp a c)" "$CP" "a c"
-exp_fail "XPG cp fails on a file without perms (cp a c)" "$XCP" "a c"
 exp_fail "cp fails on a uds (cp a sock)" "$CP" "a uds"
 exp_fail "cp fails on a door (cp a door)" "$CP" "a door"
 exp_pass "cp works on a symlink (cp a symlink)" "$CP" "a symlink" "a"
@@ -487,8 +483,8 @@ exp_retain "mv -n doesn't clobber a dangling symlink (mv -n a dangle)" \
     "$MV -n" "a dangle"
 
 #
-# -n, -f, and -i interleaving. None of these should cause prompts. non-XPG mv -f
-# will trump -i anywhere. XPG mv -i working normally is tested later on.
+# -n, -f, and -i interleaving. None of these should cause prompts. mv -i
+# working normally is tested later on.
 #
 exp_retain "cp -n always beats -f (cp -nf a b)" "$CP -nf" "a b"
 exp_retain "cp -n always beats -f (cp -fn a b)" "$CP -fn" "a b"
@@ -503,61 +499,37 @@ exp_pass "mv last -f wins (mv -nf a b)" "$MV -nf" "a b" "a"
 exp_pass "mv last -f wins (mv -if a b)" "$MV -if" "a b" "a"
 exp_pass "mv last -f wins (mv -fif a b)" "$MV -fif" "a b" "a"
 exp_pass "mv last -f wins (mv -nif a b)" "$MV -nif" "a b" "a"
-exp_pass "mv -f always beats -i (non-xpg) (mv -fi a b)" "$MV -fi" "a b" "a"
-exp_retain "XPG4 mv last -n wins (mv -in a b)" "$XMV -in" "a b"
-exp_retain "XPG4 mv last -n wins (mv -fn a b)" "$XMV -fn" "a b"
-exp_retain "XPG4 mv last -n wins (mv -ifn a b)" "$XMV -ifn" "a b"
-exp_retain "XPG4 mv last -n wins (mv -fifn a b)" "$XMV -fifn" "a b"
-exp_pass "XPG4 mv last -f wins (mv -nf a b)" "$XMV -nf" "a b" "a"
-exp_pass "XPG4 mv last -f wins (mv -if a b)" "$XMV -if" "a b" "a"
-exp_pass "XPG4 mv last -f wins (mv -fif a b)" "$XMV -fif" "a b" "a"
-exp_pass "XPG4 mv last -f wins (mv -nif a b)" "$XMV -nif" "a b" "a"
-
 
 #
-# Now onto interactive tests. Interactivity is a bit challenging. If stdin is
-# not a tty then a prompt will not appear if we're not in the XPG variant. This
-# means that it'll fall back to the program default (generally speaking to
-# overwrite).
+# Now onto interactive tests. -i prompts even when stdin is not a tty, so the
+# answers are fed through stdin.
 #
-exp_pass "XPG4 cp -i no normal file (cp -i a b)" "$XCP -i" "a b" "b" \
+exp_pass "cp -i no normal file (cp -i a b)" "$CP -i" "a b" "b" \
     "cat /dev/zero"
-exp_pass "XPG4 cp -i yes normal file (cp -i a b)" "$XCP -i" "a b" "a" "yes"
-exp_pass "cp -i clobbers normal file regardless (cp -i a b)" "$CP -i" "a b" \
-    "a" "cat /dev/zero"
+exp_pass "cp -i yes normal file (cp -i a b)" "$CP -i" "a b" "a" "yes"
 
-exp_pass "XPG4 mv -i no normal file (mv -i a b)" "$XMV -i" "a b" "b" \
+exp_pass "mv -i no normal file (mv -i a b)" "$MV -i" "a b" "b" \
     "cat /dev/zero"
-exp_pass "XPG4 mv -i yes normal file (mv -i a b)" "$XMV -i" "a b" "a" "yes"
-exp_pass "mv -i clobbers normal file regardless (mv -i a b)" "$MV -i" "a b" \
-    "a" "cat /dev/zero"
+exp_pass "mv -i yes normal file (mv -i a b)" "$MV -i" "a b" "a" "yes"
 
-exp_pass "XPG4 ln -i no normal file (ln -i a b)" "$XLN -i" "a b" "b" \
+exp_pass "ln -i no normal file (ln -i a b)" "$LN -i" "a b" "b" \
     "cat /dev/zero"
-exp_pass "XPG4 ln -i yes normal file (ln -i a b)" "$XLN -i" "a b" "a" "yes"
-exp_pass "ln -i clobbers normal file regardless (ln -i a b)" "$LN -i" "a b" \
-    "a" "cat /dev/zero"
+exp_pass "ln -i yes normal file (ln -i a b)" "$LN -i" "a b" "a" "yes"
 
-exp_pass "XPG4 cp -i yes beats -n normal file (cp -ni a b)" "$XCP -ni" "a b" \
+exp_pass "cp -i yes beats -n normal file (cp -ni a b)" "$CP -ni" "a b" \
     "a" "yes"
-exp_pass "cp -i beats -n (cp -ni a b)" "$CP -ni" "a b" "a" "cat /dev/zero"
 
-exp_pass "XPG4 mv -i beats -n (mv -ni a b)" "$XMV -ni" "a b" "a" "yes"
-exp_pass "mv -i beats -n (mv -ni a b)" "$MV -ni" "a b" "a" "cat /dev/zero"
-exp_pass "XPG4 mv -i beats -f (mv -fi a b)" "$XMV -fi" "a b" "a" "yes"
+exp_pass "mv -i beats -n (mv -ni a b)" "$MV -ni" "a b" "a" "yes"
+exp_pass "mv -i beats -f (mv -fi a b)" "$MV -fi" "a b" "a" "yes"
 
-exp_pass "XPG4 ln -fi no normal file (ln -fi a b)" "$XLN -fi" "a b" "b" \
+exp_pass "ln -fi no normal file (ln -fi a b)" "$LN -fi" "a b" "b" \
     "cat /dev/zero"
-exp_pass "XPG4 ln -fi yes normal file (ln -fi a b)" "$XLN -fi" "a b" "a" "yes"
-exp_pass "ln -fi clobbers normal file regardless (ln -fi a b)" "$LN -fi" \
-    "a b" "a" "cat /dev/zero"
+exp_pass "ln -fi yes normal file (ln -fi a b)" "$LN -fi" "a b" "a" "yes"
 
-exp_pass "XPG4 ln -sfi no normal file (ln -sfi a b)" "$XLN -sfi" "a b" "b" \
+exp_pass "ln -sfi no normal file (ln -sfi a b)" "$LN -sfi" "a b" "b" \
     "cat /dev/zero"
-exp_pass "XPG4 ln -sfi yes normal file (ln -sfi a b)" "$XLN -sfi" "a b" "a" \
+exp_pass "ln -sfi yes normal file (ln -sfi a b)" "$LN -sfi" "a b" "a" \
     "yes"
-exp_pass "ln -sfi clobbers normal file regardless (ln -sfi a b)" "$LN -sfi" \
-    "a b" "a" "cat /dev/zero"
 
 #
 # Now our last bit here is to do tests that operate on multiple files into a
@@ -567,10 +539,8 @@ exp_dir "cp multi-file" "$CP" "a b dir" 0 "dir/a" "b"
 exp_fail "cp multi-file with socket fails" "$CP" "a b uds dir"
 exp_fail "cp multi-file with noperms fails" "$CP" "a b c dir"
 exp_dir "cp multi-file -n" "$CP -n" "a b dir" 0 "dir/a" ""
-exp_dir "XPG4 cp multi-file -i yes" "$XCP -i" "a b dir" 0 "dir/a" "b" "yes"
-exp_dir "XPG4 cp multi-file -i no" "$XCP -i" "a b dir" 0 "dir/a" "" \
-    "cat /dev/zero"
-exp_dir "cp multi-file -i clobbers anyways" "$CP -i" "a b dir" 0 "dir/a" "b" \
+exp_dir "cp multi-file -i yes" "$CP -i" "a b dir" 0 "dir/a" "b" "yes"
+exp_dir "cp multi-file -i no" "$CP -i" "a b dir" 0 "dir/a" "" \
     "cat /dev/zero"
 
 exp_dir "ln multi-file" "$LN" "a b dir" 2
@@ -578,10 +548,8 @@ exp_fail "ln multi-file with door fails" "$LN" "a door dir"
 exp_dir "ln multi-file with socket works" "$LN" "a uds dir" 0 "dir/a dir/uds" ""
 exp_dir "ln multi-file with noperms works" "$LN" "a c dir" 0 "dir/a dir/c" ""
 exp_dir "ln multi-file -f" "$LN -f" "a b dir" 0 "dir/a" "b"
-exp_dir "XPG4 ln multi-file -i yes" "$XLN -i" "a b dir" 0 "dir/a" "b" "yes"
-exp_dir "XPG4 ln multi-file -i no" "$XLN -i" "a b dir" 0 "dir/a" "" \
-    "cat /dev/zero"
-exp_dir "ln multi-file -i clobbers anyways" "$LN -i" "a b dir" 0 "dir/a" "b" \
+exp_dir "ln multi-file -i yes" "$LN -i" "a b dir" 0 "dir/a" "b" "yes"
+exp_dir "ln multi-file -i no" "$LN -i" "a b dir" 0 "dir/a" "" \
     "cat /dev/zero"
 
 exp_dir "ln -s multi-file" "$LN -s" "a b dir" 2
@@ -591,12 +559,10 @@ exp_dir "ln -s multi-file with socket works" "$LN -s" "a uds dir" 0 \
 exp_dir "ln -s multi-file with noperms works" "$LN -s" "a c dir" 0 \
     "dir/a dir/c" ""
 exp_dir "ln -s multi-file -f" "$LN -s -f" "a b dir" 0 "dir/a" "b"
-exp_dir "XPG4 ln -s multi-file -i yes" "$XLN -s -i" "a b dir" 0 "dir/a" "b" \
+exp_dir "ln -s multi-file -i yes" "$LN -s -i" "a b dir" 0 "dir/a" "b" \
     "yes"
-exp_dir "XPG4 ln -s multi-file -i no" "$XLN -s -i" "a b dir" 0 "dir/a" "" \
+exp_dir "ln -s multi-file -i no" "$LN -s -i" "a b dir" 0 "dir/a" "" \
     "cat /dev/zero"
-exp_dir "ln -s multi-file -i clobbers anyways" "$LN -s -i" "a b dir" 0 "dir/a" \
-    "b" "cat /dev/zero"
 
 exp_dir "mv multi-file" "$MV" "a b c fifo door uds symlink dangle dir" 0 \
     "dir/a dir/c dir/fifo dir/door dir/uds dir/symlink dir/dangle" "b"
@@ -604,15 +570,11 @@ exp_dir "mv -n multi-file" "$MV -n" "a b c fifo door uds symlink dangle dir" 0 \
     "dir/a dir/c dir/fifo dir/door dir/uds dir/symlink dir/dangle" ""
 exp_dir "mv -f multi-file" "$MV -f" "a b c fifo door uds symlink dangle dir" 0 \
     "dir/a dir/c dir/fifo dir/door dir/uds dir/symlink dir/dangle" "b"
-exp_dir "mv -i multi-file clobbers" "$MV -i" \
-    "a b c fifo door uds symlink dangle dir" 0 \
-    "dir/a dir/c dir/fifo dir/door dir/uds dir/symlink dir/dangle" "b" \
-    "cat /dev/null"
-exp_dir "XPG4 mv -i multi-file no" "$XMV -i" \
+exp_dir "mv -i multi-file no" "$MV -i" \
     "a b c fifo door uds symlink dangle dir" 0 \
     "dir/a dir/c dir/fifo dir/door dir/uds dir/symlink dir/dangle" "" \
     "cat /dev/null"
-exp_dir "XPG4 mv -i multi-file yes" "$XMV -i" \
+exp_dir "mv -i multi-file yes" "$MV -i" \
     "a b c fifo door uds symlink dangle dir" 0 \
     "dir/a dir/c dir/fifo dir/door dir/uds dir/symlink dir/dangle" "b" "yes"
 

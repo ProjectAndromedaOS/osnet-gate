@@ -26,6 +26,7 @@
 #
 # Copyright 1997 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 #ident	"%Z%%M%	%I%	%E% SMI"	/* SVr4.0 1.9	*/
@@ -86,7 +87,7 @@ elif [ -f /tmp/acctoff ];then
 	turnacct on
 fi
 
-_cursize="`du -s pacct | sed 's/	.*//'`"
+_cursize="`du -s pacct | sed 's/[[:blank:]].*//'`"
 if [ "${_max}" -lt "${_cursize}" ]; then
 	turnacct switch
 fi

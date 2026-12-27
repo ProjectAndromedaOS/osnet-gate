@@ -27,6 +27,7 @@
  */
 /*
  * Copyright 2014 Garrett D'Amore <garrett@damore.org>
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #ifndef _MATH_H
@@ -78,14 +79,6 @@ extern const enum version _lib_version;
 extern enum version _lib_version;
 #endif
 
-struct exception {
-	int type;
-	char *name;
-	double arg1;
-	double arg2;
-	double retval;
-};
-
 #define	HUGE		MAXFLOAT
 
 #define	_ABS(x)		((x) < 0 ? -(x) : (x))
@@ -93,13 +86,6 @@ struct exception {
 #define	_REDUCE(TYPE, X, XN, C1, C2)	{ \
 	double x1 = (double)(TYPE)X, x2 = X - x1; \
 	X = x1 - (XN) * (C1); X += x2; X -= (XN) * (C2); }
-
-#define	DOMAIN		1
-#define	SING		2
-#define	OVERFLOW	3
-#define	UNDERFLOW	4
-#define	TLOSS		5
-#define	PLOSS		6
 
 #define	_POLY1(x, c)	((c)[0] * (x) + (c)[1])
 #define	_POLY2(x, c)	(_POLY1((x), (c)) * (x) + (c)[2])
@@ -167,11 +153,6 @@ extern double rint(double);
 #endif	/* defined(__EXTENSIONS__) || !defined(_XOPEN_SOURCE) || ... */
 
 #if defined(__EXTENSIONS__) || !defined(_XOPEN_SOURCE)
-/*
- * SVID
- */
-extern int matherr(struct exception *);
-
 /*
  * IEEE Test Vector
  */

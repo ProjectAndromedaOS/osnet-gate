@@ -21,14 +21,13 @@
 #
 # Copyright 2008 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 PROG= chgrp
 EXOBJS= chgrp.o
 
 include ../Makefile.cmd
-
-ROOTXPG4LINK=$(ROOTXPG4BIN)/$(PROG)
 
 CPPFLAGS += -D_FILE_OFFSET_BITS=64
 LDLIBS += -lcmdutils -lsec
@@ -41,11 +40,7 @@ $(PROG):	$(EXOBJS)
 	$(LINK.c) -o $@ $(EXOBJS) $(LDLIBS)
 	$(POST_PROCESS)
 
-$(ROOTXPG4LINK):        $(ROOTPROG)
-	-$(RM) $@
-	-$(SYMLINK) ../../bin/chgrp $@
-
-install: all $(ROOTPROG) $(ROOTXPG4LINK)
+install: all $(ROOTPROG)
 
 clean:
 	-@rm -rf $(EXOBJS)

@@ -46,6 +46,7 @@
 .\" Copyright (c) 2009, Sun Microsystems, Inc. All Rights Reserved.
 .\" Copyright 2025 Hans Rosenfeld
 .\" Copyright 2026 Edgecast Cloud LLC.
+.\" Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 .\"
 .TH PRINTF 3C "November 08, 2026"
 .SH NAME
@@ -184,12 +185,8 @@ will be padded on the right, if the left-adjustment flag (\fB\(hy\fR),
 described below, is given to the field width. The field width takes the form of
 an asterisk (*), described below, or a decimal integer.
 .sp
-If the conversion specifier is \fBs\fR, a standard-conforming application (see
-\fBstandards\fR(7)) interprets the field width as the minimum number of bytes
-to be printed; an application that is not standard-conforming interprets the
-field width as the minimum number of columns of screen display. For an
-application that is not standard-conforming, \fB%10s\fR means if the converted
-value has a screen width of 7 columns, 3 spaces would be padded on the right.
+If the conversion specifier is \fBs\fR, the field width is interpreted as the
+minimum number of bytes to be printed.
 .sp
 If the format is \fB%ws\fR, then the field width should be interpreted as the
 minimum number of columns of screen display.
@@ -209,13 +206,8 @@ period (.) followed either by an asterisk (*), described below, or an optional
 decimal digit string, where a null digit string is treated as 0. If a precision
 appears with any other conversion specifier, the behavior is undefined.
 .sp
-If the conversion specifier is \fBs\fR or \fBS\fR, a standard-conforming
-application (see \fBstandards\fR(7)) interprets the precision as the maximum
-number of bytes to be written; an application that is not standard-conforming
-interprets the precision as the maximum number of columns of screen display.
-For an application that is not standard-conforming, \fB%.5s\fR would print only
-the portion of the string that would display in 5 screen columns. Only complete
-characters are written.
+If the conversion specifier is \fBs\fR or \fBS\fR, the precision is interpreted
+as the maximum number of bytes to be written.
 .sp
 For \fB%ws\fR, the precision should be interpreted as the maximum number of
 columns of screen display. The precision takes the form of a period (\fB\&.\fR)
@@ -551,8 +543,8 @@ exact, an inexact exception is raised.
 .sp
 For the \fBf\fR specifier, a double argument representing an infinity or NaN is
 converted in the style of the \fBe\fR conversion specifier, except that for an
-infinite argument, "infinity" or "Infinity" is printed when the precision is at
-least 8 and "inf" or "Inf" is printed otherwise.
+infinite argument, "infinity" is printed when the precision is at least 8 and
+"inf" is printed otherwise.
 .sp
 For the F specifier, a double argument representing an infinity or NaN is
 converted in the SUSv3 style of the E conversion specifier, except that for an
@@ -578,13 +570,6 @@ is rounded to fit the specified output format according to the prevailing
 floating point rounding direction mode. If the conversion is not exact, an
 inexact exception is raised.
 .sp
-Infinity and NaN values are handled in one of the following ways:
-.sp
-.ne 2
-.na
-\fBSUSv3\fR
-.ad
-.RS 11n
 For the \fBe\fR specifier, a \fBdouble\fR argument representing an infinity is
 printed as "[\(mi]\fBinfinity\fR", when the precision for the conversion is at
 least 7 and as "[\(mi]\fBinf\fR" otherwise. A \fBdouble\fR argument
@@ -592,19 +577,6 @@ representing a NaN is printed as "[\(mi]\fBnan\fR". For the \fBE\fR specifier,
 "\fBINF\fR", "\fBINFINITY\fR", and "\fBNAN\fR" are printed instead of
 "\fBinf\fR", "\fBinfinity\fR", and "\fBnan\fR", respectively. Printing of the
 sign follows the rules described above.
-.RE
-
-.sp
-.ne 2
-.na
-\fBDefault\fR
-.ad
-.RS 11n
-A \fBdouble\fR argument representing an infinity is printed as
-"[\(mi]\fBInfinity\fR", when the precision for the conversion is at least 7 and
-as "[\(mi]\fBInf\fR" otherwise. A double argument representing a NaN is printed
-as "[\(mi]\fBNaN\fR". Printing of the sign follows the rules described above.
-.RE
 
 .RE
 
@@ -625,8 +597,8 @@ if it is followed by a digit.
 .sp
 A \fBdouble\fR argument representing an infinity or NaN is converted in the
 style of the \fBe\fR or \fBE\fR conversion specifier, except that for an
-infinite argument, "infinity", "INFINITY", or "Infinity" is printed when the
-precision is at least 8 and "inf", "INF", or "Inf" is printed otherwise.
+infinite argument, "infinity" or "INFINITY" is printed when the precision is at
+least 8 and "inf" or "INF" is printed otherwise.
 .RE
 
 .sp
@@ -701,10 +673,7 @@ the resulting wide character is printed.
 .RS 8n
 The argument must be a pointer to an array of \fBchar\fR. Bytes from the array
 are written up to (but not including) any terminating null byte. If a precision
-is specified, a standard-conforming application (see \fBstandards\fR(7)) will
-write only the number of bytes specified by precision; an application that is
-not standard-conforming will write only the portion of the string that will
-display in the number of columns of screen display specified by precision. If
+is specified, only the number of bytes specified by precision is written. If
 the precision is not specified, it is taken to be infinite, so all bytes up to
 the first null byte are printed. An argument with a null value will print
 .BR (null) .
@@ -1053,17 +1022,6 @@ printf("%s, %s %i, %d:%.2d", weekday, month, day, hour, min);
 .in +2
 .nf
 printf("pi = %.5f", 4 * atan(1.0));
-.fi
-.in -2
-
-.SS "Default"
-\fBExample 4 \fRThe following example applies only to applications that are not
-standard-conforming. To print a list of names in columns which are 20
-characters wide:
-.sp
-.in +2
-.nf
-\fBprintf("%20s%20s%20s", lastname, firstname, middlename);\fR
 .fi
 .in -2
 

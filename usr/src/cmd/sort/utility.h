@@ -22,6 +22,7 @@
 /*
  * Copyright 1998-2003 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #ifndef	_SORT_UTILITY_H
@@ -112,7 +113,6 @@ extern "C" {
 #define	EMSG_STAT	gettext("can't stat %s")
 #define	EMSG_CLOSE	gettext("can't close %s")
 #define	EMSG_UNLINK	gettext("can't unlink %s")
-#define	EMSG_ILLEGAL_CHAR gettext("can't translate illegal wide character\n")
 #define	EMSG_TEMPORARY	gettext("temporary file template exhausted\n")
 #define	EMSG_MEMORY	\
     gettext("insufficient memory; use -S option to increase allocation\n")

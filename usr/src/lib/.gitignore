@@ -11,6 +11,7 @@
 
 #
 # Copyright 2025 Oxide Computer Company
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 *.i
@@ -273,30 +274,6 @@ libsqlite/sqlite.h
 
 libuuid/amd64/uuid.pc
 libuuid/i386/uuid.pc
-
-libxcurses/h/term.h
-libxcurses/src/libc/xcurses/boolcode.c
-libxcurses/src/libc/xcurses/boolfnam.c
-libxcurses/src/libc/xcurses/boolname.c
-libxcurses/src/libc/xcurses/keyindex.c
-libxcurses/src/libc/xcurses/numcode.c
-libxcurses/src/libc/xcurses/numfnam.c
-libxcurses/src/libc/xcurses/numname.c
-libxcurses/src/libc/xcurses/strcode.c
-libxcurses/src/libc/xcurses/strfnam.c
-libxcurses/src/libc/xcurses/strname.c
-
-libxcurses2/h/term.h
-libxcurses2/src/libc/xcurses/boolcode.c
-libxcurses2/src/libc/xcurses/boolfnam.c
-libxcurses2/src/libc/xcurses/boolname.c
-libxcurses2/src/libc/xcurses/keyindex.c
-libxcurses2/src/libc/xcurses/numcode.c
-libxcurses2/src/libc/xcurses/numfnam.c
-libxcurses2/src/libc/xcurses/numname.c
-libxcurses2/src/libc/xcurses/strcode.c
-libxcurses2/src/libc/xcurses/strfnam.c
-libxcurses2/src/libc/xcurses/strname.c
 
 libzpool/common/zfs.h
 

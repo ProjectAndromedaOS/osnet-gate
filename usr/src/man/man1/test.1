@@ -44,6 +44,7 @@
 .\" Copyright 1992, X/Open Company Limited All Rights Reserved
 .\" Portions Copyright (c) 1982-2007 AT&T Knowledge Ventures
 .\" Copyright (c) 2009, Sun Microsystems, Inc. All Rights Reserved
+.\" Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 .\"
 .TH TEST 1 "Aug 11, 2009"
 .SH NAME
@@ -254,11 +255,9 @@ True if \fIfile\fR exists. (Not available in \fBsh\fR.)
 \fB\fB-f\fR \fIfile\fR\fR
 .ad
 .RS 28n
-True if \fIfile\fR exists and is a regular file. Alternatively, if
-\fB/usr/bin/sh\fR users specify \fB/usr/ucb\fR before \fB/usr/bin\fR in their
-\fBPATH\fR environment variable, then \fBtest\fR returns true if \fIfile\fR
-exists and is (\fBnot\(mia\(midirectory\fR). The \fBcsh\fR \fBtest\fR and
-\fB[\fR built-ins always use this alternative behavior.
+True if \fIfile\fR exists and is a regular file. The \fBcsh\fR \fBtest\fR and
+\fB[\fR built-ins instead return true if \fIfile\fR exists and is
+(\fBnot\(mia\(midirectory\fR).
 .RE
 
 .sp
@@ -1085,7 +1084,6 @@ Interface Stability	Uncommitted
 .BR ksh (1),
 .BR ksh93 (1),
 .BR sh (1),
-.BR test (1B),
 .BR attributes (7),
 .BR environ (7),
 .BR largefile (7),

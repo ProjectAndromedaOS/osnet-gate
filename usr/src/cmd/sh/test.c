@@ -26,6 +26,7 @@
 
 /*	Copyright (c) 1984, 1986, 1987, 1988, 1989 AT&T	*/
 /*	  All Rights Reserved  	*/
+/*	Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>	*/
 
 /*
  *      test expression
@@ -150,14 +151,7 @@ e3(void)
 		if (eq(a, "-b"))
 			return(filtyp(nxtarg(0), S_IFBLK));
 		if (eq(a, "-f"))
-			if (ucb_builtins) {
-				struct stat statb;
-
-				return(stat((char *)nxtarg(0), &statb) >= 0 &&
-					(statb.st_mode & S_IFMT) != S_IFDIR);
-			}
-			else
-				return(filtyp(nxtarg(0), S_IFREG));
+			return(filtyp(nxtarg(0), S_IFREG));
 		if (eq(a, "-u"))
 			return(ftype(nxtarg(0), S_ISUID));
 		if (eq(a, "-g"))

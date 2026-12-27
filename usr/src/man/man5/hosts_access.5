@@ -1,4 +1,5 @@
 '\" t
+.\" Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 .\"
 .\" Modified for Solaris to to add the Solaris stability classification,
 .\" and to add a note about source availability.
@@ -329,7 +330,7 @@ in.tftpd: LOCAL, .my.domain
 /etc/hosts.deny:
 .in +3
 in.tftpd: ALL: (/some/where/safe_finger -l @%h | \\
-	/usr/ucb/mail -s %d-%h root) &
+	/usr/bin/mailx -s %d-%h root) &
 .fi
 .PP
 The safe_finger command comes with the tcpd wrapper and should be

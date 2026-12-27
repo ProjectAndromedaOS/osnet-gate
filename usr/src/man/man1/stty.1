@@ -44,6 +44,7 @@
 .\" Portions Copyright (c) 1992, X/Open Company Limited All Rights Reserved
 .\" Copyright (c) 2009, Sun Microsystems, Inc. All Rights Reserved
 .\" Copyright (c) 2014, Joyent, Inc. All Rights Reserved
+.\" Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 .\"
 .TH STTY 1 "Aug 13, 2021"
 .SH NAME
@@ -57,26 +58,6 @@ stty \- set the options for a terminal
 .LP
 .nf
 \fB/usr/bin/stty\fR [\fImodes\fR]
-.fi
-
-.LP
-.nf
-\fB/usr/xpg4/bin/stty\fR [\fB-a\fR | \fB-g\fR]
-.fi
-
-.LP
-.nf
-\fB/usr/xpg4/bin/stty\fR [\fImodes\fR]
-.fi
-
-.LP
-.nf
-\fB/usr/xpg6/bin/stty\fR [\fB-a\fR | \fB-g\fR]
-.fi
-
-.LP
-.nf
-\fB/usr/xpg6/bin/stty\fR [\fImodes\fR]
 .fi
 
 .SH DESCRIPTION
@@ -1183,7 +1164,7 @@ stty cs8 -icanon min 1 time 0 -isig -xcase \e
 
 .RE
 
-.SS "/usr/bin/stty, /usr/xpg6/bin/stty"
+.sp
 .ne 2
 .na
 \fB\fBnl\fR (\fB-nl\fR)\fR
@@ -1191,17 +1172,6 @@ stty cs8 -icanon min 1 time 0 -isig -xcase \e
 .RS 12n
 Unset (set) \fBicrnl\fR, \fBonlcr\fR. In addition \fB-nl\fR unsets \fBinlcr\fR,
 \fBigncr\fR, \fBocrnl\fR, and \fBonlret\fR.
-.RE
-
-.SS "/usr/xpg4/bin/stty"
-.ne 2
-.na
-\fB\fBnl\fR (\fB-nl\fR)\fR
-.ad
-.RS 24n
-Set (unset) \fBicrnl\fR. In addition, \fB-nl\fR unsets \fBinlcr\fR,
-\fBigncr\fR, \fBocrnl\fR, and \fBonlret\fR; \fB-nl\fR sets \fBonlcr\fR, and
-\fBnl\fR unsets \fBonlcr\fR.
 .RE
 
 .sp
@@ -1365,19 +1335,7 @@ An error occurred.
 .SH ATTRIBUTES
 .LP
 See \fBattributes\fR(7) for descriptions of the following attributes:
-.SS "/usr/xpg4/bin/stty"
-.TS
-box;
-c | c
-l | l .
-ATTRIBUTE TYPE	ATTRIBUTE VALUE
-_
-Interface Stability	Committed
-_
-Standard	See \fBstandards\fR(7).
-.TE
-
-.SS "/usr/xpg6/bin/stty"
+.sp
 .TS
 box;
 c | c

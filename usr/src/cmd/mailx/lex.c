@@ -320,12 +320,8 @@ commands(void)
 		eofloop = 0;
 top:
 		if ((shudprompt = (intty && !sourcing)) != 0) {
-			if (prompt == NOSTR) {
-				if (value("bsdcompat") != NULL)
-					prompt = "& ";
-				else
-					prompt = "";
-			}
+			if (prompt == NOSTR)
+				prompt = "";
 #ifdef SIGCONT
 			sigset(SIGCONT, contin);
 #endif

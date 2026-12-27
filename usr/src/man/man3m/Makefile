@@ -11,6 +11,7 @@
 
 # Copyright (c) 2012, Igor Kozhukhov <ikozhukhov@gmail.com>
 # Copyright (c) 2017, Chris Fraire <cfraire@me.com>.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
 include ../../Makefile.master
 
@@ -100,7 +101,6 @@ MANFILES=	acos.3m \
 		logb.3m \
 		lrint.3m \
 		lround.3m \
-		matherr.3m \
 		modf.3m \
 		nan.3m \
 		nearbyint.3m \

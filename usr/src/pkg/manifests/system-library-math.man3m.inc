@@ -11,6 +11,7 @@
 
 # Copyright (c) 2012, Igor Kozhukhov <ikozhukhov@gmail.com>
 # Copyright (c) 2017, Chris Fraire <cfraire@me.com>.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
 file path=usr/share/man/man3m/acos.3m
 link path=usr/share/man/man3m/acosf.3m target=acos.3m
@@ -244,7 +245,6 @@ link path=usr/share/man/man3m/lrintl.3m target=lrint.3m
 file path=usr/share/man/man3m/lround.3m
 link path=usr/share/man/man3m/lroundf.3m target=lround.3m
 link path=usr/share/man/man3m/lroundl.3m target=lround.3m
-file path=usr/share/man/man3m/matherr.3m
 file path=usr/share/man/man3m/modf.3m
 link path=usr/share/man/man3m/modff.3m target=modf.3m
 link path=usr/share/man/man3m/modfl.3m target=modf.3m

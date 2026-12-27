@@ -29,8 +29,7 @@
 CRTI = crti.o
 CRTN = crtn.o
 CRT1 = crt1.o
-VALUES = values-Xa.o values-Xc.o values-Xs.o values-Xt.o \
-		values-xpg4.o values-xpg6.o
+VALUES = values-Xa.o values-Xc.o values-Xs.o values-Xt.o
 COMMON_CRT = common-crt.o
 MACH_CRT = mach-crt1.o
 
@@ -50,7 +49,6 @@ $(INTEL_BLD)ROOTOBJECTS += $(ROOTLIB)/gcrt1.o
 
 ASFLAGS +=	-D_ASM -DPIC $(AS_PICFLAGS)
 
-values-xpg6.o := CPPFLAGS += -I$(SRC)/lib/libc/inc
 $(COMMON_CRT) $(VALUES) := CFLAGS += $(C_PICFLAGS)
 
 # intentional double exit
@@ -59,16 +57,12 @@ SMOFF += unreachable
 COMPATLINKS=	usr/ccs/lib/values-Xa.o \
 		usr/ccs/lib/values-Xc.o \
 		usr/ccs/lib/values-Xs.o \
-		usr/ccs/lib/values-Xt.o \
-		usr/ccs/lib/values-xpg4.o \
-		usr/ccs/lib/values-xpg6.o
+		usr/ccs/lib/values-Xt.o
 
 $(ROOT)/usr/ccs/lib/values-Xa.o:=	COMPATLINKTARGET=../../lib/values-Xa.o
 $(ROOT)/usr/ccs/lib/values-Xc.o:=	COMPATLINKTARGET=../../lib/values-Xc.o
 $(ROOT)/usr/ccs/lib/values-Xs.o:=	COMPATLINKTARGET=../../lib/values-Xs.o
 $(ROOT)/usr/ccs/lib/values-Xt.o:=	COMPATLINKTARGET=../../lib/values-Xt.o
-$(ROOT)/usr/ccs/lib/values-xpg4.o:=	COMPATLINKTARGET=../../lib/values-xpg4.o
-$(ROOT)/usr/ccs/lib/values-xpg6.o:=	COMPATLINKTARGET=../../lib/values-xpg6.o
 
 .KEEP_STATE:
 

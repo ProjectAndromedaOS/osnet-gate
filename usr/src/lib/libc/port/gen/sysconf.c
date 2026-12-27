@@ -24,6 +24,7 @@
  *
  * Copyright 2009 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*	Copyright (c) 1988 AT&T	*/
@@ -45,7 +46,6 @@
 #include <thread.h>
 #include <xti.h>
 #include "libc.h"
-#include "xpg6.h"
 
 /* from nss_common.c */
 extern size_t _nss_get_bufsizes(int);
@@ -58,7 +58,6 @@ sysconf(int name)
 	static pid_t _maxpid = 0;
 	static int _stackprot = 0;
 	static int _ngroups_max;
-	extern int __xpg4;
 
 	switch (name) {
 		default:
@@ -91,10 +90,7 @@ sysconf(int name)
 			return (_sysconfig(_CONFIG_OPEN_FILES));
 
 		case _SC_VERSION:
-			if (__xpg6 & _C99SUSv3_XPG6_sysconf_version)
-				return (200112L);
-			else
-				return (199506L);
+			return (200112L);
 
 		case _SC_PAGESIZE:
 			if (_pagesize <= 0)
@@ -102,31 +98,16 @@ sysconf(int name)
 			return (_pagesize);
 
 		case _SC_XOPEN_VERSION:
-			if (__xpg6 & _C99SUSv3_XPG6_sysconf_version)
-				return (600L);
-			else if (__xpg4 == 0)
-				return (_sysconfig(_CONFIG_XOPEN_VER));
-			else
-				return (4L);
+			return (600L);
 
 		case _SC_XOPEN_XCU_VERSION:
-			if (__xpg6 & _C99SUSv3_XPG6_sysconf_version)
-				return (600L);
-			else
-				return (4L);
+			return (600L);
 
 		/*
-		 * old value for pre XPG5 conformant systems to match
-		 * getpass() length.
-		 * XPG5 special cased with __sysconf_xpg5()
-		 * new value for default and modern XPG systems.
+		 * XPG5 special cased with __sysconf_xpg5().
 		 */
 		case _SC_PASS_MAX:
-			if ((__xpg4 == 1) &&
-			    (!(__xpg6 & _C99SUSv3_XPG6_sysconf_version)))
-				return ((long)_PASS_MAX_XPG);
-			else
-				return ((long)_PASS_MAX);
+			return ((long)_PASS_MAX);
 
 		case _SC_LOGNAME_MAX:
 			return ((long)LOGNAME_MAX);
@@ -177,10 +158,7 @@ sysconf(int name)
 		case _SC_SHARED_MEMORY_OBJECTS:
 		case _SC_SYNCHRONIZED_IO:
 		case _SC_TIMERS:
-			if (__xpg6 & _C99SUSv3_mode_ON)
-				return (200112L);
-			else
-				return (1L);
+			return (200112L);
 
 		case _SC_PRIORITIZED_IO:
 #ifdef _POSIX_PRIORITIZED_IO
@@ -236,58 +214,34 @@ sysconf(int name)
 
 		/* XPG4/POSIX.1-1990/POSIX.2-1992 names */
 		case _SC_2_C_BIND:
-			if (__xpg6 & _C99SUSv3_XPG6_sysconf_version)
-				return (200112L);
-			else
-				return (1L);
+			return (200112L);
 
 		case _SC_2_CHAR_TERM:
 			return ((long)_POSIX2_CHAR_TERM);
 
 		case _SC_2_C_DEV:
-			if (__xpg6 & _C99SUSv3_XPG6_sysconf_version)
-				return (200112L);
-			else
-				return (1L);
+			return (200112L);
 
 		case _SC_2_C_VERSION:
-			if (__xpg6 & _C99SUSv3_XPG6_sysconf_version)
-				return (200112L);
-			else
-				return (199209L);
+			return (200112L);
 
 		case _SC_2_FORT_DEV:
 			return (-1L);
 
 		case _SC_2_FORT_RUN:
-			if (__xpg6 & _C99SUSv3_XPG6_sysconf_version)
-				return (200112L);
-			else
-				return (1L);
+			return (200112L);
 
 		case _SC_2_LOCALEDEF:
-			if (__xpg6 & _C99SUSv3_XPG6_sysconf_version)
-				return (200112L);
-			else
-				return (1L);
+			return (200112L);
 
 		case _SC_2_SW_DEV:
-			if (__xpg6 & _C99SUSv3_XPG6_sysconf_version)
-				return (200112L);
-			else
-				return (1L);
+			return (200112L);
 
 		case _SC_2_UPE:
-			if (__xpg6 & _C99SUSv3_XPG6_sysconf_version)
-				return (200112L);
-			else
-				return (1L);
+			return (200112L);
 
 		case _SC_2_VERSION:
-			if (__xpg6 & _C99SUSv3_XPG6_sysconf_version)
-				return (200112L);
-			else
-				return (199209L);
+			return (200112L);
 
 		case _SC_BC_BASE_MAX:
 			return ((long)BC_BASE_MAX);
@@ -411,10 +365,7 @@ sysconf(int name)
 		case _SC_THREAD_PRIO_PROTECT:
 		case _SC_THREAD_PROCESS_SHARED:
 		case _SC_THREAD_SAFE_FUNCTIONS:
-			if (__xpg6 & _C99SUSv3_mode_ON)
-				return (200112L);
-			else
-				return (1L);
+			return (200112L);
 
 		case _SC_TIMEOUTS:
 			return ((long)_POSIX_TIMEOUTS);

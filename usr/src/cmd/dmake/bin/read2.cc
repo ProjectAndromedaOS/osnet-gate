@@ -23,6 +23,7 @@
  * Use is subject to license terms.
  *
  * Copyright 2019 RackTop Systems.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -1163,8 +1164,8 @@ special_reader(Name target, Name_vector depes, Cmd_line command)
 		sccs_get_rule = sccs_get_posix_rule;
 			/* turn keep state off being SunPro make specific */
 		keep_state = false;
-		/* Use /usr/xpg4/bin/sh on Solaris */
-		MBSTOWCS(wcs_buffer, "/usr/xpg4/bin/sh");
+		/* Use the POSIX shell */
+		MBSTOWCS(wcs_buffer, "/bin/sh");
 		(void) SETVAR(shell_name, GETNAME(wcs_buffer, FIND_LENGTH), false);
 		if (trace_reader) {
 			(void) printf("%s:\n", posix_name->string_mb);

@@ -21,6 +21,7 @@
 /*
  * Copyright 2007 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  *
  * Do not add to this file unless it is to cover an existing private
  * interface and do not write new code that depends on this header
@@ -147,15 +148,6 @@ extern	void	audit_mountd_umount(char *, char *);
 extern	int	audit_halt_setup(int, char **);
 extern	int	audit_halt_success(void);
 extern	int	audit_halt_fail(void);
-
-/*
- * audit_shutdown.c
- * interface user
- * shutdown
- */
-extern	int	audit_shutdown_setup(int, char **);
-extern	int	audit_shutdown_success(void);
-extern	int	audit_shutdown_fail(void);
 
 /*
  * audit_reboot.c

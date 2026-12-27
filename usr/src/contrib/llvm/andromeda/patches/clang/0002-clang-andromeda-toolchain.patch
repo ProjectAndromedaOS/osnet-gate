@@ -154,7 +154,7 @@ Upstream status: Andromeda-specific; not intended for upstream.
 +#endif // LLVM_CLANG_LIB_DRIVER_TOOLCHAINS_ANDROMEDA_H
 --- /dev/null
 +++ b/clang/lib/Driver/ToolChains/Andromeda.cpp
-@@ -0,0 +1,212 @@
+@@ -0,0 +1,207 @@
 +//===--- Andromeda.cpp - Andromeda ToolChain Implementations ----*- C++ -*-===//
 +//
 +// Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
@@ -253,8 +253,7 @@ Upstream status: Andromeda-specific; not intended for upstream.
 +    CmdArgs.push_back(Args.MakeArgString(TC.GetFilePath("crti.o")));
 +
 +    // The compilation environment of libc: values-Xc.o for a strict C
-+    // standard (-ansi, -std=cNN), values-Xa.o otherwise; values-xpg4.o
-+    // for C before C99, values-xpg6.o otherwise.
++    // standard (-ansi, -std=cNN), values-Xa.o otherwise.
 +    const Arg *Std = Args.getLastArg(options::OPT_std_EQ, options::OPT_ansi);
 +    bool HaveAnsi = false;
 +    const LangStandard *LangStd = nullptr;
@@ -267,10 +266,6 @@ Upstream status: Andromeda-specific; not intended for upstream.
 +    if (HaveAnsi || (LangStd && !LangStd->isGNUMode()))
 +      ValuesX = "values-Xc.o";
 +    CmdArgs.push_back(Args.MakeArgString(TC.GetFilePath(ValuesX)));
-+    const char *ValuesXpg = "values-xpg6.o";
-+    if (LangStd && LangStd->getLanguage() == Language::C && !LangStd->isC99())
-+      ValuesXpg = "values-xpg4.o";
-+    CmdArgs.push_back(Args.MakeArgString(TC.GetFilePath(ValuesXpg)));
 +
 +    CmdArgs.push_back(Args.MakeArgString(
 +        TC.getCompilerRT(Args, "crtbegin", ToolChain::FT_Object)));

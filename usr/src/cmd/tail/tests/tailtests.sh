@@ -14,6 +14,7 @@
 #
 # Copyright 2010 Chris Love.  All rights reserved.
 # Copyright 2017, Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 BLOCK=""
@@ -50,7 +51,7 @@ checkfail()
 
 # 
 # Test cases for 'tail', some based on CoreUtils test cases (validated
-# with legacy Solaris 'tail' and/or xpg4 'tail').  Note that this is designed
+# with legacy Solaris 'tail').  Note that this is designed
 # to be able to run on BSD systems as well to check our behavior against
 # theirs (some behavior that is known to be idiosyncratic to illumos is
 # skipped on non-illumos systems).
@@ -61,10 +62,6 @@ DIR=""
 
 while [[ $# -gt 0 ]]; do
 	case $1 in
-	    -x)
-		PROG=/usr/xpg4/bin/tail
-		shift
-		;;
 	    -o)
 		PROG=$2
 		shift 2
@@ -75,7 +72,7 @@ while [[ $# -gt 0 ]]; do
 		;;
 	    *)
 		echo "Usage: tailtests.sh" \
-		    "[-x][-o <override tail executable>]" \
+		    "[-o <override tail executable>]" \
 		    "[-d <override output directory>]"
 		exit 1
 		;;

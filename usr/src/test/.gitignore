@@ -25,7 +25,7 @@
 !**/data/*.32
 !**/data/*.64
 !util-tests/tests/awk/examples/*/p.32
-!util-tests/tests/grep_xpg4/files/gout.t1.*
+!util-tests/tests/grep/files/gout.t1.*
 
 # Generated in-guest payloads
 bhyve-tests/tests/*/pobj_*.s

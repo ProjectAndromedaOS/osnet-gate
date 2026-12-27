@@ -29,6 +29,7 @@
 
 /*
  * Copyright 2026 Oxide Computer Company
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -106,15 +107,11 @@ main(int argc, char **argv)
 			break;
 		case 'f':
 			silent = B_TRUE;
-#ifdef XPG4
 			interactive = B_FALSE;
-#endif
 			break;
 		case 'i':
 			interactive = B_TRUE;
-#ifdef XPG4
 			silent = B_FALSE;
-#endif
 			break;
 		case 'r':
 		case 'R':
@@ -395,7 +392,6 @@ rm(const char *entry, struct dlist *caller)
 		frame.flags = 0;
 		flag = AT_REMOVEDIR;
 
-#ifdef XPG4
 		/*
 		 * XCU4 and POSIX.2: If not interactive, check to see whether
 		 * or not directory is readable or writable and if not,
@@ -408,7 +404,6 @@ rm(const char *entry, struct dlist *caller)
 		    pathbuf, yesstr, nostr)) {
 			return (0);
 		}
-#endif
 		if (opendirat(caller->fd, entry, &frame) == -1) {
 			err = errno;
 
@@ -566,16 +561,10 @@ unlinkit:
 				    " %s\n"), pathbuf, strerror(err));
 			}
 		} else {
-#ifndef XPG4
-			if (!silent || interactive) {
-#endif
 
 				(void) fprintf(stderr,
 				    gettext("rm: %s not removed: %s\n"),
 				    pathbuf, strerror(err));
-#ifndef XPG4
-			}
-#endif
 		}
 		errcnt++;
 	} else {

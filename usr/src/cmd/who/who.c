@@ -31,6 +31,7 @@
 
 /*
  * Copyright (c) 2018, Joyent, Inc.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 /*
@@ -128,10 +129,8 @@ static int	number = 8;	/* number of users per -q line	*/
 static int	optcnt = 0;	/* keeps count of options	*/
 static char	outbuf[BUFSIZ];	/* buffer for output		*/
 static char	*program;	/* holds name of this program	*/
-#ifdef	XPG4
 static int	aopt = 0;	/* 1 = who -a			*/
 static int	dopt = 0;	/* 1 = who -d			*/
-#endif	/* XPG4 */
 static int	qopt = 0;	/* 1 = who -q			*/
 static int	sopt = 0;	/* 1 = who -s			*/
 static struct	stat stbuf;	/* area for stat buffer		*/
@@ -197,9 +196,7 @@ main(int argc, char **argv)
 			validtype[OLD_TIME] = 1;
 			validtype[NEW_TIME] = 1;
 			validtype[USER_PROCESS] = 1;
-#ifdef	XPG4
 			aopt = 1;
-#endif	/* XPG4 */
 			uopt = 1;
 			Topt = 1;
 			if (!sopt) terse = 0;
@@ -213,9 +210,7 @@ main(int argc, char **argv)
 		case 'd':
 			validtype[DEAD_PROCESS] = 1;
 			if (!uopt) validtype[USER_PROCESS] = 0;
-#ifdef	XPG4
 			dopt = 1;
-#endif	/* XPG4 */
 			break;
 
 		case 'H':
@@ -277,11 +272,7 @@ main(int argc, char **argv)
 
 		case 'T':
 			Topt = 1;
-#ifdef	XPG4
 			terse = 1;	/* XPG4 requires -T */
-#else	/* XPG4 */
-			terse = 0;
-#endif	/* XPG4 */
 			break;
 
 		case 'u':
@@ -297,7 +288,6 @@ main(int argc, char **argv)
 			break;
 		}
 	}
-#ifdef	XPG4
 	/*
 	 * XCU4 changes - check for illegal sopt, Topt & aopt combination
 	 */
@@ -306,10 +296,8 @@ main(int argc, char **argv)
 		if (Topt == 1 || aopt == 1)
 			goerr++;
 	}
-#endif	/* XPG4 */
 
 	if (goerr > 0) {
-#ifdef	XPG4
 		/*
 		 * XCU4 - slightly different usage with -s -a & -T
 		 */
@@ -319,11 +307,6 @@ main(int argc, char **argv)
 
 		(void) fprintf(stderr, gettext(
 		    "\t%s [-abdHlmpqrtTu] [utmpx_like_file]\n"), program);
-#else	/* XPG4 */
-		(void) fprintf(stderr, gettext(
-		    "\nUsage:\t%s [-abdHlmpqrstTu] [utmpx_like_file]\n"),
-		    program);
-#endif	/* XPG4 */
 		(void) fprintf(stderr,
 		    gettext("\t%s -q [-n x] [utmpx_like_file]\n"), program);
 		(void) fprintf(stderr, gettext("\t%s [am i]\n"), program);
@@ -452,7 +435,6 @@ main(int argc, char **argv)
 		iinit = inittab;
 	} else {
 		if (Hopt) {
-#ifdef	XPG4
 			if (dopt) {
 				(void) printf(gettext(
 			"NAME       LINE         TIME		COMMENTS\n"));
@@ -460,10 +442,6 @@ main(int argc, char **argv)
 				(void) printf(
 				    gettext("NAME       LINE         TIME\n"));
 			}
-#else	/* XPG4 */
-			(void) printf(
-			    gettext("NAME       LINE         TIME\n"));
-#endif	/* XPG4 */
 		}
 	}
 	process();
@@ -668,14 +646,11 @@ dump()
 		if (utmpp->ut_type == INIT_PROCESS)
 			(void) printf(gettext("  id=%4.4s"), utmpp->ut_id);
 	}
-#ifdef	XPG4
 	else
 		if (dopt && utmpp->ut_type == DEAD_PROCESS) {
 			(void) printf(gettext("\tterm=%-3d "), pterm);
 			(void) printf(gettext("exit=%d  "), pexit);
 		}
-#endif	/* XPG4 */
-
 
 	/*
 	 *	Handle RUN_LVL process - If no alt. file - Only one!
@@ -758,14 +733,12 @@ process()
 			 *	Print the line if we want it
 			 */
 			if (validtype[utmpp->ut_type]) {
-#ifdef	XPG4
 				if (utmpp->ut_type == LOGIN_PROCESS) {
 					if ((utmpp->ut_line[0] == '\0') ||
 					    (strcmp(utmpp->ut_user,
 					    "LOGIN") != 0))
 						continue;
 				}
-#endif	/* XPG4 */
 				dump();
 			}
 		} else {

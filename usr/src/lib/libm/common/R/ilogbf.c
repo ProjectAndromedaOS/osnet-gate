@@ -25,12 +25,12 @@
 /*
  * Copyright 2006 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #pragma weak __ilogbf = ilogbf
 
 #include "libm.h"
-#include "xpg6.h"	/* __xpg6 */
 
 #if defined(__x86)
 static const float two25 = 33554432.0F;
@@ -56,12 +56,10 @@ ilogbf_subnormal(unsigned v) {
 static int
 raise_invalid(int v) {	/* SUSv3 requires ilogbf(0,+/-Inf,NaN) raise invalid */
 #ifndef lint
-	if ((__xpg6 & _C99SUSv3_ilogb_0InfNaN_raises_invalid) != 0) {
-		static const double zero = 0.0;
-		volatile double dummy __unused;
+	static const double zero = 0.0;
+	volatile double dummy __unused;
 
-		dummy = zero / zero;
-	}
+	dummy = zero / zero;
 #endif
 	return (v);
 }

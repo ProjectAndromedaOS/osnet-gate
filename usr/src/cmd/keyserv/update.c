@@ -26,6 +26,7 @@
 
 /*	Copyright (c) 1984, 1986, 1987, 1988, 1989 AT&T	*/
 /*	  All Rights Reserved  	*/
+/*	Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>	*/
 
 /*
  * University Copyright- Copyright (c) 1982, 1986, 1988
@@ -61,7 +62,7 @@ static	int	match(char *line, char *name);
 static	int	_openchild(char *command, FILE **fto, FILE **ffrom);
 static	char	SHELL[] = "/bin/sh";
 static	char	UPDATEFILE[] = "updaters";
-static	char	MAKE[] = "/usr/ccs/bin/make";
+static	char	MAKE[] = "/usr/sdk/bin/make";
 
 /*
  * Determine if requester is allowed to update the given map,

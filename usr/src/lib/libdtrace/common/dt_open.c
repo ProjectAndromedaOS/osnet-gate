@@ -691,7 +691,7 @@ const dtrace_pattr_t _dtrace_prvdesc = {
 };
 
 const char *_dtrace_defcpp = "/usr/sdk/bin/clang-cpp"; /* default cpp */
-const char *_dtrace_defld = "/usr/ccs/bin/ld";   /* default ld(1) to invoke */
+const char *_dtrace_defld = "/usr/bin/ld";   /* default ld(1) to invoke */
 
 const char *_dtrace_libdir = "/usr/lib/dtrace"; /* default library directory */
 const char *_dtrace_provdir = "/dev/dtrace/provider"; /* provider directory */

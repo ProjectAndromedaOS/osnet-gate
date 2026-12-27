@@ -658,12 +658,6 @@ puthead(struct header *hp, FILE *fo, int w, long clen)
 	gotcha = 0;
 	if (hp->h_to != NOSTR && (w & GTO))
 		fprintf(fo, "To: "), fmt(hp->h_to, fo), gotcha++;
-	if ((w & GSUBJECT) && (value("bsdcompat") != NULL))
-		if (hp->h_subject != NOSTR && *hp->h_subject)
-			fprintf(fo, "Subject: %s\n", hp->h_subject), gotcha++;
-		else
-			if (sflag && *sflag)
-				fprintf(fo, "Subject: %s\n", sflag), gotcha++;
 	if (hp->h_cc != NOSTR && (w & GCC))
 		fprintf(fo, "Cc: "), fmt(hp->h_cc, fo), gotcha++;
 	if (hp->h_bcc != NOSTR && (w & GBCC))
@@ -674,7 +668,7 @@ puthead(struct header *hp, FILE *fo, int w, long clen)
 				hp->h_defopt), gotcha++;
 		else
 		fprintf(fo, "Default-Options: %s\n", hp->h_defopt), gotcha++;
-	if ((w & GSUBJECT) && value("bsdcompat") == NULL)
+	if (w & GSUBJECT)
 		if (hp->h_subject != NOSTR && *hp->h_subject)
 			fprintf(fo, "Subject: %s\n", hp->h_subject), gotcha++;
 		else
