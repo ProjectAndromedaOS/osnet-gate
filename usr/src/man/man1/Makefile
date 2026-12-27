@@ -28,7 +28,6 @@ MANFILES=	acctcom.1			\
 		alias.1				\
 		allocate.1			\
 		amt.1				\
-		appcert.1			\
 		apptrace.1			\
 		apropos.1			\
 		ar.1				\
@@ -85,8 +84,6 @@ MANFILES=	acctcom.1			\
 		crontab.1			\
 		crypt.1				\
 		csplit.1			\
-		ctfdiff.1			\
-		ctfdump.1			\
 		ctrun.1				\
 		ctstat.1			\
 		ctwatch.1			\
@@ -184,7 +181,6 @@ MANFILES=	acctcom.1			\
 		lari.1				\
 		last.1				\
 		lastcomm.1			\
-		ld.1				\
 		ld.so.1.1			\
 		ldap.1				\
 		ldapdelete.1			\
@@ -412,9 +408,11 @@ MANFILES=	acctcom.1			\
 		zonename.1			\
 		zonestat.1
 
+SDKMANFILES=	appcert.1 ctfdiff.1 ctfdump.1 ld.1
+
 .KEEP_STATE:
 
 include		$(SRC)/man/Makefile.man
 
-install:	$(ROOTMANFILES) $(MANLINK_SRCS)
+install:	$(ROOTMANFILES) $(ROOTSDKMANFILES) $(MANLINK_SRCS)
 	$(MANLINK_INSTALL)

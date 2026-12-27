@@ -24,6 +24,7 @@
 # ident	"%Z%%M%	%I%	%E% SMI"
 #
 # Copyright 2004 Sun Microsystems, Inc.  All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 # Use is subject to license terms.
 #
 
@@ -46,7 +47,7 @@ use Sun::Solaris::Utils qw(textdomain gettext);
 use File::Basename;
 use File::Path;
 
-use lib qw(/usr/lib/abi/appcert);
+use lib qw(/usr/sdk/lib);
 use AppcertUtil;
 
 setlocale(LC_ALL, "");

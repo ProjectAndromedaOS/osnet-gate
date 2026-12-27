@@ -12,10 +12,12 @@
 #
 # Copyright 2011, Richard Lowe
 # Copyright 2017 Nexenta Systems, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 MANDOC=		$(ONBLD_TOOLS)/bin/${MACH}/mandoc
 ROOTMAN=	$(ROOT)/usr/share/man
+ROOTSDKMAN=	$(ROOT)/usr/sdk/share/man
 ROOTHASMAN=	$(ROOT)/usr/has/man
 FILEMODE=	0444
 
@@ -24,14 +26,19 @@ FILEMODE=	0444
 #
 # MANSECT=
 
-MANCHECKS=	$(MANFILES:%=%.check)
+MANCHECKS=	$(MANFILES:%=%.check) $(SDKMANFILES:%=%.check)
 ROOTMANFILES=	$(MANFILES:%=$(ROOTMAN)/man$(MANSECT)/%)
+ROOTSDKMANFILES=	$(SDKMANFILES:%=$(ROOTSDKMAN)/man$(MANSECT)/%)
 ROOTMANLINKS=	$(MANLINKS:%=$(ROOTMAN)/man$(MANSECT)/%)
 
-$(ROOTMAN)/man$(MANSECT) $(ROOTHASMAN)/man$(MANSECT):
+$(ROOTMAN)/man$(MANSECT) $(ROOTHASMAN)/man$(MANSECT) \
+    $(ROOTSDKMAN)/man$(MANSECT):
 		$(INS.dir)
 
 $(ROOTHASMAN)/man$(MANSECT)/%: % $(ROOTHASMAN)/man$(MANSECT)
+		$(INS.file)
+
+$(ROOTSDKMAN)/man$(MANSECT)/%: % $(ROOTSDKMAN)/man$(MANSECT)
 		$(INS.file)
 
 $(ROOTMAN)/man$(MANSECT)/% : % $(ROOTMAN)/man$(MANSECT)

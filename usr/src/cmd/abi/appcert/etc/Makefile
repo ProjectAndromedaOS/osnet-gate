@@ -20,6 +20,7 @@
 #
 #
 # Copyright 2009 Sun Microsystems, Inc.  All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 # Use is subject to license terms.
 #
 # cmd/abi/appcert/etc/Makefile
@@ -31,7 +32,7 @@ SUFFIXES += .in
 
 .KEEP_STATE:
 
-ROOTLIBAPPCERT= $(ROOT)/usr/lib/abi/appcert
+ROOTLIBAPPCERT= $(ROOT)/usr/sdk/lib
 
 ETC_FILES = etc.alt etc.scoped etc.tweaks etc.warn
 MESSAGES = etc.warn.po

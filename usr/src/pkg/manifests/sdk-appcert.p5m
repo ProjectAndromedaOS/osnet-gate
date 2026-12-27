@@ -32,25 +32,24 @@ set name=info.classification \
     value="org.opensolaris.category.2008:System/Software Management"
 set name=org.opensolaris.noincorp value=true
 set name=variant.arch value=$(ARCH)
-dir  path=usr group=sys
-dir  path=usr/bin
-file path=usr/bin/appcert mode=0555
-dir  path=usr/lib
-dir  path=usr/lib/abi
-dir  path=usr/lib/abi/appcert
-file path=usr/lib/abi/appcert/AppcertUtil.pm mode=0555
-file path=usr/lib/abi/appcert/abi_index mode=0555
-file path=usr/lib/abi/appcert/etc.alt mode=0444
-file path=usr/lib/abi/appcert/etc.scoped mode=0444
-file path=usr/lib/abi/appcert/etc.tweaks mode=0444
-file path=usr/lib/abi/appcert/etc.warn mode=0444
-file path=usr/lib/abi/appcert/static_prof mode=0555
-file path=usr/lib/abi/appcert/symcheck mode=0555
-file path=usr/lib/abi/appcert/symprof mode=0555
-file path=usr/lib/abi/appcert/symreport mode=0555
-dir  path=usr/share/man
-dir  path=usr/share/man/man1
-file path=usr/share/man/man1/appcert.1
+dir  path=usr/sdk
+dir  path=usr/sdk/bin
+file path=usr/sdk/bin/appcert mode=0555
+dir  path=usr/sdk/lib
+file path=usr/sdk/lib/AppcertUtil.pm mode=0555
+file path=usr/sdk/lib/abi_index mode=0555
+file path=usr/sdk/lib/etc.alt mode=0444
+file path=usr/sdk/lib/etc.scoped mode=0444
+file path=usr/sdk/lib/etc.tweaks mode=0444
+file path=usr/sdk/lib/etc.warn mode=0444
+file path=usr/sdk/lib/static_prof mode=0555
+file path=usr/sdk/lib/symcheck mode=0555
+file path=usr/sdk/lib/symprof mode=0555
+file path=usr/sdk/lib/symreport mode=0555
+dir  path=usr/sdk/share
+dir  path=usr/sdk/share/man
+dir  path=usr/sdk/share/man/man1
+file path=usr/sdk/share/man/man1/appcert.1
 legacy pkg=SUNWapct \
     desc="Appcert utility for application ABI stability checking" \
     name="ABI Application Certification Tools"

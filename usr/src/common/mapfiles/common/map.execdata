@@ -1,5 +1,6 @@
 #
 # Copyright (c) 2004, 2010, Oracle and/or its affiliates. All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 # CDDL HEADER START
 #
@@ -28,7 +29,7 @@
 # The link-editor does not use this file automatically, so one must use the
 # -M option to cc or ld:
 #
-#       cc -M /usr/lib/ld/map.execdata myprogram.c
+#       cc -M /usr/sdk/lib/map.execdata myprogram.c
 #
 
 $mapfile_version 2
@@ -43,4 +44,4 @@ LOAD_SEGMENT data {
 #
 # LOAD_SEGMENT bss { FLAGS = READ WRITE EXECUTE };
 #
-# See also /usr/lib/ld/map.noexdata.
+# See also /usr/sdk/lib/map.noexdata.

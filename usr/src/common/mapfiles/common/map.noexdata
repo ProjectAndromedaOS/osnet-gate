@@ -1,5 +1,6 @@
 #
 # Copyright (c) 2004, 2010, Oracle and/or its affiliates. All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 # CDDL HEADER START
 #
@@ -31,15 +32,15 @@
 # The link-editor does not use this file automatically, so one must use the
 # -M option to cc or ld:
 #
-#       cc -M /usr/lib/ld/map.noexdata myprogram.c
+#       cc -M /usr/sdk/lib/map.noexdata myprogram.c
 #
 
 #
 # Executables can also create a separate non-executable bss segment.
 # This segment may use additional memory, but also results in a
-# non-executable heap.  See /usr/lib/ld/map.noexbss.
+# non-executable heap.  See /usr/sdk/lib/map.noexbss.
 #
-# See also /usr/lib/ld/map.execdata.
+# See also /usr/sdk/lib/map.execdata.
 
 $mapfile_version 2
 

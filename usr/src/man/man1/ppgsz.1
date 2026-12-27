@@ -1,5 +1,6 @@
 '\" te
 .\" Copyright (c) 2003, Sun Microsystems, Inc. All Rights Reserved
+.\" Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 .\" The contents of this file are subject to the terms of the Common Development and Distribution License (the "License").  You may not use this file except in compliance with the License.
 .\" You can obtain a copy of the license at usr/src/OPENSOLARIS.LICENSE or http://www.opensolaris.org/os/licensing.  See the License for the specific language governing permissions and limitations under the License.
 .\" When distributing Covered Code, include this CDDL HEADER in each file and include the License file at usr/src/OPENSOLARIS.LICENSE.  If applicable, add the following below this CDDL HEADER, with the fields enclosed by brackets "[]" replaced with your own identifying information: Portions Copyright [yyyy] [name of copyright owner]
@@ -211,7 +212,7 @@ Process files.
 .sp
 .ne 2
 .na
-\fB\fB/usr/lib/ld/map.bssalign\fR \fR
+\fB\fB/usr/sdk/lib/map.bssalign\fR \fR
 .ad
 .RS 29n
 A template link-editor \fBmapfile\fR for aligning bss (see NOTES).
@@ -274,7 +275,7 @@ To provide a heap that will be mapped with a large page size, an application
 can be built using a link-editor (\fBld\fR(1)) \fBmapfile\fR containing the
 \fBbss\fR segment declaration directive. Refer to the section Mapfile Option in
 the \fILinker and Libraries Guide\fR for more details of this directive and the
-template \fBmapfile\fR provided in \fB/usr/lib/ld/map.bssalign\fR. Users are
+template \fBmapfile\fR provided in \fB/usr/sdk/lib/map.bssalign\fR. Users are
 cautioned that an alignment specification may be machine-specific and may lose
 its benefit on different hardware platforms. A more flexible means of
 requesting the most optimal underlying page size may evolve in future releases.

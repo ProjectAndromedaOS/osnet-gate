@@ -23,6 +23,7 @@
 # Use is subject to license terms.
 #
 # Copyright (c) 2010, Intel Corporation.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 # All rights reserved.
 #
 # cmd/acpihpd/Makefile.com
@@ -40,7 +41,7 @@ LINTFILES = $(SRCS:%.c=%.ln)
 CLOBBERFILES = $(LIBS)
 
 CFLAGS += $(CCVERBOSE)
-CPPFLAGS += -I$(USR_PSM_INCL_DIR)
+CPPFLAGS += -I$(ROOT)/usr/sdk/include
 LDLIBS += -lsysevent -lnvpair -lcfgadm
 
 FILEMODE = 0755

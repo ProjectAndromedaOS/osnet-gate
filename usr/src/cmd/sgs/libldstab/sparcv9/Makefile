@@ -21,6 +21,7 @@
 #
 # Copyright (c) 1998, 2010, Oracle and/or its affiliates. All rights reserved.
 # Copyright 2019 OmniOS Community Edition (OmniOSce) Association.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 DUPOBJS=	stab64.o
@@ -29,7 +30,7 @@ include ../Makefile.com
 
 .KEEP_STATE:
 
-ROOTLIBDIR=	$(ROOT)/usr/lib/$(MACH64)
+ROOTLIBDIR=	$(ROOTSDKLIBDIR64)
 ROOTDYNLIB64=	$(DYNLIB:%=$(ROOTLIBDIR)/%)
 
 CONVLIBDIR=	$(CONVLIBDIR64)

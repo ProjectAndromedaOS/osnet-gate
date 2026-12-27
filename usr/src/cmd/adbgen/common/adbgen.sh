@@ -22,6 +22,7 @@
 #
 #
 # Copyright (c) 1998 by Sun Microsystems, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 # All rights reserved.
 #
 # ident	"%Z%%M%	%I%	%E% SMI"
@@ -86,7 +87,7 @@ do
 	if adbgen1 $flag $mflag < $file.adb > $file.adb.c
 	then
 		if ${CC:-cc} -w -D${ARCH:-`uname -m`} $cflags \
-			-I/usr/share/src/uts/${ARCH:-`uname -m`} \
+			-I/usr/sdk/include \
 			-o $file.run $file.adb.c $ADBDIR/$subdir/adbsub.o
 		then
 			$file.run | adbgen3 | adbgen4 > $file

@@ -29,7 +29,6 @@ set name=pkg.description value="C header file of the ipmi driver interface"
 set name=info.classification value=org.opensolaris.category.2008:Drivers/Ports
 set name=org.opensolaris.noincorp value=true
 set name=variant.arch value=i386
-dir  path=usr group=sys
 dir  path=usr/sdk
 dir  path=usr/sdk/include
 dir  path=usr/sdk/include/sys

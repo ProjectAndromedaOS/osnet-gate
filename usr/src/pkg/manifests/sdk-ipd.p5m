@@ -21,7 +21,6 @@ set name=pkg.description value="C header files and development links for libipd"
 set name=info.classification value=org.opensolaris.category.2008:System/Hardware
 set name=org.opensolaris.noincorp value=true
 set name=variant.arch value=$(ARCH)
-dir  path=usr group=sys
 dir  path=usr/sdk
 dir  path=usr/sdk/include
 file path=usr/sdk/include/libipd.h

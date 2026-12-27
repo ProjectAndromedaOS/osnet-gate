@@ -25,6 +25,7 @@
 # All rights reserved.
 #
 # Copyright 2015 RackTop Systems.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 $(PROG): $(SRCS)
@@ -47,9 +48,6 @@ lint:	lint_SRCS
 #
 $(ROOTLIB_APPCERT)/%: %
 		$(INS.file)
-
-$(ROOTLIB_APPCERT):
-		$(INS.dir)
 
 include		$(SRC)/cmd/Makefile.targ
 

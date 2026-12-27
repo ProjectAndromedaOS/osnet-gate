@@ -32,7 +32,6 @@ set name=info.classification \
     value="org.opensolaris.category.2008:Drivers/Other Peripherals"
 set name=org.opensolaris.noincorp value=true
 set name=variant.arch value=i386
-dir  path=usr group=sys
 dir  path=usr/sdk
 dir  path=usr/sdk/include
 dir  path=usr/sdk/include/sys

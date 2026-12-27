@@ -58,6 +58,47 @@ for f in "$M"/*.p5m; do
 done > "$W/actions"
 mt_check "the manifests have path actions" test -s "$W/actions"
 
+mt_sdk_layout()
+{
+	awk '$2 ~ /^sdk\// {
+	    n++
+	    if ($4 !~ /^usr\/sdk(\/|$)/ ||
+	        $4 ~ /(^|\/)\.\.(\/|$)/) {
+	        print $1 ": " $3 " " $4
+	        bad = 1
+	    }
+	}
+	END { exit (bad || !n) }' "$1"
+}
+
+cat > "$W/layout" <<'EOT'
+sdk.p5m sdk/example dir usr/sdk
+sdk.p5m sdk/example file usr/sdk/lib/object
+sdk.p5m sdk/example link usr/sdk/lib/link
+sdk.p5m sdk/example hardlink usr/sdk/lib/hardlink
+system.p5m system/example file usr/lib/runtime
+EOT
+mt_check "SDK payload checking accepts directories and all file action types" \
+    mt_sdk_layout "$W/layout"
+cat >> "$W/layout" <<'EOT'
+sdk.p5m sdk/example dir usr
+sdk.p5m sdk/example file usr/sdk-extra/object
+sdk.p5m sdk/example link usr/sdk/../bin/link
+sdk.p5m sdk/example hardlink usr/lib/hardlink
+EOT
+mt_layout_errors=$(mt_sdk_layout "$W/layout")
+mt_layout_status=$?
+mt_check "SDK payload checking reports all out-of-tree action types" \
+    test "$mt_layout_status" -eq 1 -a \
+    "$mt_layout_errors" = "$(cat <<'EOT'
+sdk.p5m: dir usr
+sdk.p5m: file usr/sdk-extra/object
+sdk.p5m: link usr/sdk/../bin/link
+sdk.p5m: hardlink usr/lib/hardlink
+EOT
+)"
+mt_check "every SDK payload action is under usr/sdk" mt_sdk_layout "$W/actions"
+
 # The unversioned shared object names kept outside usr/sdk/lib, with the
 # reason:
 #   K  opened at run time (dlopen(), System.load(), configuration files)
@@ -282,9 +323,11 @@ mt_check "usr/sdk/lib is delivered only by sdk/ packages and the compiler" \
     test -z "$(awk '$4 ~ /^usr\/sdk\/lib(\/|$)/ && $2 !~ /^sdk\// &&
     !($2 == "developer/llvm/clang" && ($4 ~ /^usr\/sdk\/lib\/clang(\/|$)/ ||
     ($3 == "dir" && $4 == "usr/sdk/lib")))' "$W/actions")"
-mt_check "the links of usr/sdk/lib are development links or gcrt1.o" \
+mt_check "SDK library links are development links, gcrt1.o or ISA mapfiles" \
     test -z "$(awk '$1 ~ /^usr\/sdk\/lib\// && $1 !~ /\.so$/ &&
-    $1 !~ /\/gcrt1\.o$/' "$W/links")"
+    $1 !~ /\/gcrt1\.o$/ &&
+    $1 !~ /^usr\/sdk\/lib\/\$\(ARCH64\)\/map\.(above4G|below4G|default)$/' \
+    "$W/links")"
 mt_check "no development link is delivered twice" \
     test -z "$(awk '$3 == "link" && $4 ~ /^usr\/sdk\/lib\// { print $4 }' \
     "$W/actions" | sort | uniq -d)"
@@ -549,17 +592,19 @@ mt_check "only sdk/linker delivers ld, as an executable in usr/sdk/bin" \
     END { exit (bad || n != 1) }' "$W/actions"
 
 mt_check "sdk/linker delivers the mapfiles, support libraries and ld manual" \
-    awk '$3 != "dir" && ($4 ~ /^usr\/lib\/ld\// ||
-        $4 ~ /^usr\/lib\/(.*\/)?libldstab\.so\.1$/ ||
-        $4 == "usr/share/man/man1/ld.1") {
+    awk '$3 != "dir" && ($4 ~ /^usr\/sdk\/lib\/(.*\/)?map\./ ||
+        $4 ~ /^usr\/sdk\/lib\/(.*\/)?libldstab\.so\.1$/ ||
+        $4 == "usr/sdk/share/man/man1/ld.1") {
         if ($2 != "sdk/linker" || seen[$4]++)
             bad = 1
         n++
     }
     END { exit (bad || n != 16) }' "$W/actions"
 mt_check "the link editor mapfile links resolve" \
-    awk '$1 ~ /^usr\/lib\/ld\// {
-        if ($3 == "-")
+    awk '$1 ~ /^usr\/sdk\/lib\/(.*\/)?map\./ {
+        name = $1
+        sub(/^.*\//, "", name)
+        if ($2 != "../" name || $3 != "usr/sdk/lib/" name)
             bad = 1
         n++
     }

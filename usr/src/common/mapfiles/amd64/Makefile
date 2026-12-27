@@ -21,12 +21,13 @@
 
 #
 # Copyright (c) 2004, 2010, Oracle and/or its affiliates. All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 include		$(SRC)/Makefile.master
 
-ROOTDIR=	$(ROOT)/usr/lib/ld
-ROOTDIR64=	$(ROOT)/usr/lib/ld/$(MACH64)
+ROOTDIR=	$(ROOT)/usr/sdk/lib
+ROOTDIR64=	$(ROOT)/usr/sdk/lib/$(MACH64)
 
 DIRS=		$(ROOTDIR) $(ROOTDIR64)
 FILES=

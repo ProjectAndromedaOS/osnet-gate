@@ -2000,16 +2000,6 @@ Contains the Kerberos database propagation program and libraries.
 .sp
 .ne 2
 .na
-\fB\fB/usr/lib/ld\fR\fR
-.ad
-.sp .6
-.RS 4n
-Contains the map files for the \fBld\fR link editor.
-.RE
-
-.sp
-.ne 2
-.na
 \fB\fB/usr/lib/ldap\fR\fR
 .ad
 .sp .6
@@ -2440,21 +2430,6 @@ except for subdirectories which do not provide utility under one or the other
 .sp
 .ne 2
 .na
-\fB\fB/usr/platform/\fR\fB`\fR\fBuname\fR
-\fB-i\fR\fB\fR\fB`\fR\fB/include\fR\fR
-.ad
-.sp .6
-.RS 4n
-Symbolic link to \fB/../\fR\fB`\fR\fBuname\fR
-\fB-i\fR\fB\fR\fB`\fR\fB/include\fR. Platform-specific system (\fBsys\fR,
-\fBvm\fR) header files with semantics equivalent to \fB/usr/sdk/include\fR. An
-approved installation location for bundled Solaris software and for add-on
-system software.
-.RE
-
-.sp
-.ne 2
-.na
 \fB\fB/usr/platform/\fR\fB`\fR\fBuname\fR \fB-i\fR\fB\fR\fB`\fR\fB/lib\fR\fR
 .ad
 .sp .6
@@ -2619,7 +2594,7 @@ Executables provided by the SDK, including the link editor.
 .ad
 .sp .6
 .RS 4n
-Include headers (for C programs).
+Headers for C programs, including architecture-specific system headers.
 .RE
 
 .sp
@@ -2631,7 +2606,8 @@ Include headers (for C programs).
 .RS 4n
 Startup objects, static libraries and shared library development links (for
 linking C programs). Each development link refers to its shared object in
-\fB/lib\fR or \fB/usr/lib\fR.
+\fB/lib\fR or \fB/usr/lib\fR. This directory also contains example mapfiles
+for the link editor.
 .RE
 
 .sp

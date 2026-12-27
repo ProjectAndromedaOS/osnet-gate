@@ -21,6 +21,7 @@
 #
 #
 # Copyright (c) 1996-2000 by Sun Microsystems, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 # All rights reserved.
 #
 #ident	"%Z%%M%	%I%	%E% SMI"
@@ -32,6 +33,6 @@ include		../Makefile.com
 
 all:		$(PROG)
 
-install:	all $(ROOTLIB_APPCERT) $(ROOTLIB_APPCERT_PROG)
+install:	all $(ROOTLIB_APPCERT_PROG)
 
 include		../Makefile.targ

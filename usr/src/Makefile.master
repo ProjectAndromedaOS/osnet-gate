@@ -32,6 +32,7 @@
 # Copyright 2020 Peter Tribble
 # Copyright 2021 OmniOS Community Edition (OmniOSce) Association.
 # Copyright 2021 Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 #
@@ -650,7 +651,7 @@ ELFWRAP_FLAGS64	=	-64
 
 #
 # Various mapfiles that are used throughout the build, and delivered to
-# /usr/lib/ld.
+# /usr/sdk/lib.
 #
 MAPFILE.NED_i386 =	$(SRC)/common/mapfiles/common/map.noexdata
 MAPFILE.NED_sparc =
@@ -662,7 +663,7 @@ MAPFILE.LEX =		$(SRC)/common/mapfiles/common/map.lex.yy
 
 #
 # Generated mapfiles that are compiler specific, and used throughout the
-# build.  These mapfiles are not delivered in /usr/lib/ld.
+# build.  These mapfiles are used only during the build.
 #
 MAPFILE.NGB_sparc =	$(SRC)/common/mapfiles/gen/sparc_gcc_map.noexeglobs
 MAPFILE.NGB_sparcv9 =	$(SRC)/common/mapfiles/gen/sparcv9_gcc_map.noexeglobs

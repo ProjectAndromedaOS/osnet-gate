@@ -1,5 +1,6 @@
 #
 # Copyright 2005 Sun Microsystems, Inc.  All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 # Use is subject to license terms.
 #
 # CDDL HEADER START
@@ -1668,7 +1669,7 @@ sub expand_expr
 
 #
 # Loads the binary stability information contained in the
-# /usr/lib/abi/appcert/etc.* files.
+# /usr/sdk/lib/etc.* files.
 #
 sub load_misc_check_databases
 {

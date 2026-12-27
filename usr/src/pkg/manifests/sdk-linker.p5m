@@ -40,26 +40,6 @@ set name=pkg.description \
 set name=info.classification value=org.opensolaris.category.2008:System/Core
 set name=org.opensolaris.noincorp value=true
 set name=variant.arch value=$(ARCH)
-dir  path=usr group=sys
-dir  path=usr/lib
-dir  path=usr/lib/$(ARCH64)
-file path=usr/lib/$(ARCH64)/libldstab.so.1
-dir  path=usr/lib/ld
-dir  path=usr/lib/ld/$(ARCH64)
-link path=usr/lib/ld/$(ARCH64)/map.above4G target=../map.above4G
-link path=usr/lib/ld/$(ARCH64)/map.below4G target=../map.below4G
-link path=usr/lib/ld/$(ARCH64)/map.default target=../map.default
-file path=usr/lib/ld/map.above4G mode=0444
-file path=usr/lib/ld/map.below4G mode=0444
-file path=usr/lib/ld/map.bssalign mode=0444
-file path=usr/lib/ld/map.default mode=0444
-file path=usr/lib/ld/map.execdata mode=0444
-file path=usr/lib/ld/map.filter mode=0444
-file path=usr/lib/ld/map.noexbss mode=0444
-file path=usr/lib/ld/map.noexdata mode=0444
-file path=usr/lib/ld/map.noexstk mode=0444
-file path=usr/lib/ld/map.pagealign mode=0444
-file path=usr/lib/libldstab.so.1
 dir  path=usr/sdk
 dir  path=usr/sdk/bin
 file path=usr/sdk/bin/ld mode=0755
@@ -68,10 +48,25 @@ dir  path=usr/sdk/lib/$(ARCH64)
 link path=usr/sdk/lib/$(ARCH64)/libdl.so \
     target=../../../../lib/$(ARCH64)/libdl.so.1
 link path=usr/sdk/lib/libdl.so target=../../../lib/libdl.so.1
-dir  path=usr/share
-dir  path=usr/share/man
-dir  path=usr/share/man/man1
-file path=usr/share/man/man1/ld.1
+file path=usr/sdk/lib/$(ARCH64)/libldstab.so.1
+link path=usr/sdk/lib/$(ARCH64)/map.above4G target=../map.above4G
+link path=usr/sdk/lib/$(ARCH64)/map.below4G target=../map.below4G
+link path=usr/sdk/lib/$(ARCH64)/map.default target=../map.default
+file path=usr/sdk/lib/map.above4G mode=0444
+file path=usr/sdk/lib/map.below4G mode=0444
+file path=usr/sdk/lib/map.bssalign mode=0444
+file path=usr/sdk/lib/map.default mode=0444
+file path=usr/sdk/lib/map.execdata mode=0444
+file path=usr/sdk/lib/map.filter mode=0444
+file path=usr/sdk/lib/map.noexbss mode=0444
+file path=usr/sdk/lib/map.noexdata mode=0444
+file path=usr/sdk/lib/map.noexstk mode=0444
+file path=usr/sdk/lib/map.pagealign mode=0444
+file path=usr/sdk/lib/libldstab.so.1
+dir  path=usr/sdk/share
+dir  path=usr/sdk/share/man
+dir  path=usr/sdk/share/man/man1
+file path=usr/sdk/share/man/man1/ld.1
 license cr_ATT license=cr_ATT
 license cr_Sun license=cr_Sun
 license lic_CDDL license=lic_CDDL

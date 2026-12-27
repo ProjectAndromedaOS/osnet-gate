@@ -20,6 +20,7 @@
 #
 #
 # Copyright 2008 Sun Microsystems, Inc.  All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 # Use is subject to license terms.
 #
 #ident	"%Z%%M%	%I%	%E% SMI"
@@ -40,23 +41,17 @@ CLOBBERFILES=	$(SCRIPTS) $(MESSAGES)
 
 include $(SRC)/cmd/Makefile.cmd
 
-ROOTLIBABIDIR   = $(ROOTLIB)/abi/appcert
-ROOTLIBABIFILES = $(APPCERT_SUBCMDS:%=$(ROOTLIBABIDIR)/%)	\
-		  $(MODULES:%=$(ROOTLIBABIDIR)/%)
+ROOTBIN=	$(ROOT)/usr/sdk/bin
+
+ROOTLIBAPPCERT = $(ROOT)/usr/sdk/lib
+ROOTAPPCERTFILES = $(APPCERT_SUBCMDS:%=$(ROOTLIBAPPCERT)/%)	\
+		  $(MODULES:%=$(ROOTLIBAPPCERT)/%)
 
 .KEEP_STATE:
 
 all: $(SCRIPTS) $(MODULES)
 
-#
-# install targets
-#	Note: Makefile.cmd has a rule to cover $(ROOTSHFILES), but
-# 	$(ROOTLIBABIFILES) are special install targets (go into
-#	dirs not covered by Makefile.cmd), so we provide an explicit
-#	rule for that.
-#
-
-install: all .WAIT $(ROOTPROG) $(ROOTLIBABIDIR) .WAIT $(ROOTLIBABIFILES)
+install: all .WAIT $(ROOTPROG) $(ROOTAPPCERTFILES)
 
 _msg: $(MSGDOMAIN) $(MESSAGES)
 	$(CP) $(MESSAGES) $(MSGDOMAIN)
@@ -67,13 +62,10 @@ $(MSGDOMAIN):
 clean:
 	-$(RM) $(CLEANFILES)
 
-$(ROOTBINPROG): $(PROG)
+$(ROOTBIN)/%: %
 	$(INS.file)
 
-$(ROOTLIBABIDIR):
-	$(INS.dir)
-
-$(ROOTLIBABIDIR)/%: %
+$(ROOTLIBAPPCERT)/%: %
 	$(INS.file)
 
 lint:

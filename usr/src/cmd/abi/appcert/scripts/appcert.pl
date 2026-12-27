@@ -22,6 +22,7 @@
 #
 #
 # Copyright 2004 Sun Microsystems, Inc.  All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 # Use is subject to license terms.
 #
 
@@ -42,7 +43,7 @@ use Sun::Solaris::Utils qw(textdomain gettext);
 use File::Basename;
 use File::Path;
 
-use lib qw(/usr/lib/abi/appcert);
+use lib qw(/usr/sdk/lib);
 use AppcertUtil;
 
 setlocale(LC_ALL, "");
@@ -61,7 +62,7 @@ my $caught_signal = 0;
 my $record_binary_call_count = 0;
 
 # The directory where the appcert specific scripts and data reside:
-$appcert_lib_dir = "/usr/lib/abi/appcert";
+$appcert_lib_dir = "/usr/sdk/lib";
 
 set_clean_up_exit_routine(\&clean_up_exit);
 

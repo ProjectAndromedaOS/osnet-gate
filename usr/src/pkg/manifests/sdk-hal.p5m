@@ -32,7 +32,6 @@ set name=pkg.description value="Development links for libhal and libhal-storage"
 set name=info.classification value=org.opensolaris.category.2008:System/Hardware
 set name=org.opensolaris.noincorp value=true
 set name=variant.arch value=$(ARCH)
-dir  path=usr group=sys
 dir  path=usr/sdk
 dir  path=usr/sdk/lib
 dir  path=usr/sdk/lib/$(ARCH64)

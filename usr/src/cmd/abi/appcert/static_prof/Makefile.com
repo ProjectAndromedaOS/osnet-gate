@@ -27,6 +27,7 @@
 # Copyright 2015 Nexenta Systems, Inc.  All rights reserved.
 #
 # Copyright (c) 2018, Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
 include		$(SRC)/cmd/Makefile.cmd
 
@@ -50,6 +51,6 @@ CLOBBERFILES +=	$(PROG)
 #
 # Installed items
 #
-ROOTLIB_APPCERT=	$(ROOT)/usr/lib/abi/appcert
+ROOTLIB_APPCERT=	$(ROOT)/usr/sdk/lib
 ROOTLIB_APPCERT_PROG=	$(PROG:%=$(ROOTLIB_APPCERT)/%)
 

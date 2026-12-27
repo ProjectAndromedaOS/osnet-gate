@@ -24,6 +24,7 @@
 # Use is subject to license terms.
 #
 # Copyright (c) 2018, Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 MODULE	= x86pi
@@ -44,7 +45,7 @@ include ../../../Makefile.plugin
 
 LDLIBS += -lsmbios -ldevinfo -luutil -lpcidb
 
-CPPFLAGS += -I.. -I$(ROOT)/usr/platform/i86pc/include -I$(TOPODIR)
+CPPFLAGS += -I.. -I$(ROOT)/usr/sdk/include -I$(TOPODIR)
 CPPFLAGS += -I$(UTILDIR) -I$(BRDIR) -I$(USBDIR)
 
 %.o: $(UTILDIR)/%.c

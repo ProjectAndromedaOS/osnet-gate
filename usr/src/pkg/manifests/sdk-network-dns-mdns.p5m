@@ -33,7 +33,6 @@ set name=pkg.description \
 set name=info.classification value=org.opensolaris.category.2008:System/Services
 set name=org.opensolaris.noincorp value=true
 set name=variant.arch value=$(ARCH)
-dir  path=usr group=sys
 dir  path=usr/sdk
 dir  path=usr/sdk/include
 file path=usr/sdk/include/dns_sd.h

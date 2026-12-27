@@ -22,6 +22,7 @@
 # Copyright 2009 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
 # Copyright 2019 Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 # uts/i86pc/sys/Makefile
 #
@@ -68,15 +69,11 @@ HDRS=  \
 	xc_levels.h	\
 	xsvc.h
 
+ROOTDIR=	$(ROOT)/usr/sdk/include/sys
+
 ROOTHDRS = \
-	$(HDRS:%=$(USR_PSM_ISYS_DIR)/%)	\
-	$(PSM_SHARED_HDRS:%=$(USR_PSM_ISYS_DIR)/%)
-
-ROOTDIR=	$(ROOT)/usr/share/src
-ROOTDIRS=	$(ROOTDIR)/uts $(ROOTDIR)/uts/$(PLATFORM)
-
-ROOTLINK=	$(ROOTDIR)/uts/$(PLATFORM)/sys
-LINKDEST=	../../../../platform/$(PLATFORM)/include/sys
+	$(HDRS:%=$(ROOTDIR)/%)	\
+	$(PSM_SHARED_HDRS:%=$(ROOTDIR)/%)
 
 CHECKHDRS=	$(HDRS:%.h=%.check)
 
@@ -84,15 +81,18 @@ CHECKHDRS=	$(HDRS:%.h=%.check)
 
 .PARALLEL:	$(CHECKHDRS) $(ROOTHDRS)
 
-install_h:	$(ROOTDIRS) .WAIT $(ROOTHDRS) $(ROOTLINK)
+install_h:	$(ROOTDIR) .WAIT $(ROOTHDRS)
 
 check:		$(CHECKHDRS)
 
-$(ROOTDIRS):
-	$(INS.dir)
+$(ROOTDIR)/%: %
+	$(INS.file)
 
-$(ROOTLINK):	$(ROOTDIRS)
-	-$(RM) -r $@; $(SYMLINK) $(LINKDEST) $@
+$(ROOTDIR)/%: $(PSM_SHARED_HDR_DIR)/%
+	$(INS.file)
+
+$(ROOTDIR):
+	$(INS.dir)
 
 FRC:
 

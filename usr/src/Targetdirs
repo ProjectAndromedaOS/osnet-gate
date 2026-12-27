@@ -331,6 +331,8 @@ DIRS= \
 	/usr/sdk/lib/smbfs \
 	/usr/sdk/lib/smbsrv \
 	/usr/sdk/lib/vscan \
+	/usr/sdk/share \
+	/usr/sdk/share/man \
 	/usr/share  \
 	/usr/share/applications \
 	/usr/share/audio \

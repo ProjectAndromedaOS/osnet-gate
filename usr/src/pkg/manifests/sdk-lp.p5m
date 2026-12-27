@@ -31,7 +31,6 @@ set name=pkg.description value="Development link for libprint"
 set name=info.classification value=org.opensolaris.category.2008:System/Printing
 set name=org.opensolaris.noincorp value=true
 set name=variant.arch value=$(ARCH)
-dir  path=usr group=sys
 dir  path=usr/sdk
 dir  path=usr/sdk/lib
 link path=usr/sdk/lib/libprint.so target=../../lib/libprint.so.2

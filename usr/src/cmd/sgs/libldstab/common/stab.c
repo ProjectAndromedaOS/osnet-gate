@@ -21,11 +21,12 @@
 
 /*
  * Copyright 2008 Sun Microsystems, Inc.  All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  * Use is subject to license terms.
  */
 
 /*
- * The sharable object /usr/lib/libldstab.so.1 is a link-editor
+ * The shared object libldstab.so.1 is a link-editor
  * support library that was used to compress the stab table by
  * eliminating duplicate include file entries. The link-editor would
  * load it by default, unless the user explicitly supplied a support
@@ -44,14 +45,8 @@
  * no longer deliver a program named sbfocus. The link-editor no longer
  * loads libldstab.so.1 by default, and it is no longer documented in the LLM.
  *
- * The current version of /usr/lib/libldstab.so.1 is a stub that exists
- * solely for backward compatibility. In the case where an existing
- *  Makefile  still follows the old advice in the LLM and supplies
- * '-S libldstab.so.1' to the link-editor command line, this object
- * will be loaded. It specifies a support library version of
- * LD_SUP_VNONE, which indicates to the link-editor that it is
- * not needed and should be quietly unloaded. In this way, we
- * preserve the old documented interface without undue overhead.
+ * The SDK provides this stub for explicit loads via ld -S or SGS_SUPPORT.
+ * The object reports LD_SUP_VNONE so the link-editor unloads it silently.
  */
 
 

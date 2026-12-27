@@ -11,11 +11,14 @@
 
 #
 # Copyright 2015, Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 PROG= ctfdiff
 
 include ../Makefile.cmd
+
+ROOTBIN=	$(ROOT)/usr/sdk/bin
 
 CFLAGS += $(CCVERBOSE)
 LDLIBS += -lctf
@@ -25,6 +28,9 @@ LDLIBS += -lctf
 all: $(PROG)
 
 install: all $(ROOTPROG)
+
+$(ROOTBIN)/%: %
+	$(INS.file)
 
 clean:
 

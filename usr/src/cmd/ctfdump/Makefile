@@ -11,11 +11,14 @@
 
 #
 # Copyright 2018 Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 PROG= ctfdump
 
 include ../Makefile.cmd
+
+ROOTBIN=	$(ROOT)/usr/sdk/bin
 
 CFLAGS += $(CCVERBOSE)
 LDLIBS += -lctf
@@ -27,6 +30,9 @@ CSTD = $(CSTD_GNU99)
 all: $(PROG)
 
 install: all $(ROOTPROG)
+
+$(ROOTBIN)/%: %
+	$(INS.file)
 
 clean:
 

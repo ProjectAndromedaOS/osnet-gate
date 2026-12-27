@@ -23,6 +23,3 @@ PSM_SHARED_HDRS = \
 	smt_machcpu.h
 
 PSM_SHARED_HDR_DIR = $(UTSBASE)/intel/sys
-
-$(USR_PSM_ISYS_DIR)/%: $(PSM_SHARED_HDR_DIR)/% $(USR_PSM_ISYS_DIR)
-	$(INS.file)
