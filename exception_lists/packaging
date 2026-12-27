@@ -394,7 +394,6 @@ usr/sdk/lib/amd64/libast.so			i386
 usr/sdk/lib/libdll.so
 usr/sdk/lib/amd64/libdll.so			i386
 # libpp (a helper library needed by AST's msgcc)
-usr/sdk/lib/libpp.so
 usr/lib/locale/C/LC_MESSAGES/libpp
 # libcmd
 usr/sdk/lib/libcmd.so

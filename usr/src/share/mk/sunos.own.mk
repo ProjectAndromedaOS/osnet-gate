@@ -168,7 +168,7 @@ _MAKE_PATH!=	command -v ${.MAKE} 2>/dev/null || echo ${.MAKE}
 
 .if !exists(${TOOL_MAKE}) && ${NATIVE_BUILD} == "yes"
 .error ${TOOL_MAKE} does not exist: a native build needs the installed\
-    Andromeda SDK (developer/build/make)
+    Andromeda SDK (sdk/build/make)
 .elif !exists(${TOOL_MAKE})
 .error ${TOOL_MAKE} does not exist: build.sh builds it\
     (usr/src/tools/make)

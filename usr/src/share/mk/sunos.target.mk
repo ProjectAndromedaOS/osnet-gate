@@ -63,8 +63,8 @@ TARGET_UNAVAILABLE=
 .for t in ${TARGET_CC} ${TARGET_CXX} ${TARGET_AR} ${TARGET_RANLIB} ${_SDK_BINDIR_}/ld
 .if empty(TARGET_UNAVAILABLE) && !exists(${t})
 TARGET_UNAVAILABLE=	${t} is not installed: a native build needs\
-    the toolchain of the Andromeda SDK (developer/llvm,\
-    developer/llvm/clang, sdk/linker)
+    the toolchain of the Andromeda SDK (sdk/llvm,\
+    sdk/llvm/clang, sdk/linker)
 .endif
 .endfor
 .else

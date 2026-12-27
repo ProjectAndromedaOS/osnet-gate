@@ -20,6 +20,7 @@
 #
 #
 # Copyright (c) 1996, 2010, Oracle and/or its affiliates. All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 # Copyright (c) 2018, Joyent, Inc.
 # Copyright 2019 OmniOS Community Edition (OmniOSce) Association.
 #
@@ -28,6 +29,9 @@ PROG=		ar
 XPG4PROG=	ar
 
 include		$(SRC)/cmd/Makefile.cmd
+
+ROOTBIN=	$(ROOT)/usr/sdk/bin
+ROOTXPG4BIN=	$(ROOTBIN)/xpg4
 include		$(SRC)/cmd/sgs/Makefile.com
 
 COMOBJ=		main.o		file.o		cmd.o
@@ -37,8 +41,8 @@ BLTOBJ =	msg.o
 OBJS=		$(BLTOBJ:%=objs/%) $(COMOBJ:%=objs/%)
 XPG4OBJS=	$(BLTOBJ:%=objs.xpg4/%) $(COMOBJ:%=objs.xpg4/%)
 
-LLDFLAGS =	'-R$$ORIGIN/../../lib'
-LLDFLAGS64 =	'-R$$ORIGIN/../../../lib/$(MACH64)'
+LLDFLAGS =	'-R$$ORIGIN/../../../lib'
+LLDFLAGS64 =	'-R$$ORIGIN/../../../../lib/$(MACH64)'
 CPPFLAGS=	-I. -I../../include $(CPPFLAGS.master) -I$(ELFCAP)
 CFLAGS +=	$(CCVERBOSE)
 CSTD=	$(CSTD_GNU99)

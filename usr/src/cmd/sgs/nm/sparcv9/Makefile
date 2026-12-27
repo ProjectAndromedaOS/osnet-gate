@@ -20,6 +20,7 @@
 #
 #
 # Copyright 2010 Sun Microsystems, Inc.  All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 # Use is subject to license terms.
 #
 # Copyright 2019 OmniOS Community Edition (OmniOSce) Association.
@@ -30,6 +31,8 @@ PROG=		nm
 ARFORMAT=	PORTAR
 
 include		../../../Makefile.cmd
+
+ROOTBIN=	$(ROOT)/usr/sdk/bin
 include		../../Makefile.com
 
 COMOBJS=	nm.o
@@ -38,7 +41,7 @@ OBJS=		$(COMOBJS)
 
 SRCS=		$(COMOBJS:%.o=../common/%.c)
 
-LDFLAGS +=	'-R$$ORIGIN/../../../lib/$(MACH64)'
+LDFLAGS +=	'-R$$ORIGIN/../../../../lib/$(MACH64)'
 INCLIST=	-I../../include -I../../include/sparc \
 		-I$(SRC)/uts/$(ARCH)/sys
 DEFLIST=	-DTARGET=SPARC -DSPARC=1 -D$(ARFORMAT) -DELF
@@ -60,10 +63,16 @@ $(PROG):	$(OBJS)
 		$(LINK.c) $(OBJS) -o $@ $(LDLIBS)
 		$(POST_PROCESS)
 
-install:	all $(ROOTPROG64) $(ROOTCCSBINLINK64)
+install:	all $(ROOTPROG64)
 
 clean:
 		$(RM) $(OBJS) $(CLEANFILES)
 
 include		../../../Makefile.targ
 include		$(SRC)/Makefile.master.64
+
+$(ROOTBIN)/%: %
+	$(INS.file)
+
+$(ROOTBIN64)/%: %
+	$(INS.file)

@@ -29,7 +29,6 @@ _MANFILES=	Intro.5				\
 		admin.5				\
 		alias.5				\
 		aliases.5			\
-		au.5				\
 		audit.log.5			\
 		audit_class.5			\
 		audit_event.5			\
@@ -123,7 +122,6 @@ _MANFILES=	Intro.5				\
 		nfssec.conf.5			\
 		nodename.5			\
 		nologin.5			\
-		note.5				\
 		notrouter.5			\
 		nscd.conf.5			\
 		nsmbrc.5			\
@@ -206,9 +204,12 @@ MANFILES=	$(_MANFILES) $($(MACH)_MANFILES)
 
 i386_MANLINK_SRC=	Manlink.i386
 
+SDKMANFILES=	note.5 \
+		au.5
+
 .KEEP_STATE:
 
 include		$(SRC)/man/Makefile.man
 
-install:	$(ROOTMANFILES) $(MANLINK_SRCS)
+install:	$(ROOTMANFILES) $(ROOTSDKMANFILES) $(MANLINK_SRCS)
 	$(MANLINK_INSTALL)

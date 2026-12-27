@@ -29,7 +29,7 @@
 # The link-editor does not use this file automatically, so one must use the
 # -M option to cc or ld:
 #
-#       cc -M /usr/sdk/lib/map.execdata myprogram.c
+#       cc -M /usr/sdk/lib/ld/map.execdata myprogram.c
 #
 
 $mapfile_version 2
@@ -44,4 +44,4 @@ LOAD_SEGMENT data {
 #
 # LOAD_SEGMENT bss { FLAGS = READ WRITE EXECUTE };
 #
-# See also /usr/sdk/lib/map.noexdata.
+# See also /usr/sdk/lib/ld/map.noexdata.

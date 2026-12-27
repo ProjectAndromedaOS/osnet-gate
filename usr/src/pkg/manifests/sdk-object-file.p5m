@@ -1,0 +1,128 @@
+#
+# CDDL HEADER START
+#
+# The contents of this file are subject to the terms of the
+# Common Development and Distribution License (the "License").
+# You may not use this file except in compliance with the License.
+#
+# You can obtain a copy of the license at usr/src/OPENSOLARIS.LICENSE
+# or http://www.opensolaris.org/os/licensing.
+# See the License for the specific language governing permissions
+# and limitations under the License.
+#
+# When distributing Covered Code, include this CDDL HEADER in each
+# file and include the License file at usr/src/OPENSOLARIS.LICENSE.
+# If applicable, add the following below this CDDL HEADER, with the
+# fields enclosed by brackets "[]" replaced with your own identifying
+# information: Portions Copyright [yyyy] [name of copyright owner]
+#
+# CDDL HEADER END
+#
+
+#
+# Copyright (c) 2010, Oracle and/or its affiliates. All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
+# Copyright 2019 OmniOS Community Edition (OmniOSce) Association.
+# Copyright 2020 Joyent, Inc.
+#
+
+set name=pkg.fmri value=pkg:/sdk/object-file@$(PKGVERS)
+set name=pkg.summary value="Object development tools and code generators"
+set name=info.classification value=org.opensolaris.category.2008:Development/System
+set name=org.opensolaris.noincorp value=true
+set name=variant.arch value=$(ARCH)
+dir  path=usr/sdk
+dir  path=usr/sdk/bin
+dir  path=usr/sdk/lib
+dir  path=usr/sdk/share
+dir  path=usr/sdk/share/man
+dir  path=usr/sdk/share/man/man1
+file path=usr/sdk/bin/lex mode=0555
+file path=usr/sdk/bin/yacc mode=0555
+file path=usr/sdk/lib/nceucform
+file path=usr/sdk/lib/ncform
+file path=usr/sdk/lib/nrform
+file path=usr/sdk/lib/yaccpar
+file path=usr/sdk/share/man/man1/lex.1
+file path=usr/sdk/share/man/man1/yacc.1
+dir  path=usr/sdk/bin/$(ARCH64)
+dir  path=usr/sdk/bin/xpg4
+file path=usr/sdk/bin/$(ARCH64)/ar mode=0555
+file path=usr/sdk/bin/$(ARCH64)/elfedit mode=0555
+file path=usr/sdk/bin/$(ARCH64)/mcs mode=0555
+file path=usr/sdk/bin/$(ARCH64)/nm mode=0555
+hardlink path=usr/sdk/bin/$(ARCH64)/strip target=../../bin/$(ARCH64)/mcs
+file path=usr/sdk/bin/ar mode=0555
+file path=usr/sdk/bin/elfedit mode=0555
+file path=usr/sdk/bin/error mode=0555
+file path=usr/sdk/bin/gprof mode=0555
+file path=usr/sdk/bin/lorder mode=0555
+file path=usr/sdk/bin/mcs mode=0555
+file path=usr/sdk/bin/nm mode=0555
+file path=usr/sdk/bin/ranlib mode=0555
+file path=usr/sdk/bin/rpcgen mode=0555
+hardlink path=usr/sdk/bin/strip target=../bin/mcs
+file path=usr/sdk/bin/symorder mode=0555
+file path=usr/sdk/bin/unifdef mode=0555
+dir  path=usr/sdk/lib/elfedit
+dir  path=usr/sdk/lib/elfedit/$(ARCH64)
+file path=usr/sdk/lib/elfedit/$(ARCH64)/cap.so
+file path=usr/sdk/lib/elfedit/$(ARCH64)/dyn.so
+file path=usr/sdk/lib/elfedit/$(ARCH64)/ehdr.so
+file path=usr/sdk/lib/elfedit/$(ARCH64)/phdr.so
+file path=usr/sdk/lib/elfedit/$(ARCH64)/shdr.so
+file path=usr/sdk/lib/elfedit/$(ARCH64)/str.so
+file path=usr/sdk/lib/elfedit/$(ARCH64)/sym.so
+file path=usr/sdk/lib/elfedit/$(ARCH64)/syminfo.so
+link path=usr/sdk/lib/elfedit/32 target=.
+link path=usr/sdk/lib/elfedit/64 target=$(ARCH64)
+file path=usr/sdk/lib/elfedit/cap.so
+file path=usr/sdk/lib/elfedit/dyn.so
+file path=usr/sdk/lib/elfedit/ehdr.so
+file path=usr/sdk/lib/elfedit/phdr.so
+file path=usr/sdk/lib/elfedit/shdr.so
+file path=usr/sdk/lib/elfedit/str.so
+file path=usr/sdk/lib/elfedit/sym.so
+file path=usr/sdk/lib/elfedit/syminfo.so
+file path=usr/sdk/lib/gprof.callg.blurb mode=0444
+file path=usr/sdk/lib/gprof.flat.blurb mode=0444
+file path=usr/sdk/share/man/man1/ar.1
+file path=usr/sdk/share/man/man1/elfedit.1
+file path=usr/sdk/share/man/man1/gprof.1
+file path=usr/sdk/share/man/man1/lorder.1
+file path=usr/sdk/share/man/man1/mcs.1
+file path=usr/sdk/share/man/man1/nm.1
+file path=usr/sdk/share/man/man1/ranlib.1
+file path=usr/sdk/share/man/man1/rpcgen.1
+file path=usr/sdk/share/man/man1/strip.1
+file path=usr/sdk/share/man/man1/symorder.1
+file path=usr/sdk/share/man/man1/unifdef.1
+file path=usr/sdk/bin/$(ARCH64)/elfwrap mode=0555
+file path=usr/sdk/bin/elfwrap mode=0555
+file path=usr/sdk/bin/exstr mode=0555
+file path=usr/sdk/bin/regcmp mode=0555
+file path=usr/sdk/share/man/man1/elfwrap.1
+file path=usr/sdk/share/man/man1/exstr.1
+file path=usr/sdk/share/man/man1/regcmp.1
+file path=usr/sdk/bin/xpg4/ar mode=0555
+file path=usr/sdk/bin/xpg4/nm mode=0555
+dir  path=usr/sdk/bin/has
+file path=usr/sdk/bin/has/ctags mode=0555
+file path=usr/sdk/bin/xpg4/ctags mode=0555
+link path=usr/sdk/bin/ctags target=has/ctags mediator=ctags \
+    mediator-implementation=illumos
+dir  path=usr/sdk/share/man/man1has
+file path=usr/sdk/share/man/man1has/ctags.1has
+link path=usr/sdk/share/man/man1/ctags.1 \
+    target=../man1has/ctags.1has mediator=ctags mediator-implementation=illumos
+link path=usr/sdk/bin/$(ARCH64)/size target=../../bin/size
+file path=usr/sdk/bin/demangle mode=0555
+file path=usr/sdk/bin/dis mode=0555
+file path=usr/sdk/bin/lari mode=0555
+file path=usr/sdk/bin/size mode=0555
+file path=usr/sdk/share/man/man1/demangle.1
+file path=usr/sdk/share/man/man1/dis.1
+file path=usr/sdk/share/man/man1/lari.1
+file path=usr/sdk/share/man/man1/size.1
+license cr_Sun license=cr_Sun
+license lic_CDDL license=lic_CDDL

@@ -43,7 +43,7 @@ include $(SRC)/cmd/Makefile.cmd
 
 ROOTBIN=	$(ROOT)/usr/sdk/bin
 
-ROOTLIBAPPCERT = $(ROOT)/usr/sdk/lib
+ROOTLIBAPPCERT = $(ROOT)/usr/sdk/lib/appcert
 ROOTAPPCERTFILES = $(APPCERT_SUBCMDS:%=$(ROOTLIBAPPCERT)/%)	\
 		  $(MODULES:%=$(ROOTLIBAPPCERT)/%)
 

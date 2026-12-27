@@ -21,6 +21,7 @@
 #
 #
 # Copyright 2004 Sun Microsystems, Inc.  All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 # Use is subject to license terms.
 #
 # Copyright 2015 RackTop Systems.
@@ -42,13 +43,13 @@ include ../../Makefile.targ
 # not linted
 SMATCH=off
 
-ROOTADBDIR32	= $(ROOT)/usr/lib/adb
-ROOTADBDIR64	= $(ROOT)/usr/lib/adb/$(MACH64)
+ROOTADBDIR32	= $(ROOT)/usr/sdk/lib/adb
+ROOTADBDIR64	= $(ROOT)/usr/sdk/lib/adb/$(MACH64)
 ROOTADBDIR	= $(ROOTADBDIR32)
 
 ROOTPROGS	= $(PROGS:%=$(ROOTADBDIR)/%)
 ROOTOBJS	= $(OBJS:%=$(ROOTADBDIR)/%)
-ROOTSCRIPTS	= $(SCRIPTS:%=$(ROOTADBDIR)/%)
+ROOTSCRIPTS	= $(SCRIPTS:%=$(ROOT)/usr/sdk/bin/%)
 
 FILEMODE	= 0644
 $(ROOTPROGS) $(ROOTSCRIPTS) := FILEMODE = 0755
@@ -70,6 +71,9 @@ adbgen%: ../common/adbgen%.c
 	$(RM) $@
 	cat $< >$@
 	chmod +x $@
+
+$(ROOT)/usr/sdk/bin/%: %
+	$(INS.file)
 
 $(ROOTADBDIR32)/%: % $(ROOTADBDIR32)
 	$(INS.file)

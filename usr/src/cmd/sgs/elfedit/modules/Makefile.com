@@ -21,6 +21,7 @@
 
 #
 # Copyright 2010 Sun Microsystems, Inc.  All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 # Use is subject to license terms.
 #
 # Copyright 2019 OmniOS Community Edition (OmniOSce) Association.
@@ -108,8 +109,8 @@ BLTFILES =	$(BLTDEFS) $(BLTDATA)
 CLEANFILES +=	$(BLTFILES) $(PICDIR)/*
 CLOBBERFILES +=	$(ELFEDITLIBS)
 
-ROOTELFEDITDIR=		$(ROOT)/usr/lib/elfedit
-ROOTELFEDITDIR64=	$(ROOT)/usr/lib/elfedit/$(MACH64)
+ROOTELFEDITDIR=		$(ROOT)/usr/sdk/lib/elfedit
+ROOTELFEDITDIR64=	$(ROOT)/usr/sdk/lib/elfedit/$(MACH64)
 ROOTELFEDITLIBS=	$(ROOTELFEDITDIR)/$(MTARG)$(CAP_LIB) \
 			$(ROOTELFEDITDIR)/$(MTARG)$(DYN_LIB) \
 			$(ROOTELFEDITDIR)/$(MTARG)$(EHDR_LIB) \

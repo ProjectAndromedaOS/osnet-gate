@@ -20,6 +20,7 @@
 #
 #
 # Copyright 2009 Sun Microsystems, Inc.  All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 # Use is subject to license terms.
 #
 # Copyright (c) 2018, Joyent, Inc.
@@ -102,6 +103,10 @@ lint: lintcheck
 #
 # Include library targets
 #
+ROOTSDKLIBDIR=	$(ROOT)/usr/sdk/lib/ucb
+SDKLINKPATH=	../../../ucblib/
+SDKLINKPATH64=	../../../../ucblib/$(MACH64)/
+
 include $(SRC)/lib/Makefile.targ
 
 objs/%.o pics/%.o: ../%.c

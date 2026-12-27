@@ -20,6 +20,7 @@
 #
 #
 # Copyright (c) 2013 Gary Mills
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 # Copyright 2008 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
@@ -30,6 +31,8 @@
 PROG=		error
 
 include		../../../Makefile.cmd
+
+ROOTBIN=	$(ROOT)/usr/sdk/bin
 
 OBJS=		errormain.o errorinput.o errorpi.o errorsubr.o \
 		errorfilter.o errortouch.o
@@ -55,9 +58,12 @@ $(PROG):	$(OBJS)
 		$(LINK.c) $(OBJS) -o $@ $(LDLIBS)
 		$(POST_PROCESS)
 
-install:	all $(ROOTPROG) $(ROOTCCSBINLINK)
+install:	all $(ROOTPROG)
 
 clean:
 		$(RM) $(OBJS) $(CLEANFILES)
 
 include		../../../Makefile.targ
+
+$(ROOTBIN)/%: %
+	$(INS.file)

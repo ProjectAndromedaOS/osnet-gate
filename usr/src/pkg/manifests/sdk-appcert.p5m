@@ -36,16 +36,17 @@ dir  path=usr/sdk
 dir  path=usr/sdk/bin
 file path=usr/sdk/bin/appcert mode=0555
 dir  path=usr/sdk/lib
-file path=usr/sdk/lib/AppcertUtil.pm mode=0555
-file path=usr/sdk/lib/abi_index mode=0555
-file path=usr/sdk/lib/etc.alt mode=0444
-file path=usr/sdk/lib/etc.scoped mode=0444
-file path=usr/sdk/lib/etc.tweaks mode=0444
-file path=usr/sdk/lib/etc.warn mode=0444
-file path=usr/sdk/lib/static_prof mode=0555
-file path=usr/sdk/lib/symcheck mode=0555
-file path=usr/sdk/lib/symprof mode=0555
-file path=usr/sdk/lib/symreport mode=0555
+dir  path=usr/sdk/lib/appcert
+file path=usr/sdk/lib/appcert/AppcertUtil.pm mode=0555
+file path=usr/sdk/lib/appcert/abi_index mode=0555
+file path=usr/sdk/lib/appcert/etc.alt mode=0444
+file path=usr/sdk/lib/appcert/etc.scoped mode=0444
+file path=usr/sdk/lib/appcert/etc.tweaks mode=0444
+file path=usr/sdk/lib/appcert/etc.warn mode=0444
+file path=usr/sdk/lib/appcert/static_prof mode=0555
+file path=usr/sdk/lib/appcert/symcheck mode=0555
+file path=usr/sdk/lib/appcert/symprof mode=0555
+file path=usr/sdk/lib/appcert/symreport mode=0555
 dir  path=usr/sdk/share
 dir  path=usr/sdk/share/man
 dir  path=usr/sdk/share/man/man1

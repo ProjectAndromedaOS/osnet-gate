@@ -104,6 +104,7 @@ KRTLD_I386 = $(SRC)/uts/intel/ia32/krtld
 KRTLD_AMD64 = $(SRC)/uts/intel/amd64/krtld
 
 
+CPPFLAGS +=	-DLDSTAB64='"/usr/sdk/lib/$(MACH64)/libldstab.so.1"'
 CPPFLAGS +=	-DUSE_LIBLD_MALLOC -I$(SRC)/lib/libc/inc \
 		    -I$(SRC)/uts/common/krtld \
 		    -I $(SRC)/uts/common

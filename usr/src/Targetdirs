@@ -308,6 +308,8 @@ DIRS= \
 	/usr/sbin/$(MACH32) \
 	/usr/sdk \
 	/usr/sdk/bin \
+	/usr/sdk/bin/has \
+	/usr/sdk/bin/xpg4 \
 	/usr/sdk/include \
 	/usr/sdk/include/ads \
 	/usr/sdk/include/ast \
@@ -322,7 +324,13 @@ DIRS= \
 	/usr/sdk/include/security \
 	/usr/sdk/include/sys/crypto \
 	/usr/sdk/include/tsol \
+	/usr/sdk/include/xpg4 \
 	/usr/sdk/lib \
+	/usr/sdk/lib/adb \
+	/usr/sdk/lib/appcert \
+	/usr/sdk/lib/dtrace \
+	/usr/sdk/lib/dtrace/64 \
+	/usr/sdk/lib/elfedit \
 	/usr/sdk/lib/fm \
 	/usr/sdk/lib/krb5 \
 	/usr/sdk/lib/nfs \
@@ -330,9 +338,12 @@ DIRS= \
 	/usr/sdk/lib/scsi \
 	/usr/sdk/lib/smbfs \
 	/usr/sdk/lib/smbsrv \
+	/usr/sdk/lib/ucb \
 	/usr/sdk/lib/vscan \
+	/usr/sdk/lib/xpg4 \
 	/usr/sdk/share \
 	/usr/sdk/share/man \
+	/usr/sdk/share/man/man1 \
 	/usr/share  \
 	/usr/share/applications \
 	/usr/share/audio \
@@ -354,7 +365,6 @@ DIRS= \
 	/usr/ucblib \
 	/usr/xpg4 \
 	/usr/xpg4/bin \
-	/usr/xpg4/include \
 	/usr/xpg4/lib \
 	/usr/xpg6 \
 	/usr/xpg6/bin \
@@ -476,7 +486,11 @@ DIRS64= \
 	/usr/lib/abi/$(MACH64) \
 	/usr/lib/varpd/$(MACH64) \
 	/usr/sbin/$(MACH64) \
+	/usr/sdk/bin/$(MACH64) \
 	/usr/sdk/lib/$(MACH64) \
+	/usr/sdk/lib/elfedit/$(MACH64) \
+	/usr/sdk/lib/ucb/$(MACH64) \
+	/usr/sdk/lib/xpg4/$(MACH64) \
 	/usr/sdk/lib/fm/$(MACH64) \
 	/usr/sdk/lib/krb5/$(MACH64) \
 	/usr/sdk/lib/scsi/$(MACH64) \

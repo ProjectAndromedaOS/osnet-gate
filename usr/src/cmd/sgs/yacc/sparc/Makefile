@@ -37,11 +37,9 @@ all:		$(PROG)
 
 all_lib:	$(LIBS)
 
-install:	all $(ROOTPROG) $(ROOTYACCPAR) $(ROOTCCSBINLINK)
+install:	all $(ROOTPROG) $(ROOTYACCPAR)
 
 install_lib:	all_lib $(ROOTLIBS) $(ROOTSDKLINKS) $(DYNLINKLIB)
-		$(RM) $(ROOTCCSBIN)/yaccpar
-		$(SYMLINK) ../../share/lib/ccs/yaccpar $(ROOTCCSBIN)/yaccpar
 
 include		../Makefile.targ
 include		../../../Makefile.targ

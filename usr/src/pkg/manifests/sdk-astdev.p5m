@@ -25,17 +25,33 @@
 #
 
 set name=pkg.fmri value=pkg:/sdk/astdev@$(PKGVERS)
-set name=pkg.summary value="AST preprocessor header files"
+set name=pkg.summary value="AST development tools"
 set name=pkg.description \
-    value="C header files of libpp, the AST C preprocessor library"
+    value="AST catalog tools and preprocessor headers"
 set name=info.classification \
     value="org.opensolaris.category.2008:System/Software Management"
 set name=org.opensolaris.noincorp value=true
 set name=variant.arch value=$(ARCH)
 dir  path=usr/sdk
+dir  path=usr/sdk/bin
+dir  path=usr/sdk/share
+dir  path=usr/sdk/share/man
+dir  path=usr/sdk/share/man/man1
+file path=usr/sdk/bin/msgcc mode=0555
+file path=usr/sdk/bin/msgcpp mode=0555
+file path=usr/sdk/bin/msgcvt mode=0555
+file path=usr/sdk/bin/msggen mode=0555
+file path=usr/sdk/bin/msgget mode=0555
+file path=usr/sdk/share/man/man1/msgcc.1
+file path=usr/sdk/share/man/man1/msgcpp.1
+file path=usr/sdk/share/man/man1/msgcvt.1
+file path=usr/sdk/share/man/man1/msggen.1
+file path=usr/sdk/share/man/man1/msgget.1
 dir  path=usr/sdk/include
 dir  path=usr/sdk/include/ast
 file path=usr/sdk/include/ast/pp.h
 file path=usr/sdk/include/ast/ppkey.h
+dir  path=usr/sdk/lib
+link path=usr/sdk/lib/libpp.so target=../../lib/libpp.so.1
 license cr_Sun license=cr_Sun
 license usr/src/contrib/ast/LICENSE license=usr/src/contrib/ast/LICENSE

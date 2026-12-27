@@ -33,7 +33,7 @@
 set name=pkg.fmri value=pkg:/sdk/dtrace@$(PKGVERS)
 set name=pkg.summary value="DTrace development files"
 set name=pkg.description \
-    value="C header files of DTrace and development links for libdtrace"
+    value="DTrace headers, development links and link-time support objects"
 set name=info.classification \
     value=org.opensolaris.category.2008:Development/System
 set name=org.opensolaris.noincorp value=true
@@ -50,6 +50,10 @@ file path=usr/sdk/include/sys/fasttrap_isa.h
 file path=usr/sdk/include/sys/lockstat.h
 file path=usr/sdk/include/sys/sdt.h
 dir  path=usr/sdk/lib
+dir  path=usr/sdk/lib/dtrace
+dir  path=usr/sdk/lib/dtrace/64
+file path=usr/sdk/lib/dtrace/64/drti.o mode=0444
+file path=usr/sdk/lib/dtrace/drti.o mode=0444
 dir  path=usr/sdk/lib/$(ARCH64)
 link path=usr/sdk/lib/$(ARCH64)/libdtrace.so \
     target=../../../lib/$(ARCH64)/libdtrace.so.1

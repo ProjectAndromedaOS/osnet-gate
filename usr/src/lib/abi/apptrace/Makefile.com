@@ -20,6 +20,7 @@
 #
 #
 # Copyright 2006 Sun Microsystems, Inc.  All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 # Use is subject to license terms.
 #
 
@@ -28,6 +29,9 @@ VERS =		.1
 OBJECTS =	apptrace.o interceptlib.o abienv.o apptraceutil.o
 
 include ../../Makefile.abi
+
+ROOTLIBDIR=	$(ROOTSDKLIBDIR)
+ROOTLIBDIR64=	$(ROOTSDKLIBDIR64)
 
 LIBS =		$(DYNLIB)
 CPPFLAGS =      -I. $(CPPFLAGS.master)

@@ -2606,8 +2606,11 @@ Headers for C programs, including architecture-specific system headers.
 .RS 4n
 Startup objects, static libraries and shared library development links (for
 linking C programs). Each development link refers to its shared object in
-\fB/lib\fR or \fB/usr/lib\fR. This directory also contains example mapfiles
-for the link editor.
+\fB/lib\fR or \fB/usr/lib\fR.
+The \fBld\fR subdirectory contains example link-editor mapfiles.
+The \fBxpg4\fR subdirectory contains the X/Open Curses development links.
+To use the SDK pkg-config files, set \fBPKG_CONFIG_PATH\fR to the ABI-specific
+SDK library directory's \fBpkgconfig\fR subdirectory.
 .RE
 
 .sp

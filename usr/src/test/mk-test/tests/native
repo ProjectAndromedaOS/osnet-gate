@@ -59,6 +59,8 @@ for t in "tools:not available in a native build" \
 	    -n "$(grep -F "$op: ${t#*:}" "$MT_LOG/err")" -a \
 	    -z "$(grep -F "$SDK_MAKE" "$MT_LOG/err")"
 done
+missing_sdk="$SDK_MAKE is missing: a native build requires the"
+missing_sdk="$missing_sdk installed Andromeda SDK (sdk/build/make)"
 for op in build=share/mk/sdk install=share/mk/sdk clean=share/mk/sdk \
     cleandir=share/mk/sdk; do
 	if [ -e "$SDK_MAKE" ]; then
@@ -69,8 +71,7 @@ for op in build=share/mk/sdk install=share/mk/sdk clean=share/mk/sdk \
 	mt_bsc "$op"
 	mt_check "native $op without the SDK: status 1, nothing run or written" \
 	    test "$rc" = 1 -a ! -s "$MT_LOG/calls" -a "$(mt_snap)" = "$s" -a \
-	    -n "$(grep -F "$SDK_MAKE is missing: a native build requires the installed Andromeda SDK" \
-	    "$MT_LOG/err")"
+	    -n "$(grep -F "$missing_sdk" "$MT_LOG/err")"
 done
 MT_BSPATH=
 mt_bsc tools=make
@@ -97,7 +98,7 @@ else
 	mt_mk "$W/cwd" PATH="$W/sunos:$MT_PATH" "$MT_NB" -f "$W/own.mk" \
 	    HOST_MACHINE=i86pc HOST_MACHINE_ARCH=x86_64 -V '${NATIVE_BUILD}'
 	mt_status "a native build requires the make of the SDK" 1 \
-	    "$SDK_MAKE does not exist: a native build needs the installed Andromeda SDK (developer/build/make)"
+	    "$SDK_MAKE does not exist: a native build needs the installed Andromeda SDK (sdk/build/make)"
 fi
 
 mt_done

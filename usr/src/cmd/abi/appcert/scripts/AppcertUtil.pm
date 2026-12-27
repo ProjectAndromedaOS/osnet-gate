@@ -1669,7 +1669,7 @@ sub expand_expr
 
 #
 # Loads the binary stability information contained in the
-# /usr/sdk/lib/etc.* files.
+# /usr/sdk/lib/appcert/etc.* files.
 #
 sub load_misc_check_databases
 {

@@ -11,6 +11,7 @@
 
 #
 # Copyright 2011, Richard Lowe
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 # Copyright (c) 2012 by Delphix. All rights reserved.
 # Copyright 2014 Nexenta Systems, Inc.
 # Copyright 2014 Garrett D'Amore <garrett@damore.org>
@@ -111,7 +112,6 @@ _MANFILES=	Intro.7			\
 		pkcs11_softtoken.7	\
 		pkcs11_tpm.7		\
 		privileges.7		\
-		prof.7			\
 		rbac.7			\
 		regex.7			\
 		regexp.7		\
@@ -151,9 +151,11 @@ i386_MANFILES=	beastie.4th.7		\
 
 MANFILES=	$(_MANFILES) $($(MACH)_MANFILES)
 
+SDKMANFILES=	prof.7
+
 .KEEP_STATE:
 
 include		$(SRC)/man/Makefile.man
 
-install:	$(ROOTMANFILES) $(MANLINK_SRCS)
+install:	$(ROOTMANFILES) $(ROOTSDKMANFILES) $(MANLINK_SRCS)
 	$(MANLINK_INSTALL)

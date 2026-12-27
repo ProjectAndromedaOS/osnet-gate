@@ -16,8 +16,6 @@
 
 ../../../has/man/man1has/csh.1has
 	csh.1
-../../../has/man/man1has/ctags.1has
-	ctags.1
 ../../../has/man/man1has/edit.1has
 	edit.1
 ../../../has/man/man1has/file.1has

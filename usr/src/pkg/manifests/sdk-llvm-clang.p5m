@@ -11,7 +11,7 @@
 
 # Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
-set name=pkg.fmri value=pkg:/developer/llvm/clang@$(PKGVERS)
+set name=pkg.fmri value=pkg:/sdk/llvm/clang@$(PKGVERS)
 set name=pkg.summary value="Clang C, C++ and Objective-C compiler"
 set name=pkg.description \
     value="Clang, the LLVM C, C++ and Objective-C compiler, and its resource headers (usr/src/cmd/llvm)"

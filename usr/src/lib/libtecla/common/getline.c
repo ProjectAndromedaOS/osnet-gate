@@ -1,5 +1,6 @@
 /*
  * Copyright (c) 2000, 2001, 2002, 2003, 2004 by Martin C. Shepherd.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  *
  * All rights reserved.
  *
@@ -93,7 +94,7 @@
  * Under Solaris default Curses the output function that tputs takes is
  * declared to have a char argument. On all other systems and on Solaris
  * X/Open Curses (Issue 4, Version 2) it expects an int argument (using
- * c89 or options -I /usr/xpg4/include -L /usr/xpg4/lib -R /usr/xpg4/lib
+ * c89 or options -I /usr/sdk/include/xpg4 -L /usr/sdk/lib/xpg4 -R /usr/xpg4/lib
  * selects XPG4v2 Curses on Solaris 2.6 and later).
  *
  * Similarly, under Mac OS X, the return value of the tputs output

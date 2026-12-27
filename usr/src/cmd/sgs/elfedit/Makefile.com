@@ -21,6 +21,7 @@
 
 #
 # Copyright 2010 Sun Microsystems, Inc.  All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 # Use is subject to license terms.
 #
 # Copyright 2019 OmniOS Community Edition (OmniOSce) Association.
@@ -29,6 +30,8 @@
 PROG=		elfedit
 
 include		$(SRC)/cmd/Makefile.cmd
+
+ROOTBIN=	$(ROOT)/usr/sdk/bin
 include		$(SRC)/cmd/sgs/Makefile.com
 
 COMOBJ =	elfedit.o sys.o util.o elfconst.o
@@ -46,8 +49,8 @@ MAPFILE=	../common/mapfile-vers
 CPPFLAGS=	-I. -I../common -I../../include -I../../include/$(MACH) \
 		-I$(SRC)/lib/libc/inc -I$(SRC)/uts/$(ARCH)/sys \
 		$(CPPFLAGS.master) -I$(ELFCAP)
-LLDFLAGS =	'-R$$ORIGIN/../../lib'
-LLDFLAGS64 =	'-R$$ORIGIN/../../../lib/$(MACH64)'
+LLDFLAGS =	'-R$$ORIGIN/../../../lib'
+LLDFLAGS64 =	'-R$$ORIGIN/../../../../lib/$(MACH64)'
 LDFLAGS +=	$(VERSREF) -Wl,-M$(MAPFILE) $(LLDFLAGS)
 LDLIBS +=	$(ELFLIBDIR) -lelf $(LDDBGLIBDIR) -llddbg \
 		    $(CONVLIBDIR) -lconv -ltecla

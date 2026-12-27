@@ -212,7 +212,7 @@ Process files.
 .sp
 .ne 2
 .na
-\fB\fB/usr/sdk/lib/map.bssalign\fR \fR
+\fB\fB/usr/sdk/lib/ld/map.bssalign\fR \fR
 .ad
 .RS 29n
 A template link-editor \fBmapfile\fR for aligning bss (see NOTES).
@@ -275,7 +275,7 @@ To provide a heap that will be mapped with a large page size, an application
 can be built using a link-editor (\fBld\fR(1)) \fBmapfile\fR containing the
 \fBbss\fR segment declaration directive. Refer to the section Mapfile Option in
 the \fILinker and Libraries Guide\fR for more details of this directive and the
-template \fBmapfile\fR provided in \fB/usr/sdk/lib/map.bssalign\fR. Users are
+template \fBmapfile\fR provided in \fB/usr/sdk/lib/ld/map.bssalign\fR. Users are
 cautioned that an alignment specification may be machine-specific and may lose
 its benefit on different hardware platforms. A more flexible means of
 requesting the most optimal underlying page size may evolve in future releases.

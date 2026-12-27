@@ -21,6 +21,7 @@
 
 #
 # Copyright (c) 2010, Oracle and/or its affiliates. All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 # Copyright 2019 OmniOS Community Edition (OmniOSce) Association.
 #
 
@@ -37,7 +38,7 @@ ROOTPROG =	$(ROOTPROG64)
 
 all:		$(PROG)
 
-install:	all $(ROOTPROG64) $(ROOTCCSBINLINK64)
+install:	all $(ROOTPROG64)
 
 
 include		../Makefile.targ

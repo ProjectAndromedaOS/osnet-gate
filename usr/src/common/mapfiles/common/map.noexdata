@@ -32,15 +32,15 @@
 # The link-editor does not use this file automatically, so one must use the
 # -M option to cc or ld:
 #
-#       cc -M /usr/sdk/lib/map.noexdata myprogram.c
+#       cc -M /usr/sdk/lib/ld/map.noexdata myprogram.c
 #
 
 #
 # Executables can also create a separate non-executable bss segment.
 # This segment may use additional memory, but also results in a
-# non-executable heap.  See /usr/sdk/lib/map.noexbss.
+# non-executable heap.  See /usr/sdk/lib/ld/map.noexbss.
 #
-# See also /usr/sdk/lib/map.execdata.
+# See also /usr/sdk/lib/ld/map.execdata.
 
 $mapfile_version 2
 

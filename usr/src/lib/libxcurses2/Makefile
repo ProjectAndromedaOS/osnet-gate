@@ -20,6 +20,7 @@
 #
 #
 # Copyright 2006 Sun Microsystems, Inc.  All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 # Use is subject to license terms.
 # Copyright 2015 Igor Kozhukhov <ikozhukhov@gmail.com>
 #
@@ -47,7 +48,7 @@ $(NAMES)	src/libc/xcurses/keyindex.c	h/term.h
 
 # definitions for install_h target
 HDRS=		h/term.h h/curses.h h/unctrl.h
-ROOTHDRDIR=	$(ROOT)/usr/xpg4/include
+ROOTHDRDIR=	$(ROOT)/usr/sdk/include/xpg4
 ROOTHDRS=	$(HDRS:h/%=$(ROOTHDRDIR)/%)
 
 # install rule for install_h target

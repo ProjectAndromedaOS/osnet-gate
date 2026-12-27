@@ -16,6 +16,7 @@
 .\" Standard for Information Technology -- Portable Operating System
 .\" Interface (POSIX), The Open Group Base Specifications Issue 6,
 .\" Copyright (C) 2001-2004 by the Institute of Electrical and Electronics
+.\" Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 .\" Engineers, Inc and The Open Group.  In the event of any discrepancy
 .\" between these versions and the original IEEE and The Open Group
 .\" Standard, the original IEEE and The Open Group Standard is the referee
@@ -50,7 +51,7 @@
 ctags \- create a tags file for use with ex and vi
 .SH SYNOPSIS
 .nf
-\fB/usr/bin/ctags\fR [\fB-aBFtuvwx\fR] [\fB-f\fR \fItagsfile\fR] \fIfile\fR...
+\fB/usr/sdk/bin/ctags\fR [\fB-aBFtuvwx\fR] [\fB-f\fR \fItagsfile\fR] \fIfile\fR...
 .fi
 
 .LP

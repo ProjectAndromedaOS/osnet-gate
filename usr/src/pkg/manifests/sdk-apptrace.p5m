@@ -21,29 +21,30 @@
 
 #
 # Copyright (c) 2010, Oracle and/or its affiliates. All rights reserved.
-# Copyright 2015 Nexenta Systems, Inc. All rights reserved.
 # Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
-set name=pkg.fmri value=pkg:/SUNWcsd@$(PKGVERS)
-set name=pkg.renamed value=true
+set name=pkg.fmri value=pkg:/sdk/apptrace@$(PKGVERS)
+set name=pkg.summary value="Apptrace Utility"
+set name=pkg.description \
+    value="Apptrace utility for application tracing, including shared objects"
+set name=info.classification \
+    value=org.opensolaris.category.2008:Development/System
+set name=org.opensolaris.noincorp value=true
 set name=variant.arch value=$(ARCH)
-#
-# Preserve device administration when upgrading from SUNWcsd.
-#
-depend type=require fmri=system/device-administration \
-    variant.opensolaris.zone=global
-#
-# Preserve dynamic reconfiguration when upgrading from SUNWcsd.
-#
-depend type=require fmri=system/dynamic-reconfiguration \
-    variant.opensolaris.zone=global
-#
-# Preserve kernel configuration, device namespace and the path_to_inst manual
-# when upgrading from SUNWcsd.
-#
-depend type=require fmri=system/kernel
-#
-# Preserve the system event service when upgrading the global zone.
-#
-depend type=require fmri=system/system-events variant.opensolaris.zone=global
+dir  path=usr/sdk
+dir  path=usr/sdk/bin
+file path=usr/sdk/bin/apptrace mode=0555
+dir  path=usr/sdk/lib
+dir  path=usr/sdk/lib/$(ARCH64)
+file path=usr/sdk/lib/$(ARCH64)/apptrace.so.1
+file path=usr/sdk/lib/apptrace.so.1
+dir  path=usr/sdk/share
+dir  path=usr/sdk/share/man
+dir  path=usr/sdk/share/man/man1
+file path=usr/sdk/share/man/man1/apptrace.1
+legacy pkg=SUNWcstl \
+    desc="Apptrace utility for application tracing, including shared objects" \
+    name="Apptrace Utility"
+license cr_Sun license=cr_Sun
+license lic_CDDL license=lic_CDDL

@@ -164,7 +164,7 @@ _SDK_BINDIR_=	${TOOLDIR:H}/sdk
 EOT
 mt_mk "$W/cwd" "$MT_NB" -f "$W/native-target.mk" -V '${TARGET_UNAVAILABLE}'
 mt_value "native target construction requires the installed SDK link editor" \
-    "$W/sdk/ld is not installed: a native build needs the toolchain of the Andromeda SDK (developer/llvm, developer/llvm/clang, sdk/linker)"
+    "$W/sdk/ld is not installed: a native build needs the toolchain of the Andromeda SDK (sdk/llvm, sdk/llvm/clang, sdk/linker)"
 : > "$W/sdk/ld" || mt_abort "cannot create the linker fixture"
 mt_mk "$W/cwd" "$MT_NB" -f "$W/native-target.mk" \
     -V '${TARGET_CC} ${TARGET_CXX} ${TARGET_AR} ${TARGET_RANLIB}' \

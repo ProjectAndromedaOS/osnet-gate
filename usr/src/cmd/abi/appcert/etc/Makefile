@@ -32,7 +32,7 @@ SUFFIXES += .in
 
 .KEEP_STATE:
 
-ROOTLIBAPPCERT= $(ROOT)/usr/sdk/lib
+ROOTLIBAPPCERT= $(ROOT)/usr/sdk/lib/appcert
 
 ETC_FILES = etc.alt etc.scoped etc.tweaks etc.warn
 MESSAGES = etc.warn.po

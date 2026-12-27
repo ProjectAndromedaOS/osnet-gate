@@ -11,6 +11,7 @@
 
 #
 # Copyright 2011 Nexenta Systems, Inc.  All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 # Copyright 2024 OmniOS Community Edition (OmniOSce) Association.
 #
 
@@ -24,7 +25,7 @@ $(BUILD64)SUBDIRS += $(MACH64)
 # Install XPG4v2 header variants so that libtermcap can be used to
 # filter over libcurses(3xcurses).
 XHDRS =		termcap.h
-XROOTHDRDIR=	$(ROOT)/usr/xpg4/include
+XROOTHDRDIR=	$(ROOT)/usr/sdk/include/xpg4
 XROOTHDRS=	$(XHDRS:%=$(XROOTHDRDIR)/%)
 
 all :=		TARGET= all

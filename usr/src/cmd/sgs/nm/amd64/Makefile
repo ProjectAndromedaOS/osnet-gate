@@ -20,6 +20,7 @@
 #
 #
 # Copyright 2010 Sun Microsystems, Inc.  All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 # Use is subject to license terms.
 #
 # Copyright (c) 2019, Joyent, Inc.
@@ -31,6 +32,8 @@ PROG=		nm
 ARFORMAT=	PORTAR
 
 include		../../../Makefile.cmd
+
+ROOTBIN=	$(ROOT)/usr/sdk/bin
 include		../../Makefile.com
 
 COMOBJS=	nm.o
@@ -39,7 +42,7 @@ OBJS=		$(COMOBJS)
 
 SRCS=		$(COMOBJS:%.o=../common/%.c)
 
-LDFLAGS +=	'-R$$ORIGIN/../../../lib/$(MACH64)'
+LDFLAGS +=	'-R$$ORIGIN/../../../../lib/$(MACH64)'
 INCLIST=	-I../../include -I../../include/i386 \
 		-I$(SRC)/uts/$(ARCH)/sys
 CPPFLAGS=	$(INCLIST) $(DEFLIST) $(CPPFLAGS.master) -I$(ELFCAP)
@@ -60,10 +63,16 @@ $(PROG):	$(OBJS)
 		$(LINK.c) $(OBJS) -o $@ $(LDLIBS)
 		$(POST_PROCESS)
 
-install:	all $(ROOTPROG64) $(ROOTCCSBINLINK64)
+install:	all $(ROOTPROG64)
 
 clean:
 		$(RM) $(OBJS) $(CLEANFILES)
 
 include		../../../Makefile.targ
 include		$(SRC)/Makefile.master.64
+
+$(ROOTBIN)/%: %
+	$(INS.file)
+
+$(ROOTBIN64)/%: %
+	$(INS.file)

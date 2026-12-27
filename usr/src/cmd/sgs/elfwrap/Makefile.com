@@ -21,6 +21,7 @@
 
 #
 # Copyright 2010 Sun Microsystems, Inc.  All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 # Use is subject to license terms.
 #
 # Copyright 2019 OmniOS Community Edition (OmniOSce) Association.
@@ -29,6 +30,8 @@
 PROG=		elfwrap
 
 include		$(SRC)/cmd/Makefile.cmd
+
+ROOTBIN=	$(ROOT)/usr/sdk/bin
 include		$(SRC)/cmd/sgs/Makefile.com
 
 COMOBJ =	main.o

@@ -26,8 +26,8 @@
 
 include		$(SRC)/Makefile.master
 
-ROOTDIR=	$(ROOT)/usr/sdk/lib
-ROOTDIR64=	$(ROOT)/usr/sdk/lib/$(MACH64)
+ROOTDIR=	$(ROOT)/usr/sdk/lib/ld
+ROOTDIR64=	$(ROOT)/usr/sdk/lib/ld/$(MACH64)
 
 DIRS=		$(ROOTDIR) $(ROOTDIR64)
 FILES=

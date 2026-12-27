@@ -20,6 +20,7 @@
 #
 #
 # Copyright 2006 Sun Microsystems, Inc.  All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 # Use is subject to license terms.
 #
 # Copyright (c) 2018, Joyent, Inc.
@@ -89,6 +90,9 @@ LIBS =		$(DYNLIB)
 ROOTLIBDIR=	$(ROOT)/usr/xpg4/lib
 ROOTLIBDIR64=	$(ROOT)/usr/xpg4/lib/$(MACH64)
 ROOTLIBS=	$(LIBS:%=$(ROOTLIBDIR)/%)
+ROOTSDKLIBDIR=	$(ROOT)/usr/sdk/lib/xpg4
+SDKLINKPATH=	../../../xpg4/lib/
+SDKLINKPATH64=	../../../../xpg4/lib/$(MACH64)/
 
 LDLIBS += -lc
 

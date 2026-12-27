@@ -20,6 +20,7 @@
 #
 #
 # Copyright (c) 1993, 2010, Oracle and/or its affiliates. All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
 include		../Makefile.com
 
@@ -27,7 +28,7 @@ include		../Makefile.com
 
 all:		$(PROG) $(XPG4)
 
-install:	all $(ROOTPROG) $(ROOTXPG4PROG) $(ROOTCCSBINLINK)
+install:	all $(ROOTPROG) $(ROOTXPG4PROG)
 
 
 

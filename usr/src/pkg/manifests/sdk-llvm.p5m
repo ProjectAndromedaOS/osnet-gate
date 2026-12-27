@@ -11,7 +11,7 @@
 
 # Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
-set name=pkg.fmri value=pkg:/developer/llvm@$(PKGVERS)
+set name=pkg.fmri value=pkg:/sdk/llvm@$(PKGVERS)
 set name=pkg.summary value="LLVM compiler infrastructure tools"
 set name=pkg.description \
     value="LLVM binary utilities, assembler, disassembler, linker of LLVM IR, optimizer and static compiler (usr/src/cmd/llvm)"

@@ -20,6 +20,7 @@
 # CDDL HEADER END
 #
 #	Copyright (c) 1989 AT&T
+#	Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #	  All Rights Reserved
 #
 # Copyright (c) 1993, 2010, Oracle and/or its affiliates. All rights reserved.
@@ -36,7 +37,7 @@ else
 fi
 trap "rm -f $TDIR/$$symdef $TDIR/$$symref $TDIR/$$tmp; exit"  1 2 13 15
 PFX=
-WHERE=/usr/bin
+WHERE=/usr/sdk/bin
 
 USAGE="Usage: ${PFX}lorder file ..."
 for i in "$@"

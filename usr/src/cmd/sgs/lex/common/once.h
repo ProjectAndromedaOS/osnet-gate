@@ -20,6 +20,7 @@
  */
 /*
  * Copyright 2007 Sun Microsystems, Inc.  All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  * Use is subject to license terms.
  */
 
@@ -71,7 +72,7 @@ int	peek = '\n';	/* next input character */
 CHR	*pushptr = pushc;
 CHR	*slptr = slist;
 
-#define	NBASE "/usr/share/lib/ccs"
+#define	NBASE "/usr/sdk/lib"
 #define	CNAME "ncform"
 #define	RATNAME "nrform"
 #define	EUCNAME "nceucform"

@@ -20,6 +20,7 @@
 #
 #
 # Copyright 2009 Sun Microsystems, Inc.  All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 # Use is subject to license terms.
 #
 
@@ -34,7 +35,7 @@ INC1 = $(SRC)/ucbhead
 
 FILEMODE=	755
 
-LDLIBS +=  -lsocket -lrpcsvc -lnsl -L$(ROOT)/usr/ucblib -R /usr/ucblib -lucb -lbsm
+LDLIBS +=  -lsocket -lrpcsvc -lnsl -L$(ROOT)/usr/sdk/lib/ucb -R /usr/ucblib -lucb -lbsm
 
 CPPFLAGS = -I$(INC1) $(CPPFLAGS.master)
 CERRWARN += -_gcc=-Wno-parentheses

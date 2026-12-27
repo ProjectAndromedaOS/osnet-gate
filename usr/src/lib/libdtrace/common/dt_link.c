@@ -21,6 +21,7 @@
 
 /*
  * Copyright 2008 Sun Microsystems, Inc.  All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  * Use is subject to license terms.
  * Copyright 2016 Mark Johnston.
  */
@@ -1595,10 +1596,10 @@ dtrace_program_link(dtrace_hdl_t *dtp, dtrace_prog_t *pgp, uint_t dflags,
 
 		if (dtp->dt_oflags & DTRACE_O_LP64) {
 			(void) snprintf(drti, sizeof (drti),
-			    "%s/64/drti.o", _dtrace_libdir);
+			    "/usr/sdk/lib/dtrace/64/drti.o");
 		} else {
 			(void) snprintf(drti, sizeof (drti),
-			    "%s/drti.o", _dtrace_libdir);
+			    "/usr/sdk/lib/dtrace/drti.o");
 		}
 
 		len = snprintf(&tmp, 1, fmt, dtp->dt_ld_path, file, fd,

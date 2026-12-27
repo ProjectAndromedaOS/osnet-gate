@@ -16,6 +16,7 @@
 .\" Standard for Information Technology -- Portable Operating System
 .\" Interface (POSIX), The Open Group Base Specifications Issue 6,
 .\" Copyright (C) 2001-2004 by the Institute of Electrical and Electronics
+.\" Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 .\" Engineers, Inc and The Open Group.  In the event of any discrepancy
 .\" between these versions and the original IEEE and The Open Group
 .\" Standard, the original IEEE and The Open Group Standard is the referee
@@ -51,13 +52,13 @@ nm \- print name list of an object file
 .SH SYNOPSIS
 .LP
 .nf
-\fB/usr/bin/nm\fR [\fB-ACDhilnPprRsTuVv\fR] [\fB-efox\fR] [\fB-g\fR | \fB-u\fR]
+\fB/usr/sdk/bin/nm\fR [\fB-ACDhilnPprRsTuVv\fR] [\fB-efox\fR] [\fB-g\fR | \fB-u\fR]
      [\fB-t\fR \fIformat\fR] \fIfile\fR...
 .fi
 
 .LP
 .nf
-\fB/usr/xpg4/bin/nm\fR [\fB-ACDhilnPprRsTuVv\fR] [\fB-efox\fR] [\fB-g\fR | \fB-u\fR]
+\fB/usr/sdk/bin/xpg4/nm\fR [\fB-ACDhilnPprRsTuVv\fR] [\fB-efox\fR] [\fB-g\fR | \fB-u\fR]
      [\fB-t\fR \fIformat\fR] \fIfile\fR...
 .fi
 
@@ -403,7 +404,7 @@ The offset is written in hexadecimal.
 This option has been deprecated. For more information, see \fBNOTES\fR below.
 .RE
 
-.SS "/usr/bin/nm"
+.SS "/usr/sdk/bin/nm"
 .ne 2
 .na
 \fB\fB-u\fR\fR
@@ -412,7 +413,7 @@ This option has been deprecated. For more information, see \fBNOTES\fR below.
 Prints undefined symbols only.
 .RE
 
-.SS "/usr/xpg4/bin/nm"
+.SS "/usr/sdk/bin/xpg4/nm"
 .ne 2
 .na
 \fB\fB-u\fR\fR

@@ -21,6 +21,7 @@
 #
 #
 # Copyright 2004 Sun Microsystems, Inc.  All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 # Use is subject to license terms.
 #
 # ident	"%Z%%M%	%I%	%E% SMI"
@@ -36,7 +37,12 @@ CFLAGS += $(CCVERBOSE)
 
 all:		$(PROG)
 
+ROOTBIN=	$(ROOT)/usr/sdk/bin
+
 install:	all .WAIT $(ROOTPROG)
+
+$(ROOTBIN)/%: %
+	$(INS.file)
 
 clean:
 

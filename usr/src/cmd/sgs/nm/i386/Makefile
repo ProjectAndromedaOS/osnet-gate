@@ -20,6 +20,7 @@
 #
 #
 # Copyright (c) 1993, 2010, Oracle and/or its affiliates. All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 # Copyright (c) 2019, Joyent, Inc.
 # Copyright 2019 OmniOS Community Edition (OmniOSce) Association.
@@ -31,6 +32,9 @@ XPG4PROG=	nm
 ARFORMAT=	PORTAR
 
 include		../../../Makefile.cmd
+
+ROOTBIN=	$(ROOT)/usr/sdk/bin
+ROOTXPG4BIN=	$(ROOTBIN)/xpg4
 include		../../Makefile.com
 
 COMOBJS=	nm.o
@@ -40,7 +44,7 @@ XPG4OBJS=	objs.xpg4/nm.o
 
 SRCS=		$(COMOBJS:%.o=../common/%.c)
 
-LLDFLAGS =	'-R$$ORIGIN/../../lib'
+LLDFLAGS =	'-R$$ORIGIN/../../../lib'
 INCLIST=	-I../../include -I../../include/i386 \
 		-I$(SRC)/uts/$(ARCH)/sys
 DEFLIST=	-DTARGET=I386 -DI386=1 -D$(ARFORMAT) -DELF
@@ -74,9 +78,15 @@ $(XPG4OBJS):	objs.xpg4
 objs.xpg4:
 	-@mkdir -p $@
 
-install:	all $(ROOTPROG) $(ROOTXPG4PROG) $(ROOTCCSBINLINK)
+install:	all $(ROOTPROG) $(ROOTXPG4PROG)
 
 clean:
 		$(RM) $(OBJS) $(XPG4OBJS) $(CLEANFILES)
 
 include		../../../Makefile.targ
+
+$(ROOTBIN)/%: %
+	$(INS.file)
+
+$(ROOTXPG4BIN)/%: %.xpg4
+	$(INS.file)

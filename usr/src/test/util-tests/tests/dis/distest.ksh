@@ -12,6 +12,7 @@
 
 #
 # Copyright 2018 Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 #
@@ -42,7 +43,7 @@
 
 unalias -a
 dt_arg0=$(basename $0)
-dt_dis="/usr/bin/dis -qF libdis_test"
+dt_dis="/usr/sdk/bin/dis -qF libdis_test"
 dt_diff="/usr/bin/cmp -s"
 dt_defas="gas"
 dt_defarch=

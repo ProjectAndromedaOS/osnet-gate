@@ -30,6 +30,7 @@
 # Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
+<include system-library.man3xcurses.inc>
 set name=pkg.fmri value=pkg:/sdk/library@$(PKGVERS)
 set name=pkg.summary value="Core Operating System development links"
 set name=pkg.description value="Development links for the core shared libraries"
@@ -343,6 +344,18 @@ link path=usr/sdk/lib/scsi/$(ARCH64)/libsmp.so \
 link path=usr/sdk/lib/scsi/libscsi.so target=../../../lib/scsi/libscsi.so.1
 link path=usr/sdk/lib/scsi/libses.so target=../../../lib/scsi/libses.so.1
 link path=usr/sdk/lib/scsi/libsmp.so target=../../../lib/scsi/libsmp.so.1
+dir  path=usr/sdk/share
+dir  path=usr/sdk/share/man
+dir  path=usr/sdk/share/man/man3xcurses
+dir  path=usr/sdk/lib/xpg4
+dir  path=usr/sdk/lib/xpg4/$(ARCH64)
+link path=usr/sdk/lib/xpg4/$(ARCH64)/libcurses.so \
+    target=../../../../xpg4/lib/$(ARCH64)/libcurses.so.2
+link path=usr/sdk/lib/xpg4/libcurses.so target=../../../xpg4/lib/libcurses.so.2
+dir  path=usr/sdk/lib/$(ARCH64)/pkgconfig group=other
+dir  path=usr/sdk/lib/pkgconfig group=other
+file path=usr/sdk/lib/$(ARCH64)/pkgconfig/uuid.pc mode=0444
+file path=usr/sdk/lib/pkgconfig/uuid.pc mode=0444
 license cr_Sun license=cr_Sun
 license lic_CDDL license=lic_CDDL
 license usr/src/cmd/tcpd/THIRDPARTYLICENSE \

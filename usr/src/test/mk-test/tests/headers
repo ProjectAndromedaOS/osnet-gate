@@ -194,9 +194,9 @@ mt_check "pkg-config and krb5-config name usr/sdk/include" \
 mt_check "DTrace uses the SDK preprocessor and does not require the SDK" \
     test -n "$(grep -F '_dtrace_defcpp = "/usr/sdk/bin/clang-cpp";' \
     "$MT_SRC/lib/libdtrace/common/dt_open.c")" -a -n "$(awk \
-    '$1 == "developer-llvm-clang.p5m" && $3 == "link" &&
+    '$1 == "sdk-llvm-clang.p5m" && $3 == "link" &&
     $4 == "usr/sdk/bin/clang-cpp"' "$W/actions")" -a -z "$(grep -E \
-    '^depend .*fmri=(pkg:/)?(sdk/|developer/llvm)' \
+    '^depend .*fmri=(pkg:/)?sdk/' \
     "$M/developer-dtrace.p5m")"
 
 P=$MT_SRC/cmd/perl/contrib/Sun/Solaris/Project/t/Project.t

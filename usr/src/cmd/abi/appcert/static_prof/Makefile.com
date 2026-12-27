@@ -51,6 +51,6 @@ CLOBBERFILES +=	$(PROG)
 #
 # Installed items
 #
-ROOTLIB_APPCERT=	$(ROOT)/usr/sdk/lib
+ROOTLIB_APPCERT=	$(ROOT)/usr/sdk/lib/appcert
 ROOTLIB_APPCERT_PROG=	$(PROG:%=$(ROOTLIB_APPCERT)/%)
 

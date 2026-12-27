@@ -21,6 +21,7 @@
 
 #
 # Copyright 2009 Sun Microsystems, Inc.  All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 # Use is subject to license terms.
 #
 # Copyright 2019 OmniOS Community Edition (OmniOSce) Association.
@@ -30,10 +31,10 @@ PROG=		mcs
 STRIPFILE=	strip
 ROOTLINKS=	$(ROOTBIN)/$(STRIPFILE)
 
-ROOTSTRIPFILEPROG=      $(STRIPFILE:%=$(ROOTCCSBIN)/%)
-ROOTSTRIPFILEPROG64=    $(STRIPFILE:%=$(ROOTCCSBIN64)/%)
 
 include		$(SRC)/cmd/Makefile.cmd
+
+ROOTBIN=	$(ROOT)/usr/sdk/bin
 include		$(SRC)/cmd/sgs/Makefile.com
 include		$(SRC)/cmd/Makefile.ctf
 
@@ -43,8 +44,8 @@ SGSCOMMONOBJ =	alist.o
 
 OBJS =		$(COMOBJS) $(SGSCOMMONOBJ)
 
-LLDFLAGS =	'-R$$ORIGIN/../../lib'
-LLDFLAGS64 =	'-R$$ORIGIN/../../../lib/$(MACH64)'
+LLDFLAGS =	'-R$$ORIGIN/../../../lib'
+LLDFLAGS64 =	'-R$$ORIGIN/../../../../lib/$(MACH64)'
 LDFLAGS +=	$(VERSREF) $(LLDFLAGS)
 LDLIBS +=	$(CONVLIBDIR) -lconv $(ELFLIBDIR) -lelf
 

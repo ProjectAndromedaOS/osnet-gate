@@ -20,6 +20,7 @@
 #
 #
 # Copyright 2007 Sun Microsystems, Inc.  All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 # Use is subject to license terms.
 #
 # Copyright 2019 OmniOS Community Edition (OmniOSce) Association.
@@ -30,14 +31,19 @@ PROG=		lorder
 SRCS=		$(PROG:%=%.sh)
 
 include		$(SRC)/cmd/Makefile.cmd
+
+ROOTBIN=	$(ROOT)/usr/sdk/bin
 include		$(SRC)/cmd/sgs/Makefile.com
 
 .KEEP_STATE:
 
 all:		$(PROG)
 
-install:	all $(ROOTPROG) $(ROOTCCSBINLINK)
+install:	all $(ROOTPROG)
 
 clean:
 
 include		../../Makefile.targ
+
+$(ROOTBIN)/%: %
+	$(INS.file)

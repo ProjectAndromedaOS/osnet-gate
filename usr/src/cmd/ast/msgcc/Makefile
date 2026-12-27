@@ -71,13 +71,13 @@ msgcc:	$(ASTSRC)/msgcc.sh
 	rm -f msgcc ; \
 	{ \
 		print "#!/usr/bin/ksh93" ; \
-		print "export PATH=/usr/ast/bin:/usr/xpg6/bin:/usr/xpg4/bin:/usr/bin:\$${PATH}" ; \
+		print "export PATH=/usr/sdk/bin:/usr/xpg6/bin:/usr/xpg4/bin:/usr/bin:\$${PATH}" ; \
 		print "builtin date" ; \
 		cat "$(ASTSRC)/msgcc.sh" ; \
 	} >msgcc ; \
 	chmod a+rx msgcc
 
-ROOTCMDDIR=$(ROOT)/usr/ast/bin
+ROOTCMDDIR=$(ROOT)/usr/sdk/bin
 
 install: all $(ROOTCMD)
 check clean install_h _feature:

@@ -41,6 +41,12 @@ link path=usr/sdk/lib/$(ARCH64)/libhal.so \
     target=../../../lib/$(ARCH64)/libhal.so.1.0.0
 link path=usr/sdk/lib/libhal-storage.so target=../../lib/libhal-storage.so.1.0.0
 link path=usr/sdk/lib/libhal.so target=../../lib/libhal.so.1.0.0
+dir  path=usr/sdk/lib/$(ARCH64)/pkgconfig group=other
+dir  path=usr/sdk/lib/pkgconfig group=other
+file path=usr/sdk/lib/$(ARCH64)/pkgconfig/hal-storage.pc mode=0444
+file path=usr/sdk/lib/$(ARCH64)/pkgconfig/hal.pc mode=0444
+file path=usr/sdk/lib/pkgconfig/hal-storage.pc mode=0444
+file path=usr/sdk/lib/pkgconfig/hal.pc mode=0444
 license cr_Sun license=cr_Sun
 license lic_CDDL license=lic_CDDL
 license usr/src/cmd/hal/LICENSE license=usr/src/cmd/hal/LICENSE

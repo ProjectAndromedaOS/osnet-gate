@@ -20,6 +20,7 @@
 #
 #
 # Copyright 2008 Sun Microsystems, Inc.  All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 # Use is subject to license terms.
 #
 # Copyright 2019 OmniOS Community Edition (OmniOSce) Association.
@@ -31,8 +32,7 @@ DEFLIST=	-DSPARC -DELF
 
 .KEEP_STATE:
 
-install:	all $(ROOTPROG) $(ROOTPROG64) \
-	$(ROOTCCSBINLINK) $(ROOTCCSBINLINK64)
+install:	all $(ROOTPROG) $(ROOTPROG64)
 
 $(ROOTPROG64):
 	$(RM) $@; $(SYMLINK) ../../bin/size $@

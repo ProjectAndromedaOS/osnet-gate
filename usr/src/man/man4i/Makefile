@@ -11,6 +11,7 @@
 
 #
 # Copyright 2011, Richard Lowe
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 # Copyright 2013 Nexenta Systems, Inc.  All rights reserved.
 #
 
@@ -18,31 +19,32 @@ include		$(SRC)/Makefile.master
 
 MANSECT=	4i
 
-MANFILES=	audio.4i	\
-		cdio.4i		\
-		dkio.4i		\
-		dsp.4i		\
-		fbio.4i		\
-		fdio.4i		\
-		hdio.4i		\
-		iec61883.4i	\
-		ipnat.4i	\
-		mhd.4i		\
-		mixer.4i	\
-		mtio.4i		\
-		prnio.4i	\
-		quotactl.4i	\
-		sesio.4i	\
-		sockio.4i	\
-		streamio.4i	\
-		termio.4i	\
-		termiox.4i	\
-		uscsi.4i	\
-		visual_io.4i	\
+MANFILES=	audio.4i \
+		dsp.4i \
+		ipnat.4i \
+		mixer.4i
+
+SDKMANFILES=	cdio.4i \
+		dkio.4i \
+		fbio.4i \
+		fdio.4i \
+		hdio.4i \
+		iec61883.4i \
+		mhd.4i \
+		mtio.4i \
+		prnio.4i \
+		quotactl.4i \
+		sesio.4i \
+		sockio.4i \
+		streamio.4i \
+		termio.4i \
+		termiox.4i \
+		uscsi.4i \
+		visual_io.4i \
 		vt.4i
 
 .KEEP_STATE:
 
 include		$(SRC)/man/Makefile.man
 
-install:	$(ROOTMANFILES)
+install:	$(ROOTMANFILES) $(ROOTSDKMANFILES)

@@ -26,7 +26,7 @@
 
 include		$(SRC)/Makefile.master
 
-ROOTDIR=	$(ROOT)/usr/sdk/lib
+ROOTDIR=	$(ROOT)/usr/sdk/lib/ld
 
 DIRS=		$(ROOTDIR)
 FILES=	\

@@ -31,28 +31,55 @@ W=$MT_WORK
 M=$MT_SRC/pkg/manifests
 L=$MT_SRC/lib
 
-# One line per path action of every manifest:
-# MANIFEST FMRI TYPE PATH ATTRIBUTES (macro prefixes removed).
+# Read the IPS actions, including manifest fragments.  Zone and facet
+# transforms annotate actions without changing their destinations.
 for f in "$M"/*.p5m; do
-	awk -v m="${f##*/}" '
-	{ l = l $0 }
-	/\\$/ { sub(/\\$/, "", l); next }
-	{
+	awk -v m="${f##*/}" -v dir="$M" '
+	function action(l, depth,    inc, line, fragment, status, t, p, a) {
 		gsub(/[ \t]+/, " ", l)
+		sub(/^ /, "", l)
 		sub(/^(\$\([A-Za-z0-9_]+\))+/, "", l)
+		if (l ~ /^<include [^ >]+>/) {
+			inc = l
+			sub(/^<include /, "", inc)
+			sub(/>.*/, "", inc)
+			if (inc !~ /\.inc$/)
+				return
+			inc = dir "/" inc
+			if (depth >= 8) {
+				print inc ": nested manifest include" > "/dev/stderr"
+				exit 2
+			}
+			line = ""
+			while ((status = (getline fragment < inc)) > 0) {
+				line = line fragment
+				if (sub(/\\$/, " ", line))
+					continue
+				action(line, depth + 1)
+				line = ""
+			}
+			close(inc)
+			if (status < 0 || line != "") {
+				print inc ": unreadable manifest fragment" > "/dev/stderr"
+				exit 2
+			}
+		}
 		if (l ~ /^set name=pkg\.fmri value=/) {
 			fmri = l
-			sub(/^set name=pkg\.fmri value=pkg:\//, "", fmri)
+			sub(/^set name=pkg\.fmri value="?pkg:\//, "", fmri)
 			sub(/@.*/, "", fmri)
 		}
 		if (l ~ /^(dir|file|link|hardlink) /) {
 			t = l; sub(/ .*/, "", t)
 			p = l; sub(/^.* path=/, "", p); sub(/ .*/, "", p)
+			gsub(/^"|"$/, "", p)
 			a = l; sub(/^[a-z]+ /, "", a)
 			act[++n] = t " " p " " a
 		}
-		l = ""
 	}
+	{ l = l $0 }
+	/\\$/ { sub(/\\$/, " ", l); next }
+	{ action(l, 0); l = "" }
 	END { for (i = 1; i <= n; i++) print m, fmri, act[i] }
 	' "$f" || mt_abort "cannot read $f"
 done > "$W/actions"
@@ -62,6 +89,8 @@ mt_sdk_layout()
 {
 	awk '$2 ~ /^sdk\// {
 	    n++
+	    if ($3 == "dir" && $4 == "usr")
+	        next
 	    if ($4 !~ /^usr\/sdk(\/|$)/ ||
 	        $4 ~ /(^|\/)\.\.(\/|$)/) {
 	        print $1 ": " $3 " " $4
@@ -72,6 +101,7 @@ mt_sdk_layout()
 }
 
 cat > "$W/layout" <<'EOT'
+sdk.p5m sdk/example dir usr
 sdk.p5m sdk/example dir usr/sdk
 sdk.p5m sdk/example file usr/sdk/lib/object
 sdk.p5m sdk/example link usr/sdk/lib/link
@@ -81,7 +111,7 @@ EOT
 mt_check "SDK payload checking accepts directories and all file action types" \
     mt_sdk_layout "$W/layout"
 cat >> "$W/layout" <<'EOT'
-sdk.p5m sdk/example dir usr
+sdk.p5m sdk/example dir usr/bin
 sdk.p5m sdk/example file usr/sdk-extra/object
 sdk.p5m sdk/example link usr/sdk/../bin/link
 sdk.p5m sdk/example hardlink usr/lib/hardlink
@@ -91,7 +121,7 @@ mt_layout_status=$?
 mt_check "SDK payload checking reports all out-of-tree action types" \
     test "$mt_layout_status" -eq 1 -a \
     "$mt_layout_errors" = "$(cat <<'EOT'
-sdk.p5m: dir usr
+sdk.p5m: dir usr/bin
 sdk.p5m: file usr/sdk-extra/object
 sdk.p5m: link usr/sdk/../bin/link
 sdk.p5m: hardlink usr/lib/hardlink
@@ -109,10 +139,9 @@ mt_check "every SDK payload action is under usr/sdk" mt_sdk_layout "$W/actions"
 #   X  linked against only by LDAP components (Project Anubis)
 #   O  library of the build tools (onbld)
 # and the directories whose unversioned names are all kept: iconv modules,
-# PAM, crypt, PKCS#11 and audit modules, cfgadm plugins and the UCB and
-# XPG4 libraries (Project Anubis).
+# PAM, crypt, PKCS#11 and audit modules and cfgadm plugins.
 RDIRS='usr/lib/iconv usr/lib/security usr/lib/cfgadm
-    usr/platform/i86pc/lib/cfgadm usr/ucblib usr/xpg4/lib'
+    usr/platform/i86pc/lib/cfgadm'
 cat > "$W/retained" <<'EOT'
 K lib/$(ARCH64)/libc_db.so
 K lib/$(ARCH64)/libc.so
@@ -318,15 +347,56 @@ mt_check "plugins, aliases and Anubis names have no development link" \
     comm -12 - "$W/sdkpaths")"
 
 # Destinations and package ownership.
-# The compiler delivers its resource directory, usr/sdk/lib/clang.
-mt_check "usr/sdk/lib is delivered only by sdk/ packages and the compiler" \
-    test -z "$(awk '$4 ~ /^usr\/sdk\/lib(\/|$)/ && $2 !~ /^sdk\// &&
-    !($2 == "developer/llvm/clang" && ($4 ~ /^usr\/sdk\/lib\/clang(\/|$)/ ||
-    ($3 == "dir" && $4 == "usr/sdk/lib")))' "$W/actions")"
+mt_check "only SDK packages deliver SDK payload" \
+    awk '$4 ~ /^usr\/sdk(\/|$)/ && $2 !~ /^sdk\// {
+        print $1 ": " $4
+        bad = 1
+    }
+    END { exit bad }' "$W/actions"
+mt_check "installed development payload belongs to SDK packages" \
+    awk '$2 !~ /^sdk\// && $3 != "dir" {
+        path = $4
+        name = path
+        sub(/^.*\//, "", name)
+        programs = "adbgen|appcert|apptrace|ar|ctags|ctfdiff|ctfdump|demangle|dis|elfedit|" \
+            "elfwrap|exstr|gprof|lari|lex|lorder|mcs|nm|ranlib|regcmp|rpcgen|size|" \
+            "strip|symorder|unifdef|yacc"
+        if (path ~ /^usr\/(include|xpg4\/include)\// ||
+            path ~ /^usr\/platform\/[^\/]+\/include\// ||
+            path ~ /^usr\/share\/src\/uts\// ||
+            name ~ /^([gS]?crt[^.]*|drti|adbsub)\.o$/ ||
+            path ~ /\/pkgconfig\/[^\/]+\.pc$/ ||
+            (path ~ /^usr\/(has\/|xpg4\/|ccs\/)?bin\// &&
+            name ~ ("^(" programs ")$")) ||
+            path ~ /^usr\/lib\/elfedit\// ||
+            (path ~ /^usr\/(ast\/bin|lib\/(abi|adb)|share\/lib\/ccs)\// &&
+            name ~ /^(adbgen[134]|msg(cc|cpp|cvt|gen|get)|spec2(map|trace)|nceucform|ncform|nrform|yaccpar|gprof\.)/)) {
+            print $1 ": " path
+            bad = 1
+        }
+    }
+    END { exit bad }' "$W/actions"
+mt_check "SDK shared objects belong to Apptrace, elfedit or linker support" \
+    awk '$2 ~ /^sdk\// && $3 == "file" && $4 ~ /\.so(\.[0-9.]+)?$/ {
+        if (($2 == "sdk/object-file" &&
+            $4 ~ /^usr\/sdk\/lib\/elfedit\/(\$\(ARCH64\)\/)?(cap|dyn|ehdr|phdr|shdr|str|sym|syminfo)\.so$/) ||
+            ($2 == "sdk/apptrace" &&
+            $4 ~ /^usr\/sdk\/lib\/(\$\(ARCH64\)\/)?apptrace\.so\.1$/) ||
+            ($2 == "sdk/linker" &&
+            $4 ~ /^usr\/sdk\/lib\/(\$\(ARCH64\)\/)?libldstab\.so\.1$/))
+            n++
+        else {
+            print $1 ": " $4
+            bad = 1
+        }
+    }
+    END { exit (bad || n != 20) }' "$W/actions"
+
 mt_check "SDK library links are development links, gcrt1.o or ISA mapfiles" \
     test -z "$(awk '$1 ~ /^usr\/sdk\/lib\// && $1 !~ /\.so$/ &&
     $1 !~ /\/gcrt1\.o$/ &&
-    $1 !~ /^usr\/sdk\/lib\/\$\(ARCH64\)\/map\.(above4G|below4G|default)$/' \
+    $1 !~ /^usr\/sdk\/lib\/elfedit\/(32|64)$/ &&
+    $1 !~ /^usr\/sdk\/lib\/ld\/\$\(ARCH64\)\/map\.(above4G|below4G|default)$/' \
     "$W/links")"
 mt_check "no development link is delivered twice" \
     test -z "$(awk '$3 == "link" && $4 ~ /^usr\/sdk\/lib\// { print $4 }' \
@@ -344,9 +414,15 @@ mt_link_dependencies() {
 	    $4 ~ /^usr\/sdk\/lib\/.*\.so$/ && !seen[$2]++ { printf "%s ", $2 }' \
 	    "$W/actions") || return 2
 	[ -n "$fmris" ] || return 2
-	mt_no_dependency "$fmris" "$M"/*.p5m
+	set --
+	for manifest in "$M"/*.p5m; do
+		[ "${manifest##*/}" != developer-opensolaris-osnet.p5m ] ||
+		    continue
+		set -- "$@" "$manifest"
+	done
+	mt_no_dependency "$fmris" "$@"
 }
-mt_check "no package depends on an SDK package for its development links" \
+mt_check "runtime packages do not require SDK development links" \
     mt_link_dependencies
 
 # Resolution and ABI.
@@ -358,7 +434,10 @@ mt_mirror() {
 	function dir(p) { sub(/\/[^\/]*$/, "", p); return p }
 	{
 		s = dir($1); sub(/^usr\/sdk\/lib/, "", s)
-		o = dir($3); sub(/^(usr\/)?lib/, "", o)
+		o = dir($3)
+		sub(/^usr\/xpg4\/lib/, "/xpg4", o)
+		sub(/^usr\/ucblib/, "/ucb", o)
+		sub(/^(usr\/)?lib/, "", o)
 		if (s != o)
 			print
 	}' "$W/sdklinks"
@@ -425,8 +504,8 @@ mt_families() {
 			for (i = 1; i <= k; i++) s = s o[i] "/"
 			print s
 		}')
-		case $mf_r in
-		"lib/$mf_s/"|"usr/lib/$mf_s/") ;;
+		case $mf_s:$mf_r in
+		"$mf_s:lib/$mf_s/"|"$mf_s:usr/lib/$mf_s/"|xpg4:usr/xpg4/lib/|ucb:usr/ucblib/) ;;
 		*) echo "$mf_f: $mf_p" ; continue ;;
 		esac
 		[ -z "$(find "${mf_f%/*}" -path '*/amd64/Makefile')" ] &&
@@ -443,7 +522,7 @@ mt_sdkdirs() {
 	{ awk '{ print $1 }' "$W/sdklinks"
 	  awk '!/^#/ && $1 ~ /^usr\/sdk\/lib\// { print $1 }' \
 	      "$MT_GATE/exception_lists/packaging"; } |
-	    sed -e 's,/[^/]*\.so$,,' -e 's,\$(ARCH64),$(MACH64),' \
+	    sed -e 's,/[^\/]*\.so$,,' -e 's,\$(ARCH64),$(MACH64),' \
 	    -e 's,/amd64$,/$(MACH64),' | sort -u | while read sd_d; do
 		grep -Fqx "	/$sd_d \\" "$MT_SRC/Targetdirs" || echo "$sd_d"
 	done
@@ -592,7 +671,7 @@ mt_check "only sdk/linker delivers ld, as an executable in usr/sdk/bin" \
     END { exit (bad || n != 1) }' "$W/actions"
 
 mt_check "sdk/linker delivers the mapfiles, support libraries and ld manual" \
-    awk '$3 != "dir" && ($4 ~ /^usr\/sdk\/lib\/(.*\/)?map\./ ||
+    awk '$3 != "dir" && ($4 ~ /^usr\/sdk\/lib\/ld\/(.*\/)?map\./ ||
         $4 ~ /^usr\/sdk\/lib\/(.*\/)?libldstab\.so\.1$/ ||
         $4 == "usr/sdk/share/man/man1/ld.1") {
         if ($2 != "sdk/linker" || seen[$4]++)
@@ -601,14 +680,41 @@ mt_check "sdk/linker delivers the mapfiles, support libraries and ld manual" \
     }
     END { exit (bad || n != 16) }' "$W/actions"
 mt_check "the link editor mapfile links resolve" \
-    awk '$1 ~ /^usr\/sdk\/lib\/(.*\/)?map\./ {
+    awk '$1 ~ /^usr\/sdk\/lib\/ld\/(.*\/)?map\./ {
         name = $1
         sub(/^.*\//, "", name)
-        if ($2 != "../" name || $3 != "usr/sdk/lib/" name)
+        if ($2 != "../" name || $3 != "usr/sdk/lib/ld/" name)
             bad = 1
         n++
     }
     END { exit (bad || n != 3) }' "$W/links"
+
+# Match each private input to its install path and its consumer.
+while IFS='|' read -r pkg path rule resource; do
+	mt_check "$path is delivered once by $pkg" \
+	    awk -v p="$path" -v k="$pkg" '
+	    $4 == p && $3 == "file" { if ($2 != k) bad = 1; n++ }
+	    END { exit (bad || n != 1) }' "$W/actions"
+	mt_install_prefix=${path%/*}
+	mt_check "$path has an SDK installation rule" \
+	    grep -Fq "/$mt_install_prefix" "$MT_SRC/$rule"
+	mt_check "$path is found by its consumer" \
+	    grep -Fq "/$mt_install_prefix" "$MT_SRC/$resource"
+done <<'EOT'
+sdk/appcert|usr/sdk/lib/appcert/AppcertUtil.pm|cmd/abi/appcert/scripts/Makefile|cmd/abi/appcert/scripts/appcert.pl
+sdk/linker|usr/sdk/lib/ld/map.default|common/mapfiles/common/Makefile|man/man1/ld.1
+sdk/object-file|usr/sdk/lib/yaccpar|cmd/sgs/yacc/Makefile.targ|cmd/sgs/yacc/common/dextern.h
+sdk/object-file|usr/sdk/lib/ncform|cmd/sgs/lex/Makefile.targ|cmd/sgs/lex/common/once.h
+sdk/dtrace|usr/sdk/lib/dtrace/drti.o|lib/libdtrace/Makefile.com|lib/libdtrace/common/dt_link.c
+sdk/debug/mdb|usr/sdk/lib/adb/adbsub.o|cmd/adbgen/Makefile.com|cmd/adbgen/common/adbgen.sh
+EOT
+mt_check "the 64-bit DTrace rule installs its SDK object" \
+    grep -Fq '$(ROOTDRTIDIR)/64/%.o: %.o' "$L/libdtrace/Makefile.com"
+mt_check "the Apptrace and STABS loaders name their SDK support objects" \
+    sh -c 'grep -Fq "/usr/sdk/lib/amd64/apptrace.so.1" "$1" &&
+    grep -Fq "/usr/sdk/lib/sparcv9/apptrace.so.1" "$1" &&
+    grep -Fq "/usr/sdk/lib/\$(MACH64)/libldstab.so.1" "$2"' sh \
+    "$MT_SRC/cmd/abi/apptracecmd/apptrace.c" "$MT_SRC/cmd/sgs/libld/Makefile.com"
 
 mt_check "system/linker owns both runtime interpreters and support ABIs" \
     awk '$4 ~ /^lib\/(\$\(ARCH64\)\/)?(ld\.so\.1|libdl\.so\.1|libld\.so\.4|liblddbg\.so\.4|librtld\.so\.1)$/ {
@@ -674,7 +780,7 @@ mt_check "Clang selects the SDK link editor and builds sysrooted link paths" \
     grep -Fq "concat(\"/usr/lib/\", getArchDir(getTriple()), \"/ld.so.1\")" "$1"' \
     sh "$D"
 mt_check "Clang requires sdk/linker for its default link editor" \
-    grep -Fqx 'depend type=require fmri=sdk/linker' "$M/developer-llvm-clang.p5m"
+    grep -Fqx 'depend type=require fmri=sdk/linker' "$M/sdk-llvm-clang.p5m"
 mt_check "DTrace defaults to the SDK link editor" \
     grep -Fq '_dtrace_defld = "/usr/sdk/bin/ld";' "$L/libdtrace/common/dt_open.c"
 mt_check "DTrace and the runtime linker have no SDK package dependency" \

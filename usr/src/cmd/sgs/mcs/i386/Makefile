@@ -21,6 +21,7 @@
 #
 #
 # Copyright 2007 Sun Microsystems, Inc.  All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 # Use is subject to license terms.
 
 include		../Makefile.com
@@ -29,5 +30,5 @@ include		../Makefile.com
 
 include		../Makefile.targ
 
-install:	all $(ROOTPROG)  $(ROOTSTRIPFILEPROG) \
-    $(ROOTLINKS) $(ROOTCCSBINLINK)
+install:	all $(ROOTPROG) \
+    $(ROOTLINKS)

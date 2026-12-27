@@ -22,6 +22,7 @@
 
 /*
  * Copyright 2006 Sun Microsystems, Inc.  All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  * Use is subject to license terms.
  */
 
@@ -73,13 +74,13 @@ static char const *APPTRACE_VERBOSE = "APPTRACE_VERBOSE=";
 static char const *APPTRACE_VERBOSE_EXCLUDE = "APPTRACE_VERBOSE_EXCLUDE=";
 
 /* Some default values for the above */
-static char *LD_AUDIT = "LD_AUDIT=/usr/lib/abi/apptrace.so.1";
+static char *LD_AUDIT = "LD_AUDIT=/usr/sdk/lib/apptrace.so.1";
 #if	defined(sparc) || defined(__sparcv9)
 static char *LD_AUDIT_64 =
-	"LD_AUDIT_64=/usr/lib/abi/sparcv9/apptrace.so.1";
+	"LD_AUDIT_64=/usr/sdk/lib/sparcv9/apptrace.so.1";
 #elif	defined(i386) || defined(__amd64)
 static char *LD_AUDIT_64 =
-	"LD_AUDIT_64=/usr/lib/abi/amd64/apptrace.so.1";
+	"LD_AUDIT_64=/usr/sdk/lib/amd64/apptrace.so.1";
 #else
 #error Unsupported Platform
 #endif

@@ -21,6 +21,7 @@
 #
 #
 # Copyright (c) 1989 by Sun Microsystems, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 # Copyright (c) 2018, Joyent, Inc.
 
@@ -36,6 +37,10 @@ TXTS= READ_ME
 POFILES= $(SRCS:%.c=%.po)
 
 include ../../Makefile.cmd
+
+ROOTBIN=	$(ROOT)/usr/sdk/bin
+ROOTHASBIN=	$(ROOTBIN)/has
+ROOTXPG4BIN=	$(ROOTBIN)/xpg4
 $(XPG4) := CFLAGS += -DXPG4
 
 CERRWARN += -_gcc=-Wno-char-subscripts
@@ -60,9 +65,15 @@ $(POFILE): $(POFILES)
 	cat $(POFILES) > $(POFILE)
 
 $(ROOTPROG):
-	$(RM) $@; $(SYMLINK) ../has/bin/ctags $@
+	$(RM) $@; $(SYMLINK) has/ctags $@
 
 install: all $(ROOTPROG) $(ROOTHASBINPROG) $(ROOTXPG4PROG)
+
+$(ROOTHASBIN)/%: %
+	$(INS.file)
+
+$(ROOTXPG4BIN)/%: %.xpg4
+	$(INS.file)
 
 clean:
 

@@ -39,6 +39,19 @@ dir  path=usr/sdk
 dir  path=usr/sdk/include
 dir  path=usr/sdk/include/sys
 file path=usr/sdk/include/sys/mdb_modapi.h
+dir  path=usr/sdk/bin
+dir  path=usr/sdk/share
+dir  path=usr/sdk/share/man
+dir  path=usr/sdk/share/man/man8
+dir  path=usr/sdk/lib/adb group=sys
+dir  path=usr/sdk/lib/adb/$(ARCH64) group=sys
+file path=usr/sdk/lib/adb/$(ARCH64)/adbsub.o group=sys
+file path=usr/sdk/bin/adbgen group=sys mode=0755
+file path=usr/sdk/lib/adb/adbgen1 group=sys mode=0755
+file path=usr/sdk/lib/adb/adbgen3 group=sys mode=0755
+file path=usr/sdk/lib/adb/adbgen4 group=sys mode=0755
+file path=usr/sdk/lib/adb/adbsub.o group=sys
+file path=usr/sdk/share/man/man8/adbgen.8
 license cr_Sun license=cr_Sun
 license lic_CDDL license=lic_CDDL
 license usr/src/common/bzip2/LICENSE license=usr/src/common/bzip2/LICENSE

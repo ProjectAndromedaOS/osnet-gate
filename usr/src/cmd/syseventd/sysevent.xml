@@ -2,6 +2,7 @@
 <!DOCTYPE service_bundle SYSTEM "/usr/share/lib/xml/dtd/service_bundle.dtd.1">
 <!--
  Copyright (c) 2004, 2010, Oracle and/or its affiliates. All rights reserved.
+ Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 
  CDDL HEADER START
 
@@ -30,7 +31,7 @@
 	Service manifest for syseventd.
 -->
 
-<service_bundle type='manifest' name='SUNWcsd:syseventd'>
+<service_bundle type='manifest' name='system/system-events:syseventd'>
 
 <service
 	name='system/sysevent'

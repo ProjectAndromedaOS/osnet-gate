@@ -20,6 +20,7 @@
 #
 #
 # Copyright 2007 Sun Microsystems, Inc.  All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 # Use is subject to license terms.
 #
 # Copyright 2018 Jason King
@@ -30,6 +31,8 @@ PROG=	dis
 OBJS=	dis_target.o dis_main.o dis_util.o dis_list.o $(HEXDUMP_OBJS)
 
 include	../Makefile.cmd
+
+ROOTBIN=	$(ROOT)/usr/sdk/bin
 include $(SRC)/common/hexdump/Makefile.com
 
 LDLIBS += -ldisasm -luutil -lelf -ldemangle-sys
@@ -43,7 +46,7 @@ $(PROG): $(OBJS)
 	$(LINK.c) -o $@ $(OBJS) $(LDLIBS)
 	$(POST_PROCESS)
 
-install: all $(ROOTPROG) $(ROOTCCSBINLINK)
+install: all $(ROOTPROG)
 
 clean:
 	$(RM) $(OBJS) $(PROG)
@@ -51,3 +54,6 @@ clean:
 include $(SRC)/common/hexdump/Makefile.targ
 include ../Makefile.targ
 include ../Makefile.ctf
+
+$(ROOTBIN)/%: %
+	$(INS.file)

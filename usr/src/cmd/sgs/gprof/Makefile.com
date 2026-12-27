@@ -20,6 +20,7 @@
 #
 #
 # Copyright 2010 Sun Microsystems, Inc.  All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 # Use is subject to license terms.
 #
 # Copyright (c) 2018, Joyent, Inc.
@@ -29,6 +30,8 @@
 PROG=		gprof
 
 include		$(SRC)/cmd/Makefile.cmd
+
+ROOTBIN=	$(ROOT)/usr/sdk/bin
 include		$(SRC)/cmd/sgs/Makefile.com
 
 COMOBJS=	gprof.o arcs.o dfn.o lookup.o calls.o \
@@ -45,7 +48,7 @@ CFLAGS +=	$(CCVERBOSE)
 CSTD=	$(CSTD_GNU99)
 LDLIBS +=	$(CONVLIBDIR) -lconv $(ELFLIBDIR) -lelf
 
-ROOTLIBBLURB=	$(BLURBS:%=$(ROOTSHLIBCCS)/%)
+ROOTLIBBLURB=	$(BLURBS:%=$(ROOT)/usr/sdk/lib/%)
 
 $(ROOTLIBBLURB) :=	FILEMODE=	444
 

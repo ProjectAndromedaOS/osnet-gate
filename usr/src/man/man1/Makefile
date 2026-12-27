@@ -28,9 +28,7 @@ MANFILES=	acctcom.1			\
 		alias.1				\
 		allocate.1			\
 		amt.1				\
-		apptrace.1			\
 		apropos.1			\
-		ar.1				\
 		arch.1				\
 		asa.1				\
 		at.1				\
@@ -91,7 +89,6 @@ MANFILES=	acctcom.1			\
 		date.1				\
 		dc.1				\
 		deallocate.1			\
-		demangle.1			\
 		deroff.1			\
 		dhcpinfo.1			\
 		diff.1				\
@@ -99,7 +96,6 @@ MANFILES=	acctcom.1			\
 		diffmk.1			\
 		digest.1			\
 		dircmp.1			\
-		dis.1				\
 		disown.1			\
 		dispgid.1			\
 		dispuid.1			\
@@ -113,9 +109,7 @@ MANFILES=	acctcom.1			\
 		ed.1				\
 		eject.1				\
 		elfdump.1			\
-		elfedit.1			\
 		elfsign.1			\
-		elfwrap.1			\
 		enable.1			\
 		encrypt.1			\
 		enhance.1			\
@@ -126,7 +120,6 @@ MANFILES=	acctcom.1			\
 		exit.1				\
 		expand.1			\
 		expr.1				\
-		exstr.1				\
 		factor.1			\
 		fdformat.1			\
 		filesync.1			\
@@ -147,7 +140,6 @@ MANFILES=	acctcom.1			\
 		gettext.1			\
 		gettxt.1			\
 		glob.1				\
-		gprof.1				\
 		grep.1				\
 		groups.1			\
 		hash.1				\
@@ -178,7 +170,6 @@ MANFILES=	acctcom.1			\
 		ksh93.1				\
 		ktutil.1			\
 		kvmstat.1			\
-		lari.1				\
 		last.1				\
 		lastcomm.1			\
 		ld.so.1.1			\
@@ -190,7 +181,6 @@ MANFILES=	acctcom.1			\
 		ldapsearch.1			\
 		ldd.1				\
 		let.1				\
-		lex.1				\
 		lgrpinfo.1			\
 		limit.1				\
 		line.1				\
@@ -206,7 +196,6 @@ MANFILES=	acctcom.1			\
 		logout.1			\
 		look.1				\
 		lookbib.1			\
-		lorder.1			\
 		lp.1				\
 		lpstat.1			\
 		ls.1				\
@@ -222,7 +211,6 @@ MANFILES=	acctcom.1			\
 		man.1				\
 		mandoc.1			\
 		mconnect.1			\
-		mcs.1				\
 		mdb.1				\
 		mesg.1				\
 		mkdir.1				\
@@ -231,12 +219,7 @@ MANFILES=	acctcom.1			\
 		moe.1				\
 		more.1				\
 		mpss.so.1.1			\
-		msgcc.1				\
-		msgcpp.1			\
-		msgcvt.1			\
 		msgfmt.1			\
-		msggen.1			\
-		msgget.1			\
 		mt.1				\
 		mv.1				\
 		nc.1				\
@@ -246,7 +229,6 @@ MANFILES=	acctcom.1			\
 		newtask.1			\
 		nice.1				\
 		nl.1				\
-		nm.1				\
 		nohup.1				\
 		nroff.1				\
 		oawk.1				\
@@ -292,14 +274,12 @@ MANFILES=	acctcom.1			\
 		ptree.1				\
 		pvs.1				\
 		pwd.1				\
-		ranlib.1			\
 		rcapstat.1			\
 		rcp.1				\
 		rdist.1				\
 		read.1				\
 		readonly.1			\
 		refer.1				\
-		regcmp.1			\
 		renice.1			\
 		rev.1				\
 		rlogin.1			\
@@ -309,7 +289,6 @@ MANFILES=	acctcom.1			\
 		rmmount.1			\
 		roffbib.1			\
 		roles.1				\
-		rpcgen.1			\
 		rsh.1				\
 		runat.1				\
 		rup.1				\
@@ -327,7 +306,6 @@ MANFILES=	acctcom.1			\
 		shcomp.1			\
 		shell_builtins.1		\
 		shift.1				\
-		size.1				\
 		sleep.1				\
 		smbutil.1			\
 		soelim.1			\
@@ -339,13 +317,11 @@ MANFILES=	acctcom.1			\
 		srchtxt.1			\
 		strchg.1			\
 		strings.1			\
-		strip.1				\
 		stty.1				\
 		sum.1				\
 		suspend.1			\
 		svcprop.1			\
 		svcs.1				\
-		symorder.1			\
 		sys-suspend.1			\
 		tabs.1				\
 		tail.1				\
@@ -375,7 +351,6 @@ MANFILES=	acctcom.1			\
 		ul.1				\
 		umask.1				\
 		uname.1				\
-		unifdef.1			\
 		uniq.1				\
 		units.1				\
 		unix2dos.1			\
@@ -398,7 +373,6 @@ MANFILES=	acctcom.1			\
 		xargs.1				\
 		xgettext.1			\
 		xstr.1				\
-		yacc.1				\
 		yes.1				\
 		ypcat.1				\
 		ypmatch.1			\
@@ -408,7 +382,24 @@ MANFILES=	acctcom.1			\
 		zonename.1			\
 		zonestat.1
 
-SDKMANFILES=	appcert.1 ctfdiff.1 ctfdump.1 ld.1
+SDKMANFILES=	demangle.1 dis.1 lari.1 size.1 \
+		lex.1 yacc.1 \
+		msgcc.1 msgcpp.1 msgcvt.1 msggen.1 msgget.1 \
+		appcert.1 apptrace.1 ctfdiff.1 ctfdump.1 ld.1 \
+		ar.1 \
+		elfedit.1 \
+		gprof.1 \
+		lorder.1 \
+		mcs.1 \
+		nm.1 \
+		ranlib.1 \
+		rpcgen.1 \
+		strip.1 \
+		symorder.1 \
+		unifdef.1 \
+		elfwrap.1 \
+		exstr.1 \
+		regcmp.1
 
 .KEEP_STATE:
 

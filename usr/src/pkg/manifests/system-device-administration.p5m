@@ -53,16 +53,13 @@ file path=etc/default/devfsadm group=sys \
 dir  path=etc/dev group=sys
 file path=etc/dev/reserved_devnames group=sys \
     original_name=SUNWcs:etc/dev/reserved_devnames preserve=true
-file path=etc/devlink.tab group=sys original_name=SUNWcsd:etc/devlink.tab \
-    preserve=true variant.opensolaris.zone=global
-file path=etc/iu.ap group=sys original_name=SUNWcsd:etc/iu.ap preserve=true \
+file path=etc/devlink.tab group=sys preserve=true \
     variant.opensolaris.zone=global
+file path=etc/iu.ap group=sys preserve=true variant.opensolaris.zone=global
 dir  path=etc/security group=sys variant.opensolaris.zone=global
-file path=etc/security/device_policy group=sys \
-    original_name=SUNWcsd:etc/security/device_policy preserve=true \
+file path=etc/security/device_policy group=sys preserve=true \
     variant.opensolaris.zone=global
-file path=etc/security/extra_privs group=sys \
-    original_name=SUNWcsd:etc/security/extra_privs preserve=true \
+file path=etc/security/extra_privs group=sys preserve=true \
     variant.opensolaris.zone=global
 dir  path=lib
 dir  path=lib/svc

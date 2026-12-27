@@ -16,6 +16,7 @@
 .\" Standard for Information Technology -- Portable Operating System
 .\" Interface (POSIX), The Open Group Base Specifications Issue 6,
 .\" Copyright (C) 2001-2004 by the Institute of Electrical and Electronics
+.\" Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 .\" Engineers, Inc and The Open Group.  In the event of any discrepancy
 .\" between these versions and the original IEEE and The Open Group
 .\" Standard, the original IEEE and The Open Group Standard is the referee
@@ -50,77 +51,77 @@
 ar \- maintain portable archive or library
 .SH SYNOPSIS
 .nf
-\fB/usr/bin/ar\fR \fB-d\fR [\fB-Vv\fR] \fIarchive\fR \fIfile\fR...
+\fB/usr/sdk/bin/ar\fR \fB-d\fR [\fB-Vv\fR] \fIarchive\fR \fIfile\fR...
 .fi
 
 .LP
 .nf
-\fB/usr/bin/ar\fR \fB-m\fR [\fB-abiVv\fR] [\fIposname\fR] \fIarchive\fR \fIfile\fR...
+\fB/usr/sdk/bin/ar\fR \fB-m\fR [\fB-abiVv\fR] [\fIposname\fR] \fIarchive\fR \fIfile\fR...
 .fi
 
 .LP
 .nf
-\fB/usr/bin/ar\fR \fB-p\fR [\fB-sVv\fR] \fIarchive\fR [\fIfile\fR]...
+\fB/usr/sdk/bin/ar\fR \fB-p\fR [\fB-sVv\fR] \fIarchive\fR [\fIfile\fR]...
 .fi
 
 .LP
 .nf
-\fB/usr/bin/ar\fR \fB-q\fR [\fB-csVv\fR] \fIarchive\fR \fIfile\fR...
+\fB/usr/sdk/bin/ar\fR \fB-q\fR [\fB-csVv\fR] \fIarchive\fR \fIfile\fR...
 .fi
 
 .LP
 .nf
-\fB/usr/bin/ar\fR \fB-r\fR [\fB-abciuVv\fR] [\fIposname\fR] \fIarchive\fR \fIfile\fR...
+\fB/usr/sdk/bin/ar\fR \fB-r\fR [\fB-abciuVv\fR] [\fIposname\fR] \fIarchive\fR \fIfile\fR...
 .fi
 
 .LP
 .nf
-\fB/usr/bin/ar\fR \fB-s\fR [\fB-Vv\fR] \fIarchive\fR
+\fB/usr/sdk/bin/ar\fR \fB-s\fR [\fB-Vv\fR] \fIarchive\fR
 .fi
 
 .LP
 .nf
-\fB/usr/bin/ar\fR \fB-t\fR [\fB-sVv\fR] \fIarchive\fR [\fIfile\fR]...
+\fB/usr/sdk/bin/ar\fR \fB-t\fR [\fB-sVv\fR] \fIarchive\fR [\fIfile\fR]...
 .fi
 
 .LP
 .nf
-\fB/usr/bin/ar\fR \fB-x\fR [\fB-CsTVv\fR] \fIarchive\fR [\fIfile\fR]...
+\fB/usr/sdk/bin/ar\fR \fB-x\fR [\fB-CsTVv\fR] \fIarchive\fR [\fIfile\fR]...
 .fi
 
 .LP
 .nf
-\fB/usr/xpg4/bin/ar\fR \fB-d\fR [\fB-Vv\fR] \fIarchive\fR \fIfile\fR...
+\fB/usr/sdk/bin/xpg4/ar\fR \fB-d\fR [\fB-Vv\fR] \fIarchive\fR \fIfile\fR...
 .fi
 
 .LP
 .nf
-\fB/usr/xpg4/bin/ar\fR \fB-m\fR [\fB-abiVv\fR] [\fIposname\fR] \fIarchive\fR \fIfile\fR...
+\fB/usr/sdk/bin/xpg4/ar\fR \fB-m\fR [\fB-abiVv\fR] [\fIposname\fR] \fIarchive\fR \fIfile\fR...
 .fi
 
 .LP
 .nf
-\fB/usr/xpg4/bin/ar\fR \fB-p\fR [\fB-sVv\fR] \fIarchive\fR [\fIfile\fR]...
+\fB/usr/sdk/bin/xpg4/ar\fR \fB-p\fR [\fB-sVv\fR] \fIarchive\fR [\fIfile\fR]...
 .fi
 
 .LP
 .nf
-\fB/usr/xpg4/bin/ar\fR \fB-q\fR [\fB-cVv\fR] \fIarchive\fR \fIfile\fR...
+\fB/usr/sdk/bin/xpg4/ar\fR \fB-q\fR [\fB-cVv\fR] \fIarchive\fR \fIfile\fR...
 .fi
 
 .LP
 .nf
-\fB/usr/xpg4/bin/ar\fR \fB-r\fR [\fB-abciuVv\fR] [\fIposname\fR] \fIarchive\fR \fIfile\fR...
+\fB/usr/sdk/bin/xpg4/ar\fR \fB-r\fR [\fB-abciuVv\fR] [\fIposname\fR] \fIarchive\fR \fIfile\fR...
 .fi
 
 .LP
 .nf
-\fB/usr/xpg4/bin/ar\fR \fB-t\fR [\fB-sVv\fR] \fIarchive\fR [\fIfile\fR]...
+\fB/usr/sdk/bin/xpg4/ar\fR \fB-t\fR [\fB-sVv\fR] \fIarchive\fR [\fIfile\fR]...
 .fi
 
 .LP
 .nf
-\fB/usr/xpg4/bin/ar\fR \fB-x\fR [\fB-CsTVv\fR] \fIarchive\fR [\fIfile\fR]...
+\fB/usr/sdk/bin/xpg4/ar\fR \fB-x\fR [\fB-CsTVv\fR] \fIarchive\fR [\fIfile\fR]...
 .fi
 
 .SH DESCRIPTION
@@ -331,15 +332,15 @@ standard error.
 Prints its version number on standard error.
 .RE
 
-.SS "\fB/usr/xpg4/bin/ar\fR"
-The following options are supported for \fB/usr/xpg4/bin/ar\fR:
+.SS "\fB/usr/sdk/bin/xpg4/ar\fR"
+The following options are supported for \fB/usr/sdk/bin/xpg4/ar\fR:
 .sp
 .ne 2
 .na
 \fB\fB-v\fR\fR
 .ad
 .RS 6n
-Same as the \fB/usr/bin/ar\fR version, except when writing to an archive, no
+Same as the \fB/usr/sdk/bin/ar\fR version, except when writing to an archive, no
 message is written to the standard error.
 .RE
 
@@ -439,7 +440,7 @@ An error occurred.
 
 .SH ATTRIBUTES
 See \fBattributes\fR(7) for descriptions of the following attributes:
-.SS "\fB/usr/bin/ar\fR"
+.SS "\fB/usr/sdk/bin/ar\fR"
 .TS
 box;
 c | c
@@ -449,7 +450,7 @@ _
 Interface Stability	Committed
 .TE
 
-.SS "\fB/usr/xpg4/bin/ar\fR"
+.SS "\fB/usr/sdk/bin/xpg4/ar\fR"
 .TS
 box;
 c | c

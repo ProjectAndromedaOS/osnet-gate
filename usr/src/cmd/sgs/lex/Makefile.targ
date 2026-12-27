@@ -87,3 +87,9 @@ $(DYNLINKLIBDIR)/%: %$(VERS)
 
 clean:
 	$(RM) $(POBJS) $(OBJS) $(PICS) $(CLEANFILES)
+
+$(ROOTBIN)/%: %
+	$(INS.file)
+
+$(ROOT)/usr/sdk/lib/%: ../common/%
+	$(INS.file)

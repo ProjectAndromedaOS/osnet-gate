@@ -47,7 +47,7 @@ use Sun::Solaris::Utils qw(textdomain gettext);
 use File::Basename;
 use File::Path;
 
-use lib qw(/usr/sdk/lib);
+use lib qw(/usr/sdk/lib/appcert);
 use AppcertUtil;
 
 setlocale(LC_ALL, "");

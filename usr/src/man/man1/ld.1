@@ -698,7 +698,7 @@ See Chapter 9,
 in
 .%T Linker and Libraries Guide .
 Example mapfiles are provided in
-.Pa /usr/sdk/lib .
+.Pa /usr/sdk/lib/ld .
 See
 .Sx FILES .
 .Pp
@@ -873,9 +873,10 @@ Shared objects that are defined by using the
 option can also be supplied using the
 .Ev SGS_SUPPORT
 environment variable.
-To load the legacy STABS support stub, specify the full path to
-.Pa libldstab.so.1
-in the ABI-specific SDK library directory.
+The name
+.Ar libldstab.so.1
+selects the legacy STABS support stub in the ABI-specific SDK library
+directory.
 See
 .Em Link-Editor Support Interface
 in
@@ -1827,7 +1828,7 @@ followed by
 .Pa /lib/64
 and
 .Pa /usr/lib/64 .
-.It Pa /usr/sdk/lib/map.*
+.It Pa /usr/sdk/lib/ld/map.*
 Example mapfiles for link-editing.
 These mapfiles provide various capabilities, such as defining memory layouts,
 aligning bss, and defining non-executable stacks.

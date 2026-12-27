@@ -21,9 +21,11 @@
 
 /*
  * Copyright (c) 1994, 2010, Oracle and/or its affiliates. All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  */
 
 #include	<stdio.h>
+#include	<string.h>
 #include	<dlfcn.h>
 #include	<libelf.h>
 #include	<link.h>
@@ -66,6 +68,14 @@ ld_sup_loadso(Ofl_desc *ofl, const char *obj)
 {
 	void	*handle, *fptr;
 	uint_t	interface, version = LD_SUP_VERSION1;
+
+	if (strcmp(obj, "libldstab.so.1") == 0) {
+#if defined(_ELF64)
+		obj = LDSTAB64;
+#else
+		obj = "/usr/sdk/lib/libldstab.so.1";
+#endif
+	}
 
 	/*
 	 * Load the required support library.  If we are unable to load it fail

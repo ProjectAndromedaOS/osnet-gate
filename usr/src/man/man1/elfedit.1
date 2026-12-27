@@ -436,7 +436,7 @@ appending or prepending directories to the default path.
 .ad
 .RS 6n
 Root of file system tree holding the \fBelfedit\fR program, assuming that
-\fBelfedit\fR is installed as \fBusr/bin/elfedit\fR within the tree. On a
+\fBelfedit\fR is installed as \fBusr/sdk/bin/elfedit\fR within the tree. On a
 standard system, this is simply the standard system root directory (\fB/\fR).
 On a development system, where the copy of \fBelfedit\fR can be installed
 elsewhere, the use of \fB%r\fR can be used to ensure that the matching set of
@@ -458,7 +458,7 @@ The default module search path for \fBelfedit\fR is:
 .sp
 .in +2
 .nf
-%r/usr/lib/elfedit/%I
+%r/usr/sdk/lib/elfedit/%I
 .fi
 .in -2
 .sp
@@ -469,7 +469,7 @@ Expanding the tokens, this is:
 .sp
 .ne 2
 .na
-\fB\fB/usr/lib/elfedit\fR\fR
+\fB\fB/usr/sdk/lib/elfedit\fR\fR
 .ad
 .RS 28n
 32-bit \fBelfedit\fR
@@ -478,7 +478,7 @@ Expanding the tokens, this is:
 .sp
 .ne 2
 .na
-\fB\fB/usr/lib/elfedit/sparcv9\fR\fR
+\fB\fB/usr/sdk/lib/elfedit/sparcv9\fR\fR
 .ad
 .RS 28n
 64-bit \fBelfedit\fR (\fBsparc\fR)
@@ -487,7 +487,7 @@ Expanding the tokens, this is:
 .sp
 .ne 2
 .na
-\fB\fB/usr/lib/elfedit/amd64\fR\fR
+\fB\fB/usr/sdk/lib/elfedit/amd64\fR\fR
 .ad
 .RS 28n
 64-bit \fBelfedit\fR (\fBx86\fR)
@@ -880,7 +880,7 @@ Interactively delivers output from \fBelfedit\fR to the screen. If not set,
 .SH FILES
 .ne 2
 .na
-\fB\fB/usr/lib/elfedit\fR\fR
+\fB\fB/usr/sdk/lib/elfedit\fR\fR
 .ad
 .RS 20n
 Default directory for \fBelfedit\fR modules that are loaded on demand to supply

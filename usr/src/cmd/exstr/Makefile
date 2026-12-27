@@ -21,12 +21,15 @@
 #
 #
 # Copyright (c) 1989 by Sun Microsystems, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 # Copyright (c) 2018, Joyent, Inc.
 #
 
 PROG= exstr
 
 include ../Makefile.cmd
+
+ROOTBIN=	$(ROOT)/usr/sdk/bin
 
 CERRWARN += -_gcc=-Wno-extra
 
@@ -44,3 +47,6 @@ clean:
 lint:	lint_PROG
 
 include ../Makefile.targ
+
+$(ROOTBIN)/%: %
+	$(INS.file)

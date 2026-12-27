@@ -11,6 +11,7 @@
 
 #
 # Copyright 2011, Richard Lowe
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 # Copyright 2013 Nexenta Systems, Inc.  All rights reserved.
 #
 
@@ -20,7 +21,6 @@ MANSECT=	1has
 
 MANFILES=			\
 		csh.1has	\
-		ctags.1has	\
 		edit.1has	\
 		file.1has	\
 		ex.1has		\
@@ -29,8 +29,13 @@ MANFILES=			\
 
 .KEEP_STATE:
 
+SDKMANFILES=	ctags.1has
+
 include		$(SRC)/man/Makefile.man
 
 ROOTMAN=	$(ROOTHASMAN)
 
-install:	$(ROOTMANFILES)
+install:	$(ROOTMANFILES) $(ROOTSDKMANFILES) $(ROOTSDKMAN)/man1/ctags.1
+
+$(ROOTSDKMAN)/man1/ctags.1: $(ROOTSDKMANFILES)
+	$(RM) $@; $(SYMLINK) ../man1has/ctags.1has $@

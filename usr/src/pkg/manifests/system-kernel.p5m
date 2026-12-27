@@ -97,20 +97,15 @@ dir  path=etc/crypto group=sys
 file path=etc/crypto/kcf.conf group=sys \
     original_name=SUNWckr:etc/crypto/kcf.conf preserve=true
 file path=etc/dacf.conf group=sys
-file path=etc/driver_aliases group=sys \
-    original_name=SUNWcsd:etc/driver_aliases preserve=true
-file path=etc/driver_classes group=sys \
-    original_name=SUNWcsd:etc/driver_classes preserve=true
+file path=etc/driver_aliases group=sys preserve=true
+file path=etc/driver_classes group=sys preserve=true
 $(i386_ONLY)file path=etc/mach group=sys original_name=SUNWos86r:etc/mach \
     preserve=true
-file path=etc/minor_perm group=sys original_name=SUNWcsd:etc/minor_perm \
-    preserve=true
-file path=etc/name_to_major group=sys original_name=SUNWcsd:etc/name_to_major \
-    preserve=true
+file path=etc/minor_perm group=sys preserve=true
+file path=etc/name_to_major group=sys preserve=true
 file path=etc/name_to_sysnum group=sys \
     original_name=SUNWckr:etc/name_to_sysnum preserve=renameold
-file path=etc/path_to_inst group=root mode=0444 \
-    original_name=SUNWcsd:etc/path_to_inst preserve=true
+file path=etc/path_to_inst group=root mode=0444 preserve=true
 dir  path=etc/sock2path.d group=sys
 file path=etc/sock2path.d/system%2Fkernel group=sys
 file path=etc/system group=sys original_name=SUNWckr:etc/system preserve=true

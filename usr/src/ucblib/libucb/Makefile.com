@@ -20,6 +20,7 @@
 #
 #
 # Copyright (c) 1997, 2010, Oracle and/or its affiliates. All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 # Copyright 2019 Joyent, Inc.
 # Copyright 2019 Peter Tribble.
@@ -140,4 +141,8 @@ pics/%.o: ../$(MACH)/sys/%.s
 #
 # Include library targets
 #
+ROOTSDKLIBDIR=	$(ROOT)/usr/sdk/lib/ucb
+SDKLINKPATH=	../../../ucblib/
+SDKLINKPATH64=	../../../../ucblib/$(MACH64)/
+
 include $(SRC)/lib/Makefile.targ

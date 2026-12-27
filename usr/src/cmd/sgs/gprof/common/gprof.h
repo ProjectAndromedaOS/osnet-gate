@@ -21,6 +21,7 @@
 
 /*
  * Copyright 2007 Sun Microsystems, Inc.  All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  * Use is subject to license terms.
  */
 
@@ -126,8 +127,8 @@ extern char	*gmonname;
 /*
  *	blurbs on the flat and graph profiles.
  */
-#define	FLAT_BLURB	"/usr/share/lib/ccs/gprof.flat.blurb"
-#define	CALLG_BLURB	"/usr/share/lib/ccs/gprof.callg.blurb"
+#define	FLAT_BLURB	"/usr/sdk/lib/gprof.flat.blurb"
+#define	CALLG_BLURB	"/usr/sdk/lib/gprof.callg.blurb"
 
 /*
  *	a raw arc,

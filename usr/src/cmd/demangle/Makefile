@@ -11,6 +11,7 @@
 
 #
 # Copyright 2020 Joyent, Inc.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 PROG=		demangle
@@ -18,6 +19,8 @@ OBJS=		demangle.o
 SRCS=		$(OBJS:%.o=%.c)
 
 include		$(SRC)/cmd/Makefile.cmd
+
+ROOTBIN=	$(ROOT)/usr/sdk/bin
 include		$(SRC)/cmd/Makefile.ctf
 
 CSTD=	$(CSTD_GNU99)
@@ -38,3 +41,6 @@ clean:
 install:	all $(ROOTPROG)
 
 include		$(SRC)/cmd/Makefile.targ
+
+$(ROOTBIN)/%: %
+	$(INS.file)

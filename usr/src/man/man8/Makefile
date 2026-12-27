@@ -39,7 +39,6 @@ _MANFILES=	6to4relay.8		\
 		acctmerg.8		\
 		acctprc.8		\
 		acctsh.8		\
-		adbgen.8		\
 		add_drv.8		\
 		addbadsec.8		\
 		arcstat.8		\
@@ -538,9 +537,11 @@ i386_MANFILES=			\
 
 MANFILES=	$(_MANFILES) $($(MACH)_MANFILES)
 
+SDKMANFILES=	adbgen.8
+
 .KEEP_STATE:
 
 include		$(SRC)/man/Makefile.man
 
-install:	$(ROOTMANFILES) $(MANLINK_SRCS)
+install:	$(ROOTMANFILES) $(ROOTSDKMANFILES) $(MANLINK_SRCS)
 	$(MANLINK_INSTALL)

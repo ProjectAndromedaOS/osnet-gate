@@ -20,6 +20,7 @@
 #
 #
 # Copyright 2008 Sun Microsystems, Inc.  All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 # Use is subject to license terms.
 #
 # Copyright 2019 OmniOS Community Edition (OmniOSce) Association.
@@ -28,6 +29,8 @@
 PROG=		unifdef
 
 include		../../../Makefile.cmd
+
+ROOTBIN=	$(ROOT)/usr/sdk/bin
 
 OBJS=		unifdef.o
 
@@ -52,9 +55,12 @@ $(PROG):	$(OBJS)
 		$(LINK.c) $(OBJS) -o $@ $(LDLIBS)
 		$(POST_PROCESS)
 
-install:	all $(ROOTPROG) $(ROOTCCSBINLINK)
+install:	all $(ROOTPROG)
 
 clean:
 		$(RM) $(OBJS) $(CLEANFILES)
 
 include		../../../Makefile.targ
+
+$(ROOTBIN)/%: %
+	$(INS.file)

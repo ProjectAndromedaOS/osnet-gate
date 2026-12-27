@@ -11,6 +11,7 @@
 
 /*
  * Copyright 2011 Jason King.  All rights reserved.
+ * Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
  * Copyright (c) 2018, Joyent, Inc.
  */
 
@@ -25,7 +26,7 @@
 #include <err.h>
 #include <spawn.h>
 
-#define	MCS	"/usr/bin/mcs"
+#define	MCS	"/usr/sdk/bin/mcs"
 
 #define	ELFLEN 4
 static const char elf_signature[] = "\177ELF";

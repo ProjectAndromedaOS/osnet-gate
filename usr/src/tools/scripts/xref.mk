@@ -19,6 +19,7 @@
 # CDDL HEADER END
 #
 # Copyright 2008 Sun Microsystems, Inc.  All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 # Use is subject to license terms.
 #
 # This Makefile is used exclusively by `xref' to generate and maintain
@@ -60,7 +61,7 @@ include $(SRC)/Makefile.master
 #
 CSCOPE	= $(BUILD_TOOLS)/onbld/bin/$(MACH)/cscope-fast
 CSFLAGS	= -bq
-CTAGS	= /usr/bin/ctags
+CTAGS	= /usr/sdk/bin/ctags
 CTFLAGS	= -wt
 
 # etags was historically part of the Sun compiler distribution and is now

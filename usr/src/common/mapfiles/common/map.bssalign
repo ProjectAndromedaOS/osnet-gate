@@ -32,7 +32,7 @@
 # The link-editor does not use this file automatically, so one must use the
 # -M option to cc or ld:
 #
-#       cc -M /usr/sdk/lib/map.bssalign myprogram.c
+#       cc -M /usr/sdk/lib/ld/map.bssalign myprogram.c
 #
 
 $mapfile_version 2

@@ -11,6 +11,7 @@
 
 #
 # Copyright 2011, Richard Lowe
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 # Copyright 2013 Nexenta Systems, Inc.  All rights reserved.
 # Copyright 2014 Garrett D'Amore <garrett@damore.org>
 # Copyright 2020 OmniOS Community Edition (OmniOSce) Association.
@@ -20,7 +21,7 @@ include		$(SRC)/Makefile.master
 
 MANSECT=	3head
 
-MANFILES=	acct.h.3head		\
+SDKMANFILES=	acct.h.3head		\
 		aio.h.3head		\
 		ar.h.3head		\
 		archives.h.3head	\
@@ -119,5 +120,5 @@ MANFILES=	acct.h.3head		\
 
 include		$(SRC)/man/Makefile.man
 
-install:	$(ROOTMANFILES) $(MANLINK_SRCS)
-	$(MANLINK_INSTALL)
+install:	$(ROOTSDKMANFILES) $(MANLINK_SRCS)
+	$(MANLINK) -d $(ROOTSDKMAN)/man$(MANSECT) $(MANLINK_SRCS)

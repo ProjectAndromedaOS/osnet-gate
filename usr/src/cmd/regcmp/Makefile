@@ -20,6 +20,7 @@
 #
 #
 # Copyright 2007 Sun Microsystems, Inc.  All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 # Use is subject to license terms.
 #
 # Copyright (c) 2018, Joyent, Inc.
@@ -27,6 +28,8 @@
 PROG= regcmp
 
 include		../Makefile.cmd
+
+ROOTBIN=	$(ROOT)/usr/sdk/bin
 
 CERRWARN += -_gcc=-Wno-parentheses
 
@@ -36,7 +39,7 @@ SMOFF += all_func_returns
 
 all: $(PROG)
 
-install: all $(ROOTPROG) $(ROOTCCSBINLINK)
+install: all $(ROOTPROG)
 
 clean:
 	$(RM) $(PROG)
@@ -44,3 +47,6 @@ clean:
 lint:	lint_PROG
 
 include ../Makefile.targ
+
+$(ROOTBIN)/%: %
+	$(INS.file)

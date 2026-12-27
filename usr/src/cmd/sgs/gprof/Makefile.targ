@@ -20,6 +20,7 @@
 #
 #
 # Copyright 2008 Sun Microsystems, Inc.  All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 # Use is subject to license terms.
 #
 
@@ -32,3 +33,9 @@ clean:
 		$(RM) $(OBJS) $(CLEANFILES)
 
 include		$(SRC)/cmd/Makefile.targ
+
+$(ROOTBIN)/%: %
+	$(INS.file)
+
+$(ROOT)/usr/sdk/lib/%: ../common/%
+	$(INS.file)

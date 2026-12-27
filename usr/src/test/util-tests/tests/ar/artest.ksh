@@ -12,6 +12,7 @@
 
 #
 # Copyright 2022 Oxide Computer Company
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 #
 
 #
@@ -26,7 +27,7 @@ ar_arg0="$(basename $0)"
 ar_data="$(dirname $0)"
 ar_data0="$ar_data/ar_test0.o"
 ar_data1="$ar_data/ar_test1.o"
-ar_prog=/usr/bin/ar
+ar_prog=/usr/sdk/bin/ar
 ar_tmpdir=/tmp/ar.$$
 
 ar_f01="$ar_tmpdir/test01.a"
@@ -37,9 +38,9 @@ ar_test1.o"
 ar_t10="ar_test1.o
 ar_test0.o"
 
-strip_prog=/usr/bin/strip
+strip_prog=/usr/sdk/bin/strip
 dump_prog=/usr/bin/dump
-nm_prog=/usr/bin/nm
+nm_prog=/usr/sdk/bin/nm
 
 ar_exit=0
 

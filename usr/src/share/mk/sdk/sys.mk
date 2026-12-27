@@ -48,9 +48,9 @@ LDFLAGS?=
 LDLIBS?=
 AR?=		/usr/sdk/bin/llvm-ar
 ARFLAGS?=	-rv
-LEX?=		lex
+LEX?=		/usr/sdk/bin/lex
 LFLAGS?=
-YACC?=		yacc
+YACC?=		/usr/sdk/bin/yacc
 YFLAGS?=
 
 .c:

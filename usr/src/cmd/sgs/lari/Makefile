@@ -20,6 +20,7 @@
 #
 #
 # Copyright 2007 Sun Microsystems, Inc.  All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 # Use is subject to license terms.
 #
 # Copyright 2019 OmniOS Community Edition (OmniOSce) Association.
@@ -28,6 +29,8 @@
 PROG=		lari
 
 include		$(SRC)/cmd/Makefile.cmd
+
+ROOTBIN=	$(ROOT)/usr/sdk/bin
 include		$(SRC)/cmd/sgs/Makefile.com
 
 PSRC=		$(PROG).pl
@@ -42,7 +45,7 @@ $(PROG):	$(PSRC)
 		$(SED) -e "s@TEXT_DOMAIN@\"SUNW_OST_SGS\"@" $(PSRC) > $@
 		$(CHMOD) +x $@
 
-install:	all $(ROOTPROG) $(ROOTCCSBINLINK)
+install:	all $(ROOTPROG)
 
 clean:
 		$(RM) $(PROG)
@@ -62,3 +65,6 @@ $(POFILE):	$(PSRC)
 		@ $(RM) messages.po
 
 include		$(SRC)/cmd/Makefile.targ
+
+$(ROOTBIN)/%: %
+	$(INS.file)

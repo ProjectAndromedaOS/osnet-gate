@@ -399,7 +399,7 @@ checkops available
 if [ "$native" = yes ]; then
 	[ -f "$SDK_MAKE" ] && [ -x "$SDK_MAKE" ] ||
 	    die "$SDK_MAKE is missing: a native build requires the" \
-	    "installed Andromeda SDK (developer/build/make)"
+	    "installed Andromeda SDK (sdk/build/make)"
 	NBMAKE=$SDK_MAKE
 	MAKESYS=$USRSRC/share/mk
 else

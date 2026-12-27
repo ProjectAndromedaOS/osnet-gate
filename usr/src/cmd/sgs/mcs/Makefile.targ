@@ -21,6 +21,7 @@
 
 #
 # Copyright 2009 Sun Microsystems, Inc.  All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 # Use is subject to license terms.
 #
 # Copyright 2019 OmniOS Community Edition (OmniOSce) Association.
@@ -52,12 +53,7 @@ $(ROOTLINKS):	$(ROOTPROG)
 $(ROOTBIN64)/%: %
 	$(INS.file)
 
-$(ROOTSTRIPFILEPROG):
-	$(RM) $@
-	$(SYMLINK) ../../bin/$(STRIPFILE) $@
-
-$(ROOTSTRIPFILEPROG64):
-	$(RM) $@
-	$(SYMLINK) ../../../bin/$(MACH64)/$(STRIPFILE) $@
-
 include		$(SRC)/cmd/Makefile.targ
+
+$(ROOTBIN)/%: %
+	$(INS.file)

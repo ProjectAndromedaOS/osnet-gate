@@ -20,13 +20,14 @@
 #
 #
 # Copyright 2006 Sun Microsystems, Inc.  All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 # Use is subject to license terms.
 #
 # Copyright (c) 2018, Joyent, Inc.
 
 include $(SRC)/cmd/Makefile.cmd
 
-PROG_BIN =	$(ROOTLIB)/abi/$(PROG)
+PROG_BIN =	$(ROOT)/usr/sdk/lib/$(PROG)
 .PRECIOUS:	$(PROG)
 
 U_LIB	=	parse

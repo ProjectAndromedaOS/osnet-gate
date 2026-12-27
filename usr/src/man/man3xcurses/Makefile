@@ -11,6 +11,7 @@
 
 #
 # Copyright 2011, Richard Lowe
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 # Copyright 2013 Nexenta Systems, Inc.  All rights reserved.
 #
 
@@ -18,7 +19,7 @@ include		$(SRC)/Makefile.master
 
 MANSECT=	3xcurses
 
-MANFILES=	COLS.3xcurses			\
+SDKMANFILES=	COLS.3xcurses			\
 		LINES.3xcurses			\
 		add_wch.3xcurses		\
 		add_wchnstr.3xcurses		\
@@ -141,5 +142,5 @@ MANFILES=	COLS.3xcurses			\
 
 include		$(SRC)/man/Makefile.man
 
-install:	$(ROOTMANFILES) $(MANLINK_SRCS)
-	$(MANLINK_INSTALL)
+install:	$(ROOTSDKMANFILES) $(MANLINK_SRCS)
+	$(MANLINK) -d $(ROOTSDKMAN)/man$(MANSECT) $(MANLINK_SRCS)

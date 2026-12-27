@@ -20,6 +20,7 @@
 #
 #
 # Copyright (c) 2003, 2010, Oracle and/or its affiliates. All rights reserved.
+# Copyright (c) 2026 Luca De Pandis <git.69kft@slmail.me>
 # Copyright (c) 2011, 2016 by Delphix. All rights reserved.
 #
 # Copyright (c) 2018, Joyent, Inc.
@@ -154,8 +155,9 @@ ROOTDLIBDIR = $(ROOT)/usr/lib/dtrace
 ROOTDLIBDIR64 = $(ROOT)/usr/lib/dtrace/64
 
 ROOTDLIBS = $(DLIBSRCS:%=$(ROOTDLIBDIR)/%)
-ROOTDOBJS = $(ROOTDLIBDIR)/$(DRTIOBJ) $(ROOTDLIBDIR)/$(LIBDAUDIT)
-ROOTDOBJS64 = $(ROOTDLIBDIR64)/$(DRTIOBJ) $(ROOTDLIBDIR64)/$(LIBDAUDIT)
+ROOTDRTIDIR = $(ROOT)/usr/sdk/lib/dtrace
+ROOTDOBJS = $(ROOTDRTIDIR)/$(DRTIOBJ) $(ROOTDLIBDIR)/$(LIBDAUDIT)
+ROOTDOBJS64 = $(ROOTDRTIDIR)/64/$(DRTIOBJ) $(ROOTDLIBDIR64)/$(LIBDAUDIT)
 
 #
 # We do not build drti.o with the stack protector as otherwise
@@ -166,8 +168,8 @@ ROOTDOBJS64 = $(ROOTDLIBDIR64)/$(DRTIOBJ) $(ROOTDLIBDIR64)/$(LIBDAUDIT)
 $(DRTIOBJ) := STACKPROTECT = none
 
 $(ROOTDLIBDIR)/%.d := FILEMODE=444
-$(ROOTDLIBDIR)/%.o := FILEMODE=444
-$(ROOTDLIBDIR64)/%.o :=	FILEMODE=444
+$(ROOTDRTIDIR)/%.o := FILEMODE=444
+$(ROOTDRTIDIR)/64/%.o :=	FILEMODE=444
 $(ROOTDLIBDIR)/%.so := FILEMODE=555
 $(ROOTDLIBDIR64)/%.so := FILEMODE=555
 
@@ -257,10 +259,10 @@ $(ROOTDLIBDIR)/%.d: ../$(MACH)/%.d
 $(ROOTDLIBDIR)/%.d: %.d
 	$(INS.file)
 
-$(ROOTDLIBDIR)/%.o: %.o
+$(ROOTDRTIDIR)/%.o: %.o
 	$(INS.file)
 
-$(ROOTDLIBDIR64)/%.o: %.o
+$(ROOTDRTIDIR)/64/%.o: %.o
 	$(INS.file)
 
 $(ROOTDLIBDIR)/%.so: %.so
@@ -271,8 +273,8 @@ $(ROOTDLIBDIR64)/%.so: %.so
 
 $(ROOTDLIBS): $(ROOTDLIBDIR)
 
-$(ROOTDOBJS): $(ROOTDLIBDIR)
+$(ROOTDLIBDIR)/$(LIBDAUDIT): $(ROOTDLIBDIR)
 
-$(ROOTDOBJS64): $(ROOTDLIBDIR64)
+$(ROOTDLIBDIR64)/$(LIBDAUDIT): $(ROOTDLIBDIR64)
 
 include ../../Makefile.targ
